@@ -250,16 +250,10 @@ void CFarmBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
-/* 0x4256E0 (thiscall, no arguments; ret 0): the destructor body */
-void CFarmBuildingRole::DestructorBody()
-{
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
-}
-
 /* 0x4256C0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2 */
 game::roles::IBuildingRole *CFarmBuildingRole::ScalarDeleting(unsigned flags)
 {
-    DestructorBody();
+    this->CFarmBuildingRole::~CFarmBuildingRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE((void *)this);
     return this;
@@ -354,33 +348,30 @@ int CFarmBuildingRole::ReturnConstSlot28()
 /* the hook entries (thiscall; a forwarding call ends with its own ret, the barrier keeps the compiler from a jmp) */
 
 /* 0x42FCE0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
-   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4CA4, the version (must be 1)
+   the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4CA4, the version (must be 1)
    and the word objectId. */
 game::roles::buildings::CFarmBuildingRole *game::roles::buildings::CFarmBuildingRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
-    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4CA4u;
 
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
     stream >> (&objectId);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::buildings::CFarmBuildingRole *CC_THISCALL S4R_CFarmBuildingRole_ConstructForLoad(game::roles::buildings::CFarmBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CFarmBuildingRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CFarmBuildingRole *const result = (::new (self) game::roles::buildings::CFarmBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CFarmBuildingRole_Dump(game::roles::buildings::CFarmBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CFarmBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -393,13 +384,13 @@ CC_THISCALL game::roles::IBuildingRole *S4R_CFarmBuildingRole_ScalarDeleting(gam
 
 CC_THISCALL void S4R_CFarmBuildingRole_DestructorBody(game::roles::buildings::CFarmBuildingRole *self)
 {
-    self->DestructorBody();
+    self->game::roles::buildings::CFarmBuildingRole::~CFarmBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CFarmBuildingRole_TypeId(game::roles::buildings::CFarmBuildingRole *self)
 {
-    int r = self->TypeId();
+    int r = self->game::roles::buildings::CFarmBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -435,7 +426,7 @@ CC_THISCALL unsigned S4R_CFarmBuildingRole_ObjectId(game::roles::buildings::CFar
 CC_THISCALL void S4R_CFarmBuildingRole_StepAndDraw(game::roles::buildings::CFarmBuildingRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CFarmBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

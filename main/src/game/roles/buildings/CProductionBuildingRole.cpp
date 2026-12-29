@@ -81,7 +81,7 @@ unsigned ByteCount(const uint8_t *begin, const uint8_t *end)
 }
 
 /* 0x4252C0 (thiscall, no arguments; ret 0): the destructor body */
-void CProductionBuildingRole::Destruct()
+CProductionBuildingRole::~CProductionBuildingRole()
 {
     game_delete(listC);
     listC = nullptr;
@@ -95,13 +95,12 @@ void CProductionBuildingRole::Destruct()
     listA = nullptr;
     listAEnd = nullptr;
     listACap = nullptr;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x4252A0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
 CProductionBuildingRole *CProductionBuildingRole::ScalarDeleting(unsigned flags)
 {
-    Destruct();
+    this->CProductionBuildingRole::~CProductionBuildingRole();
     if ((flags & 1) != 0)
         game_delete(this);
     return this;
@@ -269,7 +268,7 @@ int CProductionBuildingRole::ReturnFourSlot28()
 
 CC_THISCALL void S4R_CProductionBuildingRole_Destruct(game::roles::buildings::CProductionBuildingRole *self)
 {
-    self->Destruct();
+    self->game::roles::buildings::CProductionBuildingRole::~CProductionBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -282,13 +281,13 @@ CC_THISCALL game::roles::buildings::CProductionBuildingRole *S4R_CProductionBuil
 
 CC_THISCALL void S4R_CProductionBuildingRole_Dump(game::roles::buildings::CProductionBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CProductionBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CProductionBuildingRole_TypeId(game::roles::buildings::CProductionBuildingRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CProductionBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -544,7 +543,7 @@ CC_THISCALL void S4R_CProductionBuildingRole_Slot6(game::roles::buildings::CProd
 CC_THISCALL void S4R_CProductionBuildingRole_StepAndDraw(game::roles::buildings::CProductionBuildingRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CProductionBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -741,7 +740,7 @@ uint8_t CC_THISCALL S4R_CProductionBuildingRole_AllListBSlot10Hold(game::roles::
 }
 
 /* 0x435F90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-   runs first; its unwind action (state 0) is IBuildingRole::SetVtableOnly (0x41D840). Then the allocator bytes of the three vectors
+   runs first; its unwind action (state 0) is the base vptr store (0x41D840). Then the allocator bytes of the three vectors
    (+0x180, +0x190 and +0x1A0) take the low byte of the stream pointer (the original reads the stream argument's slot), the vectors are
    emptied, and the states 1, 2 and 3 free the first word list, the second word list and the byte list. The vptr is 0x5C4DAC. The version
    must be 2 (else the invalid-map exception). Then the two work counters (the low bytes of two shorts, +0x17C and +0x17D), the first
@@ -750,7 +749,6 @@ uint8_t CC_THISCALL S4R_CProductionBuildingRole_AllListBSlot10Hold(game::roles::
 game::roles::buildings::CProductionBuildingRole *game::roles::buildings::CProductionBuildingRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
-    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); }); /* state 0 */
 
     const uint8_t allocByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
     byte180 = allocByte;
@@ -783,7 +781,6 @@ game::roles::buildings::CProductionBuildingRole *game::roles::buildings::CProduc
         listCEnd = nullptr;
         listCCap = nullptr;
     });
-    vtable = reinterpret_cast<void *>(0x005C4DACu);
 
     unsigned version = 0;
     stream >> (&version);
@@ -824,14 +821,13 @@ game::roles::buildings::CProductionBuildingRole *game::roles::buildings::CProduc
     onListC.Dismiss();
     onListB.Dismiss();
     onListA.Dismiss();
-    onBase.Dismiss();
     return this;
 }
 
 /* 0x435F90 (thiscall, one argument: the stream; ret 4; returns this): the thunk of ConstructForLoad */
 game::roles::buildings::CProductionBuildingRole *CC_THISCALL S4R_CProductionBuildingRole_ConstructForLoad(game::roles::buildings::CProductionBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CProductionBuildingRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CProductionBuildingRole *const result = (::new (self) game::roles::buildings::CProductionBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

@@ -150,10 +150,8 @@ bool CMapFile::ReadChunk(unsigned id, unsigned a, void *dst, unsigned optional)
     uint8_t *data  = FindChunk(id, a, &extra, &size);
     if ((int32_t)size > 0 && data) {
         io::stream::CMemStream stream;
-        stream.InitDefault();
         stream.InitWrap(data, size);
         ((void (CC_STDCALL *)(void *, void *))VFUNC(dst, 0))(dst, &stream);
-        stream.Dtor();
         return true;
     }
     if (optional == 0)

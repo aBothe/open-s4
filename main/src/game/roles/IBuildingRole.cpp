@@ -7,7 +7,6 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/buildings/BuildingFootprint.hpp"
@@ -169,11 +168,40 @@ void DepositRun(const game::simulation::ObjectBase *obj, int value, int count)
 
 }
 
+IBuildingRole::~IBuildingRole() {}
+
+/* 0x428D10, the field part (the vptr is the compiler's) */
+void IBuildingRole::InitialiseFields()
+{
+    active = 0;
+    flag05 = 0;
+    ownerId = 0;
+    targetId = 0;
+    ticks = 0;
+    candidateValue = 0;
+    candidatePosition = 0;
+    hasTarget = 0;
+    nextLimit = 0;
+    static_cast<TypedBuildingRole *>(this)->typeRecord = nullptr;
+    for (uint32_t k = 0; k < 10u; ++k) {
+        jobs[k].job = 0;
+        jobs[k].counter = 0;
+    }
+    /* 0x429A30 (RoleClearFields) */
+    searchCursor0 = 0;
+    searchLimit0 = 0;
+    searchCursor1 = 0;
+    searchLimit1 = 0;
+    searchWrapPending = 0;
+    level = 0;
+    candidateCallback = 0;
+}
+
 /* 0x41CFB0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
 IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
 {
     IBuildingRole *self = this;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
+    this->IBuildingRole::~IBuildingRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return self;
@@ -287,7 +315,6 @@ void ReadShortAsWord(msvc6::IStream &stream, uint16_t *dst)
    that space), and the global at 0x72C27C, which is cleared. */
 IBuildingRole *IBuildingRole::LoadFromStream(msvc6::IStream &stream)
 {
-    SetVtableOnly();
     uint32_t version = 0;
     stream >> (&version);
     if (version != 4u)
@@ -1030,21 +1057,9 @@ CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_ScalarDeleting(game::r
     return result;
 }
 
-/* 0x41E7C0 (thiscall, no arguments; ret 0): the constructor body of the interface, which stores the vptr only */
-void game::roles::IBuildingRole::SetVtableOnly()
-{
-    StoreVtable(this, reinterpret_cast<const void *>(game::roles::IBuildingRole::kVtable));
-}
-
-CC_THISCALL void S4R_IBuildingRole_SetVtableOnly(game::roles::IBuildingRole *self)
-{
-    self->SetVtableOnly();
-    S4R_NO_TAIL_JUMP();
-}
-
 CC_THISCALL void S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::IBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1065,7 +1080,7 @@ uint32_t CC_THISCALL S4R_IBuildingRole_BaseInit(game::roles::IBuildingRole *self
 
 CC_THISCALL void S4R_IBuildingRole_BaseStep(game::roles::IBuildingRole *self, game::simulation::CBuilding *building)
 {
-    self->BaseStep(building);
+    self->game::roles::IBuildingRole::BaseStep(building);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1142,7 +1157,7 @@ CC_THISCALL void S4R_IBuildingRole_NoOpSlot31(game::roles::IBuildingRole *self, 
 
 CC_THISCALL uint8_t S4R_IBuildingRole_AcquireTarget(game::roles::IBuildingRole *self, game::simulation::CBuilding *building)
 {
-    bool result = self->AcquireTarget(building);
+    bool result = self->game::roles::IBuildingRole::AcquireTarget(building);
     S4R_NO_TAIL_JUMP();
     return result ? 1 : 0;
 }
@@ -1167,7 +1182,7 @@ CC_THISCALL void S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self)
 
 CC_THISCALL uint8_t S4R_IBuildingRole_SearchCandidate(game::roles::IBuildingRole *self, game::simulation::CBuilding *building, int n)
 {
-    bool result = self->SearchCandidate(building, n);
+    bool result = self->game::roles::IBuildingRole::SearchCandidate(building, n);
     S4R_NO_TAIL_JUMP();
     return result ? 1 : 0;
 }

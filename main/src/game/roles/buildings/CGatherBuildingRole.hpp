@@ -25,11 +25,27 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CGatherBuildingRole : public IBuildingRole {
+class CGatherBuildingRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CGatherBuildingRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CGatherBuildingRole(Created created) : IBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Step(building); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetType(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrueSlot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return ReturnZeroSlot13(static_cast<int>(value)); }
+    uint32_t VirtualSlot14(int32_t value) override { return FoundIdSlot14(static_cast<int>(value)); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Start(object, static_cast<int>(id)) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(ReturnSixSlot28()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB0u); } /* the role's type id (slot 0) */
-    /* 0x4254A0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr (0x5C4244) */
-    void Destruct();
 
     /* 0x425480 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs the body, then
        frees the object (0x5AFEF6, cdecl) when bit 0 of the flags is set. Returns the object. */
@@ -37,14 +53,14 @@ public:
 
     /* 0x4305D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1 and
        the word at +0x17C, written as the original's calls give them: " 1 " then " " + word + " " (see the .cpp) */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
     /* 0x430540 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
-       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4D28, the
+       (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C4D28, the
        version (must be 1) and the word foundId. */
     CGatherBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425450 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB0) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x430790 (thiscall, two arguments: the building object, the object id; ret 8): virtual slot 19, the start of a gather.
        Sets byte +0x1D to 1 and the target id, clears bit 0x100 of the target object's field14, then sets the building's
@@ -56,7 +72,7 @@ public:
 
     /* 0x430A90 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
     /* 0x430A20 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x4307F0 (thiscall, one argument: the building; ret 4): virtual slot 3, the step of the gather, the state machine of +0x04
        (1 acquire, 2 count, 3 work on the found object). See the .cpp */

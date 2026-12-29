@@ -47,7 +47,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and originals */
-#define SITE_VTABLE            ((void *)0x005C50E0u)            /* the vptr of CBuildingSiteRole */
 #define SITE_EXC_VTBL          ((const void *)0x005C1B88u)      /* the exception object's vptr (only the vptr is stored) */
 
 #define SITE_ATOF(p)            crt_atof(p)                     /* MSVCRT atof */
@@ -247,10 +246,9 @@ void ForEachRowBit(uintptr_t begin, uintptr_t end, int32_t x0, int32_t y0, Actio
 }
 
 /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. */
-CBuildingSiteRole *CBuildingSiteRole::Construct()
+CBuildingSiteRole::CBuildingSiteRole(Created created)
+    : IBuildingRole(created)
 {
-    S4R_RoleBaseConstruct428D10(this);
-    vtable = SITE_VTABLE;
     field17C = 0;
     gridSlot = -1;
     maxDiggers = 0;
@@ -285,7 +283,6 @@ CBuildingSiteRole *CBuildingSiteRole::Construct()
     flag1BD = 0;
     nextItem = 1;
     amount1C4 = 0.0f;
-    return this;
 }
 
 /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor. The original's frame
@@ -293,7 +290,6 @@ CBuildingSiteRole *CBuildingSiteRole::Construct()
 CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream &stream)
 {
     S4R_IBuildingRole_LoadFromStream(this, &stream);
-    vtable = SITE_VTABLE;
     uint32_t version = 0;
     stream >> (&version);
     if (version != 1)
@@ -331,16 +327,10 @@ CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream &stream
     return this;
 }
 
-/* 0x42A950 (thiscall, no arguments; ret 0): the destructor body (the base vptr; the site has no members to destroy) */
-void CBuildingSiteRole::Destruct()
-{
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
-}
-
 /* 0x42A930 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting destructor */
 CBuildingSiteRole *CBuildingSiteRole::ScalarDeleting(unsigned flags)
 {
-    Destruct();
+    this->CBuildingSiteRole::~CBuildingSiteRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -1410,21 +1400,21 @@ CC_THISCALL void S4R_CBuildingSiteRole_ClaimSectorByFlag9(game::roles::buildings
 
 CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_Construct(game::roles::buildings::CBuildingSiteRole *self)
 {
-    auto result = self->Construct();
+    auto result = ::new (self) game::roles::buildings::CBuildingSiteRole(game::roles::IBuildingRole::Created{});
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_ConstructFromStream(game::roles::buildings::CBuildingSiteRole *self, void *stream)
 {
-    auto result = self->ConstructFromStream(*(msvc6::IStream *)stream);
+    auto result = (::new (self) game::roles::buildings::CBuildingSiteRole)->ConstructFromStream(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CBuildingSiteRole_Destruct(game::roles::buildings::CBuildingSiteRole *self)
 {
-    self->Destruct();
+    self->game::roles::buildings::CBuildingSiteRole::~CBuildingSiteRole();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1437,7 +1427,7 @@ CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_Sca
 
 CC_THISCALL int S4R_CBuildingSiteRole_TypeId(game::roles::buildings::CBuildingSiteRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CBuildingSiteRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1458,7 +1448,7 @@ CC_THISCALL void S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSit
 CC_THISCALL void S4R_CBuildingSiteRole_StepAndDraw(game::roles::buildings::CBuildingSiteRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CBuildingSiteRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -2169,7 +2159,7 @@ void game::roles::buildings::CBuildingSiteRole::Dump(msvc6::OStream &stream)
 
 CC_THISCALL void S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, msvc6::OStream *stream)
 {
-    self->Dump(*stream);
+    self->game::roles::buildings::CBuildingSiteRole::Dump(*stream);
     S4R_NO_TAIL_JUMP();
 }
 

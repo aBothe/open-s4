@@ -16,7 +16,7 @@ class ObjectBase;
 
 namespace game::cheats {
 
-class PlayerManacopters {
+class PlayerManacopters final {
 public:
     /* the sight ring of a manacopter, as far as the vehicles see */
     static constexpr uint32_t kSightLevel = 0x19;

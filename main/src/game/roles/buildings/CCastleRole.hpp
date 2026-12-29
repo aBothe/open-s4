@@ -5,7 +5,7 @@
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
-#include "game/roles/IBuildingRole.hpp"
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 
 namespace game {
 namespace simulation {
@@ -17,13 +17,23 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CCastleRole : public IBuildingRole {
+class CCastleRole final : public CMilitaryBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CCastleRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CCastleRole(Created created) : CMilitaryBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetEntry(object); }
+    int32_t ScaleCount(int32_t count) override { return static_cast<int32_t>(Slot27(static_cast<int>(count))); }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628A1Cu); }
     /* 0x0072C290: not the role's jobs; the name is a guess */
     static uint32_t &ImageJobBlock() { return GAME_VAR(uint32_t, 0x0072C290u); }
     /* 0x42D9B0 (thiscall, one argument: the stream; ret 4) */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
 
     /* 0x42D990 (thiscall, one argument: the stream; ret 4; returns the object): the constructor for loading a save */
     CCastleRole *ConstructFromStream(msvc6::IStream &stream);
@@ -31,11 +41,9 @@ public:
     /* 0x425870 (thiscall, one argument: the flags; ret 4) */
     CCastleRole *ScalarDeleting(unsigned flags);
 
-    /* 0x425890 (thiscall, no arguments; ret 0): the destructor body */
-    void ReleaseBuffers();
 
     /* 0x425860 (thiscall, no arguments; ret 0) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x425850 (thiscall, no arguments; ret 0) */
     int Kind();
@@ -45,7 +53,7 @@ public:
 
     /* 0x42DA30 (thiscall, two arguments: the object and the out block; ret 8): draws the building image, then the
        military step, keeping the record's word20 in word20Backup */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x42DA00 (thiscall, one argument: the object; ret 4) */
     void Slot6(game::simulation::ObjectBase *object);
@@ -57,19 +65,7 @@ public:
        is 0 and whose kind byte (12-byte records from typeEntry, first at +0xE9) equals the kind, else -1) */
     int32_t FindEmptyIdSlot(uint32_t kind);
 
-    void    *typeEntry;
-    uint8_t  count;          /* meaning not known */
-    char     pad17D[0x198 - 0x17D];
-    uint8_t  ctorFlag;       /* the constructor's argument; meaning not known */
-    char     pad199[0x19C - 0x199];
-    void    *buffer19C;
-    int32_t  field1A0;
-    int32_t  field1A4;
-    uint8_t  ctorFlag2;      /* the same value as ctorFlag */
-    char     pad1A9[0x1AC - 0x1A9];
-    uint16_t *idsBegin;
-    uint16_t *idsEnd;
-    uint16_t *idsCap;
+    /* the fields after the military role (0x1B8 bytes) */
     char     pad1B8;
     uint8_t  percent1B9;
     char     pad1BA;
@@ -83,16 +79,6 @@ public:
 /* the class adds fields to IBuildingRole, so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(CCastleRole, typeEntry) == 0x178, "typeEntry");
-static_assert(offsetof(CCastleRole, count) == 0x17C, "count");
-static_assert(offsetof(CCastleRole, ctorFlag) == 0x198, "ctorFlag");
-static_assert(offsetof(CCastleRole, buffer19C) == 0x19C, "buffer19C");
-static_assert(offsetof(CCastleRole, field1A0) == 0x1A0, "field1A0");
-static_assert(offsetof(CCastleRole, field1A4) == 0x1A4, "field1A4");
-static_assert(offsetof(CCastleRole, ctorFlag2) == 0x1A8, "ctorFlag2");
-static_assert(offsetof(CCastleRole, idsBegin) == 0x1AC, "idsBegin");
-static_assert(offsetof(CCastleRole, idsEnd) == 0x1B0, "idsEnd");
-static_assert(offsetof(CCastleRole, idsCap) == 0x1B4, "idsCap");
 static_assert(offsetof(CCastleRole, percent1B9) == 0x1B9, "percent1B9");
 static_assert(offsetof(CCastleRole, percent1BB) == 0x1BB, "percent1BB");
 static_assert(offsetof(CCastleRole, percent1BD) == 0x1BD, "percent1BD");

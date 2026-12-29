@@ -289,16 +289,10 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
     obj->RegisterForLogicUpdate(0x1F);
 }
 
-/* 0x4255F0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
-void CSimpleBuildingRole::Destruct()
-{
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
-}
-
 /* 0x4255D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
 CSimpleBuildingRole *CSimpleBuildingRole::ScalarDeleting(unsigned flags)
 {
-    Destruct();
+    this->CSimpleBuildingRole::~CSimpleBuildingRole();
     if ((flags & 1) != 0)
         game_delete(this);
     return this;
@@ -392,7 +386,7 @@ void CSimpleBuildingRole::SetType(game::simulation::ObjectBase *building)
 
 CC_THISCALL void S4R_CSimpleBuildingRole_Destruct(game::roles::buildings::CSimpleBuildingRole *self)
 {
-    self->Destruct();
+    self->game::roles::buildings::CSimpleBuildingRole::~CSimpleBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -404,13 +398,11 @@ CC_THISCALL game::roles::buildings::CSimpleBuildingRole *S4R_CSimpleBuildingRole
 }
 
 /* 0x438900 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
-   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4EB4, the version (must be 1)
+   the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4EB4, the version (must be 1)
    and searchCooldown, which the original reads as a short and keeps the low byte of. */
 game::roles::buildings::CSimpleBuildingRole *game::roles::buildings::CSimpleBuildingRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
-    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4EB4u;
 
     unsigned version = 0;
     stream >> (&version);
@@ -419,26 +411,25 @@ game::roles::buildings::CSimpleBuildingRole *game::roles::buildings::CSimpleBuil
     short raw = 0;
     stream >> (&raw);
     searchCooldown = static_cast<uint8_t>(raw);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::buildings::CSimpleBuildingRole *CC_THISCALL S4R_CSimpleBuildingRole_ConstructForLoad(game::roles::buildings::CSimpleBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CSimpleBuildingRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CSimpleBuildingRole *const result = (::new (self) game::roles::buildings::CSimpleBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CSimpleBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CSimpleBuildingRole_TypeId(game::roles::buildings::CSimpleBuildingRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CSimpleBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -481,7 +472,7 @@ CC_THISCALL uint32_t S4R_CSimpleBuildingRole_ReturnZeroSlot14(game::roles::build
 CC_THISCALL void S4R_CSimpleBuildingRole_StepAndDraw(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CSimpleBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -23,18 +23,33 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CResidenceBuildingRole : public IBuildingRole {
+class CResidenceBuildingRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CResidenceBuildingRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CResidenceBuildingRole(Created created) : IBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { RunState(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Start(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetEntry(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrue() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return SubtractLimitFromStatistic() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(Zero13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(Zero14(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOp17(static_cast<int>(value)); return 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00629220u); } /* the role's type id (slot 0) */
     /* 0x425520 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs Release and, with
        bit 0 of the flags, frees the block (0x5AFEF6, cdecl). Returns the object. */
     CResidenceBuildingRole *ScalarDeleting(unsigned flags);
 
-    /* 0x425540 (thiscall, no arguments; ret 0): the body of the destructor, sets the vptr back to IBuildingRole (0x5C4244) */
-    void Release();
 
     /* 0x4254F0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629220) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x4254E0 (thiscall, no arguments; ret 0): virtual slot 28, the residence's kind number (0xE) */
     int Kind();
@@ -56,15 +71,15 @@ public:
 
     /* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump,
        0x429070), then " 1 " and the byte at +0x17C as an int. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
     /* 0x437450 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
-       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4B18, the
+       (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C4B18, the
        version (must be 1) and the count byte (read as a short, the low byte kept). */
     CResidenceBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x4378F0 (thiscall, two arguments: the building, an unused word; ret 8): virtual slot 5, the base step of the building
        through the virtual slot 4 (the IBuildingRole base step) */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x437630 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
        (see TypeEntryOf in the .cpp) */

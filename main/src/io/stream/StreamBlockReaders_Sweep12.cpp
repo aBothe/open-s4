@@ -28,8 +28,6 @@ namespace stream {
 void ReadThroughMemStream(void *reader, uint8_t *buffer, uint32_t bufferSize)
 {
     CMemStream stream;
-    stream.InitDefault();
-    msvc6::UnwindGuard releaseStream([&stream] { stream.Dtor(); });
     stream.InitWrap(buffer, bufferSize);
     /* virtual slot 0 of the object, stdcall: (this, the stream); the callee pops both; ecx holds the stream at the call */
     ((void(CC_THISCALL *)(void *, void *, CMemStream *))VFUNC(reader, 0))(&stream, reader, &stream);
@@ -38,8 +36,6 @@ void ReadThroughMemStream(void *reader, uint8_t *buffer, uint32_t bufferSize)
 void ReadCountedBlock(void *reader, uint8_t **outData, uint32_t *outSize)
 {
     CMemStream stream;
-    stream.InitDefault();
-    msvc6::UnwindGuard releaseStream([&stream] { stream.Dtor(); });
     /* first pass: no buffer, the slot counts the bytes through the stream's callbacks */
     stream.InitEmpty();
     ((void(CC_THISCALL *)(void *, void *, CMemStream *))VFUNC(reader, 1))(&stream, reader, &stream);

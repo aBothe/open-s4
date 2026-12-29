@@ -21,7 +21,7 @@ TSparseMapU8::Node *AllocNode()
 } // namespace
 
 /* 0x403060 (see the thunk below) */
-void TSparseMapU8::Construct(uint32_t sentinelKey, uint32_t count, uint8_t flag)
+TSparseMapU8::TSparseMapU8(uint32_t sentinelKey, uint32_t count, uint8_t flag)
 {
     pad04 = flag;
     bucketsBegin = nullptr;
@@ -32,7 +32,6 @@ void TSparseMapU8::Construct(uint32_t sentinelKey, uint32_t count, uint8_t flag)
     nodeCount = 0;
     field24 = 0;
     field28 = flag;
-    vtbl = reinterpret_cast<uint8_t *>(0x005C1A5Cu);
 
     /* the exception state of the original starts here: an exception frees the bucket vector (funclet 0x403640: the begin is
      * deleted and the three pointers are cleared) */
@@ -76,7 +75,7 @@ void TSparseMapU8::Construct(uint32_t sentinelKey, uint32_t count, uint8_t flag)
 /* 0x403060 (thiscall, three stack arguments; ret 0xC; returns this) */
 void *CC_THISCALL S4R_TSparseMapU8_Construct(util::TSparseMapU8 *self, uint32_t sentinelKey, uint32_t bucketCount, uint8_t flag)
 {
-    self->Construct(sentinelKey, bucketCount, flag);
+    ::new (static_cast<void *>(self)) util::TSparseMapU8(sentinelKey, bucketCount, flag);
     /* not a tail call: a jump at the end would hide this function's ret 0xC from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return self;

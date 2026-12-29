@@ -32,8 +32,25 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CBarrackRole : public IBuildingRole {
+class CBarrackRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CBarrackRole() {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SelectFootprint(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrueSlot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return FindIdWhereValue(static_cast<int>(value)); }
+    uint32_t VirtualSlot14(int32_t value) override { return FindIdWhereValue(static_cast<int>(value)); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return ReturnTrueSlot19(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(id)) ? 1 : 0; }
+    void VirtualSlot20(int32_t value) override { NoOpSlot20(static_cast<int>(value)); }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<int>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(ReturnConstSlot28()); }
+
     static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794230: the event kind (7) */
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x8u)); } /* +8: low byte of the object's type word */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x9u)); } /* +9: the object's race */
@@ -51,10 +68,10 @@ public:
 
     /* 0x41D700 (thiscall, no arguments; ret 0): the destructor body. Frees the id vector (+0x184), clears its three pointers
        and sets the vptr back to IBuildingRole (0x5C4244). */
-    void DestructorBody();
+    ~CBarrackRole() override;
 
     /* 0x41D6A0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628138) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x41D6B0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     bool ReturnTrueSlot10();
@@ -80,13 +97,13 @@ public:
     /* 0x41D850 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump), then
        " 3 ", " mode " (the byte at +0x17C as an int), " count " (the number of ids, the byte of the vector length in 16-bit
        entries), then " id " for each id (16-bit values). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
 
     /* 0x41D740 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-       runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
+       runs first; the unwind action of the rest (state 0) is the base vptr store (0x41D840). See the .cpp */
     /* 0x41D640 (thiscall, no arguments; ret 0; returns this): the default constructor (the base 0x428D10, the vptr 0x5C439C, mode 2,
        an empty id vector, idsAllocatorByte = the high byte of this). Defined in CBarrackRole_ConstructDefault.cpp */
-    CBarrackRole *ConstructDefault();
+    explicit CBarrackRole(Created created);
 
     CBarrackRole *ConstructForLoad(msvc6::IStream &stream);
 
@@ -98,7 +115,7 @@ public:
        StoreBuildingImage with the object's type as the job, then for each id of the vector (+0x184 to +0x188) whose object has
        byte +0x49 equal to 1 (no kind test, no null test), CPile::WriteImageRecord writes a 16-byte record at out + 0x218,
        the next one 16 bytes further. */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x41D960 (thiscall, one argument: the object; ret 4): virtual slot 6, the start of the role. RoleBaseInit (0x42A160), mode = 2,
        then for each record of the footprint (the count is the signed byte at +0x39; the records are 16 bytes from +0x3C): a pile is

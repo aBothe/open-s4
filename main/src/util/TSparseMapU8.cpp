@@ -257,11 +257,10 @@ uint8_t TSparseMapU8::LoadChunk(io::CMapFile *file, uint32_t id)
     return 1;
 }
 
-/* 0x4035F0 (thiscall, no arguments, ret 0): the vtable is set, the bucket vector's begin is freed and the pointers are zeroed. The
+/* 0x4035F0 (thiscall, no arguments, ret 0): the bucket vector's begin is freed and the pointers are zeroed. The
  * copy loop of the original starts with end == end, so it runs zero times. */
 void TSparseMapU8::ReleaseBuckets()
 {
-    vtbl = reinterpret_cast<uint8_t *>(0x005C1A5Cu);
     bucketsEnd = bucketsBegin;
     DeleteBlock(bucketsBegin);
     bucketsBegin = nullptr;
@@ -269,6 +268,12 @@ void TSparseMapU8::ReleaseBuckets()
     bucketsCapacity = nullptr;
 }
 
+}
+
+/* 0x4035F0 is the body of the destructor: the scalar deleting slot (virtual, third) is made by the compiler */
+util::TSparseMapU8::~TSparseMapU8()
+{
+    ReleaseBuckets();
 }
 
 /* 0x403270 (see the class): the thunk keeps the original convention (thiscall, two stack arguments, ret 8) */
@@ -291,7 +296,7 @@ void CC_THISCALL S4R_TSparseMapU8_ReleaseBuckets(util::TSparseMapU8 *self)
  * bit 0 of the flags the object is freed (operator delete 0x5AFEF6). Returns this. */
 void *CC_THISCALL S4R_TSparseMapU8_ScalarDeleting(util::TSparseMapU8 *self, uint32_t flags)
 {
-    self->ReleaseBuckets();
+    self->util::TSparseMapU8::~TSparseMapU8();
     if ((flags & 1u) != 0) {
         msvc6::OperatorDelete(self);
     }

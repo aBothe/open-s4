@@ -66,20 +66,19 @@ int CDarkTempleRole::Kind()
 }
 
 /* 0x42E960 (thiscall, no arguments; ret 0): the destructor body */
-void CDarkTempleRole::Destruct()
+CDarkTempleRole::~CDarkTempleRole()
 {
     CALL_OPERATOR_DELETE(itemsBegin);
     itemsBegin = nullptr;
     itemsEnd = nullptr;
     itemsCap = nullptr;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x42E940 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
 CDarkTempleRole *CDarkTempleRole::ScalarDeleting(unsigned flags)
 {
     CDarkTempleRole *self = this;
-    self->Destruct();
+    this->CDarkTempleRole::~CDarkTempleRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(self);
     return self;
@@ -193,7 +192,7 @@ bool CC_STDCALL S4R_CDarkTempleRole_FindPlaceNear(uint32_t *x, uint32_t *y, uint
 
 CC_THISCALL int S4R_CDarkTempleRole_TypeId(game::roles::buildings::CDarkTempleRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CDarkTempleRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -214,13 +213,13 @@ CC_THISCALL game::roles::buildings::CDarkTempleRole *S4R_CDarkTempleRole_ScalarD
 
 CC_THISCALL void S4R_CDarkTempleRole_Dump(game::roles::buildings::CDarkTempleRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CDarkTempleRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CDarkTempleRole_Destruct(game::roles::buildings::CDarkTempleRole *self)
 {
-    self->Destruct();
+    self->game::roles::buildings::CDarkTempleRole::~CDarkTempleRole();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -708,7 +707,7 @@ CC_THISCALL void S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRo
 CC_THISCALL void S4R_CDarkTempleRole_StepAndDraw(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CDarkTempleRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -783,7 +782,7 @@ void CC_STDCALL S4R_CDarkTempleRole_SpawnCurseSparks(int32_t count, int32_t x, i
 }
 
 /* 0x42E9A0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-   runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). Then: the byte of +0x1A4 (the low
+   runs first; the unwind action of the rest (state 0) is the base vptr store (0x41D840). Then: the byte of +0x1A4 (the low
    byte of the stream argument slot, the uninitialized std::allocator byte of the int vector) is stored as 0 here and never read; the
    vector's three pointers are cleared; the vptr (0x5C540C); the version (must be 1, else the invalid-map exception); the six counters
    (+0x180..+0x194), the ints +0x198, +0x19C, +0x1A0; the count and then the ints of the vector at +0x1A8. The original writes these
@@ -794,12 +793,10 @@ game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole
 {
     LoadFromStream(stream);
 
-    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
     mode = 0; /* the original stores the uninitialized allocator byte here; it is never read */
     itemsBegin = nullptr;
     itemsEnd = nullptr;
     itemsCap = nullptr;
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C540Cu;
 
     unsigned version = 0;
     stream >> (&version);
@@ -825,14 +822,13 @@ game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole
             reinterpret_cast<void **>(0x0072C32Cu)[i] = entry;
         }
     }
-    onBase.Dismiss();
     return this;
 }
 
 /* 0x42E9A0 (thiscall, one argument: the stream; ret 4; returns this): thunk to CDarkTempleRole::ConstructForLoad */
 game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_ConstructForLoad(game::roles::buildings::CDarkTempleRole *self, void *stream)
 {
-    game::roles::buildings::CDarkTempleRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CDarkTempleRole *result = (::new (self) game::roles::buildings::CDarkTempleRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

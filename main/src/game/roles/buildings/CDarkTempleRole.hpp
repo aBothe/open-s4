@@ -26,11 +26,27 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CDarkTempleRole : public game::roles::IBuildingRole {
+class CDarkTempleRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CDarkTempleRole() {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetTypeEntry(reinterpret_cast<game::simulation::CBuilding *>(object)); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrueSlot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnFalseSlot13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(ReturnFalseSlot14(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Slot19(object, id) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { NoOpSlot22(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AA4u); } /* the role's type id (slot 0) */
     /* 0x42E900 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA4) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x42E8F0 (thiscall, no arguments; ret 0): virtual slot 28, the dark temple's kind number (0x12). The name is a guess from
        the slot's use: nothing in the rebuilt code reads it */
@@ -42,23 +58,23 @@ public:
 
     /* 0x42E960 (thiscall, no arguments; ret 0): the destructor body. Frees the int list at +0x1A8, clears its three pointers and
        stores the vptr of IBuildingRole (0x5C4244). */
-    void Destruct();
+    ~CDarkTempleRole() override;
 
     /* 0x42E9A0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-       runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
+       runs first; the unwind action of the rest (state 0) is the base vptr store (0x41D840). See the .cpp */
     CDarkTempleRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x42E7D0 (thiscall, no arguments; ret 0; returns this): the constructor of a new dark temple (the base 0x428D10, the vptr 0x5C540C,
        the mode byte 0 and the vector pointers, then the one-time index and entry tables; CDarkTempleRole_Construct.cpp) */
-    CDarkTempleRole *Construct();
+    explicit CDarkTempleRole(Created created);
 
     /* 0x42EAF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x429070, IBuildingRole::Dump),
        then " 1 ", the six counters (+0x180), the fields +0x198, +0x19C and +0x1A0 (ints), the count of the int vector at +0x1A8
        (unsigned; 0 when the vector is null) and each of its ints. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
 
     /* 0x42F540 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x42ED30 (thiscall, one argument: the object; ret 4): virtual slot 3. Clears bit 0x800000 of the object's flags when it is
        set, else bit 0x200000. Runs 0x42EEE0 on the object. Then, when the item vector is not empty: the last item (an object id)

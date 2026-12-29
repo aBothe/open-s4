@@ -58,8 +58,26 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CTradingBuildingRole : public IBuildingRole {
+class CTradingBuildingRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CTradingBuildingRole() {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(building); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(reinterpret_cast<game::simulation::CBuilding *>(object)); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { Slot7(reinterpret_cast<game::simulation::CBuilding *>(object)); }
+    void VirtualSlot8() override { Slot8(); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return Slot11() ? 1 : 0; }
+    void VirtualSlot12() override { Slot12(); }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZeroSlot13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return Slot14(static_cast<int>(value)); }
+    uint32_t VirtualSlot17(uint32_t value) override { return static_cast<uint32_t>(Slot17(static_cast<int>(value))); }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { SetTarget(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<uint16_t>(id)); return 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { Slot23(object, event); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(KindSlot28()); }
+
     static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794660: the event kind (5) */
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x8u)); } /* +8: the type byte */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x9u)); } /* +9: the race */
@@ -86,7 +104,7 @@ public:
        uninitialised stack byte, MSVC6's empty allocator), the words at +0x17C and +0x17E, the fields +0x270 to +0x298 zeroed, the trader
        (12 bytes, 0x4B1340; null when the allocation gives null) at +0x2AC and +0x2B0 = 0. The only unwind action is the trader's block
        (the operator delete 0x5AFEF6 when its construction throws); the vectors hold nothing to free. */
-    CTradingBuildingRole *Construct();
+    explicit CTradingBuildingRole(Created created);
 
     /* 0x43B4A0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream runs
        first, then the two vectors are made empty, the vptr 0x5C639C is set and the international trader is allocated. A version of 0
@@ -99,13 +117,13 @@ public:
     IBuildingRole *ScalarDeleting(unsigned flags);
 
     /* 0x43B3B0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293E4) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x43CA70 (thiscall, two arguments: the building, the out block; ret 8): virtual slot 5. RunBaseStep (the role's slot 4) on
        the building, StoreBuildingImage with the building's type as the job, StoreBaseImages with its owner player, then for each
        trade pile of pileIds whose object is a pile (kind 0x10) with byte +0x49 = 1, CPile::WriteImageRecord runs on the out block
        (16 bytes further each time, from out + 0x218). */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x43C0B0 (thiscall, one argument: the building; ret 4): virtual slot 7. Chooses the footprint record of the building's race
        and type (848 * (83 * race + type) + 0x68CFB0), then 0x4B16F0 runs on list2AC with the building when list2AC is not null */
@@ -268,7 +286,7 @@ public:
        the fields in the order of the original's dump (see the .cpp): the word at +0x17C, the tables at +0x180, +0x1AB, +0x1D6,
        +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
        entries from +0x2A0 to +0x2A4, the word at +0x17E, the tables, the int at +0x2B0. */
-    void Dump(msvc6::OStream &os);
+    void Dump(msvc6::OStream &os) override;
 
     /* 0x43CD10 (thiscall, one argument: the flag, its low byte; ret 4; not virtual): secondaryTargetId when the flag is nonzero, else primaryTargetId. */
     uint16_t PickTargetWord(uint8_t flag);
@@ -453,11 +471,11 @@ public:
     void TryTradeTarget(game::simulation::CBuilding *building, uint32_t flag);
 
     /* 0x43B3F0 (thiscall, no arguments; ret 0; not virtual): the body of the destructor (the scalar deleting destructor runs it first).
-       Sets the vptr 0x5C639C; when list2AC is set, CInternationalTrader::SetVtableOnly runs on it, it is freed (0x5AFEF6) and cleared;
+       The destructor: when list2AC is set, CInternationalTrader::SetVtableOnly runs on it, it is freed (0x5AFEF6) and cleared;
        the entries at +0x2A0 and the pile ids at +0x264 are freed and their fields cleared, with the pad dwords at +0x26C and +0x2A8;
        the vptr becomes the base's 0x5C4244. The EH frame of the original is not reproduced: it keeps no local object, and the
        callees do not throw. The name is a guess. */
-    void ReleaseOwnedBlocks();
+    ~CTradingBuildingRole() override;
 
     /* 0x43C490 (thiscall, one argument; ret 4; not virtual): the original is a bare `ret 4` (C2 04 00): nothing runs. Called by
        CTradePileRole::Slot3 with the slot 15 result. The class is taken from the code around it (0x43C4A0 is this class), not from a vtable. */

@@ -30,11 +30,36 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CWorkUpBuildingRole : public game::roles::IBuildingRole {
+class CWorkUpBuildingRole : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CWorkUpBuildingRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CWorkUpBuildingRole(Created created) : IBuildingRole(created)
+    {
+        idsAllocator = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+        idsBegin = nullptr;
+        idsEnd = nullptr;
+        idsCap = 0;
+    }
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetTableEntry(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrue() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrue11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(FindIdSlot13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(FindIdSlot14(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOp(static_cast<int>(value)); return 0; }
+    void VirtualSlot18(int32_t value, uint8_t set) override { SetFlag10ForAll(static_cast<int>(value), set); }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Slot19(object, id) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00629478u); } /* the role's type id (slot 0) */
     /* 0x425610 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629478) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x425620 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs the body,
        then frees the object when bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns the object. */
@@ -42,7 +67,7 @@ public:
 
     /* 0x41CF40 (thiscall, no arguments; ret 0): the body of the destructor, not a slot: frees the id list at +0x184, clears
        the list fields and stores the vptr of IBuildingRole (0x5C4244) */
-    void DestroyBody();
+    ~CWorkUpBuildingRole() override;
 
     /* 0x425600 (thiscall, no arguments; ret 0): virtual slot 28, a constant (2). Its meaning is not known. */
     int Kind();
@@ -62,10 +87,10 @@ public:
 
     /* 0x444500 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5, also the slot 5 of CAnimalRanchRole.
        See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x443DF0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-       runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840), then the id vector's (0x41E3C0 path, the free). Then the
+       runs first; its unwind action is the base vptr store (0x41D840), then the id vector's (0x41E3C0 path, the free). Then the
        vptr 0x5C4E30 and the version: 1 (the byte +0x17C is 0) or 2 (a short whose low byte is the byte +0x17C); any other version throws
        the invalid-map exception. Then the word +0x17E, the count and that many words into the id vector. The stack byte stored at +0x180
        by the original (the vector's allocator) is never read. */
@@ -73,7 +98,7 @@ public:
 
     /* 0x443F40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        " 2 ", the byte at +0x17C as an int, the word at +0x17E, the count of the id list and its words. */
-    void Dump(msvc6::OStream &os);
+    void Dump(msvc6::OStream &os) override;
 
     /* 0x444070 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the work-up building (see the .cpp) */
     void Slot6(game::simulation::ObjectBase *obj);

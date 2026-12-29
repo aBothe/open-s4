@@ -53,6 +53,28 @@
 #include "CInputProcessor.hpp"
 #include "msvc6/MsvcListHead.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "game/roles/buildings/CBuildingSiteRole.hpp"
+#include "game/roles/buildings/CSimpleBuildingRole.hpp"
+#include "game/roles/buildings/CWorkUpBuildingRole.hpp"
+#include "game/roles/buildings/CAnimalRanchRole.hpp"
+#include "game/roles/buildings/CProductionBuildingRole.hpp"
+#include "game/roles/buildings/CWorkshopBuildingRole.hpp"
+#include "game/roles/buildings/CGatherBuildingRole.hpp"
+#include "game/roles/buildings/CMineRole.hpp"
+#include "game/roles/buildings/CFarmBuildingRole.hpp"
+#include "game/roles/buildings/CLookoutTowerRole.hpp"
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
+#include "game/roles/buildings/CBarrackRole.hpp"
+#include "game/roles/buildings/CStorageBuildingRole.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
+#include "game/roles/buildings/CResidenceBuildingRole.hpp"
+#include "game/roles/buildings/CCastleRole.hpp"
+#include "game/roles/buildings/CSmallTempleRole.hpp"
+#include "game/roles/buildings/CBigTempleRole.hpp"
+#include "game/roles/buildings/CDarkTempleRole.hpp"
+#include "game/roles/buildings/CEyeCatcherRole.hpp"
+#include "game/roles/buildings/CDarkMushroomFarmRole.hpp"
+#include "game/roles/buildings/CManakopterHallRole.hpp"
 
 using game::BuildingKind;
 
@@ -1278,17 +1300,15 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
     return r;
 }
 
-/* the original's __RTDynamicCast import (0x5B03B0, cdecl: the object, the virtual base offset 0, the source and the target type
-   descriptors, the isReference flag) and the source descriptor 0x626890 (CPersistence) */
-#define CBUILDING_RTDYNAMICCAST msvc6::RTDynamicCast
-
 /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role loader (see CBuilding.hpp). The
-   jump table of the original has 22 entries (types 0..0x15); the entries below are the target type descriptors, in order, read
-   from the exe (the names are the class names in the RTTI: CBuildingSiteRole, CSimpleBuildingRole, CWorkUpBuildingRole,
+   jump table of the original has 22 entries (types 0..0x15); the entries below are the classes of the types, in order (their
+   RTTI names: CBuildingSiteRole, CSimpleBuildingRole, CWorkUpBuildingRole,
    CAnimalRanchRole, CProductionBuildingRole, CWorkshopBuildingRole, CGatherBuildingRole, CMineRole, CFarmBuildingRole,
    CLookoutTowerRole, CMilitaryBuildingRole, CBarrackRole, CStorageBuildingRole, CTradingBuildingRole, CResidenceBuildingRole,
    CCastleRole, CSmallTempleRole, CBigTempleRole, CDarkTempleRole, CEyeCatcherRole, CDarkMushroomFarmRole, CManakopterHallRole).
-   Every case reads the object with the persistence reader 0x4088D0 and casts it with __RTDynamicCast. The original's default
+   Every case reads the object with the persistence reader 0x4088D0 and casts it with __RTDynamicCast; the rebuilt classes have no
+   runtime type data, so the type id is compared (a work-up role may be a ranch, a military role a castle), and a wrong class
+   throws the invalid-map object (the original throws bad_cast). The original's default
    (a type above 0x15) runs the throw code at 0x425CD0 (ThrowUnknownRoleType) without reading the stream. */
 /* 0x425CD0 (cdecl, no arguments; ret 0; does not return): the exception object has only the vtable 0x5C1B88 (what 0x404200
    stores) and is thrown with the throw info 0x60C650, as IAnimatedEntity does for the same exception. */
@@ -1302,20 +1322,30 @@ void game::simulation::CBuilding::ThrowUnknownRoleType()
 
 game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, unsigned type)
 {
-    const void *const kRoleTypeDescriptors[22] = {
-        game::RttiTypes::RoleTarget928(),
-        reinterpret_cast<const void *>(0x006286B8u), reinterpret_cast<const void *>(0x00627B00u),
-        reinterpret_cast<const void *>(0x00627B28u), reinterpret_cast<const void *>(0x00628748u),
-        game::RttiTypes::RoleTarget900(),
-        reinterpret_cast<const void *>(0x00628690u), reinterpret_cast<const void *>(0x006288E8u),
-        reinterpret_cast<const void *>(0x00628728u), reinterpret_cast<const void *>(0x00628670u),
-        reinterpret_cast<const void *>(0x00628770u), reinterpret_cast<const void *>(0x00628140u),
-        reinterpret_cast<const void *>(0x006288C0u),
-        game::RttiTypes::RoleTarget898(),
-        reinterpret_cast<const void *>(0x00628648u), reinterpret_cast<const void *>(0x00628708u),
-        reinterpret_cast<const void *>(0x00628628u), reinterpret_cast<const void *>(0x00628160u),
-        reinterpret_cast<const void *>(0x00628878u), reinterpret_cast<const void *>(0x00628798u),
-        reinterpret_cast<const void *>(0x006286E0u), reinterpret_cast<const void *>(0x00628850u),
+    using namespace game::roles::buildings;
+    const int kRoleTypeIds[22] = {
+        CBuildingSiteRole::GlobalTypeId(),
+        CSimpleBuildingRole::GlobalTypeId(),
+        CWorkUpBuildingRole::GlobalTypeId(),
+        CAnimalRanchRole::GlobalTypeId(),
+        CProductionBuildingRole::GlobalTypeId(),
+        CWorkshopBuildingRole::GlobalTypeId(),
+        CGatherBuildingRole::GlobalTypeId(),
+        CMineRole::GlobalTypeId(),
+        CFarmBuildingRole::GlobalTypeId(),
+        CLookoutTowerRole::GlobalTypeId(),
+        CMilitaryBuildingRole::GlobalTypeId(),
+        CBarrackRole::GlobalTypeId(),
+        CStorageBuildingRole::GlobalTypeId(),
+        CTradingBuildingRole::GlobalTypeId(),
+        CResidenceBuildingRole::GlobalTypeId(),
+        CCastleRole::GlobalTypeId(),
+        CSmallTempleRole::GlobalTypeId(),
+        CBigTempleRole::GlobalTypeId(),
+        CDarkTempleRole::GlobalTypeId(),
+        CEyeCatcherRole::GlobalTypeId(),
+        CDarkMushroomFarmRole::GlobalTypeId(),
+        CManakopterHallRole::GlobalTypeId(),
     };
     if (type > 0x15u) {
         /* the original's default: a throw (0x425CD0, rebuilt as ThrowUnknownRoleType); it does not return */
@@ -1323,9 +1353,15 @@ game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, 
         return nullptr;
     }
     void *const object = S4R_PersistenceRegistry_ReadObject(stream);
-    void *const cast = CBUILDING_RTDYNAMICCAST(object, 0, game::RttiTypes::CPersistence(),
-                                               kRoleTypeDescriptors[type], 1);
-    return reinterpret_cast<game::roles::IBuildingRole *>(cast);
+    game::roles::IBuildingRole *const role = static_cast<game::roles::IBuildingRole *>(object);
+    if (role != nullptr) {
+        const int id = role->TypeId();
+        const bool derived = (type == 2u && id == CAnimalRanchRole::GlobalTypeId())
+                          || (type == 10u && id == CCastleRole::GlobalTypeId());
+        if (id != kRoleTypeIds[type] && !derived)
+            ThrowUnknownRoleType();
+    }
+    return role;
 }
 
 /* 0x425A40 (cdecl, two arguments; ret 0): the thunk */

@@ -33,6 +33,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/CGroupMgr.hpp"
+#include "game/roles/buildings/CBuildingSiteRole.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
@@ -58,10 +59,11 @@ void *DynamicCast(const void *obj, const void *src, const void *dst)
     return msvc6::RTDynamicCast(obj, 0, src, dst, 0);
 }
 
-/* the role of an object cast to dst (src is the role class 0x627AE0 for every use of this helper) */
-void *RoleCast(const ObjectBase *obj, const void *dst)
+/* the role of an object as the role class Role, or null (the original's __RTDynamicCast from IBuildingRole) */
+template <class Role>
+Role *RoleCast(const ObjectBase *obj)
 {
-    return DynamicCast(RoleOf(obj), game::RttiTypes::RoleSource(), dst);
+    return game::roles::RoleCast<Role>(RoleOf(obj));
 }
 
 } /* namespace */
@@ -125,7 +127,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj == nullptr || obj->HasNoFlag(game::simulation::ObjectFlags::UnderConstruction))
             break;
-        void *cast = RoleCast(obj, game::RttiTypes::RoleTarget928());
+        void *cast = RoleCast<game::roles::buildings::CBuildingSiteRole>(obj);
         if (cast != nullptr)
             reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(cast, 9))(cast);
         break;
@@ -135,8 +137,8 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *second = CObjectList::BuildingWithoutField14Bit4000000(lParam);
         if (first == nullptr || second == nullptr)
             break;
-        void *castFirst = RoleCast(first, game::RttiTypes::RoleTarget898());
-        void *castSecond = RoleCast(second, game::RttiTypes::RoleTarget898());
+        void *castFirst = RoleCast<game::roles::buildings::CTradingBuildingRole>(first);
+        void *castSecond = RoleCast<game::roles::buildings::CTradingBuildingRole>(second);
         if (castFirst == nullptr || castSecond == nullptr)
             break;
         static_cast<game::roles::buildings::CTradingBuildingRole *>(castFirst)->SetWord17C(static_cast<uint32_t>(lParam));
@@ -146,7 +148,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
-        void *cast = RoleCast(obj, game::RttiTypes::RoleTarget898());
+        void *cast = RoleCast<game::roles::buildings::CTradingBuildingRole>(obj);
         if (cast == nullptr)
             break;
         static_cast<game::roles::buildings::CTradingBuildingRole *>(cast)->AddToTable180(static_cast<uint32_t>(wParam & 0xFFFFu), static_cast<int32_t>(lParam));
@@ -156,7 +158,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj == nullptr)
             break;
-        void *cast = RoleCast(obj, game::RttiTypes::RoleTarget898());
+        void *cast = RoleCast<game::roles::buildings::CTradingBuildingRole>(obj);
         if (cast == nullptr)
             break;
         static_cast<game::roles::buildings::CTradingBuildingRole *>(cast)->NotifyOwnerList(lParam);
@@ -166,7 +168,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj == nullptr)
             break;
-        void *cast = RoleCast(obj, game::RttiTypes::RoleTarget898());
+        void *cast = RoleCast<game::roles::buildings::CTradingBuildingRole>(obj);
         if (cast == nullptr)
             break;
         static_cast<game::roles::buildings::CTradingBuildingRole *>(cast)->RefreshTable1D6Entry(static_cast<uint32_t>(lParam));
@@ -287,7 +289,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     }
     case engine::EvnEventType::kCancelWorkshopVehicle: { /* slot 19: the original reads the role without a null check (kept) */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
-        void *cast = RoleCast(obj, game::RttiTypes::RoleTarget900());
+        void *cast = RoleCast<game::roles::buildings::CWorkshopBuildingRole>(obj);
         if (cast != nullptr)
             static_cast<game::roles::buildings::CWorkshopBuildingRole *>(cast)->ReleaseHolder();
         break;
@@ -353,7 +355,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
-        void *cast = RoleCast(obj, game::RttiTypes::RoleTarget900());
+        void *cast = RoleCast<game::roles::buildings::CWorkshopBuildingRole>(obj);
         if (cast != nullptr)
             static_cast<game::roles::buildings::CWorkshopBuildingRole *>(cast)->AdjustField194(wParam & 0xFFFFu, static_cast<int32_t>(lParam));
         break;
@@ -385,7 +387,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
-        void *cast = RoleCast(obj, reinterpret_cast<const void *>(0x006288C0u));
+        void *cast = RoleCast<game::roles::buildings::CStorageBuildingRole>(obj);
         if (cast != nullptr)
             static_cast<game::roles::buildings::CStorageBuildingRole *>(cast)->SetKeyState(wParam & 0xFFFFu, lParam);
         break;
@@ -399,7 +401,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             if (cell != nullptr)
                 static_cast<game::ecosector::CEcoSector *>(cell)->AddToBytes358(wParam & 0xFFFFu, lParam);
         } else {
-            void *cast = RoleCast(obj, reinterpret_cast<const void *>(0x00628878u));
+            void *cast = RoleCast<game::roles::buildings::CDarkTempleRole>(obj);
             if (cast != nullptr)
                 static_cast<game::roles::buildings::CDarkTempleRole *>(cast)->UpdateCounter(
                     static_cast<int32_t>(wParam & 0xFFFFu), static_cast<int32_t>(lParam));
@@ -436,7 +438,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
-        void *cast = RoleCast(obj, game::RttiTypes::RoleTarget898());
+        void *cast = RoleCast<game::roles::buildings::CTradingBuildingRole>(obj);
         if (cast == nullptr)
             break;
         const uint32_t packed = (wParam & 0xFFFFFF00u) | (lParam != 0 ? 1u : 0u);
@@ -444,13 +446,11 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         break;
     }
     case 0x13BB: { /* slot 33: the cheat object's slot 3 with the sender */
-        void *mgr = static_cast<void *>(game::cheats::CHJBMgr::Current());
-        static_cast<game::cheats::CHJBMgr *>(mgr)->CallAsk(sender);
+        game::cheats::CHJBMgr::Current()->Ask(static_cast<int>(sender));
         break;
     }
     case 0x13BC: { /* slot 34: the cheat object's slot 4 with the sender and wParam */
-        void *mgr = static_cast<void *>(game::cheats::CHJBMgr::Current());
-        static_cast<game::cheats::CHJBMgr *>(mgr)->CallAnswer(sender, wParam);
+        game::cheats::CHJBMgr::Current()->Answer(static_cast<int>(sender), wParam != 0);
         break;
     }
     default:

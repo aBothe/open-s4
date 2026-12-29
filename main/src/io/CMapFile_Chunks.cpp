@@ -92,13 +92,11 @@ void CMapFile::WriteHeader(const char *name)
 void CMapFile::WriteObjectChunk(unsigned id, unsigned a, void *obj, unsigned zero)
 {
     io::stream::CMemStream s;
-    s.InitDefault();
     s.InitEmpty();
     ((void (CC_STDCALL *)(void *, void *))VFUNC(obj, 1))(obj, &s);
     s.InitOwned(true);
     ((void (CC_STDCALL *)(void *, void *))VFUNC(obj, 1))(obj, &s);
     WriteChunk(id, a, s.size, s.base, zero);
-    s.Dtor();
 }
 
 /* hook entry points (the original addresses are in the members' comments) */

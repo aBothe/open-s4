@@ -24,11 +24,27 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CSimpleBuildingRole : public IBuildingRole {
+class CSimpleBuildingRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CSimpleBuildingRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CSimpleBuildingRole(Created created) : IBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Step(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetType(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrueSlot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return ReturnZeroSlot13(static_cast<int>(value)); }
+    uint32_t VirtualSlot14(int32_t value) override { return ReturnZeroSlot14(static_cast<int>(value)); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Slot19(object, id) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(ReturnOneSlot28()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006293D8u); } /* the role's type id (slot 0) */
-    /* 0x4255F0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr (0x5C4244) */
-    void Destruct();
 
     /* 0x4255D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs the body, then
        frees the object (0x5AFEF6) when bit 0 of the flags is set. Returns the object. */
@@ -36,14 +52,14 @@ public:
 
     /* 0x438990 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1, then
        the byte at +0x17C as an int, each written between the stream's spaces (" 1 " and then " " the byte " ") */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
     /* 0x438900 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
-       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4EB4, the
+       (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C4EB4, the
        version (must be 1) and searchCooldown (read as a short, the low byte kept). */
     CSimpleBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425590 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293D8) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x425580 (thiscall, no arguments; ret 0): virtual slot 28, returns 1 */
     int ReturnOneSlot28();
@@ -67,7 +83,7 @@ public:
 
     /* 0x4255A0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     /* 0x4390B0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
     bool ReturnTrueSlot10();
 
     /* 0x4255B0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */

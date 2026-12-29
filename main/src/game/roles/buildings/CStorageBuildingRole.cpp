@@ -48,19 +48,18 @@ namespace roles {
 namespace buildings {
 
 /* 0x439E00 (thiscall, no arguments; ret 0): the destructor body */
-void CStorageBuildingRole::DestructorBody()
+CStorageBuildingRole::~CStorageBuildingRole()
 {
     CALL_OPERATOR_DELETE((void *)ids);
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x439DE0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2 */
 game::roles::IBuildingRole *CStorageBuildingRole::ScalarDeleting(unsigned flags)
 {
-    DestructorBody();
+    this->CStorageBuildingRole::~CStorageBuildingRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE((void *)this);
     return this;
@@ -638,13 +637,13 @@ CC_THISCALL game::roles::IBuildingRole *S4R_CStorageBuildingRole_ScalarDeleting(
 
 CC_THISCALL void S4R_CStorageBuildingRole_DestructorBody(game::roles::buildings::CStorageBuildingRole *self)
 {
-    self->DestructorBody();
+    self->game::roles::buildings::CStorageBuildingRole::~CStorageBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CStorageBuildingRole_TypeId(game::roles::buildings::CStorageBuildingRole *self)
 {
-    int r = self->TypeId();
+    int r = self->game::roles::buildings::CStorageBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -690,7 +689,7 @@ CC_THISCALL void S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CSt
 
 CC_THISCALL void S4R_CStorageBuildingRole_Dump(game::roles::buildings::CStorageBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CStorageBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -704,7 +703,7 @@ CC_THISCALL int S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CSto
 CC_THISCALL void S4R_CStorageBuildingRole_StepAndDraw(game::roles::buildings::CStorageBuildingRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CStorageBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -816,7 +815,7 @@ void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorag
 }
 
 /* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-   runs first (state 0: IBuildingRole::SetVtableOnly, 0x41D840). Then the id vector at +0x1AC is cleared (its allocator byte, the low
+   runs first (state 0: the base vptr store, 0x41D840). Then the id vector at +0x1AC is cleared (its allocator byte, the low
    byte of the stream argument slot, is stored as 0 and never read); the state-1 guard frees the id vector (0x41E3C0 does that), then
    the vptr (0x5C6244). The version must be exactly 1. Then the int at +0x17C, the count of the 43 bytes (read and not checked), and the
    count N of the bytes: when N is above 43 a temporary buffer of N bytes is filled with the low bytes of N shorts and its first 43 bytes
@@ -826,7 +825,6 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
 {
     LoadFromStream(stream);
 
-    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
     idsAllocator = 0; /* the uninitialized allocator byte of the id vector; never read */
     ids = nullptr;
     idsEnd = nullptr;
@@ -837,7 +835,6 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
         idsEnd = nullptr;
         idsCap = nullptr;
     });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C6244u;
 
     unsigned version = 0;
     stream >> (&version);
@@ -878,15 +875,13 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
     }
 
     onIds.Dismiss();
-    onBase.Dismiss();
     return this;
 }
 
 /* 0x439D00 (thiscall, no arguments; ret 0; returns this): see CStorageBuildingRole.hpp */
-game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBuildingRole::Construct()
+game::roles::buildings::CStorageBuildingRole::CStorageBuildingRole(Created created)
+    : IBuildingRole(created)
 {
-    S4R_RoleBaseConstruct428D10(this);
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C6244u;
     /* the allocator byte of the id vector: the original stores an uninitialised stack byte here (MSVC6's empty allocator), so 0 */
     idsAllocator = 0;
     for (int i = 0; i < 0x2B; ++i)
@@ -895,13 +890,12 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
-    return this;
 }
 
 /* 0x439D00 (thiscall, no arguments; ret 0; returns this): thunk to CStorageBuildingRole::Construct */
 game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_Construct(game::roles::buildings::CStorageBuildingRole *self)
 {
-    game::roles::buildings::CStorageBuildingRole *const result = self->Construct();
+    game::roles::buildings::CStorageBuildingRole *const result = ::new (self) game::roles::buildings::CStorageBuildingRole(game::roles::IBuildingRole::Created{});
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
     return result;
 }
@@ -909,7 +903,7 @@ game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRo
 /* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): thunk to CStorageBuildingRole::ConstructForLoad */
 game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_ConstructForLoad(game::roles::buildings::CStorageBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CStorageBuildingRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CStorageBuildingRole *result = (::new (self) game::roles::buildings::CStorageBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

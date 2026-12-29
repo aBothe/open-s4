@@ -43,19 +43,18 @@ namespace roles {
 namespace buildings {
 
 /* 0x41D700 (thiscall, no arguments; ret 0): the destructor body */
-void CBarrackRole::DestructorBody()
+CBarrackRole::~CBarrackRole()
 {
     CALL_OPERATOR_DELETE((void *)ids);
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x41D6E0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2 */
 game::roles::IBuildingRole *CBarrackRole::ScalarDeleting(unsigned flags)
 {
-    DestructorBody();
+    this->CBarrackRole::~CBarrackRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE((void *)this);
     return this;
@@ -152,13 +151,13 @@ CC_THISCALL game::roles::IBuildingRole *S4R_CBarrackRole_ScalarDeleting(game::ro
 
 CC_THISCALL void S4R_CBarrackRole_DestructorBody(game::roles::buildings::CBarrackRole *self)
 {
-    self->DestructorBody();
+    self->game::roles::buildings::CBarrackRole::~CBarrackRole();
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CBarrackRole_TypeId(game::roles::buildings::CBarrackRole *self)
 {
-    int r = self->TypeId();
+    int r = self->game::roles::buildings::CBarrackRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -192,7 +191,7 @@ CC_THISCALL uint8_t S4R_CBarrackRole_ReturnTrueSlot19(game::roles::buildings::CB
 
 CC_THISCALL void S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CBarrackRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -254,7 +253,7 @@ void game::roles::buildings::CBarrackRole::StepAndDraw(game::simulation::CBuildi
 CC_THISCALL void S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CBarrackRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -616,7 +615,7 @@ int32_t CC_CDECL S4R_CBarrackRole_StepPriority(int32_t kind)
 }
 
 /* 0x41D740 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-   runs first (state 0: IBuildingRole::SetVtableOnly, 0x41D840). Then the allocator byte of the id vector at +0x180 (the low byte of the
+   runs first (state 0: the base vptr store, 0x41D840). Then the allocator byte of the id vector at +0x180 (the low byte of the
    stream argument slot, uninitialized) is stored as 0 here and never read; the vector's three pointers are cleared; the state-1 guard
    frees the id vector (as the original's vector destructor 0x41E3C0 does); the vptr (0x5C439C). The version must be exactly 3 (else the
    invalid-map exception). The mode byte (+0x17C, the low byte of a short), the count (the low byte of a short, 0 to 255), then that many
@@ -625,7 +624,6 @@ game::roles::buildings::CBarrackRole *game::roles::buildings::CBarrackRole::Cons
 {
     LoadFromStream(stream);
 
-    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
     idsAllocatorByte = 0; /* the uninitialized allocator byte of the id vector; never read */
     ids = nullptr;
     idsEnd = nullptr;
@@ -636,7 +634,6 @@ game::roles::buildings::CBarrackRole *game::roles::buildings::CBarrackRole::Cons
         idsEnd = nullptr;
         idsCap = nullptr;
     });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C439Cu;
 
     unsigned version = 0;
     stream >> (&version);
@@ -657,14 +654,13 @@ game::roles::buildings::CBarrackRole *game::roles::buildings::CBarrackRole::Cons
     }
 
     onIds.Dismiss();
-    onBase.Dismiss();
     return this;
 }
 
 /* 0x41D740 (thiscall, one argument: the stream; ret 4; returns this): thunk to CBarrackRole::ConstructForLoad */
 game::roles::buildings::CBarrackRole *CC_THISCALL S4R_CBarrackRole_ConstructForLoad(game::roles::buildings::CBarrackRole *self, void *stream)
 {
-    game::roles::buildings::CBarrackRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CBarrackRole *result = (::new (self) game::roles::buildings::CBarrackRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

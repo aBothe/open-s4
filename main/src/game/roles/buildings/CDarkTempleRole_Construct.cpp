@@ -5,7 +5,7 @@
    +0x1B0, and stores the vptr 0x5C540C. Then, once per process (the flag byte at 0x72C344), it sets the flag, zeroes the 67 bytes of the
    index table at 0x72C2E4 and the six dwords of the entry table at 0x72C32C, and for each of the six keys of 0x5C53F0 that is above 0:
    the byte at 0x72C2E4 + key gets the index, and the AI manager's virtual slot 13 (0x34) with the key gives the entry at the index.
-   The unwind action is IBuildingRole::SetVtableOnly, as in ConstructForLoad (the original's exception frame 0x5B2916 is not rebuilt). */
+   The unwind action is the base vptr store, as in ConstructForLoad (the original's exception frame 0x5B2916 is not rebuilt). */
 #include "s4.h"
 #include "msvc6.h"
 #include "UnwindGuard.hpp"
@@ -52,21 +52,16 @@ void FillDarkTempleTables()
 namespace game::roles::buildings {
 
 /* 0x42E7D0 (thiscall, no arguments; ret 0; returns this): see the file header */
-CDarkTempleRole *CDarkTempleRole::Construct()
+CDarkTempleRole::CDarkTempleRole(Created created)
+    : IBuildingRole(created)
 {
-    S4R_RoleBaseConstruct428D10(this);
-
-    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
     mode = 0; /* the original stores an uninitialised local byte here; it is never read */
     itemsBegin = nullptr;
     itemsEnd = nullptr;
     itemsCap = nullptr;
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C540Cu;
 
     if (*reinterpret_cast<uint8_t *>(kTablesInitFlag) == 0)
         FillDarkTempleTables();
-    onBase.Dismiss();
-    return this;
 }
 
 } /* namespace game::roles::buildings */
@@ -74,7 +69,7 @@ CDarkTempleRole *CDarkTempleRole::Construct()
 /* 0x42E7D0 (thiscall, no arguments; ret 0; returns this): the hook thunk of CDarkTempleRole::Construct */
 game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_Construct(game::roles::buildings::CDarkTempleRole *self)
 {
-    game::roles::buildings::CDarkTempleRole *const result = self->Construct();
+    game::roles::buildings::CDarkTempleRole *const result = ::new (self) game::roles::buildings::CDarkTempleRole(game::roles::IBuildingRole::Created{});
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
     return result;
 }

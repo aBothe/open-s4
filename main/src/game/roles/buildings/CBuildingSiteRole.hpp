@@ -50,8 +50,28 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CBuildingSiteRole : public IBuildingRole {
+class CBuildingSiteRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CBuildingSiteRole() {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetFrameTable(object); }
+    void VirtualSlot8() override { Slot8(); }
+    void VirtualSlot9() override { Slot9(); }
+    uint8_t VirtualSlot10() override { return ReturnTrue() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return CrushBuilding() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(Stock(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(PileIdOf(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return ReturnTrueSlot19(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(id)) ? 1 : 0; }
+    void VirtualSlot20(int32_t value) override { Init(static_cast<int>(value)); }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    void DeliverForBuilding(game::simulation::CBuilding *building) override { SendDeliveries(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    int32_t RoleKind() override { return static_cast<int32_t>(ReturnZero()); }
+
     static const float &ProgressZero() { static const float value = 0x0.0p+0f; /* 0 */ return value; } /* float constant used as the zero operand of ProgressPercent (guess) */
     static const float &ProgressK2() { static const float value = 0x1.47ae140000000p-7f; /* 0.009999999776 */ return value; } /* float constant of ProgressPercent (guess) */
     static const float &ProgressK3() { static const float value = 0x1.9000000000000p+6f; /* 100 */ return value; } /* float constant of ProgressPercent (guess) */
@@ -84,22 +104,20 @@ public:
     static uint8_t &StatFlag1B8() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x20u)); } /* +0x20: the site's claimMode */
     /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. Calls the base constructor
        0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; gridSlot = -1 and nextItem = 1 */
-    CBuildingSiteRole *Construct();
+    explicit CBuildingSiteRole(Created created);
 
     /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor (the save load).
        Calls the base stream constructor 0x428D70 (IBuildingRole::LoadFromStream, hooked), stores the vptr, reads the version (1), the fields and the
        float token at +0x1C4 */
     CBuildingSiteRole *ConstructFromStream(msvc6::IStream &stream);
 
-    /* 0x42A950 (thiscall, no arguments; ret 0): the destructor body. Stores the base vptr 0x5C4244 (IBuildingRole) */
-    void Destruct();
 
     /* 0x42A930 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting destructor.
        Runs Destruct and, with bit 0 of the flags, frees the block (0x5AFEF6, cdecl) */
     CBuildingSiteRole *ScalarDeleting(unsigned flags);
 
     /* 0x42A900 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628974) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x42A910 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     bool ReturnTrue();
@@ -110,7 +128,7 @@ public:
     /* 0x42ACB0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (0x429070, IBuildingRole::Dump)
        first, then the fields in the original's order, each as ' ' value ' ' (the bytes as int, the words as unsigned short, the flags
        as bool). The float at +0x1C4 is written by OStream::OutFloatBits (the NaN and infinity zeroing is there). See the .cpp */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
 
     /* 0x42A920 (thiscall, two arguments; ret 8): virtual slot 23, no-op */
     void NoOpSlot23(int a, int b);
@@ -129,7 +147,7 @@ public:
     void Slot3(game::simulation::ObjectBase *obj);
 
     /* 0x42B2F0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. See the .cpp */
     void SetFrameTable(game::simulation::ObjectBase *obj);

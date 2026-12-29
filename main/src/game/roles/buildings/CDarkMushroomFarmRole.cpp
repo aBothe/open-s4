@@ -43,16 +43,10 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-/* 0x425A30 (thiscall, no arguments; ret 0): the destructor body (the role owns no blocks) */
-void CDarkMushroomFarmRole::DestructorBody()
-{
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
-}
-
 /* 0x425A10 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2 */
 game::roles::IBuildingRole *CDarkMushroomFarmRole::ScalarDeleting(unsigned flags)
 {
-    DestructorBody();
+    this->CDarkMushroomFarmRole::~CDarkMushroomFarmRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE((void *)this);
     return this;
@@ -152,7 +146,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Dump(msvc6::OStream &stream)
 CC_THISCALL void S4R_CDarkMushroomFarmRole_StepAndDraw(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CDarkMushroomFarmRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -170,7 +164,7 @@ CC_THISCALL void S4R_CDarkMushroomFarmRole_Slot3(game::roles::buildings::CDarkMu
 
 CC_THISCALL void S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CDarkMushroomFarmRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -183,13 +177,13 @@ CC_THISCALL game::roles::IBuildingRole *S4R_CDarkMushroomFarmRole_ScalarDeleting
 
 CC_THISCALL void S4R_CDarkMushroomFarmRole_DestructorBody(game::roles::buildings::CDarkMushroomFarmRole *self)
 {
-    self->DestructorBody();
+    self->game::roles::buildings::CDarkMushroomFarmRole::~CDarkMushroomFarmRole();
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CDarkMushroomFarmRole_TypeId(game::roles::buildings::CDarkMushroomFarmRole *self)
 {
-    int r = self->TypeId();
+    int r = self->game::roles::buildings::CDarkMushroomFarmRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -580,13 +574,11 @@ void game::roles::buildings::CDarkMushroomFarmRole::CounterEventSlot30(game::sim
 }
 
 /* 0x42DB10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CDarkMushroomFarmRole.hpp). The
-   base load IBuildingRole::LoadFromStream runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). */
+   base load IBuildingRole::LoadFromStream runs first; its unwind action is the base vptr store (0x41D840). */
 game::roles::buildings::CDarkMushroomFarmRole *game::roles::buildings::CDarkMushroomFarmRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
 
-    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(0x005C4908u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -594,13 +586,12 @@ game::roles::buildings::CDarkMushroomFarmRole *game::roles::buildings::CDarkMush
         game::persistence::ThrowInvalidEntityVersion();
     for (int32_t &word : words180)
         stream >> (&word);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::buildings::CDarkMushroomFarmRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ConstructForLoad(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream)
 {
-    game::roles::buildings::CDarkMushroomFarmRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CDarkMushroomFarmRole *result = (::new (self) game::roles::buildings::CDarkMushroomFarmRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

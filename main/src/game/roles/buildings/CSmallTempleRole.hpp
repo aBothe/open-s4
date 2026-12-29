@@ -25,17 +25,36 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CSmallTempleRole : public IBuildingRole {
+class CSmallTempleRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CSmallTempleRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CSmallTempleRole(Created created) : IBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetEntry(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrue() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrue11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZero13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(Word17C(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOp17(static_cast<int>(value)); return 0; }
+    void VirtualSlot18(int32_t value, uint8_t set) override { SetFlag10(static_cast<int>(value), set != 0); }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Slot19(object, id) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006293DCu); } /* the role's type id (slot 0) */
     /* 0x4257E0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293DC) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x439970 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5, the drawing of the building into
        the out block: the base step, the building image (0x586370) with the object's tribe and word +0x0C, the player's colour
        at +0x2CB, the level image (0x586770) at +0x68..+0x74 when the level is set, the base images (0x429930), the target's
        image at +0xC8 when byte +0x1D is 1, and the pile record at +0x218 when the object at word +0x17C is a pile with byte +0x49 1. */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x439590 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the piles of the temple: the base init
        (0x42A160), then the active flag and dword +0x180 and word +0x17C are cleared; for each of the entry's records (count
@@ -64,9 +83,9 @@ public:
 
     /* 0x4394D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump: the base dump, then the
        constant 1 (unsigned), the word at +0x17C and the dword at +0x180 */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
     /* 0x439430 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
-       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4A10, the
+       (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C4A10, the
        version (must be 1), the word servedPileId and the dword dword180. */
     CSmallTempleRole *ConstructForLoad(msvc6::IStream &stream);
 

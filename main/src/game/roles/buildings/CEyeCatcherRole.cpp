@@ -50,17 +50,11 @@ int CEyeCatcherRole::Kind()
     return EYE_KIND;
 }
 
-/* 0x425990 (thiscall, no arguments; ret 0): the destructor body */
-void CEyeCatcherRole::Destruct()
-{
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
-}
-
 /* 0x425970 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
 CEyeCatcherRole *CEyeCatcherRole::ScalarDeleting(unsigned flags)
 {
     CEyeCatcherRole *self = this;
-    self->Destruct();
+    this->CEyeCatcherRole::~CEyeCatcherRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(self);
     return self;
@@ -175,7 +169,7 @@ void CEyeCatcherRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 
 CC_THISCALL int S4R_CEyeCatcherRole_TypeId(game::roles::buildings::CEyeCatcherRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CEyeCatcherRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -196,7 +190,7 @@ CC_THISCALL game::roles::buildings::CEyeCatcherRole *S4R_CEyeCatcherRole_ScalarD
 
 CC_THISCALL void S4R_CEyeCatcherRole_Destruct(game::roles::buildings::CEyeCatcherRole *self)
 {
-    self->Destruct();
+    self->game::roles::buildings::CEyeCatcherRole::~CEyeCatcherRole();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -209,7 +203,7 @@ CC_THISCALL void S4R_CEyeCatcherRole_SetTypeEntry(game::roles::buildings::CEyeCa
 CC_THISCALL void S4R_CEyeCatcherRole_StepAndDraw(game::roles::buildings::CEyeCatcherRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CEyeCatcherRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -267,7 +261,7 @@ CC_THISCALL void S4R_CEyeCatcherRole_NoOpSlot23(game::roles::buildings::CEyeCatc
 
 CC_THISCALL void S4R_CEyeCatcherRole_Dump(game::roles::buildings::CEyeCatcherRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CEyeCatcherRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -278,25 +272,22 @@ CC_THISCALL void S4R_CEyeCatcherRole_Slot22(game::roles::buildings::CEyeCatcherR
 }
 
 /* 0x42F970 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-   runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vptr and the version (must be 1). */
+   runs first; its unwind action is the base vptr store (0x41D840). Then the vptr and the version (must be 1). */
 game::roles::buildings::CEyeCatcherRole *game::roles::buildings::CEyeCatcherRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
 
-    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = kVtable;
 
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::buildings::CEyeCatcherRole *CC_THISCALL S4R_CEyeCatcherRole_ConstructForLoad(game::roles::buildings::CEyeCatcherRole *self, void *stream)
 {
-    game::roles::buildings::CEyeCatcherRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CEyeCatcherRole *result = (::new (self) game::roles::buildings::CEyeCatcherRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

@@ -25,24 +25,10 @@ namespace {
 /* 0x425870 (thiscall, one argument: the flags; ret 4) */
 CCastleRole *CCastleRole::ScalarDeleting(unsigned flags)
 {
-    ReleaseBuffers();
+    this->CCastleRole::~CCastleRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE(this);
     return this;
-}
-
-/* 0x425890 (thiscall, no arguments; ret 0) */
-void CCastleRole::ReleaseBuffers()
-{
-    CALL_OPERATOR_DELETE(idsBegin);
-    idsBegin = nullptr;
-    idsEnd = nullptr;
-    idsCap = nullptr;
-    CALL_OPERATOR_DELETE(buffer19C);
-    buffer19C = nullptr;
-    field1A0 = 0;
-    field1A4 = 0;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x425860 (thiscall, no arguments; ret 0) */
@@ -73,14 +59,14 @@ void game::roles::buildings::CCastleRole::StepAndDraw(game::simulation::CBuildin
     GetBuildingImage(resources::CGfxManager::Current(), &record, building.Race(), building.type, 1,
                      reinterpret_cast<void *>(CASTLE_JOBS));
     const uint32_t savedWord20 = record.word20;
-    reinterpret_cast<CMilitaryBuildingRole *>(this)->StepAndDraw(building, record);
+    CMilitaryBuildingRole::StepAndDraw(building, record);
     record.word20Backup = savedWord20;
 }
 
 /* 0x42DA00 (thiscall, one argument: the object; ret 4) */
 void CCastleRole::Slot6(game::simulation::ObjectBase *object)
 {
-    S4R_CMilitaryBuildingRole_Slot6(reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(this), object);
+    CMilitaryBuildingRole::Slot6(object);
     percent1B9 = CASTLE_PERCENT_FULL;
     percent1BB = CASTLE_PERCENT_FULL;
     percent1BD = CASTLE_PERCENT_FULL;
@@ -110,7 +96,7 @@ int32_t CCastleRole::FindEmptyIdSlot(uint32_t kind)
 /* 0x42DA80 (thiscall, one argument: size; ret 4; returns the military role's slot 27) */
 int CCastleRole::Slot27(int size)
 {
-    int result = S4R_CMilitaryBuildingRole_Slot27(reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(this), size);
+    int result = CMilitaryBuildingRole::Slot27(size);
     S4R_NO_TAIL_JUMP();   /* no tail jump: the thunk must end in its own ret 4 */
     return result;
 }
@@ -119,30 +105,24 @@ int CCastleRole::Slot27(int size)
 }
 }
 
-/* 0x431D70 (thiscall, one argument: the stream; ret 4) */
-using MilitaryStreamConstructor = void(CC_THISCALL *)(void *, void *);
-const uint32_t MILITARY_STREAM_CONSTRUCTOR = 0x00431D70u;
-#define CASTLE_VTABLE ((void *)0x005C4A94u)
-
 /* 0x42D990 (thiscall, one argument: the stream; ret 4; returns the object) */
 game::roles::buildings::CCastleRole *game::roles::buildings::CCastleRole::ConstructFromStream(msvc6::IStream &stream)
 {
-    reinterpret_cast<MilitaryStreamConstructor>(MILITARY_STREAM_CONSTRUCTOR)(this, &stream);
-    vtable = CASTLE_VTABLE;
+    CMilitaryBuildingRole::ConstructForLoad(stream); /* 0x431D70 */
     return this;
 }
 
 /* 0x42D9B0 (thiscall, one argument: the stream; ret 4): the original tail-jumps to the military dump */
 void game::roles::buildings::CCastleRole::Dump(msvc6::OStream &stream)
 {
-    reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(this)->Dump(stream);
+    CMilitaryBuildingRole::Dump(stream);
 }
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
 CC_THISCALL void S4R_CCastleRole_Dump(game::roles::buildings::CCastleRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CCastleRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -155,13 +135,13 @@ CC_THISCALL game::roles::buildings::CCastleRole *S4R_CCastleRole_ScalarDeleting(
 
 CC_THISCALL void S4R_CCastleRole_ReleaseBuffers(game::roles::buildings::CCastleRole *self)
 {
-    self->ReleaseBuffers();
+    self->game::roles::buildings::CCastleRole::~CCastleRole();
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CCastleRole_TypeId(game::roles::buildings::CCastleRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CCastleRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -189,7 +169,7 @@ CC_THISCALL void S4R_CCastleRole_SetEntry(game::roles::buildings::CCastleRole *s
 CC_THISCALL void S4R_CCastleRole_StepAndDraw(game::roles::buildings::CCastleRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CCastleRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -208,7 +188,7 @@ CC_THISCALL int S4R_CCastleRole_Slot27(game::roles::buildings::CCastleRole *self
 
 CC_THISCALL game::roles::buildings::CCastleRole *S4R_CCastleRole_ConstructFromStream(game::roles::buildings::CCastleRole *self, void *stream)
 {
-    auto result = self->ConstructFromStream(*(msvc6::IStream *)stream);
+    auto result = (::new (self) game::roles::buildings::CCastleRole)->ConstructFromStream(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }

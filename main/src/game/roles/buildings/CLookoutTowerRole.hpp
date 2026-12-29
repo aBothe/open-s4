@@ -25,20 +25,38 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CLookoutTowerRole : public IBuildingRole {
+class CLookoutTowerRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CLookoutTowerRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CLookoutTowerRole(Created created) : IBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { RunState(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Start(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetEntry(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrue() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrue11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZero13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(ReturnZero14(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOp17(static_cast<int>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return StartTask(object, static_cast<int>(id)) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<int>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB4u); } /* the role's type id (slot 0) */
     /* 0x425730 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB4) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x425720 (thiscall, no arguments; ret 0): virtual slot 28, the lookout tower's kind number (9) */
     int Kind();
 
     /* 0x430D30 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump: the base dump, then the constant 1
        and the flag at +0x17C */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
     /* 0x430CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
-       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4C20, the
+       (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C4C20, the
        version (must be 1) and the bool enemySighted. */
     CLookoutTowerRole *ConstructForLoad(msvc6::IStream &stream);
 
@@ -52,7 +70,7 @@ public:
 
     /* 0x430F30 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5, one animation step: the base step
        of the object (slot 4), the job counters of the job table at +0x4C (0x586370), then 0x429930 */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x430DD0 (thiscall, one argument: the object; ret 4): virtual slot 6, the start of the role: active = 1, the object's
        task 2, the flag at +0x17C = 0, and slot 22 when the object has the flag 0x200 */

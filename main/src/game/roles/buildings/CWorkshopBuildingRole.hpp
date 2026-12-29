@@ -30,8 +30,27 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CWorkshopBuildingRole : public IBuildingRole {
+class CWorkshopBuildingRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CWorkshopBuildingRole() {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Step(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetTableEntry(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return Slot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return FindIdWhereValue(static_cast<int>(value)); }
+    uint32_t VirtualSlot14(int32_t value) override { return FindIdWhereValue(static_cast<int>(value)); }
+    uint8_t VirtualSlot15(int32_t value) override { return HasIdWhereValue(static_cast<int>(value)) ? 1 : 0; }
+    uint32_t VirtualSlot16(int32_t value) override { return FindIdWhereValueAndByteSum(static_cast<int>(value)); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    void VirtualSlot18(int32_t value, uint8_t set) override { SetIdsFlag10(static_cast<int>(value), set); }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Slot19(object, id) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(KindSlot28()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00629474u); } /* the role's type id (slot 0) */
 
     /* 0x4428D0 (thiscall, no arguments; ret 0; returns this): the constructor. Runs the base constructor (0x428D10, rebuilt as
@@ -39,10 +58,10 @@ public:
        uninitialized stack dword there; the byte is not read, so this port stores 0), zeroes the id vector (+0x188, +0x18C, +0x190),
        stores the vptr 0x5C64F4 and calls ResetState (0x442D40). The original's SEH frame is not reproduced: after the base
        constructor nothing in the body can throw (ResetState only writes memory), so there is no unwind action to run. */
-    CWorkshopBuildingRole *Construct();
+    explicit CWorkshopBuildingRole(Created created);
 
     /* 0x4429E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-       runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the id vector (state 1 of the original: its unwind
+       runs first; its unwind action is the base vptr store (0x41D840). Then the id vector (state 1 of the original: its unwind
        action frees it), the vptr 0x5C64F4 and the version, which must be 1 (else the invalid-map exception). Then: a short to +0x17D, a
        short to +0x17C (low bytes), the word +0x17E, the dword +0x180, a count and that many words into the id vector, the count again and
        that many shorts whose low bytes go to kindShares[i]. The second loop has no bound check (as the original: a count above 5 writes past
@@ -58,7 +77,7 @@ public:
        then " 1 ", the byte +0x17D, the byte +0x17C (ints), the word +0x17E, the dword +0x180 (unsigned), the id vector (begin +0x188,
        end +0x18C; its count is unsigned, (end - begin) / 2, 0 for a null begin, then its values), " 5 " and the five bytes at
        +0x194 (ints). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
 
     /* 0x442980 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
@@ -66,10 +85,10 @@ public:
 
     /* 0x4429A0 (thiscall, no arguments; ret 0): the destructor body. Frees the id vector (its begin pointer at +0x188), clears
        its three pointers and sets the vptr back to IBuildingRole (0x5C4244). */
-    void DestructorBody();
+    ~CWorkshopBuildingRole() override;
 
     /* 0x442950 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629474) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x442960 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     bool ReturnTrueSlot10();
@@ -87,7 +106,7 @@ public:
     void Step(game::simulation::ObjectBase *obj);
 
     /* 0x443630 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the workshop (5) */
     int KindSlot28();

@@ -17,7 +17,7 @@ namespace game::cheats {
 
 /* No class of the original: the cheat part of the chat case of CStateGame::HandleEvent and the function at 0x4C70D0
    (the name is a guess from the job). */
-class ChatCheats {
+class ChatCheats final {
 public:
     /* a chat line that starts with '!'. False: it is no cheat of this game and is sent as chat (a network game) */
     static bool HandleLine(::game::states::game::CStateGame &state, const msvc6::MsvcString &line);

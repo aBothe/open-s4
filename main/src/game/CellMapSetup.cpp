@@ -71,18 +71,20 @@ void SetupCellMaps(int32_t size)
     uint8_t *&chainTail = reinterpret_cast<uint8_t *&>(::CWorldManager::ChainTail());
     ReplaceZeroedBlock(chainTail, cells);
 
-    /* 5. the icon layer: the old object is released through its scalar deleting destructor, then a new one is built */
+    /* 5. the icon layer: the old object is released (its destructor body, then the block: the scalar deleting destructor with flag 1),
+     * then a new one is built in the block */
     util::TSparseMapU8 *&iconLayer = util::TSparseMapU8::IconLayer();
-    if (iconLayer != nullptr)
-        iconLayer->CallScalarDeleting(1);
+    if (iconLayer != nullptr) {
+        iconLayer->util::TSparseMapU8::~TSparseMapU8();
+        msvc6::OperatorDelete(iconLayer);
+    }
     void *const block = msvc6::OperatorNew(0x2C);
     if (block == nullptr) {
         iconLayer = nullptr;
         return;
     }
     msvc6::UnwindGuard freeBlock([&] { msvc6::OperatorDelete(block); });
-    util::TSparseMapU8 *const object = static_cast<util::TSparseMapU8 *>(block);
-    object->Construct(static_cast<uint32_t>(size), static_cast<uint32_t>(size), 0);
+    util::TSparseMapU8 *const object = ::new (block) util::TSparseMapU8(static_cast<uint32_t>(size), static_cast<uint32_t>(size), 0);
     freeBlock.Dismiss();
     iconLayer = object;
 }

@@ -33,10 +33,9 @@ namespace buildings {
 
 /* 0x431460 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor S4R_RoleBaseConstruct428D10
    (0x428D10), the vptr 0x5C5A6C, then zero in the seven dwords +0x17C to +0x194 (eax is zero and the object is returned). */
-CManakopterHallRole *CManakopterHallRole::Construct()
+CManakopterHallRole::CManakopterHallRole(Created created)
+    : IBuildingRole(created)
 {
-    S4R_RoleBaseConstruct428D10(this);
-    vtable = reinterpret_cast<void *>(0x005C5A6Cu);
     field17C = 0;
     counter180 = 0;
     counter184 = 0;
@@ -44,7 +43,6 @@ CManakopterHallRole *CManakopterHallRole::Construct()
     field18C = 0;
     field190 = 0;
     field194 = 0;
-    return this;
 }
 
 /* 0x4314A0 (thiscall, no arguments; ret 0) */
@@ -56,16 +54,10 @@ int CManakopterHallRole::TypeId()
 /* 0x431510 (thiscall, one argument: the flags; ret 4) */
 CManakopterHallRole *CManakopterHallRole::ScalarDeleting(unsigned flags)
 {
-    DestroyBody();
+    this->CManakopterHallRole::~CManakopterHallRole();
     if (flags & 1)
         game_delete(this);
     return this;
-}
-
-/* 0x431620 (thiscall, no arguments; ret 0) */
-void CManakopterHallRole::DestroyBody()
-{
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x4314D0 (thiscall, no arguments; ret 0) */
@@ -118,14 +110,14 @@ void CManakopterHallRole::NoOp22(int a, int b)
 /* the hook thunks (thiscall; each ends in its own ret N) */
 CC_THISCALL game::roles::buildings::CManakopterHallRole *S4R_CManakopterHallRole_Construct(game::roles::buildings::CManakopterHallRole *self)
 {
-    auto result = self->Construct();
+    auto result = ::new (self) game::roles::buildings::CManakopterHallRole(game::roles::IBuildingRole::Created{});
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CManakopterHallRole_TypeId(game::roles::buildings::CManakopterHallRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CManakopterHallRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -139,7 +131,7 @@ CC_THISCALL game::roles::buildings::CManakopterHallRole *S4R_CManakopterHallRole
 
 CC_THISCALL void S4R_CManakopterHallRole_DestroyBody(game::roles::buildings::CManakopterHallRole *self)
 {
-    self->DestroyBody();
+    self->game::roles::buildings::CManakopterHallRole::~CManakopterHallRole();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -418,7 +410,7 @@ void game::roles::buildings::CManakopterHallRole::StepAndDraw(game::simulation::
 CC_THISCALL void S4R_CManakopterHallRole_StepAndDraw(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CManakopterHallRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -486,18 +478,16 @@ void game::roles::buildings::CManakopterHallRole::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopterHallRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CManakopterHallRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x431530 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CManakopterHallRole.hpp). The base
-   load IBuildingRole::LoadFromStream runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). */
+   load IBuildingRole::LoadFromStream runs first; its unwind action is the base vptr store (0x41D840). */
 game::roles::buildings::CManakopterHallRole *game::roles::buildings::CManakopterHallRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
 
-    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(0x005C5A6Cu);
 
     unsigned version = 0;
     stream >> (&version);
@@ -519,13 +509,12 @@ game::roles::buildings::CManakopterHallRole *game::roles::buildings::CManakopter
     readDword(field17C);
     readDword(counter180);
     readDword(counter184);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::buildings::CManakopterHallRole *CC_THISCALL S4R_CManakopterHallRole_ConstructForLoad(game::roles::buildings::CManakopterHallRole *self, void *stream)
 {
-    game::roles::buildings::CManakopterHallRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CManakopterHallRole *result = (::new (self) game::roles::buildings::CManakopterHallRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

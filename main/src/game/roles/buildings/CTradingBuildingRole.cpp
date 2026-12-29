@@ -265,7 +265,7 @@ namespace buildings {
 /* 0x43B3D0 (thiscall, one argument: the flags; ret 4): virtual slot 2 */
 IBuildingRole *CTradingBuildingRole::ScalarDeleting(unsigned flags)
 {
-    ReleaseOwnedBlocks();
+    this->CTradingBuildingRole::~CTradingBuildingRole();
     if ((flags & 1u) != 0)
         msvc6::OperatorDelete(this);
     return this;
@@ -2401,9 +2401,8 @@ void CTradingBuildingRole::RefreshIfUnmatched()
 
 /* 0x43B3F0 (thiscall, no arguments; ret 0; not virtual). See the header. The EH frame of the original is not reproduced: it keeps no local
    object, and the callees (the vptr store, free) do not throw. */
-void CTradingBuildingRole::ReleaseOwnedBlocks()
+CTradingBuildingRole::~CTradingBuildingRole()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C639Cu));
     if (list2AC != nullptr) {
         /* 0x4B1180 (CInternationalTrader::SetVtableOnly, thiscall, no arguments; rebuilt) on the block, then the block is freed */
         reinterpret_cast<game::trade::CInternationalTrader *>(list2AC)->SetVtableOnly();
@@ -2418,7 +2417,6 @@ void CTradingBuildingRole::ReleaseOwnedBlocks()
     pileIds = nullptr;
     pileEnd = nullptr;
     pileCapacity = nullptr;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C4244u));
 }
 
 /* the sector object of a sector index: the table of the eco sector objects at 0x7798A4 (one pointer per index) */
@@ -2817,7 +2815,7 @@ CC_STDCALL int32_t S4R_CTradingBuildingRole_ClearLowTwoBits(int8_t value)
 
 CC_THISCALL int S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTradingBuildingRole *self)
 {
-    int r = self->TypeId();
+    int r = self->game::roles::buildings::CTradingBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -2825,7 +2823,7 @@ CC_THISCALL int S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTrading
 CC_THISCALL void S4R_CTradingBuildingRole_StepAndDraw(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CTradingBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -3534,7 +3532,7 @@ void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CTradingBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -3669,7 +3667,7 @@ CC_THISCALL void S4R_CTradingBuildingRole_ClearTargetLinks(game::roles::building
 /* 0x43B3F0 (thiscall, no arguments; ret 0) */
 CC_THISCALL void S4R_CTradingBuildingRole_ReleaseOwnedBlocks(game::roles::buildings::CTradingBuildingRole *self)
 {
-    self->ReleaseOwnedBlocks();
+    self->game::roles::buildings::CTradingBuildingRole::~CTradingBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -4061,9 +4059,7 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
         pileIds = nullptr;
         pileEnd = nullptr;
         pileCapacity = nullptr;
-        IBuildingRole::SetVtableOnly();
     });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C639Cu));
 
     void *const block = msvc6::OperatorNew(sizeof(game::trade::CInternationalTrader));
     {
@@ -4186,10 +4182,9 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
 }
 
 /* 0x43B240 (thiscall, no arguments; ret 0; returns this): see CTradingBuildingRole.hpp */
-game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBuildingRole::Construct()
+game::roles::buildings::CTradingBuildingRole::CTradingBuildingRole(Created created)
+    : IBuildingRole(created)
 {
-    S4R_RoleBaseConstruct428D10(this);
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C639Cu;
     /* the allocator bytes of the two vectors: the original stores an uninitialised stack byte (MSVC6's empty allocator), so 0 */
     pileIdsAlloc = 0;
     pileIds = nullptr;
@@ -4226,13 +4221,12 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
         onTraderThrow.Dismiss();
     }
     requestCount = 0;
-    return this;
 }
 
 /* 0x43B240 (thiscall, no arguments; ret 0; returns this): thunk to CTradingBuildingRole::Construct */
 game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_Construct(game::roles::buildings::CTradingBuildingRole *self)
 {
-    game::roles::buildings::CTradingBuildingRole *const result = self->Construct();
+    game::roles::buildings::CTradingBuildingRole *const result = ::new (self) game::roles::buildings::CTradingBuildingRole(game::roles::IBuildingRole::Created{});
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
     return result;
 }
@@ -4240,7 +4234,7 @@ game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRo
 game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ConstructForLoad(
     game::roles::buildings::CTradingBuildingRole *self, msvc6::IStream *stream)
 {
-    game::roles::buildings::CTradingBuildingRole *const result = self->ConstructForLoad(*stream);
+    game::roles::buildings::CTradingBuildingRole *const result = (::new (self) game::roles::buildings::CTradingBuildingRole)->ConstructForLoad(*stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }

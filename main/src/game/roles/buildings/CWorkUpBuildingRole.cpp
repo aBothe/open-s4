@@ -78,20 +78,19 @@ int CWorkUpBuildingRole::TypeId()
 /* 0x425620 (thiscall, one argument: the flags; ret 4) */
 CWorkUpBuildingRole *CWorkUpBuildingRole::ScalarDeleting(unsigned flags)
 {
-    DestroyBody();
+    this->CWorkUpBuildingRole::~CWorkUpBuildingRole();
     if (flags & 1)
         game_delete(this);
     return this;
 }
 
 /* 0x41CF40 (thiscall, no arguments; ret 0) */
-void CWorkUpBuildingRole::DestroyBody()
+CWorkUpBuildingRole::~CWorkUpBuildingRole()
 {
     game_delete(idsBegin);
     idsBegin = nullptr;
     idsEnd = nullptr;
     idsCap = 0;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x425600 (thiscall, no arguments; ret 0) */
@@ -358,7 +357,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::Object
 /* the hook thunks (thiscall; each ends in its own ret N) */
 CC_THISCALL int S4R_CWorkUpBuildingRole_TypeId(game::roles::buildings::CWorkUpBuildingRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CWorkUpBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -372,7 +371,7 @@ CC_THISCALL game::roles::buildings::CWorkUpBuildingRole *S4R_CWorkUpBuildingRole
 
 CC_THISCALL void S4R_CWorkUpBuildingRole_DestroyBody(game::roles::buildings::CWorkUpBuildingRole *self)
 {
-    self->DestroyBody();
+    self->game::roles::buildings::CWorkUpBuildingRole::~CWorkUpBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -467,7 +466,7 @@ CC_THISCALL void S4R_CWorkUpBuildingRole_Slot6(game::roles::buildings::CWorkUpBu
 CC_THISCALL void S4R_CWorkUpBuildingRole_StepAndDraw(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CWorkUpBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -529,12 +528,12 @@ void game::roles::buildings::CWorkUpBuildingRole::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CWorkUpBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x443DF0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-   runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). The id vector comes next (state 1 of the original: its
+   runs first; its unwind action is the base vptr store (0x41D840). The id vector comes next (state 1 of the original: its
    unwind action frees the vector, 0x41E3C0). The allocator byte is set from an uninitialized argument byte in the original; it is never
    read, so 0 is stored. Then the vptr 0x5C4E30 and the version: 1 (the byte +0x17C is 0) or 2 (a short, its low byte at +0x17C); any
    other version throws the invalid-map exception. The word +0x17E, the count and that many words (each appended to the vector). */
@@ -542,7 +541,6 @@ game::roles::buildings::CWorkUpBuildingRole *game::roles::buildings::CWorkUpBuil
 {
     LoadFromStream(stream);
 
-    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
     idsAllocator = 0;
     idsBegin = nullptr;
     idsEnd = nullptr;
@@ -553,7 +551,6 @@ game::roles::buildings::CWorkUpBuildingRole *game::roles::buildings::CWorkUpBuil
         idsEnd = nullptr;
         idsCap = 0;
     });
-    vtable = reinterpret_cast<void *>(0x005C4E30u);
 
     uint32_t version = 0;
     stream >> (&version);
@@ -577,13 +574,12 @@ game::roles::buildings::CWorkUpBuildingRole *game::roles::buildings::CWorkUpBuil
     }
 
     onIds.Dismiss();
-    onBase.Dismiss();
     return this;
 }
 
 CC_THISCALL game::roles::buildings::CWorkUpBuildingRole *S4R_CWorkUpBuildingRole_ConstructForLoad(game::roles::buildings::CWorkUpBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CWorkUpBuildingRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CWorkUpBuildingRole *result = (::new (self) game::roles::buildings::CWorkUpBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

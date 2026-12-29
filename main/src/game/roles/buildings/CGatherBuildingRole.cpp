@@ -188,16 +188,10 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
     }
 }
 
-/* 0x4254A0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
-void CGatherBuildingRole::Destruct()
-{
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
-}
-
 /* 0x425480 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
 CGatherBuildingRole *CGatherBuildingRole::ScalarDeleting(unsigned flags)
 {
-    Destruct();
+    this->CGatherBuildingRole::~CGatherBuildingRole();
     if ((flags & 1) != 0)
         game_delete(this);
     return this;
@@ -381,7 +375,7 @@ void CGatherBuildingRole::SetType(game::simulation::ObjectBase *building)
 
 CC_THISCALL void S4R_CGatherBuildingRole_Destruct(game::roles::buildings::CGatherBuildingRole *self)
 {
-    self->Destruct();
+    self->game::roles::buildings::CGatherBuildingRole::~CGatherBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -393,39 +387,36 @@ CC_THISCALL game::roles::buildings::CGatherBuildingRole *S4R_CGatherBuildingRole
 }
 
 /* 0x430540 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
-   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4D28, the version (must be 1)
+   the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4D28, the version (must be 1)
    and the word foundId. */
 game::roles::buildings::CGatherBuildingRole *game::roles::buildings::CGatherBuildingRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
-    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4D28u;
 
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
     stream >> (&foundId);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::buildings::CGatherBuildingRole *CC_THISCALL S4R_CGatherBuildingRole_ConstructForLoad(game::roles::buildings::CGatherBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CGatherBuildingRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CGatherBuildingRole *const result = (::new (self) game::roles::buildings::CGatherBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CGatherBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CGatherBuildingRole_TypeId(game::roles::buildings::CGatherBuildingRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CGatherBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -468,7 +459,7 @@ CC_THISCALL uint32_t S4R_CGatherBuildingRole_FoundIdSlot14(game::roles::building
 CC_THISCALL void S4R_CGatherBuildingRole_StepAndDraw(game::roles::buildings::CGatherBuildingRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CGatherBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

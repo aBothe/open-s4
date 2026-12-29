@@ -13,16 +13,14 @@ namespace buildings {
    (S4R_RoleBaseConstruct428D10), then stores +0x180 from the stack slot that holds the caller's ecx (the saved this): the
    original reads the byte at [esp+7], the top byte of that slot, so the value is the high byte of the object's address.
    Then the id vector is empty, the vptr is 0x5C439C and mode (+0x17C) is 2. */
-CBarrackRole *CBarrackRole::ConstructDefault()
+CBarrackRole::CBarrackRole(Created created)
+    : IBuildingRole(created)
 {
-    S4R_RoleBaseConstruct428D10(this);
     idsAllocatorByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C439Cu;
     mode = 2;
-    return this;
 }
 
 }
@@ -32,7 +30,7 @@ CBarrackRole *CBarrackRole::ConstructDefault()
 /* the hook entry of ConstructDefault (0x41D640: thiscall, no arguments; ret 0; returns this) */
 game::roles::buildings::CBarrackRole *CC_THISCALL S4R_CBarrackRole_ConstructDefault(game::roles::buildings::CBarrackRole *self)
 {
-    game::roles::buildings::CBarrackRole *const result = self->ConstructDefault();
+    game::roles::buildings::CBarrackRole *const result = ::new (self) game::roles::buildings::CBarrackRole(game::roles::IBuildingRole::Created{});
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
     return result;
 }

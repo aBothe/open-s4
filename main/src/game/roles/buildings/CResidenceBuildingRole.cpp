@@ -107,16 +107,10 @@ void NoticeLimitReached(game::simulation::ObjectBase *obj, int group)
 /* 0x425520 (thiscall, one argument: the flags; ret 4) */
 CResidenceBuildingRole *CResidenceBuildingRole::ScalarDeleting(unsigned flags)
 {
-    Release();
+    this->CResidenceBuildingRole::~CResidenceBuildingRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE(this);
     return this;
-}
-
-/* 0x425540 (thiscall, no arguments; ret 0) */
-void CResidenceBuildingRole::Release()
-{
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x4254F0 (thiscall, no arguments; ret 0) */
@@ -391,13 +385,13 @@ CC_THISCALL game::roles::buildings::CResidenceBuildingRole *S4R_CResidenceBuildi
 
 CC_THISCALL void S4R_CResidenceBuildingRole_Release(game::roles::buildings::CResidenceBuildingRole *self)
 {
-    self->Release();
+    self->game::roles::buildings::CResidenceBuildingRole::~CResidenceBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CResidenceBuildingRole_TypeId(game::roles::buildings::CResidenceBuildingRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CResidenceBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -445,18 +439,16 @@ CC_THISCALL void S4R_CResidenceBuildingRole_NoOp23(game::roles::buildings::CResi
 CC_THISCALL void S4R_CResidenceBuildingRole_StepAndDraw(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CResidenceBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x437450 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
-   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4B18, the version (must be 1)
+   the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4B18, the version (must be 1)
    and the count byte, which the original reads as a short and keeps the low byte of. */
 game::roles::buildings::CResidenceBuildingRole *game::roles::buildings::CResidenceBuildingRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
-    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4B18u;
 
     unsigned version = 0;
     stream >> (&version);
@@ -465,20 +457,19 @@ game::roles::buildings::CResidenceBuildingRole *game::roles::buildings::CResiden
     short raw = 0;
     stream >> (&raw);
     count = static_cast<uint8_t>(raw);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::buildings::CResidenceBuildingRole *CC_THISCALL S4R_CResidenceBuildingRole_ConstructForLoad(game::roles::buildings::CResidenceBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CResidenceBuildingRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CResidenceBuildingRole *const result = (::new (self) game::roles::buildings::CResidenceBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CResidenceBuildingRole_Dump(game::roles::buildings::CResidenceBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CResidenceBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

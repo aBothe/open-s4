@@ -50,6 +50,19 @@
 #include "game/CPlayerManager.hpp"
 #include "engine/CellKind.hpp"
 #include "BBSupportImports.h"
+#include "game/roles/buildings/CSimpleBuildingRole.hpp"
+#include "game/roles/buildings/CWorkshopBuildingRole.hpp"
+#include "game/roles/buildings/CGatherBuildingRole.hpp"
+#include "game/roles/buildings/CMineRole.hpp"
+#include "game/roles/buildings/CFarmBuildingRole.hpp"
+#include "game/roles/buildings/CLookoutTowerRole.hpp"
+#include "game/roles/buildings/CStorageBuildingRole.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
+#include "game/roles/buildings/CResidenceBuildingRole.hpp"
+#include "game/roles/buildings/CSmallTempleRole.hpp"
+#include "game/roles/buildings/CEyeCatcherRole.hpp"
+#include "game/roles/buildings/CDarkMushroomFarmRole.hpp"
+#include "game/roles/buildings/CManakopterHallRole.hpp"
 
 using game::BuildingKind;
 
@@ -1280,62 +1293,31 @@ uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int
     return r;
 }
 /* 0x424AF0 (cdecl; three args: index, group, flag; ret 0). The building role factory: when the low byte of flag is 1 it
-   allocates a 0x1C8-byte site role and constructs it through 0x42A800 (the hooked CBuildingSiteRole::Construct), returning
-   that call's eax. Otherwise the role byte of the record at 0x68CFB0 + 848*(index + 83*group) selects one of the 21 classes:
-   each allocates its object, runs its constructor (0x428D10 or one of the class constructors), writes its fields and its
-   vtable, and returns the object. The byte written as B is the high byte of the new pointer: the original stores the
-   pointer over the flag slot before it reads that byte. Unknown roles report and trap, as the original does with int3.
+   allocates a 0x1C8-byte site role and constructs it (0x42A800, CBuildingSiteRole). Otherwise the role byte of the record at 0x68CFB0 + 848*(index + 83*group) selects one of the 21 classes:
+   each allocates its object and runs the class's constructor (the base constructor 0x428D10 and the class's fields; the
+   sizes are static_asserted by the classes). Unknown roles report and trap, as the original does with int3.
    The SEH frame of the original is not modelled. */
 namespace {
 
-uint8_t *NewRoleObject424AF0(uint32_t size)
+/* the object of one role class: the block from the game's operator new, constructed as the factory does (the base
+   constructor 0x428D10 and the class's fields); 0 when the allocation fails */
+template <class Role>
+uint32_t NewBuildingRole424AF0()
 {
-    return static_cast<uint8_t *>(msvc6::OperatorNew(size));
-}
-
-void Ctor424AF0(uint8_t *obj, uint32_t address)
-{
-    ((void(CC_THISCALL *)(void *))address)(obj);
-}
-
-uint32_t CtorReturn424AF0(uint8_t *obj, uint32_t address)
-{
-    return ((uint32_t(CC_THISCALL *)(void *))address)(obj);
-}
-
-void PutDword424AF0(uint8_t *obj, uint32_t offset, uint32_t value)
-{
-    *reinterpret_cast<uint32_t *>(obj + offset) = value;
-}
-
-uint8_t HighByte424AF0(const uint8_t *obj)
-{
-    return static_cast<uint8_t>(reinterpret_cast<uintptr_t>(obj) >> 24);
-}
-
-/* the object's vtable and its fields after the constructor: the vtable at +0, then the fields listed in the case */
-uint8_t *Case424AF0(uint32_t size, uint32_t constructor, uint32_t vtable, uint32_t caseKind, uint8_t *&obj)
-{
-    obj = NewRoleObject424AF0(size);
-    if (obj == nullptr) {
-        return nullptr;
+    void *const block = msvc6::OperatorNew(sizeof(Role));
+    if (block == nullptr) {
+        return 0;
     }
-    Ctor424AF0(obj, constructor);
-    PutDword424AF0(obj, 0, vtable);
-    (void)caseKind;
-    return obj;
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(::new (block) Role(game::roles::IBuildingRole::Created{})));
 }
 
 } // namespace
 
 uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, uint32_t flag)
 {
+    using namespace game::roles::buildings;
     if (static_cast<uint8_t>(flag) == 1u) {
-        uint8_t *const site = NewRoleObject424AF0(0x1C8);
-        if (site == nullptr) {
-            return 0;
-        }
-        return CtorReturn424AF0(site, 0x0042A800u);
+        return NewBuildingRole424AF0<CBuildingSiteRole>();
     }
     const BuildingFootprint *const record = &BuildingFootprint::At(static_cast<uint32_t>(index) + 83u * group);
     const uint32_t k = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(record->kind))) - 1u;
@@ -1354,133 +1336,28 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         return 0;
     }
 
-    uint8_t *obj = nullptr;
     switch (k) {
-    case 0: // 0x180, 428D10, vtable 5C4EB4
-        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4EB4u, 0, obj);
-        return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 1: { // 0x190
-        obj = Case424AF0(0x190, 0x00428D10u, 0x005C4E30u, 1, obj);
-        if (obj == nullptr) return 0;
-        game::roles::buildings::CWorkUpBuildingRole *const role1 = reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(obj);
-        role1->idsAllocator = HighByte424AF0(obj);
-        role1->idsBegin = nullptr;
-        role1->idsEnd = nullptr;
-        role1->idsCap = 0;
-        return reinterpret_cast<uintptr_t>(obj);
-    }
-    case 2: { // 0x194
-        obj = Case424AF0(0x194, 0x00428D10u, 0x005C41C0u, 2, obj);
-        if (obj == nullptr) return 0;
-        game::roles::buildings::CAnimalRanchRole *const role2 = reinterpret_cast<game::roles::buildings::CAnimalRanchRole *>(obj);
-        role2->mode = HighByte424AF0(obj);
-        role2->buffer = nullptr;
-        role2->field188 = 0;
-        role2->field18C = 0;
-        return reinterpret_cast<uintptr_t>(obj);
-    }
-    case 3: { // 0x1B0
-        obj = Case424AF0(0x1B0, 0x00428D10u, 0x005C4DACu, 3, obj);
-        if (obj == nullptr) return 0;
-        game::roles::buildings::CProductionBuildingRole *const role3 = reinterpret_cast<game::roles::buildings::CProductionBuildingRole *>(obj);
-        role3->byte180 = HighByte424AF0(obj);
-        role3->listA = nullptr;
-        role3->listAEnd = nullptr;
-        role3->listACap = nullptr;
-        role3->byte190 = HighByte424AF0(obj);
-        role3->listB = nullptr;
-        role3->listBEnd = nullptr;
-        role3->listBCap = nullptr;
-        role3->byte1A0 = HighByte424AF0(obj);
-        role3->listC = nullptr;
-        role3->listCEnd = nullptr;
-        role3->listCCap = nullptr;
-        return reinterpret_cast<uintptr_t>(obj);
-    }
-    case 4: // 0x19C; 4428D0 writes its own vtable and returns the object in eax
-        obj = NewRoleObject424AF0(0x19C);
-        if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, 0x004428D0u);
-    case 5: // 0x180, 428D10, vtable 5C4D28
-        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4D28u, 5, obj);
-        return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 6: // 0x1BC; 4349F0 returns the object
-        obj = NewRoleObject424AF0(0x1BC);
-        if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, 0x004349F0u);
-    case 7: // 0x180, vtable 5C4CA4
-        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4CA4u, 7, obj);
-        return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 8: // 0x180, vtable 5C4C20
-        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4C20u, 8, obj);
-        return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 9: { // 0x1B8
-        obj = Case424AF0(0x1B8, 0x00428D10u, 0x005C4B9Cu, 9, obj);
-        if (obj == nullptr) return 0;
-        game::roles::buildings::CMilitaryBuildingRole *const role9 = reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(obj);
-        role9->ctorFlag = HighByte424AF0(obj);
-        role9->buffer19C = nullptr;
-        role9->buffer19CEnd = 0;
-        role9->buffer19CCap = 0;
-        role9->ctorFlag2 = HighByte424AF0(obj);
-        role9->idsBegin = nullptr;
-        role9->idsEnd = nullptr;
-        role9->idsCap = nullptr;
-        return reinterpret_cast<uintptr_t>(obj);
-    }
-    case 10: // 0x190; 41D640 returns the object
-        obj = NewRoleObject424AF0(0x190);
-        if (obj == nullptr) return 0;
-        return reinterpret_cast<uintptr_t>(reinterpret_cast<game::roles::buildings::CBarrackRole *>(obj)->ConstructDefault());
-    case 11: // 0x1BC; 439D00 returns the object
-        obj = NewRoleObject424AF0(0x1BC);
-        if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, 0x00439D00u);
-    case 12: // 0x2B4; 43B240 returns the object
-        obj = NewRoleObject424AF0(0x2B4);
-        if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, 0x0043B240u);
-    case 13: // 0x180, vtable 5C4B18
-        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4B18u, 13, obj);
-        return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 14: { // 0x1C0
-        obj = Case424AF0(0x1C0, 0x00428D10u, 0x005C4A94u, 14, obj);
-        if (obj == nullptr) return 0;
-        game::roles::buildings::CCastleRole *const role14 = reinterpret_cast<game::roles::buildings::CCastleRole *>(obj);
-        role14->ctorFlag = HighByte424AF0(obj);
-        role14->buffer19C = nullptr;
-        role14->field1A0 = 0;
-        role14->field1A4 = 0;
-        role14->ctorFlag2 = HighByte424AF0(obj);
-        role14->idsBegin = nullptr;
-        role14->idsEnd = nullptr;
-        role14->idsCap = nullptr;
-        return reinterpret_cast<uintptr_t>(obj);
-    }
-    case 15: // 0x184, vtable 5C4A10
-        obj = Case424AF0(0x184, 0x00428D10u, 0x005C4A10u, 15, obj);
-        return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 16: { // 0x180, vtable 5C44F4; the byte at +0x17C is cleared
-        obj = Case424AF0(0x180, 0x00428D10u, 0x005C44F4u, 16, obj);
-        if (obj == nullptr) return 0;
-        game::roles::buildings::CBigTempleRole *const role16 = reinterpret_cast<game::roles::buildings::CBigTempleRole *>(obj);
-        role16->orders17C = 0;
-        return reinterpret_cast<uintptr_t>(obj);
-    }
-    case 17: // 0x1B4; 42E7D0 returns the object
-        obj = NewRoleObject424AF0(0x1B4);
-        if (obj == nullptr) return 0;
-        return reinterpret_cast<uintptr_t>(S4R_CDarkTempleRole_Construct(reinterpret_cast<game::roles::buildings::CDarkTempleRole *>(obj)));
-    case 18: // 0x17C, vtable 5C498C
-        obj = Case424AF0(0x17C, 0x00428D10u, 0x005C498Cu, 18, obj);
-        return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 19: // 0x19C, vtable 5C4908
-        obj = Case424AF0(0x19C, 0x00428D10u, 0x005C4908u, 19, obj);
-        return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    default: // 20: 0x198; 431460 returns the object
-        obj = NewRoleObject424AF0(0x198);
-        if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, 0x00431460u);
+    case 0: return NewBuildingRole424AF0<CSimpleBuildingRole>(); /* 0x180 bytes */
+    case 1: return NewBuildingRole424AF0<CWorkUpBuildingRole>(); /* 0x190 bytes */
+    case 2: return NewBuildingRole424AF0<CAnimalRanchRole>(); /* 0x194 bytes */
+    case 3: return NewBuildingRole424AF0<CProductionBuildingRole>(); /* 0x1B0 bytes */
+    case 4: return NewBuildingRole424AF0<CWorkshopBuildingRole>(); /* 0x19C bytes */
+    case 5: return NewBuildingRole424AF0<CGatherBuildingRole>(); /* 0x180 bytes */
+    case 6: return NewBuildingRole424AF0<CMineRole>(); /* 0x1BC bytes */
+    case 7: return NewBuildingRole424AF0<CFarmBuildingRole>(); /* 0x180 bytes */
+    case 8: return NewBuildingRole424AF0<CLookoutTowerRole>(); /* 0x180 bytes */
+    case 9: return NewBuildingRole424AF0<CMilitaryBuildingRole>(); /* 0x1B8 bytes */
+    case 10: return NewBuildingRole424AF0<CBarrackRole>(); /* 0x190 bytes */
+    case 11: return NewBuildingRole424AF0<CStorageBuildingRole>(); /* 0x1BC bytes */
+    case 12: return NewBuildingRole424AF0<CTradingBuildingRole>(); /* 0x2B4 bytes */
+    case 13: return NewBuildingRole424AF0<CResidenceBuildingRole>(); /* 0x180 bytes */
+    case 14: return NewBuildingRole424AF0<CCastleRole>(); /* 0x1C0 bytes */
+    case 15: return NewBuildingRole424AF0<CSmallTempleRole>(); /* 0x184 bytes */
+    case 16: return NewBuildingRole424AF0<CBigTempleRole>(); /* 0x180 bytes */
+    case 17: return NewBuildingRole424AF0<CDarkTempleRole>(); /* 0x1B4 bytes */
+    case 18: return NewBuildingRole424AF0<CEyeCatcherRole>(); /* 0x17C bytes */
+    case 19: return NewBuildingRole424AF0<CDarkMushroomFarmRole>(); /* 0x19C bytes */
+    default: return NewBuildingRole424AF0<CManakopterHallRole>(); /* 20: 0x198 bytes */
     }
 }
 
@@ -1492,35 +1369,15 @@ uint32_t CC_CDECL S4R_CBuildingLists_CreateRole424AF0(int32_t index, uint32_t gr
     S4R_NO_TAIL_JUMP();
     return r;
 }
-/* 0x428D10 (thiscall, no stack args; ret 0): the base constructor of the building role classes. Sets the vtable at +0, clears
+/* 0x428D10 (thiscall, no stack args; ret 0): the base constructor of the building role classes. Clears
    the small fields at +4..+0x1D, +0x16D and +0x178, clears the ten dword pairs at +0x4C and +0x50 (stride 8), calls 0x429A30
    on the object (the hooked RoleClearFields port, 0x429A30), then clears +0x164 and +0x20, and returns the object. */
 uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
 {
-    uint8_t *const obj = static_cast<uint8_t *>(self);
-    game::roles::IBuildingRole *const role = static_cast<game::roles::IBuildingRole *>(self);
-    role->active = 0;
-    role->flag05 = 0;
-    role->ownerId = 0;
-    role->targetId = 0;
-    role->ticks = 0;
-    role->candidateValue = 0;
-    role->candidatePosition = 0;
-    role->hasTarget = 0;
-    role->nextLimit = 0;
-    static_cast<game::roles::TypedBuildingRole *>(role)->typeRecord = nullptr;
-    role->vtable = reinterpret_cast<void *>(0x005C4244u);
-    for (uint32_t k = 0; k < 10u; ++k) {
-        role->jobs[k].job = 0;
-        role->jobs[k].counter = 0;
-    }
-    /* 0x429A30: RoleClearFields, the hooked port, reached at the same address */
-    S4R_RoleClearFields429A30(obj);
-    role->level = 0;
-    role->candidateCallback = 0;
+    static_cast<game::roles::IBuildingRole *>(self)->InitialiseFields();
     /* not a tail call: the object is returned in eax after the call */
     S4R_NO_TAIL_JUMP();
-    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(self));
 }
 /* 0x429A30 (thiscall, no stack args; ret 0): straight-line; clears the words at +0x14, +0x16, +0x18, +0x1A and the byte at +0x1C. */
 void CC_THISCALL S4R_RoleClearFields429A30(void *self)

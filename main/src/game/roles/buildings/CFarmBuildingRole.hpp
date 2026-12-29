@@ -29,8 +29,27 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CFarmBuildingRole : public IBuildingRole {
+class CFarmBuildingRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CFarmBuildingRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CFarmBuildingRole(Created created) : IBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Step(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SelectFootprint(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrueSlot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZeroSlot13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(ObjectId(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    void VirtualSlot18(int32_t value, uint8_t set) override { SetObjectFlag10(static_cast<int>(value), set); }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Slot19(object, static_cast<int>(id)) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(ReturnConstSlot28()); }
+
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x8u)); } /* +8 of the block at 0x793F20: low byte of the object's type word */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x9u)); } /* +9: the object's race */
     static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
@@ -48,18 +67,16 @@ public:
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
     game::roles::IBuildingRole *ScalarDeleting(unsigned flags);
 
-    /* 0x4256E0 (thiscall, no arguments; ret 0): the destructor body, sets the vptr back to IBuildingRole (0x5C4244) */
-    void DestructorBody();
 
     /* 0x425680 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AAC) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x425690 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     bool ReturnTrueSlot10();
 
     /* 0x4256A0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
     /* 0x4302A0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
     bool ReturnTrueSlot11();
 
     /* 0x42FFC0 (thiscall, one argument: the object; ret 4): virtual slot 3, the step of the farm (the state machine of +0x04:
@@ -68,9 +85,9 @@ public:
 
     /* 0x42FD70 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 " and the word objectId (+0x17C, unsigned). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
     /* 0x42FCE0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
-       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4CA4, the
+       (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C4CA4, the
        version (must be 1) and the word objectId. */
     CFarmBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 

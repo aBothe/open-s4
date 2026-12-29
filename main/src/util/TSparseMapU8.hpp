@@ -1,7 +1,7 @@
-/* util/TSparseMapU8.hpp - the sparse map of the icon layer at 0x681CEC: RTTI TSparseMap<unsigned char> (vtable 0x5C1A5C,
+/* util/TSparseMapU8.hpp - the sparse map of the icon layer at 0x681CEC: RTTI TSparseMap<unsigned char> (the original vtable 0x5C1A5C; now a C++ class),
  * object size 0x2C, made by the world-buffer allocator; see the helper's report in docs/class-coverage.md). Only the members the
  * rebuilt code touches are named. The layout comes from the constructor 0x403060 and the reset 0x4AF420:
- *   +0x00 vtable, +0x04 a byte (0 from the creator), +0x08/+0x0C/+0x10 the vector of bucket pointers (begin, end, end of storage;
+ *   +0x00 the vtable pointer (set by the constructor), +0x04 a byte (0 from the creator), +0x08/+0x0C/+0x10 the vector of bucket pointers (begin, end, end of storage;
  *   the vector object starts at +0x04: the original's capacity 0x403700 and size 0x403720 are called with this + 4),
  *   +0x18 the key of the sentinel nodes (the constructor argument: the largest key, so the list walks always stop), +0x1C the
  *   bucket count, +0x20 the node count (LoadChunk counts the inserted nodes; the icon code increments it too), +0x24 a dword the
@@ -20,7 +20,7 @@ class CMapFile;
 
 namespace util {
 
-class TSparseMapU8 {
+class TSparseMapU8 final {
 public:
     /* the node pool of every sparse map, at 0xA34540 (not yet initialised until the guard of 0x403670 is set) */
     static BlockPool &Nodes() { return *reinterpret_cast<BlockPool *>(0x00A34540u); }
@@ -28,8 +28,6 @@ public:
      * read it; the release clears it). A reference, because the game stores the pointer. */
     static TSparseMapU8 *&IconLayer() { static TSparseMapU8 *layer{}; /* 0x681CEC */
         return layer; }
-    /* vtable slot 2 (the scalar deleting destructor; thiscall, one stack argument (the flags); ret 4) */
-    void CallScalarDeleting(int flags) { reinterpret_cast<void (CC_THISCALL *)(void *, int)>(VFUNC(this, 2))(this, flags); }
     /* the init guard of the node pool used by FreeNode and the icon code (bit 0 set once the pool is initialised) */
     static uint8_t &NodePoolInitGuard() { return *reinterpret_cast<uint8_t *>(0x00A340FCu); }
     /* the init guard of the node pool used by SparsePool and the line drawer (bit 0 set once the pool is initialised) */
@@ -48,31 +46,37 @@ public:
      * 0xA34540 (BlockPool::FreeBlock). The bucket count is read again for each bucket, as the original does. */
     void FreeChainsButLast();
 
+    /* 0x403060 (thiscall, three stack arguments: the sentinel key, the bucket count and the flag byte; ret 0xC; the hook returns this):
+     * the constructor, run on a 0x2C byte block by CellMapSetup (the hook builds the object with placement new). Defined in
+     * util/TSparseMapU8Construct.cpp. Both the vtable pointer and the flag fields are set here. */
+    TSparseMapU8(uint32_t sentinelKey, uint32_t count, uint8_t flag);
+
+    /* Virtual slots, in the original's order (thiscall). The destructor is the third slot, declared last. */
+
     /* 0x403270 (thiscall, two stack arguments: the chunk file and the chunk id; ret 8; returns true; vtable slot 0): rebuilds the
      * map from a chunk. Every node of every bucket (each head first) goes to the pool. The bucket vector is reset (+0x20 and +0x24
      * cleared) and grown to bucketCount when its capacity is smaller. Each bucket gets a head (key = the sentinel key) and a last
      * node (key = the sentinel key, value 0) after it. Then the 12-byte entries of the chunk are inserted: the value is the entry's
      * first byte, the key its dword at +4, the bucket its dword at +8; the list ends at the first zero byte. The chunk is found by
      * the CMapFile chunk finder 0x4043E0; the closing call is CMapFile::ReleaseChunk (0x404780). */
-    uint8_t LoadChunk(io::CMapFile *file, uint32_t id);
+    virtual uint8_t LoadChunk(io::CMapFile *file, uint32_t id);
 
     /* 0x4034F0 (thiscall, two stack arguments: the chunk file and the chunk id; ret 8; returns 1; vtable slot 1): writes the map as
      * one chunk through CMapFile::WriteChunk (0x404AF0). Defined in util/TSparseMapU8Save.cpp, with the bug of the original kept. */
-    uint8_t Save(io::CMapFile *file, uint32_t id);
+    virtual uint8_t Save(io::CMapFile *file, uint32_t id);
 
-    /* 0x4035F0 (thiscall, no arguments, ret 0; the body of the destructor): the vtable becomes 0x5C1A5C, the bucket vector's begin is
-     * freed (operator delete 0x5AFEF6) and its three pointers are zeroed. The copy loop in front of it runs zero times. */
-    /* 0x403060 (thiscall, three stack arguments: the sentinel key, the bucket count and the flag byte; ret 0xC; the thunk returns
-     * this): the constructor, run on a 0x2C byte block by CellMapSetup. Defined in util/TSparseMapU8Construct.cpp. */
-    void Construct(uint32_t sentinelKey, uint32_t count, uint8_t flag);
+    /* 0x4035D0 (vtable slot 2, the scalar deleting destructor; the body is ReleaseBuckets). The compiler makes the slot; the hook
+     * thunk S4R_TSparseMapU8_ScalarDeleting calls the base destructor qualified and frees with bit 0 of the flags. */
+    virtual ~TSparseMapU8();
 
+    /* 0x4035F0 (thiscall, no arguments, ret 0; the body of the destructor): the bucket vector's begin is freed (operator delete
+     * 0x5AFEF6) and its three pointers are zeroed. The copy loop in front of it runs zero times. */
     void ReleaseBuckets();
 
     /* 0x4B0940: a node with the value in front of any node of the key x in the row; nullptr when the pool gives none */
     Node *Insert(int32_t x, uint32_t row, uint8_t value);
     uint8_t Lookup(int32_t x, uint32_t row);
 
-    uint8_t *vtbl;             /* +0x00 */
     uint8_t  pad04;            /* +0x04 */
     Node   **bucketsBegin;     /* +0x08 */
     Node   **bucketsEnd;       /* +0x0C */

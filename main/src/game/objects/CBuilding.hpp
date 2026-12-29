@@ -211,10 +211,10 @@ public:
        compares). The meaning of the group is not known. Static. */
     static bool IsTypeGroupB(unsigned typeIndex);
     /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role loader. Static. The persistence
-       reader 0x4088D0 (S4R_PersistenceRegistry_ReadObject) reads an object from the stream; it is cast by __RTDynamicCast
-       (0x5B03B0, the isReference flag 1) to the role class of the type (the 22 type descriptors of the .cpp, types 0..0x15).
-       The eax of that cast is the result, null included. A type above 0x15 does not read the stream: it runs the original's
-       throw path at 0x425CD0 (ThrowUnknownRoleType). */
+       reader 0x4088D0 (S4R_PersistenceRegistry_ReadObject) reads an object from the stream. The original casts it by
+       __RTDynamicCast (0x5B03B0, the isReference flag 1) to the role class of the type (types 0..0x15); here the type id is
+       compared. A null object stays null; a wrong class throws as ThrowUnknownRoleType does. A type above 0x15 does not read the
+       stream: it runs the original's throw path at 0x425CD0 (ThrowUnknownRoleType). */
     static game::roles::IBuildingRole *LoadRole(void *stream, unsigned type);
     /* 0x425CD0 (cdecl, no arguments; ret 0; does not return): the throw of LoadRole's default case. The exception object is
        the vtable 0x5C1B88 only (as 0x404200 stores it) and is thrown with the throw info 0x60C650. Static. */

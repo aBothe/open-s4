@@ -67,7 +67,7 @@ int CMineRole::TypeId()
 /* 0x434B30 (thiscall, one argument: the flags; ret 4) */
 CMineRole *CMineRole::ScalarDeleting(unsigned flags)
 {
-    DtorBody();
+    this->CMineRole::~CMineRole();
     if (flags & 1)
         game_delete(this);
     return this;
@@ -75,7 +75,7 @@ CMineRole *CMineRole::ScalarDeleting(unsigned flags)
 
 /* 0x434B50 (thiscall, no arguments; ret 0): the destructor body. The second list (+0x19C) is freed and its three words are
    cleared, then the first list (+0x18C) likewise, then the vptr becomes 0x5C4244. */
-void CMineRole::DtorBody()
+CMineRole::~CMineRole()
 {
     typedef void (CC_CDECL *FreeFn)(void *);
     const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);
@@ -87,7 +87,6 @@ void CMineRole::DtorBody()
     idsBegin = nullptr;
     idsEnd = nullptr;
     idsStorageEnd = nullptr;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C4244u);
 }
 
 /* 0x434B00 (thiscall, no arguments; ret 0) */
@@ -352,7 +351,7 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
 /* the hook thunks (thiscall; each ends in its own ret N) */
 CC_THISCALL int S4R_CMineRole_TypeId(game::roles::buildings::CMineRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CMineRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -407,7 +406,7 @@ CC_THISCALL void S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole
 CC_THISCALL void S4R_CMineRole_StepAndDraw(game::roles::buildings::CMineRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CMineRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -521,7 +520,7 @@ void game::roles::buildings::CMineRole::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CMineRole_Dump(game::roles::buildings::CMineRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CMineRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -672,7 +671,7 @@ void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole 
 }
 
 /* 0x434BB0 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The base is
-   IBuildingRole::LoadFromStream (0x428D70); its unwind action is SetVtableOnly (0x41D840). The two id vectors are made empty before the
+   IBuildingRole::LoadFromStream (0x428D70); its unwind action is the base vptr store (0x41D840). The two id vectors are made empty before the
    vptr: the allocator byte of each is the low byte of the stream argument's own stack slot in the original, stored as 0 here. Their unwind
    actions are the vector free 0x41E3C0 (state 1: the first vector at +0x188; state 2: the second at +0x198). Then the version (1), the
    bytes, the words, the two lists (InsertN, 0x41E3F0, at each list's end) and the 15 table bytes (0x40BC30, cdecl: stream, the byte's
@@ -680,7 +679,6 @@ void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole 
 game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructForLoad(msvc6::IStream &stream)
 {
     IBuildingRole::LoadFromStream(stream);
-    msvc6::UnwindGuard onBaseThrow([this] { IBuildingRole::SetVtableOnly(); }); /* 0x41D840 */
 
     listWord188 = 0; /* the allocator byte of the first list (the original stores the stream slot's byte) */
     idsBegin = nullptr;
@@ -692,7 +690,6 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructF
     ids2End = nullptr;
     ids2StorageEnd = nullptr;
     msvc6::UnwindGuard onVector2Throw([this] { S4R_SUShortVector_Free(reinterpret_cast<util::SUShortVector *>(&listWord198)); }); /* 0x41E3C0 on +0x198 */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C5C98u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -729,15 +726,13 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructF
 
     onVector2Throw.Dismiss();
     onVector1Throw.Dismiss();
-    onBaseThrow.Dismiss();
     return this;
 }
 
 /* 0x4349F0 (thiscall, no arguments; ret 0; returns this): see CMineRole.hpp */
-game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::Construct()
+game::roles::buildings::CMineRole::CMineRole(Created created)
+    : IBuildingRole(created)
 {
-    S4R_RoleBaseConstruct428D10(this);
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C5C98u;
     markCellKind = 0;
     takeDelay = 0;
     watchedObjectId = 0;
@@ -757,13 +752,12 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::Construct(
     for (int i = 0; i < 15; ++i)
         table1A8[i] = 0;
     counter1B8 = 0;
-    return this;
 }
 
 /* 0x4349F0 (thiscall, no arguments; ret 0; returns this): the thunk of CMineRole::Construct */
 game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_Construct(game::roles::buildings::CMineRole *self)
 {
-    game::roles::buildings::CMineRole *const result = self->Construct();
+    game::roles::buildings::CMineRole *const result = ::new (self) game::roles::buildings::CMineRole(game::roles::IBuildingRole::Created{});
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
     return result;
 }
@@ -771,7 +765,7 @@ game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_Construct(game::rol
 /* the hook entry of ConstructForLoad (0x434BB0: thiscall, one stack argument, the stream; ret 4; returns this) */
 game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ConstructForLoad(game::roles::buildings::CMineRole *self, void *stream)
 {
-    game::roles::buildings::CMineRole *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    game::roles::buildings::CMineRole *const result = (::new (self) game::roles::buildings::CMineRole)->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -779,7 +773,7 @@ game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ConstructForLoad(ga
 /* 0x434B50 (thiscall, no arguments; ret 0): the thunk of CMineRole::DtorBody */
 void CC_THISCALL S4R_CMineRole_DtorBody(game::roles::buildings::CMineRole *self)
 {
-    self->DtorBody();
+    self->game::roles::buildings::CMineRole::~CMineRole();
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }

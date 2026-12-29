@@ -52,16 +52,6 @@ int CAnimalRanchRole::Kind()
     return ANIMAL_KIND;
 }
 
-/* 0x41D010 (thiscall, no arguments; ret 0): the destructor body */
-void CAnimalRanchRole::Destruct()
-{
-    CALL_OPERATOR_DELETE(buffer);
-    buffer = nullptr;
-    field188 = 0;
-    field18C = 0;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
-}
-
 /* 0x41D0B0 (thiscall, one argument: the object; ret 4): virtual slot 7. The original pushes the object and calls
    CWorkUpBuildingRole::SetTableEntry (0x444030) with this still in ecx, so that member runs on this object's IBuildingRole part
    (+0x178, the same offset in both classes). Called here through the reinterpret cast of this. */
@@ -226,7 +216,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
    CWorkUpBuildingRole dump at 0x443F40, called by address; then " 1 " and " flag190 " (the byte at +0x190 as an int). */
 void CAnimalRanchRole::Dump(msvc6::OStream &stream)
 {
-    reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->Dump(stream);
+    CWorkUpBuildingRole::Dump(stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)flag190 << (char)(' ');
@@ -236,7 +226,7 @@ void CAnimalRanchRole::Dump(msvc6::OStream &stream)
 CAnimalRanchRole *CAnimalRanchRole::ScalarDeleting(unsigned flags)
 {
     CAnimalRanchRole *self = this;
-    self->Destruct();
+    this->CAnimalRanchRole::~CAnimalRanchRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(self);
     return self;
@@ -250,7 +240,7 @@ CAnimalRanchRole *CAnimalRanchRole::ScalarDeleting(unsigned flags)
 
 CC_THISCALL int S4R_CAnimalRanchRole_TypeId(game::roles::buildings::CAnimalRanchRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CAnimalRanchRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -263,14 +253,13 @@ CC_THISCALL int S4R_CAnimalRanchRole_Kind(game::roles::buildings::CAnimalRanchRo
 }
 
 /* 0x41CE30 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
-   the base load; the unwind action is CWorkUpBuildingRole::DestroyBody (0x41CF40, on this). The base is the work-up role's stream
-   constructor 0x443DF0 (CWorkUpBuildingRole::ConstructForLoad). Then the vtable 0x5C41C0, the version (must be 1) and flag190, which the
+   the base load; the unwind action is the work-up role's destructor (0x41CF40, on this). The base is the work-up role's stream
+   constructor 0x443DF0 (CWorkUpBuildingRole::ConstructForLoad). Then the version (must be 1) and flag190, which the
    original reads as a short and keeps the low byte of. */
 game::roles::buildings::CAnimalRanchRole *game::roles::buildings::CAnimalRanchRole::ConstructForLoad(msvc6::IStream &stream)
 {
-    S4R_CWorkUpBuildingRole_ConstructForLoad(reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this), &stream);
-    msvc6::UnwindGuard onThrow([this] { reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->DestroyBody(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C41C0u;
+    CWorkUpBuildingRole::ConstructForLoad(stream);
+    msvc6::UnwindGuard onThrow([this] { this->CWorkUpBuildingRole::~CWorkUpBuildingRole(); });
 
     unsigned version = 0;
     stream >> (&version);
@@ -285,14 +274,14 @@ game::roles::buildings::CAnimalRanchRole *game::roles::buildings::CAnimalRanchRo
 
 game::roles::buildings::CAnimalRanchRole *CC_THISCALL S4R_CAnimalRanchRole_ConstructForLoad(game::roles::buildings::CAnimalRanchRole *self, void *stream)
 {
-    game::roles::buildings::CAnimalRanchRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CAnimalRanchRole *const result = (::new (self) game::roles::buildings::CAnimalRanchRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CAnimalRanchRole_Dump(game::roles::buildings::CAnimalRanchRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CAnimalRanchRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -305,7 +294,7 @@ CC_THISCALL game::roles::buildings::CAnimalRanchRole *S4R_CAnimalRanchRole_Scala
 
 CC_THISCALL void S4R_CAnimalRanchRole_Destruct(game::roles::buildings::CAnimalRanchRole *self)
 {
-    self->Destruct();
+    self->game::roles::buildings::CAnimalRanchRole::~CAnimalRanchRole();
     S4R_NO_TAIL_JUMP();
 }
 

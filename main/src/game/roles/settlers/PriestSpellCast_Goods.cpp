@@ -25,6 +25,9 @@
 #include "game/RaceKind.hpp"
 #include "game/RttiTypes.hpp"
 #include "msvc6_runtime.hpp"
+#include "game/roles/buildings/CMineRole.hpp"
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
+#include "game/roles/buildings/CCastleRole.hpp"
 
 using game::simulation::CObjectList;
 using game::simulation::CPile;
@@ -250,8 +253,7 @@ int32_t PriestSpellCast::TeleportPile()
                                                                               BUILDING_MANAKOPTER_HALL);
     if (hallId != 0) {
         const game::simulation::CBuilding *hall = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[hallId]);
-        void *role = msvc6::RTDynamicCast(hall->role, 0, game::RttiTypes::RoleSource(), game::RttiTypes::CManakopterHallRole(), 0);
-        static_cast<game::roles::buildings::CManakopterHallRole *>(role)->OnGoodsTeleported(good, static_cast<uint32_t>(goodCount));
+        game::roles::RoleCast<game::roles::buildings::CManakopterHallRole>(hall->role)->OnGoodsTeleported(good, static_cast<uint32_t>(goodCount));
     }
     return 1;
 }
@@ -266,7 +268,7 @@ int32_t PriestSpellCast::FillMinePiles()
         const game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(nearby.object);
         if (building->Player() != static_cast<unsigned>(player))
             continue;
-        void *mine = msvc6::RTDynamicCast(building->role, 0, game::RttiTypes::RoleSource(), game::RttiTypes::CMineRole(), 0);
+        game::roles::buildings::CMineRole *mine = game::roles::RoleCast<game::roles::buildings::CMineRole>(building->role);
         if (mine == nullptr)
             continue;
         const int32_t variant = static_cast<int32_t>((game::CGameType::Running().NextRandom() >> 16) & 7);
@@ -289,8 +291,11 @@ int32_t PriestSpellCast::ShieldMilitaryBuildings()
         const game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(nearby.object);
         if (building->Player() != static_cast<unsigned>(player))
             continue;
-        void *military = msvc6::RTDynamicCast(building->role, 0, game::RttiTypes::RoleSource(),
-                                              game::RttiTypes::CMilitaryBuildingRole(), 0);
+        /* a castle is a military building too */
+        game::roles::buildings::CMilitaryBuildingRole *military =
+            game::roles::RoleCast<game::roles::buildings::CMilitaryBuildingRole>(building->role);
+        if (military == nullptr)
+            military = game::roles::RoleCast<game::roles::buildings::CCastleRole>(building->role);
         if (military == nullptr)
             continue;
         game::simulation::CLogic::Current()->effects->PlaceResourceEntry(SPELL_EFFECT_SHIELD, 0x62, building->pos.X(),

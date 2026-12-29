@@ -32,8 +32,24 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CMineRole : public game::roles::IBuildingRole {
+class CMineRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CMineRole() {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { StartObjectTask(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetTableEntry(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrue() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrue11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZero(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return FindIdForKey(value); }
+    uint32_t VirtualSlot17(uint32_t value) override { EnsureOwnerTask(static_cast<int>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Slot19(object, id) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794AB8: the event kind (3) */
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x8u)); } /* +8: low byte of the type word */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x9u)); } /* +9: the race */
@@ -57,7 +73,7 @@ public:
     static uint32_t &StatDword2E() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x2Eu)); } /* +0x2E: cleared (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00629218u); } /* the role's type id (slot 0) */
     /* 0x434B10 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629218) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x434B30 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs the original
        body (0x434B50), then frees the object when bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns the object. */
@@ -65,16 +81,16 @@ public:
 
     /* 0x434B50 (thiscall, no arguments; ret 0): the destructor body. The second list (+0x19C) is freed and its three words are
        cleared, then the first list (+0x18C) likewise, then the vptr becomes 0x5C4244. The frees are the CRT's (0x5AFEF6). */
-    void DtorBody();
+    ~CMineRole() override;
 
     /* 0x4349F0 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x428D10), the bytes +0x17C and
        +0x17D, the words +0x17E to +0x184 and the counter +0x1B8 zeroed, the two id lists emptied (their ends set to their begins; the
        copy loops of the original run on empty ranges), the 15 table bytes at +0x1A8 cleared, the allocator bytes of the two lists
        (+0x188 and +0x198) stored as 0 (the original stores an uninitialised stack byte: MSVC6's empty allocator), the vptr 0x5C5C98. */
-    CMineRole *Construct();
+    explicit CMineRole(Created created);
 
     /* 0x434BB0 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
-       (0x428D70) first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the two id vectors (+0x188 and +0x198,
+       (0x428D70) first; its unwind action is the base vptr store (0x41D840). Then the two id vectors (+0x188 and +0x198,
        the allocator bytes stored as 0; their unwind actions are the vector free 0x41E3C0), the vptr 0x5C5C98 and the version, which
        must be 1 (else the invalid-version throw). Then the bytes +0x17C and +0x17D (shorts), the words +0x17E, +0x180, +0x182 and
        +0x184, the count and the words of the first list (InsertN at its end), the count and the words of the second list, the 15 table
@@ -124,10 +140,10 @@ public:
     /* 0x434D80 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        " 1 ", the bytes at +0x17C and +0x17D as ints, the words at +0x17E, +0x180, +0x182 and +0x184, the count and the words of the
        list at +0x18C, the count and the words of the list at +0x19C, then the 15 bytes of the table at +0x1A8 through 0x40BAA0. */
-    void Dump(msvc6::OStream &os);
+    void Dump(msvc6::OStream &os) override;
 
     /* 0x435430 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x4352E0 (thiscall, one argument: the object; ret 4): virtual slot 3, the mine's task for the object. The state machine
        is the base's active (+0x04) and flag05 (+0x05). See the .cpp */

@@ -80,7 +80,7 @@ void CLookoutTowerRole::Dump(msvc6::OStream &stream)
 IBuildingRole *CLookoutTowerRole::ScalarDeleting(unsigned flags)
 {
     IBuildingRole *self = this;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
+    this->CLookoutTowerRole::~CLookoutTowerRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return self;
@@ -218,7 +218,7 @@ void CLookoutTowerRole::NoOp23(int a, int b)
 /* the hook entries (thiscall, the stack cleanup of each original) */
 CC_THISCALL int S4R_CLookoutTowerRole_TypeId(game::roles::buildings::CLookoutTowerRole *self)
 {
-    int result = self->TypeId();
+    int result = self->game::roles::buildings::CLookoutTowerRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -231,33 +231,30 @@ CC_THISCALL int S4R_CLookoutTowerRole_Kind(game::roles::buildings::CLookoutTower
 }
 
 /* 0x430CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
-   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4C20, the version (must be 1)
+   the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4C20, the version (must be 1)
    and the bool enemySighted (stored as a byte, 0 or 1). */
 game::roles::buildings::CLookoutTowerRole *game::roles::buildings::CLookoutTowerRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
-    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4C20u;
 
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
     stream >> (reinterpret_cast<bool *>(&enemySighted));
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::buildings::CLookoutTowerRole *CC_THISCALL S4R_CLookoutTowerRole_ConstructForLoad(game::roles::buildings::CLookoutTowerRole *self, void *stream)
 {
-    game::roles::buildings::CLookoutTowerRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CLookoutTowerRole *const result = (::new (self) game::roles::buildings::CLookoutTowerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_Dump(game::roles::buildings::CLookoutTowerRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CLookoutTowerRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -277,7 +274,7 @@ CC_THISCALL void S4R_CLookoutTowerRole_RunState(game::roles::buildings::CLookout
 CC_THISCALL void S4R_CLookoutTowerRole_StepAndDraw(game::roles::buildings::CLookoutTowerRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CLookoutTowerRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

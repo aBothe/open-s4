@@ -26,16 +26,34 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CDarkMushroomFarmRole : public IBuildingRole {
+class CDarkMushroomFarmRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CDarkMushroomFarmRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CDarkMushroomFarmRole(Created created) : IBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetFrameTable(*object); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return CountOwnerRecord() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZeroSlot13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(ReturnZeroSlot14(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return SetTarget(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<unsigned>(id)) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { NoOpSlot22(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(ReturnConstSlot28()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628A20u); } /* the role's type id (slot 0) */
     /* the dword of the record `count` (0x90 bytes each, from 0x007D1BD8) that slot 11 increments; the table's name is not known */
     static int &CountedRecordCount(uint32_t count) { return *reinterpret_cast<int *>(::game::CPlayerManager::GameData(static_cast<int>(count)).block78); }
     /* 0x42DC00 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 " and the seven dwords words180 (int each). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
     /* 0x42DB10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-       runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vptr 0x5C4908, the version (must be 1; else
+       runs first; its unwind action is the base vptr store (0x41D840). Then the vptr 0x5C4908, the version (must be 1; else
        the invalid-map exception) and the seven dwords of words180. */
     CDarkMushroomFarmRole *ConstructForLoad(msvc6::IStream &stream);
 
@@ -43,11 +61,9 @@ public:
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
     game::roles::IBuildingRole *ScalarDeleting(unsigned flags);
 
-    /* 0x425A30 (thiscall, no arguments; ret 0): the destructor body, sets the vptr back to IBuildingRole (0x5C4244) */
-    void DestructorBody();
 
     /* 0x4259E0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628A20) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x4259F0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     bool ReturnTrueSlot10();
@@ -70,7 +86,7 @@ public:
        word0C (w); the table entry of index 83 * a + w (848 bytes each, from 0x68CFB0) goes to +0x178 (in pad178, its name is
        not known), then +0x17C takes GfxBuildingFrames(gfx, a, the role's dword at +0xC8). The +0xC8 field is not named yet. */
     /* 0x42E120 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x42DE70 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine of the farm (the states are
        the active byte 1 to 5; any other value logs the unknown update). See the .cpp */

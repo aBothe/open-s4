@@ -33,8 +33,24 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CStorageBuildingRole : public IBuildingRole {
+class CStorageBuildingRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CStorageBuildingRole() {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { StartObjectTask(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SelectFootprint(object); }
+    void VirtualSlot8() override { Slot8(); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return Slot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZeroSlot13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return FindPileIdForKey(value); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(KindSlot28()); }
+
     static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794598: the event kind (6) */
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x8u)); } /* +8: the type byte */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x9u)); } /* +9: the race */
@@ -52,25 +68,25 @@ public:
 
     /* 0x439E00 (thiscall, no arguments; ret 0): the destructor body. Frees the id vector (its begin pointer at +0x1B0), clears
        its three pointers and sets the vptr back to IBuildingRole (0x5C4244). */
-    void DestructorBody();
+    ~CStorageBuildingRole() override;
 
     /* 0x439D00 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x428D10), the vptr 0x5C6244, the
        43 bytes at +0x180 and the int at +0x17C zeroed, the id vector (begin, end and capacity at +0x1B0, +0x1B4, +0x1B8) set to null (its
        end is its begin, as the original's empty copy leaves it), and the allocator byte at +0x1AC stored as 0 (the original stores an
        uninitialised stack byte: MSVC6's empty allocator). */
-    CStorageBuildingRole *Construct();
+    explicit CStorageBuildingRole(Created created);
 
     /* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-       runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
+       runs first; the unwind action of the rest (state 0) is the base vptr store (0x41D840). See the .cpp */
     CStorageBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x439D90 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293E0) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x43A020 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 ", the int at +0x17C, " 1 ", the count 43 (unsigned), the 43 bytes at +0x180 (ints), and the id vector (begin +0x1B0,
        end +0x1B4): its count (unsigned, (end - begin) / 2; 0 for a null begin) and its values. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
 
     /* 0x43A3D0 (thiscall, one argument: the object; ret 4): virtual slot 3. When the object's flag word at +0x14 has bit 0x200,
        the role's slot 22 runs with (object, 1); then the object gets the task 14 (RegisterForLogicUpdate). */
@@ -98,7 +114,7 @@ public:
     /* 0x43A400 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4), the
        building image (0x586370) into the out block, then the record (0x41A2A0, 0x10 bytes each, from +0x218 of the out block)
        of each listed object (the id vector at +0x1B0 to +0x1B4) whose byte +0x49 is 1 */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x43A150 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the storage. The base init (0x42A160), the
        43 bytes at +0x180 cleared, the id vector (+0x1AC: begin +0x1B0, end +0x1B4) emptied by 0x434940 (its result is the new end),

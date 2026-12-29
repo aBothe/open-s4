@@ -27,11 +27,44 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CProductionBuildingRole : public IBuildingRole {
+class CProductionBuildingRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CProductionBuildingRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CProductionBuildingRole(Created created) : IBuildingRole(created)
+    {
+        byte180 = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+        listA = nullptr;
+        listAEnd = nullptr;
+        listACap = nullptr;
+        byte190 = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+        listB = nullptr;
+        listBEnd = nullptr;
+        listBCap = nullptr;
+        byte1A0 = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+        listC = nullptr;
+        listCEnd = nullptr;
+        listCCap = nullptr;
+    }
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetType(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrueSlot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return FindInSecondList(static_cast<int>(value)); }
+    uint32_t VirtualSlot14(int32_t value) override { return FindInEitherList(static_cast<int>(value)); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    void VirtualSlot18(int32_t value, uint8_t set) override { SetListMarks(static_cast<int>(value), set != 0); }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Slot19(object, id) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(ReturnFourSlot28()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062921Cu); } /* the role's type id (slot 0) */
     /* 0x436B90 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x436370 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the production building (see the .cpp) */
     void Slot6(game::simulation::ObjectBase *obj);
@@ -67,7 +100,7 @@ public:
 
     /* 0x4252C0 (thiscall, no arguments; ret 0): the destructor body. Frees the byte list, the second word list and the first
        word list (0x5AFEF6 on each begin pointer), clears their pointers, and stores the IBuildingRole vptr (0x5C4244) */
-    void Destruct();
+    ~CProductionBuildingRole() override;
 
     /* 0x4252A0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs the body, then
        frees the object (0x5AFEF6) when bit 0 of the flags is set. Returns the object. */
@@ -75,10 +108,10 @@ public:
 
     /* 0x436160 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, the constant 2, the bytes
        at +0x17C and +0x17D, then the three lists: a count and its items, each written between the stream's spaces */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
 
     /* 0x425260 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x62921C) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x436330 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter. The type entry is the
        record of the table at 0x68CFB0 (848 bytes) at index 83 * (the building's byte +0x20 & 0xF) + its word +0x0C */

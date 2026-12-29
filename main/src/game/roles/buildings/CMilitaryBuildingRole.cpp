@@ -75,14 +75,14 @@ namespace {
 /* 0x425390 (thiscall, one argument: the flags; ret 4) */
 CMilitaryBuildingRole *CMilitaryBuildingRole::ScalarDeleting(unsigned flags)
 {
-    ReleaseBuffers();
+    this->CMilitaryBuildingRole::~CMilitaryBuildingRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE(this);
     return this;
 }
 
 /* 0x4253B0 (thiscall, no arguments; ret 0) */
-void CMilitaryBuildingRole::ReleaseBuffers()
+CMilitaryBuildingRole::~CMilitaryBuildingRole()
 {
     CALL_OPERATOR_DELETE(idsBegin);
     idsBegin = nullptr;
@@ -92,7 +92,6 @@ void CMilitaryBuildingRole::ReleaseBuffers()
     buffer19C = nullptr;
     buffer19CEnd = 0;
     buffer19CCap = 0;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x425380 (thiscall, no arguments; ret 0) */
@@ -506,13 +505,13 @@ CC_THISCALL game::roles::buildings::CMilitaryBuildingRole *S4R_CMilitaryBuilding
 
 CC_THISCALL void S4R_CMilitaryBuildingRole_ReleaseBuffers(game::roles::buildings::CMilitaryBuildingRole *self)
 {
-    self->ReleaseBuffers();
+    self->game::roles::buildings::CMilitaryBuildingRole::~CMilitaryBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CMilitaryBuildingRole_TypeId(game::roles::buildings::CMilitaryBuildingRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::buildings::CMilitaryBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -526,13 +525,13 @@ CC_THISCALL int S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitary
 
 CC_THISCALL void S4R_CMilitaryBuildingRole_Dump(game::roles::buildings::CMilitaryBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CMilitaryBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CMilitaryBuildingRole_BaseStep(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building)
 {
-    self->BaseStep(building);
+    self->game::roles::buildings::CMilitaryBuildingRole::BaseStep(building);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -993,7 +992,7 @@ CC_CDECL void S4R_CMilitaryBuildingRole_MarkOwnedSpiral(int32_t x, int32_t y, ui
 CC_THISCALL void S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self,
     game::simulation::CBuilding *building, game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1840,7 +1839,6 @@ game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitary
 {
     LoadFromStream(stream);
 
-    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
     ctorFlag = 0; /* the uninitialized allocator byte of the buffer vector; never read */
     buffer19C = nullptr;
     buffer19CEnd = 0;
@@ -1861,7 +1859,6 @@ game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitary
         idsEnd = nullptr;
         idsCap = nullptr;
     });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4B9Cu;
 
     unsigned version = 0;
     stream >> (&version);
@@ -1912,14 +1909,13 @@ game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitary
 
     onIds.Dismiss();
     onBuffer.Dismiss();
-    onBase.Dismiss();
     return this;
 }
 
 /* 0x431D70 (thiscall, one argument: the stream; ret 4; returns this): thunk to CMilitaryBuildingRole::ConstructForLoad */
 game::roles::buildings::CMilitaryBuildingRole *CC_THISCALL S4R_CMilitaryBuildingRole_ConstructForLoad(game::roles::buildings::CMilitaryBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CMilitaryBuildingRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CMilitaryBuildingRole *result = (::new (self) game::roles::buildings::CMilitaryBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

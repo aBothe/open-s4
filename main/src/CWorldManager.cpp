@@ -52,7 +52,8 @@ void CWorldManager::ReleaseGlobals()
     util::TSparseMapU8 *obj = util::TSparseMapU8::IconLayer();
     CWorldManager::ChainTail() = NULL;
     if (obj) {
-        obj->CallScalarDeleting(1);
+        obj->util::TSparseMapU8::~TSparseMapU8();
+        msvc6::OperatorDelete(obj);
         util::TSparseMapU8::IconLayer() = NULL;
     }
 }

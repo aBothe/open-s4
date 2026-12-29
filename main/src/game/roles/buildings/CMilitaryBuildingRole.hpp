@@ -29,6 +29,39 @@ namespace buildings {
 
 class CMilitaryBuildingRole : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CMilitaryBuildingRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CMilitaryBuildingRole(Created created) : IBuildingRole(created)
+    {
+        ctorFlag = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+        buffer19C = nullptr;
+        buffer19CEnd = 0;
+        buffer19CCap = 0;
+        ctorFlag2 = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+        idsBegin = nullptr;
+        idsEnd = nullptr;
+        idsCap = nullptr;
+    }
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetEntry(object); }
+    uint8_t VirtualSlot10() override { return Slot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return Slot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(Slot13(value)); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(Slot14(value)); }
+    uint32_t VirtualSlot17(uint32_t value) override { Slot17(static_cast<int32_t>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return Slot19(object, id) ? 1 : 0; }
+    void VirtualSlot20(int32_t value) override { Slot20(value); }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { return Slot23(object, reinterpret_cast<const int32_t *>(event)); }
+    void ReleaseRoleTarget(game::simulation::ObjectBase *object) override { Slot25(static_cast<int32_t>(reinterpret_cast<uintptr_t>(object))); }
+    int32_t ScaleCount(int32_t count) override { return Slot27(count); }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+    void VirtualSlot29(game::simulation::ObjectBase *object) override { Slot29(object); }
+    void VirtualSlot31(game::simulation::ObjectBase *object, int32_t value) override { Slot31(object, value); }
+
     static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794250: the event kind (4) */
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x8u)); } /* +8: the type byte */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x9u)); } /* +9: the race */
@@ -53,7 +86,7 @@ public:
        is drawn with flags 9. Then: the owner colour; when levelActive is set, the first levelIndex images of the table for the
        race and type; the images of the garrison, one target place each (a zero id and the word garrisonSettlerId leave the place
        empty); and, when hasTarget is set, the image by race, the flag place from the type record and the owner's image. */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x425390 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs ReleaseBuffers and,
        with bit 0 of the flags, frees the block (0x5AFEF6, cdecl). Returns the object. */
@@ -61,10 +94,10 @@ public:
 
     /* 0x4253B0 (thiscall, no arguments; ret 0): the body of the destructor. Frees the buffers at +0x1AC and +0x19C, clears their
        fields and sets the vptr back to IBuildingRole (0x5C4244). */
-    void ReleaseBuffers();
+    ~CMilitaryBuildingRole() override;
 
     /* 0x425380 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6291E4) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x425370 (thiscall, no arguments; ret 0): virtual slot 28, the military building's kind number (0xA) */
     int Kind();
@@ -73,11 +106,11 @@ public:
        then " 3 ", the bytes +0x17C to +0x181, the words +0x182 and +0x184, the dword +0x188 (unsigned), the bool byte +0x190, the
        ints +0x194 and +0x18C, and two vectors of 16-bit values: begin +0x19C with end +0x1A0, and begin +0x1AC with end +0x1B0.
        Each vector prints its count (unsigned, (end - begin) / 2; 0 for a null begin) and then its values. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
 
     /* 0x431D70 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; then the two 16-bit vectors (+0x198 and +0x1A8) and the vptr, with the state-2 unwind action (both vectors freed,
-       then IBuildingRole::SetVtableOnly). See the .cpp */
+       then the base vptr store). See the .cpp */
     CMilitaryBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x432230 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
@@ -97,7 +130,7 @@ public:
        levelActive (+0x190) is set, cycle (+0x167) becomes (cycle + 1) % levelPeriod (+0x194), signed, stored as its low byte.
        A zero levelPeriod divides by zero, as the original does. The +0x190 and +0x194 names are this class's; CCastleRole's
        layout at those offsets is not checked. */
-    void BaseStep(game::simulation::CBuilding *building);
+    void BaseStep(game::simulation::CBuilding *building) override;
 
     /* 0x425340 (thiscall, one argument, ret 4): virtual slot 13, shared with CCastleRole. Returns 0; the argument is not read.
        The name is a guess from the slot. */

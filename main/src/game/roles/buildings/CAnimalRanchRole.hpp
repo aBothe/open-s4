@@ -11,7 +11,7 @@
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
-#include "game/roles/IBuildingRole.hpp"
+#include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 
 /* CAnimalRanchRole.cpp */
 
@@ -19,11 +19,21 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CAnimalRanchRole : public game::roles::IBuildingRole {
+class CAnimalRanchRole final : public CWorkUpBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CAnimalRanchRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CAnimalRanchRole(Created created) : CWorkUpBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetTableEntry(object); }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00627ADCu); } /* the role's type id (slot 0) */
     /* 0x41CFE0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x627ADC) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x41CFD0 (thiscall, no arguments; ret 0): virtual slot 28, the ranch's kind number (3). The name is a guess from the
        slot's use: nothing in the rebuilt code reads it */
@@ -31,20 +41,17 @@ public:
 
     /* 0x41D050 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x443F40, the original
        CWorkUpBuildingRole dump, called by address), then " 1 " and " flag190 " (the byte at +0x190 as an int). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
     /* 0x41CE30 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
-       the base load; the unwind action is CWorkUpBuildingRole::DestroyBody (0x41CF40). The base is the work-up role's stream
+       the base load; the unwind action is the work-up role's destructor (0x41CF40). The base is the work-up role's stream
        constructor 0x443DF0 (CWorkUpBuildingRole::ConstructForLoad); then the vtable 0x5C41C0, the version (must be 1) and flag190 (read as a
        short, the low byte kept). */
     CAnimalRanchRole *ConstructForLoad(msvc6::IStream &stream);
 
-    /* 0x41CFF0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs Destruct;
+    /* 0x41CFF0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs the destructor;
        with bit 0 of the flags the block is freed (0x5AFEF6, cdecl). Returns the object. */
     CAnimalRanchRole *ScalarDeleting(unsigned flags);
 
-    /* 0x41D010 (thiscall, no arguments; ret 0): the destructor body. Frees the buffer at +0x184, clears +0x184 to +0x18C and
-       stores the vptr of IBuildingRole (0x5C4244). */
-    void Destruct();
 
     /* 0x41D0B0 (thiscall, one argument: the object; ret 4): virtual slot 7. Forwards the object to CWorkUpBuildingRole::SetTableEntry
        (0x444030) with this still in ecx; that member sets +0x178 (the IBuildingRole part both classes share) from the object. */
@@ -59,21 +66,11 @@ public:
        the GFX helper (0x586090) and the object's cell flags (0x420290 gives the cell). */
     void Slot6(game::simulation::ObjectBase *object);
 
-    /* the fields after the base (IBuildingRole ends at 0x178) */
-    char     pad178[0x180 - 0x178];
-    uint8_t  mode;              /* +0x180: the byte argument of the factory (its +0x13 byte); the constructor stores it */
-    uint8_t  pad181[3];
-    void    *buffer;            /* +0x184: a buffer of the ranch, freed by the destructor body */
-    int      field188;          /* +0x188: cleared by the destructor body (not read by the rebuilt code) */
-    int      field18C;          /* +0x18C: cleared by the destructor body (not read by the rebuilt code) */
+    /* the field after the work-up role (0x190 bytes; +0x180 to +0x18F are its id vector, freed by its destructor) */
     uint8_t  flag190;           /* +0x190: set to 1 by slot 6 (0x41D0C0), printed by the dump; not read by the rebuilt code */
     uint8_t  pad191[3];
 };
 
-static_assert(offsetof(CAnimalRanchRole, mode) == 0x180, "mode");
-static_assert(offsetof(CAnimalRanchRole, buffer) == 0x184, "buffer");
-static_assert(offsetof(CAnimalRanchRole, field188) == 0x188, "field188");
-static_assert(offsetof(CAnimalRanchRole, field18C) == 0x18C, "field18C");
 static_assert(offsetof(CAnimalRanchRole, flag190) == 0x190, "flag190");
 static_assert(sizeof(CAnimalRanchRole) == 0x194, "the ranch object is 0x194 bytes");
 

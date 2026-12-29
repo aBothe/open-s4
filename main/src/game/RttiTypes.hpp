@@ -20,20 +20,11 @@ struct RttiTypes {
     static const void *InfoExchange() { return reinterpret_cast<const void *>(0x0062BE80u); }
     /* 0x62C198: CVehicle */
     static const void *CVehicle() { return reinterpret_cast<const void *>(0x0062C198u); }
-    /* 0x627AE0: the role class of the net input processor and the builder's manager source (guess, not named) */
-    static const void *RoleSource() { return reinterpret_cast<const void *>(0x00627AE0u); }
-    /* 0x628898, 0x628900, 0x628928: the role targets of the casts (guess, not named; see the callers) */
-    static const void *RoleTarget898() { return reinterpret_cast<const void *>(0x00628898u); }
-    static const void *RoleTarget900() { return reinterpret_cast<const void *>(0x00628900u); }
-    static const void *RoleTarget928() { return reinterpret_cast<const void *>(0x00628928u); }
     /* 0x629480: ISettlerRole (the source type of the role casts) */
     static const void *ISettlerRole() { return reinterpret_cast<const void *>(0x00629480u); }
     /* the settler role classes: the targets of the role loader's casts (CSettlers::LoadRole); names by their RTTI */
-    /* 0x626C88: CPlant; 0x6288E8, 0x628770 and 0x628850: building roles (by their RTTI names; the priest spells) */
+    /* 0x626C88: CPlant (by its RTTI name; the priest spells) */
     static const void *CPlant() { return reinterpret_cast<const void *>(0x00626C88u); }
-    static const void *CMineRole() { return reinterpret_cast<const void *>(0x006288E8u); }
-    static const void *CMilitaryBuildingRole() { return reinterpret_cast<const void *>(0x00628770u); }
-    static const void *CManakopterHallRole() { return reinterpret_cast<const void *>(0x00628850u); }
     static const void *CCarrierRole() { return reinterpret_cast<const void *>(0x006294C0u); }
     static const void *CDiggerRole() { return reinterpret_cast<const void *>(0x00629640u); }
     static const void *CBuilderRole() { return reinterpret_cast<const void *>(0x006294A0u); }

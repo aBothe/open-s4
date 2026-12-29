@@ -1,6 +1,8 @@
 /* game/roles/IBuildingRole.hpp - the building role interface (RTTI IBuildingRole, vtable 0x5C4244), the shared layer of the building
    roles (game/roles/buildings/ derives from it). The building object (CBuilding, game/objects/CBuilding.hpp) holds the role at +0x58.
-   The role has no C++ virtuals: the vptr at +0x00 is stored by the class (0x41CFB0), the slots are called through VFUNC.
+   The roles are real C++ classes: the virtual functions below are the original's vtable slots, in slot order (their number
+   in the comment), and the 22 classes of game/roles/buildings/ override them. Save data carries no vptr: a load constructs the
+   class first and then reads the fields.
 
    Vtable slots (index = offset / 4), the ones rebuilt here:
      1  0x429070  debug dump to the ostream (Dump)  2  0x41CFB0  scalar deleting destructor
@@ -12,7 +14,7 @@
     27  0x4297D0  scaled count (ScaledCount)        29  0x42A680  no-op          31  0x41CF10  no-op
     30  0x429520  acquire target (AcquireTarget)      26  0x429A50  candidate search (SearchCandidate)
    Also rebuilt: the base part of slot 8 (0x4295A0, BaseSlot8; the SEH frame without a try level is not reproduced).
-   Kept original: slot 0 (ObjectBase::StampValue, 0x40C510); the pure stub 0x5B037A in the other slots;
+   Slot 0 is the type id of each class; the pure stub 0x5B037A of the original's table is a pure virtual here. Kept original:
    the header call 0x408740 inside the dump (it runs slot 0 and writes the stream's first part).
 
    Fields, from the base step 0x429E00, the slots above and the dump 0x429070 (the dump's order gives the printed type of
@@ -32,6 +34,9 @@ namespace simulation {
 class CBuilding;
 class ObjectBase;
 }
+namespace tasks {
+class CEntityEvent;
+}
 }
 
 namespace game {
@@ -43,9 +48,6 @@ public:
     static uint8_t &BaseImagesReady() { return GAME_VAR(uint8_t, 0x0072C278u); } /* bit 0: the base images are stored (guess) */
     static int32_t &BaseImageFrames() { return GAME_VAR(int32_t, 0x0072C274u); } /* the frame count of the base images (from S4R_GfxObjectFrames) */
     static int32_t &BaseImageFrame() { return GAME_VAR(int32_t, 0x0072C280u); } /* the current base image frame (guess) */
-    /* the vtable of the interface (RTTI IBuildingRole); the constructor stores it and the building roles' destructor bodies store it again */
-    static inline const uintptr_t kVtable = 0x005C4244u;
-
     /* one job of the building, eight bytes, ten of them at +0x4C: the job id (the second argument of the graphics job count
        0x586140) and the counter of the job's cycle */
     struct Job {
@@ -69,35 +71,81 @@ public:
         char     pad12[2];
     };
 
-    /* 0x41CFB0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Sets the vptr to
-       0x5C4244; with bit 0 of the flags the block is freed (0x5AFEF6, cdecl). Returns the object. */
-    IBuildingRole *ScalarDeleting(unsigned flags);
+    /* the constructors: the load path stores the vptr only (LoadFromStream fills the fields); the other one is the base
+       constructor 0x428D10 (InitialiseFields) */
+    struct Created {};
+    IBuildingRole() {}
+    explicit IBuildingRole(Created) { InitialiseFields(); }
+    /* 0x428D10 without the vptr store: clears the small fields, the type record pointer at +0x178, the jobs, the search
+       cursors, the level and the callback */
+    void InitialiseFields();
 
-    /* 0x41E7C0 (thiscall, no arguments; ret 0): the constructor body of the interface. It stores the vptr 0x5C4244 at +0x00 and nothing
-       else; the building roles' constructors call it first (the caller at 0x41E7A3). */
-    void SetVtableOnly();
-
+    /* the virtual slots, in the original's vtable order */
+    virtual int TypeId() = 0;                                                  /* slot 0: the class's type id */
     /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump of the role's fields to the stream */
-    void Dump(msvc6::OStream &stream);
+    virtual void Dump(msvc6::OStream &stream);
+    virtual ~IBuildingRole();                                                  /* slot 2 */
+    virtual void RunStep(game::simulation::CBuilding *building) = 0;           /* slot 3: the logic step */
+    /* 0x429E00 (thiscall, one argument: the building; ret 4): virtual slot 4, the base step of all the building roles.
+       It takes the ticks since the last step (the building's dword at +0x2C), then runs the ten sound entries, then the
+       level part of the role (the level, the cycle and the extra sound). */
+    virtual void BaseStep(game::simulation::CBuilding *building);
+    virtual void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) = 0; /* slot 5 */
+    virtual void BeginRole(game::simulation::ObjectBase *object) = 0;          /* slot 6 */
+    virtual void ApplyTypeEntry(game::simulation::ObjectBase *object) = 0;     /* slot 7 */
+    virtual void VirtualSlot8() { BaseSlot8(); }
+    virtual void VirtualSlot9() { NoOpSlot9(); }
+    virtual uint8_t VirtualSlot10() = 0;
+    virtual uint8_t VirtualSlot11() = 0;
+    virtual void VirtualSlot12() { NoOpSlot12(); }
+    virtual uint32_t VirtualSlot13(int32_t value) = 0;
+    virtual uint32_t VirtualSlot14(int32_t value) = 0;
+    virtual uint8_t VirtualSlot15(int32_t value) { return ReturnFalse(value) ? 1 : 0; }
+    virtual uint32_t VirtualSlot16(int32_t value) { return VirtualSlot14(value); }
+    virtual uint32_t VirtualSlot17(uint32_t value) = 0;
+    virtual void VirtualSlot18(int32_t value, uint8_t set) { NoOpSlot18(value, set); }
+    virtual uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id)
+    {
+        return ForwardSlot18(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(id)) ? 1 : 0;
+    }
+    virtual void VirtualSlot20(int32_t) { Init(); }
+    virtual void VirtualSlot21(int32_t value) { ForwardSlot20(value); }
+    virtual void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) = 0;
+    virtual uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) = 0; /* slot 23 */
+    virtual void DeliverForBuilding(game::simulation::CBuilding *building) { DepositGoods(building); } /* slot 24 */
+    virtual void ReleaseRoleTarget(game::simulation::ObjectBase *object) { ReleaseTarget(object); }    /* slot 25 */
+    /* 0x429A50 (thiscall, two arguments: the building, n; ret 8; the result is al): virtual slot 26, shared by the building roles.
+       Searches the ring of cells around the building's point (+0x50) for a candidate: the ring offsets come from the table at
+       0x66E6EC (dx) and 0x66E6ED (dy, 4-byte stride), the offsets of the entry n of the row picked by the type record (ox, oy).
+       Two passes over the pair n (word at +0x14 + 4n, the cursor; the limit at +0x16 + 4n): pass 0 walks 75 offsets from the
+       cursor, pass 1 50 from the limit; the cursor moves on by the steps taken. A candidate cell (cx, cy) must lie in the map
+       and have the building's eco sector at (cx + ox, cy + oy); the callback at +0x20 (cdecl, (cx, cy, 0)) then answers: a
+       positive value is stored in candidateValue, zero rejects the cell, a negative value is accepted when the sector still matches.
+       candidatePosition gets the packed position (cx + ox, cy + oy). When nothing is found and both cursors of the pair 0 wrap past the
+       count of the type record (0x66E5BE), the first wrap sets searchWrapPending and the second one shows a message to the local player.
+       The name is a guess. The EH frame is not reproduced (the listing has none). */
+    virtual bool SearchCandidate(game::simulation::CBuilding *building, int n);
+    virtual int32_t ScaleCount(int32_t count) { return ScaledCount(count); }  /* slot 27 */
+    virtual int32_t RoleKind() = 0;                                            /* slot 28: the class's kind number */
+    virtual void VirtualSlot29(game::simulation::ObjectBase *) {}
+    /* 0x429520 (thiscall, one argument: the building; ret 4): virtual slot 30. True when targetId is set already. Otherwise the
+       cell of the building's point (CellRecordHighWord) gives an eco sector entry (0x7798A4), which 0x49B9B0 answers with the
+       target for the building's id and the signed byte +0x1DE of the type record (the view TypedBuildingRole). The answer goes to
+       targetId; with none, the building is registered for the logic update with 0x1F and the result is false. The name is a guess. */
+    virtual bool AcquireTarget(game::simulation::CBuilding *building);
+    virtual void VirtualSlot31(game::simulation::ObjectBase *, int32_t) {}
+
+    /* 0x41CFB0 (thiscall, one argument: the flags; ret 4): the deleting destructor of the base: with bit 0 of the flags the
+       block is freed (0x5AFEF6, cdecl). Returns the object. */
+    IBuildingRole *ScalarDeleting(unsigned flags);
 
     /* 0x428D70 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor of the base role. It reads
        the version (4) and the fields in the order of Dump. Writes the dword at +0x178 (past this class; see the .cpp). */
     IBuildingRole *LoadFromStream(msvc6::IStream &stream);
 
-    /* 0x429E00 (thiscall, one argument: the building; ret 4): virtual slot 4, the base step of all the building roles.
-       It takes the ticks since the last step (the building's dword at +0x2C), then runs the ten sound entries, then the
-       level part of the role (the level, the cycle and the extra sound). */
-    void BaseStep(game::simulation::CBuilding *building);
-
     /* 0x42A630 (thiscall, one argument, unused; ret 4): virtual slot 20, the init. Sets active = 1, flag05 = 0 and targetId = 0,
        calls RegisterForLogicUpdate(1) on the object of ownerId, then hasTarget = 0. */
     void Init();
-
-    /* 0x429520 (thiscall, one argument: the building; ret 4): virtual slot 30. True when targetId is set already. Otherwise the
-       cell of the building's point (CellRecordHighWord) gives an eco sector entry (0x7798A4), which 0x49B9B0 answers with the
-       target for the building's id and the signed byte +0x1DE of the type record (the view TypedBuildingRole). The answer goes to
-       targetId; with none, the building is registered for the logic update with 0x1F and the result is false. The name is a guess. */
-    bool AcquireTarget(game::simulation::CBuilding *building);
 
     /* 0x429670 (thiscall, one argument: the object; ret 4): virtual slot 25. Does nothing when targetId is 0. When the target's
        position equals the owner's position (ownerId), it looks for a settler cell (0x457F10 on the settler manager) near the
@@ -118,25 +166,12 @@ public:
     /* 0x4297D0 (thiscall, one argument: n; ret 4): virtual slot 27. 0 for n <= 0, else (n - 5) / 2 when that is positive, else 1 */
     static int ScaledCount(int n);
 
-    /* 0x429A50 (thiscall, two arguments: the building, n; ret 8; the result is al): virtual slot 26, shared by the building roles.
-       Searches the ring of cells around the building's point (+0x50) for a candidate: the ring offsets come from the table at
-       0x66E6EC (dx) and 0x66E6ED (dy, 4-byte stride), the offsets of the entry n of the row picked by the type record (ox, oy).
-       Two passes over the pair n (word at +0x14 + 4n, the cursor; the limit at +0x16 + 4n): pass 0 walks 75 offsets from the
-       cursor, pass 1 50 from the limit; the cursor moves on by the steps taken. A candidate cell (cx, cy) must lie in the map
-       and have the building's eco sector at (cx + ox, cy + oy); the callback at +0x20 (cdecl, (cx, cy, 0)) then answers: a
-       positive value is stored in candidateValue, zero rejects the cell, a negative value is accepted when the sector still matches.
-       candidatePosition gets the packed position (cx + ox, cy + oy). When nothing is found and both cursors of the pair 0 wrap past the
-       count of the type record (0x66E5BE), the first wrap sets searchWrapPending and the second one shows a message to the local player.
-       The name is a guess. The EH frame is not reproduced (the listing has none). */
-    bool SearchCandidate(game::simulation::CBuilding *building, int n);
-
     /* the pair n of the search: its cursor (the word at +0x14 + 4n) and its limit (the word at +0x16 + 4n); pair 0 is searchCursor0 and
        searchLimit0, pair 1 is searchCursor1 and searchLimit1 */
     uint16_t &PairStart(int n);
     uint16_t &PairLimit(int n);
 
     /* the fields */
-    void     *vtable;            /* +0x00: the vptr of IBuildingRole (0x5C4244), stored by ScalarDeleting */
     uint8_t   active;            /* +0x04: set to 1 by Init (the role runs); printed by the dump */
     uint8_t   flag05;            /* +0x05: cleared by Init; printed by the dump */
     uint16_t  ownerId;           /* +0x06: the object id of the building the role serves (index of the object table) */
@@ -210,31 +245,40 @@ public:
     void NoOpSlot29(int unused);                        /* slot 29 (0x42A680), one argument */
     void NoOpSlot31(int a, int b);                      /* slot 31 (0x41CF10), two arguments */
 
-    /* The dispatch members: the building roles call these on a role. Each one goes through the vtable slot of the object
-       (not a direct call: the subclasses override the slots). Named after the hook name of the slot (CallX, as IPileRole does);
-       a slot that has no name in the vtables is CallSlotN. Same signatures as the call sites' function-pointer casts. */
-    void CallScalarDeleting(unsigned flags) { ((void (CC_THISCALL *)(void *, unsigned))VFUNC(this, 2))(this, flags); }
-    void CallStep(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 3))(this, building); }
-    void CallBaseStep(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 4))(this, building); }
-    void CallBaseSlot8() { ((void (CC_THISCALL *)(void *))VFUNC(this, 8))(this); }
-    void CallNoOpSlot12() { ((void (CC_THISCALL *)(void *))VFUNC(this, 12))(this); }
-    uint32_t CallSlot14(int32_t value) { return ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(this, 14))(this, value); }
-    /* vtable slot 19 (ForwardSlot18, the rebuilt body at 0x41CF90; thiscall, two stack arguments (obj, id); ret 8; no result the
-       callers read). Named Call<Name> because ForwardSlot18 is the base's body. */
-    void CallForwardSlot18(void *obj, unsigned id) { ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(this, 19))(this, obj, id); }
-    void CallSlot18(void *obj, int flag) { ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 18))(this, obj, flag); }
-    void CallSlot18(int a, int b) { ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 18))(this, a, b); }
-    void CallInit(int unused) { ((void (CC_THISCALL *)(void *, int))VFUNC(this, 20))(this, unused); }
-    void CallSlot22(void *obj, int arg) { ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, arg); }
-    /* vtable slot 6 (Slot6 with the building; thiscall, one stack argument; ret 4). The base slot is a pure stub; the factory's
-       roles give it a body (CMilitaryBuildingRole::Slot6). */
-    void CallSlot6(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 6))(this, building); }
-    uint32_t CallKind() { return ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 28))(this); }
-    void CallDepositGoods(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 24))(this, building); }
-    void CallReleaseTarget(void *obj) { ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 25))(this, obj); }
+    /* The dispatch members: the building roles and their callers use these names for the virtual slots */
+    void CallScalarDeleting(unsigned flags)
+    {
+        if ((flags & 1u) != 0)
+            delete this;
+        else
+            this->~IBuildingRole();
+    }
+    void CallStep(game::simulation::CBuilding *building) { RunStep(building); }
+    void CallBaseStep(game::simulation::CBuilding *building) { BaseStep(building); }
+    void CallBaseSlot8() { VirtualSlot8(); }
+    void CallNoOpSlot12() { VirtualSlot12(); }
+    uint32_t CallSlot14(int32_t value) { return VirtualSlot14(value); }
+    /* vtable slot 19 (two stack arguments (obj, id); no result the callers read) */
+    void CallForwardSlot18(void *obj, unsigned id) { VirtualSlot19(static_cast<game::simulation::ObjectBase *>(obj), id); }
+    void CallSlot18(void *obj, int flag) { VirtualSlot18(static_cast<int32_t>(reinterpret_cast<uintptr_t>(obj)), static_cast<uint8_t>(flag)); }
+    void CallSlot18(int a, int b) { VirtualSlot18(a, static_cast<uint8_t>(b)); }
+    void CallInit(int unused) { VirtualSlot20(unused); }
+    void CallSlot22(void *obj, int arg) { VirtualSlot22(static_cast<game::simulation::ObjectBase *>(obj), arg); }
+    /* vtable slot 6 with the building */
+    void CallSlot6(game::simulation::CBuilding *building) { BeginRole(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    uint32_t CallKind() { return static_cast<uint32_t>(RoleKind()); }
+    void CallDepositGoods(game::simulation::CBuilding *building) { DeliverForBuilding(building); }
+    void CallReleaseTarget(void *obj) { ReleaseRoleTarget(static_cast<game::simulation::ObjectBase *>(obj)); }
 };
 
-static_assert(offsetof(IBuildingRole, vtable) == 0x00, "vtable");
+/* the original's __RTDynamicCast from IBuildingRole to a role class: the classes have no runtime type data, so the role's type id is
+   compared. It matches the class itself, not a class derived from it (CAnimalRanchRole, CCastleRole). Null for null. */
+template <class Role>
+Role *RoleCast(IBuildingRole *role)
+{
+    return role != nullptr && role->TypeId() == Role::GlobalTypeId() ? static_cast<Role *>(role) : nullptr;
+}
+
 static_assert(offsetof(IBuildingRole, active) == 0x04, "active");
 static_assert(offsetof(IBuildingRole, flag05) == 0x05, "flag05");
 static_assert(offsetof(IBuildingRole, ownerId) == 0x06, "ownerId");
@@ -269,7 +313,6 @@ static_assert(sizeof(IBuildingRole::Job) == 0x08, "Job is 8 bytes");
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 game::roles::IBuildingRole *CC_THISCALL S4R_IBuildingRole_ScalarDeleting(game::roles::IBuildingRole *self, unsigned flags);
-void CC_THISCALL S4R_IBuildingRole_SetVtableOnly(game::roles::IBuildingRole *self);
 void CC_THISCALL S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_IBuildingRole_LoadFromStream(game::roles::IBuildingRole *self, void *stream); /* 0x428D70 (ret 4) */
 void CC_THISCALL S4R_IBuildingRole_BaseStep(game::roles::IBuildingRole *self, game::simulation::CBuilding *building);

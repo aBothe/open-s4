@@ -23,17 +23,15 @@ using msvc6::CatchAllFrame;
 using game::cheats::CHJBMgr;
 
 
-static_assert(offsetof(CHJBMgr, votes) == 8, "CHJBMgr layout");
+static_assert(offsetof(CHJBMgr, asker) == 4 && offsetof(CHJBMgr, votes) == 8 && sizeof(CHJBMgr) == 0x14, "CHJBMgr layout");
 
 /* 0x44E0D0 */
-CHJBMgr *CHJBMgr::Construct()
+CHJBMgr::CHJBMgr()
 {
-    vtable         = (const void *)0x005C7580u;
     ActivePlayer() = 0;
     ResetFlag()    = -1;
     asker          = 0;
     __builtin_memset(votes, 0, sizeof votes);
-    return this;
 }
 
 /* 0x44DE10: the first time the graphics file 0x19 of the cheat is loaded; Enabled when that worked */
@@ -176,22 +174,77 @@ bool CHJBMgr::CheckDataFile()
     return ok;
 }
 
-bool CC_THISCALL S4R_CHJBMgr_Enabled(CHJBMgr *self) { return self->Enabled(); }
-bool CC_THISCALL S4R_CHJBMgr_IsCommand(CHJBMgr *self, const char *text) { return self->IsCommand(text); }
-bool CC_THISCALL S4R_CHJBMgr_IsSecretName(CHJBMgr *self, const msvc6::MsvcWString *name) { return self->IsSecretName(name); }
-void CC_THISCALL S4R_CHJBMgr_Ask(CHJBMgr *self, int player) { self->Ask(player); }
-void CC_THISCALL S4R_CHJBMgr_Answer(CHJBMgr *self, int player, int yes) { self->Answer(player, yes != 0); }
-void CC_THISCALL S4R_CHJBMgr_Reset(CHJBMgr *self) { self->Reset(); }
-bool CC_THISCALL S4R_CHJBMgr_Validate(CHJBMgr *self) { return self->Validate(); }
-void CC_THISCALL S4R_CHJBMgr_Activate(CHJBMgr *self, int player) { self->Activate(player); }
-bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(CHJBMgr *self) { return self->CheckDataFile(); }
-CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(CHJBMgr *self) { return self->Construct(); }
+/* the thunks call the class's own method: the original slot bodies */
+bool CC_THISCALL S4R_CHJBMgr_Enabled(CHJBMgr *self)
+{
+    const bool enabled = self->CHJBMgr::Enabled();
+    S4R_NO_TAIL_JUMP();
+    return enabled;
+}
+
+bool CC_THISCALL S4R_CHJBMgr_IsCommand(CHJBMgr *self, const char *text)
+{
+    const bool isCommand = self->CHJBMgr::IsCommand(text);
+    S4R_NO_TAIL_JUMP();
+    return isCommand;
+}
+
+bool CC_THISCALL S4R_CHJBMgr_IsSecretName(CHJBMgr *self, const msvc6::MsvcWString *name)
+{
+    const bool isSecretName = self->CHJBMgr::IsSecretName(name);
+    S4R_NO_TAIL_JUMP();
+    return isSecretName;
+}
+
+void CC_THISCALL S4R_CHJBMgr_Ask(CHJBMgr *self, int player)
+{
+    self->CHJBMgr::Ask(player);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CHJBMgr_Answer(CHJBMgr *self, int player, int yes)
+{
+    self->CHJBMgr::Answer(player, yes != 0);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CHJBMgr_Reset(CHJBMgr *self)
+{
+    self->CHJBMgr::Reset();
+    S4R_NO_TAIL_JUMP();
+}
+
+bool CC_THISCALL S4R_CHJBMgr_Validate(CHJBMgr *self)
+{
+    const bool allowed = self->CHJBMgr::Validate();
+    S4R_NO_TAIL_JUMP();
+    return allowed;
+}
+
+void CC_THISCALL S4R_CHJBMgr_Activate(CHJBMgr *self, int player)
+{
+    self->Activate(player);
+    S4R_NO_TAIL_JUMP();
+}
+
+bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(CHJBMgr *self)
+{
+    const bool present = self->CheckDataFile();
+    S4R_NO_TAIL_JUMP();
+    return present;
+}
+
+CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(CHJBMgr *self)
+{
+    ::new (self) CHJBMgr;
+    return self;
+}
 
 /* 0x44E3C0 (cdecl, no arguments; ret 0; returns eax): the static initializer of the CHJBMgr object (0x72C408). The original sets
    ecx to the object and jumps to the constructor 0x44E0D0, so the constructor's result (this) is the result. */
 CHJBMgr *CC_CDECL S4R_CHJBMgr_StaticInit()
 {
-    CHJBMgr *const result = CHJBMgr::Instance().Construct();
-    S4R_NO_TAIL_JUMP();
-    return result;
+    CHJBMgr &object = CHJBMgr::Instance();
+    ::new (&object) CHJBMgr;
+    return &object;
 }

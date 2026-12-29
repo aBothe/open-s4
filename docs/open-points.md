@@ -512,6 +512,13 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
   of those waves was read against the listing only.
 - **Statistics graph procedures** 0x56C680 and 0x56AFC0 ran when driven by hand (2026-12-27); their caller uses them directly.
 
+### 5.4 Virtual methods that only mirror an original vtable
+- `CHJBMgr` is `final`, has no subclass, is not saved and is not shared with a DLL, yet its seven methods are `virtual`.
+  Only comparison runs need that: an original function left in by `S4REBUILD_SKIP` calls through the vtable and reads
+  the fields at their original offsets. Making them ordinary methods would remove the vtable and the
+  `-Wno-unnecessary-virtual-specifier` switch in `build.cmd`; its hooks could then only be skipped as a group.
+  The same test applies to other converted classes. Not decided (2026-12-29).
+
 ## 6. Re-measuring
 
 1. Build (`build.cmd`), then list the Ghidra functions: `tools\ghidra.ps1 Funcs.java <log> <funcs.txt> 0x401000 0x5C0000`.

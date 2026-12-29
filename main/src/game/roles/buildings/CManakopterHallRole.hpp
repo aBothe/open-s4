@@ -31,25 +31,39 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CManakopterHallRole : public game::roles::IBuildingRole {
+class CManakopterHallRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CManakopterHallRole() {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { Step(building); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Setup(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetTableEntry(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrue() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrue11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZero(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(ReturnZero(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { OnGoodTeleported(static_cast<int>(value)); return 0; }
+    uint8_t VirtualSlot19(game::simulation::ObjectBase *object, uint32_t id) override { return ReturnFalse19(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(id)) ? 1 : 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { NoOp22(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static uint32_t &SavedField17C() { return reinterpret_cast<uint32_t &>(::game::ai::config::CAIConfigInt::DTManakopterRequiredManaVar().m_value); } /* the global copy of field17C (guess) */
     static uint32_t &SavedCounter180() { return reinterpret_cast<uint32_t &>(::game::ai::config::CAIConfigInt::DTManakopterRequiredBoardsVar().m_value); } /* the global copy of counter180 (guess) */
     static uint32_t &SavedCounter184() { return reinterpret_cast<uint32_t &>(::game::ai::config::CAIConfigInt::DTManakopterRequiredIronVar().m_value); } /* the global copy of counter184 (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB8u); } /* the role's type id (slot 0) */
     /* 0x431460 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x428D10, rebuilt as
        S4R_RoleBaseConstruct428D10), the vptr 0x5C5A6C at +0, and zero in the seven dwords +0x17C to +0x194. */
-    CManakopterHallRole *Construct();
+    explicit CManakopterHallRole(Created created);
 
     /* 0x4314A0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB8) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x431510 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs the body
        (0x431620), then frees the object when bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns the object. */
     CManakopterHallRole *ScalarDeleting(unsigned flags);
 
-    /* 0x431620 (thiscall, no arguments; ret 0): the body of the destructor, not a slot: stores the vptr of IBuildingRole (0x5C4244) */
-    void DestroyBody();
 
     /* 0x4314D0 (thiscall, no arguments; ret 0): virtual slot 28, a constant (0x15). Its meaning is not known. */
     int Kind();
@@ -75,9 +89,9 @@ public:
 
     /* 0x431630 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        " 3 " and the ints at +0x188, +0x18C, +0x190, +0x194, +0x17C, +0x180 and +0x184, each between spaces. */
-    void Dump(msvc6::OStream &os);
+    void Dump(msvc6::OStream &os) override;
     /* 0x431530 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
-       runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vptr, the version (1 to 3; else the
+       runs first; its unwind action is the base vptr store (0x41D840). Then the vptr, the version (1 to 3; else the
        invalid-map exception). A version of 3 reads field188, field18C and field190 first; 2 or more reads field194 (zeroed
        otherwise); then field17C, counter180 and counter184. */
     CManakopterHallRole *ConstructForLoad(msvc6::IStream &stream);
@@ -91,7 +105,7 @@ public:
        to 3, runs RunBaseStep, then the job counters: when the role's state byte (+4) is 3, job 3 gets sound entry 3's job and
        the field194 value as its counter, else job 3's job, job 5's counter and job 6's counter are zero. Job 0 gets sound
        entry 0's job and the field17C value as its counter. Then StoreBuildingImage with the object's type as the job. */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x4317E0 (thiscall, two arguments, unused; ret 8): virtual slot 19, returns false (xor al, al) */
     bool ReturnFalse19(int a, int b);

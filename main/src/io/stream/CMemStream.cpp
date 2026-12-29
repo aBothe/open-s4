@@ -1,8 +1,15 @@
 /**
  * @file CMemStream.cpp
- * @brief io::stream (class CMemStream, guessed name; the buffered memory stream of the save files, vtable 0x5C1E90)
+ * @brief io::stream (class CMemStream, guessed name; the buffered memory stream of the save files, original vtable 0x5C1E90)
  * @details
- *   constructors (0x408100, 0x408140, 0x408170, 0x4081A0), destructor (0x408130 with 0x4081E0), write helpers (0x408410, 0x408420, 0x408460, 0x408470), virtual slots 0 (Read), 1 (ReadIndex, 0x4082C0: a dword in a range [min, max], else throw), 2 (ReadDword), 3 (ReadDwordExpect, 0x408340: a dword that must equal the argument, else throw), 4 and 5/6 (writes through the callbacks at +0x14 and +0x18). The logic is in the members of CMemStream; the S4R_CMemStream_* functions at the end are the hook thunks with the original calling conventions. All virtual slots are rebuilt. The overflow path calls the original growth (0x404200) and throw (0x5B0280) with the same exception info, so it is not checked. Tested: a save made with the rebuilt stream (streamtest.exe, 414468 bytes) loads back in the rebuilt game without a crash; the original-code load was run but the original writes no load log lines, so the comparison of the two loads is not done. Save files differ between runs by timing, so no byte comparison. The save writers (0x4E5C50, 0x4E5CD0 and the others) are still original.
+ *   InitDefault (0x408100, the constructor), InitWrap (0x408140), InitEmpty (0x408170), InitOwned (0x4081A0), the destructor (0x408130 with
+ *   0x4081E0), write helpers (0x408410, 0x408420, 0x408460, 0x408470), the virtual slots 0 (Read), 1 (ReadIndex, 0x4082C0: a dword in a range
+ *   [min, max], else throw), 2 (ReadDword), 3 (ReadDwordExpect, 0x408340: a dword that must equal the argument, else throw), 4 (WriteBytes) and
+ *   5 / 6 (WriteDword and WriteTag, through the callback at +0x18). The S4R_CMemStream_* functions at the end are the hook thunks with the
+ *   original calling conventions. The overflow path calls the original growth (0x404200) and throw (0x5B0280) with the same exception info,
+ *   so it is not checked. Tested: a save made with the rebuilt stream (streamtest.exe, 414468 bytes) loads back in the rebuilt game without
+ *   a crash; the original-code load was run but the original writes no load log lines, so the comparison of the two loads is not done. Save
+ *   files differ between runs by timing, so no byte comparison. The save writers (0x4E5C50, 0x4E5CD0 and the others) are still original.
  */
 
 /*
@@ -20,7 +27,6 @@ using io::stream::CMemStream;
 namespace io {
 namespace stream {
 
-#define STREAM_VTABLE ((void *)0x005C1E90u)
 #define STREAM_DEFAULT_BYTES ((void *)&CMemStream::DiscardBytes)  /* was 0x408400 */
 #define STREAM_DEFAULT_DWORD ((void *)&CMemStream::DiscardDword)  /* was 0x408450 */
 #define LIB_FREE           msvc6::OperatorDelete
@@ -34,10 +40,9 @@ static __attribute__((noinline)) void Overflow()
     game_CxxThrowException(ex, engine::bbsupport::CBBException::ThrowInfo());
 }
 
-/* 0x408100 */
+/* 0x408100 (the constructor): the fields of a stream with nothing in it; the vtable pointer is set by the compiler */
 void CMemStream::InitDefault()
 {
-    vptr = STREAM_VTABLE;
     mode = 0;
     size = 0;
     base = 0;
@@ -49,7 +54,6 @@ void CMemStream::InitDefault()
 /* 0x408140: a stream over an existing buffer */
 void CMemStream::InitWrap(uint8_t *buf, uint32_t bufSize)
 {
-    vptr = STREAM_VTABLE;
     mode = 1;
     size = bufSize;
     base = buf;
@@ -61,7 +65,6 @@ void CMemStream::InitWrap(uint8_t *buf, uint32_t bufSize)
 /* 0x408170: a stream without a buffer */
 void CMemStream::InitEmpty()
 {
-    vptr = STREAM_VTABLE;
     mode = 2;
     size = 0;
     base = 0;
@@ -70,10 +73,9 @@ void CMemStream::InitEmpty()
     cbDword = (void *)S4R_CMemStream_AddFour;   /* 0x408460 */
 }
 
-/* 0x4081a0: a stream that owns its buffer (the size is the mode: 3, or 4 when wide) */
+/* 0x4081a0: a stream that owns its buffer (the size is the mode: 3, or 4 when wide); the size is read, not set */
 void CMemStream::InitOwned(bool wide)
 {
-    vptr = STREAM_VTABLE;
     mode = wide ? 4 : 3;
     base = (uint8_t *)LIB_NEW(size);
     cursor = base;
@@ -81,14 +83,7 @@ void CMemStream::InitOwned(bool wide)
     cbDword = (void *)S4R_CMemStream_WriteDword; /* 0x408470 */
 }
 
-/* 0x408130 + 0x4081e0: the owned buffer is freed when its mode is 4 */
-void CMemStream::Dtor()
-{
-    vptr = STREAM_VTABLE;
-    ResetBuffer();
-}
-
-/* 0x4081E0 (thiscall, no arguments; ret 0; no vptr store): the owned buffer is freed when its mode is 4, then the fields are
+/* 0x4081E0 (thiscall, no arguments; ret 0): the owned buffer is freed when its mode is 4, then the fields are
    zeroed and the two callbacks go back to the do-nothing defaults. */
 void CMemStream::ResetBuffer()
 {
@@ -142,7 +137,7 @@ void CMemStream::StoreDword(uint32_t v)
 }
 
 /* slot 0 (0x408220): copies n bytes from the cursor to dst; overflow of the size throws */
-void CMemStream::ReadSlot(void *dst, uint32_t n)
+void CC_STDCALL CMemStream::Read(void *dst, uint32_t n)
 {
     if ((uint32_t)(cursor - base) + n > size)
         Overflow();
@@ -154,7 +149,7 @@ void CMemStream::ReadSlot(void *dst, uint32_t n)
 }
 
 /* slot 2 (0x408280): a dword from the cursor */
-uint32_t CMemStream::ReadDwordSlot()
+uint32_t CC_STDCALL CMemStream::ReadDword()
 {
     if ((uint32_t)(cursor - base) + 4 > size)
         Overflow();
@@ -165,7 +160,7 @@ uint32_t CMemStream::ReadDwordSlot()
 
 /* slot 1 (0x4082c0): a dword from the cursor that must lie in [minValue, maxValue]; otherwise the original
  * throws (the cursor is already past the dword then) */
-uint32_t CMemStream::ReadIndexSlot(uint32_t minValue, uint32_t maxValue)
+uint32_t CC_STDCALL CMemStream::ReadIndex(uint32_t minValue, uint32_t maxValue)
 {
     if ((uint32_t)(cursor - base) + 4 > size)
         Overflow();
@@ -179,7 +174,7 @@ uint32_t CMemStream::ReadIndexSlot(uint32_t minValue, uint32_t maxValue)
 }
 
 /* slot 3 (0x408340): a dword from the cursor that must equal expected; otherwise the original throws */
-void CMemStream::ReadDwordExpectSlot(uint32_t expected)
+void CC_STDCALL CMemStream::ReadDwordExpect(uint32_t expected)
 {
     if ((uint32_t)(cursor - base) + 4 > size)
         Overflow();
@@ -190,15 +185,21 @@ void CMemStream::ReadDwordExpectSlot(uint32_t expected)
 }
 
 /* slot 4 (0x4083a0): the bytes go to the callback of the stream (fastcall, the count on the stack) */
-void CMemStream::WriteBytesSlot(const void *src, uint32_t n)
+void CC_STDCALL CMemStream::WriteBytes(const void *src, uint32_t n)
 {
     ((void (CC_FASTCALL *)(CMemStream *, const void *, uint32_t))cbBytes)(this, src, n);
 }
 
-/* slots 5 and 6 (0x4083c0, 0x4083d0): the dword goes to the callback of the stream */
-void CMemStream::WriteDwordSlot(uint32_t v)
+/* slot 5 (0x4083c0): the dword goes to the callback of the stream */
+void CC_STDCALL CMemStream::WriteDword(uint32_t v)
 {
     ((void (CC_FASTCALL *)(CMemStream *, uint32_t))cbDword)(this, v);
+}
+
+/* slot 6 (0x4083d0): the tag goes to the same callback as a dword */
+void CC_STDCALL CMemStream::WriteTag(uint32_t tag)
+{
+    ((void (CC_FASTCALL *)(CMemStream *, uint32_t))cbDword)(this, tag);
 }
 
 /* 0x4083E0: the checksum of the buffer, continued from the seed (the original pushes the seed, size and base for Adler32) */
@@ -208,22 +209,67 @@ uint32_t CMemStream::Checksum(uint32_t seed)
 }
 
 /* hook entry points: the original calling conventions; each calls its member */
-void CC_THISCALL S4R_CMemStream_InitDefault(CMemStream *self) { self->InitDefault(); }
-void CC_THISCALL S4R_CMemStream_InitWrap(CMemStream *self, uint8_t *buf, uint32_t bufSize) { self->InitWrap(buf, bufSize); }
-void CC_THISCALL S4R_CMemStream_InitEmpty(CMemStream *self) { self->InitEmpty(); }
-void CC_THISCALL S4R_CMemStream_InitOwned(CMemStream *self, bool wide) { self->InitOwned(wide); }
-void CC_THISCALL S4R_CMemStream_Dtor(CMemStream *self) { self->Dtor(); }
-void CC_THISCALL S4R_CMemStream_ResetBuffer(CMemStream *self) { self->ResetBuffer(); }
-void CC_THISCALL S4R_CMemStream_AddSize(CMemStream *self, uint32_t n) { self->CountBytes(n); }
-void CC_FASTCALL S4R_CMemStream_WriteBytes(CMemStream *self, const void *src, uint32_t n) { self->StoreBytes(src, n); }
-void CC_THISCALL S4R_CMemStream_AddFour(CMemStream *self) { self->CountDword(); }
-void CC_FASTCALL S4R_CMemStream_WriteDword(CMemStream *self, uint32_t v) { self->StoreDword(v); }
-void CC_STDCALL S4R_CMemStream_Read(CMemStream *self, void *dst, uint32_t n) { self->ReadSlot(dst, n); }
-uint32_t CC_STDCALL S4R_CMemStream_ReadIndex(CMemStream *self, uint32_t minValue, uint32_t maxValue) { return self->ReadIndexSlot(minValue, maxValue); }
-uint32_t CC_STDCALL S4R_CMemStream_ReadDword(CMemStream *self) { return self->ReadDwordSlot(); }
-void CC_STDCALL S4R_CMemStream_ReadDwordExpect(CMemStream *self, uint32_t expected) { self->ReadDwordExpectSlot(expected); }
-void CC_STDCALL S4R_CMemStream_WriteBytesV(CMemStream *self, const void *src, uint32_t n) { self->WriteBytesSlot(src, n); }
-void CC_STDCALL S4R_CMemStream_WriteDwordV(CMemStream *self, uint32_t v) { self->WriteDwordSlot(v); }
+
+/* 0x408100 (thiscall; returns this in eax, as the original's first instruction leaves it): builds the object in place */
+CMemStream *CC_THISCALL S4R_CMemStream_InitDefault(CMemStream *self)
+{
+    ::new (static_cast<void *>(self)) CMemStream();
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
+
+/* 0x408140 (thiscall, three stack arguments in effect; returns this): the object was built by InitDefault */
+CMemStream *CC_THISCALL S4R_CMemStream_InitWrap(CMemStream *self, uint8_t *buf, uint32_t bufSize)
+{
+    self->InitWrap(buf, bufSize);
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
+
+/* 0x408170 (thiscall; eax is 0 at its ret) */
+uint32_t CC_THISCALL S4R_CMemStream_InitEmpty(CMemStream *self)
+{
+    self->InitEmpty();
+    S4R_NO_TAIL_JUMP();
+    return 0;
+}
+
+/* 0x4081A0 (thiscall, one stack argument: wide; ret 4; eax is the owned buffer at its ret) */
+uint8_t *CC_THISCALL S4R_CMemStream_InitOwned(CMemStream *self, bool wide)
+{
+    self->InitOwned(wide);
+    S4R_NO_TAIL_JUMP();
+    return self->base;
+}
+
+/* 0x408130 (thiscall, ret 0): the destructor; the vtable pointer is not reset (the object is dead after it) */
+void CC_THISCALL S4R_CMemStream_Dtor(CMemStream *self)
+{
+    self->~CMemStream();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CMemStream_ResetBuffer(CMemStream *self) { self->ResetBuffer(); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CMemStream_AddSize(CMemStream *self, uint32_t n) { self->CountBytes(n); S4R_NO_TAIL_JUMP(); }
+void CC_FASTCALL S4R_CMemStream_WriteBytes(CMemStream *self, const void *src, uint32_t n) { self->StoreBytes(src, n); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CMemStream_AddFour(CMemStream *self) { self->CountDword(); S4R_NO_TAIL_JUMP(); }
+void CC_FASTCALL S4R_CMemStream_WriteDword(CMemStream *self, uint32_t v) { self->StoreDword(v); S4R_NO_TAIL_JUMP(); }
+void CC_STDCALL S4R_CMemStream_Read(CMemStream *self, void *dst, uint32_t n) { self->Read(dst, n); S4R_NO_TAIL_JUMP(); }
+uint32_t CC_STDCALL S4R_CMemStream_ReadIndex(CMemStream *self, uint32_t minValue, uint32_t maxValue)
+{
+    const uint32_t r = self->ReadIndex(minValue, maxValue);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+uint32_t CC_STDCALL S4R_CMemStream_ReadDword(CMemStream *self)
+{
+    const uint32_t r = self->ReadDword();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+void CC_STDCALL S4R_CMemStream_ReadDwordExpect(CMemStream *self, uint32_t expected) { self->ReadDwordExpect(expected); S4R_NO_TAIL_JUMP(); }
+void CC_STDCALL S4R_CMemStream_WriteBytesV(CMemStream *self, const void *src, uint32_t n) { self->WriteBytes(src, n); S4R_NO_TAIL_JUMP(); }
+void CC_STDCALL S4R_CMemStream_WriteDwordV(CMemStream *self, uint32_t v) { self->WriteDword(v); S4R_NO_TAIL_JUMP(); }
 uint32_t CC_THISCALL S4R_CMemStream_Checksum(CMemStream *self, uint32_t seed)
 {
     const uint32_t r = self->Checksum(seed);

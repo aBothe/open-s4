@@ -267,9 +267,9 @@ uint32_t game::simulation::CWarShip::NearestRival()
         game::simulation::ObjectBase *const current = iterator.object;
         if (current->type == 0x1F && static_cast<uint8_t>(current->Race()) == race) {
             void *const raw = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(current) + 0x58);
-            void *const cast = msvc6::RTDynamicCast(
-                raw, 0, game::RttiTypes::RoleSource(), game::RttiTypes::RoleTarget900(), 0);
-            if (cast != nullptr && reinterpret_cast<game::roles::buildings::CWorkshopBuildingRole *>(cast)->HasIdWhereValue(static_cast<int>(reference))) {
+            game::roles::buildings::CWorkshopBuildingRole *const cast =
+                game::roles::RoleCast<game::roles::buildings::CWorkshopBuildingRole>(static_cast<game::roles::IBuildingRole *>(raw));
+            if (cast != nullptr && cast->HasIdWhereValue(static_cast<int>(reference))) {
                 const uint32_t id = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(raw, 14))(raw, reference);
                 game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[id];
                 if (other != nullptr && other->kind == game::simulation::ObjectKind::Pile) {

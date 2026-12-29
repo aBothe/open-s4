@@ -259,19 +259,18 @@ void game::roles::buildings::CWorkshopBuildingRole::StepAndDraw(game::simulation
 }
 
 /* 0x4429A0 (thiscall, no arguments; ret 0): the destructor body */
-void CWorkshopBuildingRole::DestructorBody()
+CWorkshopBuildingRole::~CWorkshopBuildingRole()
 {
     CALL_OPERATOR_DELETE((void *)ids);
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x442980 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2 */
 game::roles::IBuildingRole *CWorkshopBuildingRole::ScalarDeleting(unsigned flags)
 {
-    DestructorBody();
+    this->CWorkshopBuildingRole::~CWorkshopBuildingRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE((void *)this);
     return this;
@@ -279,16 +278,14 @@ game::roles::IBuildingRole *CWorkshopBuildingRole::ScalarDeleting(unsigned flags
 
 /* 0x4428D0 (thiscall, no arguments; ret 0; returns this): the constructor. See the header. The original's SEH frame has
    states -1 (base constructor), 0 and 1; nothing after the base constructor can throw, so no unwind action is kept. */
-CWorkshopBuildingRole *CWorkshopBuildingRole::Construct()
+CWorkshopBuildingRole::CWorkshopBuildingRole(Created created)
+    : IBuildingRole(created)
 {
-    S4R_RoleBaseConstruct428D10(this);
     idsAllocator = 0; /* the original stores an uninitialized stack byte here; the allocator byte is not read (see the header) */
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
-    vtable = reinterpret_cast<void *>(0x005C64F4u);
     ResetState();
-    return this;
 }
 
 /* 0x4429E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see the header. The order of the
@@ -298,7 +295,6 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &s
 {
     LoadFromStream(stream);
 
-    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
     idsAllocator = 0; /* the original stores an uninitialized argument byte here (the allocator); it is never read */
     ids = nullptr;
     idsEnd = nullptr;
@@ -309,7 +305,6 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &s
         idsEnd = nullptr;
         idsCap = nullptr;
     });
-    vtable = reinterpret_cast<void *>(0x005C64F4u);
 
     uint32_t version = 0;
     stream >> (&version);
@@ -344,7 +339,6 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &s
     }
 
     onIds.Dismiss();
-    onBase.Dismiss();
     return this;
 }
 
@@ -628,13 +622,13 @@ CC_THISCALL game::roles::IBuildingRole *S4R_CWorkshopBuildingRole_ScalarDeleting
 
 CC_THISCALL void S4R_CWorkshopBuildingRole_DestructorBody(game::roles::buildings::CWorkshopBuildingRole *self)
 {
-    self->DestructorBody();
+    self->game::roles::buildings::CWorkshopBuildingRole::~CWorkshopBuildingRole();
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CWorkshopBuildingRole_TypeId(game::roles::buildings::CWorkshopBuildingRole *self)
 {
-    int r = self->TypeId();
+    int r = self->game::roles::buildings::CWorkshopBuildingRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -714,7 +708,7 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_Step(game::roles::buildings::CWorksho
 CC_THISCALL void S4R_CWorkshopBuildingRole_StepAndDraw(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CWorkshopBuildingRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -732,7 +726,7 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_NoOpSlot23(game::roles::buildings::CW
 
 CC_THISCALL game::roles::buildings::CWorkshopBuildingRole *S4R_CWorkshopBuildingRole_Construct(game::roles::buildings::CWorkshopBuildingRole *self)
 {
-    game::roles::buildings::CWorkshopBuildingRole *r = self->Construct();
+    game::roles::buildings::CWorkshopBuildingRole *r = ::new (self) game::roles::buildings::CWorkshopBuildingRole(game::roles::IBuildingRole::Created{});
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -745,7 +739,7 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_ResetState(game::roles::buildings::CW
 
 CC_THISCALL void S4R_CWorkshopBuildingRole_Dump(game::roles::buildings::CWorkshopBuildingRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CWorkshopBuildingRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -998,7 +992,7 @@ CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FillVehicleBarInfo(game::roles::b
 
 CC_THISCALL game::roles::buildings::CWorkshopBuildingRole *S4R_CWorkshopBuildingRole_ConstructForLoad(game::roles::buildings::CWorkshopBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CWorkshopBuildingRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CWorkshopBuildingRole *result = (::new (self) game::roles::buildings::CWorkshopBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

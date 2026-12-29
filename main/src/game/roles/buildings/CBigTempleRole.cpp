@@ -77,7 +77,7 @@ void CBigTempleRole::Dump(msvc6::OStream &stream)
 IBuildingRole *CBigTempleRole::ScalarDeleting(unsigned flags)
 {
     IBuildingRole *self = this;
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
+    this->CBigTempleRole::~CBigTempleRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return self;
@@ -212,7 +212,7 @@ void CBigTempleRole::NoOp23(int a, int b)
 /* the hook entries (thiscall, the stack cleanup of each original) */
 CC_THISCALL int S4R_CBigTempleRole_TypeId(game::roles::buildings::CBigTempleRole *self)
 {
-    int result = self->TypeId();
+    int result = self->game::roles::buildings::CBigTempleRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -225,13 +225,11 @@ CC_THISCALL int S4R_CBigTempleRole_Kind(game::roles::buildings::CBigTempleRole *
 }
 
 /* 0x41E680 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
-   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C44F4 and the version: 1 sets
+   the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C44F4 and the version: 1 sets
    orders17C to 0, 2 reads it (a short, the low byte kept), any other version throws the invalid-map exception. */
 game::roles::buildings::CBigTempleRole *game::roles::buildings::CBigTempleRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
-    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C44F4u;
 
     unsigned version = 0;
     stream >> (&version);
@@ -244,20 +242,19 @@ game::roles::buildings::CBigTempleRole *game::roles::buildings::CBigTempleRole::
     } else {
         game::persistence::ThrowInvalidEntityVersion();
     }
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::buildings::CBigTempleRole *CC_THISCALL S4R_CBigTempleRole_ConstructForLoad(game::roles::buildings::CBigTempleRole *self, void *stream)
 {
-    game::roles::buildings::CBigTempleRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CBigTempleRole *const result = (::new (self) game::roles::buildings::CBigTempleRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CBigTempleRole_Dump(game::roles::buildings::CBigTempleRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CBigTempleRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -277,7 +274,7 @@ CC_THISCALL void S4R_CBigTempleRole_RunState(game::roles::buildings::CBigTempleR
 CC_THISCALL void S4R_CBigTempleRole_StepAndDraw(game::roles::buildings::CBigTempleRole *self, game::simulation::CBuilding *building,
     game::simulation::DrawRecord *record)
 {
-    self->StepAndDraw(*building, *record);
+    self->game::roles::buildings::CBigTempleRole::StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

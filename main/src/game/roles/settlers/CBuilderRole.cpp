@@ -40,9 +40,6 @@ using game::simulation::CObjectList;
 /* the type info of the dynamic_cast of the release: the source and the target type of the manager (RTTI names not known) */
 
 
-/* original functions still called (their stack cleanup as in the disassembly) */
-#define CallRtDynamicCast(p, s, d)    msvc6::RTDynamicCast((p), 0, (s), (d), 0)
-
 /* no tail jump in the hook thunks: each ends in its own ret N (tools\checkrets.py cannot follow a jump) */
 
 namespace game {
@@ -240,9 +237,10 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
-        void *siteRole = CallRtDynamicCast(manager, game::RttiTypes::RoleSource(), game::RttiTypes::RoleTarget928());
+        game::roles::buildings::CBuildingSiteRole *siteRole =
+            game::roles::RoleCast<game::roles::buildings::CBuildingSiteRole>(static_cast<game::roles::IBuildingRole *>(manager));
         if (siteRole != 0)
-            reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(siteRole)->DecrementCountersOf(settler->id);
+            siteRole->DecrementCountersOf(settler->id);
     }
 
     bool wasAtSite = AtSite() == 1;

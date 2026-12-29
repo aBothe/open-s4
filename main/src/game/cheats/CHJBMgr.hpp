@@ -3,7 +3,6 @@
 #define S4R_CHJBMGR_HPP
 
 #include "msvc6.h"
-#include "WrapperTrace.hpp"
 #include "resources/CGfxManager.hpp"
 
 /* CHJBMgr.cpp */
@@ -12,10 +11,12 @@
    player may ask the others for it with the chat command "!hjb"; when everyone agrees it is switched on
    (the player in 0x72C41C). Which players may use cheats at all is decided by Validate: the game's data
    file HJB2001.dat must be present and have the right checksum. Slots 0..6 of its vtable are the functions
-   below, in this order. */
+   below, in this order (vtable 0x5C7580 of the original). */
 namespace game::cheats {
-class CHJBMgr {
+class CHJBMgr final {
 public:
+    CHJBMgr();                               /* 0x44e0d0 */
+
     static CHJBMgr *&Current() { return GAME_VAR(CHJBMgr *, 0x00629BCCu); } /* the pointer at 0x629BCC (g_pCheats) */
     static CHJBMgr &Instance() { return GAME_VAR(CHJBMgr, 0x0072C408u); } /* the object at 0x72C408 */
     /* the cheat code table's "enabled" override (0x629BC0): 1 / -1 after Validate, 0 off; -1 asks the table (ChatCheats.cpp) */
@@ -27,38 +28,18 @@ public:
     /* the player the cheat is on for, 0 none (0x72C41C) */
     static int &ActivePlayer() { return GAME_VAR(int, 0x0072C41Cu); }
     /* set to 1 when the cheat's graphics file 0x19 loaded (0xA329F5) */
-    const void *vtable;    /* +0x00 */
     int         asker;     /* +0x04: the player who asked, 0 none */
     uint8_t     votes[9];  /* +0x08: the answers of players 1..8 (index 0 unused) */
 
-    bool Enabled();                          /* slot 0, 0x44de10: the GUI graphics of the cheat load (cached) */
-    bool IsCommand(const char *text);        /* slot 1, 0x44de60 (ret 4): the text is "!hjb" */
-    bool IsSecretName(const msvc6::MsvcWString *n); /* slot 2, 0x44de90 (ret 4): the player's name is the cheat's name */
-    __attribute__((noinline)) void Ask(int player);                    /* slot 3, 0x44df70 (ret 4): the player asks the others */
-    __attribute__((noinline)) void Answer(int player, bool yes);       /* slot 4, 0x44dfd0 (ret 8): a player's answer */
-    /* vtable slot 3 (Ask; thiscall, one argument; the caller reads no result) */
-    void CallAsk(uint32_t player)
-    {
-        S4R_COUNT_WRAPPER(CHJBMgr_Ask);
-        if (S4R_WRAPPER_VIRTUAL(CHJBMgr_Ask))
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 3))(this, player);
-        else
-            Ask(static_cast<int>(player));
-    }
-    /* vtable slot 4 (Answer; thiscall, two arguments; the caller reads no result) */
-    void CallAnswer(uint32_t player, uint32_t yes)
-    {
-        S4R_COUNT_WRAPPER(CHJBMgr_Answer);
-        if (S4R_WRAPPER_VIRTUAL(CHJBMgr_Answer))
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 4))(this, player, yes);
-        else
-            Answer(static_cast<int>(player), yes != 0);
-    }
-    void Reset();                            /* slot 5, 0x44e0b0 */
-    bool Validate();                         /* slot 6, 0x44e100: sets *0x629BC0 to 1 or -1 (0: off) */
+    virtual bool Enabled();                  /* slot 0, 0x44de10: the GUI graphics of the cheat load (cached) */
+    virtual bool IsCommand(const char *text); /* slot 1, 0x44de60 (ret 4): the text is "!hjb" */
+    virtual bool IsSecretName(const msvc6::MsvcWString *name); /* slot 2, 0x44de90 (ret 4): the player's name is the cheat's name */
+    virtual void Ask(int player);            /* slot 3, 0x44df70 (ret 4): the player asks the others */
+    virtual void Answer(int player, bool yes); /* slot 4, 0x44dfd0 (ret 8): a player's answer */
+    virtual void Reset();                    /* slot 5, 0x44e0b0 */
+    virtual bool Validate();                 /* slot 6, 0x44e100: sets *0x629BC0 to 1 or -1 (0: off) */
     void Activate(int player);               /* 0x44e130 (ret 4) */
     bool CheckDataFile();                    /* 0x44e160: HJB2001.dat present with the right checksum */
-    CHJBMgr *Construct();                    /* 0x44e0d0 */
 };
 }
 

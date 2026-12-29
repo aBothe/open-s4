@@ -24,8 +24,25 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CEyeCatcherRole : public game::roles::IBuildingRole {
+class CEyeCatcherRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CEyeCatcherRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CEyeCatcherRole(Created created) : IBuildingRole(created) {}
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { NoOpSlot3(static_cast<int>(reinterpret_cast<uintptr_t>(building))); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetTypeEntry(reinterpret_cast<game::simulation::CBuilding *>(object)); }
+    uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrueSlot11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnFalseSlot13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(ReturnFalseSlot14(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOpSlot17(static_cast<int>(value)); return 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<uint8_t>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static uint32_t &StatDword4() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x4u)); } /* +4 of the block at 0x794648: cleared */
     static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xBu)); } /* +0xB of the block at 0x794648: cleared (guess) */
     static uint8_t &StatByteC() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xCu)); } /* +0xC of the block at 0x794648: 1 (guess) */
@@ -44,13 +61,12 @@ public:
     static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xFu)); } /* +0xF: CountOf(player, type, 0) */
     static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x10u)); } /* +0x10: CountOf(player, type, 1) */
     /* the vtable of the class (RTTI CEyeCatcherRole); the load constructor stores it */
-    static inline const uintptr_t kVtable = 0x005C498Cu;
     /* 0x42F970 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) first, then the vptr and the version (must be 1). */
     CEyeCatcherRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425930 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA8) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x425920 (thiscall, no arguments; ret 0): virtual slot 28, the eye catcher's kind number (0x13). The name is a guess from
        the slot's use: nothing in the rebuilt code reads it */
@@ -60,8 +76,6 @@ public:
        with bit 0 of the flags the block is freed (0x5AFEF6, cdecl). Returns the object. */
     CEyeCatcherRole *ScalarDeleting(unsigned flags);
 
-    /* 0x425990 (thiscall, no arguments; ret 0): the destructor body. Stores the vptr of IBuildingRole (0x5C4244) only. */
-    void Destruct();
 
     /* 0x42FA20 (thiscall, one argument: the building; ret 4): virtual slot 7. Sets the building type entry at +0x178 (the table
        at 0x68CFB0; the index is 83 times the low nibble of the building's byte at +0x20, plus its word at +0x0C; an entry is 848
@@ -84,7 +98,7 @@ public:
 
     /* 0x42F9F0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump), then
        " 1 " (the constant 1 as an unsigned) */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
 
     /* 0x425960 (thiscall, two arguments; ret 8): virtual slot 23, empty */
     void NoOpSlot23(int a, int b);
@@ -92,7 +106,7 @@ public:
     /* 0x42FAA0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
        object, the building image into the out block (0x586370), then, when the level is set, the level's resource image
        (0x586770) into the out block at +0x68 and +0x6C and the words at +0x168 and +0x16A into +0x70 and +0x74 */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x42FA60 (thiscall, one argument: the object; ret 4): virtual slot 6. Calls 0x42A160 with the object, then, when bit 9 of the
        object's word at +0x14 is set, calls the role's own slot 22 with the object and 0 */

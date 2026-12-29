@@ -33,8 +33,6 @@
     X(CRingBuffer_SaveHead, 0x4E7370, "wrapper:CRingBuffer_CEvn_Logic::CallSaveHead") \
     X(CRingBuffer_SavedHeadIsNotTail, 0x4E7380, "wrapper:CRingBuffer_CEvn_Logic::CallSavedHeadIsNotTail") \
     X(CRingBuffer_TakeSavedEntry, 0x4E7390, "wrapper:CRingBuffer_CEvn_Logic::CallTakeSavedEntry") \
-    X(CHJBMgr_Ask, 0x44DF70, "wrapper:CHJBMgr::CallAsk") \
-    X(CHJBMgr_Answer, 0x44DFD0, "wrapper:CHJBMgr::CallAnswer") \
     X(CAIMain_IsActive, 0x50AF30, "wrapper:CAIMain::CallIsActive") \
     X(CAIMain_HasPlayer, 0x50B0C0, "wrapper:CAIMain::CallHasPlayer") \
     X(CAIMain_ForwardPlayerRecordField, 0x50B3C0, "wrapper:CAIMain::CallForwardPlayerRecordField") \

@@ -25,20 +25,40 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-class CBigTempleRole : public IBuildingRole {
+class CBigTempleRole final : public IBuildingRole {
 public:
+    /* the load path: the vptr only, ConstructForLoad fills the fields */
+    CBigTempleRole() {}
+    /* the factory (0x424AF0): the base constructor 0x428D10, then the fields the factory sets */
+    explicit CBigTempleRole(Created created) : IBuildingRole(created)
+    {
+        orders17C = 0;
+    }
+    /* the virtual slots, in the order of game/roles/IBuildingRole.hpp; the bodies are the members below */
+    void RunStep(game::simulation::CBuilding *building) override { RunState(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
+    void BeginRole(game::simulation::ObjectBase *object) override { Start(object); }
+    void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetEntry(object); }
+    uint8_t VirtualSlot10() override { return ReturnTrue() ? 1 : 0; }
+    uint8_t VirtualSlot11() override { return ReturnTrue11() ? 1 : 0; }
+    uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZero13(static_cast<int>(value))); }
+    uint32_t VirtualSlot14(int32_t value) override { return static_cast<uint32_t>(ReturnZero14(static_cast<int>(value))); }
+    uint32_t VirtualSlot17(uint32_t value) override { NoOp17(static_cast<int>(value)); return 0; }
+    void VirtualSlot22(game::simulation::ObjectBase *object, int32_t value) override { Slot22(object, static_cast<int>(value)); }
+    uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
+    int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062815Cu); } /* the role's type id (slot 0) */
     /* 0x41E760 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x62815C) */
-    int TypeId();
+    int TypeId() override;
 
     /* 0x41E750 (thiscall, no arguments; ret 0): virtual slot 28, the big temple's kind number (0x11) */
     int Kind();
 
     /* 0x41E7D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump: the base dump, then the constant 2
        (unsigned) and the counter at +0x17C (as an int) */
-    void Dump(msvc6::OStream &stream);
+    void Dump(msvc6::OStream &stream) override;
     /* 0x41E680 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
-       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C44F4 and the
+       (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C44F4 and the
        version: 1 sets orders17C to 0, 2 reads it (a short, the low byte kept), any other version throws. */
     CBigTempleRole *ConstructForLoad(msvc6::IStream &stream);
 
@@ -52,7 +72,7 @@ public:
 
     /* 0x41E9E0 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5, one animation step: the base step
        of the object (slot 4) and the job counters of the job table at +0x4C (0x586370) */
-    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;
 
     /* 0x41E870 (thiscall, one argument: the object; ret 4): virtual slot 6, the start of the role: active = 3, 0x4B7480 with the
        object's kind, slot 22 when the object has the flag 0x200, then the object's task 0x1F */
