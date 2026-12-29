@@ -210,7 +210,7 @@ CThiefRole *CThiefRole::ScalarDelete(unsigned flags)
 void CThiefRole::DtorBody()
 {
     typedef void (CC_CDECL *FreeFn)(void *);
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6u);
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C98C0u);
     game::tasks::EntityTaskNode *const head = queue.sentinel;
     game::tasks::EntityTaskNode *node = *reinterpret_cast<game::tasks::EntityTaskNode **>(head);

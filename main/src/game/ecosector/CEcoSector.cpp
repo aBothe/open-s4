@@ -407,7 +407,7 @@ uint32_t CEcoSector::ClassWord() { return CEcoSector::ClassWordGlobal(); }
 void CEcoSector::ReleaseV198Entries(EcoVector &entries)
 {
     typedef void (CC_CDECL *FreeFn)(void *);
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6u);
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);
     uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(entries.begin));
     uint8_t *recordsEnd = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(entries.end));
     for (; record != recordsEnd; record += 0x10) {

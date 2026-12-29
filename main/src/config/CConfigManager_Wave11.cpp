@@ -3,8 +3,6 @@
 #include "msvc6.h"
 
 /* the callees, at their original addresses */
-extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5AFEF6 __asm__("s4r_w11c_target_5AFEF6") = 0x005AFEF6u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5B0242 __asm__("s4r_w11c_target_5B0242") = 0x005B0242u;
 
 /* 0x5993B0 (cdecl, no argument; ret 0; exception frame with handler 0x5C048E; returns eax = the new object): BaseLib configuration manager, built by GetConfig (0x5994E0). */
 __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
@@ -20,7 +18,7 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
         "push ebx\n"
         "push esi\n"
         "push 0x20\n"
-        "call dword ptr [s4r_w11c_target_5B0242]\n"
+        "call dword ptr [__imp__s4r_crt_new]\n"
         "mov esi, eax\n"
         "add esp, 4\n"
         "mov dword ptr [esp + 0x10], esi\n"
@@ -38,7 +36,7 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
         "mov byte ptr [esi + 4], al\n"
         "mov byte ptr [esi + 5], cl\n"
         "mov byte ptr [esi + 0xc], bl\n"
-        "call dword ptr [s4r_w11c_target_5B0242]\n"
+        "call dword ptr [__imp__s4r_crt_new]\n"
         "mov edi, eax\n"
         "add esp, 4\n"
         "lea ecx, [esp + 0x14]\n"
@@ -62,12 +60,12 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
         "cmp ebp, ebx\n"
         "je L5993B0_599467\n"
         "push ebp\n"
-        "call dword ptr [s4r_w11c_target_5AFEF6]\n"
+        "call dword ptr [__imp__s4r_crt_free]\n"
         "add esp, 4\n"
         "L5993B0_599467:\n"
         "mov edi, dword ptr [0x779884]\n"
         "push 0x24\n"
-        "call dword ptr [s4r_w11c_target_5B0242]\n"
+        "call dword ptr [__imp__s4r_crt_new]\n"
         "mov dword ptr [eax + 4], edi\n"
         "mov dword ptr [eax + 0x20], ebx\n"
         "mov dword ptr [esi + 8], eax\n"
@@ -79,7 +77,7 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
         "push 0xc\n"
         "mov byte ptr [esp + 0x2c], 2\n"
         "mov byte ptr [esi + 0x14], al\n"
-        "call dword ptr [s4r_w11c_target_5B0242]\n"
+        "call dword ptr [__imp__s4r_crt_new]\n"
         "add esp, 8\n"
         "mov dword ptr [eax], eax\n"
         "mov dword ptr [eax + 4], eax\n"

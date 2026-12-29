@@ -99,8 +99,11 @@ rem ----------------------------------------------------------------------------
 rem S4Rebuild.dll; linked as C++ so libc++ (for the XML parser) comes along
 rem its version resource (launcher\dll.rc) holds the commit; build\generated is written by tools\compile.ps1
 :linkDll
+rem the DLL's own imports from MSVCRT and MSVCP60 (main\imports\*.def, src\msvc6_imports.h)
+%ZIG% dlltool -m i386 -d main\imports\msvcrt.def -l build\obj\msvcrt_game.lib || exit /b 1
+%ZIG% dlltool -m i386 -d main\imports\msvcp60.def -l build\obj\msvcp60_game.lib || exit /b 1
 %ZIG% rc /:auto-includes none /i build\generated /fo build\obj\dll.res launcher\dll.rc || exit /b 1
-%ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\dll.res ^
+%ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\dll.res build\obj\msvcrt_game.lib build\obj\msvcp60_game.lib ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32 || exit /b 1
 exit /b %ERRORLEVEL%
 

@@ -164,7 +164,7 @@ void StartButtonCommand()
     if (CStateMDRandomMapParameters::ButtonFlags() != 0 && ::GuiRefreshRandomMapParameters::Byte76EC() != 0) {
         MsvcWString prefixed; /* the temporary at esp+0x288 */
         msvc6::UnwindGuard freePrefixed([&prefixed] { MSVCP60_WTidy(&prefixed, true); });
-        ((MsvcWString * (CC_CDECL *)(MsvcWString *, const wchar_t *, const MsvcWString *))0x005B011Eu)(
+        ((MsvcWString * (CC_CDECL *)(MsvcWString *, const wchar_t *, const MsvcWString *))s4r_slot_cp_concat_wide_text_left)(
             &prefixed, NamePrefix(), &CStateMDRandomMapParameters::GameName());
         MSVCP60_WAssignStr(&CStateMDRandomMapParameters::GameName(), &prefixed, 0, MSVCP60_Wnpos);
     }

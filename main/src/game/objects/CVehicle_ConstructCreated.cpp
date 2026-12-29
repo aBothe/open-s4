@@ -17,8 +17,6 @@ namespace {
 
 /* the vtable of CVehicle (0x5CA9AC) */
 const uintptr_t kVehicleVtable = 0x005CA9ACu;
-/* operator new (0x5B0242, cdecl, one argument: the byte count) */
-const uintptr_t kOperatorNew = 0x005B0242u;
 /* the offset of the shared game random (util::CRandom) in the clock object at 0xA32A04 */
 constexpr uintptr_t kClockRandomOffset = 0x4Cu;
 
@@ -72,7 +70,7 @@ game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t
     /* the object list at +0x98: its first byte, then the sentinel (self-linked, as the list's constructor 0x46ACB0 makes it), count 0 */
     *reinterpret_cast<uint8_t *>(&idList.unused0) = finishedByte;
     using AllocFn = void *(CC_CDECL *)(uint32_t);
-    const AllocFn allocate = reinterpret_cast<AllocFn>(kOperatorNew);
+    const AllocFn allocate = reinterpret_cast<AllocFn>(s4r_slot_crt_new);
     ObjectIdList::Node *const sentinelNode = static_cast<ObjectIdList::Node *>(allocate(12u));
     sentinelNode->next = sentinelNode;
     sentinelNode->prev = sentinelNode;

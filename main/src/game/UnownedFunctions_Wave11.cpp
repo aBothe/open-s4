@@ -16,8 +16,6 @@ extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB60 __asm
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DC30 __asm__("s4r_w11u_target_57DC30") = 0x0057DC30u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_599D30 __asm__("s4r_w11u_target_599D30") = 0x00599D30u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_59AB60 __asm__("s4r_w11u_target_59AB60") = 0x0059AB60u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5AFEF6 __asm__("s4r_w11u_target_5AFEF6") = 0x005AFEF6u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0242 __asm__("s4r_w11u_target_5B0242") = 0x005B0242u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0286 __asm__("s4r_w11u_target_5B0286") = 0x005B0286u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B03B6 __asm__("s4r_w11u_target_5B03B6") = 0x005B03B6u;
 
@@ -76,7 +74,7 @@ __attribute__((naked)) void CC_THISCALL S4R_ProcessBlocks_57D810(void *self)
         "push ebx\n"
         "push 0x28\n"
         "mov byte ptr [esp + 0xc], al\n"
-        "call dword ptr [s4r_w11u_target_5B0242]\n"
+        "call dword ptr [__imp__s4r_crt_new]\n"
         "xor ebx, ebx\n"
         "mov dword ptr [eax], eax\n"
         "mov dword ptr [eax + 4], eax\n"
@@ -470,7 +468,7 @@ __attribute__((naked)) void CC_THISCALL S4R_StringAssignAt1C_599D30(void *self, 
         "ret 4\n"
         "L599D30_599DC6:\n"
         "push ecx\n"
-        "call dword ptr [s4r_w11u_target_5AFEF6]\n"
+        "call dword ptr [__imp__s4r_crt_free]\n"
         "mov edx, dword ptr [esp + 0xc]\n"
         "add esp, 4\n"
         "pop esi\n"

@@ -142,7 +142,7 @@ __attribute__((naked)) void CC_CDECL S4R_LuaReadResults47F720(void)
         "mov eax, 0x5A3A50\n\t"
         "call eax\n\t"
         "add esp, 4\n\t"
-        "mov eax, 0x5B043E\n\t"
+        "mov eax, dword ptr [__imp__s4r_crt_ftol]\n\t"
         "call eax\n\t"
         "mov edx, dword ptr [ebx]\n\t"
         "mov dword ptr [edx], eax\n\t"

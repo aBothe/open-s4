@@ -78,7 +78,7 @@ CMineRole *CMineRole::ScalarDeleting(unsigned flags)
 void CMineRole::DtorBody()
 {
     typedef void (CC_CDECL *FreeFn)(void *);
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6u);
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);
     freeBlock(ids2Begin);
     ids2Begin = nullptr;
     ids2End = nullptr;

@@ -211,7 +211,7 @@ float X87NumeratorDividedByInt(float numerator, int32_t denominator)
 /* the value on the x87 stack goes through the CRT's _ftol (0x5B043E, truncation); the result is its low dword in eax */
 int32_t X87TruncateToInt(float value)
 {
-    uint32_t ftolAddress = 0x005B043Eu;
+    void *ftolAddress = s4r_slot_crt_ftol;
     int32_t result;
     __asm__ __volatile__("flds %1\n\tcall *%2"
                          : "=a"(result)

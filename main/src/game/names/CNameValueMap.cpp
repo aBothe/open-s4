@@ -245,10 +245,10 @@ CNameValueMap *CNameValueMap::Build()
 
     /* the raw object: new(0xC), 0x495E60(object, 1), vptr 0x5D6AD8, owner at +8. If a throw comes later, the original frees
      * the raw memory (its unwind state 1), so the guard does the same until the function returns */
-    void *object = reinterpret_cast<OperatorNewFn>(uintptr_t(0x005B0242u))(0xC);
+    void *object = reinterpret_cast<OperatorNewFn>(s4r_slot_crt_new)(0xC);
     msvc6::UnwindGuard freeObject([&] {
         if (object != nullptr)
-            reinterpret_cast<OperatorDeleteFn>(uintptr_t(0x005AFEF6u))(object);
+            reinterpret_cast<OperatorDeleteFn>(s4r_slot_crt_free)(object);
     });
     if (object != nullptr) {
         reinterpret_cast<RawObjectConstructFn>(uintptr_t(0x00495E60u))(object, 1);

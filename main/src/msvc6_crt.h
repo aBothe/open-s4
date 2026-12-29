@@ -99,6 +99,6 @@ inline char *crt_mbscpy(char *to, const char *from)
 
 /* operator new / operator delete / atexit of the game (thunks into MSVCRT); runtime.cpp routes C++ new/delete here */
 #define game_atexit                              msvc6::AtExit
-#define game_purecall                            ((int (CC_CDECL *)(void))0x005B037Au)
+#define game_purecall                            ((int (CC_CDECL *)(void))s4r_slot_crt_purecall)
 
 #endif /* S4R_MSVC6_CRT_H */

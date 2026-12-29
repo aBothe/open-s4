@@ -79,7 +79,7 @@ void CFerryShip::BaseDestructor()
     using FreeFn = void(CC_CDECL *)(void *);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     *reinterpret_cast<uintptr_t *>(base) = static_cast<uintptr_t>(0x005CA328u);
-    reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u))(entries.first);
+    reinterpret_cast<FreeFn>(s4r_slot_crt_free)(entries.first);
     entries.first = nullptr;
     entries.last = nullptr;
     entries.end = nullptr;
@@ -499,7 +499,6 @@ namespace {
 /* the original's RTTI cast (__RTDynamicCast, cdecl, 0x5B03B0): the object, the offset 0, the source type (IEntity, 0x626AD8),
    the target type (IMovingEntity, 0x626D00) and isReference 0 */
 using RtDynamicCastFn = void *(CC_CDECL *)(void *, long, const void *, const void *, int);
-const uintptr_t kRtDynamicCast = 0x005B03B0u;
 /* the type descriptors of ReleaseUnmarkedEntries (0x466140): the vehicle cast from CVehicle to CWheeler, the settler cast from
    CSettler to CSettler */
 const uintptr_t kTypeCWheeler = 0x0062C1B0u;
@@ -528,7 +527,7 @@ constexpr int8_t kReportWordOfSubkind[0x3C] = {
    the packed cell (cellB << 16) + cellA; a vehicle gets this's id in data0 and the two cells in data1 and data2. */
 bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32_t cellB)
 {
-    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast);
+    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(s4r_slot_crt_dynamic_cast);
     ObjectBase *const vehicleIn = CObjectList::Instance()[id];
     ObjectBase *const vehicleCandidate =
         (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
@@ -587,7 +586,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
 {
     using Slot37Fn = void(CC_THISCALL *)(void *, uint32_t);
     using Slot50Fn = void(CC_THISCALL *)(void *, int);
-    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast);
+    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(s4r_slot_crt_dynamic_cast);
     for (uint32_t i = 0;; ++i) {
         FerryEntry *const begin = entries.first;
         if (begin == nullptr)
@@ -734,7 +733,7 @@ void game::simulation::CFerryShip::ApplyEntries()
         const uint32_t handle = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[entry->objectId]));
         if (handle == 0)
             continue;
-        void *const object = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast)(
+        void *const object = reinterpret_cast<RtDynamicCastFn>(s4r_slot_crt_dynamic_cast)(
             reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), 0, game::RttiTypes::IEntity(),
             game::RttiTypes::IMovingEntity(), 0);
         if (object == nullptr)
@@ -942,7 +941,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         const uint32_t handle = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[entry->objectId]));
         if (handle == 0)
             return;
-        void *const object = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast)(
+        void *const object = reinterpret_cast<RtDynamicCastFn>(s4r_slot_crt_dynamic_cast)(
             reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), 0, game::RttiTypes::IEntity(),
             game::RttiTypes::IMovingEntity(), 0);
         if (object == nullptr) {
@@ -988,7 +987,7 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     if (!HasFlag(ObjectFlags::Bit25))
         return 2;
 
-    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast);
+    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(s4r_slot_crt_dynamic_cast);
     ObjectBase *const listed = CObjectList::Instance()[id];
     ObjectBase *const vehicleCandidate =
         (listed != nullptr && (listed->kind == ObjectKind::Vehicle || listed->kind == ObjectKind::VehicleAlt)) ? listed : nullptr;

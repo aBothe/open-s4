@@ -1,0 +1,17 @@
+; The functions of the MSVC6 C runtime the DLL imports itself, under names of its own: the DLL's own C runtime (UCRT)
+; has functions of the same names, and objects shared with the game must stay on MSVCRT's heap.
+LIBRARY msvcrt.dll
+EXPORTS
+s4r_crt_free == free
+s4r_crt_new == ??2@YAPAXI@Z
+s4r_crt_onexit == _onexit
+s4r_crt_exit == exit
+s4r_crt_throw == _CxxThrowException
+s4r_crt_purecall == _purecall
+s4r_crt_dynamic_cast == __RTDynamicCast
+s4r_crt_ftol == _ftol
+s4r_crt_cipow == _CIpow
+s4r_crt_controlfp == _controlfp
+s4r_crt_set_app_type == __set_app_type
+s4r_crt_getmainargs == __getmainargs
+s4r_crt_acmdln == _acmdln

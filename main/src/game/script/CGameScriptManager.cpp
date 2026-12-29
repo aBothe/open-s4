@@ -595,8 +595,7 @@ const uint32_t kCountedKindCount = 7;
 /* one dword per player (player 1 first) at 0x8076E0: 1 is side A, any other value side B */
 const uintptr_t kPlayerSideFlags = 0x008076E0u;
 /* _ftol (the CRT thunk the original calls) */
-const uint32_t kFtol = 0x005B043Eu;
-
+void *const &kFtol = s4r_slot_crt_ftol; 
 /* the whole seconds of the game time: _ftol(tick * SecondsPerTick()), the product in x87 extended precision as the original
    computes it (fild of the tick as an unsigned dword, fmul by the float 0.071 at 0x5D6548, call _ftol) */
 int32_t SecondsOfTicks(uint32_t tick)

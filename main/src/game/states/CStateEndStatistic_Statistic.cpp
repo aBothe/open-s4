@@ -50,7 +50,7 @@ static uint32_t SecondsOfTicks(uint32_t ticks)
 {
     const uint64_t milliseconds = (uint32_t)(ticks * 71u);
     uint32_t low, high;
-    void *ftol = reinterpret_cast<void *>(0x005B043Eu);
+    void *ftol = s4r_slot_crt_ftol;
     __asm__ __volatile__("fildq %3\n\t"
                          "fmuls %4\n\t"
                          "call *%2"

@@ -27,7 +27,7 @@ void ReleaseDwordBlock(void *record, uint32_t offset)
 {
     uint8_t *const bytes = static_cast<uint8_t *>(record);
     void *const block = *reinterpret_cast<void **>(bytes + offset);
-    ((void(CC_CDECL *)(void *))0x005AFEF6u)(block);
+    msvc6::OperatorDelete(block);
     *reinterpret_cast<uint32_t *>(bytes + offset) = 0;
     *reinterpret_cast<uint32_t *>(bytes + offset + 0x4) = 0;
     *reinterpret_cast<uint32_t *>(bytes + offset + 0x8) = 0;

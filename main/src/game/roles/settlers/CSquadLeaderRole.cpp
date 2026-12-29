@@ -159,7 +159,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
     }
     const uint32_t walkFlags = (mixin.flags & (1u << 21)) != 0 ? 0x200000u : 0x100000u;
     int32_t radius = 0;
-    const uint32_t kFtol = 0x005B043Eu;
+    void *const &kFtol = s4r_slot_crt_ftol;
     __asm__ volatile("fildl %[n]\n\t"
                      "fsqrt\n\t"
                      "fmull %[k]\n\t"

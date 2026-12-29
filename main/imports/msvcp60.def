@@ -1,0 +1,7 @@
+; The functions of the MSVC6 C++ runtime the DLL imports itself (std::operator+ of the game's string types).
+LIBRARY msvcp60.dll
+EXPORTS
+s4r_cp_concat == ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
+s4r_cp_concat_text == ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
+s4r_cp_concat_text_left == ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
+s4r_cp_concat_wide_text_left == ??Hstd@@YA?AV?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@0@PBGABV10@@Z

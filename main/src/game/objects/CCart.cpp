@@ -1763,7 +1763,7 @@ void game::simulation::CCart::DestructorBody()
     }
     garrisonSlots.last = garrisonSlots.first;
 
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u));
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);
     freeBlock(garrisonPlans.first);
     garrisonPlans.first = nullptr;
     garrisonPlans.last = nullptr;

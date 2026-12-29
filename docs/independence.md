@@ -59,13 +59,14 @@ They are gone. The "C runtime" row rose by 3 in step 1: four stubs behind the `_
 
 ## Start-up (step 1)
 
-The CRT's `_initterm` thunk (`0x5B08A0`) is hooked: for the C++ initializer table (`0x625000`) the DLL runs
-`RunStaticInitialisers` instead, in table order, and registers its own destructors with `atexit`.
+The exe's entry point (`0x5B063A`, the C runtime's `WinMainCRTStartup`) is hooked: the DLL sets the x87 precision,
+runs `RunStaticInitialisers` in the order of the initializer table (`0x625000`), registering its own destructors with
+`atexit`, reads the command line and calls the rebuilt `WinMain`.
 `tools/gen_initialisers.py` writes `main/src/startup/InitialiserList.inc` from the exe, the hook table and the config
 variables; 20 functions it cannot write are by hand (`startup/CustomInitialisers_*.cpp`). The objects are constructed at
 their old addresses.
 
-Checked against the original initializers (`S4REBUILD_SKIP` of the hook):
+Checked against the original initializers (`S4REBUILD_SKIP` of the hook, which runs the exe's own start-up):
 
 - `.data` dumped at `WinMain` entry: the dwords that differ are heap pointers, addresses inside the DLL and the objects of
   the old XML parser (below), apart from the empty-allocator bytes of three containers, which the original copies from
@@ -73,6 +74,12 @@ Checked against the original initializers (`S4REBUILD_SKIP` of the hook):
 - `atexit` list: 1250 destructors against 1263. Missing are 7 that are a plain `ret` and 6 of the XML objects. The 267
   entries whose function is hooked stand at the same positions; the others are matched by count only.
 - Seed traces of roman01 and dark-test are identical.
+
+## Runtime imports (step 2, first part)
+
+The DLL imports the MSVCRT and MSVCP60 functions it needs itself (`main/imports/*.def`, `msvc6_imports.h`): `operator
+new` and `delete`, `atexit`, `_ftol`, `_CIpow`, `__RTDynamicCast`, `_CxxThrowException`, `_purecall` and the string
+`operator+`. No call goes through an import thunk or a C runtime helper of the exe any more; the CRT start-up does not run.
 
 ## Data wipe test (the list of what still reads the exe's data)
 

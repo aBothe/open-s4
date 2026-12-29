@@ -858,16 +858,38 @@ void S4R_Log(const char *fmt, ...)
    twice: for the C initializers (an empty table) and for the C++ ones at 0x625000, which are run by us instead. */
 #include "startup/InitialiserList.inc"
 
-static void CC_CDECL S4R_InitTerm(void (CC_CDECL **first)(), void (CC_CDECL **last)())
+/* 0x5B063A, the exe's entry point (the C runtime's WinMainCRTStartup): what it does before and after WinMain, with the
+   static initializers of the C++ table at 0x625000 run by us (the C table at 0x626504 is empty) */
+static void CC_CDECL S4R_EntryPoint()
 {
-    if (reinterpret_cast<uintptr_t>(first) == 0x00625000u) {
-        RunStaticInitialisers();
-        return;
+    ((void (CC_CDECL *)(int))s4r_slot_crt_set_app_type)(2); /* _GUI_APP */
+    ((uint32_t (CC_CDECL *)(uint32_t, uint32_t))s4r_slot_crt_controlfp)(0x10000u, 0x30000u); /* x87 precision 53 bits */
+    RunStaticInitialisers();
+    int argumentCount;
+    char **arguments;
+    char **environment;
+    int startupInfo = 0;
+    ((int (CC_CDECL *)(int *, char ***, char ***, int, int *))s4r_slot_crt_getmainargs)(
+        &argumentCount, &arguments, &environment, 0, &startupInfo);
+    char *commandLine = *static_cast<char **>(s4r_slot_crt_acmdln);
+    if (*commandLine == '"') { /* skip the program's name */
+        do
+            ++commandLine;
+        while (*commandLine && *commandLine != '"');
+        if (*commandLine == '"')
+            ++commandLine;
+    } else {
+        while (static_cast<unsigned char>(*commandLine) > ' ')
+            ++commandLine;
     }
-    for (; first < last; ++first) /* the C initialisers: what _initterm does */
-        if (*first)
-            (*first)();
-    S4R_NO_TAIL_JUMP();
+    while (*commandLine && static_cast<unsigned char>(*commandLine) <= ' ')
+        ++commandLine;
+    STARTUPINFOA info;
+    info.dwFlags = 0;
+    GetStartupInfoA(&info);
+    const int show = info.dwFlags & STARTF_USESHOWWINDOW ? info.wShowWindow : SW_SHOWDEFAULT;
+    const int result = S4R_WinMain(GetModuleHandleA(nullptr), nullptr, commandLine, show);
+    ((void (CC_CDECL *)(int))s4r_slot_crt_exit)(result);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -886,7 +908,7 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
-    {0x005B08A0, {0xFF, 0x25, 0x34, 0x16, 0x5C}, (void *)S4R_InitTerm, "CRT _initterm: the static initializers (0x5B08A0)"},
+    {0x005B063A, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_EntryPoint, "CRT entry point: start-up and static initializers (0x5B063A)"},
     {0x005815E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)game::trace::S4R_TraceText_AssignFrom_5815E0, "TraceText::AssignFrom (0x5815E0)"},
     {0x00581760, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)game::trace::S4R_FrameStatisticsLine_Update_581760, "FrameStatisticsLine::Update (0x581760)"},
        {0x004F75F0, {0x6A, 0xFF, 0x68, 0x63, 0x9F}, (void *)S4R_CEcoManager_DestroyElementArrays, "game::ecosector::CEcoManager element arrays destroy (0x4F75F0; ecx = this + 4)"},
