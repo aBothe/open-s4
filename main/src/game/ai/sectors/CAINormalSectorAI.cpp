@@ -37,6 +37,7 @@
  * The embedded sub-objects are called through their own vtables as stdcall (the object, then the stream): Load through slot 0
  * (group 1) and slot 3 (group 2); Save through slot 1 (group 1) and slot 4 (group 2).
  */
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
@@ -96,7 +97,7 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 /* the global dword at 0x7D8950 (the counter used by record type 28) */
 uint32_t &GlobalCounter7D8950()
 {
-    return *reinterpret_cast<uint32_t *>(0x007D8950u);
+    return game::ai::CAIMain::GameTick();
 }
 
 } /* namespace */

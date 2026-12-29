@@ -731,7 +731,7 @@ static void CC_CDECL Destroy_0050A480()
 
 static void CC_CDECL Destroy_0050ADD0()
 {
-    startup::CallThis(S4R_CAIMain_DtorBody, 0x007D8FE0u);
+    startup::CallThis(S4R_CAIMain_DtorBody, reinterpret_cast<uintptr_t>(S4R_AIMainStorage));
 }
 
 static void CC_CDECL Destroy_0050ED40()
@@ -2080,7 +2080,7 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_0050A480);
     startup::ConstructImported<0x007D8FD9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007D8FD8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CAIMain_Ctor, 0x007D8FE0u);
+    startup::CallThis(S4R_CAIMain_Ctor, reinterpret_cast<uintptr_t>(S4R_AIMainStorage));
     msvc6::AtExit(Destroy_0050ADD0);
     startup::ConstructImported<0x007D9069u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007D9068u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

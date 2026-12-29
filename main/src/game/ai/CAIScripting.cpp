@@ -274,7 +274,7 @@ uint32_t CAIScripting::GuardRegion()
         return static_cast<uint32_t>(value);
     }
     const uint32_t index = static_cast<uint32_t>(kind) * 16u + static_cast<uint32_t>(value);
-    uint32_t *entry = &reinterpret_cast<uint32_t *>(0x007D8D54u)[index];
+    uint32_t *entry = &reinterpret_cast<uint32_t *>(game::ai::CAIAreaTable::Instance().block)[index];
     *entry |= 1u;
     return reinterpret_cast<uint32_t>(entry);
 }

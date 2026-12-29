@@ -5,6 +5,7 @@
 #ifndef S4R_CAIEVALUATIONTABLE_HPP
 #define S4R_CAIEVALUATIONTABLE_HPP
 
+#include "game/ai/AIEvaluationState.hpp"
 #include "msvc6.h"
 
 namespace game::ai {
@@ -39,7 +40,7 @@ public:
 
     Entry entries[kEntryCount];
 
-    static CAIEvaluationTable &Instance() { return *reinterpret_cast<CAIEvaluationTable *>(0x007D8978u); }
+    static CAIEvaluationTable &Instance() { return reinterpret_cast<CAIEvaluationTable &>(AIEvaluationState::Instance().evaluation); }
 
     void Reset();        /* 0x50AA80 (ret 0) */
     void EvaluateAll();  /* 0x50AAA0 (ret 0): Reset, then the evaluation of the players 1..count */

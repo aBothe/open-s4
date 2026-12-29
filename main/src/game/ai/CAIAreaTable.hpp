@@ -6,6 +6,7 @@
 #ifndef S4R_CAIAREATABLE_HPP
 #define S4R_CAIAREATABLE_HPP
 
+#include "game/ai/AIEvaluationState.hpp"
 #include "msvc6.h"
 
 namespace io::stream {
@@ -31,7 +32,7 @@ public:
     Entry   entries[kEntryCount];  /* +0x04 */
     uint8_t block[0x240];          /* +0xC4: saved and loaded as bytes */
 
-    static CAIAreaTable &Instance() { return *reinterpret_cast<CAIAreaTable *>(0x007D8C90u); }
+    static CAIAreaTable &Instance() { return reinterpret_cast<CAIAreaTable &>(AIEvaluationState::Instance().area); }
 
     void Reset();                               /* 0x50AC10 (ret 0); the block is left alone */
     void Load(io::stream::CMemStream &stream);  /* 0x50AC50 (ret 4) */

@@ -500,6 +500,7 @@ MOVED[0x806D70] = "reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx
 MOVED[0x806D28] = "reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTExtraManaDelayVar())"
 MOVED[0x806D08] = "reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::UsePioneersVar())"
 MOVED[0x807048] = "reinterpret_cast<uintptr_t>(&game::ai::darktribe::CAIShaman::Instance())"
+MOVED[0x7D8FE0] = "reinterpret_cast<uintptr_t>(S4R_AIMainStorage)"
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

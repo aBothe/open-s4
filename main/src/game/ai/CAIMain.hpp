@@ -19,17 +19,20 @@ namespace io::stream {
 class CMemStream;
 }
 
+/* the AI manager object (0x7D8FE0 in the original); a named symbol for the thunk that loads its address */
+extern "C" uint8_t S4R_AIMainStorage[0x88];
+
 namespace game::ai {
 class CAIMain {
 public:
     /* the object at 0x7D8FE0 */
-    static CAIMain &Instance() { return GAME_VAR(CAIMain, 0x007D8FE0u); }
+    static CAIMain &Instance() { return reinterpret_cast<CAIMain &>(S4R_AIMainStorage); }
     /* g_pAI at 0x65F01C: the pointer to the AI manager (equal to &Instance() at start-up) */
-    static CAIMain *&Current() { return GAME_VAR(CAIMain *, 0x0065F01Cu); }
+    static CAIMain *Current() { return &Instance(); }
     /* the game tick of the AI (0x7D8950; the tick value every agent compares its times with; set by SetTickValue, cleared by the part globals) */
-    static uint32_t &GameTick() { return GAME_VAR(uint32_t, 0x007D8950u); }
+    static uint32_t &GameTick() { static uint32_t value{}; return value; }
     /* the value written by the save after the version (0x7D8940; read by the load, not traced) */
-    static uint32_t &SaveValue() { return GAME_VAR(uint32_t, 0x007D8940u); }
+    static uint32_t &SaveValue() { static uint32_t value{}; return value; }
     /* the squad type table at 0x5F75C0: one dword per type argument, the chain index of the type (AttachMembers, the
        squad managers); the task forces read the same dwords as their subtype list (CAITaskForce::SetSubtype) */
     static const uint32_t *SquadTypeTable() { return reinterpret_cast<const uint32_t *>(0x005F75C0u); }
@@ -210,5 +213,7 @@ int32_t CC_CDECL S4R_CAIMain_PlayerMana(int32_t player);                        
 int32_t CC_CDECL S4R_CAIMain_AiPlayerValue(int32_t player);                                    /* 0x507950 (ret 0) */
 void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
 void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
+
+static_assert(sizeof(game::ai::CAIMain) <= sizeof S4R_AIMainStorage, "CAIMain storage");
 
 #endif

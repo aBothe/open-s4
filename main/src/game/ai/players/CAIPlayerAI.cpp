@@ -343,7 +343,7 @@ void CAIPlayerAI::Release(CAIPlayerAI *player)
     }
     player->DtorBody();
 
-    const int32_t index = static_cast<int32_t>(reinterpret_cast<uintptr_t>(player) - CAIPlayerAI::kPoolBase) / 692;
+    const int32_t index = static_cast<int32_t>(reinterpret_cast<uintptr_t>(player) - CAIPlayerAI::PoolBase()) / 692;
     CAIPlayerAI::PoolPrev(index) = -1;
     CAIPlayerAI::PoolNext(index) = CAIPlayerAI::ReleaseHead();
     if (CAIPlayerAI::ReleaseHead() >= 0) {

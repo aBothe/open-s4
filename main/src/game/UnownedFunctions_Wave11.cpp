@@ -2,6 +2,7 @@
    UnownedFunctions_Wave11.hpp. The naked bodies are the original listing as inline asm: jump targets are local labels, direct
    calls and jumps go through the table of original addresses below, absolute memory operands and IAT calls stay as in the
    listing. */
+#include "game/ai/CAIMain.hpp"
 #include "game/UnownedFunctions_Wave11.hpp"
 #include "msvc6.h"
 #include "msvc6_ehvec.h"
@@ -443,7 +444,7 @@ __attribute__((naked)) void CC_CDECL S4R_ForwardToAiSlot9_50F710()
 {
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
-        "mov ecx, dword ptr [0x65F01C]\n"
+        "lea ecx, [_S4R_AIMainStorage]\n"
         "test ecx, ecx\n"
         "je L50F710_50F71F\n"
         "mov eax, dword ptr [ecx]\n"

@@ -80,6 +80,8 @@
 #include "game/map/Landscape.hpp"
 #include "game/net/CNetGame.hpp"
 #include "BBSupportImports.h"
+
+extern "C" { alignas(4) uint8_t S4R_AIMainStorage[0x88] = {}; }
 using game::ai::agents::CAIAgent;
 using game::ai::CAIMain;
 

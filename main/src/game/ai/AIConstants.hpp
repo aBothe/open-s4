@@ -11,6 +11,7 @@
 #ifndef S4R_AICONSTANTS_HPP
 #define S4R_AICONSTANTS_HPP
 
+#include "game/ai/AIEvaluationState.hpp"
 #include "msvc6.h"
 #include "util/CRandom.hpp"
 #include "game/map/CellCoord.hpp"
@@ -19,7 +20,7 @@
 
 /* the AI's random generator: a pointer to it at 0x7D894C */
 /* the pointer at 0x7D894C: the AI's random block (set by CAIMain) */
-static inline util::CRandom *&AIRandomRef() { return GAME_VAR(util::CRandom *, 0x007D894Cu); }
+inline util::CRandom *&AIRandomRef() { static util::CRandom *value{}; return value; }
 static inline util::CRandom &AIRandom() { return *AIRandomRef(); }
 
 /* the per-player records of the AI: 0x805F50 + p * 0x17C is a dword pointer to a player record P (its fields are used
@@ -53,7 +54,8 @@ static inline uint32_t *&AIPlayerRecordSlot(uint32_t p)
 /* the dword at `offset` of the strength record of kind k (0x7D89B0 + k * 0x58; offset 0 is the strength the kind needs) */
 static inline int32_t &AIKindRecordDword(uint32_t kind, uint32_t offset)
 {
-    return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x007D89B0u) + AI_KIND_RECORD_STRIDE * kind + offset);
+    /* the kind records start 0x38 into the evaluation table (0x7D89B0) */
+    return *reinterpret_cast<int32_t *>(game::ai::AIEvaluationState::Instance().evaluation + 0x38u + AI_KIND_RECORD_STRIDE * kind + offset);
 }
 
 /* the fields of an object of the object list (CObjectList): the value at +4 (0x508230), the
