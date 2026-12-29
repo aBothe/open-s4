@@ -8,6 +8,7 @@
 #ifndef S4R_CSHAMANROLE_HPP
 #define S4R_CSHAMANROLE_HPP
 
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "msvc6.h"
 #include "game/roles/SettlerRoleId.hpp"
@@ -23,10 +24,10 @@ namespace settlers {
 
 class CShamanRole : public ISettlerRole {
 public:
-    static int32_t &SecondaryStateStep() { return GAME_VAR(int32_t, 0x00731DC8u); } /* the amount subtracted from goalState in SecondarySlot3 (guess) */
-    static int &GoalStepA() { return GAME_VAR(int, 0x00731DA8u); } /* subtracted from the goal state for the tag 2 (meaning not known) */
-    static int &GoalStepB() { return GAME_VAR(int, 0x00731DB8u); } /* subtracted from the goal state for the tag 7 (meaning not known) */
-    static int &InitValue6C() { return GAME_VAR(int, 0x00731DD8u); } /* copied to +0x6C by the constructor; meaning not known */
+    static int32_t &SecondaryStateStep() { return ::game::ai::config::CAIConfigInt::DTManaCostEnslaveVar().m_value; } /* the amount subtracted from goalState in SecondarySlot3 (guess) */
+    static int &GoalStepA() { return ::game::ai::config::CAIConfigInt::DTManaCostRotVar().m_value; } /* subtracted from the goal state for the tag 2 (meaning not known) */
+    static int &GoalStepB() { return ::game::ai::config::CAIConfigInt::DTManaCostTeleportVar().m_value; } /* subtracted from the goal state for the tag 7 (meaning not known) */
+    static int &InitValue6C() { return ::game::ai::config::CAIConfigInt::DTShamanManaPoolVar().m_value; } /* copied to +0x6C by the constructor; meaning not known */
     static void *Manager() { return GAME_VAR(void *, 0x0065FE28u); } /* the manager of the goal positions (vtable slot 3) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BEC4u); } /* the role's type id (slot 0) */
     /* 0x459AF0 (thiscall, no arguments; ret 0; returns this): the constructor. It calls the original 0x45B200 (the base

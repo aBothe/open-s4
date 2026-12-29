@@ -17,74 +17,76 @@
 #include "config/CConfigVar.hpp"
 #include "game/ai/config/CAIConfigInt.hpp"
 
+using game::ai::config::CAIConfigInt;
+
 namespace {
 
-const uintptr_t kFlagsDarkTribeManakopterConfig = 0x0072C358u;
-const uintptr_t kFlagsDarkTribeManaCost = 0x00731D98u;
-const uintptr_t kFlagsDarkTribeManakopterStats = 0x00732C58u;
+uint8_t flagsDarkTribeManakopterConfig = 0; /* 0x72C358 */
+uint8_t flagsDarkTribeManaCost = 0; /* 0x731D98 */
+uint8_t flagsDarkTribeManakopterStats = 0; /* 0x732C58 */
 
-const uintptr_t kObjectDTManakopterRequiredMana = 0x0072C380u;
-const uintptr_t kObjectDTManakopterRequiredBoards = 0x0072C360u;
-const uintptr_t kObjectDTManakopterRequiredIron = 0x0072C370u;
-const uintptr_t kObjectDTManaCostRot = 0x00731DA0u;
-const uintptr_t kObjectDTManaCostTeleport = 0x00731DB0u;
-const uintptr_t kObjectDTManaCostEnslave = 0x00731DC0u;
-const uintptr_t kObjectDTShamanManaPool = 0x00731DD0u;
-const uintptr_t kObjectDTManakopterHitpoints = 0x00732C70u;
-const uintptr_t kObjectDTManakopterArmor = 0x00732C60u;
+uintptr_t ObjectDTManakopterRequiredMana() { return reinterpret_cast<uintptr_t>(&CAIConfigInt::DTManakopterRequiredManaVar()); }
+uintptr_t ObjectDTManakopterRequiredBoards() { return reinterpret_cast<uintptr_t>(&CAIConfigInt::DTManakopterRequiredBoardsVar()); }
+uintptr_t ObjectDTManakopterRequiredIron() { return reinterpret_cast<uintptr_t>(&CAIConfigInt::DTManakopterRequiredIronVar()); }
+uintptr_t ObjectDTManaCostRot() { return reinterpret_cast<uintptr_t>(&CAIConfigInt::DTManaCostRotVar()); }
+uintptr_t ObjectDTManaCostTeleport() { return reinterpret_cast<uintptr_t>(&CAIConfigInt::DTManaCostTeleportVar()); }
+uintptr_t ObjectDTManaCostEnslave() { return reinterpret_cast<uintptr_t>(&CAIConfigInt::DTManaCostEnslaveVar()); }
+uintptr_t ObjectDTShamanManaPool() { return reinterpret_cast<uintptr_t>(&CAIConfigInt::DTShamanManaPoolVar()); }
+uintptr_t ObjectDTManakopterHitpoints() { return reinterpret_cast<uintptr_t>(&CAIConfigInt::DTManakopterHitpointsVar()); }
+uintptr_t ObjectDTManakopterArmor() { return reinterpret_cast<uintptr_t>(&CAIConfigInt::DTManakopterArmorVar()); }
 
 } /* namespace */
 
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterRequiredMana()
 {
-    config::CConfigVar::OnceVtableGuard(kFlagsDarkTribeManakopterConfig, 0x01, kObjectDTManakopterRequiredMana);
+    config::CConfigVar::OnceVtableGuard(reinterpret_cast<uintptr_t>(&flagsDarkTribeManakopterConfig), 0x01, ObjectDTManakopterRequiredMana());
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterRequiredBoards()
 {
-    config::CConfigVar::OnceVtableGuard(kFlagsDarkTribeManakopterConfig, 0x02, kObjectDTManakopterRequiredBoards);
+    config::CConfigVar::OnceVtableGuard(reinterpret_cast<uintptr_t>(&flagsDarkTribeManakopterConfig), 0x02, ObjectDTManakopterRequiredBoards());
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterRequiredIron()
 {
-    config::CConfigVar::OnceVtableGuard(kFlagsDarkTribeManakopterConfig, 0x04, kObjectDTManakopterRequiredIron);
+    config::CConfigVar::OnceVtableGuard(reinterpret_cast<uintptr_t>(&flagsDarkTribeManakopterConfig), 0x04, ObjectDTManakopterRequiredIron());
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManaCostRot()
 {
-    config::CConfigVar::OnceVtableGuard(kFlagsDarkTribeManaCost, 0x01, kObjectDTManaCostRot);
+    config::CConfigVar::OnceVtableGuard(reinterpret_cast<uintptr_t>(&flagsDarkTribeManaCost), 0x01, ObjectDTManaCostRot());
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManaCostTeleport()
 {
-    config::CConfigVar::OnceVtableGuard(kFlagsDarkTribeManaCost, 0x02, kObjectDTManaCostTeleport);
+    config::CConfigVar::OnceVtableGuard(reinterpret_cast<uintptr_t>(&flagsDarkTribeManaCost), 0x02, ObjectDTManaCostTeleport());
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManaCostEnslave()
 {
-    config::CConfigVar::OnceVtableGuard(kFlagsDarkTribeManaCost, 0x04, kObjectDTManaCostEnslave);
+    config::CConfigVar::OnceVtableGuard(reinterpret_cast<uintptr_t>(&flagsDarkTribeManaCost), 0x04, ObjectDTManaCostEnslave());
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAIConfigInt_OnceGuardShamanManaPool()
 {
-    config::CConfigVar::OnceVtableGuard(kFlagsDarkTribeManaCost, 0x08, kObjectDTShamanManaPool);
+    config::CConfigVar::OnceVtableGuard(reinterpret_cast<uintptr_t>(&flagsDarkTribeManaCost), 0x08, ObjectDTShamanManaPool());
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterHitpoints()
 {
-    config::CConfigVar::OnceVtableGuard(kFlagsDarkTribeManakopterStats, 0x01, kObjectDTManakopterHitpoints);
+    config::CConfigVar::OnceVtableGuard(reinterpret_cast<uintptr_t>(&flagsDarkTribeManakopterStats), 0x01, ObjectDTManakopterHitpoints());
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterArmor()
 {
-    config::CConfigVar::OnceVtableGuard(kFlagsDarkTribeManakopterStats, 0x02, kObjectDTManakopterArmor);
+    config::CConfigVar::OnceVtableGuard(reinterpret_cast<uintptr_t>(&flagsDarkTribeManakopterStats), 0x02, ObjectDTManakopterArmor());
     S4R_NO_TAIL_JUMP();
 }

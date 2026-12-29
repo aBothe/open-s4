@@ -18,6 +18,7 @@
  *   The EH frame of the original is not kept (none is needed: the body only calls the rebuilt members).
  */
 
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "s4.h"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
@@ -39,7 +40,7 @@ uint32_t CallOrderSlot(game::ai::taskforce::CAITaskForce *node, uint32_t a, uint
 }
 
 /* the child count above which a partner sheds its excess members (0x7D2828; the name is a guess from its use) */
-int32_t PartnerChildLimit() { return GAME_VAR(int32_t, 0x007D2828u); }
+int32_t PartnerChildLimit() { return ::game::ai::config::CAIConfigInt::DTMaxSoldiersPerTaskForceVar().m_value; }
 
 } /* namespace */
 

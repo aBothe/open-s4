@@ -6,6 +6,7 @@
 #ifndef S4R_CAIAGENTDARKTRIBERECRUITMENT_HPP
 #define S4R_CAIAGENTDARKTRIBERECRUITMENT_HPP
 
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
@@ -27,18 +28,18 @@ public:
 
     /* the globals of the recruitment's two scales (kind A and kind B: factorA/factorB, offsetA/offsetB, cap), the floor
        of their sum (clamped to 0..0x3E8) and the time factor (clamped to 0..0x1000); the addresses are 0x7D28xx */
-    static int32_t &KindALimit() { return GAME_VAR(int32_t, 0x007D2880u); }   /* the scale's factorA for kind A */
-    static int32_t &KindAY() { return GAME_VAR(int32_t, 0x007D2840u); }       /* offsetA */
-    static int32_t &KindAX2() { return GAME_VAR(int32_t, 0x007D28A0u); }      /* factorB */
-    static int32_t &KindAY2() { return GAME_VAR(int32_t, 0x007D2850u); }      /* offsetB */
-    static int32_t &KindACap() { return GAME_VAR(int32_t, 0x007D28D0u); }     /* cap */
-    static int32_t &KindBLimit() { return GAME_VAR(int32_t, 0x007D2890u); }   /* the scale's factorA for kind B */
-    static int32_t &KindBY() { return GAME_VAR(int32_t, 0x007D2860u); }       /* offsetA */
-    static int32_t &KindBX2() { return GAME_VAR(int32_t, 0x007D28C0u); }      /* factorB */
-    static int32_t &KindBY2() { return GAME_VAR(int32_t, 0x007D2870u); }      /* offsetB */
-    static int32_t &KindBCap() { return GAME_VAR(int32_t, 0x007D28E0u); }     /* cap */
-    static int32_t &SumFloor() { return GAME_VAR(int32_t, 0x007D28F0u); }     /* the floor of the sum, clamped to 0..0x3E8 */
-    static int32_t &TimeFactor() { return GAME_VAR(int32_t, 0x007D28B0u); }   /* the factor W of the time term, clamped to 0..0x1000 */
+    static int32_t &KindALimit() { return ::game::ai::config::CAIConfigInt::DTGardenerMax1A256Var().m_value; }   /* the scale's factorA for kind A */
+    static int32_t &KindAY() { return ::game::ai::config::CAIConfigInt::DTGardenerMax1BVar().m_value; }       /* offsetA */
+    static int32_t &KindAX2() { return ::game::ai::config::CAIConfigInt::DTGardenerMax2A256Var().m_value; }      /* factorB */
+    static int32_t &KindAY2() { return ::game::ai::config::CAIConfigInt::DTGardenerMax2BVar().m_value; }      /* offsetB */
+    static int32_t &KindACap() { return ::game::ai::config::CAIConfigInt::DTGardenerMaxVar().m_value; }     /* cap */
+    static int32_t &KindBLimit() { return ::game::ai::config::CAIConfigInt::DTShamanMax1A256Var().m_value; }   /* the scale's factorA for kind B */
+    static int32_t &KindBY() { return ::game::ai::config::CAIConfigInt::DTShamanMax1BVar().m_value; }       /* offsetA */
+    static int32_t &KindBX2() { return ::game::ai::config::CAIConfigInt::DTShamanMax2A256Var().m_value; }      /* factorB */
+    static int32_t &KindBY2() { return ::game::ai::config::CAIConfigInt::DTShamanMax2BVar().m_value; }      /* offsetB */
+    static int32_t &KindBCap() { return ::game::ai::config::CAIConfigInt::DTShamanMaxVar().m_value; }     /* cap */
+    static int32_t &SumFloor() { return ::game::ai::config::CAIConfigInt::DTFightersMinVar().m_value; }     /* the floor of the sum, clamped to 0..0x3E8 */
+    static int32_t &TimeFactor() { return ::game::ai::config::CAIConfigInt::DTBowmanToSwordsmanRatio256Var().m_value; }   /* the factor W of the time term, clamped to 0..0x1000 */
 };
 }
 

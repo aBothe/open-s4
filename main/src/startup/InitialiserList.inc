@@ -626,107 +626,107 @@ static void CC_CDECL Destroy_004F2F90()
 
 static void CC_CDECL Destroy_005042B0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D28A8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTBowmanToSwordsmanRatio256Var()));
 }
 
 static void CC_CDECL Destroy_00504300()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D28E8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTFightersMinVar()));
 }
 
 static void CC_CDECL Destroy_00504350()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2878u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTGardenerMax1A256Var()));
 }
 
 static void CC_CDECL Destroy_005043A0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2838u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTGardenerMax1BVar()));
 }
 
 static void CC_CDECL Destroy_005043F0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2898u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTGardenerMax2A256Var()));
 }
 
 static void CC_CDECL Destroy_00504440()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2848u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTGardenerMax2BVar()));
 }
 
 static void CC_CDECL Destroy_00504490()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D28C8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTGardenerMaxVar()));
 }
 
 static void CC_CDECL Destroy_005044E0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2888u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTShamanMax1A256Var()));
 }
 
 static void CC_CDECL Destroy_00504530()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2858u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTShamanMax1BVar()));
 }
 
 static void CC_CDECL Destroy_00504580()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D28B8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTShamanMax2A256Var()));
 }
 
 static void CC_CDECL Destroy_005045D0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2868u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTShamanMax2BVar()));
 }
 
 static void CC_CDECL Destroy_00504620()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D28D8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTShamanMaxVar()));
 }
 
 static void CC_CDECL Destroy_00506D20()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2900u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::SquadMinFightersVar()));
 }
 
 static void CC_CDECL Destroy_00506D70()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2910u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::SquadMinExtraFightersVar()));
 }
 
 static void CC_CDECL Destroy_00506DC0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D2920u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::SquadMaxRecruitsVar()));
 }
 
 static void CC_CDECL Destroy_0050A2F0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D8FC8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTCostMushroomFarmerVar()));
 }
 
 static void CC_CDECL Destroy_0050A340()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D8968u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTCostDarkGardenerVar()));
 }
 
 static void CC_CDECL Destroy_0050A390()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D8FB8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTCostShamanVar()));
 }
 
 static void CC_CDECL Destroy_0050A3E0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D8FA8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTCostSwordmanVar()));
 }
 
 static void CC_CDECL Destroy_0050A430()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D8F98u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTCostBowmanVar()));
 }
 
 static void CC_CDECL Destroy_0050A480()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D8958u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::DTMushroomFarmDelayVar()));
 }
 
 static void CC_CDECL Destroy_0050ADD0()
@@ -851,112 +851,112 @@ static void CC_CDECL Destroy_0050F420()
 
 static void CC_CDECL Destroy_00512140()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807028u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::ProtectPortsVar()));
 }
 
 static void CC_CDECL Destroy_00512190()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807008u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::PortTowerMaxDistVar()));
 }
 
 static void CC_CDECL Destroy_005121E0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807038u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::UseWarShipsModeVar()));
 }
 
 static void CC_CDECL Destroy_00512230()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00806FF8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::MinNoWarShipsMode1Var()));
 }
 
 static void CC_CDECL Destroy_00512280()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00806FE8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::MaxNoWarShipsMode1Var()));
 }
 
 static void CC_CDECL Destroy_005122D0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807018u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::UseWarMachinesVar()));
 }
 
 static void CC_CDECL Destroy_005156B0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x008072D0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::RomanMilitarySpellChanceAttackVar()));
 }
 
 static void CC_CDECL Destroy_00515700()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x008072E0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::RomanMilitarySpellChanceDefenceVar()));
 }
 
 static void CC_CDECL Destroy_00515750()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807350u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::RomanMilitarySpellChanceSoldierVar()));
 }
 
 static void CC_CDECL Destroy_005157A0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x008072F0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::RomanMilitarySpellChanceNoneVar()));
 }
 
 static void CC_CDECL Destroy_005157F0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807370u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::VikingMilitarySpellChanceAttackVar()));
 }
 
 static void CC_CDECL Destroy_00515840()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807290u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::VikingMilitarySpellChanceDefenceVar()));
 }
 
 static void CC_CDECL Destroy_00515890()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x008072A0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::VikingMilitarySpellChanceSoldierVar()));
 }
 
 static void CC_CDECL Destroy_005158E0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807280u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::VikingMilitarySpellChanceNoneVar()));
 }
 
 static void CC_CDECL Destroy_00515930()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x008072C0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::VikingMilitarySpellThorsHammerVar()));
 }
 
 static void CC_CDECL Destroy_00515980()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807330u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::MayaMilitarySpellChanceAttackVar()));
 }
 
 static void CC_CDECL Destroy_005159D0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807310u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::MayaMilitarySpellChanceDefenceVar()));
 }
 
 static void CC_CDECL Destroy_00515A20()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807300u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::MayaMilitarySpellChanceSoldierVar()));
 }
 
 static void CC_CDECL Destroy_00515A70()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807320u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::MayaMilitarySpellChanceNoneVar()));
 }
 
 static void CC_CDECL Destroy_00515AC0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807340u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::TrojanMilitarySpellChanceDefenceVar()));
 }
 
 static void CC_CDECL Destroy_00515B10()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00807360u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::TrojanMilitarySpellChanceSoldierVar()));
 }
 
 static void CC_CDECL Destroy_00515B60()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x008072B0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigInt::TrojanMilitarySpellChanceNoneVar()));
 }
 
 static void CC_CDECL Destroy_0051A240()

@@ -5,6 +5,7 @@
  *   `src/game/objects/CManakopter.cpp` (with `CManakopter.hpp`)
  *   CManakopter::TakeDamage (0x46FE90, virtual slot 8 of 0x5CBBE4). Calls ObjectBase::SubHealth (0x4728D0, rebuilt).
  */
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -27,7 +28,7 @@
 namespace game::simulation {
 
 /* the threshold global of the manakopter's damage (0x732C68; its name is not known yet) */
-static int &ManakopterDamageThresholdGlobal() { return GAME_VAR(int, 0x00732C68u); }
+static int &ManakopterDamageThresholdGlobal() { return ::game::ai::config::CAIConfigInt::DTManakopterArmorVar().m_value; }
 
 /* 0x46FE90: an amount above the threshold takes the excess from the health; otherwise 1 is taken */
 void CManakopter::TakeDamage(int amount)
@@ -435,7 +436,7 @@ void CManakopter::Delete()
 }
 
 /* the byte global that the cell flag 4 copies into the health (0x732C78; its name is not known yet) */
-static const uint8_t &ManakopterHealthByteGlobal() { return GAME_VAR(const uint8_t, 0x00732C78u); }
+static const uint8_t &ManakopterHealthByteGlobal() { return reinterpret_cast<const uint8_t &>(::game::ai::config::CAIConfigInt::DTManakopterHitpointsVar().m_value); }
 
 /* 0x46FEC0 (thiscall, no arguments; ret 0): virtual slot 25 of CManakopter 0x5CBBE4 (the name is a guess). The x87 code is
    translated one for one: the floats are the int fields converted with fild and rounded with fstp dword.

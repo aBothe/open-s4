@@ -14,6 +14,7 @@
 #ifndef S4R_CMANAKOPTERHALLROLE_HPP
 #define S4R_CMANAKOPTERHALLROLE_HPP
 
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -32,9 +33,9 @@ namespace buildings {
 
 class CManakopterHallRole : public game::roles::IBuildingRole {
 public:
-    static uint32_t &SavedField17C() { return GAME_VAR(uint32_t, 0x0072C388u); } /* the global copy of field17C (guess) */
-    static uint32_t &SavedCounter180() { return GAME_VAR(uint32_t, 0x0072C368u); } /* the global copy of counter180 (guess) */
-    static uint32_t &SavedCounter184() { return GAME_VAR(uint32_t, 0x0072C378u); } /* the global copy of counter184 (guess) */
+    static uint32_t &SavedField17C() { return reinterpret_cast<uint32_t &>(::game::ai::config::CAIConfigInt::DTManakopterRequiredManaVar().m_value); } /* the global copy of field17C (guess) */
+    static uint32_t &SavedCounter180() { return reinterpret_cast<uint32_t &>(::game::ai::config::CAIConfigInt::DTManakopterRequiredBoardsVar().m_value); } /* the global copy of counter180 (guess) */
+    static uint32_t &SavedCounter184() { return reinterpret_cast<uint32_t &>(::game::ai::config::CAIConfigInt::DTManakopterRequiredIronVar().m_value); } /* the global copy of counter184 (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB8u); } /* the role's type id (slot 0) */
     /* 0x431460 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x428D10, rebuilt as
        S4R_RoleBaseConstruct428D10), the vptr 0x5C5A6C at +0, and zero in the seven dwords +0x17C to +0x194. */

@@ -57,6 +57,7 @@
  *   run (its caller, PlayerAdded or the load, was not separated).
  */
 
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -650,12 +651,12 @@ void CAIMain::ForwardPlayerRecordField(int player)
 void *CAIMain::GlobalForKind(int kind)
 {
     static const uint8_t kCodeOfKind[26] = {0, 5, 5, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 2, 3, 4};
-    static const uintptr_t kObjects[5] = {0x007D8FA8u, 0x007D8F98u, 0x007D8968u, 0x007D8FC8u, 0x007D8FB8u};
+    ::game::ai::config::CAIConfigInt *const kObjects[5] = {&::game::ai::config::CAIConfigInt::DTCostSwordmanVar(), &::game::ai::config::CAIConfigInt::DTCostBowmanVar(), &::game::ai::config::CAIConfigInt::DTCostDarkGardenerVar(), &::game::ai::config::CAIConfigInt::DTCostMushroomFarmerVar(), &::game::ai::config::CAIConfigInt::DTCostShamanVar()};
     const uint32_t index = static_cast<uint32_t>(kind) - 0x1D;
     if (index > 0x19)
         return nullptr;
     const uint8_t code = kCodeOfKind[index];
-    return code < 5 ? reinterpret_cast<void *>(kObjects[code]) : nullptr;
+    return code < 5 ? static_cast<void *>(kObjects[code]) : nullptr;
 }
 
 /* 0x50B470 (slot 14): ret 4, no body. */

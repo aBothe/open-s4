@@ -14,6 +14,7 @@
  */
 
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "s4.h"
@@ -1155,22 +1156,22 @@ namespace {
 
 /* the roll threshold of the flag 0x80 gate (0x8072C8, a percentage; the names of the weight tables are from their callers:
    the priests' candidate rolls, indexed by the candidate kind; the fourth entry has no kind index) */
-const uint32_t &RollThresholdPercent() { return GAME_VAR(const uint32_t, 0x008072C8u); }
-const int32_t &VikingWeightKind4() { return GAME_VAR(const int32_t, 0x00807298u); }
-const int32_t &VikingWeightKind5() { return GAME_VAR(const int32_t, 0x00807378u); }
-const int32_t &VikingWeightKind6() { return GAME_VAR(const int32_t, 0x008072A8u); }
-const int32_t &VikingWeightFourthEntry() { return GAME_VAR(const int32_t, 0x00807288u); }
-const int32_t &RomanWeightKind4() { return GAME_VAR(const int32_t, 0x008072E8u); }
-const int32_t &RomanWeightKind5() { return GAME_VAR(const int32_t, 0x008072D8u); }
-const int32_t &RomanWeightKind6() { return GAME_VAR(const int32_t, 0x00807358u); }
-const int32_t &RomanWeightFourthEntry() { return GAME_VAR(const int32_t, 0x008072F8u); }
-const int32_t &MayaWeightKind4() { return GAME_VAR(const int32_t, 0x00807318u); }
-const int32_t &MayaWeightKind5() { return GAME_VAR(const int32_t, 0x00807338u); }
-const int32_t &MayaWeightKind6() { return GAME_VAR(const int32_t, 0x00807308u); }
-const int32_t &MayaWeightFourthEntry() { return GAME_VAR(const int32_t, 0x00807328u); }
-const int32_t &TrojanWeightKind4() { return GAME_VAR(const int32_t, 0x00807348u); }
-const int32_t &TrojanWeightKind6() { return GAME_VAR(const int32_t, 0x00807368u); }
-const int32_t &TrojanWeightFourthEntry() { return GAME_VAR(const int32_t, 0x008072B8u); }
+const uint32_t &RollThresholdPercent() { return reinterpret_cast<const uint32_t &>(::game::ai::config::CAIConfigInt::VikingMilitarySpellThorsHammerVar().m_value); }
+const int32_t &VikingWeightKind4() { return ::game::ai::config::CAIConfigInt::VikingMilitarySpellChanceDefenceVar().m_value; }
+const int32_t &VikingWeightKind5() { return ::game::ai::config::CAIConfigInt::VikingMilitarySpellChanceAttackVar().m_value; }
+const int32_t &VikingWeightKind6() { return ::game::ai::config::CAIConfigInt::VikingMilitarySpellChanceSoldierVar().m_value; }
+const int32_t &VikingWeightFourthEntry() { return ::game::ai::config::CAIConfigInt::VikingMilitarySpellChanceNoneVar().m_value; }
+const int32_t &RomanWeightKind4() { return ::game::ai::config::CAIConfigInt::RomanMilitarySpellChanceDefenceVar().m_value; }
+const int32_t &RomanWeightKind5() { return ::game::ai::config::CAIConfigInt::RomanMilitarySpellChanceAttackVar().m_value; }
+const int32_t &RomanWeightKind6() { return ::game::ai::config::CAIConfigInt::RomanMilitarySpellChanceSoldierVar().m_value; }
+const int32_t &RomanWeightFourthEntry() { return ::game::ai::config::CAIConfigInt::RomanMilitarySpellChanceNoneVar().m_value; }
+const int32_t &MayaWeightKind4() { return ::game::ai::config::CAIConfigInt::MayaMilitarySpellChanceDefenceVar().m_value; }
+const int32_t &MayaWeightKind5() { return ::game::ai::config::CAIConfigInt::MayaMilitarySpellChanceAttackVar().m_value; }
+const int32_t &MayaWeightKind6() { return ::game::ai::config::CAIConfigInt::MayaMilitarySpellChanceSoldierVar().m_value; }
+const int32_t &MayaWeightFourthEntry() { return ::game::ai::config::CAIConfigInt::MayaMilitarySpellChanceNoneVar().m_value; }
+const int32_t &TrojanWeightKind4() { return ::game::ai::config::CAIConfigInt::TrojanMilitarySpellChanceDefenceVar().m_value; }
+const int32_t &TrojanWeightKind6() { return ::game::ai::config::CAIConfigInt::TrojanMilitarySpellChanceSoldierVar().m_value; }
+const int32_t &TrojanWeightFourthEntry() { return ::game::ai::config::CAIConfigInt::TrojanMilitarySpellChanceNoneVar().m_value; }
 
 /* the case index of a task force kind: the dword at 0x5F75C0 + 4 * kind (a table of the original's .rdata) */
 uint32_t TaskForceCaseOfKind(uint32_t kind) { return GAME_VAR(const uint32_t, uintptr_t(0x005F75C0u) + 4u * kind); }

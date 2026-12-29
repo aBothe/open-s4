@@ -37,6 +37,61 @@ public:
     static CAIConfigInt *RegisterDTManakopterRequiredBoards();   /* 0x4313B0 (cdecl; ret 0; global 0x72C360) */
     static CAIConfigInt *RegisterDTManakopterRequiredIron();   /* 0x431410 (cdecl; ret 0; global 0x72C370) */
 
+    /* the global objects of the registrations (one per key) */
+    static CAIConfigInt &DTManakopterRequiredBoardsVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x72C360 */
+    static CAIConfigInt &DTManakopterRequiredIronVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x72C370 */
+    static CAIConfigInt &DTManakopterRequiredManaVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x72C380 */
+    static CAIConfigInt &DTManaCostRotVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x731DA0 */
+    static CAIConfigInt &DTManaCostTeleportVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x731DB0 */
+    static CAIConfigInt &DTManaCostEnslaveVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x731DC0 */
+    static CAIConfigInt &DTShamanManaPoolVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x731DD0 */
+    static CAIConfigInt &DTManakopterArmorVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x732C60 */
+    static CAIConfigInt &DTManakopterHitpointsVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x732C70 */
+    static CAIConfigInt &DTMaxSoldiersPerTaskForceVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2820 */
+    static CAIConfigInt &DTGardenerMax1BVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2838 */
+    static CAIConfigInt &DTGardenerMax2BVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2848 */
+    static CAIConfigInt &DTShamanMax1BVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2858 */
+    static CAIConfigInt &DTShamanMax2BVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2868 */
+    static CAIConfigInt &DTGardenerMax1A256Var() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2878 */
+    static CAIConfigInt &DTShamanMax1A256Var() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2888 */
+    static CAIConfigInt &DTGardenerMax2A256Var() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2898 */
+    static CAIConfigInt &DTBowmanToSwordsmanRatio256Var() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D28A8 */
+    static CAIConfigInt &DTShamanMax2A256Var() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D28B8 */
+    static CAIConfigInt &DTGardenerMaxVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D28C8 */
+    static CAIConfigInt &DTShamanMaxVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D28D8 */
+    static CAIConfigInt &DTFightersMinVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D28E8 */
+    static CAIConfigInt &SquadMinFightersVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2900 */
+    static CAIConfigInt &SquadMinExtraFightersVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2910 */
+    static CAIConfigInt &SquadMaxRecruitsVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D2920 */
+    static CAIConfigInt &DTMushroomFarmDelayVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D8958 */
+    static CAIConfigInt &DTCostDarkGardenerVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D8968 */
+    static CAIConfigInt &DTCostBowmanVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D8F98 */
+    static CAIConfigInt &DTCostSwordmanVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D8FA8 */
+    static CAIConfigInt &DTCostShamanVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D8FB8 */
+    static CAIConfigInt &DTCostMushroomFarmerVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x7D8FC8 */
+    static CAIConfigInt &MaxNoWarShipsMode1Var() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x806FE8 */
+    static CAIConfigInt &MinNoWarShipsMode1Var() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x806FF8 */
+    static CAIConfigInt &PortTowerMaxDistVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807008 */
+    static CAIConfigInt &UseWarMachinesVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807018 */
+    static CAIConfigInt &ProtectPortsVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807028 */
+    static CAIConfigInt &UseWarShipsModeVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807038 */
+    static CAIConfigInt &VikingMilitarySpellChanceNoneVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807280 */
+    static CAIConfigInt &VikingMilitarySpellChanceDefenceVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807290 */
+    static CAIConfigInt &VikingMilitarySpellChanceSoldierVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x8072A0 */
+    static CAIConfigInt &TrojanMilitarySpellChanceNoneVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x8072B0 */
+    static CAIConfigInt &VikingMilitarySpellThorsHammerVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x8072C0 */
+    static CAIConfigInt &RomanMilitarySpellChanceAttackVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x8072D0 */
+    static CAIConfigInt &RomanMilitarySpellChanceDefenceVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x8072E0 */
+    static CAIConfigInt &RomanMilitarySpellChanceNoneVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x8072F0 */
+    static CAIConfigInt &MayaMilitarySpellChanceSoldierVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807300 */
+    static CAIConfigInt &MayaMilitarySpellChanceDefenceVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807310 */
+    static CAIConfigInt &MayaMilitarySpellChanceNoneVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807320 */
+    static CAIConfigInt &MayaMilitarySpellChanceAttackVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807330 */
+    static CAIConfigInt &TrojanMilitarySpellChanceDefenceVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807340 */
+    static CAIConfigInt &RomanMilitarySpellChanceSoldierVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807350 */
+    static CAIConfigInt &TrojanMilitarySpellChanceSoldierVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807360 */
+    static CAIConfigInt &VikingMilitarySpellChanceAttackVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807370 */
+
     const void *m_vptr;   /* +0x00: the vtable 0x5C5A14 (set by the constructor) */
     uint8_t     m_valid;  /* +0x04: the CConfigVar base flags */
     uint8_t     m_flag5, m_flag6, m_flag7;

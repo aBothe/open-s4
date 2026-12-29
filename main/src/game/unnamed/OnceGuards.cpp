@@ -1,4 +1,5 @@
 /* game/unnamed/OnceGuards.cpp - the once-guards of OnceGuards.hpp */
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "msvc6_string.h"
 #include "config/CConfigVar.hpp"
 #include "game/trace/FrameStatisticsLine.hpp"
@@ -46,10 +47,10 @@ void CC_CDECL S4R_OnceGuard_4E9D90(void)
 /* 0x501AE0 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_OnceGuard_501AE0(void)
 {
-    uint8_t &guard = GAME_VAR(uint8_t, 0x007D2818u);
+    static uint8_t guard = 0; /* 0x7D2818 */
     if (!(guard & 0x01)) {
         guard = static_cast<uint8_t>(guard | 0x01);
-        S4R_CConfigVar_SetVtableOnly(reinterpret_cast<config::CConfigVar *>(0x007D2820u));
+        S4R_CConfigVar_SetVtableOnly(reinterpret_cast<config::CConfigVar *>(&::game::ai::config::CAIConfigInt::DTMaxSoldiersPerTaskForceVar()));
     }
     S4R_NO_TAIL_JUMP();
 }

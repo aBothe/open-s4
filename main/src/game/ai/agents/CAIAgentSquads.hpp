@@ -7,6 +7,7 @@
 #ifndef S4R_CAIAGENTSQUADS_HPP
 #define S4R_CAIAGENTSQUADS_HPP
 
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
@@ -20,9 +21,9 @@ public:
     sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* the globals of the squad limit and the pick (0x7D2918, 0x7D2908, 0x7D2928): the limit is LimitMul() * owner+0xA0 + LimitAdd() */
-    static int32_t &LimitMul() { return GAME_VAR(int32_t, 0x007D2918u); }
-    static int32_t &LimitAdd() { return GAME_VAR(int32_t, 0x007D2908u); }
-    static int32_t &PickCap() { return GAME_VAR(int32_t, 0x007D2928u); }
+    static int32_t &LimitMul() { return ::game::ai::config::CAIConfigInt::SquadMinExtraFightersVar().m_value; }
+    static int32_t &LimitAdd() { return ::game::ai::config::CAIConfigInt::SquadMinFightersVar().m_value; }
+    static int32_t &PickCap() { return ::game::ai::config::CAIConfigInt::SquadMaxRecruitsVar().m_value; }
 
     /* 0x506E20 (ret 12): the owner's slot (owner+0x20 + 4 * slot) and the node chain of the table at owner+0xC4 + 4 * type-index
        get their members (type, limit: the nodes of that type below the limit, each linked with an entry of the slot's chain
