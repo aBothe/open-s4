@@ -1,6 +1,6 @@
-/* CProductionPileRole.cpp - CProductionPileRole (CProductionPileRole.hpp): 0x41B450 (TypeId), 0x41C170 (Save), 0x41C240
-   (CountStatistics), 0x41C1A0 (Attach), 0x41C1D0 (ProduceStep), 0x41C230 (HalveCounter), 0x41B460 (ScalarDeleting), 0x41B480
-   (BaseDestructor). Rebuilt: the stream constructor 0x41C0F0 (ConstructForLoad) (it reads the version and throws the game's exception otherwise). */
+/* CProductionPileRole.cpp - CProductionPileRole (CProductionPileRole.hpp): 0x41B450 (TypeId), 0x41C170 (Dump, the save), 0x41C240 (slot 2,
+   CountStatistics), 0x41C1A0 (slot 9, Attach), 0x41C1D0 (slot 10, ProduceStep), 0x41C230 (slot 11, HalveCounter), 0x41B460 (slot 19, the
+   destructor), 0x41C0F0 (the load constructor). */
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -11,7 +11,6 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
-#include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/map/CellObjectList.hpp"
@@ -21,16 +20,11 @@
 /* game globals */
 #define PRODUCTION_VERSION     1                                          /* the version value of the save text (and of the stream constructor) */
 
-/* original functions still called (their stack cleanup as in the disassembly) */
+/* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
 namespace game {
 namespace roles {
 namespace piles {
-
-namespace {
-
-
-}
 
 /* 0x41B450 (thiscall, no arguments; ret 0): slot 0, the type id */
 int CProductionPileRole::TypeId()
@@ -38,18 +32,19 @@ int CProductionPileRole::TypeId()
     return CProductionPileRole::GlobalTypeId();
 }
 
-/* 0x41C170 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */
-void CProductionPileRole::Save(msvc6::OStream &stream)
+/* 0x41C170 (thiscall, one argument: the stream; ret 4; slot 1): the save. The interface's dump, then " 1 " */
+void CProductionPileRole::Dump(msvc6::OStream &stream)
 {
-    S4R_IPileRole_Dump(this, &stream); /* 0x41BE90: IPileRole::Dump */
+    IPileRole::Dump(stream); /* 0x41BE90: the base dump */
     stream << (char)(' ') << (unsigned)(PRODUCTION_VERSION) << (char)(' ');
 }
 
 /* 0x41C240 (thiscall, two arguments: the pile, the count; ret 8): slot 2. The family base first; with a positive count the
    statistics of the pile's cell are added: the kind of the cell's object (record low nibble), the pile's slot 15 value and the count. */
-void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int count)
+void CProductionPileRole::Slot2(game::simulation::CPile *pile, uint32_t countValue)
 {
-    game::roles::IPileRole::FamilyListStep(pile, count);
+    IPileRole::Slot2(pile, countValue);
+    const int32_t count = static_cast<int32_t>(countValue);
     if (count > 0) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = game::map::Landscape::Get().TerritoryIndex()[cell];
@@ -59,19 +54,19 @@ void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int cou
     }
 }
 
-/* 0x41C1A0 (thiscall, one argument: the pile; ret 4): slot 9, the attach of the production role */
-void CProductionPileRole::Attach(game::simulation::CPile *pile)
+/* 0x41C1A0 (thiscall, one argument: the pile; ret 4): slot 9, the attach of the production role. Returns the pile. */
+uint32_t CProductionPileRole::Attach(game::simulation::CPile *pile)
 {
-    IPileRole::Attach(pile);
     pile->roleType = game::simulation::PileRoleType::Production;
     pile->flag50 = 1;
     S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);
     pile->RegisterForLogicUpdate(0x1F);
+    return IPileRole::Attach(pile); /* 0x41BFB0: the interface attach (no work; its result is the pile) */
 }
 
 /* 0x41C1D0 (thiscall, one argument: the pile; ret 4): slot 10, the produce step. When the amount byte (+0x45) minus the byte at
    +0x46 is at least 2, the cell's record target gets the pile through 0x49D980. The pile's task is then set to 0x1F. */
-void CProductionPileRole::ProduceStep(game::simulation::CPile *pile)
+void CProductionPileRole::Slot10(game::simulation::CPile *pile)
 {
     int spare = pile->amountByte - pile->claimedItemCount;
     if (spare >= 2) {
@@ -83,104 +78,87 @@ void CProductionPileRole::ProduceStep(game::simulation::CPile *pile)
     pile->RegisterForLogicUpdate(0x1F);
 }
 
-/* 0x41C230 (thiscall, two arguments: an unused int, the pointer; ret 8): slot 11. The int is halved (C division: the original's
-   cdq / sub / sar gives the same result as / 2 for a signed int). */
-void CProductionPileRole::HalveCounter(int unused, int *counter)
+/* 0x41C230 (thiscall, two arguments: the pile, the pointer; ret 8): slot 11. The int is halved (C division: the original's
+   cdq / sub / sar gives the same result as / 2 for a signed int). The pile is not read. */
+void CProductionPileRole::Slot11(game::simulation::CPile *pile, int32_t *counter)
 {
-    (void)unused;
+    (void)pile;
     *counter /= 2;
 }
 
-/* 0x41B460 (thiscall, one argument: the flags; ret 4): slot 19, the scalar deleting destructor */
-CProductionPileRole *CProductionPileRole::ScalarDeleting(uint8_t flags)
+/* 0x41C0F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IPileRole::LoadBase (0x41BE40) runs first,
+   then the version (an unsigned int, must be 1; else the invalid-map exception). */
+CProductionPileRole *CProductionPileRole::ConstructForLoad(msvc6::IStream &stream)
 {
-    BaseDestructor();
-    if ((flags & 1) != 0)
-        game_delete(this);
+    LoadBase(stream);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
     return this;
 }
 
-/* 0x41B480 (thiscall, no arguments; ret 0): the body of the destructor; the object's vptr becomes the IPileRole vptr */
-void CProductionPileRole::BaseDestructor()
-{
-    *reinterpret_cast<uintptr_t *>(this) = game::roles::IPileRole::kVtable;
+}
+}
 }
 
-}
-}
-}
+/* the hook thunks: each calls the class's body qualified, so the overrides of the derived classes do not run */
 
 CC_THISCALL int S4R_CProductionPileRole_TypeId(game::roles::piles::CProductionPileRole *self)
 {
-    auto result = self->TypeId();
+    auto result = self->game::roles::piles::CProductionPileRole::TypeId();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CProductionPileRole_Save(game::roles::piles::CProductionPileRole *self, void *stream)
 {
-    self->Save(*(msvc6::OStream *)stream);
+    self->game::roles::piles::CProductionPileRole::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CProductionPileRole_CountStatistics(game::roles::piles::CProductionPileRole *self, game::simulation::CPile *pile, int count)
 {
-    self->CountStatistics(pile, count);
+    self->game::roles::piles::CProductionPileRole::Slot2(pile, static_cast<uint32_t>(count));
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CProductionPileRole_Attach(game::roles::piles::CProductionPileRole *self, game::simulation::CPile *pile)
+CC_THISCALL uint32_t S4R_CProductionPileRole_Attach(game::roles::piles::CProductionPileRole *self, game::simulation::CPile *pile)
 {
-    self->Attach(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CProductionPileRole_ProduceStep(game::roles::piles::CProductionPileRole *self, game::simulation::CPile *pile)
-{
-    self->ProduceStep(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CProductionPileRole_HalveCounter(game::roles::piles::CProductionPileRole *self, int unused, int *counter)
-{
-    (void)self;
-    game::roles::piles::CProductionPileRole::HalveCounter(unused, counter);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL game::roles::piles::CProductionPileRole *S4R_CProductionPileRole_ScalarDeleting(game::roles::piles::CProductionPileRole *self, uint8_t flags)
-{
-    auto result = self->ScalarDeleting(flags);
+    auto result = self->game::roles::piles::CProductionPileRole::Attach(pile);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-CC_THISCALL void S4R_CProductionPileRole_BaseDestructor(game::roles::piles::CProductionPileRole *self)
+CC_THISCALL void S4R_CProductionPileRole_ProduceStep(game::roles::piles::CProductionPileRole *self, game::simulation::CPile *pile)
 {
-    self->BaseDestructor();
+    self->game::roles::piles::CProductionPileRole::Slot10(pile);
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x41C0F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IPileRole::LoadBase (0x41BE40) runs first;
-   the unwind action is IPileRole::SetVtableOnly (0x4193D0). */
-game::roles::piles::CProductionPileRole *game::roles::piles::CProductionPileRole::ConstructForLoad(msvc6::IStream &stream)
+CC_THISCALL void S4R_CProductionPileRole_HalveCounter(game::roles::piles::CProductionPileRole *self, game::simulation::CPile *pile, int32_t *counter)
 {
-    LoadBase(stream);
-
-    msvc6::UnwindGuard onThrow([this] { IPileRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = kVtable;
-
-    unsigned version = 0;
-    stream >> (&version);
-    if (version != 1)
-        game::persistence::ThrowInvalidEntityVersion();
-    onThrow.Dismiss();
-    return this;
+    self->game::roles::piles::CProductionPileRole::Slot11(pile, counter);
+    S4R_NO_TAIL_JUMP();
 }
 
-game::roles::piles::CProductionPileRole *CC_THISCALL S4R_CProductionPileRole_ConstructForLoad(game::roles::piles::CProductionPileRole *self, void *stream)
+/* 0x41B460 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor. The destructor body is the compiler's
+   (no fields); bit 0 of the flags frees the block through the game's operator delete. */
+CC_THISCALL game::roles::piles::CProductionPileRole *S4R_CProductionPileRole_ScalarDeleting(game::roles::piles::CProductionPileRole *self, uint8_t flags)
 {
-    game::roles::piles::CProductionPileRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    self->game::roles::piles::CProductionPileRole::~CProductionPileRole();
+    if ((flags & 1) != 0)
+        game_delete(self);
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
+
+CC_THISCALL game::roles::piles::CProductionPileRole *S4R_CProductionPileRole_ConstructForLoad(game::roles::piles::CProductionPileRole *self, void *stream)
+{
+    /* the object is constructed in place (the vptr is the compiler's), then the load runs on it */
+    game::roles::piles::CProductionPileRole *result = new (self) game::roles::piles::CProductionPileRole();
+    result->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

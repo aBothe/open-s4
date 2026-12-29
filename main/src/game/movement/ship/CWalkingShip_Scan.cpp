@@ -87,7 +87,7 @@ int ShipChoice(CWalking *self, int *cls, int mn)
 } /* namespace */
 
 /* 0x5254D0 (thiscall, two arguments: pos, b; ret 8). The argument b is not read by the listing. */
-int CWalkingShip::Scan(CWalking *self, int pos, int b)
+int CWalkingShip::Scan(game::map::MapPosition pos, int b)
 {
     (void)b;
     const int W = game::map::Landscape::Get().Size();
@@ -122,42 +122,42 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
 
     /* 0x525583 to 0x5255A2: with a minimum below the maximum (and a maximum above 0) the call goes to the choice */
     if (minV < maxV && maxV > 0) {
-        self->scanTarget = game::map::MapPosition::None();                            /* 0x52559B */
-        return ShipChoice(self, cls, minV);
+        this->scanTarget = game::map::MapPosition::None();                            /* 0x52559B */
+        return ShipChoice(this, cls, minV);
     }
     /* 0x5255A7: the own cell must have bit 12, else no target and no choice */
     if ((game::map::Landscape::Get().ShipWords()[cell0] & 0x1000) == 0) {
-        self->scanTarget = game::map::MapPosition::None();                            /* 0x5255CC, then 0x5257DA */
+        this->scanTarget = game::map::MapPosition::None();                            /* 0x5255CC, then 0x5257DA */
         return 8;
     }
     /* 0x5255B4: fewer than 6 of (blocked + bit 11) neighbours, else no target and no choice */
     if (blocked + bit11 >= 6) {
-        self->scanTarget = game::map::MapPosition::None();
+        this->scanTarget = game::map::MapPosition::None();
         return 8;
     }
 
     /* 0x5255D8: the candidate path (flag B is 1 here) */
-    int rec0 = self->CallRecordValue(cell0);
-    int flags = self->stateFlags;
+    int rec0 = this->CallRecordValue(cell0);
+    int flags = this->stateFlags;
     if ((flags & SHIP_FLAG_KEEP) == 0)                    /* 0x5255E8 */
-        self->scanTarget = game::map::MapPosition::None();
-    self->stateFlags = flags & ~SHIP_FLAG_KEEP;
+        this->scanTarget = game::map::MapPosition::None();
+    this->stateFlags = flags & ~SHIP_FLAG_KEEP;
 
-    const game::map::MapPosition cand = self->scanTarget;
+    const game::map::MapPosition cand = this->scanTarget;
     int cy = cand.Y();
     int cx = cand.X();
     bool keep = false;
     if ((unsigned)cy < (unsigned)W && (unsigned)cx < (unsigned)W) {   /* 0x525601 */
         int c = cy * W + cx;
-        int rec = self->CallRecordValue(c);
+        int rec = this->CallRecordValue(c);
         /* the own cell's bit 12 (read again from cell0 by the listing; set on this path, so keep never happens) */
         keep = (game::map::Landscape::Get().ShipWords()[cell0] & 0x1000) == 0 && rec > 0 && rec == rec0;
     }
     if (!keep)
-        self->scanTarget = game::map::MapPosition::None();                            /* 0x525650 */
+        this->scanTarget = game::map::MapPosition::None();                            /* 0x525650 */
 
     /* 0x525657: the spiral search when there is no target */
-    if (self->scanTarget.Y() < 0) {
+    if (this->scanTarget.Y() < 0) {
         bool found = false;
         for (uint32_t a = kSpiralScanBegin; a < kSpiralScanEnd; a += 4) {   /* 0x525662 */
             const int8_t *p = (const int8_t *)(uintptr_t)a;
@@ -166,7 +166,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
             if ((unsigned)ny >= (unsigned)W || (unsigned)nx >= (unsigned)W)
                 continue;
             int c = ny * W + nx;
-            if (self->CallRecordValue(c) != rec0)
+            if (this->CallRecordValue(c) != rec0)
                 continue;
             int w = game::map::Landscape::Get().ShipWords()[c];
             if ((w & 0x1000) != 0)                        /* test ah, 0x10 */
@@ -181,7 +181,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
             }
             if (!ok)
                 continue;
-            self->scanTarget = game::map::MapPosition::Pack(nx, ny);           /* 0x5256F4 */
+            this->scanTarget = game::map::MapPosition::Pack(nx, ny);           /* 0x5256F4 */
             found = true;
             break;
         }
@@ -190,16 +190,16 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     }
 
     /* 0x5256FC: the direction of the target; the neighbour in that direction passes slot 5 */
-    const game::map::MapPosition tgt = self->scanTarget;
+    const game::map::MapPosition tgt = this->scanTarget;
     const game::map::Heading heading = game::map::HexDirection(tgt.X() - x0, tgt.Y() - y0);
     const int dir = static_cast<int>(heading);
     int dirCell = (y0 + game::map::HexOffset::Neighbours()[dir].dy) * W + game::map::HexOffset::Neighbours()[dir].dx + x0;
-    if (self->CallCellFlagClear(dirCell) != 0) {          /* 0x52573E */
-        self->stateFlags |= SHIP_FLAG_KEEP;               /* 0x525749 */
+    if (this->CallCellFlagClear(dirCell) != 0) {          /* 0x52573E */
+        this->stateFlags |= SHIP_FLAG_KEEP;               /* 0x525749 */
         return dir;
     }
     /* 0x52575C: flag B is 1 on this path, so the choice follows */
-    return ShipChoice(self, cls, minV);
+    return ShipChoice(this, cls, minV);
 }
 
 }
@@ -208,5 +208,5 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
 
 int CC_THISCALL S4R_CWalkingShip_Scan(game::movement::CWalking *self, int pos, int b)
 {
-    return game::movement::ship::CWalkingShip::Scan(self, pos, b);
+    return static_cast<game::movement::ship::CWalkingShip *>(self)->CWalkingShip::Scan(game::map::MapPosition(pos), b);
 }

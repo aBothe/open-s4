@@ -423,7 +423,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
                 m_keySequence = 0;
         }
         if (ev->wParam == 3 && m_keySequence == 2 && modifiers) {
-            bool ok = (&game::info::CInstallationInfo::Instance())->CallCheckInstallation(0);
+            bool ok = (&game::info::CInstallationInfo::Instance())->CheckInstallation(0);
             util::ShowMessage(util::SAppGlobals::MainWindow(), ok ? "Check successful." : "Check failed!", "Installation check",
                         ok ? MB_ICONINFORMATION : MB_ICONWARNING);
         }

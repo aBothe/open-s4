@@ -8,7 +8,6 @@
    The pile helpers 0x41A690, 0x41A6F0 and 0x41A790, the sector lookup 0x4202D0, 0x49AB10 and the object tables are the original's. */
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
-#include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6_stream.h"
@@ -58,7 +57,6 @@ void CTradePileRole::Construct()
 {
     savedWord = 0;
     amountTaken = 0;
-    *reinterpret_cast<uintptr_t *>(this) = kVtable;
     state = 0;
     counter = 0;
 }
@@ -119,9 +117,9 @@ void CTradePileRole::Slot6(game::simulation::CPile *pile)
 }
 
 /* 0x41CD10 (thiscall, one argument, not read; ret 4): slot 7 */
-void CTradePileRole::Slot7(void *unused)
+void CTradePileRole::Slot7(game::simulation::CPile *pile)
 {
-    (void)unused;
+    (void)pile;
     if (static_cast<int32_t>(counter) > 0)
         counter = counter - 1;
 }
@@ -138,7 +136,7 @@ void CTradePileRole::Slot8(game::simulation::CPile *pile)
 }
 
 /* 0x41C630 (thiscall, one argument: the pile; ret 4): slot 9, the attach (the interface attach is not called) */
-void CTradePileRole::Attach(game::simulation::CPile *pile)
+uint32_t CTradePileRole::Attach(game::simulation::CPile *pile)
 {
     savedWord = pile->id;
     pile->roleType = game::simulation::PileRoleType::Trade;
@@ -146,6 +144,7 @@ void CTradePileRole::Attach(game::simulation::CPile *pile)
     pile->word28 = 0;
     pile->flag50 = 0;
     state = 0;
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pile));
 }
 
 /* 0x41CB90 (thiscall, two arguments: the pile, the value; ret 8): slot 12 */
@@ -312,7 +311,7 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
 /* 0x41CC50 (thiscall, three arguments: the pile, cellA, cellB; ret 0xC): slot 14 (the eax at the return is not kept) */
 void CTradePileRole::Slot14(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
 {
-    IPileRole::ReseatInCellList(pile, cellA, cellB);
+    IPileRole::Slot14(pile, cellA, cellB);
     game::simulation::ObjectBase *entry = ListEntry(pile->linkedObjectId);
     if (entry->type == 0x22)
         static_cast<game::roles::buildings::CTradingBuildingRole *>(EntryObject58(entry))->MovePileCells(pile, cellA, cellB);
@@ -347,15 +346,6 @@ uint8_t CTradePileRole::Slot18(game::simulation::CPile *pile, uint32_t value)
     else if (entry->type == 0x21)
         static_cast<game::roles::buildings::CTradingBuildingRole *>(EntryObject58(entry))->AddCounterToTable180(pile->id, result, value);
     return answer;
-}
-
-/* 0x41C4B0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor (see CAnyWherePileRole.cpp) */
-CTradePileRole *CTradePileRole::ScalarDeleting(uint8_t flags)
-{
-    *reinterpret_cast<uintptr_t *>(this) = IPileRole::kVtable;
-    if ((flags & PILEROLE_DELETE_FLAG) != 0)
-        CALL_OPERATOR_DELETE(this);
-    return this;
 }
 
 /* 0x41CB60 (thiscall, no arguments; ret 0) */
@@ -440,185 +430,11 @@ void CTradePileRole::Dump(msvc6::OStream &os)
     os << ' '; os << static_cast<int>(amountTaken); os << ' ';
 }
 
-}
-}
-}
-
-CC_THISCALL void S4R_CTradePileRole_Construct(game::roles::piles::CTradePileRole *self)
-{
-    self->Construct();
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL int S4R_CTradePileRole_TypeId(game::roles::piles::CTradePileRole *self)
-{
-    auto result = self->TypeId();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot4(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
-{
-    self->Slot4(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot5(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
-{
-    self->Slot5(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot6(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
-{
-    self->Slot6(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot7(game::roles::piles::CTradePileRole *self, void *unused)
-{
-    self->Slot7(unused);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot8(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
-{
-    self->Slot8(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Attach(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
-{
-    self->Attach(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot12(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, int value)
-{
-    self->Slot12(pile, value);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL uint8_t S4R_CTradePileRole_Slot13(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, int value)
-{
-    auto result = self->Slot13(pile, value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot16(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
-{
-    self->Slot16(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot17(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
-{
-    self->Slot17(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot2(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value)
-{
-    self->Slot2(pile, value);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot3(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t ignored)
-{
-    self->Slot3(pile, ignored);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot10(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
-{
-    self->Slot10(pile);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CTradePileRole_Slot14(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
-{
-    self->Slot14(pile, cellA, cellB);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL uint32_t S4R_CTradePileRole_Slot15(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t id)
-{
-    auto result = self->Slot15(pile, id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-CC_THISCALL uint8_t S4R_CTradePileRole_Slot18(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value)
-{
-    auto result = self->Slot18(pile, value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-CC_THISCALL game::roles::piles::CTradePileRole *S4R_CTradePileRole_ScalarDeleting(game::roles::piles::CTradePileRole *self, uint8_t flags)
-{
-    auto result = self->ScalarDeleting(flags);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-CC_THISCALL uint32_t S4R_CTradePileRole_State(game::roles::piles::CTradePileRole *self)
-{
-    auto result = self->State();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-CC_THISCALL uint32_t S4R_CTradePileRole_Counter(game::roles::piles::CTradePileRole *self)
-{
-    auto result = self->Counter();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-CC_THISCALL void S4R_CTradePileRole_SetCounter(game::roles::piles::CTradePileRole *self, uint32_t value)
-{
-    self->SetCounter(value);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x41CD50 (thiscall, three stack arguments; ret 0xC) */
-CC_THISCALL int32_t S4R_CTradePileRole_TakeAmountFromPile(game::roles::piles::CTradePileRole *self, int32_t count, int32_t index, game::simulation::ObjectBase *pile)
-{
-    const int32_t result = self->TakeAmountFromPile(count, index, pile);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-CC_THISCALL void S4R_CTradePileRole_SetState(game::roles::piles::CTradePileRole *self, uint32_t value)
-{
-    self->SetState(value);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL uint32_t S4R_CTradePileRole_Field10(game::roles::piles::CTradePileRole *self)
-{
-    auto result = self->Field10();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-CC_THISCALL void S4R_CTradePileRole_Dump(game::roles::piles::CTradePileRole *self, void *stream)
-{
-    self->Dump(*(msvc6::OStream *)stream);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x41C4E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CTradePileRole.hpp). The base
-   load IPileRole::LoadBase runs first; its unwind action is SetVtableOnly (0x4193D0). */
-game::roles::piles::CTradePileRole *game::roles::piles::CTradePileRole::ConstructForLoad(msvc6::IStream &stream)
+/* 0x41C4E0 (thiscall, one argument: the stream; ret 4; returns this): see CTradePileRole.hpp */
+CTradePileRole *CTradePileRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadBase(stream);
-
-    msvc6::UnwindGuard onThrow([this] { IPileRole::SetVtableOnly(); });
     amountTaken = 0;
-    *reinterpret_cast<uintptr_t *>(this) = kVtable;
 
     unsigned version = 0;
     stream >> (&version);
@@ -633,13 +449,189 @@ game::roles::piles::CTradePileRole *game::roles::piles::CTradePileRole::Construc
         stream >> (&value);
         amountTaken = static_cast<uint32_t>(value);
     }
-    onThrow.Dismiss();
     return this;
+}
+
+}
+}
+}
+
+CC_THISCALL void S4R_CTradePileRole_Construct(game::roles::piles::CTradePileRole *self)
+{
+    self->game::roles::piles::CTradePileRole::Construct();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int S4R_CTradePileRole_TypeId(game::roles::piles::CTradePileRole *self)
+{
+    auto result = self->game::roles::piles::CTradePileRole::TypeId();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot4(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    self->game::roles::piles::CTradePileRole::Slot4(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot5(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    self->game::roles::piles::CTradePileRole::Slot5(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot6(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    self->game::roles::piles::CTradePileRole::Slot6(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot7(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    self->game::roles::piles::CTradePileRole::Slot7(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot8(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    self->game::roles::piles::CTradePileRole::Slot8(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_CTradePileRole_Attach(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    auto result = self->game::roles::piles::CTradePileRole::Attach(pile);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot12(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, int value)
+{
+    self->game::roles::piles::CTradePileRole::Slot12(pile, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CTradePileRole_Slot13(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, int value)
+{
+    auto result = self->game::roles::piles::CTradePileRole::Slot13(pile, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot16(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    self->game::roles::piles::CTradePileRole::Slot16(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot17(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    self->game::roles::piles::CTradePileRole::Slot17(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot2(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value)
+{
+    self->game::roles::piles::CTradePileRole::Slot2(pile, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot3(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t ignored)
+{
+    self->game::roles::piles::CTradePileRole::Slot3(pile, ignored);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot10(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    self->game::roles::piles::CTradePileRole::Slot10(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot14(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
+{
+    self->game::roles::piles::CTradePileRole::Slot14(pile, cellA, cellB);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_CTradePileRole_Slot15(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t id)
+{
+    auto result = self->game::roles::piles::CTradePileRole::Slot15(pile, id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint8_t S4R_CTradePileRole_Slot18(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value)
+{
+    auto result = self->game::roles::piles::CTradePileRole::Slot18(pile, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x41C4B0 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor. The destructor body is the compiler's
+   (no fields); bit 0 of the flags frees the block through the game's operator delete. */
+CC_THISCALL game::roles::piles::CTradePileRole *S4R_CTradePileRole_ScalarDeleting(game::roles::piles::CTradePileRole *self, uint8_t flags)
+{
+    self->game::roles::piles::CTradePileRole::~CTradePileRole();
+    if ((flags & 1) != 0)
+        game_delete(self);
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
+
+CC_THISCALL uint32_t S4R_CTradePileRole_State(game::roles::piles::CTradePileRole *self)
+{
+    auto result = self->game::roles::piles::CTradePileRole::State();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_CTradePileRole_Counter(game::roles::piles::CTradePileRole *self)
+{
+    auto result = self->game::roles::piles::CTradePileRole::Counter();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CTradePileRole_SetCounter(game::roles::piles::CTradePileRole *self, uint32_t value)
+{
+    self->game::roles::piles::CTradePileRole::SetCounter(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41CD50 (thiscall, three stack arguments; ret 0xC) */
+CC_THISCALL int32_t S4R_CTradePileRole_TakeAmountFromPile(game::roles::piles::CTradePileRole *self, int32_t count, int32_t index, game::simulation::ObjectBase *pile)
+{
+    const int32_t result = self->game::roles::piles::CTradePileRole::TakeAmountFromPile(count, index, pile);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CTradePileRole_SetState(game::roles::piles::CTradePileRole *self, uint32_t value)
+{
+    self->game::roles::piles::CTradePileRole::SetState(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_CTradePileRole_Field10(game::roles::piles::CTradePileRole *self)
+{
+    auto result = self->game::roles::piles::CTradePileRole::Field10();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CTradePileRole_Dump(game::roles::piles::CTradePileRole *self, void *stream)
+{
+    self->game::roles::piles::CTradePileRole::Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::piles::CTradePileRole *S4R_CTradePileRole_ConstructForLoad(game::roles::piles::CTradePileRole *self, void *stream)
 {
-    game::roles::piles::CTradePileRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    /* the object is constructed in place (the vptr is the compiler's), then the load runs on it */
+    game::roles::piles::CTradePileRole *result = new (self) game::roles::piles::CTradePileRole();
+    result->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

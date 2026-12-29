@@ -1,4 +1,4 @@
-/* game/movement/CWalking.hpp - the walking objects of the game (base of the CWalking* classes), see s4.h */
+/* game/movement/CWalking.hpp - the walking objects of the game: the abstract base of the walker classes, see s4.h */
 #ifndef S4R_CWALKING_HPP
 #define S4R_CWALKING_HPP
 
@@ -15,8 +15,12 @@ class OStream;
 class IStream;
 }
 
-/* CWalking (RTTI, vtable 0x5F933C; its base CWalkingBase 0x5F937C). A walker is one 0xC0-byte object of the
-   game's heap; the constructors zero everything after the vtable (the base has no constructor of its own).
+/* CWalking (RTTI, vtable 0x5F933C, abstract: no walker has this type). The class chain is CWalking, CWalkingBase (0x5F937C,
+   abstract: Kind is pure), and the four kinds CWalkingNormal, CWalkingWorker, CWalkingCatapult and CWalkingShip, which
+   derive from CWalkingBase (CWalkingBase.hpp). A walker is one 0xC0-byte object of the game's heap; the constructor zeroes
+   everything after the vptr (the vptr is the first dword, the compiler's). The vtable is in slot order: the virtual
+   methods are declared in the exe's order (tools\vtcmp.py), the virtual destructor is slot 14. The exe's slot 14 takes one
+   argument (the flags; bit 0 frees), which is the MSVC scalar deleting destructor of the virtual destructor.
    Only the members the rebuilt code uses are named. The fields +0x0C, +0x14 (high bits), +0x20 (low nibble)
    and +0x34 belong to the walker's job; their meaning is not known yet.
    Cells: a registered walker has its position at +0x18 (x in bits 4..15, y in bits 20..31). It is linked into
@@ -27,13 +31,13 @@ namespace movement {
 
 class CWalking {
 public:
+    /* the common part of the constructors (the subclasses' constructors call it): zeroes the bytes after the vptr, stores the
+       kind, id 1 and the argument (the int at +0x34). The vptr is stored by the C++ constructors. */
+    CWalking(int kind, int arg);
+
     /* 0x5257F0 (cdecl, two arguments): a walker of the kind, NULL for an unknown kind or when the allocation fails;
        kinds 0 and 1 take the argument, kinds 3 and 4 do not */
     static CWalking *Create(int kind, int arg);
-
-    /* the common part of the constructors: zero the bytes after the vtable, store kind, id 1, the argument (the
-       int at +0x34) and the vtable */
-    static CWalking *Init(CWalking *self, void *vtbl, int kind, int arg);
 
     /* 0x525890 (cdecl, one argument: the stream; the caller pops it): the walker read from a save (CWalkingRead.cpp; the
        name is a guess); NULL when the factory gives none. Throws the invalid-map exception when the version is not 1. */
@@ -51,75 +55,16 @@ public:
     /* 0x526060 (cdecl, the walker and pos): the registry follows a walker that moved (see WalkRegistry::UpdateRegistration) */
     void UpdateRegistration(game::map::MapPosition pos);
 
-    /* 0x523840 (fastcall): take the walker out of its job list; returns the list's new head (0 for none) */
-    CWalking *Detach();
-    /* 0x523A20 (thiscall, two arguments: pos, flags; slot 2 of all five vtables): the goal (pos; -1 for none) and the
-       cell of the goal; sets the state (8 with a goal, 1 for another pos, 0 for -1) and the walker's flags. See CWalking.cpp */
-    __attribute__((noinline)) void SetPosition(game::map::MapPosition pos, int flags);
-    /* the job state: the dword at +0x08 (id, flag and pad0B are its low, middle and high bytes) */
-    /* 0x523B20 (thiscall, two arguments: center, flags; ret 8): the walkers after this one in its job list go to
-       the cells around center (see CWalking.cpp; the name is a guess) */
-    void SpreadJob(int center, int flags);
-    /* 0x523C90 (thiscall, one argument: pos; ret 4): CWalkingBase::GoalCheck, the state from the goal's record values */
-    void GoalCheck(game::map::MapPosition pos);
-    /* 0x523EA0 (thiscall, one argument: pos; ret 4; slot 3 of all five vtables): the walker's state machine, one state
-       per call of up to 32 steps (see CWalking_Walk.cpp); returns the value the callers test */
-    __attribute__((noinline)) int Walk(game::map::MapPosition pos);
-    /* 0x524700 (thiscall, two arguments: pos, b; ret 8; slot 4 of the base vtable, kept by CWalkingNormal and CWalkingWorker):
-       the neighbour scan, see CWalking_Scan.cpp */
-    int Scan(game::map::MapPosition pos, int b);
+    /* the registry's view of the walker: its first 8 bytes are the vptr and the kind, which the registry does not read */
+    simulation::ObjectProperties &Properties() { return *reinterpret_cast<simulation::ObjectProperties *>(this); }
+
     /* the cell of a packed position (x in the low word, y in the high word): y * the row width (0x6829A8) + x; a helper, not an original function */
     static game::map::CellIndex CellOf(game::map::MapPosition pos);
-    /* the walker's virtual slot 5 (CellFlagClear), its low byte: non-zero when the cell is free */
-    int CallCellFlagClear(int cell);
-    /* virtual dispatchers of the other slots (the subclasses override them; the base bodies are the methods below).
-       Each keeps the argument and return types of its call sites. */
-    /* slot 2 (SetPosition; two arguments, ret 8). Slots 2, 3 and 13 have one body in the whole family (tools\vtcmp.py), so
-       these three call the member; slots 4 to 7 and 15 to 17 are overridden and stay virtual */
-    void CallSetPosition(int pos, int flags)
-    {
-        S4R_COUNT_WRAPPER(CWalking_SetPosition);
-        if (S4R_WRAPPER_VIRTUAL(CWalking_SetPosition))
-            reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(VFUNC(this, 2))(this, pos, flags);
-        else
-            SetPosition(game::map::MapPosition(pos), flags);
-    }
-    /* vtable slot 3 (Walk; thiscall, one stack argument (pos); ret 4; the raw eax, the callers read all of it) */
-    int CallWalk(int pos)
-    {
-        S4R_COUNT_WRAPPER(CWalking_Walk);
-        if (S4R_WRAPPER_VIRTUAL(CWalking_Walk))
-            return reinterpret_cast<int (CC_THISCALL *)(void *, int)>(VFUNC(this, 3))(this, pos);
-        return Walk(game::map::MapPosition(pos));
-    }
-    /* slot 4 (Scan), two arguments, ret 8 */
-    int CallScan(int a, int b) { return ((int (CC_THISCALL *)(void *, int, int))VFUNC(this, 4))(this, a, b); }
-    /* slot 6 (CellClosed): the raw result; the callers keep the low byte */
-    int CallCellClosed(int cell) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 6))(this, cell); }
-    /* slot 7 (RecordValue) */
-    int CallRecordValue(int index) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 7))(this, index); }
-    /* slot 13 (Priority), one argument */
-    int CallPriority(int a)
-    {
-        S4R_COUNT_WRAPPER(CWalking_Priority);
-        if (S4R_WRAPPER_VIRTUAL(CWalking_Priority))
-            return reinterpret_cast<int (CC_THISCALL *)(void *, int)>(VFUNC(this, 13))(this, a);
-        return Priority();
-    }
-    /* slot 15 (Kind), no argument */
-    int CallKind() { return ((int (CC_THISCALL *)(void *))VFUNC(this, 15))(this); }
-    /* slot 16 (RecordIndex) */
-    int CallRecordIndex(int cell) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 16))(this, cell); }
-    /* slot 17 (Search), three arguments, ret 0xC */
-    int CallSearch(int start, int goal, uint8_t *out)
-    {
-        return ((int (CC_THISCALL *)(void *, int, int, uint8_t *))VFUNC(this, 17))(this, start, goal, out);
-    }
-    /* 0x525A00 (thiscall, one argument: the stream; ret 4; slot 0 of all five vtables): the debug dump of the walker's fields,
-       see CWalking_Dump.cpp */
-    void Dump(msvc6::OStream &os);
+
+    /* the job state: the dword at +0x08 (id, flag and pad0B are its low, middle and high bytes) */
     int State() const;
     void SetState(int value);
+
     /* 0x414250 (thiscall, one argument: pos; ret 4): the current position (+0x18) becomes the argument */
     void SetPos(game::map::MapPosition value);
     /* 0x4142B0 (thiscall, one argument: the count; ret 4): stepCount (+0x24) becomes the argument */
@@ -128,101 +73,111 @@ public:
     void SetNextPos(game::map::MapPosition value);
     /* 0x414310 (thiscall, one argument: the flags; ret 4): stateFlags (+0x30) becomes the argument */
     void SetStateFlags(int value);
-    /* 0x524CC0 (thiscall, no argument; slot 8 of all five vtables): the next position (+0x2C) while the state is 6 or 9
-       (the state dword compared as an unsigned value, so a state above 9 gives -1); -1 otherwise */
-    __attribute__((noinline)) game::map::MapPosition PendingNextPos() const;
-    /* vtable slot 8 (PendingNextPos 0x524CC0; the same body in all five vtables, vtcmp: DIRECT), called directly; returns the
-       position as an int (the callers read eax). The vtable route is kept for S4REBUILD_SKIP of the wrapper. */
-    int CallPendingNextPos()
-    {
-        S4R_COUNT_WRAPPER(CWalking_PendingNextPos);
-        if (S4R_WRAPPER_VIRTUAL(CWalking_PendingNextPos))
-            return reinterpret_cast<int (CC_THISCALL *)(void *)>(VFUNC(this, 8))(this);
-        return static_cast<int>(PendingNextPos());
-    }
-    /* 0x524BD0 (thiscall, one argument; slot 13 of all five vtables, ret 4; the argument is not read): the state
-       dependent value: the state plus 1 for states 0 to 5, for state 6 the distance (x and y of the goal and of the
-       waypoint +0x28 when the next position +0x2C is the goal, else of the next position) as (min(d, 14) + 1) << 4 or
-       << 8, for states 7, 8 and 9 the values 0x1000, 0x2000 and 0x4000, otherwise 0. The name is a guess */
-    __attribute__((noinline)) int Priority() const;
-    /* 0x524D00 (thiscall, three arguments: from, to, and a third one the original never reads; ret 0xC; slot 9 of all
-       five vtables): when the record values of the two cells differ and the one of from is not 0, FindPath (0x518730)
-       from to to with the flags +0x30 | 0x40 gives the first position of its result (when it found a path); otherwise
-       to. */
-    game::map::MapPosition NextStep(int from, int to);
-
-    /* 0x523AA0 (thiscall, two arguments: target, flags): the goal is set to none through the virtual slot 2
-       (0x523A20, the same function in all five tables), then the walker is attached to target (AttachTo) */
-    void SetFlagsAndAttach(CWalking *target, int flags);
-    /* 0x523AD0 (thiscall, two arguments: pos, flags): the current position becomes pos; a walker in no job list
-       (+0xBC is 0) sets its goal through the virtual slot 2; in a job list a state 1 to 5 walker gets goal -1 with
-       flag 0x40000 (0x523AF1) */
-    void SetCurrent(game::map::MapPosition pos, int flags);
-    /* 0x523940 (thiscall, one argument): 1 when the cell's blocked bit (bit 0 of the byte at 0x681CF0) is clear */
-    int CellFlagClear(int cell);
-    /* 0x523960 (thiscall, one argument): 1 when the cell is blocked (bit 0 of 0x681CF0) or its word at 0x681E08 is 0 */
-    int CellClosed(int cell);
-    /* 0x5239A0 (thiscall, one argument): the sector of the TileRecord of the walker index (
-       the record number from the word at 0x9A4124) */
-    int RecordValue(int index);
-    /* 0x5239D0 (thiscall, one argument): the record number of a walker index (the word at 0x9A4124) */
-    int RecordIndex(int index);
     /* 0x5239F0 (thiscall, no argument): the low nibble of the walker's arg (+0x34); the worker's CellFlagClear compares it
        with the low nibble of a record */
     int ArgLowNibble() const;
-    /* 0x524BC0 (thiscall, no argument): the goal position (+0x10), -1 for none */
-    game::map::MapPosition Goal();
-    /* 0x5238E0 (thiscall, one argument): make this walker a member of the job list of target, after target.
-       Detaches it first (virtual slot 12) and takes the kind of the target (virtual slot 15) */
-    void AttachTo(CWalking *target);
-    /* 0x5237A0 (fastcall): the base destructor; sets the vtable to CWalkingBase while it detaches */
-    void DestroyBase();
-    /* 0x523820 (thiscall, one argument): the deleting destructor; frees the object when bit 0 of flags is set */
-    void *DeletingDestructor(int flags);
-    /* 0x523800 (thiscall, one argument): the deleting destructor of the abstract CWalking (vtable 0x5F933C): sets
-       that vtable and frees when bit 0 of flags is set; it does not detach (no walker of this type exists) */
-    void *AbstractDeletingDestructor(int flags);
-    /* 0x5237F0 (thiscall, no arguments; ret 0): stores the abstract CWalking vtable (0x5F933C) only, with no zeroing. The one
-       caller seen is a jmp at 0x5BAD23 (not decoded). */
-    void SetVtableOnly();
 
-    /* The fields of +0x00 to +0x20 are the properties (ObjectProperties.hpp), the first member: the registry's view
-       (ObjectProperties.hpp lists the bytes ObjectBase uses for other meanings: SHARED BY TWO TYPES, USED DIFFERENTLY)
-       and the named fields are the same bytes. */
+    /* ---- the virtual methods, in the exe's vtable order (slot = position) ---- */
+
+    /* slot 0 (0x525A00 in CWalkingBase; thiscall, one argument: the stream; ret 4): the debug dump of the walker's fields */
+    virtual void Dump(msvc6::OStream &os) = 0;
+    /* slot 1 (0x523AA0; thiscall, two arguments: target, flags; ret 8): the goal is set to none through slot 2, then the walker is
+       attached to target */
+    virtual void SetFlagsAndAttach(CWalking *target, int flags) = 0;
+    /* slot 2 (0x523A20; thiscall, two arguments: pos, flags; ret 8): the goal (pos; -1 for none) and the cell of the goal; sets the
+       state (8 with a goal, 1 for another pos, 0 for -1) and the walker's flags. Returns the goal in eax (the exe's result). */
+    virtual int SetPosition(game::map::MapPosition pos, int flags) = 0;
+    /* slot 3 (0x523EA0; thiscall, one argument: pos; ret 4): the walker's state machine, one state per call of up to 32 steps;
+       returns the value the callers test */
+    virtual int Walk(game::map::MapPosition pos) = 0;
+    /* slot 4 (thiscall, two arguments: pos, b; ret 8): the neighbour scan */
+    virtual int Scan(game::map::MapPosition pos, int b) = 0;
+    /* slot 5 (thiscall, one argument: cell; ret 4): the cell is free for the walker (its low byte is used) */
+    virtual int CellFlagClear(int cell) = 0;
+    /* slot 6 (thiscall, one argument: cell; ret 4): the raw result; the callers keep the low byte */
+    virtual int CellClosed(int cell) = 0;
+    /* slot 7 (thiscall, one argument: index; ret 4): the record value of the index */
+    virtual int RecordValue(int index) = 0;
+    /* slot 8 (0x524CC0; thiscall, no argument; ret 0): the next position (+0x2C) while the state is 6 or 9 (the state dword
+       compared as an unsigned value, so a state above 9 gives -1); -1 otherwise */
+    virtual int PendingNextPos() const = 0;
+    /* slot 9 (0x524D00; thiscall, three arguments: from, to, and a third one the original never reads; ret 0xC): when the record
+       values of the two cells differ and the one of from is not 0, FindPath (0x518730) from to to with the flags +0x30 | 0x40 gives
+       the first position of its result (when it found a path); otherwise to. */
+    virtual int NextStep(int from, int to, int unused) = 0;
+    /* slot 10 (0x523AD0; thiscall, two arguments: pos, flags; ret 8): the current position becomes pos; a walker in no job list
+       sets its goal through slot 2; a walker in a job list of state 1 to 5 gets goal -1 with flag 0x40000 */
+    virtual void SetCurrent(game::map::MapPosition pos, int flags) = 0;
+    /* slot 11 (0x524BC0; thiscall, no argument): the goal position (+0x10), -1 for none */
+    virtual int Goal() = 0;
+    /* slot 12 (0x523840; fastcall, no argument): take the walker out of its job list; returns the list's new head (0 for none) */
+    virtual CWalking *Detach() = 0;
+    /* slot 13 (0x524BD0; thiscall, one argument; ret 4): the state dependent value (the argument is not read by the original) */
+    virtual int Priority(int unused) = 0;
+    /* slot 14: the virtual destructor (MSVC scalar deleting destructor; the exe's slot takes the flags, see DeletingDestructor) */
+    virtual ~CWalking();
+    /* slot 15 (thiscall, no argument): the kind of the walker */
+    virtual int Kind() = 0;
+    /* slot 16 (thiscall, one argument: cell; ret 4): the record index of the cell */
+    virtual int RecordIndex(int index) = 0;
+    /* slot 17 (thiscall, three arguments: start, goal, out; ret 0xC): the search of the walker's path; returns the byte result */
+    virtual int Search(int start, int goal, uint8_t *out) = 0;
+
+    /* ---- non-virtual forwards of the slots: the callers keep their names and argument types ---- */
+
+    /* slot 2 (SetPosition), two arguments */
+    void CallSetPosition(int pos, int flags) { SetPosition(game::map::MapPosition(pos), flags); }
+    /* slot 3 (Walk), one argument; the raw eax */
+    int CallWalk(int pos) { return Walk(game::map::MapPosition(pos)); }
+    /* slot 4 (Scan), two arguments, ret 8 */
+    int CallScan(int a, int b) { return Scan(game::map::MapPosition(a), b); }
+    /* slot 5 (CellFlagClear): a bool in al; the original tests al */
+    int CallCellFlagClear(int cell) { return CellFlagClear(cell) & 0xFF; }
+    /* slot 6 (CellClosed): the raw result; the callers keep the low byte */
+    int CallCellClosed(int cell) { return CellClosed(cell); }
+    /* slot 7 (RecordValue) */
+    int CallRecordValue(int index) { return RecordValue(index); }
+    /* slot 8 (PendingNextPos); returns the position as an int (the callers read eax) */
+    int CallPendingNextPos() { return PendingNextPos(); }
+    /* slot 13 (Priority), one argument */
+    int CallPriority(int a) { return Priority(a); }
+    /* slot 15 (Kind), no argument */
+    int CallKind() { return Kind(); }
+    /* slot 16 (RecordIndex) */
+    int CallRecordIndex(int cell) { return RecordIndex(cell); }
+    /* slot 17 (Search), three arguments, ret 0xC */
+    int CallSearch(int start, int goal, uint8_t *out) { return Search(start, goal, out); }
+
+    /* the fields of +0x04 onwards: the registry's view (Properties()) starts at the vptr, see its comment; the named
+       fields are the same bytes. */
+    int       kind;          /* +0x04: the kind (0 normal, 1 worker, 3 catapult, 4 ship; set by the constructor) */
+    uint16_t  id;            /* +0x08: the low word of the job state (State()); the registry (0x525DA0) reads it as the index in the object table */
+    uint8_t   flag;          /* +0x0A: the third byte of the state dword (the kind byte of the object table, the original's guess) */
+    uint8_t   pad0B;         /* +0x0B: the fourth byte of the state dword */
     union {
-        simulation::ObjectProperties hdr;   /* +0x00: the registry's view of the walker */
         struct {
-        void     *vtbl;          /* +0x00 */
-        int       kind;          /* +0x04 */
-        uint16_t  id;            /* +0x08: the low word of the job state (State()); the registry (0x525DA0) reads it as the index in the object table */
-        uint8_t   flag;          /* +0x0A: the third byte of the state dword (the kind byte of the object table, the original's guess) */
-        uint8_t   pad0B;         /* +0x0B: the fourth byte of the state dword */
-        union {
-            struct {
-                uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
-                uint8_t   pad0E[0x10 - 0x0E];
-            };
-            int direction;       /* +0x0C as a dword: the direction (0..5) the scans' default choice sets and keeps (the same bytes) */
+            uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
+            uint8_t   pad0E[0x10 - 0x0E];
         };
-        game::map::MapPosition goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
-        union {
-            uint8_t byte14;      /* +0x14: its low nibble decides whether the cell's influence is changed */
-            game::map::MapPosition goal14; /* +0x14 as a dword: SetPosition stores the goal here too */
+        int direction;       /* +0x0C as a dword: the direction (0..5) the scans' default choice sets and keeps (the same bytes) */
+    };
+    game::map::MapPosition goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
+    union {
+        uint8_t byte14;      /* +0x14: its low nibble decides whether the cell's influence is changed */
+        game::map::MapPosition goal14; /* +0x14 as a dword: SetPosition stores the goal here too */
+    };
+    game::map::MapPosition pos;   /* +0x18 */
+    union {
+        struct {
+            uint16_t prevId; /* +0x1C */
+            uint16_t nextId; /* +0x1E */
         };
-        game::map::MapPosition pos;   /* +0x18 */
-        union {
-            struct {
-                uint16_t prevId; /* +0x1C */
-                uint16_t nextId; /* +0x1E */
-            };
-            game::map::MapPosition scanTarget; /* +0x1C as a dword: the scans' target cell (-1 for none; the same bytes as the list ids) */
-            int scanTargetValue; /* +0x1C: scanTarget as the packed int the scans test and write */
-        };
-        union {
-            uint8_t playerAndRace;      /* +0x20: its high nibble is the group of the influence */
-            int     cell20;      /* +0x20 as a dword: SetPosition stores the goal's cell index here */
-        };
-        };
+        game::map::MapPosition scanTarget; /* +0x1C as a dword: the scans' target cell (-1 for none; the same bytes as the list ids) */
+        int scanTargetValue; /* +0x1C: scanTarget as the packed int the scans test and write */
+    };
+    union {
+        uint8_t playerAndRace;      /* +0x20: its high nibble is the group of the influence */
+        int     cell20;      /* +0x20 as a dword: SetPosition stores the goal's cell index here */
     };
     int       stepCount;     /* +0x24: counted by the state machine (0x523F3F); SetPosition clears it */
     game::map::MapPosition waypoint;      /* +0x28: the cell of the next step (Walk sets it from the back-step directions) */
@@ -252,7 +207,6 @@ public:
 };
 
 static_assert(sizeof(CWalking) == 0xC0, "walker size");
-static_assert(offsetof(CWalking, hdr) == 0, "hdr is the first member");
 static_assert(offsetof(CWalking, goal) == 0x10, "goal");
 static_assert(offsetof(CWalking, linkPrev) == 0xB4, "linkPrev");
 static_assert(offsetof(CWalking, linkNext) == 0xB8, "linkNext");
@@ -271,7 +225,6 @@ static_assert(offsetof(CWalking, playerAndRace) == 0x20, "playerAndRace");
 static_assert(offsetof(CWalking, arg) == 0x34, "arg");
 static_assert(offsetof(CWalking, pad0B) == 0x0B, "pad0B");
 static_assert(offsetof(CWalking, goal14) == 0x14, "goal14");
-static_assert(offsetof(CWalking, pos) == 0x18, "pos (after the union)");
 static_assert(offsetof(CWalking, cell20) == 0x20, "cell20");
 static_assert(offsetof(CWalking, stepCount) == 0x24, "stepCount");
 static_assert(offsetof(CWalking, stateFlags) == 0x30, "stateFlags");
@@ -293,6 +246,7 @@ static_assert(offsetof(CWalking, backDirs) == 0xA2, "backDirs");
 }
 }
 
+/* the hooks of the CWalking members (the cdecl and thiscall entries of the exe's functions) */
 game::movement::CWalking *CC_CDECL S4R_CWalking_Create(int kind, int arg);
 game::movement::CWalking *CC_CDECL S4R_CWalking_ReadFromStream(msvc6::IStream *stream); /* 0x525890 */
 void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos);
@@ -300,34 +254,9 @@ void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos);
 void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self);
 void CC_CDECL S4R_CWalking_Reregister(game::movement::CWalking *self);
 void CC_CDECL S4R_CWalking_UpdateRegistration(game::movement::CWalking *self, int pos);
-game::movement::CWalking *CC_FASTCALL S4R_CWalkingBase_Detach(game::movement::CWalking *self);
-void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game::movement::CWalking *target);
-void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self);
-void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags);
-void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags);
-void CC_THISCALL S4R_CWalking_SetVtableOnly(game::movement::CWalking *self);
 void CC_THISCALL S4R_CWalking_SetPos(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalking_SetStepCount(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalking_SetNextPos(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalking_SetStateFlags(game::movement::CWalking *self, int value);
-int CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags);
-void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags);
-void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos);
-int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos);
-void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags);
-void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags);
-int CC_THISCALL S4R_CWalkingBase_Scan(game::movement::CWalking *self, int pos, int b);
-void CC_THISCALL S4R_CWalkingBase_Dump(game::movement::CWalking *self, msvc6::OStream *os);
-int CC_THISCALL S4R_CWalkingBase_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
-int CC_THISCALL S4R_CWalkingWorker_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
-int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell);
-int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell);
-int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index);
-int CC_THISCALL S4R_CWalkingBase_RecordIndex(game::movement::CWalking *self, int index);
-int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self);
-int CC_THISCALL S4R_CWalkingBase_ArgLowNibble(game::movement::CWalking *self);
-int CC_THISCALL S4R_CWalkingBase_PendingNextPos(game::movement::CWalking *self);
-int CC_THISCALL S4R_CWalkingBase_Priority(game::movement::CWalking *self, int unused);
-int CC_THISCALL S4R_CWalkingBase_NextStep(game::movement::CWalking *self, int from, int to, int unused);
 
 #endif

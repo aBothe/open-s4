@@ -1,13 +1,14 @@
-/* game/roles/IPileRole.hpp - the pile role interface (RTTI IPileRole, vtable 0x5C3708), the base of the pile roles
-   (CAnyWherePileRole, CBuildingSitePileRole, CDeliverPileRole, CProductionPileRole, CStoragePileRole, CTradePileRole).
-   The role object is owned by a CPile (the role at +0x58 of the pile, see game/objects/CPile.hpp); the pile calls the role's
-   slot 9 when it is constructed and the role's slot 19 when an owned role is freed.
-   Layout: the vtable at +0x00 (the object has no vptr member, as in ISettlerRole), the word at +0x04 that the save
-   (slot 1) writes and the load (0x41BE40) reads back. The derived pile roles add their own fields after it.
-   Rebuilt here: slot 2 (0x41BF50, the family base, FamilyListStep), slot 4 (0x4193E0, the base step of the four normal pile
-   classes), slot 5 (0x41BEF0, UnlistWhenEmpty), slot 6 (0x41BF20, ListWhenFlagged), slot 9 (0x41BFB0, the attach),
-   slot 3 (0x41BF80, RemoveWhenEmpty), slot 14 (0x41C020, ReseatInCellList), slot 18 (0x419400) and slot 19 (0x419410,
-   the scalar deleting destructor), and slot 1 (0x41BE90, Dump, the debug dump). The rest: see IPileRole.cpp. */
+/* game/roles/IPileRole.hpp - IPileRole, the pile role interface (RTTI IPileRole; the original vtable 0x5C3708 is not used any more).
+   The base of the pile roles: CAnyWherePileRole, CBuildingSitePileRole, CDeliverPileRole, CProductionPileRole, CStoragePileRole and
+   CTradePileRole (game/roles/piles/).
+   The role object is owned by a CPile (game/objects/CPile.hpp); the pile calls the role's Attach when the role is installed and the
+   role's virtual destructor (slot 19) when an owned role is freed.
+   Layout (as in the original, checked by the static_asserts): the vptr at +0x00 (the compiler's), the word at +0x04 that the save
+   (Dump) writes and the load (LoadBase) reads back. The trade role's fields start at +0x08.
+   The virtual slots are declared in the original's slot order, so a derived class's override sits in the slot of the same index, and
+   exe code that still calls through a role's vptr finds the same entries. Slot 19 is the virtual destructor and is declared last.
+   Slot names: TypeId, Dump and Attach are the same in every pile role. The other slots have different bodies in the classes, so
+   they are named by their slot number (SlotN); each comment says what the base body does and what the classes do. */
 #ifndef S4R_IPILEROLE_HPP
 #define S4R_IPILEROLE_HPP
 
@@ -28,185 +29,147 @@ namespace roles {
 
 class IPileRole {
 public:
-    /* the vtable of the interface (RTTI IPileRole); the constructor 0x419490 and the deleting destructor store it */
-    static inline const uintptr_t kVtable = 0x005C3708u;
+    /* slot 0: the role's type id. Pure: each pile role returns its own type id global, so IPileRole is abstract. */
+    virtual int TypeId() = 0;
 
-    /* 0x4193E0 (thiscall, one argument; ret 4): virtual slot 4, the base step. The four normal pile classes use it
-       unchanged (the step does nothing); the argument is not read. */
-    void BaseStep(void *arg);
+    /* slot 1 (0x41BE90, the debug dump): the stamp (the shared 0x408740: ' ', the slot 0 value, ' '), then ' ' 1 ' ', then ' ' and
+       the word at +0x04 as an unsigned short and ' '. The derived pile roles call it first. */
+    virtual void Dump(msvc6::OStream &os);
 
-    /* 0x41BFB0 (thiscall, one argument: the pile; ret 4): virtual slot 9, the attach. The pile's constructor calls it
-       with the pile (CPile::Construct); the interface does nothing with it. */
-    void Attach(game::simulation::CPile *pile);
+    /* slot 2 (0x41BF50, the family base): when the pile is not in a cell list (field14 bit 0x40 clear) and its flag50 is set,
+       game::map::AddToCellList(pile, value, 0) runs. The any-where and storage roles use it; the others override it. */
+    virtual void Slot2(game::simulation::CPile *pile, uint32_t value);
 
-    /* 0x4193F0 (thiscall, one argument; ret 4; virtual slot 10): a no-op. The name is a guess. */
-    void NoOpSlot10(int32_t unused);
+    /* slot 3 (0x41BF80, RemoveWhenEmpty): when the pile is listed (field14 bit 0x40) and amountByte - claimedItemCount is not
+       positive, game::map::RemoveFromCellList(pile, value, 0) runs. The any-where and storage roles use it. */
+    virtual void Slot3(game::simulation::CPile *pile, uint32_t value);
 
-    /* 0x4193A0 (thiscall, one argument; ret 4; virtual slot 7): a no-op. The name is a guess. */
-    void NoOpSlot7(int32_t unused);
-    /* 0x41C000 (thiscall, one argument; ret 4; virtual slot 16): a no-op. The name is a guess. */
-    void NoOpSlot16(int32_t unused);
-    void NoOpSlot12(int32_t first, int32_t second);
-    void NoOpSlot17(int32_t unused);
-    void NoOpSlot11(int32_t first, int32_t second);
-    uint8_t Slot13Query(void *a, void *b);
-    /* 0x41BFE0 (thiscall, two stack arguments: the pile and an unused value; ret 8; virtual slot 15 of IPileRole, also CBuildingSitePileRole
-       and CDeliverPileRole): RemoveIfListed(pile, cell 0) (the pile leaves its cell list when listed), then 0x41A320 (thiscall, one
-       argument 3, ret 4) on the pile. The eax of 0x41A320 is the result, unchanged. The name is a guess. */
-    uint32_t Slot15(game::simulation::CPile *pile, uint32_t unused);
-    /* 0x419400 (thiscall, two arguments; ret 8): virtual slot 18. Returns false (xor al, al); the two arguments are not
-       read. Name not known: see UNCERTAIN in the report. */
-    uint8_t Slot18Query(void *a, void *b);
-    /* virtual slot 18 (thiscall, two arguments: the pile and a good; ret 8; al): the priest's goods conversion asks the
-       pile's role whether the pile may take the good */
-    uint8_t CallSlot18Query(void *pile, uint32_t good)
-    {
-        return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *, uint32_t)>(VFUNC(this, 18))(this, pile, good);
-    }
+    /* slot 4 (0x4193E0, the base step): no work. The any-where role overrides it with CPileManager::KillPile of the pile's id; the trade
+       role overrides it with its step. */
+    virtual void Slot4(game::simulation::CPile *pile);
 
-    /* 0x41BF50 (thiscall, two stack arguments: the pile, an ignored value; ret 8): virtual slot 2, the family base of the pile
-       roles (CProductionPileRole calls it first). When the pile is not in a cell list (field14 bit 0x40 clear) and its flag50
-       is set, game::map::AddToCellList(pile, ignored, 0) runs. The role object itself is not read. The name is a guess. */
-    void FamilyListStep(game::simulation::CPile *pile, uint32_t ignored);
-    /* 0x41BF20 (thiscall, one stack argument: the pile; ret 4): virtual slot 6. The same guard as slot 2 (not listed, flag50 set),
-       then game::map::AddToCellList(pile, 0, 0). The name is a guess. */
-    void ListWhenFlagged(game::simulation::CPile *pile);
-    /* 0x41BEF0 (thiscall, one stack argument: the pile; ret 4): virtual slot 5. When the pile is listed (field14 bit 0x40) and
-       amountByte - claimedItemCount is not positive, game::map::RemoveFromCellList(pile, 0, 0) runs. The name is a guess. */
-    void UnlistWhenEmpty(game::simulation::CPile *pile);
-    /* 0x41BF80 (thiscall, two stack arguments: the pile, an ignored value; ret 8): virtual slot 3. The same test as slot 5
-       (listed, amountByte - claimedItemCount not positive), then game::map::RemoveFromCellList(pile, ignored, 0). The name is a guess. */
-    void RemoveWhenEmpty(game::simulation::CPile *pile, uint32_t ignored);
-    /* 0x41C020 (thiscall, three stack arguments: the pile and two cells; ret 0xC): virtual slot 14. When the pile is listed
-       (field14 bit 0x40), RemoveFromCellList(pile, -1, cellA) runs, then AddToCellList(pile, -1, cellB). The name is a guess. */
-    void ReseatInCellList(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB);
+    /* slot 5 (0x41BEF0, UnlistWhenEmpty): when the pile is listed (field14 bit 0x40) and amountByte - claimedItemCount is not positive,
+       game::map::RemoveFromCellList(pile, 0, 0) runs. The trade role overrides it. */
+    virtual void Slot5(game::simulation::CPile *pile);
 
-    /* 0x419410 (thiscall, one argument: the flags byte; ret 4): virtual slot 19, the scalar deleting destructor. Stores
-       the interface's vtable, then with bit 0 of the flags the block is freed through 0x5AFEF6 (the game's operator
-       delete wrapper). Returns the object in eax. */
-    IPileRole *ScalarDeleting(uint8_t flags);
+    /* slot 6 (0x41BF20, ListWhenFlagged): when the pile is not listed and flag50 is set, game::map::AddToCellList(pile, 0, 0) runs.
+       The trade role overrides it. */
+    virtual void Slot6(game::simulation::CPile *pile);
 
-    /* 0x4193D0, 0x419490, 0x419700 and 0x41C4D0 (thiscall, no arguments; ret 0): the base-part store of the interface.
-       Each stores the vptr only; the four pile constructors (base parts of the derived pile roles) call them. */
-    void SetVtableOnly();
+    /* slot 7: no work. The trade role overrides it (its counter goes down). */
+    virtual void Slot7(game::simulation::CPile *pile);
 
-    /* 0x41BE40 (thiscall, one argument: the stream; ret 4; returns this): the base part of the load. The vptr (0x5C3708) is
-       stored first; then the version (an unsigned int, must be 1; else the invalid-map exception) and the word at +0x04. The
-       pile role constructors (ConstructForLoad) call it first. */
+    /* slot 8: no work. The any-where and trade roles override it (the trade role's counter goes up). */
+    virtual void Slot8(game::simulation::CPile *pile);
+
+    /* slot 9 (0x41BFB0, the attach): no work; returns the pile (the value the pile's ReplaceRole returns). Every pile role overrides it
+       with its setup of the pile's role type and flags. */
+    virtual uint32_t Attach(game::simulation::CPile *pile);
+
+    /* slot 10 (0x4193F0): no work. The any-where, deliver, production and trade roles override it (their step of the tick). */
+    virtual void Slot10(game::simulation::CPile *pile);
+
+    /* slot 11 (0x4193C0): no work. The production role overrides it (it halves the int the pointer points to). */
+    virtual void Slot11(game::simulation::CPile *pile, int32_t *counter);
+
+    /* slot 12 (0x41BFC0): no work. The any-where and trade roles override it. */
+    virtual void Slot12(game::simulation::CPile *pile, int32_t value);
+
+    /* slot 13 (0x41BFD0): no work; returns 0. The any-where and trade roles override it. */
+    virtual uint8_t Slot13(game::simulation::CPile *pile, int32_t value);
+
+    /* slot 14 (0x41C020, ReseatInCellList): when the pile is listed (field14 bit 0x40), RemoveFromCellList(pile, -1, cellA) runs, then
+       AddToCellList(pile, -1, cellB). The trade role calls it and then does its own step. */
+    virtual void Slot14(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB);
+
+    /* slot 15 (0x41BFE0): RemoveIfListed(pile, 0), then the pile's ReplaceRole with 3 (0x41A320); returns its result. The any-where role
+       overrides it with no work; the trade role overrides it with its own step. */
+    virtual uint32_t Slot15(game::simulation::CPile *pile, uint32_t id);
+
+    /* slot 16 (0x41C000): no work. The any-where, building site, deliver and trade roles override it. */
+    virtual void Slot16(game::simulation::CPile *pile);
+
+    /* slot 17 (0x41C010): no work. The any-where, building site, deliver and trade roles override it. */
+    virtual void Slot17(game::simulation::CPile *pile);
+
+    /* slot 18 (0x419400): returns 0; the value is not read. The any-where role (the pile's kind change) and the trade role override it;
+       the priest's goods conversion asks it through CallSlot18Query. */
+    virtual uint8_t Slot18(game::simulation::CPile *pile, uint32_t value);
+
+    /* slot 19: the virtual destructor, the scalar deleting destructor of the class. Declared last, so it is the last slot. */
+    virtual ~IPileRole() {}
+
+    /* the load of the base part (0x41BE40): reads the version (an unsigned int, must be 1; else the invalid-map exception) and the word at
+       +0x04. The pile role's stream constructor calls it first. Returns this. */
     IPileRole *LoadBase(msvc6::IStream &stream);
 
-    /* 0x41BE90 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The stamp (0x408740: ' ', the
-       slot 0 value, ' '), then ' ' 1 ' ', then ' ' and the word at +0x04 as an unsigned short and ' '. The derived pile roles
-       call it first. The original leaves the stream in eax; no caller reads it. */
-    void Dump(msvc6::OStream &os);
-
-    /* Virtual dispatch of the slots. Each calls the slot through VFUNC(this, n), so the subclass overrides run (never a
-       direct call to the bodies above). Named by the hook method of the slot (the Call prefix keeps them apart from the
-       bodies of the same name). The argument and result types are those of the call sites. */
-
-    /* vtable slot 1 (Dump) */
-    void CallDump(void *stream) { ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 1))(this, stream); }
-    /* vtable slot 2 (FamilyListStep) */
-    void CallFamilyListStep(game::simulation::CPile *pile, int count)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 2))(this, pile, count);
-    }
-    /* vtable slot 3 (RemoveWhenEmpty) */
-    void CallRemoveWhenEmpty(game::simulation::CPile *pile, int ignored)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 3))(this, pile, ignored);
-    }
-    /* vtable slot 4 (BaseStep) */
-    void CallBaseStep(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 4))(this, pile); }
-    /* vtable slot 5 (UnlistWhenEmpty) */
-    void CallUnlistWhenEmpty(game::simulation::CPile *pile)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 5))(this, pile);
-    }
-    /* vtable slot 6 (ListWhenFlagged) */
-    void CallListWhenFlagged(game::simulation::CPile *pile)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 6))(this, pile);
-    }
-    /* vtable slot 7 (NoOpSlot7) */
-    void CallNoOpSlot7(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 7))(this, pile); }
-    /* vtable slot 8 (NoOpSlot8, CAnyWherePileRole) */
-    void CallNoOpSlot8(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 8))(this, pile); }
-    /* vtable slot 9 (Attach); the result is eax (the call sites that do not use it ignore it) */
-    uint32_t CallAttach(game::simulation::CPile *pile)
-    {
-        return ((uint32_t (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 9))(this, pile);
-    }
-    /* vtable slot 10 (NoOpSlot10 in the base; the step of the tick in the normal pile roles) */
-    void CallNoOpSlot10(game::simulation::CPile *pile)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 10))(this, pile);
-    }
-    /* vtable slot 11 (NoOpSlot11; the distance pointer may be changed by an override) */
+    /* The pile's calls. Each goes through the virtual slot, so the derived overrides run. The Call prefix keeps them apart from the
+       slots; the argument and result types are those of the call sites (CPile.cpp, CEcoSector.cpp, the priest's goods conversion). */
+    void CallDump(void *stream) { Dump(*static_cast<msvc6::OStream *>(stream)); }
+    void CallFamilyListStep(game::simulation::CPile *pile, int count) { Slot2(pile, static_cast<uint32_t>(count)); }
+    void CallRemoveWhenEmpty(game::simulation::CPile *pile, int ignored) { Slot3(pile, static_cast<uint32_t>(ignored)); }
+    void CallBaseStep(game::simulation::CPile *pile) { Slot4(pile); }
+    void CallUnlistWhenEmpty(game::simulation::CPile *pile) { Slot5(pile); }
+    void CallListWhenFlagged(game::simulation::CPile *pile) { Slot6(pile); }
+    void CallNoOpSlot7(game::simulation::CPile *pile) { Slot7(pile); }
+    void CallNoOpSlot8(game::simulation::CPile *pile) { Slot8(pile); }
+    uint32_t CallAttach(game::simulation::CPile *pile) { return Attach(pile); }
+    void CallNoOpSlot10(game::simulation::CPile *pile) { Slot10(pile); }
     void CallNoOpSlot11(game::simulation::CPile *pile, uint32_t *distance)
     {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, uint32_t *))VFUNC(this, 11))(this, pile, distance);
+        Slot11(pile, reinterpret_cast<int32_t *>(distance));
     }
-    /* vtable slot 12 (NoOpSlot12) */
-    void CallNoOpSlot12(game::simulation::CPile *pile, int sector)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 12))(this, pile, sector);
-    }
-    /* vtable slot 13 (Slot13Query) */
-    void CallSlot13Query(game::simulation::CPile *pile, int sector)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 13))(this, pile, sector);
-    }
-    /* vtable slot 14 (ReseatInCellList) */
+    void CallNoOpSlot12(game::simulation::CPile *pile, int sector) { Slot12(pile, sector); }
+    void CallSlot13Query(game::simulation::CPile *pile, int sector) { Slot13(pile, sector); }
     void CallReseatInCellList(game::simulation::CPile *pile, int from, int to)
     {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int, int))VFUNC(this, 14))(this, pile, from, to);
+        Slot14(pile, static_cast<uint32_t>(from), static_cast<uint32_t>(to));
     }
-    /* vtable slot 15 (Slot15) */
-    void CallSlot15(game::simulation::CPile *pile, int value)
+    void CallSlot15(game::simulation::CPile *pile, int value) { Slot15(pile, static_cast<uint32_t>(value)); }
+    void CallNoOpSlot16(game::simulation::CPile *pile) { Slot16(pile); }
+    void CallNoOpSlot17(game::simulation::CPile *pile) { Slot17(pile); }
+    /* slot 18: the priest's goods conversion asks whether the pile may take the good; the result is a byte */
+    uint8_t CallSlot18Query(void *pile, uint32_t good) { return Slot18(static_cast<game::simulation::CPile *>(pile), good); }
+    /* the scalar deleting call: bit 0 of the flags frees the block (every caller passes 1). The virtual destructor runs first, as the
+       original's slot 19 does. */
+    void CallScalarDeleting(uint32_t flags)
     {
-        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 15))(this, pile, value);
+        if ((flags & 1) != 0)
+            delete this;
     }
-    /* vtable slot 16 (NoOpSlot16) */
-    void CallNoOpSlot16(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 16))(this, pile); }
-    /* vtable slot 17 (NoOpSlot17) */
-    void CallNoOpSlot17(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 17))(this, pile); }
-    /* vtable slot 19 (ScalarDeleting); the flags are the unsigned word the call sites pass (1 frees the block) */
-    void CallScalarDeleting(uint32_t flags) { ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 19))(this, flags); }
 
-    /* +0x00: the vtable (kVtable); not a C++ member here, the layout of the original is kept */
-    char     pad0[4];
-    /* +0x04: a word of the role that the save (slot 1, 0x41BE90) writes as text and the load (0x41BE40) reads back;
-       its meaning is not known, the name comes from those two functions */
+    /* +0x00 is the vptr (the compiler's). +0x04: the word that the save (Dump) writes and the load (LoadBase) reads back; its meaning is
+       not known, the name comes from those two functions. */
     uint16_t savedWord;
 };
 
+static_assert(sizeof(IPileRole) == 0x08, "the pile role base is 8 bytes (the vptr and the word at +0x04)");
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(IPileRole, savedWord) == 0x04, "savedWord");
+#pragma clang diagnostic pop
 
 }
 }
 
-/* the hook entries (thiscall) */
-void CC_THISCALL S4R_IPileRole_BaseStep(game::roles::IPileRole *self, void *arg);
-void CC_THISCALL S4R_IPileRole_Attach(game::roles::IPileRole *self, game::simulation::CPile *pile);
-uint8_t CC_THISCALL S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void *a, void *b);
-game::roles::IPileRole *CC_THISCALL S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags);
-void CC_THISCALL S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self);
-void CC_THISCALL S4R_IPileRole_Dump(game::roles::IPileRole *self, void *stream); /* 0x41BE90 */
-game::roles::IPileRole *CC_THISCALL S4R_IPileRole_LoadBase(game::roles::IPileRole *self, void *stream); /* 0x41BE40 (ret 4; returns this) */
-
-void CC_THISCALL S4R_IPileRole_NoOpSlot7(game::roles::IPileRole *self, int32_t unused); /* 0x4193A0 */
-void CC_THISCALL S4R_IPileRole_NoOpSlot10(game::roles::IPileRole *self, int32_t unused); /* 0x4193F0 */
-void CC_THISCALL S4R_IPileRole_NoOpSlot16(game::roles::IPileRole *self, int32_t unused); /* 0x41C000 */
-void CC_THISCALL S4R_IPileRole_NoOpSlot12(game::roles::IPileRole *self, int32_t first, int32_t second); /* 0x41BFC0 */
-void CC_THISCALL S4R_IPileRole_NoOpSlot17(game::roles::IPileRole *self, int32_t unused); /* 0x41C010 */
-void CC_THISCALL S4R_IPileRole_NoOpSlot11(game::roles::IPileRole *self, int32_t first, int32_t second); /* 0x4193C0 */
-void CC_THISCALL S4R_IPileRole_FamilyListStep(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored); /* 0x41BF50 */
-void CC_THISCALL S4R_IPileRole_ListWhenFlagged(game::roles::IPileRole *self, game::simulation::CPile *pile); /* 0x41BF20 */
-void CC_THISCALL S4R_IPileRole_UnlistWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile); /* 0x41BEF0 */
-void CC_THISCALL S4R_IPileRole_RemoveWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored); /* 0x41BF80 */
+/* the hook entries (thiscall): the base's own bodies, called by their exe addresses; each calls the base body qualified */
+void CC_THISCALL S4R_IPileRole_BaseStep(game::roles::IPileRole *self, game::simulation::CPile *pile);                                      /* 0x4193E0 */
+uint32_t CC_THISCALL S4R_IPileRole_Attach(game::roles::IPileRole *self, game::simulation::CPile *pile);                                   /* 0x41BFB0 */
+uint8_t CC_THISCALL S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void *pile, void *value);                                     /* 0x419400 */
+game::roles::IPileRole *CC_THISCALL S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags);                             /* 0x419410 */
+void CC_THISCALL S4R_IPileRole_Dump(game::roles::IPileRole *self, void *stream);                                                          /* 0x41BE90 */
+game::roles::IPileRole *CC_THISCALL S4R_IPileRole_LoadBase(game::roles::IPileRole *self, void *stream);                                   /* 0x41BE40 (ret 4; returns this) */
+void CC_THISCALL S4R_IPileRole_NoOpSlot10(game::roles::IPileRole *self, game::simulation::CPile *pile);                                   /* 0x4193F0 */
+void CC_THISCALL S4R_IPileRole_NoOpSlot16(game::roles::IPileRole *self, game::simulation::CPile *pile);                                   /* 0x41C000 */
+void CC_THISCALL S4R_IPileRole_NoOpSlot17(game::roles::IPileRole *self, game::simulation::CPile *pile);                                   /* 0x41C010 */
+void CC_THISCALL S4R_IPileRole_NoOpSlot12(game::roles::IPileRole *self, game::simulation::CPile *pile, int32_t value);                    /* 0x41BFC0 */
+void CC_THISCALL S4R_IPileRole_NoOpSlot11(game::roles::IPileRole *self, game::simulation::CPile *pile, int32_t *counter);                 /* 0x4193C0 */
+uint8_t CC_THISCALL S4R_IPileRole_Slot13Query(game::roles::IPileRole *self, game::simulation::CPile *pile, int32_t value);               /* 0x41BFD0 */
+uint32_t CC_THISCALL S4R_IPileRole_Slot15(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t id);                     /* 0x41BFE0 */
+void CC_THISCALL S4R_IPileRole_FamilyListStep(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t value);              /* 0x41BF50 */
+void CC_THISCALL S4R_IPileRole_ListWhenFlagged(game::roles::IPileRole *self, game::simulation::CPile *pile);                              /* 0x41BF20 */
+void CC_THISCALL S4R_IPileRole_UnlistWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile);                              /* 0x41BEF0 */
+void CC_THISCALL S4R_IPileRole_RemoveWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t value);              /* 0x41BF80 */
 void CC_THISCALL S4R_IPileRole_ReseatInCellList(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB); /* 0x41C020 */
-uint8_t CC_THISCALL S4R_IPileRole_Slot13Query(game::roles::IPileRole *self, void *a, void *b); /* 0x41BFD0 */
-uint32_t CC_THISCALL S4R_IPileRole_Slot15(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t unused); /* 0x41BFE0 */
 
 #endif

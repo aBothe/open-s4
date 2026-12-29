@@ -190,6 +190,8 @@ game::tasks::CEntityEvent **CC_THISCALL S4R_CEntityEventDequeRecord_AllocMap(msv
 /* 0x472B10 (thiscall, one stack argument: the stream; ret 4; returns this): hook entry of Read */
 game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_Read(game::tasks::CEntityEvent *self, msvc6::IStream *stream)
 {
+    /* the original sets the vptr first: this is also the factory load of a fresh block (the fields are read next) */
+    ::new (self) game::tasks::CEntityEvent;
     game::tasks::CEntityEvent *r = self->Read(*stream);
     S4R_NO_TAIL_JUMP();
     return r;

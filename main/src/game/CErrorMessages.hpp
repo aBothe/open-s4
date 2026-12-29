@@ -3,9 +3,9 @@
 #define S4R_CERRORMESSAGES_HPP
 
 #include "msvc6.h"
-#include "WrapperTrace.hpp"
 
-/* CErrorMessages (RTTI vtable 0x5DC0E8): its code slot 0x4E3AF0 maps an error code to its message text.
+/* CErrorMessages (RTTI vtable 0x5DC0E8 in the original, one slot): its code slot 0x4E3AF0 maps an error code to its message
+ * text. The object is kept in DLL storage (Instance()); the original's global at 0x7B8B3C is moved there.
  * The table of entries at 0x654544 (two dwords each: the text, then an auxiliary pointer) is read-only data. */
 class CErrorMessages {
 public:
@@ -16,27 +16,18 @@ public:
         const void *aux;  /* +0x04 */
     };
 
-    /* 0x4E3AF0 (stdcall, ret 4): the code is read through the pointer argument; code 1 selects entry 1
-     * (the missing CD), any other code selects entry 0 ("Unknown Error"). */
-    __attribute__((noinline)) static const char *CC_STDCALL Text(const uint32_t *code);
-
-    /* vtable slot 0 (Text; the callee is stdcall with one stack argument, the vtable call passes this in ecx; pointer in eax) */
-    const char *CallText(const uint32_t *code)
-    {
-        S4R_COUNT_WRAPPER(CErrorMessages_Text);
-        if (S4R_WRAPPER_VIRTUAL(CErrorMessages_Text))
-            return reinterpret_cast<const char *(CC_THISCALL *)(void *, const uint32_t *)>(VFUNC(this, 0))(this, code);
-        return Text(code);
-    }
+    /* 0x4E3AF0 (virtual, slot 0; thiscall, one stack argument, ret 4; returns the text pointer in eax): the code is read through
+     * the pointer argument; code 1 selects entry 1 (the missing CD), any other code selects entry 0 ("Unknown Error"). */
+    virtual const char *Text(const uint32_t *code);
 
     /* 0x4E3AE0 (fastcall, the pointer in ecx; ret 0): the dword the pointer points to (the code that Text reads first) */
     static uint32_t CC_FASTCALL ReadCode(const uint32_t *code);
 
-    static inline const uint32_t kVtable = 0x005DC0E8u;   /* CErrorMessages' vtable, stored at +0x00 */
-    static void *Instance() { static const void *vtablePointer = nullptr; return &vtablePointer; } /* 0x007B8B3C: the global object the store at 0x4E3B20 writes (its owner is not named) */
+    /* the one object, in DLL storage */
+    static CErrorMessages *Instance();
 
-    /* 0x4E3B20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-    static void SetVtableOnly();
+    /* 0x4E3B20 (cdecl, no arguments; ret 0): constructs the object at Instance(); the start-up code runs it once */
+    static void ConstructInstance();
 
     /* 0x4E3A20 (thiscall: ecx = the code (out); one stack argument (the name, const char *); ret 4; eax = the code pointer):
      * *code = 0, then a non-empty name equal to the aux string of entry 0 sets *code = 1. The original's loop tests entry 0 only
@@ -50,12 +41,12 @@ public:
     static uint32_t *CopyCode(uint32_t *destination, const uint32_t *source);
 };
 
+static_assert(sizeof(CErrorMessages) == 4, "CErrorMessages is the vtable pointer only");
+
 /* hook entry (CErrorMessages.cpp): the original calling convention */
+const char *CC_THISCALL S4R_CErrorMessages_Text(CErrorMessages *self, const uint32_t *code); /* 0x4E3AF0 (slot 0, ret 4) */
 uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code); /* 0x4E3AE0 */
 uint32_t *CC_THISCALL S4R_CErrorMessages_FindCode(uint32_t *code, const char *name); /* 0x4E3A20 */
 uint32_t *CC_THISCALL S4R_CErrorMessages_CopyCode(uint32_t *destination, const uint32_t *source); /* 0x4E3AD0 (ret 4) */
-
-/* hook thunk of CErrorMessages::SetVtableOnly (0x4E3B20) */
-void CC_CDECL S4R_CErrorMessages_SetVtableOnly();
 
 #endif

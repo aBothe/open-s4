@@ -16,9 +16,8 @@
  */
 
 /*
- * CAIEventQueue.cpp - the AI's event queue (CAIEventQueue.hpp). Rebuilt: slot 2 (Front) and slot 1 (Save). Slot 0 (Load,
- * 0x509E60) stays original: it grows the vector with the helpers 0x50A1A0 (copy) and 0x50A1F0 (fill), not rebuilt.
- * The stream (Save) is called through its vtable as stdcall with the stream as the first argument:
+ * CAIEventQueue.cpp - the AI's event queue (CAIEventQueue.hpp): a real class; Load, Save and Front are its virtual methods.
+ * The stream (Save and Load) is called through its vtable as stdcall with the stream as the first argument:
  *   vtable +0x10  write bytes (stream, pointer, size)
  *   vtable +0x14  write a dword (stream, value)
  *   vtable +0x18  write a tag (stream, tag)
@@ -45,7 +44,7 @@ namespace game::ai {
    of the original only undoes a failed construction and is not reproduced. */
 CAIEventQueue *CAIEventQueue::Construct()
 {
-    vptr = 0x005F6470u;
+    ::new (this) CAIEventQueue;
     items.first = nullptr;
     items.last = nullptr;
     items.end = nullptr;
@@ -238,9 +237,22 @@ void CAIEventQueue::Load(io::stream::CMemStream &stream)
 } /* namespace game::ai */
 
 /* hook entry points: thin thunks to the members */
-bool CC_STDCALL S4R_CAIEventQueue_Front(CAIEventQueue *self, CAIEventQueue::Item *out, uint8_t consume) { return self->Front(out, consume); }
-void CC_STDCALL S4R_CAIEventQueue_Save(CAIEventQueue *self, io::stream::CMemStream *stream) { self->Save(*stream); }
-void CC_STDCALL S4R_CAIEventQueue_Load(CAIEventQueue *self, io::stream::CMemStream *stream) { self->Load(*stream); }
+bool CC_STDCALL S4R_CAIEventQueue_Front(CAIEventQueue *self, CAIEventQueue::Item *out, uint8_t consume)
+{
+    const bool found = self->CAIEventQueue::Front(out, consume);
+    S4R_NO_TAIL_JUMP();
+    return found;
+}
+void CC_STDCALL S4R_CAIEventQueue_Save(CAIEventQueue *self, io::stream::CMemStream *stream)
+{
+    self->CAIEventQueue::Save(*stream);
+    S4R_NO_TAIL_JUMP();
+}
+void CC_STDCALL S4R_CAIEventQueue_Load(CAIEventQueue *self, io::stream::CMemStream *stream)
+{
+    self->CAIEventQueue::Load(*stream);
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x509DD0: thunk to CAIEventQueue::Pop (thiscall, one stack argument; ret 4) */
 CAIEventQueue::Item *CC_THISCALL S4R_CAIEventQueue_Pop(CAIEventQueue *self, uint8_t consume)

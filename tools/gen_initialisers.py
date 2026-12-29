@@ -42,7 +42,9 @@ FASTCALL = {"S4R_ShipRegistry_IncCounter": "0x%08X", "S4R_CTiling_ResetBlockTabl
 DROPPED = {0x58E3B0, 0x58E4D0, 0x58E5F0, 0x58E760, 0x58E940, 0x590FD0}
 
 # Constructors of converted classes: no hook row (the object is ours), but the start-up list still calls them.
-CONSTRUCTORS = {0x4E2590: "S4R_CClipboard_ConstructInstance();",
+CONSTRUCTORS = {0x4E1990: "game::info::CInstallationInfo::ConstructInstance();",
+                0x4E3B20: "CErrorMessages::ConstructInstance();",
+                0x4E2590: "S4R_CClipboard_ConstructInstance();",
                 0x004A8CA0: "game::info::CInfoExchangeEx::ConstructInstance();",
                 0x004A8CE0: "game::info::CInfoExchangeInt::ConstructInstance();",
                 0x004A8D20: "game::info::CBuildingInfoEx::ConstructInstance();",

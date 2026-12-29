@@ -44,9 +44,18 @@ static bool __attribute__((noinline)) TryReadWhole(io::CFileEx *f, const char *n
 
 namespace game::info {
 
-/* 0x4E1990: mov [0x7B89EC], 0x5DBCA0; ret */
-void CInstallationInfo::Construct() {
-    vtable = VTBL_CInstallationInfo;
+namespace {
+/* the object's storage (the original's global at 0x7B89EC, moved here): zeroed, and the constructor sets the vptr */
+alignas(8) uint8_t s_installationInfoStorage[sizeof(CInstallationInfo)];
+} /* namespace */
+
+CInstallationInfo &CInstallationInfo::Instance() {
+    return *reinterpret_cast<CInstallationInfo *>(s_installationInfoStorage);
+}
+
+/* 0x4E1990: constructs the object at Instance(); the vptr is the class's own */
+void CInstallationInfo::ConstructInstance() {
+    new (&Instance()) CInstallationInfo;
 }
 
 /* 0x4E1350 (slot 0): the config table; the byte at +4 of an entry (the struct's pad) selects it. The checksum starts at 1,
@@ -280,29 +289,23 @@ bool CInstallationInfo::CheckInstallation(int flags)
 
 } /* namespace game::info */
 
-/* 0x4E1990: the constructor is entered from the CRT static initializers without an object (its stub stores the vtable at
-   the fixed address 0x7B89EC, the object's own address), so the hook takes no this. */
-void S4R_CInstallationInfo_Construct(void) {
-    game::info::CInstallationInfo::Instance().Construct();
-}
-
 /* 0x4E1350 (slot 0) */
 uint32_t CC_THISCALL S4R_CInstallationInfo_LoadStartupConfigs(game::info::CInstallationInfo *self) {
-    const uint32_t checksum = self->LoadStartupConfigs();
+    const uint32_t checksum = self->game::info::CInstallationInfo::LoadStartupConfigs();
     S4R_NO_TAIL_JUMP();
     return checksum;
 }
 
 /* 0x4E13D0 (slot 1) */
 uint32_t CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallationInfo *self) {
-    const uint32_t checksum = self->RunStartResources();
+    const uint32_t checksum = self->game::info::CInstallationInfo::RunStartResources();
     S4R_NO_TAIL_JUMP();
     return checksum;
 }
 
 /* 0x4E1390 (slot 2) */
 uint32_t CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self) {
-    const uint32_t checksum = self->LoadStartupGfx();
+    const uint32_t checksum = self->game::info::CInstallationInfo::LoadStartupGfx();
     S4R_NO_TAIL_JUMP();
     return checksum;
 }
@@ -327,7 +330,7 @@ uint32_t CC_CDECL S4R_CInstallationInfo_FileRoutine(const char *name, uint32_t f
 /* 0x4E1920 (slot 3; thiscall, one stack argument; ret 4): the installation check. */
 bool CC_THISCALL S4R_CInstallationInfo_CheckInstallation(game::info::CInstallationInfo *self, int flags)
 {
-    bool r = self->CheckInstallation(flags);
+    bool r = self->game::info::CInstallationInfo::CheckInstallation(flags);
     S4R_NO_TAIL_JUMP();
     return r;
 }

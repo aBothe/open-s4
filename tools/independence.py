@@ -346,6 +346,18 @@ if arguments.list:
 
 figures = {"dll " + name: len(by_category[name]) for name in CATEGORIES}
 figures["source literals"] = len(literals)
+# step 7: what still comes from the old C and C++ runtimes, through our own import tables (DLL and launcher) or
+# through a slot of the exe's import address table
+runtime_slots = {imported.address: entry.dll.lower() for entry in exe.DIRECTORY_ENTRY_IMPORT for imported in entry.imports}
+launcher = pefile.PE(os.path.splitext(arguments.dll)[0] + ".exe")
+own_imports = collections.Counter()
+for image in (dll, launcher):
+    for entry in image.DIRECTORY_ENTRY_IMPORT:
+        own_imports[entry.dll.lower()] += len(entry.imports)
+for runtime in ("msvcrt", "msvcp60"):
+    name = (runtime + ".dll").encode()
+    figures[runtime + " imports"] = own_imports[name] + sum(
+        1 for slot in by_category["import"] if runtime_slots.get(slot) == name)
 figures["unhooked calls"] = len(unhooked)
 with open(os.path.join(SOURCES, "engine", "versions", "Allow1516.inc")) as include:
     reasons = collections.Counter(re.findall(r'\{0x[0-9A-F]{8}, "(.*)"\},', include.read()))

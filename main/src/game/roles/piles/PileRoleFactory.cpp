@@ -20,17 +20,15 @@ namespace game::roles::piles {
 #define PILE_MGR_LINE          0x1B4                          /* the line of the internal error in PileMgr.cpp */
 /* the import BB_Support.dll!BBSupportDbgReport (int, const char *, unsigned, const char *; stdcall) */
 
-/* the eight-byte roles (no fields of their own): the allocation of 8 bytes, the word at +4 cleared, then the vtable (the
-   original's order). NULL when the allocation fails. */
-static IPileRole *NewEightByteRole(uintptr_t vtable)
+/* the eight-byte roles (no fields of their own): the allocation of 8 bytes, the object built in place by the class's constructor
+   (the value initialization clears the word at +4, the vptr is the compiler's). NULL when the allocation fails. */
+template <typename RoleType>
+static IPileRole *NewEightByteRole()
 {
     void *block = game_new(8);
     if (block == nullptr)
         return nullptr;
-    IPileRole *role = static_cast<IPileRole *>(block);
-    role->savedWord = 0;
-    *reinterpret_cast<uintptr_t *>(block) = vtable;
-    return role;
+    return new (block) RoleType();
 }
 
 /* 0x41B2D0 (cdecl, one argument: the kind; ret 0): see PileRoleFactory.hpp. The kind is compared as an unsigned dword (cmp 5, ja). */
@@ -38,24 +36,24 @@ IPileRole *CreatePileRole(unsigned kind)
 {
     switch (kind) {
     case 0:
-        return NewEightByteRole(CProductionPileRole::kVtable);
+        return NewEightByteRole<CProductionPileRole>();
     case 1:
-        return NewEightByteRole(CDeliverPileRole::kVtable);
+        return NewEightByteRole<CDeliverPileRole>();
     case 2:
-        return NewEightByteRole(CStoragePileRole::kVtable);
+        return NewEightByteRole<CStoragePileRole>();
     case 3:
-        return NewEightByteRole(CAnyWherePileRole::kVtable);
+        return NewEightByteRole<CAnyWherePileRole>();
     case 4: {
         /* 0x41B3AB: 0x14 bytes, the constructor 0x41C480 (it returns this in eax, so the block is the result) */
         void *block = game_new(0x14);
         if (block == nullptr)
             return nullptr;
-        CTradePileRole *role = static_cast<CTradePileRole *>(block);
+        CTradePileRole *role = new (block) CTradePileRole();
         role->Construct();
         return role;
     }
     case 5:
-        return NewEightByteRole(CBuildingSitePileRole::kVtable);
+        return NewEightByteRole<CBuildingSitePileRole>();
     default:
         /* bug of the original kept: an unknown kind reports the internal error and then runs int3 when the report answers 1,
            which stops a game without a debugger; with the report not answering 1 the factory returns NULL and the caller goes on */

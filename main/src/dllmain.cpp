@@ -432,6 +432,7 @@ bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/ecosector/supply/CSupplyKindMap.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/CWalkingBase.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/CWalkingNormal.hpp"
@@ -1349,8 +1350,7 @@ static const hooks::Hook kHooks[] = {
     {0x004C22D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateBriefing_CreateGui, "CStateBriefing::CreateGui", true},
     {0x004C2420, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)game::states::campaigns::CStateBriefing::SetTexts, "CStateBriefing::SetTexts", true},
     {0x004D0670, {0x6A, 0xFF, 0x68, 0x54, 0x80}, (void *)game::states::campaigns::CStateBriefing::CopyGfx35To1, "CStateBriefing::CopyGfx35To1"},
-    {0x004E3AF0, {0x8B, 0x4C, 0x24, 0x04, 0xE8}, (void *)&CErrorMessages::Text, "CErrorMessages::Text (vtable slot 0; 0x4E3AF0)"},
-    {0x004E3B20, {0xC7, 0x05, 0x3C, 0x8B, 0x7B}, (void *)S4R_CErrorMessages_SetVtableOnly, "CErrorMessages::SetVtableOnly (0x4E3B20)"},
+    {0x004E3AF0, {0x8B, 0x4C, 0x24, 0x04, 0xE8}, (void *)S4R_CErrorMessages_Text, "CErrorMessages::Text (vtable slot 0; 0x4E3AF0)"},
     {0x004BBE20, {0xC7, 0x05, 0x98, 0x3F, 0x7B}, (void *)S4R_CTutorial_SetVtableOnly, "CTutorial::SetVtableOnly (0x4BBE20)"},
     {0x004F0660, {0xC7, 0x05, 0xF4, 0x93, 0x7B}, (void *)S4R_CMapCheck_SetVtableOnly, "CMapCheck::SetVtableOnly (0x4F0660)"},
     {0x004F5810, {0xC7, 0x05, 0xE0, 0x20, 0x7D}, (void *)S4R_CTextMsgHandler_SetVtableOnly, "game::CTextMsgHandler::SetVtableOnly (0x4F5810)"},
@@ -2790,7 +2790,6 @@ static const hooks::Hook kHooks[] = {
     {0x00524F00, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingCatapult_Construct, "CWalkingCatapult::ctor", true},
     {0x005237A0, {0x6A, 0xFF, 0x68, 0x28, 0xAD}, (void *)S4R_CWalkingBase_DestroyBase, "CWalkingBase::DestroyBase"},
     {0x00523820, {0x56, 0x8B, 0xF1, 0xE8, 0x78}, (void *)S4R_CWalkingBase_DeletingDestructor, "CWalkingBase::DeletingDestructor"},
-{0x00523800, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CWalking_AbstractDeletingDestructor, "CWalking::AbstractDeletingDestructor"},
 {0x00524DD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWalkingNormal_DeletingDestructor, "CWalkingNormal::DeletingDestructor"},
 {0x00524E50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWalkingWorker_DeletingDestructor, "CWalkingWorker::DeletingDestructor"},
 {0x00524F50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWalkingCatapult_DeletingDestructor, "CWalkingCatapult::DeletingDestructor"},
@@ -3446,7 +3445,6 @@ static const hooks::Hook kHooks[] = {
     {0x004F1160, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerInfo_Load, "CPlayerInfo::Load (slot 0)"},
     {0x004F1190, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerInfo_Save, "CPlayerInfo::Save (slot 1)"},
     {0x004F10A0, {0x53, 0x56, 0x57, 0x33, 0xDB}, (void *)S4R_CPlayerInfo_Reset, "CPlayerInfo::Reset"},
-    {0x004E1990, {0xC7, 0x05, 0xEC, 0x89, 0x7B}, (void *)S4R_CInstallationInfo_Construct, "CInstallationInfo::Construct"},
     {0x004E1350, {0x8B, 0x0D, 0x80, 0xB9, 0x5D}, (void *)S4R_CInstallationInfo_LoadStartupConfigs, "CInstallationInfo::LoadStartupConfigs (slot 0)"},
     {0x004E13D0, {0x6A, 0x01, 0x68, 0x68, 0x64}, (void *)S4R_CInstallationInfo_RunStartResources, "CInstallationInfo::RunStartResources (slot 1)"},
     {0x004E1390, {0x8B, 0x0D, 0x40, 0xBA, 0x5D}, (void *)S4R_CInstallationInfo_LoadStartupGfx, "CInstallationInfo::LoadStartupGfx (slot 2)"},
@@ -3903,14 +3901,9 @@ static const hooks::Hook kHooks[] = {
     {0x00572D70, {0xC7, 0x01, 0x98, 0x3B, 0x60}, (void *)S4R_CClient_SetVtableOnly, "game::net::CClient::SetVtableOnly (0x572D70; stores the vptr only)"},
     {0x004A3000, {0xC7, 0x01, 0xE0, 0x6F, 0x5D}, (void *)S4R_CBBObject_SetVtableOnly, "util::CBBObject::SetVtableOnly (0x4A3000; stores the vptr only)"},
     {0x004E3F00, {0xC7, 0x01, 0xFC, 0xC2, 0x5D}, (void *)S4R_IExtraCD_SetVtableOnly, "addons::IExtraCD::SetVtableOnly (0x4E3F00; interface constructor body; stores the vptr)"},
-    {0x005237F0, {0xC7, 0x01, 0x3C, 0x93, 0x5F}, (void *)S4R_CWalking_SetVtableOnly, "CWalking::SetVtableOnly (0x5237F0; abstract vptr store only)"},
     {0x004F4FE0, {0xC7, 0x01, 0xAC, 0x4D, 0x5F}, (void *)S4R_CStringEngine_SetVtableOnly, "CStringEngine::SetVtableOnly (0x4F4FE0; constructor body; stores the vptr)"},
     {0x0041A220, {0xC7, 0x01, 0x24, 0x25, 0x5C}, (void *)S4R_CEntityEvent_SetVtableOnly, "CEntityEvent::SetVtableOnly (0x41A220; constructor body; stores the vptr)"},
     {0x0049DB70, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEcoEntry_SetByte1E, "game::ecosector::CEcoEntry::SetByte1E (0x49DB70; clamps 0..99 into +0x1E)", true},
-    {0x004193D0, {0xC7, 0x01, 0x08, 0x37, 0x5C}, (void *)S4R_IPileRole_SetVtableOnly, "IPileRole::SetVtableOnly (0x4193D0; base-part vptr store)"},
-    {0x00419490, {0xC7, 0x01, 0x08, 0x37, 0x5C}, (void *)S4R_IPileRole_SetVtableOnly, "IPileRole::SetVtableOnly (0x419490; base constructor part)", true},
-    {0x00419700, {0xC7, 0x01, 0x08, 0x37, 0x5C}, (void *)S4R_IPileRole_SetVtableOnly, "IPileRole::SetVtableOnly (0x419700; base-part vptr store)", true},
-    {0x0041C4D0, {0xC7, 0x01, 0x08, 0x37, 0x5C}, (void *)S4R_IPileRole_SetVtableOnly, "IPileRole::SetVtableOnly (0x41C4D0; base-part vptr store)", true},
     {0x00429070, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_IBuildingRole_Dump, "IBuildingRole::Dump"},
     {0x004297D0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_IBuildingRole_ScaledCount, "IBuildingRole::ScaledCount"},
     {0x00429E00, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_IBuildingRole_BaseStep, "IBuildingRole::BaseStep"},
@@ -3937,7 +3930,6 @@ static const hooks::Hook kHooks[] = {
     {0x004197A0, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CBuildingSitePileRole_Slot2, "CBuildingSitePileRole::Slot2"},
     {0x004198D0, {0xA1, 0x2C, 0x77, 0x62, 0x00}, (void *)S4R_CDeliverPileRole_TypeId, "CDeliverPileRole::TypeId"},
     {0x004198E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CDeliverPileRole_ScalarDeleting, "CDeliverPileRole::ScalarDeleting"},
-    {0x00419900, {0xC7, 0x01, 0x08, 0x37, 0x5C}, (void *)S4R_CDeliverPileRole_BaseDestructor, "CDeliverPileRole::BaseDestructor", true},
     {0x00419910, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CDeliverPileRole_Save, "CDeliverPileRole::Save"},
     {0x00419940, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CDeliverPileRole_Attach, "CDeliverPileRole::Attach"},
     {0x00419960, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CDeliverPileRole_Stop, "CDeliverPileRole::Stop"},
@@ -3946,10 +3938,8 @@ static const hooks::Hook kHooks[] = {
     {0x00419A20, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CDeliverPileRole_ReleaseTarget, "CDeliverPileRole::ReleaseTarget"},
     {0x0041B450, {0xA1, 0xD0, 0x7A, 0x62, 0x00}, (void *)S4R_CProductionPileRole_TypeId, "CProductionPileRole::TypeId"},
     {0x0041B460, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CProductionPileRole_ScalarDeleting, "CProductionPileRole::ScalarDeleting"},
-    {0x0041B480, {0xC7, 0x01, 0x08, 0x37, 0x5C}, (void *)S4R_CProductionPileRole_BaseDestructor, "CProductionPileRole::BaseDestructor", true},
     {0x0041B490, {0xA1, 0xD4, 0x7A, 0x62, 0x00}, (void *)S4R_CStoragePileRole_TypeId, "CStoragePileRole::TypeId"},
     {0x0041B4A0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStoragePileRole_ScalarDeleting, "CStoragePileRole::ScalarDeleting"},
-    {0x0041B4C0, {0xC7, 0x01, 0x08, 0x37, 0x5C}, (void *)S4R_CStoragePileRole_BaseDestructor, "CStoragePileRole::BaseDestructor", true},
     {0x0041C170, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CProductionPileRole_Save, "CProductionPileRole::Save"},
     {0x0041C1A0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CProductionPileRole_Attach, "CProductionPileRole::Attach"},
     {0x0041C1D0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CProductionPileRole_ProduceStep, "CProductionPileRole::ProduceStep"},
@@ -6053,7 +6043,6 @@ static const hooks::Hook kHooks[] = {
     {0x004B9470, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerKindWord614, "game::statistics::CStatistic::PlayerKindWord614 (0x4B9470; thiscall; ret 8)"},
     {0x004B9560, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerKindWord764, "game::statistics::CStatistic::PlayerKindWord764 (0x4B9560; thiscall; ret 8)"},
     {0x004B97D0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerSlotWordB84, "game::statistics::CStatistic::PlayerSlotWordB84 (0x4B97D0; thiscall; ret 8)"},
-    {0x004E3B10, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CErrorMessages_SetVtableOnly, "CErrorMessages::SetVtableOnly entry at 0x4E3B10 (jmp to 0x4E3B20; cdecl; ret 0)"},
     {0x004F0650, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CMapCheck_SetVtableOnly, "CMapCheck::SetVtableOnly alias (0x4F0650 is a jmp to 0x4F0660; cdecl; no arguments; ret 0)"},
     {0x00513260, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAINormalSectorAI_RegisterAgent, "game::ai::sectors::CAINormalSectorAI::RegisterAgent (0x513260; thiscall; ret 0x10)"},
     {0x00572CE0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CClient_CopyConstruct, "game::net::CClient::CopyConstruct (0x572CE0; thiscall; ret 4; eax = this)"},

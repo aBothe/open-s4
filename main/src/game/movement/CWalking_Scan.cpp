@@ -30,6 +30,7 @@
 #include "s4.h"
 #include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/CWalkingBase.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/movement/MovementConstants.hpp"
 #include "game/CGameType.hpp"
@@ -153,7 +154,7 @@ static int ScanDefault(CWalking *w, int *cls, int nC4, int nC1, int nB, int b, i
 }
 
 /* 0x524700 (thiscall, two arguments: pos, b; ret 8) */
-int CWalking::Scan(game::map::MapPosition pos, int b)
+int CWalkingBase::Scan(game::map::MapPosition pos, int b)
 {
     const int W = game::map::Landscape::Get().Size();
     game::map::MapPosition at(pos);
@@ -261,5 +262,5 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
 
 int CC_THISCALL S4R_CWalkingBase_Scan(game::movement::CWalking *self, int pos, int b)
 {
-    return self->Scan(game::map::MapPosition(pos), b);
+    return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::Scan(game::map::MapPosition(pos), b);
 }

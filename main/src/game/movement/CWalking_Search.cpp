@@ -13,6 +13,8 @@
  */
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/CWalkingBase.hpp"
+#include "game/movement/CWalkingWorker.hpp"
 #include "game/astar/CAStar64.hpp"
 #include "game/movement/CAStar64Normal.hpp"
 #include "game/movement/CAStar64Worker.hpp"
@@ -32,15 +34,23 @@ static int SearchOn(uintptr_t object, int start, int goal, uint8_t *out)
 }
 
 /* 0x523A00 (thiscall, three arguments; ret 0xC): CWalkingBase slot 17 */
-int CC_THISCALL S4R_CWalkingBase_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
+int game::movement::CWalkingBase::Search(int start, int goal, uint8_t *out)
 {
-    (void)self;
     return game::movement::SearchOn(reinterpret_cast<uintptr_t>(&game::movement::CAStar64Normal::Instance()), start, goal, out);
 }
 
+int CC_THISCALL S4R_CWalkingBase_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
+{
+    return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::Search(start, goal, out);
+}
+
 /* 0x524EE0 (thiscall, three arguments; ret 0xC): the Worker's slot 17 */
+int game::movement::CWalkingWorker::Search(int start, int goal, uint8_t *out)
+{
+    return game::movement::SearchOn(reinterpret_cast<uintptr_t>(&game::movement::CAStar64Worker::Instance()), start, goal, out);
+}
+
 int CC_THISCALL S4R_CWalkingWorker_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
 {
-    (void)self;
-    return game::movement::SearchOn(reinterpret_cast<uintptr_t>(&game::movement::CAStar64Worker::Instance()), start, goal, out);
+    return static_cast<game::movement::CWalkingWorker *>(self)->CWalkingWorker::Search(start, goal, out);
 }

@@ -1855,7 +1855,7 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_167();
     startup::ConstructImported<0x007B89E5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B89E4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    S4R_CInstallationInfo_Construct();
+    game::info::CInstallationInfo::ConstructInstance();
     startup::ConstructImported<0x007B8A05u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B8A04u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x007B8A11u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
@@ -1871,7 +1871,7 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_004E2A40);
     startup::ConstructImported<0x007B8B41u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B8B40u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    S4R_CErrorMessages_SetVtableOnly();
+    CErrorMessages::ConstructInstance();
     startup::ConstructImported<0x007B8B49u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B8B48u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x007B8B5Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ

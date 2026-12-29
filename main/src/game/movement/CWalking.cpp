@@ -14,7 +14,7 @@
  * per row), and the groups' influence through CWalkingCells (0x51BE00).
  */
 #include "game/map/TileRecord.hpp"
-#include "StoreVtable.hpp"
+#include "game/movement/CWalkingBase.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
@@ -103,16 +103,16 @@ CWalking *CWalking::Create(int kind, int arg)
         return construct((CWalking *)mem, arg);
     return 0;
 }
-CWalking *CWalking::Init(CWalking *self, void *vtbl, int kind, int arg)
+CWalking::CWalking(int kind, int arg)
 {
-    uint32_t *w = (uint32_t *)self;
-    for (int i = 1; i < 0x30; i++) /* the dwords after the vtable: 0x2F of them */
-        w[i] = 0;
-    w[1]  = (uint32_t)kind;
-    w[2]  = 1;
-    w[13] = (uint32_t)arg; /* +0x34 */
-    self->vtbl = vtbl;
-    return self;
+    __builtin_memset(reinterpret_cast<uint8_t *>(this) + 4, 0, 0xBC); /* the dwords after the vptr: +0x04 to +0xBF */
+    this->kind = kind;
+    id = 1;
+    this->arg = arg;
+}
+
+CWalking::~CWalking()
+{
 }
 
 /* 0x525DA0 (cdecl): register at position pos; a walker already listed is unregistered first */
@@ -207,20 +207,16 @@ void WalkRegistry::UpdateRegistration(simulation::ObjectProperties &w, game::map
     Reregister(w);
 }
 
-void CWalking::Register(game::map::MapPosition pos) { WalkRegistry::Register(hdr, pos); }
-void CWalking::Unregister(game::map::MapPosition pos) { WalkRegistry::Unregister(hdr, pos); }
-void CWalking::UnregisterIfListed() { WalkRegistry::UnregisterIfListed(hdr); }
-void CWalking::Reregister() { WalkRegistry::Reregister(hdr); }
-void CWalking::UpdateRegistration(game::map::MapPosition pos) { WalkRegistry::UpdateRegistration(hdr, pos); }
-
-/* the vtables: the base class (set while the base destructor detaches) and CWalking itself */
-#define WALK_VTBL_BASE ((void *)0x005F937Cu)
-#define WALK_VTBL      ((void *)0x005F933Cu)
+void CWalking::Register(game::map::MapPosition pos) { WalkRegistry::Register(Properties(), pos); }
+void CWalking::Unregister(game::map::MapPosition pos) { WalkRegistry::Unregister(Properties(), pos); }
+void CWalking::UnregisterIfListed() { WalkRegistry::UnregisterIfListed(Properties()); }
+void CWalking::Reregister() { WalkRegistry::Reregister(Properties()); }
+void CWalking::UpdateRegistration(game::map::MapPosition pos) { WalkRegistry::UpdateRegistration(Properties(), pos); }
 
 /* 0x523840 (fastcall): the walker leaves its job list. The list's head is the first member; a member after the
    head takes the head's place. Returns the new head (0 when the list is empty). The original also keeps the
    position in +0x10 (goal). */
-CWalking *CWalking::Detach()
+CWalking *CWalkingBase::Detach()
 {
     goal = pos;
     CWalking *prev = linkPrev;
@@ -254,7 +250,7 @@ CWalking *CWalking::Detach()
 /* 0x5238E0 (thiscall, one argument): the walker joins the job list of target, right after it. Its kind is then
    the value of target's virtual slot 15. The original writes 8 into target's dword at +0x08 when target's +0x10
    is not negative (kept as it is; the reason is not known). */
-void CWalking::AttachTo(CWalking *target)
+void CWalkingBase::AttachTo(CWalking *target)
 {
     if (linkHead == target)
         return;
@@ -272,36 +268,26 @@ void CWalking::AttachTo(CWalking *target)
 
 /* 0x5237A0 (fastcall): the base destructor. The vtable is CWalkingBase while the walker detaches (the original
    runs this with an SEH frame, which only restores the exception list; nothing in here throws). */
-void CWalking::DestroyBase()
+void CWalkingBase::DestroyBase()
 {
-    vtbl = WALK_VTBL_BASE;
-    Detach();
-    vtbl = WALK_VTBL;
+    CWalkingBase::Detach();
 }
 
-/* 0x523820 (thiscall, one argument): the deleting destructor of CWalkingBase; the subclasses' ones (0x524DD0 and
-   the others) run the same code */
-void *CWalking::DeletingDestructor(int flags)
+/* 0x5237A0 (fastcall): the base destructor of CWalkingBase: the walker leaves its job list (the vptr is the class's own while
+   the destructors run, which the compiler arranges; nothing in here throws) */
+CWalkingBase::~CWalkingBase()
 {
     DestroyBase();
+}
+
+/* 0x523820 (thiscall, one argument): the deleting destructor of CWalkingBase: runs the destructor, then frees the object
+   when bit 0 of flags is set */
+void *CWalkingBase::DeletingDestructor(int flags)
+{
+    this->CWalkingBase::~CWalkingBase();
     if ((flags & 1) != 0)
         game_delete(this);
     return this;
-}
-
-/* 0x523800 (thiscall, one argument): the abstract CWalking's deleting destructor (vtable 0x5F933C); no detach */
-void *CWalking::AbstractDeletingDestructor(int flags)
-{
-    vtbl = WALK_VTBL;
-    if ((flags & 1) != 0)
-        game_delete(this);
-    return this;
-}
-
-/* 0x5237F0 (thiscall, no arguments; ret 0): stores the abstract CWalking vtable only */
-void CWalking::SetVtableOnly()
-{
-    StoreVtable(this, WALK_VTBL);
 }
 
 /* 0x414250 (thiscall, one argument: pos; ret 4): the current position (+0x18) becomes the argument */
@@ -330,7 +316,7 @@ void CWalking::SetStateFlags(int value)
 
 /* 0x523AA0 (thiscall, two arguments: target, flags): the goal becomes none through the virtual slot 2 (the same
    function in all five tables; it is rebuilt in the next step), then the walker joins target's job list */
-void CWalking::SetFlagsAndAttach(CWalking *target, int flags)
+void CWalkingBase::SetFlagsAndAttach(CWalking *target, int flags)
 {
     SetPosition(-1, flags); /* slot 2 of every walker vtable (0x523A20) */
     AttachTo(target);
@@ -342,7 +328,7 @@ void CWalking::SetFlagsAndAttach(CWalking *target, int flags)
    Then the walker's flags are the argument's flags masked with 0xFFF43060 or'ed with the walker's own (+0x34) and
    stored; the goal is copied to +0x14; +0x24 and +0x44 are cleared; the current position (+0x18) becomes the goal
    unless flag 0x40000 is set. */
-void CWalking::SetPosition(game::map::MapPosition goalPos, int flags)
+int CWalkingBase::SetPosition(game::map::MapPosition goalPos, int flags)
 {
     int masked = flags & 0xFFF43060;
     const int raw = static_cast<int>(goalPos);
@@ -361,6 +347,7 @@ void CWalking::SetPosition(game::map::MapPosition goalPos, int flags)
     stepCount = 0;
     if ((masked & 0x40000) == 0)
         pos = goal;
+    return static_cast<int>(goal); /* the exe's slot 2 leaves the goal in eax; the thunk returns it */
 }
 
 /* the job state: the dword at +0x08, whose bytes are id (low), flag and pad0B (high) */
@@ -382,7 +369,7 @@ void CWalking::SetState(int value)
    Each walker gets SetPosition (slot 2, the same function in all five vtables, so a direct call) with the cell's
    position and this walker's flags (+0x30 or'ed with the argument, masked). The search has no bound: the counter at
    [esp+0x14] is written and never tested, so a list with no such cell does not end (BUGS.md 132). */
-void CWalking::SpreadJob(int center, int flags)
+void CWalkingBase::SpreadJob(int center, int flags)
 {
     const game::map::MapPosition centerAt(center);
     int x0 = centerAt.X();
@@ -417,7 +404,7 @@ void CWalking::SpreadJob(int center, int flags)
    CWalkingBase::GoalCheck(). It decides the state from the goal (+0x10), the cell of the goal (+0x20) and the
    copy of the goal (+0x14), by the record values of the cells (slot 7). Flag 0x1000 of +0x30 selects the distance
    test (HexDistance of the goal's offset, 0x51BCA0). A cell with no record value (0) is traced and sets state 1. */
-void CWalking::GoalCheck(game::map::MapPosition pos)
+void CWalkingBase::GoalCheck(game::map::MapPosition pos)
 {
     int x = pos.X();
     int y = pos.Y();
@@ -473,7 +460,7 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
    is 0) sets its goal through the virtual slot 2 (pos, flags). A walker in a job list (0x523AF1): when its dword at
    +0x08 is 1 to 5, its goal is cleared through slot 2 with flags | 0x40000; otherwise nothing more. The dword at
    +0x08 is read as one dword, as the original does (the id word and the flag byte together). */
-void CWalking::SetCurrent(game::map::MapPosition pos, int flags)
+void CWalkingBase::SetCurrent(game::map::MapPosition pos, int flags)
 {
     this->pos = pos;
     if (linkHead == 0) {
@@ -486,13 +473,13 @@ void CWalking::SetCurrent(game::map::MapPosition pos, int flags)
 }
 
 /* 0x523940 (thiscall, one argument): 1 when the cell's blocked bit (bit 0 of the byte at 0x681CF0) is clear */
-int CWalking::CellFlagClear(int cell)
+int CWalkingBase::CellFlagClear(int cell)
 {
     return (~(game::map::Landscape::Get().CellFlags())[cell]) & 1;
 }
 
 /* 0x523960 (thiscall, one argument): 1 when the cell is blocked (bit 0 of 0x681CF0) or its word at 0x681E08 is 0 */
-int CWalking::CellClosed(int cell)
+int CWalkingBase::CellClosed(int cell)
 {
     if (((game::map::Landscape::Get().CellFlags())[cell] & 1) != 0)
         return 1;
@@ -501,14 +488,14 @@ int CWalking::CellClosed(int cell)
 
 /* 0x5239A0 (thiscall, one argument): the sector of the TileRecord of the walker index (the record number
    is the word at 0x9A4124[index]; game/map/TileRecord.hpp) */
-int CWalking::RecordValue(int index)
+int CWalkingBase::RecordValue(int index)
 {
     uint16_t rec = (game::map::Landscape::Get().TerritoryIndex())[index];
     return game::map::TileRecord::At(rec).Sector();
 }
 
 /* 0x5239D0 (thiscall, one argument): the record number of a walker index (the word at 0x9A4124) */
-int CWalking::RecordIndex(int index)
+int CWalkingBase::RecordIndex(int index)
 {
     return (game::map::Landscape::Get().TerritoryIndex())[index];
 }
@@ -521,7 +508,7 @@ int CWalking::ArgLowNibble() const
 
 /* 0x524CC0 (thiscall, no argument; slot 8): the state dword is compared unsigned with 9 (above: -1); states 6 and 9
    give the next position (+0x2C), the other states -1 */
-game::map::MapPosition CWalking::PendingNextPos() const
+int CWalkingBase::PendingNextPos() const
 {
     uint32_t st = (uint32_t)State();
     if (st > 9)
@@ -535,8 +522,9 @@ game::map::MapPosition CWalking::PendingNextPos() const
    the virtual slot 7 (the record value); when the two values differ and the one of from is not 0, FindPath runs with a
    0x48-byte result buffer (the stack buffer of the original, at esp+0x10) and its first dword is the step when FindPath
    returns nonzero */
-game::map::MapPosition CWalking::NextStep(int from, int to)
+int CWalkingBase::NextStep(int from, int to, int unused)
 {
+    (void)unused;
     const game::map::MapPosition fromAt(from);
     const game::map::MapPosition toAt(to);
     int cellFrom = game::map::Landscape::Get().Index(fromAt);
@@ -564,8 +552,9 @@ static int PriorityDistance(game::map::MapPosition at, game::map::MapPosition go
 }
 
 /* 0x524BD0 (thiscall, one argument; slot 13; ret 4): see the header. The argument is not read by the original. */
-int CWalking::Priority() const
+int CWalkingBase::Priority(int unused)
 {
+    (void)unused;
     uint32_t st = (uint32_t)State();
     if (st <= 5)
         return (int)st + 1;
@@ -588,43 +577,33 @@ int CWalking::Priority() const
 }
 
 /* 0x524BC0 (thiscall, no argument): the goal position (+0x10) */
-game::map::MapPosition CWalking::Goal()
+int CWalkingBase::Goal()
 {
-    return goal;
+    return static_cast<int>(goal);
 }
 
 }
 }
 
-/* the hooks of the base methods (CWalking.hpp) */
-game::movement::CWalking *CC_FASTCALL S4R_CWalkingBase_Detach(game::movement::CWalking *self) { return self->Detach(); }
-void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game::movement::CWalking *target) { self->AttachTo(target); }
-void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self) { self->DestroyBase(); }
-void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags) { return self->DeletingDestructor(flags); }
-void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags) { return self->AbstractDeletingDestructor(flags); }
-void CC_THISCALL S4R_CWalking_SetVtableOnly(game::movement::CWalking *self) { self->SetVtableOnly(); __asm__ __volatile__("" ::: "memory"); }
-void CC_THISCALL S4R_CWalking_SetPos(game::movement::CWalking *self, int value) { self->SetPos(game::map::MapPosition(value)); S4R_NO_TAIL_JUMP(); }
-void CC_THISCALL S4R_CWalking_SetStepCount(game::movement::CWalking *self, int value) { self->SetStepCount(value); S4R_NO_TAIL_JUMP(); }
-void CC_THISCALL S4R_CWalking_SetNextPos(game::movement::CWalking *self, int value) { self->SetNextPos(game::map::MapPosition(value)); S4R_NO_TAIL_JUMP(); }
-void CC_THISCALL S4R_CWalking_SetStateFlags(game::movement::CWalking *self, int value) { self->SetStateFlags(value); S4R_NO_TAIL_JUMP(); }
-int CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags)
-{
-    self->SetPosition(game::map::MapPosition(pos), flags);
-    return static_cast<int>(self->Goal()); /* the original leaves the goal (+0x10) in eax; CWarriorBehavior::Step returns it */
-}
-void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags) { self->SpreadJob(center, flags); }
-void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos) { self->GoalCheck(game::map::MapPosition(pos)); }
-void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags) { self->SetFlagsAndAttach(target, flags); }
-void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags) { self->SetCurrent(game::map::MapPosition(pos), flags); }
-int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell) { return self->CellFlagClear(cell); }
-int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell) { return self->CellClosed(cell); }
-int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index) { return self->RecordValue(index); }
-int CC_THISCALL S4R_CWalkingBase_RecordIndex(game::movement::CWalking *self, int index) { return self->RecordIndex(index); }
+/* the hooks of the base methods (CWalkingBase.hpp): each calls the member qualified, so an override is not used */
+game::movement::CWalking *CC_FASTCALL S4R_CWalkingBase_Detach(game::movement::CWalking *self) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::Detach(); }
+void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game::movement::CWalking *target) { static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::AttachTo(target); }
+void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self) { static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::DestroyBase(); }
+void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::DeletingDestructor(flags); }
+int CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::SetPosition(game::map::MapPosition(pos), flags); }
+void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags) { static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::SpreadJob(center, flags); }
+void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos) { static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::GoalCheck(game::map::MapPosition(pos)); }
+void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags) { static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::SetFlagsAndAttach(target, flags); }
+void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags) { static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::SetCurrent(game::map::MapPosition(pos), flags); }
+int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::CellFlagClear(cell); }
+int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::CellClosed(cell); }
+int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::RecordValue(index); }
+int CC_THISCALL S4R_CWalkingBase_RecordIndex(game::movement::CWalking *self, int index) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::RecordIndex(index); }
 int CC_THISCALL S4R_CWalkingBase_ArgLowNibble(game::movement::CWalking *self) { return self->ArgLowNibble(); }
-int CC_THISCALL S4R_CWalkingBase_PendingNextPos(game::movement::CWalking *self) { return static_cast<int>(self->PendingNextPos()); }
-int CC_THISCALL S4R_CWalkingBase_Priority(game::movement::CWalking *self, int unused) { (void)unused; return self->Priority(); }
-int CC_THISCALL S4R_CWalkingBase_NextStep(game::movement::CWalking *self, int from, int to, int unused) { (void)unused; return static_cast<int>(self->NextStep(from, to)); }
-int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self) { return static_cast<int>(self->Goal()); }
+int CC_THISCALL S4R_CWalkingBase_PendingNextPos(game::movement::CWalking *self) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::PendingNextPos(); }
+int CC_THISCALL S4R_CWalkingBase_Priority(game::movement::CWalking *self, int unused) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::Priority(unused); }
+int CC_THISCALL S4R_CWalkingBase_NextStep(game::movement::CWalking *self, int from, int to, int unused) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::NextStep(from, to, unused); }
+int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self) { return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::Goal(); }
 
 /* cdecl thunks for the hooks */
 game::movement::CWalking *CC_CDECL S4R_CWalking_Create(int kind, int arg) { return game::movement::CWalking::Create(kind, arg); }
@@ -633,3 +612,7 @@ void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos) {
 void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self) { self->UnregisterIfListed(); }
 void CC_CDECL S4R_CWalking_Reregister(game::movement::CWalking *self) { self->Reregister(); }
 void CC_CDECL S4R_CWalking_UpdateRegistration(game::movement::CWalking *self, int pos) { self->UpdateRegistration(game::map::MapPosition(pos)); }
+CC_THISCALL void S4R_CWalking_SetPos(game::movement::CWalking *self, int value) { self->SetPos(game::map::MapPosition(value)); S4R_NO_TAIL_JUMP(); }
+CC_THISCALL void S4R_CWalking_SetStepCount(game::movement::CWalking *self, int value) { self->SetStepCount(value); S4R_NO_TAIL_JUMP(); }
+CC_THISCALL void S4R_CWalking_SetNextPos(game::movement::CWalking *self, int value) { self->SetNextPos(game::map::MapPosition(value)); S4R_NO_TAIL_JUMP(); }
+CC_THISCALL void S4R_CWalking_SetStateFlags(game::movement::CWalking *self, int value) { self->SetStateFlags(value); S4R_NO_TAIL_JUMP(); }

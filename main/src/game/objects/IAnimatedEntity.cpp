@@ -3,12 +3,12 @@
  * @brief IAnimatedEntity (IAnimatedEntity.hpp): the scalar deleting destructor of the animated entity's interface part (0x40D8F0).
  */
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "msvc6_stream.h"
 
 namespace game::simulation {
@@ -85,14 +85,16 @@ void IAnimatedEntity::LoadBase(void *stream)
     in >> &count;
     for (uint32_t index = 0; index < count; ++index) {
         void *const object = S4R_PersistenceRegistry_ReadObject(&in);
-        /* __RTDynamicCast (cdecl): the object, offset 0, source 0x626890, target 0x626B30 (the record type), isReference 1 */
-        void *const record = msvc6::RTDynamicCast(
-            object, 0, game::RttiTypes::CPersistence(), reinterpret_cast<const void *>(0x00626B30u), 1);
+        /* the original casts with __RTDynamicCast to CEntityEvent (a failure throws); the rebuilt class has no runtime type data,
+           so the class id (virtual slot 0 of every persistent object) is compared */
+        auto *const record = static_cast<game::tasks::CEntityEvent *>(object);
+        if (record != nullptr && record->ReturnGlobal62C724() != GAME_VAR(int32_t, 0x0062C724u))
+            game::persistence::ThrowInvalidEntityVersion();
         /* std::vector insert (thiscall on the record array, position, count 1, the value; ret 0xC) at the end */
         game::tasks::CEntityEvent::InsertN(
             *reinterpret_cast<msvc6::Vector<game::tasks::CEntityEvent> *>(&tail.recordsAllocator),
             reinterpret_cast<game::tasks::CEntityEvent *>(tail.recordsEnd), 1u,
-            static_cast<const game::tasks::CEntityEvent *>(record));
+            record);
     }
 }
 

@@ -27,6 +27,7 @@
 #include "game/map/MapPosition.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/CWalkingBase.hpp"
 #include "game/movement/WalkFrame.hpp"
 #include "game/movement/WalkKinds.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -52,13 +53,9 @@ game::map::CellIndex CWalking::CellOf(game::map::MapPosition at)
     return game::map::Landscape::Get().Index(at);
 }
 
-int CWalking::CallCellFlagClear(int cell)           /* slot 5, ret 4: a bool in al, the original tests al */
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 5))(this, cell) & 0xFF;
-}
 /* the waypoint is one step away and the walker on the next cell is entitled to it (0x523F9C to 0x523FFF): true when
    the state becomes 9 (the caller stops the step); false when the waypoint check failed */
-static bool WaypointNear(CWalking *w, game::map::MapPosition arg)
+static bool WaypointNear(CWalkingBase *w, game::map::MapPosition arg)
 {
     const game::map::MapPosition wpAt(w->waypoint);
     const game::map::MapPosition argAt(arg);
@@ -86,9 +83,9 @@ static bool WaypointNear(CWalking *w, game::map::MapPosition arg)
 
 /* the common end of states 6 (0x5240CA): the waypoint is not a wall (slot 5), else the walker waits or is blocked;
    dir is the direction of the step (edi in the original, the value the call returns) */
-static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir);
+static bool WalkCommon(CWalkingBase *w, WalkFrame &f, int &ret, int dir);
 
-static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir)
+static bool WalkCommon(CWalkingBase *w, WalkFrame &f, int &ret, int dir)
 {
     if (WalkEndHandler walkEnd = WalkKinds::WalkEnd(w->kind))   /* 0x5240CA: the kind's own end of state 6 (the ship's is 0x5245A7) */
         return walkEnd(w, f, ret, dir);
@@ -108,7 +105,7 @@ static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir)
 }
 
 /* the walker is not at its waypoint (0x52407B): the direction from the position to the waypoint, if one step */
-static bool WalkAway(CWalking *w, WalkFrame &f, int &ret)
+static bool WalkAway(CWalkingBase *w, WalkFrame &f, int &ret)
 {
     const game::map::MapPosition wpAt(w->waypoint);
     const game::map::MapPosition argAt(f.arg);
@@ -123,7 +120,7 @@ static bool WalkAway(CWalking *w, WalkFrame &f, int &ret)
 }
 
 /* state 6 at the waypoint or after a failed check (0x524024): the next direction comes from the back-step buffer */
-static bool WalkWaypoint(CWalking *w, WalkFrame &f, int &ret)
+static bool WalkWaypoint(CWalkingBase *w, WalkFrame &f, int &ret)
 {
     if (static_cast<int>(w->waypoint) != static_cast<int>(f.arg))
         return WalkAway(w, f, ret);
@@ -140,7 +137,7 @@ static bool WalkWaypoint(CWalking *w, WalkFrame &f, int &ret)
 }
 
 /* state 6 (0x523F33) */
-static bool State6(CWalking *w, WalkFrame &f, int &ret)
+static bool State6(CWalkingBase *w, WalkFrame &f, int &ret)
 {
     if (!f.wayFailed) {
         int count = w->stepCount + 1;    /* 0x523F3F */
@@ -172,7 +169,7 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
 }
 
 /* state 8 (0x52415C): FindPath from the position to the goal into the path buffer at +0x48 */
-static bool State8(CWalking *w, WalkFrame &f, int &ret)
+static bool State8(CWalkingBase *w, WalkFrame &f, int &ret)
 {
     int r = game::astar::AStarTiling::FindPath(f.arg, w->goal14, reinterpret_cast<uint8_t *>(&w->pathGoal),
                                   (unsigned)w->stateFlags);
@@ -199,7 +196,7 @@ static bool State8(CWalking *w, WalkFrame &f, int &ret)
 
 /* the search for the next position (0x5243A6 to 0x52448D): slot 17 from the position to the target; then the waypoint,
    the spread of the job list and state 6, or state 7 at the first failure and state 1 at the second */
-static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
+static bool WalkSearch(CWalkingBase *w, WalkFrame &f, int &ret)
 {
     const game::map::MapPosition target = (static_cast<int>(w->nextPos) == static_cast<int>(w->goal14)) ? w->goal : w->nextPos;   /* 0x5243A6 */
     int ok = w->CallSearch(f.arg, target, &w->backCount) & 0xFF;     /* 0x5243C4 */
@@ -233,7 +230,7 @@ static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
 }
 
 /* state 9 (0x5241D5) */
-static bool State9(CWalking *w, WalkFrame &f, int &ret)
+static bool State9(CWalkingBase *w, WalkFrame &f, int &ret)
 {
     if (w->jobSpreadPosition != 0) {                /* 0x5241DA */
         if (w->linkPrev == 0 && w->linkNext != 0) {   /* 0x5241FA */
@@ -328,7 +325,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
 }
 
 /* the step of the state of the walker (0x523F20: the jump table; a state above 9 is state 1 here) */
-static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
+static bool WalkStep(CWalkingBase *w, WalkFrame &f, int &ret)
 {
     int st = w->State();
     if ((uint32_t)st > 9) {
@@ -393,7 +390,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
 }
 
 /* 0x523EA0 (thiscall, one argument; ret 4) */
-int CWalking::Walk(game::map::MapPosition pos)
+int CWalkingBase::Walk(game::map::MapPosition pos)
 {
     WalkFrame f;
     f.arg = pos;
@@ -423,5 +420,5 @@ int CWalking::Walk(game::map::MapPosition pos)
 
 int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos)
 {
-    return self->Walk(game::map::MapPosition(pos));
+    return static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::Walk(game::map::MapPosition(pos));
 }

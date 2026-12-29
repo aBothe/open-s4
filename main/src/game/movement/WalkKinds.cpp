@@ -12,12 +12,12 @@ WalkConstructor WalkKinds::sConstructors[WalkKinds::KIND_COUNT];
 WalkEndHandler WalkKinds::sWalkEnd[WalkKinds::KIND_COUNT];
 
 /* the parent's constructors in the table's form (the catapult takes no argument) */
-static CWalking *ConstructNormal(CWalking *self, int arg) { return CWalkingNormal::Construct(self, arg); }
-static CWalking *ConstructWorker(CWalking *self, int arg) { return CWalkingWorker::Construct(self, arg); }
+static CWalking *ConstructNormal(CWalking *self, int arg) { return new (self) CWalkingNormal(arg); }
+static CWalking *ConstructWorker(CWalking *self, int arg) { return new (self) CWalkingWorker(arg); }
 static CWalking *ConstructCatapult(CWalking *self, int arg)
 {
     (void)arg;
-    return CWalkingCatapult::Construct(self);
+    return new (self) CWalkingCatapult();
 }
 
 void WalkKinds::RegisterBuiltin()

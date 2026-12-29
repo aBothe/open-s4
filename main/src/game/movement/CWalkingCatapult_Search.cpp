@@ -27,9 +27,8 @@ namespace movement {
 } /* namespace game */
 
 /* 0x525090 (thiscall, three arguments; ret 0xC). The original ignores the object pointer in ECX. */
-int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
+int game::movement::CWalkingCatapult::Search(int start, int goal, uint8_t *out)
 {
-    (void)self;
     const int W = game::map::Landscape::Get().Size();
     int cell0 = (start >> 16) * W + (start & 0xFFFF);     /* 0x52509C: y * W + x of the start position */
 
@@ -56,4 +55,9 @@ int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int 
         }
     }
     return result;
+}
+
+int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
+{
+    return static_cast<game::movement::CWalkingCatapult *>(self)->CWalkingCatapult::Search(start, goal, out);
 }

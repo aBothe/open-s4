@@ -212,9 +212,9 @@ static int WinMainTryBody(HINSTANCE hInstance)
     }
 
     game::info::CInstallationInfo *const installationInfo = (&game::info::CInstallationInfo::Instance());
-    util::SAppGlobals::DisplayValue0() = static_cast<int>(installationInfo->CallLoadStartupConfigs());
-    util::SAppGlobals::DisplayValue1() = static_cast<int>(installationInfo->CallRunStartResources());
-    util::SAppGlobals::DisplayValue2() = static_cast<int>(installationInfo->CallLoadStartupGfx());
+    util::SAppGlobals::DisplayValue0() = static_cast<int>(installationInfo->LoadStartupConfigs());
+    util::SAppGlobals::DisplayValue1() = static_cast<int>(installationInfo->RunStartResources());
+    util::SAppGlobals::DisplayValue2() = static_cast<int>(installationInfo->LoadStartupGfx());
 
     S4R_RegisterConfigTables();
     S4R_ReadSettings();

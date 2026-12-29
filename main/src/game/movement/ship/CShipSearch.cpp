@@ -14,6 +14,7 @@
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/ship/CShipSearch.hpp"
+#include "game/movement/ship/CWalkingShip.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/movement/ship/CShipRegistryLeaves.hpp"
 #include "game/movement/ship/CShipCoast.hpp"
@@ -84,10 +85,14 @@ int CShipSearch::Search(game::map::MapPosition start, game::map::MapPosition goa
 }
 }
 
+int game::movement::ship::CWalkingShip::Search(int start, int goal, uint8_t *out)
+{
+    return game::movement::ship::CShipSearch::Search(game::map::MapPosition(start), game::map::MapPosition(goal), out);
+}
+
 int CC_THISCALL S4R_CWalkingShip_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
 {
-    (void)self;
-    return game::movement::ship::CShipSearch::Search(game::map::MapPosition(start), game::map::MapPosition(goal), out);
+    return static_cast<game::movement::ship::CWalkingShip *>(self)->CWalkingShip::Search(start, goal, out);
 }
 
 int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell)

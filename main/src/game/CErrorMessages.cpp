@@ -1,16 +1,34 @@
 /* game/CErrorMessages.cpp - CErrorMessages::Text (0x4E3AF0), see game/CErrorMessages.hpp */
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "game/CErrorMessages.hpp"
 #include "BBSupportImports.h"
 
 #define ERROR_MESSAGE_TABLE ((const CErrorMessages::Entry *)0x00654544u)
 
-const char *CC_STDCALL CErrorMessages::Text(const uint32_t *code)
+namespace {
+/* the object's storage (the original's global at 0x7B8B3C, moved here): zeroed, and the constructor sets the vptr */
+alignas(8) uint8_t s_errorMessagesStorage[sizeof(CErrorMessages)];
+} /* namespace */
+
+CErrorMessages *CErrorMessages::Instance()
+{
+    return reinterpret_cast<CErrorMessages *>(s_errorMessagesStorage);
+}
+
+/* 0x4E3AF0 (see the header) */
+const char *CErrorMessages::Text(const uint32_t *code)
 {
     uint32_t value = *code;
     int index = ((int)value == 1) ? 1 : 0;
     return ERROR_MESSAGE_TABLE[index].text;
+}
+
+/* 0x4E3AF0 (slot 0; thiscall, one stack argument; ret 4) */
+const char *CC_THISCALL S4R_CErrorMessages_Text(CErrorMessages *self, const uint32_t *code)
+{
+    const char *const r = self->CErrorMessages::Text(code);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 /* 0x4E3AE0 */
@@ -26,16 +44,10 @@ uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code)
     return r;
 }
 
-/* 0x4E3B20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-void CErrorMessages::SetVtableOnly()
+/* 0x4E3B20 (cdecl, no arguments; ret 0): constructs the object at Instance(); the vptr is the class's own */
+void CErrorMessages::ConstructInstance()
 {
-    StoreVtable(Instance(), reinterpret_cast<const void *>(kVtable));
-}
-
-void CC_CDECL S4R_CErrorMessages_SetVtableOnly()
-{
-    CErrorMessages::SetVtableOnly();
-    S4R_NO_TAIL_JUMP();
+    new (Instance()) CErrorMessages;
 }
 
 namespace {

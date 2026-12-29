@@ -43,13 +43,13 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "game/ai/darktribe/CAIShaman.hpp"
 
-/* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+/* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else (the placement constructor
+   keeps every field) */
 void game::ai::darktribe::CAIShaman::SetVtableOnly()
 {
-    StoreVtable(&game::ai::darktribe::CAIShaman::Instance(), reinterpret_cast<const void *>(game::ai::darktribe::CAIShaman::kVtable));
+    ::new (&game::ai::darktribe::CAIShaman::Instance()) game::ai::darktribe::CAIShaman(KeepFields{});
 }
 
 void CC_CDECL S4R_CAIShaman_SetVtableOnly()
@@ -413,9 +413,9 @@ bool CAIShaman::Search(uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, 
 using game::ai::darktribe::CAIShaman;
 static CAIShaman *Shaman(void *self) { return static_cast<CAIShaman *>(self); }
 
-bool CC_THISCALL S4R_CAIShaman_Slot0(void *self, uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, uint32_t anyCell) { return Shaman(self)->Search(kind, flags, xp, yp, anyCell); }
-bool CC_THISCALL S4R_CAIShaman_SearchByMask(void *self, uint32_t kind, uint32_t radius, int32_t *x, int32_t *y) { return Shaman(self)->SearchByMask(kind, radius, x, y); }
-uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32_t *y0p, uint32_t kind) { return Shaman(self)->NearestObject(x0p, y0p, kind); }
+bool CC_THISCALL S4R_CAIShaman_Slot0(void *self, uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, uint32_t anyCell) { return Shaman(self)->CAIShaman::Search(kind, flags, xp, yp, anyCell); }
+bool CC_THISCALL S4R_CAIShaman_SearchByMask(void *self, uint32_t kind, uint32_t radius, int32_t *x, int32_t *y) { return Shaman(self)->CAIShaman::SearchByMask(kind, radius, x, y); }
+uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32_t *y0p, uint32_t kind) { return Shaman(self)->CAIShaman::NearestObject(x0p, y0p, kind); }
 int32_t CC_THISCALL S4R_CAIShaman_BlockScore(void *self, int32_t x, int32_t y) { return Shaman(self)->BlockScore(x, y); }
-uint32_t CC_THISCALL S4R_CAIShaman_FindNearby(void *self, int32_t *xp, int32_t *yp, uint32_t kind) { return Shaman(self)->FindNearby(xp, yp, kind); }
+uint32_t CC_THISCALL S4R_CAIShaman_FindNearby(void *self, int32_t *xp, int32_t *yp, uint32_t kind) { return Shaman(self)->CAIShaman::FindNearby(xp, yp, kind); }
 void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key, int32_t *xOut, int32_t *yOut, int32_t *bestScore, uint32_t anyCell) { Shaman(self)->ScanChain(kind, key, xOut, yOut, bestScore, anyCell); }

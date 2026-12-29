@@ -108,11 +108,6 @@
     X(CDarkTribe_Slot6, 0x48EE30, "wrapper:CDarkTribe::CallSlot6") \
     X(CGroupMgr_ValueAt68, 0x474650, "wrapper:CGroupMgr::CallValueAt68") \
     X(CGroupMgr_AddressAt6C, 0x474680, "wrapper:CGroupMgr::CallAddressAt6C") \
-    X(CInstallationInfo_LoadStartupConfigs, 0x4E1350, "wrapper:CInstallationInfo::CallLoadStartupConfigs") \
-    X(CInstallationInfo_RunStartResources, 0x4E13D0, "wrapper:CInstallationInfo::CallRunStartResources") \
-    X(CInstallationInfo_LoadStartupGfx, 0x4E1390, "wrapper:CInstallationInfo::CallLoadStartupGfx") \
-    X(CInstallationInfo_CheckInstallation, 0x4E1920, "wrapper:CInstallationInfo::CallCheckInstallation") \
-    X(CErrorMessages_Text, 0x4E3AF0, "wrapper:CErrorMessages::CallText") \
     X(CAIShaman_SearchByMask, 0x514360, "wrapper:CAIShaman::CallSearchByMask") \
     X(CAIShaman_NearestObject, 0x5143C0, "wrapper:CAIShaman::CallNearestObject") \
     X(CAIShaman_FindNearby, 0x5144C0, "wrapper:CAIShaman::CallFindNearby")

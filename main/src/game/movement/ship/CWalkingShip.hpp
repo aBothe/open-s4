@@ -3,7 +3,7 @@
 #define S4R_CWALKINGSHIP_HPP
 
 #include "msvc6.h"
-#include "game/movement/CWalking.hpp"
+#include "game/movement/CWalkingBase.hpp"
 #include "game/movement/WalkFrame.hpp"
 
 /* CWalkingShip.cpp */
@@ -12,22 +12,24 @@ namespace game {
 namespace movement {
 namespace ship {
 
-class CWalkingShip {
+class CWalkingShip final : public CWalkingBase {
 public:
     /* 0x5253C0 (fastcall, no argument): the walker of the ship kind (RTTI CWalkingShip, vtable 0x5F94AC); kind 4, the int at +0x34 is 0x100 */
-    static CWalking *Construct(CWalking *self);
-    /* 0x525410 (thiscall, one argument): the deleting destructor of CWalkingShip (vtable 0x5F94AC): the base
-       destructor, then free when bit 0 of flags is set */
-    static void *DeletingDestructor(CWalking *self, int flags);
-    /* 0x5254D0 (thiscall, two arguments: pos, b; ret 8; slot 4): the ship's neighbour scan, see CWalkingShip_Scan.cpp */
-    static int Scan(CWalking *self, int pos, int b);
+    CWalkingShip();
     /* 0x525400 (thiscall, no argument; slot 15): the kind of the ship, 4 */
-    static int Kind();
+    int Kind() override;
+    /* 0x5254D0 (thiscall, two arguments: pos, b; ret 8; slot 4): the ship's neighbour scan, see CWalkingShip_Scan.cpp */
+    int Scan(game::map::MapPosition pos, int b) override;
     /* 0x525440 (thiscall, one argument; slot 5): 1 when (the cell's word at 0xA094C8 & 0xC300) is 0xC000, i.e. bits 14
        and 15 are set and bits 8 and 9 are clear */
-    static int CellFlagClear(CWalking *self, int cell);
+    int CellFlagClear(int cell) override;
     /* 0x525470 (thiscall, one argument; slot 6): 1 when bit 11 of the cell's word at 0xA094C8 is clear */
-    static int CellClosed(CWalking *self, int cell);
+    int CellClosed(int cell) override;
+    /* 0x525490 (thiscall, three arguments; ret 0xC; slot 17): the ship's search, see CShipSearch.cpp */
+    int Search(int start, int goal, uint8_t *out) override;
+    /* 0x525410 (thiscall, one argument): the deleting destructor of CWalkingShip (vtable 0x5F94AC): the destructor, then
+       free when bit 0 of flags is set. Returns this */
+    void *DeletingDestructor(int flags);
     /* the ship's end of state 6 (0x5245A7, CWalkingShip_Walk.cpp): the end handler of kind 4 in the walker kinds table */
     static bool WalkEnd(CWalking *w, WalkFrame &f, int &ret, int dir);
     /* registers the ship kind (4) in the walker kinds table (WalkKinds.hpp): its constructor and its end handler; DllMain calls it at startup */

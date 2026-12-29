@@ -1,10 +1,11 @@
-/* game/info/CInstallationInfo.hpp - CInstallationInfo (RTTI, vtable 0x5DBCA0): the installation check and the start-up file
-   loads. The one object is the global at 0x7B89EC (its constructor, 0x4E1990, stores the vtable, reached through a static
-   initializer at 0x4E1980); the object has no data of its own.
+/* game/info/CInstallationInfo.hpp - CInstallationInfo (RTTI, vtable 0x5DBCA0 in the original): the installation check and the
+   start-up file loads. The one object is kept in DLL storage (Instance()); the original's global at 0x7B89EC is moved there
+   (engine/MovedGlobals.cpp). ConstructInstance (the original constructor, 0x4E1990) is run by the start-up code. The object
+   has no data of its own.
 
-   Vtable: slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390),
-   slot 3 CheckInstallation (0x4E1920, ret 4, rebuilt). The dword after slot 3 (0x5DBCAC+4) is 1, not code, and the RTTI
-   object locator of the vtable is at 0x5DBC9C.
+   Virtual methods, in the original's vtable order: slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0),
+   slot 2 LoadStartupGfx (0x4E1390), slot 3 CheckInstallation (0x4E1920, ret 4). The dword after slot 3 in the original is 1,
+   not code, and there is no destructor slot.
 
    What is rebuilt here: the slots 0 to 3, the two helpers the slots 0 to 2 call, LoadConfigFile (0x4E11F0) and LoadGfxIndex
    (0x4E1250), and the file routine they call, FileRoutine (0x4E0F60: a file read whose Adler-32 is the flag accumulator).
@@ -14,32 +15,33 @@
 #define S4R_CINSTALLATIONINFO_HPP
 
 #include "msvc6.h"
-#include "WrapperTrace.hpp"
 
 namespace game::info {
 
-#define VTBL_CInstallationInfo  ((const void *)0x005DBCA0u)
-
 class CInstallationInfo {
 public:
-    const void *vtable;   /* +0x00: VTBL_CInstallationInfo (the constructor stores it); the object has no other data */
+    /* 0x4E1350 (virtual, slot 0; thiscall, ret 0): for each entry of the config table at 0x5DB980 (ends at a null name) whose
+       byte at +4 is set, LoadConfigFile(name, checksum); the checksum starts at 1 and is returned. */
+    virtual uint32_t LoadStartupConfigs();
 
-    /* The one object, at its fixed address (0x7B89EC). */
-    static CInstallationInfo &Instance() { alignas(4) static uint8_t storage[4]{}; return reinterpret_cast<CInstallationInfo &>(storage); }
+    /* 0x4E13D0 (virtual, slot 1; thiscall, ret 0): the file routine (0x4E0F60) on Script\Internal\StartResources.txt with flag 1;
+       returns it. */
+    virtual uint32_t RunStartResources();
 
-    /* 0x4E1990 (thiscall, ret 0): the constructor; stores the vtable. */
-    void Construct();
+    /* 0x4E1390 (virtual, slot 2; thiscall, ret 0): for each entry of the graphics table at 0x5DBA40 (ends at a negative index)
+       whose byte at +4 is set, LoadGfxIndex(index, checksum); the checksum starts at 1 and is returned. */
+    virtual uint32_t LoadStartupGfx();
 
-    /* slot 0, 0x4E1350 (thiscall, ret 0): for each entry of the config table at 0x5DB980 (ends at a null name) whose byte
-       at +4 is set, LoadConfigFile(name, checksum); the checksum starts at 1 and is returned. */
-    __attribute__((noinline)) uint32_t LoadStartupConfigs();
+    /* 0x4E1920 (virtual, slot 3; thiscall, one stack argument; ret 4): the installation check. Runs the config table check, the
+       graphics table check and the script check (game/InstallationCheck.hpp, all with the flags), traces the result, then the
+       Gfx\34 check (CheckGfx34); returns the AND of the three results. */
+    virtual bool CheckInstallation(int flags);
 
-    /* slot 1, 0x4E13D0 (thiscall, ret 0): the file routine (0x4E0F60) on Script\Internal\StartResources.txt with flag 1; returns it. */
-    __attribute__((noinline)) uint32_t RunStartResources();
+    /* The one object, in DLL storage. */
+    static CInstallationInfo &Instance();
 
-    /* slot 2, 0x4E1390 (thiscall, ret 0): for each entry of the graphics table at 0x5DBA40 (ends at a negative index) whose
-       byte at +4 is set, LoadGfxIndex(index, checksum); the checksum starts at 1 and is returned. */
-    __attribute__((noinline)) uint32_t LoadStartupGfx();
+    /* 0x4E1990 (cdecl, no arguments; ret 0): constructs the object at Instance(); the start-up code runs it once. */
+    static void ConstructInstance();
 
     /* 0x4E11F0 (cdecl, name and flags; ret 0): an empty or null name returns flags; otherwise the file routine on
        "Config\<name>.cfg" with flags. */
@@ -72,52 +74,14 @@ public:
        0x78 and 0x3B over each record of the form A1 00 1E 00. The original's bugs are kept: the attribute result is not
        checked, the handle is tested against 0 not -1, and a wrong size returns without CloseHandle. */
     static void CheckGfx34();
-
-    /* slot 3, 0x4E1920 (thiscall, one stack argument; ret 4): the installation check. Runs the config table check, the
-       graphics table check and the script check (game/InstallationCheck.hpp, all with the flags), traces the result, then
-       the Gfx\34 check (CheckGfx34); returns the AND of the three results. */
-    __attribute__((noinline)) bool CheckInstallation(int flags);
-
-    /* The vtable slots 0 to 3 (the callers use them through the object at 0x7B89EC, one body each: vtcmp.py); one wrapper each
-       (WrapperTrace.hpp): the vtable slot is called when S4R_WRAPPER_VIRTUAL is set, otherwise the member. */
-    uint32_t CallLoadStartupConfigs()
-    {
-        S4R_COUNT_WRAPPER(CInstallationInfo_LoadStartupConfigs);
-        if (S4R_WRAPPER_VIRTUAL(CInstallationInfo_LoadStartupConfigs))
-            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 0))(this);
-        return LoadStartupConfigs();
-    }
-    uint32_t CallRunStartResources()
-    {
-        S4R_COUNT_WRAPPER(CInstallationInfo_RunStartResources);
-        if (S4R_WRAPPER_VIRTUAL(CInstallationInfo_RunStartResources))
-            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this);
-        return RunStartResources();
-    }
-    uint32_t CallLoadStartupGfx()
-    {
-        S4R_COUNT_WRAPPER(CInstallationInfo_LoadStartupGfx);
-        if (S4R_WRAPPER_VIRTUAL(CInstallationInfo_LoadStartupGfx))
-            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 2))(this);
-        return LoadStartupGfx();
-    }
-    bool CallCheckInstallation(int flags)
-    {
-        S4R_COUNT_WRAPPER(CInstallationInfo_CheckInstallation);
-        if (S4R_WRAPPER_VIRTUAL(CInstallationInfo_CheckInstallation))
-            return reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(this, 3))(this, flags);
-        return CheckInstallation(flags);
-    }
 };
 
 static_assert(sizeof(CInstallationInfo) == 4, "CInstallationInfo is the vtable pointer only");
-static_assert(offsetof(CInstallationInfo, vtable) == 0x00, "CInstallationInfo::vtable");
 static_assert(sizeof(CInstallationInfo::Gfx34Entry) == 0x14, "CInstallationInfo::Gfx34Entry is 0x14 bytes");
 
 } /* namespace game::info */
 
 /* hook entry points (CInstallationInfo.cpp) */
-void S4R_CInstallationInfo_Construct(void); /* 0x4E1990: no this (see the .cpp) */
 uint32_t CC_THISCALL S4R_CInstallationInfo_LoadStartupConfigs(game::info::CInstallationInfo *self); /* 0x4E1350 (slot 0, ret 0) */
 uint32_t CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallationInfo *self);  /* 0x4E13D0 (slot 1, ret 0) */
 uint32_t CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self);     /* 0x4E1390 (slot 2, ret 0) */

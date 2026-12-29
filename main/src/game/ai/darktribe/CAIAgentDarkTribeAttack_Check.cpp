@@ -76,11 +76,11 @@ namespace game::ai::darktribe {
 /* the attack finder (the manager at 0x65FE28, see CShamanRole::Manager): slot 1 (player, mode, &x, &y), slot 2 (&x, &y, score),
    slot 3 (&x, &y, 2); all thiscall. Slot 1 returns al, the others eax. */
 #define AI_DT_CHECK_FINDER_1(mgr, p, mode, x, y) \
-    (static_cast<game::ai::darktribe::CAIShaman *>(mgr)->CallSearchByMask((p), (mode), reinterpret_cast<int32_t *>(x), reinterpret_cast<int32_t *>(y)))
+    (static_cast<game::ai::darktribe::CAIShaman *>(mgr)->SearchByMask((p), (mode), reinterpret_cast<int32_t *>(x), reinterpret_cast<int32_t *>(y)))
 #define AI_DT_CHECK_FINDER_2(mgr, x, y, score) \
-    (static_cast<game::ai::darktribe::CAIShaman *>(mgr)->CallNearestObject(reinterpret_cast<int32_t *>(x), reinterpret_cast<int32_t *>(y), (score)))
+    (static_cast<game::ai::darktribe::CAIShaman *>(mgr)->NearestObject(reinterpret_cast<int32_t *>(x), reinterpret_cast<int32_t *>(y), (score)))
 #define AI_DT_CHECK_FINDER_3(mgr, x, y, mode) \
-    (static_cast<game::ai::darktribe::CAIShaman *>(mgr)->CallFindNearby(reinterpret_cast<int32_t *>(x), reinterpret_cast<int32_t *>(y), (mode)))
+    (static_cast<game::ai::darktribe::CAIShaman *>(mgr)->FindNearby(reinterpret_cast<int32_t *>(x), reinterpret_cast<int32_t *>(y), (mode)))
 
 /* 0x502840 (thiscall, ret 0; returns the signed count or 1 / -1, see the file header) */
 int32_t CAIAgentDarkTribeAttack::Check()
