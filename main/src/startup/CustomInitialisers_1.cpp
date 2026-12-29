@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_1.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them), first part; see CustomInitialisers_2.cpp. */
 
+#include "config/CConfigManager.hpp"
 #include "util/SSystemInfo.hpp"
 #include "game/LobbyScreenState.hpp"
 #include "game/CPlayerManager.hpp"
@@ -114,7 +115,7 @@ void CC_CDECL Destroy_004E8040()
     static uint8_t destroyed = 0; /* bit 0x40 of 0x7B8B73 */
     if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&destroyed), 0x40))
         return;
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B8BA8u, 16, 9, msvcp_wstring_dtor);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(config::CConfigManager::AiNames()), 16, 9, msvcp_wstring_dtor);
 }
 
 /* 0x004F1010 (cdecl, no arguments; ret 0): once per run, 9 CPlayerGameData elements of 0x90 bytes at 0x7D1B60 are destroyed */

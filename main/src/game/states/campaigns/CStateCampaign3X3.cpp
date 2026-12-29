@@ -132,7 +132,7 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
         }
 
         /* the byte of campaign n is at 4 * (n - 1) of the 16 bytes */
-        ((uint8_t *)0x007B8D0Cu)[campaign * 4] = (uint8_t)missionsWon;
+        CStateCampaign3X3::MiscData01()[4 * campaign - 4] = (uint8_t)missionsWon;
         const unsigned crc = S4R_Crc16Swapped(CStateCampaign3X3::MiscData01(), 16);
         CStateCampaign3X3::MiscData01()[3] = (uint8_t)crc;
         CStateCampaign3X3::MiscData01()[6] = (uint8_t)(crc >> 8);

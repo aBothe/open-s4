@@ -18,10 +18,10 @@ public:
     static uint8_t &FrameInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
     static DWORD &LastRender() { static DWORD value{}; return value; }
     static int &Flag() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_WebHelpMode); } /* selects CopyText_7B8C98 / 7B8C38 (flag set) or 7B8B88 / 7B8CF0 */
-    static msvc6::MsvcString &TextA() { return GAME_VAR(msvc6::MsvcString, 0x007B8C38u); }
-    static msvc6::MsvcString &TextB() { return GAME_VAR(msvc6::MsvcString, 0x007B8C98u); }
-    static msvc6::MsvcString &TextC() { return GAME_VAR(msvc6::MsvcString, 0x007B8B88u); }
-    static msvc6::MsvcString &TextD() { return GAME_VAR(msvc6::MsvcString, 0x007B8CF0u); }
+    static msvc6::MsvcString &TextA() { return *::config::CConfigManager::HelpUrlEnglish(); }
+    static msvc6::MsvcString &TextB() { return *::config::CConfigManager::HelpUrlGerman(); }
+    static msvc6::MsvcString &TextC() { return *::config::CConfigManager::NormUrlEnglish(); }
+    static msvc6::MsvcString &TextD() { return *::config::CConfigManager::NormUrlGerman(); }
 
     explicit CStateLobbyMultiplayerType(int unused);         /* 0x4d3a70 (the factory passes one unused int) */
     ~CStateLobbyMultiplayerType() override;                  /* 0x4d3b00 (deleting: 0x4d3ae0) */

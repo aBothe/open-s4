@@ -1909,7 +1909,7 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_196();
     S4R_StaticStringInit_4E7F70(0);
     msvc6::AtExit(S4R_StaticString_4E7FA0);
-    startup::CallStandard(S4R_EhVectorConstructorIterator, 0x007B8BA8u, 16, 9, IAT_PTR(0x005C139Cu), IAT_PTR(0x005C1410u));
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(config::CConfigManager::AiNames()), 16, 9, IAT_PTR(0x005C139Cu), IAT_PTR(0x005C1410u));
     msvc6::AtExit(Destroy_004E8040);
     S4R_StaticStringInit_4E8080(0);
     msvc6::AtExit(S4R_StaticString_4E80B0);

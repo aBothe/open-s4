@@ -94,22 +94,21 @@ public:
     static int &MP3UserFolder() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_MP3UserFolder); }
     static int &ExtendedTooltip() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_ExtendedTooltip); }
     static int &PopupAllMsgs() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_PopupAllMsgs); }
-    /* 0x4BDAE0 (cdecl, one argument: the result; ret 0; returns the result): a copy of the player name (g_playerNameW at 0x7B8D00,
-       set by S4R_SetPlayerName) as a std::wstring: the allocator byte, then assign(name, 0, npos) */
+    /* 0x4BDAE0 (cdecl, one argument: the result; ret 0; returns the result): a copy of the player name (PlayerNameW(), set by S4R_SetPlayerName) as a std::wstring: the allocator byte, then assign(name, 0, npos) */
     static msvc6::MsvcWString *CC_CDECL CopyPlayerName(msvc6::MsvcWString *out);
     /* the player's name (wide), set by S4R_SetPlayerName (CConfigManager.cpp) */
-    static msvc6::MsvcWString *PlayerNameW() { return reinterpret_cast<msvc6::MsvcWString *>(0x007B8D00u); }
+    static msvc6::MsvcWString *PlayerNameW() { alignas(4) static uint8_t storage[sizeof(msvc6::MsvcWString)]{}; return reinterpret_cast<msvc6::MsvcWString *>(storage); } /* 0x7B8D00 */
     /* [9]: "(AI) " + AINAMES.Player1..9 (16-byte entries); AiNamesEnd() is the end of the table */
-    static msvc6::MsvcWString *AiNames() { return reinterpret_cast<msvc6::MsvcWString *>(0x007B8BA8u); }
-    static msvc6::MsvcWString *AiNamesEnd() { return reinterpret_cast<msvc6::MsvcWString *>(0x007B8C38u); }
-    /* the URLs read from Web.cfg and MISCDATA1 (ReadUrl in CConfigManager.cpp); the strings at 0x7B8C38 and 0x7B8C98 etc.
-       are the same memory as the lobby's TextA..TextD (game/states/lobby/CStateLobbyMultiplayerType.hpp) */
-    static msvc6::MsvcString *HelpUrlEnglish() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8C38u); }
-    static msvc6::MsvcString *NormUrlEnglish() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8B88u); }
-    static msvc6::MsvcString *HelpUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8C98u); }
-    static msvc6::MsvcString *NormUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8CF0u); }
-    static msvc6::MsvcString *ManualUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E10u); }
-    static msvc6::MsvcString *TipsUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E50u); }
+    static msvc6::MsvcWString *AiNames() { alignas(4) static uint8_t storage[9 * sizeof(msvc6::MsvcWString)]{}; return reinterpret_cast<msvc6::MsvcWString *>(storage); } /* 0x7B8BA8 */
+    static msvc6::MsvcWString *AiNamesEnd() { return AiNames() + 9; }
+    /* the URLs read from Web.cfg and MISCDATA1 (ReadUrl in CConfigManager.cpp); HelpUrl* and NormUrl* are
+       also the lobby's TextA..TextD (game/states/lobby/CStateLobbyMultiplayerType.hpp) */
+    static msvc6::MsvcString *HelpUrlEnglish() { alignas(4) static uint8_t storage[sizeof(msvc6::MsvcString)]{}; return reinterpret_cast<msvc6::MsvcString *>(storage); } /* 0x7B8C38 */
+    static msvc6::MsvcString *NormUrlEnglish() { alignas(4) static uint8_t storage[sizeof(msvc6::MsvcString)]{}; return reinterpret_cast<msvc6::MsvcString *>(storage); } /* 0x7B8B88 */
+    static msvc6::MsvcString *HelpUrlGerman() { alignas(4) static uint8_t storage[sizeof(msvc6::MsvcString)]{}; return reinterpret_cast<msvc6::MsvcString *>(storage); } /* 0x7B8C98 */
+    static msvc6::MsvcString *NormUrlGerman() { alignas(4) static uint8_t storage[sizeof(msvc6::MsvcString)]{}; return reinterpret_cast<msvc6::MsvcString *>(storage); } /* 0x7B8CF0 */
+    static msvc6::MsvcString *ManualUrl() { alignas(4) static uint8_t storage[sizeof(msvc6::MsvcString)]{}; return reinterpret_cast<msvc6::MsvcString *>(storage); } /* 0x7B8E10 */
+    static msvc6::MsvcString *TipsUrl() { alignas(4) static uint8_t storage[sizeof(msvc6::MsvcString)]{}; return reinterpret_cast<msvc6::MsvcString *>(storage); } /* 0x7B8E50 */
     /* 0x4EBF10 (cdecl, no arguments; plain ret): stores 0 in Fullscreen and MusicEnabled (GAMESETTINGS) and in ShowVideos
        (ADVGAMESETTINGS), through the entries of Current() (virtual slot 8 of each entry). The callers are not known; the name
        says what it stores (CConfigManager_ZeroFullscreenMusicAndVideos.cpp) */

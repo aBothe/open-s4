@@ -3,6 +3,7 @@
  * Each original starts with `push ecx` and reads its flag byte from [esp+3]: the top byte of the incoming ecx. The
  * static-initialiser wrappers do not set ecx to a fixed value, so the thunks read it from their register argument.
  */
+#include "config/CConfigManager.hpp"
 #include "CInputProcessor.hpp"
 #include "util/ConstructorInitialise.hpp"
 #include "util/StaticStrings.hpp"
@@ -34,49 +35,49 @@ void CC_THISCALL S4R_StaticStringInit_4A96A0(uintptr_t registerValue)
 /* 0x4E7F70 (thiscall, the flag from ecx; ret 0): the wide string at 0x7B8D00 */
 void CC_THISCALL S4R_StaticStringInit_4E7F70(uintptr_t registerValue)
 {
-    InitStaticWideStringAt(0x007B8D00u, registerValue);
+    InitStaticWideStringAt(reinterpret_cast<uintptr_t>(config::CConfigManager::PlayerNameW()), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E8080 (thiscall, the flag from ecx; ret 0): the string at 0x7B8C38 */
 void CC_THISCALL S4R_StaticStringInit_4E8080(uintptr_t registerValue)
 {
-    InitStaticStringAt(0x007B8C38u, registerValue);
+    InitStaticStringAt(reinterpret_cast<uintptr_t>(config::CConfigManager::HelpUrlEnglish()), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E8120 (thiscall, the flag from ecx; ret 0): the string at 0x7B8C98 */
 void CC_THISCALL S4R_StaticStringInit_4E8120(uintptr_t registerValue)
 {
-    InitStaticStringAt(0x007B8C98u, registerValue);
+    InitStaticStringAt(reinterpret_cast<uintptr_t>(config::CConfigManager::HelpUrlGerman()), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E81C0 (thiscall, the flag from ecx; ret 0): the string at 0x7B8B88 */
 void CC_THISCALL S4R_StaticStringInit_4E81C0(uintptr_t registerValue)
 {
-    InitStaticStringAt(0x007B8B88u, registerValue);
+    InitStaticStringAt(reinterpret_cast<uintptr_t>(config::CConfigManager::NormUrlEnglish()), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E8260 (thiscall, the flag from ecx; ret 0): the string at 0x7B8CF0 */
 void CC_THISCALL S4R_StaticStringInit_4E8260(uintptr_t registerValue)
 {
-    InitStaticStringAt(0x007B8CF0u, registerValue);
+    InitStaticStringAt(reinterpret_cast<uintptr_t>(config::CConfigManager::NormUrlGerman()), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E8300 (thiscall, the flag from ecx; ret 0): the string at 0x7B8E10 */
 void CC_THISCALL S4R_StaticStringInit_4E8300(uintptr_t registerValue)
 {
-    InitStaticStringAt(0x007B8E10u, registerValue);
+    InitStaticStringAt(reinterpret_cast<uintptr_t>(config::CConfigManager::ManualUrl()), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E83A0 (thiscall, the flag from ecx; ret 0): the string at 0x7B8E50 */
 void CC_THISCALL S4R_StaticStringInit_4E83A0(uintptr_t registerValue)
 {
-    InitStaticStringAt(0x007B8E50u, registerValue);
+    InitStaticStringAt(reinterpret_cast<uintptr_t>(config::CConfigManager::TipsUrl()), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 
