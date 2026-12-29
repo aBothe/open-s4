@@ -15,6 +15,7 @@
  * The owner-side calls stay original (listed at their FUN_ macros below). The owner is the sector AI; the agent works on its task
  * force `intruders` (+0x964), whose members are paired with intruding units through CAITaskForceMember::pairedId.
  */
+#include "game/PlayerTeams.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
 #include "s4.h"
@@ -231,7 +232,7 @@ SAIIntruderIterator *SAIIntruderIterator::Init(uint32_t playerId, uint32_t kind,
         this->kind = kind;
     this->value = value;
     const uint32_t entry = SAIIntruderIterator::PlayerNodeIndex(playerId);
-    uint8_t *const nodeAddr = reinterpret_cast<uint8_t *>(0x008078B0u + entry * 32u);
+    uint8_t *const nodeAddr = reinterpret_cast<uint8_t *>(::game::PlayerTeams::State().otherTeamPlayers) + entry * 32u;
     this->node = nodeAddr;
     if (*reinterpret_cast<const int32_t *>(nodeAddr) == 0) {
         this->cursor = 0;

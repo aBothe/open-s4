@@ -431,7 +431,7 @@ static uint8_t *PlayerRecord(uint32_t player)
 /* the zero-ended list of the players of a team (1-based): 0x20 bytes (eight dwords) at 0x8077B0 + (team - 1) * 0x20 */
 static const uint32_t *TeamPlayers(int team)
 {
-    return reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x008077B0u + static_cast<uint32_t>(team - 1) * 0x20u));
+    return reinterpret_cast<const uint32_t *>(::game::PlayerTeams::State().sameTeamPlayers[1] + 8 * (team - 1));
 }
 
 /* 0x485090 (cdecl, one argument (the player); ret 0): the building lists (the object at 0x6E4F80) answer ReachedFlaggedCount
@@ -593,7 +593,6 @@ const int32_t kTimeLimitMinutes = 60;
 const uint32_t kCountedKindsOffset = 0x68;
 const uint32_t kCountedKindCount = 7;
 /* one dword per player (player 1 first) at 0x8076E0: 1 is side A, any other value side B */
-const uintptr_t kPlayerSideFlags = 0x008076E0u;
 /* _ftol (the CRT thunk the original calls) */
 void *const &kFtol = s4r_slot_crt_ftol; 
 /* the whole seconds of the game time: _ftol(tick * SecondsPerTick()), the product in x87 extended precision as the original
@@ -613,7 +612,7 @@ int32_t SecondsOfTicks(uint32_t tick)
 
 bool PlayerIsSideA(int32_t player)
 {
-    return reinterpret_cast<const uint32_t *>(kPlayerSideFlags)[player - 1] == 1u;
+    return ::game::PlayerTeams::State().team[player] == 1;
 }
 } /* namespace */
 

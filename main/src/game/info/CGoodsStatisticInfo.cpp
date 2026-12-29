@@ -6,6 +6,7 @@
  */
 
 /* game/info/CGoodsStatisticInfo.cpp - the constructor and the slot 1 size function of CGoodsStatisticInfo (RTTI); the vtable and the object are in the header. */
+#include "game/PlayerTeams.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/info/CGoodsStatisticInfo.hpp"
 #include "engine/IEventEngine.hpp"
@@ -98,7 +99,7 @@ void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
         const uint32_t kind = kinds[0x68u + i];
         entry[-1] = kind;
         const uint32_t count = game::CPlayerManager::NumPlayers();
-        const uint32_t *flags = reinterpret_cast<const uint32_t *>(uintptr_t(0x008076E0u));
+        const uint32_t *flags = reinterpret_cast<const uint32_t *>(::game::PlayerTeams::State().team + 1);
         for (uint32_t player = 1; player <= count; ++player) {
             const uint32_t value = game::statistics::CStatistic::Instance().StartKindCount(player, kind);
             if (flags[player - 1] == 1u) {

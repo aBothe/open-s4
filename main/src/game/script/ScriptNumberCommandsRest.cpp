@@ -11,6 +11,7 @@
  *   (0x68CF60) and the statistic (0x795938).
  */
 
+#include "game/PlayerTeams.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/objects/CPile.hpp"
@@ -129,7 +130,7 @@ int32_t SpiralDy(uint32_t i)
 /* the team table (0x8076DC, one dword per player 1..8): a player with a positive entry */
 bool PlayerEntryPositive(int player)
 {
-    return (uint32_t)(player - 1) <= 7u && *reinterpret_cast<const int32_t *>(uintptr_t(0x008076DCu) + 4u * (uint32_t)player) > 0;
+    return (uint32_t)(player - 1) <= 7u && ::game::PlayerTeams::State().team[player] > 0;
 }
 
 /* the free test of the rings of 486130 and 4863C0: every cell of the spiral up to `last` (inclusive) around (x, y) is on the

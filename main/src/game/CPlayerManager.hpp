@@ -10,6 +10,7 @@
 #ifndef S4R_CPLAYERMANAGER_HPP
 #define S4R_CPLAYERMANAGER_HPP
 
+#include "game/PlayerTeams.hpp"
 #include "msvc6.h"
 #include "game/CPlayerGameData.hpp"
 #include "game/info/CPlayerInfo.hpp"
@@ -46,7 +47,7 @@ public:
 
     /* the team of player i, the global table at 0x8076DC (0 when the player is not active); players with the same team
        are allied */
-    static int &Team(int player) { return reinterpret_cast<int *>(0x008076DCu)[player]; }
+    static int &Team(int player) { return ::game::PlayerTeams::State().team[player]; }
 
     /* the flags of the reset (the names are guessed from the code): ResetDone is set to 1 at the end of ResetPlayers and
        cleared by ResetFlags; QueryDone is cleared by ResetPlayers and ResetFlags and set by Query; Field2078 is only

@@ -172,6 +172,7 @@ static const struct {
     {0x00807350u, 0xCu, "AI config objects"},
     {0x00807360u, 0xCu, "AI config objects"},
     {0x00807370u, 0xCu, "AI config objects"},
+    {0x008076C8u, 0x310u, "player team state"},
     {0x007B872Eu, 0x1u, "menu state statics"},
     {0x007B8730u, 0x8u, "menu state statics"},
     {0x007B873Au, 0x1u, "menu state statics"},

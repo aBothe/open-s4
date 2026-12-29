@@ -34,6 +34,7 @@
  * Random numbers: the AI generator at 0x7D894C (seed +0, counter +4), drawn in the original's order: the kind-4 draws
  * (pick D), the draws of the unflagged entries within distance 100 (pick E), and the 1..4 draw of nUnder.
  */
+#include "game/PlayerTeams.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -71,7 +72,6 @@ using game::ai::agents::SAISquadTableEntry;
 
 /* the game's globals of the squad tick and its tables */
 #define AI_SQUADS_RECORD_STRIDE  0x17C
-static inline const uint32_t kTeamMembersTable = 0x008078B0u; /* the members of a team: zero-terminated, stride 0x20 */
 #define AI_SQUADS_MEMBER_STRIDE  0x58
 
 
@@ -567,7 +567,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
             } else {
                 /* the team's members (zero-terminated), the sum of the member records' two fields, times q18 / 100 */
                 uint32_t team = static_cast<uint32_t>(game::CPlayerManager::Team(p));
-                const uint32_t *members = reinterpret_cast<const uint32_t *>(kTeamMembersTable + 0x20 * team);
+                const uint32_t *members = reinterpret_cast<const uint32_t *>(::game::PlayerTeams::State().otherTeamPlayers[0] + 8 * team);
                 uint32_t acc = 0;
                 for (uint32_t k = 0; members[k] != 0; ++k) {
                     uint32_t mrec = reinterpret_cast<uintptr_t>(&game::ai::CAIEvaluationTable::Instance()) + AI_SQUADS_MEMBER_STRIDE * members[k];
