@@ -69,7 +69,7 @@ void RebuildStacksAndNotify(game::net::CGameHost &host)
         if (type == 2 || type == 3)
             host.stacks->SetPlayerFlag(static_cast<int>(player), 1);
     }
-    engine::CEvn_Event ev(0x18u, static_cast<unsigned>(0x007B65C0u), 0u);
+    engine::CEvn_Event ev(0x18u, reinterpret_cast<unsigned>(&::game::CGameSettings::Current()), 0u);
     msvc6::UnwindGuard destroyEvent([&ev] { ((void(CC_THISCALL *)(void *))IAT_PTR(0x005C10A0u))(&ev); });
     freeBlock.Dismiss();
     engine::IEventEngine::Current()->SendAMessage(ev);

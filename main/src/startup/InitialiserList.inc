@@ -571,7 +571,7 @@ static void CC_CDECL Destroy_004C12F0()
 
 static void CC_CDECL Destroy_004CAC00()
 {
-    startup::CallThis(S4R_SaveListGlobals_dtor, 0x007B65F0u);
+    startup::CallThis(S4R_SaveListGlobals_dtor, reinterpret_cast<uintptr_t>(&game::states::menus::SaveListGlobals::Instance()));
 }
 
 static void CC_CDECL Destroy_004CBE40()

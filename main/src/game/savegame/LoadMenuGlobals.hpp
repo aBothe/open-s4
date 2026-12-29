@@ -14,8 +14,8 @@ struct LoadMenuGlobals {
     /* the render timers of the two menus (RenderMenu in LoadStateCommon.hpp): the init flag and the last render tick */
     static uint8_t &TypeRenderInit() { return ::game::LobbyScreenState::Instance().loadTypeRenderInit; } /* function statics of the Run members */
     static DWORD &TypeLastRender() { return reinterpret_cast<DWORD &>(::game::LobbyScreenState::Instance().loadTypeLastRender); }
-    static uint8_t &GameRenderInit() { return GAME_VAR(uint8_t, 0x007B75B8u); }
-    static DWORD &GameLastRender() { return GAME_VAR(DWORD, 0x007B6610u); }
+    static uint8_t &GameRenderInit() { static uint8_t value{}; return value; }
+    static DWORD &GameLastRender() { static DWORD value{}; return value; }
 
     static int &Selected() { return GAME_VAR(int, 0x00A15864u); }      /* index of the chosen save */
     static int &Scroll() { return GAME_VAR(int, 0x00A1586Cu); }        /* index of the first row */

@@ -8,7 +8,7 @@
 namespace game {
 struct CPlayTimeReminder {
     /* the game time in seconds of the last reminder (0x7B75BC) */
-    static unsigned &LastReminder() { return GAME_VAR(unsigned, 0x007B75BCu); }
+    static unsigned &LastReminder() { static unsigned value{}; return value; }
 };
 }
 

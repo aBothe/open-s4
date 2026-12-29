@@ -49,10 +49,10 @@ public:
     int     &FieldD0() { return *(int *)((char *)this + 0xD0); }
     uint8_t &FieldD8() { return *((uint8_t *)this + 0xD8); }
 
-    static RECT &SelRect() { return GAME_VAR(RECT, 0x007B65D0u); }
+    static RECT &SelRect() { static RECT value{}; return value; }
     static int &ChatMask() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_ChatMessageFilter); } /* the players the chat goes to, bit n = player n + 1 */
-    static DWORD &DesyncTimeRandom() { return GAME_VAR(DWORD, 0x007B65E8u); }
-    static DWORD &DesyncTimeUpdate() { return GAME_VAR(DWORD, 0x007B65ECu); }
+    static DWORD &DesyncTimeRandom() { static DWORD value{}; return value; }
+    static DWORD &DesyncTimeUpdate() { static DWORD value{}; return value; }
     static uint8_t &ExtrasEconomyGame() { return ::game::InGameDialogState::Instance().extrasEconomyGame; } /* set when dialog 8 opens */
     static unsigned &RenderSkipLimit() { return reinterpret_cast<unsigned &>(::config::ConfigVariables::Value(::config::ConfigVariable::GFXOPTIONS_RenderSlice)); } /* render history below this: render although on time */
     static unsigned &CurrentTick() { static unsigned value{}; return value; } /* 0xA329FC */

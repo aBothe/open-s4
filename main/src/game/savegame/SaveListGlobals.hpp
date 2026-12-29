@@ -1,4 +1,4 @@
-/* game/savegame/SaveListGlobals.hpp - the static object of the save list at 0x7B65F0, filled by S4R_BuildSaveList (SaveList.cpp) and
+/* game/savegame/SaveListGlobals.hpp - the static object of the save list (0x7B65F0 in the original), filled by S4R_BuildSaveList (SaveList.cpp) and
    read by the load and save dialogs. The name of the class is a guess. */
 #ifndef S4R_SAVELISTGLOBALS_HPP
 #define S4R_SAVELISTGLOBALS_HPP
@@ -17,7 +17,12 @@ struct SaveListGlobals {
     msvc6::MsvcString saveName; /* +0x0C: the save chosen in the list, without ".exe" */
     uint8_t isNetGame;          /* +0x1C: the current game is a network game (kind 2) */
 
-    static SaveListGlobals &Instance() { return *reinterpret_cast<SaveListGlobals *>(0x007B65F0u); }
+    static SaveListGlobals &Instance()
+    {
+        alignas(4) static uint8_t storage[0x20]{};
+        static_assert(sizeof(SaveListGlobals) == sizeof storage, "SaveListGlobals size");
+        return reinterpret_cast<SaveListGlobals &>(storage);
+    }
 
     /* 0x4CAC10 (thiscall, no argument; ret 0): the destructor, run at exit through the atexit thunk 0x4CAC00: releases saveName */
     void Destroy() { saveName.ReleaseShared(); }

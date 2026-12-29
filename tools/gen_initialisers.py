@@ -475,6 +475,7 @@ MOVED[0x805E50] = "reinterpret_cast<uintptr_t>(game::ai::CAIResourceMap::State()
 MOVED[0x7B42C0] = "reinterpret_cast<uintptr_t>(game::states::addons::CStateAOBriefing::SpeechFormat())"
 MOVED[0x7B4320] = "reinterpret_cast<uintptr_t>(game::states::addons::CStateAOBriefing::MapFormat())"
 MOVED[0x7B43D8] = "reinterpret_cast<uintptr_t>(&game::unnamed::StaticStringsAt7B43D8::Instance())"
+MOVED[0x7B65F0] = "reinterpret_cast<uintptr_t>(&game::states::menus::SaveListGlobals::Instance())"
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]
