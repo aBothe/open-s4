@@ -25,6 +25,7 @@
 #include "game/objects/CSettler.hpp"
 #include "game/roles/CLookupResult.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/settlers/CDoorRole.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"
 #include "game/CPlayerManager.hpp"
 
@@ -39,11 +40,7 @@ constexpr uint16_t SETTLER_LIMIT = 0x7FFF;
 /* the kind that gets a flee role object when the cell belongs to another player */
 constexpr unsigned KIND_FLEE_ROLE = 1;
 /* the size of the flee role object and of the settler object */
-constexpr size_t FLEE_ROLE_SIZE = 0x2C;
 constexpr size_t SETTLER_SIZE = 0x68;
-/* the door role object (CreateDoorSettler, 0x455420) has the same size; its vtable is the DOOR role's (CDoorRole, RoleCatalog 0x15) */
-constexpr size_t DOOR_ROLE_SIZE = 0x2C;
-const uintptr_t DOOR_ROLE_VTABLE = 0x005C6EA4u;
 /* the event the AI gets for the count (CAIMain slot 11) */
 constexpr int AI_EVENT_SETTLER_ADDED = 0x14;
 /* the reporter of the original (cdecl, one argument: the text): S4R_Trace (0x4F69B0) */
@@ -75,13 +72,13 @@ uint32_t CSettlers::AddSettler(unsigned x, unsigned y, unsigned player, unsigned
     }
     settlerCount = static_cast<uint16_t>(settlerCount + 1);
 
-    /* the role: a kind-1 settler in a cell of another player gets a flee role object (CFleeRole::Construct on a 0x2C block),
+    /* the role: a kind-1 settler in a cell of another player gets a flee role object (a CFleeRole),
        otherwise CreateRole with the player's record dword and the kind */
     game::roles::ISettlerRole *role = nullptr;
     if (kind == KIND_FLEE_ROLE && CellOwner(x, y) != player) {
-        void *block = game_new(FLEE_ROLE_SIZE);
+        void *block = game_new(sizeof(game::roles::settlers::CFleeRole));
         if (block != nullptr)
-            role = reinterpret_cast<game::roles::settlers::CFleeRole *>(block)->Construct();
+            role = ::new (block) game::roles::settlers::CFleeRole(game::roles::ISettlerRole::Created{});
     } else {
         role = static_cast<game::roles::ISettlerRole *>(CreateRole(static_cast<int>(PlayerRecordDword(player)), static_cast<int>(kind)));
     }
@@ -120,8 +117,8 @@ uint32_t CSettlers::AddSettler(unsigned x, unsigned y, unsigned player, unsigned
 
 /* 0x455420 (thiscall, three stack arguments: x, y, the player; ret 0xC; returns the new settler's id, or 0 when the count has
    reached 0x7FFF). The name is a guess. The factory of a DOOR settler: the count goes up first (refused from 0x7FFF on, with
-   the report of AddSettler); a 0x2C block gets the base constructor (ISettlerRole::Construct, 0x4586C0) and the DOOR vtable
-   0x5C6EA4 (CDoorRole; no rebuilt constructor of its own); the id comes from CObjectList::AllocId, the settler block from
+   the report of AddSettler); a CDoorRole is constructed (the original: a 0x2C block, ISettlerRole::Construct 0x4586C0 and
+   the DOOR vtable); the id comes from CObjectList::AllocId, the settler block from
    CSettler::AllocBlock(0x68). When the block is there, the lookup result is moved (TakeFrom) and CSettler::Create (0x4534D0,
    not AddSettler's CreateAndPlace) takes x, y, the player as the type index, the moved flag and object, and the id. Then the
    role's slot 11 (+0x2C) gets the settler (0 when the block was null; a null role is read as the original does). The role
@@ -136,11 +133,9 @@ uint32_t CSettlers::CreateDoorSettler(unsigned x, unsigned y, unsigned player)
     settlerCount = static_cast<uint16_t>(settlerCount + 1);
 
     game::roles::ISettlerRole *role = nullptr;
-    void *roleBlock = game_new(DOOR_ROLE_SIZE);
+    void *roleBlock = game_new(sizeof(game::roles::settlers::CDoorRole));
     if (roleBlock != nullptr) {
-        role = reinterpret_cast<game::roles::ISettlerRole *>(roleBlock);
-        role->Construct();
-        *reinterpret_cast<void **>(roleBlock) = reinterpret_cast<void *>(DOOR_ROLE_VTABLE);
+        role = ::new (roleBlock) game::roles::settlers::CDoorRole(game::roles::ISettlerRole::Created{});
     }
 
     game::roles::CLookupResult found;

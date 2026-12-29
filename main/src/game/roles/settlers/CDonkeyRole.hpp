@@ -23,8 +23,69 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CDonkeyRole : public ISettlerRole {
+class CDonkeyRole final : public ISettlerRole {
 public:
+    CDonkeyRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CDonkeyRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CDonkeyRole::GlobalValue());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CDonkeyRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CDonkeyRole::Unlink(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CDonkeyRole::MakeWalker(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDonkeyRole::JobStep(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CDonkeyRole::WalkAdvance(settler);
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDonkeyRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDonkeyRole::LogicUpdate(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CDonkeyRole::Assign(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CDonkeyRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    int VirtualAdjustValue(int value) override
+    {
+        return this->CDonkeyRole::CheckTarget(value);
+    } /* 17 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CDonkeyRole::RoleId());
+    } /* 18 */
+    uint32_t VirtualIsIdle() override
+    {
+        return static_cast<uint32_t>(this->CDonkeyRole::IsIdle());
+    } /* 19 */
+    virtual bool VirtualSlot33(bool flag)
+    {
+        return this->CDonkeyRole::Slot33(flag);
+    } /* 33 */
+
     static uint32_t &SnapshotSize() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x4u)); } /* the size record of the snapshot (0x18) */
     static uint32_t &SnapshotField50() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x8u)); } /* snapshot of this +0x50 (see the comment at the use) */
     static uint32_t &SnapshotFirst54() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0xCu)); } /* snapshot of entries[0].first (this +0x54) */

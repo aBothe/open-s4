@@ -5,6 +5,7 @@
 
 #include "msvc6.h"
 #include "game/map/CFogging.hpp"
+#include "game/roles/settlers/CSquadLeaderRole.hpp"
 
 namespace game::simulation {
 class ObjectBase;
@@ -14,22 +15,39 @@ namespace msvc6 {
 class OStream;
 }
 
-class CHJBRole {
+class CHJBRole final : public game::roles::settlers::CSquadLeaderRole {
 public:
+    CHJBRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CHJBRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CHJBRole::Slot6());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CHJBRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CHJBRole::Slot3(settler);
+    } /* 3 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CHJBRole::Slot7(settler);
+    } /* 7 */
+    int VirtualAdjustValue(int value) override
+    {
+        return this->CHJBRole::Slot17(value);
+    } /* 17 */
+    bool VirtualSlot33() override
+    {
+        return this->CHJBRole::Slot39();
+    } /* 33 */
+
     static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629C6Cu); } /* the value Slot6 returns (guess: a role id) */
-    /* +0: the vtable pointer (0x5C768C, RTTI offset 0) */
-    uintptr_t vtable;
-    uint8_t  state;     /* +4: the job state; 0x1B is checked by slot 7 (meaning not known) */
-    uint8_t  pad05[0x12 - 0x05];
-    uint16_t healthObjectId;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole::settlerId is at the same offset) */
-    uint8_t  pad14[0x30 - 0x14];
-    uintptr_t vtable30; /* +0x30: the vptr of the second base (0x5C7674; the squad leader's second vtable) */
-    uint8_t  pad34[0x38 - 0x34];
-    uint8_t  mode38;    /* +0x38: the mode byte of the second base at +0x30 (its +0x08); slot 7 tests it for 0 */
-    uint8_t  pad39[0x50 - 0x39];
-    uint32_t pendingJob;            /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
-    uint8_t  pad54[0x70 - 0x54];
-    uint32_t lastSettlerPosition;   /* +0x70: the last settler position returned by slot 7 (packed; a guess from that use) */
+    /* the squad leader ends at +0x74; its fields, and the second base CWarriorBehavior at +0x30, hold the rest of the role\'s state */
     uint32_t field74;   /* +0x74: printed by the dump (meaning not known) */
     uint32_t nextHealTick;          /* +0x78: the tick when slot 7 next adds health to the settler (a guess from the comparison) */
     uint32_t nextSearchTick;        /* +0x7C: the tick when slot 7 next runs the cell search (a guess from the comparison) */
@@ -69,7 +87,7 @@ public:
 
     /* 0x44E450 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor CSquadLeaderRole::Construct
        (0x45D170, rebuilt as S4R_CSquadLeaderRole_Construct), the vptr 0x5C768C at +0, zero in the dwords +0x74, +0x78 and +0x7C,
-       and the vptr 0x5C7674 at +0x30. */
+       and the vptr 0x5C7674 at +0x30. The vptrs are the compiler's now. */
     CHJBRole *Construct();
 
     /* 0x44E4B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the vtable 0x5C768C (at +0), the scalar
@@ -96,13 +114,12 @@ public:
     static uint32_t SendAndSearch(game::simulation::ObjectBase *settler, int32_t fx, int32_t fy);
 };
 
-static_assert(offsetof(CHJBRole, healthObjectId) == 0x12, "healthObjectId");
-static_assert(offsetof(CHJBRole, mode38) == 0x38, "mode38");
-static_assert(offsetof(CHJBRole, pendingJob) == 0x50, "pendingJob");
-static_assert(offsetof(CHJBRole, lastSettlerPosition) == 0x70, "lastSettlerPosition");
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CHJBRole, field74) == 0x74, "field74");
 static_assert(offsetof(CHJBRole, nextHealTick) == 0x78, "nextHealTick");
 static_assert(offsetof(CHJBRole, nextSearchTick) == 0x7C, "nextSearchTick");
+#pragma clang diagnostic pop
 
 /* the hook entries (thiscall) */
 CHJBRole *CC_THISCALL S4R_CHJBRole_Construct(CHJBRole *self); /* 0x44E450 */

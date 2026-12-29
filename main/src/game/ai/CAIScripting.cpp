@@ -99,14 +99,22 @@ void CAIScripting::Slot0()
     __asm__ __volatile__("" ::: "memory");
 }
 
-void CC_THISCALL S4R_CAIScripting_Slot0(CAIScripting *)
+void CC_THISCALL S4R_CAIScripting_Slot0(CAIScripting *self)
 {
-    CAIScripting::Slot0();
+    self->Slot0();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50FFB0 (slot 1): ret 4, no body */
-void CC_THISCALL S4R_CAIScripting_Slot1(CAIScripting *, uint32_t)
+void CAIScripting::Slot1(uint32_t)
 {
+}
+
+/* 0x50FFB0 (slot 1, thunk): ret 4 */
+void CC_THISCALL S4R_CAIScripting_Slot1(CAIScripting *self, uint32_t arg)
+{
+    self->Slot1(arg);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50FFC0 (slot 2): ret 4, no body */
@@ -115,8 +123,10 @@ void CAIScripting::Slot2(uint32_t)
 }
 
 /* 0x50FFC0 (slot 2): ret 4, no body */
-void CC_THISCALL S4R_CAIScripting_Slot2(CAIScripting *, uint32_t)
+void CC_THISCALL S4R_CAIScripting_Slot2(CAIScripting *self, uint32_t arg)
 {
+    self->Slot2(arg);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50FFD0 (slot 3, ret 4): a CMemStream is made by InitDefault and InitEmpty (0x408100, 0x408170); slot 2 of this
@@ -137,13 +147,15 @@ uint32_t CAIScripting::Slot3(uint32_t seed)
 
 uint32_t CC_THISCALL S4R_CAIScripting_Slot3(CAIScripting *self, uint32_t seed)
 {
-    return self->Slot3(seed);
+    const uint32_t checksum = self->Slot3(seed);
+    S4R_NO_TAIL_JUMP();
+    return checksum;
 }
 
 /* 0x510080 (cdecl, no arguments; ret 0): the vptr store only: the global object at 0x805F40 gets the vtable 0x5F6F78 */
 void game::ai::CAIScripting::InitGlobal()
 {
-    GlobalVPtr() = 0x005F6F78u;
+    new (&S4R_AIScriptingObject) CAIScripting();
 }
 
 void CC_CDECL S4R_CAIScripting_InitGlobal()

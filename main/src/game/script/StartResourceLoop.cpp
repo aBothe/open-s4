@@ -39,7 +39,7 @@ void CC_STDCALL S4R_StartResourceLoop_4B2800(void *selfPtr)
         if (value == 0u)
             continue;
         const uint32_t fourth = (value == 1u) ? 0u : value - 1u;
-        const int level = static_cast<int>(LoopDword(self, RESOURCE_LOOP_LEVEL_OFFSET));
+        const auto level = static_cast<::game::StartResourceLevel>(LoopDword(self, RESOURCE_LOOP_LEVEL_OFFSET));
         const int first = static_cast<int>(LoopDword(self, RESOURCE_LOOP_FIRST_OFFSET + slotOffset));
         const int second = static_cast<int>(LoopDword(self, RESOURCE_LOOP_SECOND_OFFSET + slotOffset));
         CGameScriptManager::OfGameRun()->StartResources(level, first, second, static_cast<int>(i + 1u), static_cast<int>(fourth));

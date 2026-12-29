@@ -18,8 +18,57 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CBuilderRole : public ISettlerRole {
+class CBuilderRole final : public ISettlerRole {
 public:
+    CBuilderRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CBuilderRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CBuilderRole::TypeId());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CBuilderRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CBuilderRole::ReleaseWalk(reinterpret_cast<game::movement::CWalking *>(settler));
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CBuilderRole::CreateWalk(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CBuilderRole::GetJob(settler);
+    } /* 7 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CBuilderRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CBuilderRole::LogicUpdate(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CBuilderRole::ReleaseWalkAndClear(reinterpret_cast<game::movement::CWalking *>(settler));
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CBuilderRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CBuilderRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CBuilderRole::Kind());
+    } /* 18 */
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062947Cu); } /* the role's type id (slot 0) */
     /* 0x444A60 (thiscall, no arguments; ret 0; returns this): the constructor. The ISettlerRole constructor 0x4586C0,
        then the vtable 0x5C6720 and the bytes +0x2C and +0x2D cleared */

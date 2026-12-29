@@ -56,7 +56,6 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
-#define SLAVE_VTABLE       0x005C9504u   /* the vtable the constructor stores (the object's +0x00) */
 #define SLAVE_TEXT_FREEING ("SlaveRole: Freeing %i from %i")  /* "SlaveRole: Freeing %i from %i" */
 
 #define SLAVE_WALK_NOTHING 0xFFFFFFFF   /* the -1 of the constructor and Reset (+0x2C, +0x30) */
@@ -75,7 +74,6 @@ namespace settlers {
 CSlaveRole *CSlaveRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *reinterpret_cast<uintptr_t *>(this) = SLAVE_VTABLE;
     Dword2C() = SLAVE_WALK_NOTHING;
     reservedCellY = -1;
     spiralCursor = 0;
@@ -90,7 +88,6 @@ CSlaveRole *CSlaveRole::Construct()
 CSlaveRole &CSlaveRole::Load(msvc6::IStream &stream)
 {
     game::roles::ISettlerRole::Load(stream);
-    *reinterpret_cast<uintptr_t *>(this) = SLAVE_VTABLE;
 
     unsigned version = 0;
     stream >> &version;
@@ -118,7 +115,7 @@ void CSlaveRole::Dump(msvc6::OStream &stream)
 /* 0x45A2C0 (thiscall, one argument: the flags; ret 4) */
 CSlaveRole *CSlaveRole::ScalarDelete(unsigned flags)
 {
-    game::roles::ISettlerRole::SetVtableOnly();
+    this->CSlaveRole::~CSlaveRole();
     if (flags & 1)
         game_delete(this);
     return this;
@@ -205,7 +202,7 @@ int32_t &CSlaveRole::Dword2C()
 
 CC_THISCALL game::roles::settlers::CSlaveRole *S4R_CSlaveRole_Ctor(game::roles::settlers::CSlaveRole *self)
 {
-    auto result = self->Construct();
+    auto result = (::new (self) game::roles::settlers::CSlaveRole(game::roles::ISettlerRole::Created{}));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -796,7 +793,7 @@ CC_THISCALL void S4R_CSlaveRole_StateSwitch(game::roles::settlers::CSlaveRole *s
 /* hook entry: 0x45A2F0 (thiscall, one argument: the stream; ret 4); returns the role */
 CC_THISCALL void *S4R_CSlaveRole_Load(game::roles::settlers::CSlaveRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CSlaveRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

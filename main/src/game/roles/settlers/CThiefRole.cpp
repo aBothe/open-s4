@@ -37,7 +37,6 @@
 #include "game/movement/CWalking.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/map/HexDistance.hpp"
-#include "game/roles/settlers/CShamanRole.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
@@ -97,14 +96,12 @@ int HalfOfByte6Thief(int b6)
 CThiefRole *CThiefRole::Construct()
 {
     ISelectableSettlerRole::Construct();
-    char *s = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x0B] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
-    *(void **)s = (void *)0x005C98C0u;
     nextWatchTick = 0;
     carriedAmount = 0;
     return this;
@@ -130,7 +127,6 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
     void *sentinel = InitListSentinel(game_new(0x20));
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
-    *reinterpret_cast<void **>(this) = (void *)0x005C98C0u;
 
     unsigned version = 0;
     stream >> &version;
@@ -186,7 +182,7 @@ void CThiefRole::RandomWalk(game::simulation::ObjectBase *settler)
     uint32_t tick = static_cast<uint32_t>(*reinterpret_cast<int *>(game::CGameType::Current()));
     if (tick >= static_cast<uint32_t>(nextWatchTick))
         nextWatchTick = static_cast<int>(static_cast<uint32_t>(WatchAreaInterval(settler)) + tick);
-    reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler); /* 0x458C10: the settler-role step (slot 6) */
+    ISettlerRole::StepTarget(settler); /* 0x458C10: the settler-role step (slot 6) */
 }
 
 /* 0x45D870 (thiscall, no arguments; ret 0) */
@@ -198,7 +194,7 @@ uint32_t CThiefRole::Slot0Value() const
 /* 0x45D880 (thiscall, one argument: the flags; ret 4) */
 CThiefRole *CThiefRole::ScalarDelete(unsigned flags)
 {
-    DtorBody();
+    this->CThiefRole::~CThiefRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -211,7 +207,6 @@ void CThiefRole::DtorBody()
 {
     typedef void (CC_CDECL *FreeFn)(void *);
     const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C98C0u);
     game::tasks::EntityTaskNode *const head = queue.sentinel;
     game::tasks::EntityTaskNode *node = *reinterpret_cast<game::tasks::EntityTaskNode **>(head);
     while (node != head) {
@@ -227,7 +222,6 @@ void CThiefRole::DtorBody()
     freeBlock(head);
     queue.sentinel = nullptr;
     queue.size = 0;
-    ISelectableSettlerRole::ResetBaseVtable();
 }
 
 /* 0x45DC10 (thiscall, one argument: the settler; ret 4) */
@@ -597,13 +591,13 @@ CC_THISCALL void S4R_CThiefRole_Dump(game::roles::settlers::CThiefRole *self, vo
 
 CC_THISCALL game::roles::settlers::CThiefRole *S4R_CThiefRole_Construct(game::roles::settlers::CThiefRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CThiefRole(game::roles::ISettlerRole::Created{}));
 }
 
 /* hook entry: 0x45D900 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CThiefRole_Load(game::roles::settlers::CThiefRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CThiefRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

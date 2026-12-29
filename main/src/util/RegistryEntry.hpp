@@ -1,5 +1,7 @@
-/* util/RegistryEntry.hpp - an object that registers itself in the object registry of util::RegistryHolder (see StaticRegistry.hpp).
- * The class name is a guess (no RTTI was found for the vtable 0x5D6AE0): the layout is the vptr (+0) and one key dword (+4). */
+/* util/RegistryEntry.hpp - the base of the objects that register themselves in the object registry of util::RegistryHolder
+ * (see StaticRegistry.hpp). Layout: +0 the vptr, +4 the key given to the constructor. Its one virtual (slot 0) runs at shutdown
+ * (RegistryHolder::ShutdownVector) and is pure here. The name is a guess: the original base has no RTTI (vtable 0x5D6AE0).
+ * The derived class in use is game::names::NameValueMapRegistryEntry. The base has no virtual destructor: it would take slot 0. */
 #ifndef S4R_UTIL_REGISTRYENTRY_HPP
 #define S4R_UTIL_REGISTRYENTRY_HPP
 
@@ -7,19 +9,21 @@
 
 namespace util {
 
-struct RegistryEntry {
-    const void *vtable; /* +0x00: the vptr 0x005D6AE0 */
-    uint32_t    key;    /* +0x04: the argument of the constructor */
+class RegistryEntry {
+public:
+    /* 0x495E60 (the original's constructor; thiscall, one stack argument, the key; ret 4): stores the key and adds this to the
+     * registry vector (through S4R_RegistryHolder_Get). Called by the derived constructor. */
+    explicit RegistryEntry(uint32_t entryKey);
 
-    static_assert(sizeof(void *) == 4, "RegistryEntry is for the 32-bit game");
+    /* slot 0 of the original vtable; called by RegistryHolder::ShutdownVector for every entry, in its sorted order */
+    virtual void Shutdown() = 0;
+
+    uint32_t key; /* +0x04: the argument of the constructor */
 };
 
-static_assert(__builtin_offsetof(RegistryEntry, key) == 0x04, "RegistryEntry::key");
+static_assert(sizeof(RegistryEntry) == 8, "RegistryEntry is the vptr and the key");
+static_assert(offsetof(RegistryEntry, key) == 0x04, "RegistryEntry::key");
 
 }
-
-/* 0x495E60 (thiscall, one stack argument, the key; ret 4; returns this): the constructor. Stores the vptr and the key, then adds
- * this to the registry vector (RegistryHolder::vec, through S4R_RegistryHolder_Get). */
-util::RegistryEntry *CC_THISCALL S4R_RegistryEntry_Ctor_495E60(util::RegistryEntry *self, uint32_t key);
 
 #endif

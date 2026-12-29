@@ -62,7 +62,6 @@ void *ManagerOf(game::simulation::ObjectBase *object)
 CBuilderRole *CBuilderRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)0x005C6720u;
     AtSite() = 0;
     byte2C = 0;
     return this;
@@ -71,7 +70,7 @@ CBuilderRole *CBuilderRole::Construct()
 /* 0x444B40 (thiscall, one argument: the flags; ret 4; returns this). The base destructor 0x444B60 only sets the vtable. */
 CBuilderRole *CBuilderRole::ScalarDeleting(unsigned flags)
 {
-    *(void **)this = (void *)0x005C67A8u;
+    this->CBuilderRole::~CBuilderRole();
     if (flags & 1)
         game_delete(this);
     return this;
@@ -280,7 +279,7 @@ uint8_t &CBuilderRole::AtSite()
 }
 
 CC_THISCALL game::roles::settlers::CBuilderRole *S4R_CBuilderRole_Construct(game::roles::settlers::CBuilderRole *self){
-    auto result = self->Construct();
+    auto result = (::new (self) game::roles::settlers::CBuilderRole(game::roles::ISettlerRole::Created{}));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -351,8 +350,6 @@ CC_THISCALL uint8_t S4R_CBuilderRole_Release(game::roles::settlers::CBuilderRole
 game::roles::settlers::CBuilderRole *game::roles::settlers::CBuilderRole::ConstructForLoad(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(0x005C6720u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -363,13 +360,12 @@ game::roles::settlers::CBuilderRole *game::roles::settlers::CBuilderRole::Constr
     byte2C = static_cast<uint8_t>(raw);
     stream >> (&raw);
     byte2D = static_cast<uint8_t>(raw);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::settlers::CBuilderRole *CC_THISCALL S4R_CBuilderRole_ConstructForLoad(game::roles::settlers::CBuilderRole *self, void *stream)
 {
-    game::roles::settlers::CBuilderRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CBuilderRole *const result = (::new (self) game::roles::settlers::CBuilderRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

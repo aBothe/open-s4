@@ -53,6 +53,7 @@ uint32_t CFleeRole::Slot0Value() const
 /* 0x449C70 (thiscall, one argument: the flags; ret 4): the base destructor (0x449C90) only writes the ISettlerRole vtable */
 CFleeRole *CFleeRole::ScalarDelete(unsigned flags)
 {
+    this->CFleeRole::~CFleeRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -331,7 +332,6 @@ namespace game::roles::settlers {
 CFleeRole *CFleeRole::Construct()
 {
     ISettlerRole::Construct();
-    vtable = (void *)0x005C7000u;
     return this;
 }
 
@@ -339,7 +339,7 @@ CFleeRole *CFleeRole::Construct()
 
 game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_Construct(game::roles::settlers::CFleeRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CFleeRole(game::roles::ISettlerRole::Created{}));
 }
 
 /* 0x449CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs first;
@@ -348,20 +348,17 @@ game::roles::settlers::CFleeRole *game::roles::settlers::CFleeRole::ConstructFor
 {
     ISettlerRole::Load(stream);
 
-    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = (void *)0x005C7000u;
 
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_ConstructForLoad(game::roles::settlers::CFleeRole *self, void *stream)
 {
-    game::roles::settlers::CFleeRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CFleeRole *result = (::new (self) game::roles::settlers::CFleeRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

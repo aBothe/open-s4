@@ -103,10 +103,19 @@ unsigned NextSeed()
 
 }
 
+/* the factory case PRIEST of CreateRole: the base constructor and an empty task list; selectedSpell is not set, as in the original */
+game::roles::settlers::CPriestRole::CPriestRole(Created)
+{
+    ISelectableSettlerRole::Construct();
+    queue.allocator = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 0x18); /* the original's byte store */
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.size = 0;
+}
+
 /* 0x451EA0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 CPriestRole *CPriestRole::ScalarDelete(unsigned flags)
 {
-    DestroyBody();
+    this->CPriestRole::~CPriestRole();
     if (flags & 1)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -117,7 +126,6 @@ CPriestRole *CPriestRole::ScalarDelete(unsigned flags)
    size at +0x38); its nodes are freed without running their task destructors, as the original does. */
 void CPriestRole::DestroyBody()
 {
-    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005C7E0Cu);   /* the vtable of CPriestRole */
 
     game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[settlerId];
     if (!settler->HasFlag(game::simulation::ObjectFlags::Held))
@@ -148,7 +156,6 @@ void CPriestRole::DestroyBody()
     queue.size = 0;
 
     /* the base destructor body of ISelectableSettlerRole (0x452CB0), which stores the base vtable */
-    ResetBaseVtable();
 }
 
 /* 0x4B7230 (cdecl, two arguments: the race and the spell; ret 0): the entry of the table at 0x5D7928 clamped to 1..600,
@@ -373,7 +380,6 @@ CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
     selectedSpell = -1;
-    *reinterpret_cast<void **>(this) = (void *)0x005C7E0Cu;
 
     unsigned version = 0;
     stream >> &version;
@@ -720,7 +726,7 @@ CC_THISCALL int S4R_CPriestRole_OwnSelectionMark(game::roles::settlers::CPriestR
 
 void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CPriestRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

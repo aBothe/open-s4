@@ -795,7 +795,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
     void *block = msvc6::OperatorNew(0x34u);
     game::roles::settlers::CTowerSoldier *role = nullptr;
     if (block != nullptr)
-        role = static_cast<game::roles::settlers::CTowerSoldier *>(block)->Construct();
+        role = ::new (block) game::roles::settlers::CTowerSoldier(game::roles::ISettlerRole::Created{});
     const unsigned owned = role != nullptr ? 1u : 0u;   /* setne of the pointer; the owned flag of the auto_ptr */
 
     /* CSettler::AssignFleeRole (0x453AF0, ret 8; the ecx is the object of the id; the auto_ptr goes by value) */

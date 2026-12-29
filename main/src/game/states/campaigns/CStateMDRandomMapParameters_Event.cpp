@@ -2,7 +2,7 @@
  * CStateMDRandomMapParameters_Event.cpp - the message handler of the random map parameters screen: HandleEvent 0x4DAF60
  * (step 3b of the rebuild). The switch is ported from the disassembly: type 0x0B (Esc, key 0x1B in the low word), the
  * arrows 0x43 (teams), 0x44 (players), 0x45 (map cycle), 0x46 (minerals), the flags 0x4B and 0x4C, 0x72 (network error
- * back), 0x1B6A (leave), 0x1B6B (start), 0x1B6C (back), 0x1B6D-0x1B70 (map size, unk14, land mass, unk10 arrows),
+ * back), 0x1B6A (leave), 0x1B6B (start), 0x1B6C (back), 0x1B6D-0x1B70 (map size, unk14, land mass, mineral resources arrows),
  * 0x1B71 (new random number), 0x1B74 (generate, the preview). Types 0x1B72 and 0x1B73 and all others return false.
  * The case bodies keep the original's order of stores and calls. Calls into other subsystems stay as calls through
  * their original addresses (the boundary is listed in README.md).
@@ -42,7 +42,7 @@ using msvc6::MsvcWString;
 #define EVT_TEAMS            0x43     /* 0x4DB115: the teams arrows (the parameter 0 is the left arrow) */
 #define EVT_PLAYERS          0x44     /* 0x4DB182: the players arrows */
 #define EVT_MAP_CYCLE        0x45     /* 0x4DB06D: the cycle button (values 1 to 5) */
-#define EVT_MINERALS         0x46     /* 0x4DB1CC: the minerals arrows (values 1 to 3) */
+#define EVT_START_RESOURCES         0x46     /* 0x4DB1CC: the starter goods arrows (Few to Many) */
 #define EVT_FLAG_4B          0x4B     /* 0x4DB299: sets bit 0 of the flags byte (0x7B7750) from the parameter */
 #define EVT_FLAG_4C          0x4C     /* 0x4DB2C3: sets the bool 0x7B7751 from the parameter */
 #define EVT_NET_ERROR_BACK   0x72     /* 0x4DB214: after the network error box: reopen the screen */
@@ -52,7 +52,7 @@ using msvc6::MsvcWString;
 #define EVT_MAP_SIZE         0x1B6D   /* 0x4DB8C7: the Map Size arrows (0x100 to 0x400 in steps of 0x40) */
 #define EVT_UNK14            0x1B6E   /* 0x4DB908: the value at 0x7B8874 (state +0x14), steps of 1 in 0..3 */
 #define EVT_LAND_MASS        0x1B6F   /* 0x4DB94A: the Land Mass arrows (0 to 90 in steps of 10) */
-#define EVT_UNK10            0x1B70   /* 0x4DB992: the value at 0x7B8870 (state +0x10), steps of 5 in 5..15 */
+#define EVT_MINERAL_RESOURCES            0x1B70   /* 0x4DB992: the value at 0x7B8870 (state +0x10), steps of 5 in 5..15 */
 #define EVT_SEED             0x1B71   /* 0x4DB9CF: a new Random Number (the seed) */
 #define EVT_GENERATE         0x1B74   /* 0x4DBA09: the preview of the map (the oval button) */
 
@@ -211,17 +211,17 @@ tailTeams1:                                        /* 0x4DB0EF */
     return true;
 }
 
-/* 0x4DB1CC (type 0x46): the minerals, 1 to 3 */
-static bool HandleMinerals(const engine::CEvn_Event *ev)
+/* 0x4DB1CC (type 0x46): the starter goods, Few to Many */
+static bool HandleStartResources(const engine::CEvn_Event *ev)
 {
     if (ev->wParam != 0) {
-        if (CStateMDRandomMapParameters::Minerals() == 3)                     /* 0x4DB1D7: no refresh at the limit */
+        if (CStateMDRandomMapParameters::StartResources() == ::game::StartResourceLevel::Many)                     /* 0x4DB1D7: no refresh at the limit */
             return true;
-        CStateMDRandomMapParameters::Minerals()++;
+        CStateMDRandomMapParameters::StartResources() = static_cast<::game::StartResourceLevel>(static_cast<int>(CStateMDRandomMapParameters::StartResources()) + 1);
     } else {
-        if (CStateMDRandomMapParameters::Minerals() == 1)                     /* 0x4DB1F6: no refresh at the limit */
+        if (CStateMDRandomMapParameters::StartResources() == ::game::StartResourceLevel::Few)                     /* 0x4DB1F6: no refresh at the limit */
             return true;
-        CStateMDRandomMapParameters::Minerals()--;
+        CStateMDRandomMapParameters::StartResources() = static_cast<::game::StartResourceLevel>(static_cast<int>(CStateMDRandomMapParameters::StartResources()) - 1);
     }
     RefreshGui();
     return true;
@@ -330,7 +330,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     set->m_teamCount = CStateMDRandomMapParameters::Teams();                  /* 0x4DB57C: +0x30 */
     set->m_sessionPlayerCount = CStateMDRandomMapParameters::Players();                      /* 0x4DB58A: +0x58 */
     set->m_playerCount = CStateMDRandomMapParameters::Players();              /* 0x4DB598: +0x300 */
-    set->m_mapData28 = CStateMDRandomMapParameters::Minerals();               /* 0x4DB5AA: +0x28 */
+    set->m_startResourceLevel = CStateMDRandomMapParameters::StartResources();               /* 0x4DB5AA: +0x28 */
     set->m_30c = CStateMDRandomMapParameters::Cycle();                        /* 0x4DB5B8: +0x30C */
     set->m_sessionPlayerCount = CStateMDRandomMapParameters::Players();                      /* 0x4DB5C9 */
 
@@ -467,16 +467,16 @@ static bool HandleLandMass(const engine::CEvn_Event *ev)
 }
 
 /* 0x4DB992 (type 0x1B70): the value at state +0x10, 5 to 15 */
-static bool HandleUnk10(const engine::CEvn_Event *ev)
+static bool HandleMineralResources(const engine::CEvn_Event *ev)
 {
     if (ev->wParam != 0) {
-        if (Block().unk10 < 0xF)
-            Block().unk10 += 5;
+        if (Block().mineralResources < ::game::MineralResourceLevel::High)
+            Block().mineralResources = static_cast<::game::MineralResourceLevel>(static_cast<uint32_t>(Block().mineralResources) + 5u);
         RefreshGui();
         return true;
     }
-    if (Block().unk10 > 5)
-        Block().unk10 -= 5;
+    if (Block().mineralResources > ::game::MineralResourceLevel::Low)
+        Block().mineralResources = static_cast<::game::MineralResourceLevel>(static_cast<uint32_t>(Block().mineralResources) - 5u);
     RefreshGui();
     return true;
 }
@@ -542,7 +542,7 @@ static bool HandleRandomMapEvent(CStateMDRandomMapParameters *self, const engine
         case EVT_MAP_SIZE:   return HandleMapSize(ev);
         case EVT_UNK14:      return HandleUnk14(ev);
         case EVT_LAND_MASS:  return HandleLandMass(ev);
-        case EVT_UNK10:      return HandleUnk10(ev);
+        case EVT_MINERAL_RESOURCES:      return HandleMineralResources(ev);
         case EVT_SEED:       return HandleSeed();
         case EVT_GENERATE:   return HandleGenerate(self);
         default:             return false;         /* 0x4DBB18: the types 0x1B72 and 0x1B73, and all others */
@@ -563,7 +563,7 @@ static bool HandleRandomMapEvent(CStateMDRandomMapParameters *self, const engine
     case EVT_TEAMS:      return HandleTeams(ev);
     case EVT_PLAYERS:    return HandlePlayers(ev);
     case EVT_MAP_CYCLE:  return HandleMapCycle(self, ev);
-    case EVT_MINERALS:   return HandleMinerals(ev);
+    case EVT_START_RESOURCES:   return HandleStartResources(ev);
     case EVT_FLAG_4B:    return HandleFlag4B(ev);
     case EVT_FLAG_4C:    return HandleFlag4C(ev);
     case EVT_NET_ERROR_BACK: return HandleNetErrorBack(self);

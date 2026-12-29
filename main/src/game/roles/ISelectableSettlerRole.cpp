@@ -36,7 +36,6 @@ static uint8_t GoalReductionOfKind(unsigned kind)
 }
 
 /* the ISettlerRole vtable that the base destructor body stores (0x452CB0) */
-#define ISELECTABLE_BASE_VTABLE  0x005C67A8u
 
 /* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
 
@@ -47,7 +46,6 @@ namespace roles {
 ISelectableSettlerRole *ISelectableSettlerRole::Construct()
 {
     ISettlerRole::Construct();
-    *(void **)this = (void *)0x005C80DCu;
     Word2C() = 0;
     return this;
 }
@@ -59,7 +57,6 @@ ISelectableSettlerRole *ISelectableSettlerRole::Construct()
 ISelectableSettlerRole &ISelectableSettlerRole::Load(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    *(void **)this = (void *)0x005C80DCu;
     unsigned discarded = 0;
     stream >> &discarded;
     stream >> &Word2C();
@@ -161,7 +158,6 @@ int ISelectableSettlerRole::AdjustForGoal(int value)
 /* 0x452CB0 (thiscall, no arguments; ret 0) */
 void ISelectableSettlerRole::ResetBaseVtable()
 {
-    *reinterpret_cast<uint32_t *>(this) = ISELECTABLE_BASE_VTABLE;
 }
 
 /* 0x452D30 (thiscall, one argument: the stream; ret 4). The base dump 0x458920 runs first with this (ecx is still the
@@ -177,7 +173,7 @@ void ISelectableSettlerRole::Dump(msvc6::OStream &stream)
    (0x452CB0) and then frees the object (0x5AFEF6) when bit 0 of the flags is set. */
 ISelectableSettlerRole *ISelectableSettlerRole::ScalarDeleting(unsigned flags)
 {
-    ResetBaseVtable();
+    this->ISelectableSettlerRole::~ISelectableSettlerRole();
     if (flags & 1)
         game_delete(this);
     return this;

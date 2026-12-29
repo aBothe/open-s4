@@ -11,7 +11,7 @@ namespace resources {
    a 0x400-byte buffer (at most 0x3FF characters, with a zero at the end of the buffer), its length is taken, a block of length + 1
    bytes is allocated and stored in the entry, and the text is copied with its terminating zero. A null table gives null. The
    table is returned in eax on every path, as the original leaves it there. */
-uint32_t *CTextManager::FillMissingWithKeyNames()
+char **CTextManager::FillMissingWithKeyNames()
 {
     const uint32_t kCount = 0xEFCu;
     constexpr uint32_t kBufferBytes = 0x400;
@@ -19,7 +19,7 @@ uint32_t *CTextManager::FillMissingWithKeyNames()
 
     if (table == nullptr)
         return table;
-    char **strings = reinterpret_cast<char **>(table);
+    char **strings = table;
     for (uint32_t id = 0; id < kCount; ++id) {
         if (strings[id] != nullptr)
             continue;
@@ -37,9 +37,9 @@ uint32_t *CTextManager::FillMissingWithKeyNames()
 
 }
 
-uint32_t *CC_THISCALL S4R_CTextManager_FillMissingWithKeyNames(resources::CTextManager *self)
+char **CC_THISCALL S4R_CTextManager_FillMissingWithKeyNames(resources::CTextManager *self)
 {
-    uint32_t *const result = self->FillMissingWithKeyNames();
+    char **const result = self->FillMissingWithKeyNames();
     S4R_NO_TAIL_JUMP();
     return result;
 }

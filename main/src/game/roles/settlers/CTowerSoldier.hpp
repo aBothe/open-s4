@@ -18,8 +18,66 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CTowerSoldier : public ISettlerRole {
+class CTowerSoldier final : public ISettlerRole {
 public:
+    CTowerSoldier() {}                                   /* the load path: the loaders fill the fields */
+    explicit CTowerSoldier(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CTowerSoldier::TypeId());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CTowerSoldier::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CTowerSoldier::Slot3(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CTowerSoldier::CreateWalk(settler);
+    } /* 5 */
+    void VirtualStepTarget(game::simulation::ObjectBase *settler) override
+    {
+        this->CTowerSoldier::Slot6(settler);
+    } /* 6 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CTowerSoldier::Slot7(settler);
+    } /* 7 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CTowerSoldier::ReleaseStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CTowerSoldier::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CTowerSoldier::Reset(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CTowerSoldier::ConvertEventIntoGoal(settler, static_cast<const uint8_t *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CTowerSoldier::Release(settler, value);
+    } /* 16 */
+    int VirtualAdjustValue(int value) override
+    {
+        this->CTowerSoldier::Slot17(value);
+        return static_cast<int>(lastEventTick); /* the original leaves the tick in eax */
+    } /* 17 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CTowerSoldier::Kind());
+    } /* 18 */
+
     static uint32_t &RivalFirstWord() { return GAME_VAR(uint32_t, ::game::RingStepTable::Bytes(0x08u)); } /* the first word of the rival range in FindRivalTarget (guess) */
     static uint16_t &RivalLastWord() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x56u)); } /* the last word of the rival range in FindRivalTarget (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062C0C0u); }

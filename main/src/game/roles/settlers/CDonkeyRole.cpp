@@ -57,7 +57,6 @@ using game::simulation::ObjectFlags;
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* the ISettlerRole vtable that the base destructor body stores (0x448100 in the original) */
-#define DONKEY_BASE_VTABLE 0x005C67A8u
 
 /* original functions still called */
 
@@ -88,12 +87,10 @@ CDonkeyRole *CDonkeyRole::ConstructForLoad(msvc6::IStream &stream)
     };
 
     ISettlerRole::Load(stream);
-    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); }); /* 0x444C30 */
     carryTakenTotal = 0;
     carryAddedTotal = 0;
     swapPositionSource = 0;
     taskEndPending = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6D18u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -128,7 +125,6 @@ CDonkeyRole *CDonkeyRole::ConstructForLoad(msvc6::IStream &stream)
     if (version == 5)
         taskEndPending = readFlag();
 
-    onThrow.Dismiss();
     return this;
 }
 
@@ -136,7 +132,6 @@ CDonkeyRole *CDonkeyRole::ConstructForLoad(msvc6::IStream &stream)
 CDonkeyRole *CDonkeyRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)0x005C6D18u;
     releaseObjectId = 0;
     field44 = 0;
     entries[1].byte08 = 0;
@@ -918,7 +913,6 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
    (0x448100 in the original) stores the ISettlerRole vtable; then bit 0 of the flags frees the block. */
 CDonkeyRole *CDonkeyRole::DeletingDestructor(uint32_t flags)
 {
-    *(void **)this = (void *)DONKEY_BASE_VTABLE;
     if ((flags & 1u) != 0) {
         OPERATOR_DELETE(this);
     }
@@ -1060,7 +1054,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
 
 CC_THISCALL game::roles::settlers::CDonkeyRole *S4R_CDonkeyRole_Construct(game::roles::settlers::CDonkeyRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CDonkeyRole(game::roles::ISettlerRole::Created{}));
 }
 
 CC_THISCALL int S4R_CDonkeyRole_GlobalValue(game::roles::settlers::CDonkeyRole *self)
@@ -1355,7 +1349,7 @@ uint32_t CC_THISCALL S4R_CDonkeyRole_TargetPlayer(game::roles::settlers::CDonkey
 /* the hook entry of ConstructForLoad (0x448110: thiscall, one stack argument, the stream; ret 4; returns this) */
 game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_ConstructForLoad(game::roles::settlers::CDonkeyRole *self, void *stream)
 {
-    game::roles::settlers::CDonkeyRole *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    game::roles::settlers::CDonkeyRole *const result = (::new (self) game::roles::settlers::CDonkeyRole)->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
     return result;
 }

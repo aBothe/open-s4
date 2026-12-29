@@ -13,6 +13,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "util/StaticRegistry.hpp"
+#include "util/RegistryEntry.hpp"
 #include "msvc6_crt.h"
 
 using util::PtrVector;
@@ -269,7 +270,7 @@ void RegistryHolder::ShutdownVector(PtrVector *self)
             SortUnguarded(p, LoadAddr(p));
     }
 
-    /* the virtual slot 0 of each object in the sorted order (the vector is read again for every object) */
+    /* the Shutdown of each registry entry in the sorted order (the vector is read again for every object) */
     for (uint32_t i = 0;; ++i) {
         const Addr begin = static_cast<Addr>(reinterpret_cast<uintptr_t>(self->first));
         if (begin == 0)
@@ -277,10 +278,8 @@ void RegistryHolder::ShutdownVector(PtrVector *self)
         const int32_t count = static_cast<int32_t>(static_cast<Addr>(reinterpret_cast<uintptr_t>(self->last)) - begin) >> 2;
         if (i >= static_cast<uint32_t>(count))
             break;
-        const Addr obj  = LoadAddr(begin + i * 4);
-        const Addr vtbl = LoadAddr(obj);
-        const Addr slot0 = LoadAddr(vtbl);
-        ((void (CC_THISCALL *)(void *))static_cast<uintptr_t>(slot0))(reinterpret_cast<void *>(static_cast<uintptr_t>(obj)));
+        const Addr obj = LoadAddr(begin + i * 4);
+        reinterpret_cast<RegistryEntry *>(static_cast<uintptr_t>(obj))->Shutdown();
     }
 }
 

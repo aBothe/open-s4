@@ -50,7 +50,7 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
 
     CGameSettings *settings = CGameSettings::Current();
     int            mapType = 0, flags = 0; /* MA_GetMapData's second and third value, not used here */
-    MA_GetMapData(&settings->m_mapSize, &mapType, &flags, &settings->m_mapData28, &settings->m_mapData24);
+    MA_GetMapData(&settings->m_mapSize, &mapType, &flags, reinterpret_cast<int *>(&settings->m_startResourceLevel), &settings->m_mapData24);
     int players = 0;
     MA_GetNumberOfPlayers(&players);
     CGameSettings::Current()->m_playerCount = players;

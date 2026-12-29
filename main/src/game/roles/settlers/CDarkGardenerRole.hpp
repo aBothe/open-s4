@@ -24,8 +24,54 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CDarkGardenerRole : public ISettlerRole {
+class CDarkGardenerRole final : public ISettlerRole {
 public:
+    CDarkGardenerRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CDarkGardenerRole(Created);                              /* the factory case DARK_GARDENER of CreateRole: the base constructor and an empty task list at +0x2C */
+    ~CDarkGardenerRole() override { DestroyBody(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CDarkGardenerRole::ReturnGlobal6294DC());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CDarkGardenerRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CDarkGardenerRole::ResetQueue(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CDarkGardenerRole::NewTask(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDarkGardenerRole::StateSwitch(settler);
+    } /* 7 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDarkGardenerRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDarkGardenerRole::LogicUpdate(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CDarkGardenerRole::Start(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CDarkGardenerRole::HandleEvent(settler, static_cast<game::tasks::CEntityEvent *>(event));
+    } /* 14 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CDarkGardenerRole::TypeId());
+    } /* 18 */
+
     static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x006294DCu); } /* the value ReturnGlobal6294DC returns (guess: a role id) */
     /* 0x446890 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x006294DC (not named yet) */
     int32_t ReturnGlobal6294DC();

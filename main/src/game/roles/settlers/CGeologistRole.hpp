@@ -23,8 +23,54 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CGeologistRole : public ISelectableSettlerRole {
+class CGeologistRole final : public ISelectableSettlerRole {
 public:
+    CGeologistRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CGeologistRole(Created) { Construct(); }
+    ~CGeologistRole() override { DestroyBody(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CGeologistRole::TypeId());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CGeologistRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CGeologistRole::ResetQueue(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CGeologistRole::CreateWalk(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CGeologistRole::WorkStep(settler);
+    } /* 7 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CGeologistRole::ReleaseStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CGeologistRole::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CGeologistRole::BeginWalk(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CGeologistRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CGeologistRole::Kind());
+    } /* 18 */
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00629B9Cu); } /* the role's type id (slot 0) */
     /* 0x44C8D0 (thiscall, no arguments; ret 0; returns this): the constructor. ISelectableSettlerRole::Construct (0x452C70),
        the byte +0x30 from the frame (BUGS.md row 138; stored as 0 here), the list sentinel of 0x20 bytes at +0x34, the

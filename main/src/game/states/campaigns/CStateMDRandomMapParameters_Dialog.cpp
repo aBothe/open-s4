@@ -47,7 +47,7 @@ namespace {
 constexpr unsigned kEventTeams = 0x43;
 constexpr unsigned kEventPlayers = 0x44;
 constexpr unsigned kEventMapCycle = 0x45;
-constexpr unsigned kEventMinerals = 0x46;
+constexpr unsigned kEventStartResources = 0x46;
 constexpr unsigned kEventFlag4B = 0x4B;
 constexpr unsigned kEventFlag4C = 0x4C;
 constexpr unsigned kEventLeave = 0x1B6A;
@@ -56,7 +56,7 @@ constexpr unsigned kEventBack = 0x1B6C;
 constexpr unsigned kEventMapSize = 0x1B6D;
 constexpr unsigned kEventUnk14 = 0x1B6E;
 constexpr unsigned kEventLandMass = 0x1B6F;
-constexpr unsigned kEventUnk10 = 0x1B70;
+constexpr unsigned kEventMineralResources = 0x1B70;
 constexpr unsigned kEventSeed = 0x1B71;
 constexpr unsigned kEventGenerate = 0x1B74;
 
@@ -357,16 +357,16 @@ void ControlCommand(uint32_t wParam)
     case 0x7B5: SoundAndSendEvent(kEventSeed, 0, true); break;
     case 0x7B8: SoundAndSendEvent(kEventLandMass, 1, true); break;
     case 0x7B9: SoundAndSendEvent(kEventLandMass, 0, true); break;
-    case 0x7BC: SoundAndSendEvent(kEventUnk10, 0, true); break;
-    case 0x7BD: SoundAndSendEvent(kEventUnk10, 1, true); break;
+    case 0x7BC: SoundAndSendEvent(kEventMineralResources, 0, true); break;
+    case 0x7BD: SoundAndSendEvent(kEventMineralResources, 1, true); break;
     case 0x7C4: SoundAndSendEvent(kEventMapCycle, 0, true); break;
     case 0x7C5: SoundAndSendEvent(kEventMapCycle, 1, true); break;
     case 0x7C8: SoundAndSendEvent(kEventPlayers, 0, true); break;
     case 0x7C9: SoundAndSendEvent(kEventPlayers, 1, true); break;
     case 0x7CE: SoundAndSendEvent(kEventTeams, 0, false); break;
     case 0x7CF: SoundAndSendEvent(kEventTeams, 1, false); break;
-    case 0x7D1: SoundAndSendEvent(kEventMinerals, 0, false); break;
-    case 0x7D2: SoundAndSendEvent(kEventMinerals, 1, false); break;
+    case 0x7D1: SoundAndSendEvent(kEventStartResources, 0, false); break;
+    case 0x7D2: SoundAndSendEvent(kEventStartResources, 1, false); break;
     case 0x7D4: SoundAndSendEvent(kEventLeave, 0, false); break;
     case 0x7D5: StartButtonCommand(); break;
     case 0x7D6: PreviewButtonCommand(); break;

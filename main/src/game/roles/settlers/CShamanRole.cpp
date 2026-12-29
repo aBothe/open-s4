@@ -70,8 +70,6 @@ using game::simulation::CObjectList;
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
 
-#define SHAMAN_VTABLE          0x005C93A8u   /* the primary vtable (+0x00) */
-#define SHAMAN_VTABLE_BASE2    0x005C9390u   /* the second base's vtable (+0x30) */
 
 /* the state 0x1B of the role (+0x04); its meaning is not known. CSlaveRole.cpp uses the same value. */
 #define JOB_STATE_MODULO_LOW   0x10   /* state 16: UpdateJob's modulo case */
@@ -88,9 +86,7 @@ namespace settlers {
 /* 0x459AF0 (thiscall, no arguments; ret 0; returns this) */
 CShamanRole *CShamanRole::Construct()
 {
-    S4R_CSoldierRole_Construct(reinterpret_cast<game::roles::settlers::CSoldierRole *>(this));
-    *reinterpret_cast<uintptr_t *>(this) = SHAMAN_VTABLE;
-    secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
+    CSoldierRole::Construct();
     goalFlyingId = 0;
     goalFlyingSerial = 0;
     goalState = CShamanRole::InitValue6C();
@@ -105,9 +101,7 @@ CShamanRole *CShamanRole::Construct()
       +0x68 (unsigned); any other version throws the settler exception. */
 CShamanRole &CShamanRole::Load(msvc6::IStream &stream)
 {
-    S4R_CSoldierRole_Load(reinterpret_cast<game::roles::settlers::CSoldierRole *>(this), &stream);
-    *reinterpret_cast<uintptr_t *>(this) = SHAMAN_VTABLE;
-    secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
+    CSoldierRole::Load(stream);
 
     unsigned version = 0;
     stream >> &version;
@@ -129,7 +123,7 @@ CShamanRole &CShamanRole::Load(msvc6::IStream &stream)
       +0x68 (unsigned). The space and the value are separate operator<< calls, so the output has two spaces between fields. */
 void CShamanRole::Dump(msvc6::OStream &stream)
 {
-    reinterpret_cast<CSoldierRole *>(this)->Dump(stream);    /* 0x45B590 */
+    this->CSoldierRole::Dump(stream);    /* 0x45B590 */
     stream << ' ' << 3u << ' ';
     stream << ' ' << static_cast<unsigned>(goalFlyingId) << ' ';
     stream << ' ' << goalState << ' ';
@@ -151,10 +145,9 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
 {
     bool proceed = true;   /* the register bl of the original: 1 unless the step was cancelled */
 
-    if (goalRecord != 0) {
-        goalRecord = 0;
-        void **vtbl = *reinterpret_cast<void ***>(this);
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
+    if (pendingJob != 0) {
+        pendingJob = 0;
+        VirtualLogicStep(settler);
         if (settler->HasNoFlag(ObjectFlags::OnUpdateList))
             S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         return;
@@ -207,9 +200,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
                         goalState -= CShamanRole::GoalStepA();
                     else
                         goalState -= CShamanRole::GoalStepB();
-                    void *secondary = &secondaryVtbl;
-                    void **svtbl = *reinterpret_cast<void ***>(secondary);
-                    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(svtbl[4])(secondary, settler);
+                    VirtualSlot4(settler);
                     pos = 0;
                 }
             }
@@ -228,7 +219,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
         return;
     int flag = proceed ? 0x10 : 0;
     int value = game::CGameClock::Instance().GetTick();
-    reinterpret_cast<game::roles::CWarriorBehavior *>(&secondaryVtbl)->Step(settler, static_cast<uint32_t>(value), static_cast<uint32_t>(flag));
+    Mixin().Step(settler, static_cast<uint32_t>(value), static_cast<uint32_t>(flag));
 }
 
 /* 0x459FC0 (slot 14, thiscall, two arguments: the object and the event; ret 8). The goal event: the event's type (+4) is
@@ -242,7 +233,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
     if (type == 3) {
         const game::map::MapPosition goal(event[3]);
         pos = goal;
-        reinterpret_cast<CSoldierRole *>(this)->StartGoalPath(static_cast<game::simulation::ObjectBase *>(object), goal.X(), goal.Y(), 4);
+        StartGoalPath(static_cast<game::simulation::ObjectBase *>(object), goal.X(), goal.Y(), 4);
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(object), 1);
         return;
     }
@@ -259,8 +250,8 @@ void CShamanRole::GoalEvent(void *object, int *event)
             pos = 0;
         }
     }
-    /* 0x45C600: CSoldierRole::ConvertEventIntoGoal, called by address (the shaman is not a CSoldierRole) */
-    reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->ConvertEventIntoGoal(reinterpret_cast<game::simulation::ObjectBase *>(object), reinterpret_cast<game::roles::RoleEvent *>(event));
+    /* 0x45C600: CSoldierRole::ConvertEventIntoGoal, called by address (the soldier's own function) */
+    ConvertEventIntoGoal(reinterpret_cast<game::simulation::ObjectBase *>(object), reinterpret_cast<game::roles::RoleEvent *>(event));
 }
 
 /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2). Checks the goal flying entity (the shaman's
@@ -303,9 +294,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
 /* 0x459B60 (thiscall; ret 0). The original jumps to the second base's destructor body (0x45B2D0); here it is called. */
 void CShamanRole::DestructorBody()
 {
-    *reinterpret_cast<uintptr_t *>(this) = SHAMAN_VTABLE;
-    secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
-    reinterpret_cast<CSoldierRole *>(this)->DestructorBody();
+    this->CSoldierRole::DestructorBody();
     /* no tail jump here either: the call keeps the body's own return */
     S4R_NO_TAIL_JUMP();
 }
@@ -313,7 +302,7 @@ void CShamanRole::DestructorBody()
 /* 0x459B40 (thiscall, one argument: the flags; ret 4) */
 CShamanRole *CShamanRole::ScalarDelete(unsigned flags)
 {
-    DestructorBody();
+    this->CShamanRole::~CShamanRole();
     if (flags & 1)
         game_delete(this);
     return this;
@@ -332,29 +321,28 @@ game::roles::SettlerRoleId CShamanRole::Kind()
 }
 
 /* 0x45CFF0 (thiscall, one argument: the settler; ret 4; returns the walk) */
-game::movement::CWalking *CShamanRole::CreateWalk(game::simulation::ObjectBase *settler)
+game::movement::CWalking *CSoldierRole::CreateWalk(game::simulation::ObjectBase *settler)
 {
     int kind = (uint8_t)settler->Player();
     return game::movement::CWalking::Create(0, kind);
 }
 
 /* 0x45B7D0 (thiscall, one argument: the settler; ret 4) */
-void CShamanRole::BeginWalk(game::simulation::ObjectBase *settler)
+void CSoldierRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
     settlerId = settler->id;
-    goalRecord = 0;
+    pendingJob = 0;
     settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17 | static_cast<ObjectFlags>(game::simulation::TypeByteTable::Entries()[settler->type]));
     /* the walk's cleanup on the settler (0x526010, as CGeologistRole::BeginWalk; the original passes the settler here too) */
     reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
     /* the second base's slot 0 with (settler, -1, 0); the callee pops its three arguments (ret 0xC) */
-    void *second = SecondaryBase();
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))VFUNC(second, 0))(second, settler, -1, 0);
+    VirtualInit(settler, -1, 0);
     state = ROLE_STATE_1B;
-    goalEntry = GoalTable::Entry(settler->Race(), settler->type);
+    goalEntry = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GoalTable::Entry(settler->Race(), settler->type)));
 }
 
 /* 0x45D010 (thiscall, two arguments: the settler, the value; ret 8). Returns 0 (the original's xor al, al). */
-uint8_t CShamanRole::Release(game::simulation::ObjectBase *settler, int value)
+uint8_t CSoldierRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
     if (targetId != 0) {
@@ -366,9 +354,9 @@ uint8_t CShamanRole::Release(game::simulation::ObjectBase *settler, int value)
 }
 
 /* 0x45D050 (thiscall; ret 0). The null check of the original is in the hook thunk (this is never null in C++). */
-void *CShamanRole::SecondaryBase()
+void *CSoldierRole::SecondaryBase()
 {
-    return &secondaryVtbl;
+    return static_cast<game::roles::CWarriorBehavior *>(this);
 }
 
 }
@@ -386,7 +374,7 @@ static const uint8_t RANK_MARK_CASE_TABLE[0x22] = {
 /* 0x45D060 (slot 27, stdcall, one argument: the settler; ret 4; returns the selection mark): the settler is read from the stack
    (the object in ecx is not used). The kind (+0x0C) minus 0x1E selects a case through RANK_MARK_CASE_TABLE: the level of a
    soldier, a squad leader or a priest; kinds outside 30 to 63 give the plain settler mark. */
-game::simulation::SelectionMark game::roles::settlers::CShamanRole::RankSelectionMark(game::simulation::ObjectBase *settler)
+game::simulation::SelectionMark game::roles::settlers::CSoldierRole::RankSelectionMark(game::simulation::ObjectBase *settler)
 {
     const unsigned index = static_cast<unsigned>(settler->type) - 0x1E;
     if (index > 0x21) {
@@ -411,7 +399,7 @@ game::simulation::SelectionMark game::roles::settlers::CShamanRole::RankSelectio
    (elapsedTicks + frame) % frames. JOB_STATE_IDLE does nothing. ROLE_STATE_1B: when goalFlags has bit 8 set, frame becomes 0;
    otherwise frame becomes the same remainder (or 1 when that is 0) and the settler step 0x479FF0 (original) runs with
    (elapsedTicks << 8) / duration. Any other state traces the message; the message text is the soldier's, copied by the original. */
-void game::roles::settlers::CShamanRole::UpdateJob(game::simulation::ObjectBase *settler)
+void game::roles::settlers::CSoldierRole::UpdateJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
     switch (state) {
@@ -443,9 +431,9 @@ void game::roles::settlers::CShamanRole::UpdateJob(game::simulation::ObjectBase 
    row width at 0x6829A8, and the position not zero) and field14 has no bit 0x8000, the walk is cleaned up (0x526010,
    CWalking::Reregister). Then goalEntry is the goal table entry of the settler's kind (byte +0x20 & 0xF) and its word +0x0C.
    When goalLookupFlag (+0x48) is set, the goal lookup (GoalTable::Lookup with that kind and the word at +2 of the entry's
-   pointer) gives goalRecord = (the dword the result points to, at +4) + 8; otherwise goalRecord = 0. Last, the second base's
+   pointer) gives pendingJob = (the dword the result points to, at +4) + 8; otherwise pendingJob = 0. Last, the second base's
    slot 0 (0x47B350, not rebuilt) is called with the settler and secondaryArg3C, secondaryArg40. */
-void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBase *settler)
+void game::roles::settlers::CSoldierRole::SetGoalEntry(game::simulation::ObjectBase *settler)
 {
     settler->CellIndex();
     const int pos = settler->pos;
@@ -459,18 +447,16 @@ void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBa
         }
     }
     const game::RaceKind kind = settler->Race();
-    goalEntry = game::roles::GoalTable::Entry(kind, settler->type);
-    if (goalLookupFlag != 0) {
+    goalEntry = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::roles::GoalTable::Entry(kind, settler->type)));
+    if (byte48 != 0) {
         const int result = game::roles::GoalTable::Lookup(
-            game::roles::GoalTable::Current(), kind, game::roles::GoalTable::Word(goalEntry, 2));
+            game::roles::GoalTable::Current(), kind, game::roles::GoalTable::Word(GoalEntryBytes(), 2));
         const int32_t *target = *reinterpret_cast<int32_t *const *>(reinterpret_cast<uint8_t *>(result) + 4);
-        goalRecord = *target + 8;
+        pendingJob = static_cast<uint32_t>(*target + 8);
     } else {
-        goalRecord = 0;
+        pendingJob = 0;
     }
-    void *secondary = SecondaryBase();
-    void **svtbl = *reinterpret_cast<void ***>(secondary);
-    reinterpret_cast<void (CC_THISCALL *)(void *, void *, int, int)>(svtbl[0])(secondary, settler, secondaryArg3C, secondaryArg40);
+    VirtualInit(settler, Mixin().target, Mixin().flags);
 }
 
 namespace game::roles::settlers {
@@ -488,10 +474,9 @@ static T &TakeJobField(void *base, unsigned offset)
    0x681DFC, the ecoSector of its TileRecord) and the eco sector of that index
    (the table at 0x7798A4). When the sector exists and its byte +0x12 equals the high nibble of the settler's byte +0x20,
    the sector's step (0x49A910) is called with the settler's word +0x0C and 1. The name follows that use. */
-uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation::ObjectBase *settler)
+uint8_t game::roles::ISettlerRole::StepSectorOfSettler(game::simulation::ObjectBase *settler)
 {
-    void **vtbl = *reinterpret_cast<void ***>(this);
-    if (reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *, int)>(vtbl[16])(this, settler, -1) != 0) {
+    if (VirtualRelease(settler, -1) != 0) {
         return 0;
     }
 
@@ -516,11 +501,10 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
    pick the next call: the low nibble 6 or more draws a value from the random generator (the time object's +0x4C) and
    calls 0x470C70 with it, otherwise the settler's byte +0x5C +0x10 gives the value for 0x470C70. The meaning of the
    walk's steps is not known, so the function is named after its use. */
-void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase *settler)
+void game::roles::ISettlerRole::StepTarget(game::simulation::ObjectBase *settler)
 {
     if (state != 17) {
-        void **vtbl = *reinterpret_cast<void ***>(this);
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[7])(this, settler);
+        VirtualJobStep(settler);
         return;
     }
 
@@ -561,12 +545,12 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
    10 sets the job flag and tests the cell (0x585FC0), 16 and 34 set the settler's byte +0x44 to the direction to the
    object at the job word (0x51BBE0), 17 runs the second base's step with -1, 24 unregisters and runs the object's step
    by its kind; any other state traces the message. Fields without a name are read by TakeJobField at their offsets. */
-void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *settler)
+void game::roles::settlers::CSoldierRole::TakeJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
     const uint16_t origWord26 = MovingOf(settler).gfxJob;
     const uint8_t origByte24 = mover->frame;
-    const int32_t argument = goalRecord != 0 ? goalRecord : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->record));
+    const int32_t argument = pendingJob != 0 ? static_cast<int32_t>(pendingJob) : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->record));
     S4R_ISettlerRole_SetCursor(static_cast<game::roles::ISettlerRole *>(this), settler,
                                reinterpret_cast<const game::tasks::CEntityTask *>(static_cast<uintptr_t>(argument)));
 
@@ -596,9 +580,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         TakeJobField<int16_t>(this, 0x10) = high;
         TakeJobField<int16_t>(this, 0x0E) = low;
         const int32_t pos = static_cast<int32_t>(high) * 0x10000 + low;
-        void *secondary = SecondaryBase();
-        void **svtbl = *reinterpret_cast<void ***>(secondary);
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int, int)>(svtbl[0])(secondary, settler, pos, localArg);
+        VirtualInit(settler, pos, static_cast<unsigned>(localArg));
         break;
     }
     case 10: {
@@ -627,9 +609,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         state = ROLE_STATE_1B;
         MovingOf(settler).action = game::EntityAction::None;
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
-        void *secondary = SecondaryBase();
-        void **svtbl = *reinterpret_cast<void ***>(secondary);
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int, int)>(svtbl[0])(secondary, settler, -1, 0);
+        VirtualInit(settler, -1, 0);
         break;
     }
     case 24: {
@@ -641,8 +621,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         settler->AddFlag(ObjectFlags::Held);
         game::simulation::ObjectBase *object = CObjectList::Instance()[static_cast<uint16_t>(targetId)];
         if (object == nullptr) {
-            void **roleVtbl = *reinterpret_cast<void ***>(this);
-            reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(roleVtbl[16])(this, settler, -1);
+            VirtualRelease(settler, -1);
             break;
         }
         switch (static_cast<uint8_t>(object->kind)) {
@@ -679,15 +658,14 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
    (SHAMAN_JOB_KIND), only the slot 10 step runs, and only when goalRecord is set. Otherwise the step moves the settler's +0x5C to
    the next entry; that entry is taken as the new current one when it is a flagged job, the list holds more than 2 entries and
    it is within distance 3 of the old entry (S4R_HexDistance, 0x51BCA0, is the original's distance). Then goalRecord is cleared and slot 10 runs. */
-void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase *settler)
+void game::roles::settlers::CSoldierRole::AdvanceJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
     game::tasks::EntityTaskNode *current = mover.task;
     if (current->record.type == SHAMAN_JOB_KIND) {
-        if (goalRecord != 0) {
-            goalRecord = 0;
-            void **vtbl = *reinterpret_cast<void ***>(this);
-            reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
+        if (pendingJob != 0) {
+            pendingJob = 0;
+            VirtualLogicStep(settler);
         }
         return;
     }
@@ -704,22 +682,20 @@ void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase
         if (S4R_HexDistance(dx, dy) > 3)
             mover.task = entry;
     }
-    goalRecord = 0;
-    void **vtbl = *reinterpret_cast<void ***>(this);
-    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
+    pendingJob = 0;
+    VirtualLogicStep(settler);
 }
 
 CC_THISCALL game::roles::settlers::CShamanRole *S4R_CShamanRole_Ctor(game::roles::settlers::CShamanRole *self)
 {
-    auto result = self->Construct();
-    S4R_NO_TAIL_JUMP();
-    return result;
+    ::new (self) game::roles::settlers::CShamanRole(game::roles::ISettlerRole::Created{});
+    return self;
 }
 
 /* hook entry: 0x459B80 (thiscall, one argument: the stream; ret 4); returns the role */
 CC_THISCALL void *S4R_CShamanRole_Load(game::roles::settlers::CShamanRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CShamanRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -758,20 +734,20 @@ CC_THISCALL int S4R_CShamanRole_Kind(game::roles::settlers::CShamanRole *self)
     return result;
 }
 
-CC_THISCALL game::movement::CWalking *S4R_CShamanRole_CreateWalk(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+CC_THISCALL game::movement::CWalking *S4R_CShamanRole_CreateWalk(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler)
 {
     auto result = self->CreateWalk(settler);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-CC_THISCALL void S4R_CShamanRole_BeginWalk(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+CC_THISCALL void S4R_CShamanRole_BeginWalk(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler)
 {
     self->BeginWalk(settler);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL uint8_t S4R_CShamanRole_Release(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler, int value)
+CC_THISCALL uint8_t S4R_CShamanRole_Release(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler, int value)
 {
     auto result = self->Release(settler, value);
     S4R_NO_TAIL_JUMP();
@@ -792,43 +768,43 @@ CC_THISCALL void S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *s
 
 int CC_STDCALL S4R_CShamanRole_RankSelectionMark(game::simulation::ObjectBase *settler)
 {
-    int result = static_cast<int>(game::roles::settlers::CShamanRole::RankSelectionMark(settler));
+    int result = static_cast<int>(game::roles::settlers::CSoldierRole::RankSelectionMark(settler));
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-CC_THISCALL void S4R_CShamanRole_UpdateJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+CC_THISCALL void S4R_CShamanRole_UpdateJob(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler)
 {
     self->UpdateJob(settler);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+CC_THISCALL void S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler)
 {
     self->SetGoalEntry(settler);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL uint8_t S4R_CShamanRole_StepSectorOfSettler(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+CC_THISCALL uint8_t S4R_CShamanRole_StepSectorOfSettler(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
 {
     auto result = self->StepSectorOfSettler(settler);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-CC_THISCALL void S4R_CShamanRole_StepTarget(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+CC_THISCALL void S4R_CShamanRole_StepTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
 {
     self->StepTarget(settler);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CShamanRole_TakeJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+CC_THISCALL void S4R_CShamanRole_TakeJob(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler)
 {
     self->TakeJob(settler);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+CC_THISCALL void S4R_CShamanRole_AdvanceJob(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler)
 {
     self->AdvanceJob(settler);
     S4R_NO_TAIL_JUMP();
@@ -838,7 +814,7 @@ CC_THISCALL void S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *
    returns eax). It runs on the primary object (this): the sub-object's fields are this's fields at +0x30 (its [sub+0x3C] is
    goalState, [sub+0x20] goalRecord, [sub+0x30] goalEntry, [sub+0x34] goalFlyingId). Steps, as the original:
    1. goalState -= the global at 0x731DC8.
-   2. The goal lookup (the settler's race index, the goal entry's word at byte 2) gives r; goalRecord = the dword that r + 4 points to,
+   2. The goal lookup (the settler's race index, the goal entry's word at byte 2) gives r; pendingJob = the dword that r + 4 points to,
       plus 8; the word at goalRecord + 0x10 is set to the target id.
    3. The primary's virtual slot 10 runs on the settler (by the vtable), then the word at goalRecord + 0x10 is cleared.
    4. The target's serial is read (0 when there is no target). When goalFlyingId is not 0, CheckFlyingGoal runs; a nonzero result
@@ -853,16 +829,16 @@ uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::Ob
 {
     goalState -= game::roles::settlers::CShamanRole::SecondaryStateStep();
 
-    const uint16_t word = game::roles::GoalTable::Word(goalEntry, 2);
+    const uint16_t word = game::roles::GoalTable::Word(GoalEntryBytes(), 2);
     const int32_t lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),
                                                           settler->Race(), word);
     const uint8_t *lookupEntry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(lookup)));
     const uint32_t lookupTarget = *reinterpret_cast<const uint32_t *>(lookupEntry + 4);
-    goalRecord = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u);
-    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(goalRecord)) + 0x10) = static_cast<uint16_t>(targetId);
+    pendingJob = (*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u);
+    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(pendingJob)) + 0x10) = static_cast<uint16_t>(targetId);
 
     LogicStep(settler);
-    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(goalRecord)) + 0x10) = 0;
+    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(pendingJob)) + 0x10) = 0;
 
     const game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
     const uint32_t targetSerial = target != nullptr ? static_cast<uint32_t>(target->serial) : 0u;
@@ -895,7 +871,7 @@ uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::Ob
 CC_THISCALL uint32_t S4R_CShamanRole_SecondarySlot3(void *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t unused)
 {
     (void)unused;
-    uint32_t result = game::roles::settlers::CShamanRole::PrimaryOfSecondary(sub)->SecondarySlot3(settler, targetId);
+    uint32_t result = static_cast<game::roles::settlers::CShamanRole *>(static_cast<game::roles::CWarriorBehavior *>(sub))->SecondarySlot3(settler, targetId);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -907,7 +883,7 @@ CC_THISCALL int S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRo
     return result;
 }
 
-CC_THISCALL void *S4R_CShamanRole_SecondaryBase(game::roles::settlers::CShamanRole *self)
+CC_THISCALL void *S4R_CShamanRole_SecondaryBase(game::roles::settlers::CSoldierRole *self)
 {
     /* 0x45D050: the original tests ecx (this) for zero and returns 0 then */
     if (self == nullptr)

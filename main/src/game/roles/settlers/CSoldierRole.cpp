@@ -68,9 +68,6 @@ uint32_t TypeChanceThreshold(uint32_t type) { return reinterpret_cast<const uint
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
 /* the soldier's kind number (slot 18, 0x45B290) */
 /* the byte copied into +0x49 by the constructor (the owner is not known) */
-/* the vtables of the soldier: the primary one at +0, the ISettlerRole part at +0x30 (RTTI offset 48) */
-#define SOLDIER_VTABLE_PRIMARY    0x005C967Cu
-#define SOLDIER_VTABLE_SECONDARY  0x005C9664u
 
 namespace game {
 namespace roles {
@@ -82,13 +79,11 @@ namespace settlers {
 CSoldierRole *CSoldierRole::Construct()
 {
     game::roles::ISelectableSettlerRole::Construct();
-    mixin.Construct();
+    Mixin().Construct();
     game::tasks::EntityTaskList &queue = this->queue;
     queue.allocator = 0;
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
-    mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
     byte48 = 0;
     attackCharges = CSoldierRole::InitialAttackCharges();
     lastRechargeTick = 0;
@@ -112,14 +107,12 @@ CSoldierRole *CSoldierRole::Construct()
 CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
 {
     game::roles::ISelectableSettlerRole::Load(stream);
-    mixin.Construct();
+    Mixin().Construct();
     game::tasks::EntityTaskList &queue = this->queue;
     queue.allocator = (uint8_t)(uintptr_t)&stream;
 
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
-    mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
     pendingJob = 0;
 
     unsigned version = 0;
@@ -127,8 +120,8 @@ CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
     if (version != 1 && version != 2)
         game::roles::ThrowSettlerLoadError();
 
-    stream >> &mixin.target;
-    stream >> reinterpret_cast<unsigned *>(&mixin.flags);
+    stream >> &Mixin().target;
+    stream >> reinterpret_cast<unsigned *>(&Mixin().flags);
 
     unsigned count = 0;
     stream >> &count;
@@ -163,7 +156,7 @@ game::roles::SettlerRoleId CSoldierRole::Kind()
 
 /* 0x45B590 (slot 1, thiscall, one argument: the stream; ret 4). Steps, as the original:
    1. The base dump ISelectableSettlerRole::Dump (0x452D30, called directly).
-   2. ' ', 2 (unsigned), ' '; ' ', mixin.target (int), ' '; ' ', mixin.flags (unsigned), ' '; ' ', queue.size (unsigned), ' '.
+   2. ' ', 2 (unsigned), ' '; ' ', Mixin().target (int), ' '; ' ', Mixin().flags (unsigned), ' '; ' ', queue.size (unsigned), ' '.
    3. Each entry of the queue (sentinel +0x58, circular), in list order: its record's virtual slot 1 (CEntityTask::Write).
    4. The count: the entries from the list head up to the goal's stop node (the dword +0x5C of the object CObjectList[settlerId];
       read without a null check, as the original does), only when size != 0 and the list is not empty; the count is shown
@@ -173,8 +166,8 @@ void CSoldierRole::Dump(msvc6::OStream &stream)
 {
     ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 2u << ' ';
-    stream << ' ' << mixin.target << ' ';
-    stream << ' ' << mixin.flags << ' ';
+    stream << ' ' << Mixin().target << ' ';
+    stream << ' ' << Mixin().flags << ' ';
     stream << ' ' << queue.size << ' ';
 
     game::tasks::EntityTaskNode *const sentinel = queue.sentinel;
@@ -212,13 +205,14 @@ void CSoldierRole::Dump(msvc6::OStream &stream)
 
 CC_THISCALL game::roles::settlers::CSoldierRole *S4R_CSoldierRole_Construct(game::roles::settlers::CSoldierRole *self)
 {
-    return self->Construct();
+    ::new (self) game::roles::settlers::CSoldierRole(game::roles::ISettlerRole::Created{});
+    return self;
 }
 
 /* hook entry: 0x45B350 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CSoldierRole_Load(game::roles::settlers::CSoldierRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CSoldierRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -241,7 +235,7 @@ CC_THISCALL int S4R_CSoldierRole_Kind(game::roles::settlers::CSoldierRole *self)
    destructor. The body DestructorBody (0x45B2D0) runs first. The object is freed only with bit 0 of the flags. */
 game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::ScalarDeleting(unsigned flags)
 {
-    DestructorBody();
+    this->CSoldierRole::~CSoldierRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -260,9 +254,7 @@ game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::Scalar
 void game::roles::settlers::CSoldierRole::DestructorBody()
 {
     game::tasks::EntityTaskList &queue = this->queue;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
     pendingJob = 0;
-    mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
 
     game::tasks::EntityTaskNode *const sentinel = queue.sentinel;
     game::tasks::EntityTaskNode *node = sentinel->next;
@@ -277,7 +269,6 @@ void game::roles::settlers::CSoldierRole::DestructorBody()
     CALL_OPERATOR_DELETE(sentinel);
     queue.sentinel = nullptr;
     queue.size = 0;
-    game::roles::ISelectableSettlerRole::ResetBaseVtable();
 }
 
 CC_THISCALL void S4R_CSoldierRole_DestructorBody(game::roles::settlers::CSoldierRole *self)
@@ -305,10 +296,10 @@ void game::roles::settlers::CSoldierRole::SecondarySlot4(game::roles::CWarriorBe
     owner->ReleaseStep(settler);
 }
 
-/* the mixin at +0x30 (the secondary sub-object, see the static_assert above) gives back its primary object */
+/* the mixin at +0x30 (the second base) gives back its primary object */
 game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::PrimaryOfSecondary(game::roles::CWarriorBehavior *sub)
 {
-    return reinterpret_cast<CSoldierRole *>(reinterpret_cast<uint8_t *>(sub) - 0x30);
+    return static_cast<CSoldierRole *>(sub);
 }
 
 /* the settler's goal check (thiscall on the settler, no arguments; ret 0): the caller keeps all 32 bits of eax (not rebuilt) */
@@ -591,7 +582,7 @@ void game::roles::settlers::CSoldierRole::SetTargetGoal(game::simulation::Object
 {
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
     const int targetWord48 = static_cast<int>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(target) + 0x48));
-    mixin.CallInit(settler, targetWord48, 0x200000u);
+    Mixin().CallInit(settler, targetWord48, 0x200000u);
 
     uint8_t *entry = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(goalEntry));
     const uint16_t word = game::roles::GoalTable::Word(entry, 0);
@@ -677,7 +668,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
             return;
         settler->AddFlag(game::simulation::ObjectFlags::SettlerGoal);
         game::roles::GoalTable::SendOwnGoal(settler);
-        InitMixin(&mixin, settler, -1, 0u);
+        InitMixin(&Mixin(), settler, -1, 0u);
         state = 0x1B;
         SendAiEvent(0x15, settler->Player(), settler->id, event->objectId);
         return;
@@ -813,7 +804,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         CallReregister(settler);
         settler->RemoveFlag(game::simulation::ObjectFlags::Held);
         settler->AddFlag(game::simulation::ObjectFlags::Visible | game::simulation::ObjectFlags::SettlerGoal);
-        InitMixin(&mixin, settler, -1, 0u);
+        InitMixin(&Mixin(), settler, -1, 0u);
         state = 0x1B;
         if ((settler->playerAndRace & 0x0Fu) != 3u)
             SendAiEvent(0x15, settler->Player(), settler->id, targetId);
@@ -837,7 +828,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         if (pos == 0)
             return;
         StartGoalPath(settler, pos & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16), 0u);
-        InitMixin(&mixin, settler, static_cast<int>(pos), 0x200000u);
+        InitMixin(&Mixin(), settler, static_cast<int>(pos), 0x200000u);
         const uint16_t word = EntryGoalWord(entry);
         const int lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),
                                                           settler->Race(), word);
@@ -1044,7 +1035,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                     if (kindOneId == 0 || kindOneId == targetId)
                         continue;
                     game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[kindOneId];
-                    if (!SoldierCanHit(&mixin, settler, obj))
+                    if (!SoldierCanHit(&Mixin(), settler, obj))
                         continue;
                     const uint32_t objPos = *reinterpret_cast<const uint32_t *>(&obj->pos);
                     const int32_t dy = (static_cast<int32_t>(objPos) >> 16) - targetY;
@@ -1110,7 +1101,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
     }
     if (settler->HasFlag(game::simulation::ObjectFlags::Bit22 | game::simulation::ObjectFlags::Stunned))
         return RoleStep(settler);
-    return SoldierMixinStep(&mixin, settler, *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(game::CGameType::Current())));
+    return SoldierMixinStep(&Mixin(), settler, *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(game::CGameType::Current())));
 }
 
 CC_THISCALL uint32_t S4R_CSoldierRole_Slot7(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler)

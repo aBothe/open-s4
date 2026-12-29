@@ -626,7 +626,7 @@ bool CAINormalSectorAI::HasChild(uint32_t key)
 }
 
 /* 0x513A80 (thiscall, no argument, ret 0): PruneChildren. The loop runs while the index is below the count. A child whose
-   PairIsValid is true is kept and the index advances. Otherwise the child gets its slot 0 (the static deleting helper, stdcall,
+   PairIsValid is true is kept and the index advances. Otherwise the child gets its slot 0 (its deleting destructor, stdcall,
    the child as its argument), the count drops by one, the last child moves into the index when that was not the last, and the new
    tail is nulled; the index does not advance then. */
 void CAINormalSectorAI::PruneChildren()
@@ -641,7 +641,7 @@ void CAINormalSectorAI::PruneChildren()
             ++index;
             continue;
         }
-        CAIEcoSectorAIEx::DeletingDtor(child);
+        child->DeletingDtor();
         --count;
         if (index < count)
             children[index] = children[count];
@@ -649,8 +649,8 @@ void CAINormalSectorAI::PruneChildren()
     }
 }
 
-/* 0x513A20 (thiscall, one stack argument: the key, ret 4): RemoveChild. The child found by FindChild gets its slot 0 (the static
-   deleting helper, called with the child as its one stack argument, stdcall). The count drops by one, the last child moves into
+/* 0x513A20 (thiscall, one stack argument: the key, ret 4): RemoveChild. The child found by FindChild gets its slot 0 (the
+   deleting destructor, stdcall with the child as its one stack argument). The count drops by one, the last child moves into
    the removed index when that was not the last, and the new tail is nulled. Returns true. */
 bool CAINormalSectorAI::RemoveChild(uint32_t key)
 {
@@ -660,7 +660,7 @@ bool CAINormalSectorAI::RemoveChild(uint32_t key)
     char *self = reinterpret_cast<char *>(this);
     CAIEcoSectorAIEx **children = reinterpret_cast<CAIEcoSectorAIEx **>(self + kChildren);
     CAIEcoSectorAIEx *const child = children[index];
-    CAIEcoSectorAIEx::DeletingDtor(child);
+    child->DeletingDtor();
     int32_t &count = *reinterpret_cast<int32_t *>(self + kChildCount);
     --count;
     if (index < count)

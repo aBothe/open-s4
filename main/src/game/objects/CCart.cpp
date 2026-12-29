@@ -73,6 +73,7 @@
 #include "game/objects/CWheeler.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/SettlerRoleId.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
@@ -2077,7 +2078,11 @@ void game::simulation::CCart::Slot40()
         void *first = CART_RTDYNAMICCAST(nearest, 0, game::RttiTypes::IMovingEntity(), CartTdNearestTo(), 0);
         if (first != nullptr) {
             void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(first) + 0x64);
-            void *second = CART_RTDYNAMICCAST(inner, 0, game::RttiTypes::ISettlerRole(), game::RttiTypes::CDonkeyRole(), 0);
+            /* the original casts to CDonkeyRole at run time; the classes have no runtime type data, so the role id is compared */
+            auto *const role = static_cast<game::roles::ISettlerRole *>(inner);
+            auto *const second = role != nullptr && static_cast<game::roles::SettlerRoleId>(role->VirtualRoleId()) == game::roles::SettlerRoleId::DONKEY
+                ? static_cast<game::roles::settlers::CDonkeyRole *>(role)
+                : nullptr;
             if (second != nullptr) {
                 const uint32_t firstId = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(first) + 8);
                 /* slot 57 (SearchFreeCellSecondRing, ret 8) takes two arguments: 1 and the first object's id. The original pushes
@@ -2085,7 +2090,7 @@ void game::simulation::CCart::Slot40()
                    AssignWalk) takes it as its second argument, so it is passed there. */
                 const uint32_t packed = SearchFreeCellSecondRing(1u, firstId);
                 /* 0x4490A0 is CDonkeyRole::AssignWalk (the second cast's target type is CDonkeyRole, 0x629660) */
-                reinterpret_cast<game::roles::settlers::CDonkeyRole *>(second)->AssignWalk(packed, static_cast<uint32_t>(id));
+                second->AssignWalk(packed, static_cast<uint32_t>(id));
                 linked = true;
             }
         }

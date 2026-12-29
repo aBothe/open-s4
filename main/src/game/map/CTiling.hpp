@@ -29,8 +29,9 @@ public:
 
 
 
-    /* 0x5F7FC8 (dwords, by index): the position deltas that AdjustCurrentRecordPos adds to a record's position. */
-    static inline const uintptr_t kDeltaTable = 0x005F7FC8u;
+    /* 0x5F7FC8 (dwords, by index): the position deltas that AdjustCurrentRecordPos adds to a record's position (copied from the exe;
+       the same six values as WalkTables::GoalSteps) */
+    static inline const uint32_t kDeltaTable[6] = {1u, 0x10001u, 0x10000u, 0xFFFFFFFFu, 0xFFFEFFFFu, 0xFFFF0000u};
     /* 0x5F8134 (byte pairs, stride 4 per step): the signed dx (at 0x5F8134) and dy (at 0x5F8135) of the 720 probe steps of FindNeighbour */
     static inline const uintptr_t kProbeSteps = 0x005F8134u;
     /* 0x5F91B4 (six dwords): the six neighbour deltas of the walk queue (TileWalkQueue reads the same address as kMarkOffsets). */
@@ -99,7 +100,7 @@ public:
     /* the delta k (0x5F91B4 + 4k) of the six walk neighbours (read only) */
     static int32_t WalkDelta(uint32_t k) { return GAME_VAR(int32_t, kWalkDeltas + 4u * k); }
     /* the position delta i (0x5F7FC8 + 4i, see kDeltaTable) (read only) */
-    static uint32_t DeltaAt(uint32_t i) { return GAME_VAR(uint32_t, kDeltaTable + 4u * i); }
+    static uint32_t DeltaAt(uint32_t i) { return kDeltaTable[i]; }
     /* the entry count left by Publish for the last block (0x8348C8); BuildBlocks adds it to the block total */
     static int32_t &LastBlockEntries() { return *reinterpret_cast<int32_t *>(CTilingState::Instance().blockObject + 8); }
     /* the tag InitRecords stores (0x9A40F4) */

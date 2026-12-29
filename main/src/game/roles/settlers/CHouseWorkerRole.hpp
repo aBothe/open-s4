@@ -18,8 +18,57 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CHouseWorkerRole : public ISettlerRole {
+class CHouseWorkerRole final : public ISettlerRole {
 public:
+    CHouseWorkerRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CHouseWorkerRole(Created);                              /* the factory case HOUSE_WORKER of CreateRole: the base constructor, then the walk step is zeroed */
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CHouseWorkerRole::TypeId());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CHouseWorkerRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CHouseWorkerRole::UnregisterWalk(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CHouseWorkerRole::MakeWalker(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CHouseWorkerRole::TickStep(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CHouseWorkerRole::WalkAdvance(settler);
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CHouseWorkerRole::PopAndUpdate(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CHouseWorkerRole::LogicUpdate(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CHouseWorkerRole::ClearWalk(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CHouseWorkerRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CHouseWorkerRole::Kind());
+    } /* 18 */
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00629CE8u); } /* the role's type id (slot 0), the global read by 0x44EEC0 */
     /* 0x44F3D0 (thiscall, one argument: the settler; ret 4): the logic step, the state switch on the role's state byte
        at +0x04 (states 0 to 5, 0xA, 0x11, 0x18; the original indexes the jump table with the state directly). Virtual slot 10. */

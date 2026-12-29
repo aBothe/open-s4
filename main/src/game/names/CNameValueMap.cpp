@@ -4,24 +4,13 @@
  * 0x5D6AD8, owner at +8), then one insert per row of kRows in table order. Its copies of each row's pair only share string
  * buffers, so this code makes one key per row. A name that is already in the map keeps its first value, as there. */
 #include "game/names/CNameValueMap.hpp"
+#include "game/names/NameValueMapRegistryEntry.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "msvc6_msvcp.h"
 #include "UnwindGuard.hpp"
 
 namespace game::names {
-
-namespace {
-
-/* 0x495E60: thiscall on the raw object, one argument (1), ret 4 */
-typedef void (CC_THISCALL *RawObjectConstructFn)(void *object, int32_t argument);
-
-/* the virtual table of the raw 0xC object (its class is not known) */
-const uint32_t kRawObjectVtable = 0x005D6AD8u;
-/* the raw object keeps its owner at +8 */
-const uint32_t kRawObjectOwnerOffset = 8;
-
-} // namespace
 
 const CNameValueMap::Row CNameValueMap::kRows[] = {
     { "RACE_ROMAN", 0 }, /* 0x0049000c */
@@ -208,17 +197,15 @@ CNameValueMap *CNameValueMap::Build()
     map.multi = 0;
     msvc6::NameMap::Init(map);
 
-    /* the raw object: new(0xC), 0x495E60(object, 1), vptr 0x5D6AD8, owner at +8. If a throw comes later, the original frees
-     * the raw memory (its unwind state 1), so the guard does the same until the function returns */
+    /* the registry entry of the table: new(0xC), built in place (the base registers it, then the owner is set). If a throw
+     * comes later, the original frees the raw memory (its unwind state 1), so the guard does the same until the function returns */
     void *object = msvc6::OperatorNew(0xC);
     msvc6::UnwindGuard freeObject([&] {
         if (object != nullptr)
             msvc6::OperatorDelete(object);
     });
     if (object != nullptr) {
-        reinterpret_cast<RawObjectConstructFn>(uintptr_t(0x00495E60u))(object, 1);
-        *reinterpret_cast<CNameValueMap **>(static_cast<uint8_t *>(object) + kRawObjectOwnerOffset) = this;
-        *reinterpret_cast<uint32_t *>(object) = kRawObjectVtable;
+        ::new (object) NameValueMapRegistryEntry(this);
     }
 
     for (const Row &row : kRows) {

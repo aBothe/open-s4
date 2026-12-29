@@ -73,11 +73,6 @@ game::names::NameValueMapHolder *CC_CDECL S4R_NameValueMapHolder_Instance()
 }
 
 /* 0x4963D0 (cdecl, no arguments; ret 0) */
-void CC_CDECL S4R_NameValueMapHolder_ReleaseTable()
-{
-    game::names::NameValueMapHolder::ReleaseTable();
-}
-
 void CC_CDECL S4R_NameValueMapHolder_Destroy()
 {
     game::names::NameValueMapHolder::Destroy();

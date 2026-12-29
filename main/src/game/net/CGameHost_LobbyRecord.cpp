@@ -63,7 +63,7 @@ void game::net::CGameHost::ApplyLobbyRecord(const SLobbyRecord *record)
     settings->m_21c[playerIndex] = static_cast<int32_t>(record->slotOfPlayer);
 
     /* game-wide fields */
-    settings->m_mapData28 = record->mapData28;
+    settings->m_startResourceLevel = static_cast<::game::StartResourceLevel>(record->startResourceLevel);
     settings->m_30c = record->m30c;
     settings->addOnFlags = record->addOnFlags;
     settings->timeDelayMs = record->timeDelayMs;

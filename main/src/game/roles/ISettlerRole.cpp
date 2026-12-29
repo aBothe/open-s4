@@ -25,7 +25,6 @@
 #include "game/objects/SelectionMark.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
-#include "StoreVtable.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "s4.h"
@@ -44,7 +43,6 @@
 #include "resources/CSoundManager.hpp"
 #include "resources/CGfxManager.hpp"
 
-#define ISETTLER_VTABLE 0x005C67A8u   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -80,7 +78,6 @@ namespace roles {
    are the bytes forward and queueSkipCount (padD is the byte after queueSkipCount). The float walk values are zeroed as the original's dwords (0.0f is 0). */
 void ISettlerRole::Construct()
 {
-    vtable = (void *)ISETTLER_VTABLE;
     state = 0;
     goalFlags = 0;
     duration = 1;
@@ -157,7 +154,7 @@ float ReadFloatToken(msvc6::IStream &stream)
     return (float)crt_atof(buf);
 }
 
-/* 0x458710 (thiscall, one argument: the stream; ret 4): the base load of a settler role. Stores the vtable 0x5C67A8, then
+/* 0x458710 (thiscall, one argument: the stream; ret 4): the base load of a settler role. Then
    reads the version (a dword): 0 is thrown at once. The fields follow: the bytes +0x04..+0x07, the word +0x08, the bytes
    +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), the int +0x1C (the
    previous position), the word +0x20 (the target object's id), the word +0x22, the float tokens +0x24 and +0x28. Version 2 adds the
@@ -165,7 +162,6 @@ float ReadFloatToken(msvc6::IStream &stream)
    returns its this in eax). */
 ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
 {
-    vtable = (void *)ISETTLER_VTABLE;
     unsigned version = 0;
     stream >> &version;
     if (version == 0)
@@ -483,9 +479,9 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     /* the original calls ObjectBase::CellIndex here and discards the result (a pure computation: left out) */
     if (settler->FlagClass() == game::simulation::ObjectClass::Civilian) {
         if (::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[settler->CellIndex()]).OwningPlayer() != (uint32_t)(settler->Player())) {
-            /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
-            void *mem = operator new(0x2C);
-            auto *flee = mem != nullptr ? reinterpret_cast<game::roles::settlers::CFleeRole *>(mem)->Construct() : nullptr;
+            /* mismatch: the settler becomes a flee role (the original's block is 0x2C bytes; the class has the base's 0x30) */
+            void *mem = operator new(sizeof(game::roles::settlers::CFleeRole));
+            auto *flee = mem != nullptr ? ::new (mem) game::roles::settlers::CFleeRole(game::roles::ISettlerRole::Created{}) : nullptr;
             reinterpret_cast<game::simulation::CSettler *>(settler)->AssignFleeRole(flee != nullptr ? 1 : 0, flee);
             return 1;
         }
@@ -552,7 +548,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
 
     int index = (int)state - 1;
     if ((unsigned)index > 0x1E) {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 8))(this, settler);
+        VirtualWalkAdvance(settler);
         return;
     }
     switch (kWalkStateCase[index]) {
@@ -596,7 +592,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
         return;
     }
     default:
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 8))(this, settler);
+        VirtualWalkAdvance(settler);
         return;
     }
 
@@ -913,7 +909,7 @@ int ISettlerRole::BaseReturnArg(int value)
 /* 0x444B70 (thiscall, one argument: the flags; ret 4) */
 ISettlerRole *ISettlerRole::ScalarDeleting(unsigned flags)
 {
-    vtable = (void *)ISETTLER_VTABLE;
+    this->ISettlerRole::~ISettlerRole();
     if (flags & 1)
         game_delete(this);
     return this;
@@ -976,10 +972,10 @@ CC_THISCALL void S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, 
     self->BaseStep(settler);
 }
 
-/* 0x444B60, 0x447620 and 0x448100 (thiscall, no arguments; ret 0): the base-part store, the same code at all three */
+/* 0x444B60, 0x447620 and 0x448100 (thiscall, no arguments; ret 0): the base-part store, the same code at all three.
+   The vtable pointer is the compiler's now, so nothing is left to store. */
 void game::roles::ISettlerRole::SetVtableOnly()
 {
-    StoreVtable(this, reinterpret_cast<const void *>(ISETTLER_VTABLE));
 }
 
 msvc6::OStream &game::roles::ISettlerRole::DumpBase(void *self, msvc6::OStream &stream)

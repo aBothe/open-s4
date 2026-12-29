@@ -18,7 +18,6 @@
 #include "game/map/TileRecord.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
-#include "game/roles/settlers/CShamanRole.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -42,11 +41,9 @@ namespace settlers {
 CSquadLeaderRole *CSquadLeaderRole::Construct()
 {
     CSoldierRole::Construct();
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730u);
     nextSpreadTick = 0;
     field68 = 0;
     spreadDestination = 0;
-    mixin.vtable = (void *)0x005C7718u;
     return this;
 }
 
@@ -70,8 +67,6 @@ void CSquadLeaderRole::Dump(msvc6::OStream &stream)
 CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
 {
     CSoldierRole::Load(stream);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730u);
-    mixin.vtable = (void *)0x005C7718u;
 
     unsigned version = 0;
     stream >> &version;
@@ -90,7 +85,7 @@ CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
    still this), then +0x70 = -1 and +0x64, +0x68, +0x6C = 0. */
 void CSquadLeaderRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
-    reinterpret_cast<CShamanRole *>(this)->BeginWalk(settler);    /* 0x45B7D0, shared code */
+    CSoldierRole::BeginWalk(settler);    /* 0x45B7D0, shared code */
     recordedPosition = -1;
     nextSpreadTick = 0;
     field68 = 0;
@@ -104,7 +99,7 @@ void CSquadLeaderRole::BeginWalk(game::simulation::ObjectBase *settler)
 void CSquadLeaderRole::UpdateField70(game::simulation::ObjectBase *settler)
 {
     CSoldierRole::Slot7(settler);
-    if (mixin.mode == 0 && recordedPosition > 0)
+    if (Mixin().mode == 0 && recordedPosition > 0)
         return;
     recordedPosition = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(&settler->pos));
 }
@@ -157,7 +152,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
         spreadDestination = 0;
         return;
     }
-    const uint32_t walkFlags = (mixin.flags & (1u << 21)) != 0 ? 0x200000u : 0x100000u;
+    const uint32_t walkFlags = (Mixin().flags & (1u << 21)) != 0 ? 0x200000u : 0x100000u;
     int32_t radius = 0;
     void *const &kFtol = s4r_slot_crt_ftol;
     __asm__ volatile("fildl %[n]\n\t"
@@ -201,7 +196,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
             if (game::map::HexDistance(static_cast<int32_t>(cell & 0xFFFFu) - px, (static_cast<int32_t>(cell) >> 16) - py) <= radius)
                 continue;
         }
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))VFUNC(beh, 0))(beh, member, cell, walkFlags);
+        beh->VirtualInit(member, cell, walkFlags);
     }
     spreadDestination = dest;
     nextSpreadTick = tick + 0x2D;
@@ -297,7 +292,7 @@ bool CSquadLeaderRole::Flag()
 
 CC_THISCALL game::roles::settlers::CSquadLeaderRole *S4R_CSquadLeaderRole_Construct(game::roles::settlers::CSquadLeaderRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CSquadLeaderRole(game::roles::ISettlerRole::Created{}));
 }
 
 CC_THISCALL int S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderRole *self)
@@ -331,7 +326,7 @@ void CC_THISCALL S4R_CSquadLeaderRole_Dump(game::roles::settlers::CSquadLeaderRo
 /* hook entry: 0x45D1A0 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CSquadLeaderRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -340,7 +335,7 @@ void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderR
    freed only when bit 0 of the flags is set. */
 game::roles::settlers::CSquadLeaderRole *game::roles::settlers::CSquadLeaderRole::ScalarDeleting(unsigned flags)
 {
-    DestructorBody();
+    this->CSquadLeaderRole::~CSquadLeaderRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -350,8 +345,6 @@ game::roles::settlers::CSquadLeaderRole *game::roles::settlers::CSquadLeaderRole
    the soldier's destructor body 0x45B2D0, called directly (the original's tail jump). */
 void game::roles::settlers::CSquadLeaderRole::DestructorBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730u);
-    mixin.vtable = (void *)0x005C7718u;
     CSoldierRole::DestructorBody();
 }
 
@@ -450,7 +443,7 @@ void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream)
     void *const block = msvc6::OperatorNew(0x74);
     msvc6::UnwindGuard onThrow([&] { msvc6::OperatorDelete(block); });
     if (block != nullptr)
-        static_cast<game::roles::settlers::CSquadLeaderRole *>(block)->Load(in);
+        (::new (block) game::roles::settlers::CSquadLeaderRole)->Load(in);
     onThrow.Dismiss();
     return block;
 }
@@ -458,8 +451,8 @@ void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream)
 /* 0x45D2E0 */
 game::roles::settlers::CSquadLeaderRole *CC_CDECL game::roles::settlers::CSquadLeaderRole::ReadFromStream(msvc6::IStream &stream)
 {
-    return static_cast<CSquadLeaderRole *>(msvc6::RTDynamicCast(S4R_CSquadLeaderRole_ReadObject(&stream), 0,
-                                                                RttiTypes::CPersistence(), RttiTypes::CSquadLeaderRole(), 1));
+    /* the original casts the CPersistence pointer at run time; ReadObject builds this class and no other */
+    return static_cast<CSquadLeaderRole *>(S4R_CSquadLeaderRole_ReadObject(&stream));
 }
 
 game::roles::settlers::CSquadLeaderRole *CC_CDECL S4R_CSquadLeaderRole_ReadFromStream(msvc6::IStream *stream)

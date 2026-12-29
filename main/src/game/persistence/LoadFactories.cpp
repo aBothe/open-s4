@@ -383,16 +383,16 @@ void *CC_CDECL S4R_Load_CDonkeyRole(void *stream)
     return LoadNew(NewBlock, DeleteBlock, 0x7C, S4R_CDonkeyRole_ConstructForLoad, stream);
 }
 
-/* 0x40AD60: CDoorRole, 0x2C bytes */
+/* 0x40AD60: CDoorRole (the original allocates 0x2C bytes; the class has the base's 0x30) */
 void *CC_CDECL S4R_Load_CDoorRole(void *stream)
 {
-    return LoadNew(NewBlock, DeleteBlock, 0x2C, S4R_CDoorRole_Load, stream);
+    return LoadNew(NewBlock, DeleteBlock, sizeof(game::roles::settlers::CDoorRole), S4R_CDoorRole_Load, stream);
 }
 
-/* 0x40ADC0: CFleeRole, 0x2C bytes */
+/* 0x40ADC0: CFleeRole (the original allocates 0x2C bytes; the class has the base's 0x30) */
 void *CC_CDECL S4R_Load_CFleeRole(void *stream)
 {
-    return LoadNew(NewBlock, DeleteBlock, 0x2C, S4R_CFleeRole_ConstructForLoad, stream);
+    return LoadNew(NewBlock, DeleteBlock, sizeof(game::roles::settlers::CFleeRole), S4R_CFleeRole_ConstructForLoad, stream);
 }
 
 /* 0x40AE20: CFreeWorkerRole, 0x38 bytes */

@@ -25,8 +25,58 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CPriestRole : public ISelectableSettlerRole {
+class CPriestRole final : public ISelectableSettlerRole {
 public:
+    CPriestRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CPriestRole(Created);                              /* the factory case PRIEST of CreateRole: the base constructor and an empty task list; selectedSpell is not set, as in the original */
+    ~CPriestRole() override { DestroyBody(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CPriestRole::Slot0Value());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CPriestRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CPriestRole::WalkRegister(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CPriestRole::MakeWalker(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CPriestRole::Slot7(settler);
+    } /* 7 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CPriestRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CPriestRole::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CPriestRole::Assign(reinterpret_cast<game::roles::RoleEvent *>(settler));
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CPriestRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CPriestRole::RoleId());
+    } /* 18 */
+    int VirtualSelectionMark(game::simulation::ObjectBase *) override
+    {
+        return static_cast<int>(this->CPriestRole::OwnSelectionMark());
+    } /* 27 */
+
     static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x00629FE4u); } /* the role type id of slot 0 (the global of Slot0Value) */
     static int32_t &SpellRaiseBase() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_SpellCostIncrease); } /* the base of the spell raise in CastSpell (guess) */
     static int32_t &SpellLimitBase() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_SpellCostMaxIncrease); } /* the base of the spell limit in CastSpell (guess) */

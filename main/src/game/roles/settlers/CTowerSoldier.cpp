@@ -79,9 +79,7 @@ using game::simulation::ClassValue;
 using game::simulation::CObjectList;
 
 /* the vtable the stream constructor stores after the base load */
-#define TOWER_SOLDIER_VTABLE   0x005C9A1Cu
 /* the vtable the base destructor 0x45E8A0 stores (ISettlerRole) */
-#define ISETTLER_BASE_VTABLE   0x005C67A8u
 
 namespace game {
 namespace roles {
@@ -91,7 +89,6 @@ namespace settlers {
 CTowerSoldier &CTowerSoldier::Load(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    *reinterpret_cast<uintptr_t *>(this) = TOWER_SOLDIER_VTABLE;
 
     unsigned version = 0;
     stream >> &version;
@@ -109,7 +106,7 @@ CTowerSoldier &CTowerSoldier::Load(msvc6::IStream &stream)
 /* 0x45E880 (thiscall, one argument: the flags; ret 4; returns this) */
 CTowerSoldier *CTowerSoldier::ScalarDelete(unsigned flags)
 {
-    *reinterpret_cast<uintptr_t *>(this) = ISETTLER_BASE_VTABLE;
+    this->CTowerSoldier::~CTowerSoldier();
     if (flags & 1)
         game_delete(this);
     return this;
@@ -120,7 +117,6 @@ CTowerSoldier *CTowerSoldier::ScalarDelete(unsigned flags)
 CTowerSoldier *CTowerSoldier::Construct()
 {
     ISettlerRole::Construct();
-    *reinterpret_cast<uintptr_t *>(this) = TOWER_SOLDIER_VTABLE;
     byte2C = 0;
     byte2D = 0;
     byte2E = 0;
@@ -693,7 +689,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
 /* hook entry: 0x45E820 (see Construct) */
 game::roles::settlers::CTowerSoldier *CC_THISCALL S4R_CTowerSoldier_Construct(game::roles::settlers::CTowerSoldier *self)
 {
-    game::roles::settlers::CTowerSoldier *result = self->Construct();
+    game::roles::settlers::CTowerSoldier *result = (::new (self) game::roles::settlers::CTowerSoldier(game::roles::ISettlerRole::Created{}));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -813,7 +809,7 @@ CC_THISCALL int S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *sel
 /* hook entry: 0x45E8B0 (thiscall, one argument: the stream; ret 4); returns the role */
 CC_THISCALL void *S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CTowerSoldier)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

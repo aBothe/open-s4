@@ -555,7 +555,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         m_campaignMap = 0;
         m_editorMap   = 0;
         m_mapSize     = *(int *)(hdr + 0xC);
-        m_mapData28   = 1;
+        m_startResourceLevel = ::game::StartResourceLevel::Few;
         m_mapData24   = 1;
         m_30c         = 1;
         m_314         = 1;
@@ -620,7 +620,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         m_4ae = v != 0;
         MA_GetMapProperty(2, &v);
         m_4af = v != 0;
-        MA_GetMapData(&m_mapSize, &mapType, &flags, &m_mapData28, &m_mapData24);
+        MA_GetMapData(&m_mapSize, &mapType, &flags, reinterpret_cast<int *>(&m_startResourceLevel), &m_mapData24);
         m_30c = (mapType & 2) ? 2 : 1;
         if (m_30c == 2)
             m_314 = 1;

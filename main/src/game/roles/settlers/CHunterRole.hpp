@@ -17,8 +17,61 @@ class MovingEntity;
 namespace roles {
 namespace settlers {
 
-class CHunterRole : public ISettlerRole {
+class CHunterRole final : public ISettlerRole {
 public:
+    CHunterRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CHunterRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CHunterRole::ReturnGlobal());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CHunterRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CHunterRole::ReregisterWalker(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CHunterRole::MakeWalker(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CHunterRole::WorkStep(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CHunterRole::ReduceFrame(static_cast<game::simulation::MovingEntity *>(settler));
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CHunterRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CHunterRole::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CHunterRole::ReregisterWalkerClearMark(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CHunterRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CHunterRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CHunterRole::ReturnEight());
+    } /* 18 */
+
     static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629D44u); } /* the value ReturnGlobal returns (guess: a role id) */
     /* 0x4502B0 (thiscall, two arguments: the settler, the event; ret 8): the goal events of the hunter (types 1, 5, 9,
        other events are logged and passed on to the settler's flags) */
@@ -26,7 +79,7 @@ public:
 
     /* 0x450460 (thiscall, two arguments: the settler, the value; ret 8): the release of the settler's cell, then the
        role's base release (0x459470). Called for event type 9 with the value -1. */
-    void Release(game::simulation::ObjectBase *settler, int value);
+    uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
     /* 0x44F9D0 (thiscall, no arguments; ret 0; virtual slot 18): returns 8 (the name is a guess from the value) */
     int32_t ReturnEight();

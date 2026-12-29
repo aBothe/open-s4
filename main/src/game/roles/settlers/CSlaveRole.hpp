@@ -22,8 +22,73 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CSlaveRole : public ISettlerRole {
+class CSlaveRole final : public ISettlerRole {
 public:
+    CSlaveRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CSlaveRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CSlaveRole::TypeId());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CSlaveRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CSlaveRole::CleanWalk(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CSlaveRole::CreateWalk(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CSlaveRole::StateSwitch(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CSlaveRole::CounterStep(settler);
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CSlaveRole::ReleaseStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CSlaveRole::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CSlaveRole::Reset(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CSlaveRole::EventSwitch(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualStepSector(game::simulation::ObjectBase *settler) override
+    {
+        return static_cast<uint8_t>(this->CSlaveRole::Slot15(static_cast<int>(reinterpret_cast<uintptr_t>(settler))));
+    } /* 15 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CSlaveRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CSlaveRole::Kind());
+    } /* 18 */
+    uint32_t VirtualIsIdle() override
+    {
+        return static_cast<uint32_t>(this->CSlaveRole::IsFree());
+    } /* 19 */
+    virtual bool VirtualSlot33(game::simulation::ObjectBase *center)
+    {
+        return this->CSlaveRole::SpiralStep(center);
+    } /* 33 */
+
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BF14u); } /* the role's type id (slot 0) */
     /* the static task list at 0x731DE8 that a released settler takes over (SetTaskList): it holds one record, put there
        when the list is empty (the name is a guess) */

@@ -2,11 +2,13 @@
 #ifndef S4R_CSTATEMDRANDOMMAPPARAMETERS_HPP
 #define S4R_CSTATEMDRANDOMMAPPARAMETERS_HPP
 
+#include "game/MineralResourceLevel.hpp"
 #include "game/LobbyScreenState.hpp"
 #include <stddef.h>
 #include <stdint.h>
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
+#include "game/StartResourceLevel.hpp"
 
 /* The random map parameters screen of the Single Player map settings (vtable 0x5DA114 in the original, RTTI
  * CStateMDRandomMapParameters). The factory 0x4DAB20 (cdecl, one int) allocates the object (12 bytes, 0xC) and runs the
@@ -26,7 +28,7 @@ public:
         uint32_t seed;        /* +0x04: the "Random Number" of the screen: (rand() * 32767 + rand()) % 1000000 */
         uint32_t mapSize;     /* +0x08: 512, the "Map Size" of the screen (512x512) */
         uint32_t landMass;    /* +0x0C: 70, the "Land Mass" in percent */
-        uint32_t unk10;       /* +0x10: 10 (the value is not named yet) */
+        ::game::MineralResourceLevel mineralResources; /* +0x10: the "Mineral Resources" setting */
         uint32_t unk14;       /* +0x14: 0 */
         uint32_t unk18;       /* +0x18: 0 */
         uint32_t unk1C;       /* +0x1C: 0 */
@@ -65,7 +67,7 @@ public:
        HandleEvent share them; the names come from their use. */
     static int &Players() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().players); }        /* the players (2 .. 8): settings +0x58 and +0x300; 2 by default */
     static int &Teams() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().teams); }          /* the teams (2 .. 8, not more than the players): settings +0x30; 2 by default */
-    static int &Minerals() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().minerals); }       /* the minerals choice (1 .. 3): settings +0x28; 2 by default */
+    static ::game::StartResourceLevel &StartResources() { return ::game::LobbyScreenState::Instance().startResourceLevel; } /* the starter goods (Few .. Many): settings +0x28; Medium by default */
     static int &Cycle() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().cycle); }          /* the cycle value (1 .. 5): settings +0x30C; 1 by default */
     static int &Unnamed7710() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().unnamed7710); }    /* 0 (set by the constructor); not named yet */
     static uint8_t &CycleA() { return ::game::LobbyScreenState::Instance().cycleA; } /* set by the cycle (1 with values 1 and 3, 0 with value 5 and flag 0); 1 by default */

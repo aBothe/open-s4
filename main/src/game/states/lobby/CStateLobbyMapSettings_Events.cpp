@@ -6,7 +6,7 @@
  *     normal send, as the original never runs the dtor on the normal path;
  *   state 2: the memory of the network object while its constructor runs (freed); kept by StartNetGame.
  * The state variable is -1 for the rest of the function, as in the listing (the object of the global owns the memory then).
- * Names of the globals are those of CStateMDRandomMapParameters (Players, Teams, Minerals, Cycle, CycleA, CycleB, ButtonFlags)
+ * Names of the globals are those of CStateMDRandomMapParameters (Players, Teams, StartResources, Cycle, CycleA, CycleB, ButtonFlags)
  * and of CStateLobbyMapSettings (Entries, Cursor, SelectedIndex, IsMulti, NetError); the settings fields are the CGameSettings
  * members, the sort key fields are the CMapEntry members. */
 #include "s4.h"
@@ -46,7 +46,7 @@ constexpr unsigned kEventSelectEntryStep = 0x42; /* wParam: 0 steps back, else f
 constexpr unsigned kEventTeamSpinner = 0x43;     /* wParam: 0 decrements the teams, else increments them */
 constexpr unsigned kEventPlayerSpinner = 0x44;   /* wParam: 0 decrements the players, else increments them */
 constexpr unsigned kEventModeCycle = 0x45;       /* wParam: 0 cycles the mode back, else forward */
-constexpr unsigned kEventMinerals = 0x46;        /* wParam: 0 decrements the minerals, else increments them */
+constexpr unsigned kEventStartResources = 0x46;        /* wParam: 0 decrements the starter goods, else increments them */
 constexpr unsigned kEventSelectRow = 0x47;       /* wParam: the list index to select */
 constexpr unsigned kEventSortKey = 0x48;         /* wParam: the sort key kind (sortKind) */
 constexpr unsigned kEventOption = 0x4B;          /* wParam: the value of the option bit 0 of ButtonFlags */
@@ -140,7 +140,7 @@ void StartNetGame(uint8_t flag, int dialogId)
     settings->m_teamCount = Globals::Teams();
     settings->m_sessionPlayerCount = Globals::Players();
     settings->m_playerCount = Globals::Players();
-    settings->m_mapData28 = Globals::Minerals();
+    settings->m_startResourceLevel = Globals::StartResources();
     settings->m_30c = Globals::Cycle();
     settings->m_name.Assign(Globals::GameName());
     settings->m_gameMode = (flag != 0) ? 2 : 1;
@@ -345,15 +345,15 @@ bool CStateLobbyMapSettings::HandleEvent(const engine::CEvn_Event *ev)
         }
     }
 
-    case kEventMinerals:
+    case kEventStartResources:
         if (ev->wParam != 0) {
-            if (Globals::Minerals() == 3)
+            if (Globals::StartResources() == ::game::StartResourceLevel::Many)
                 return true;
-            Globals::Minerals() = Globals::Minerals() + 1;
+            Globals::StartResources() = static_cast<::game::StartResourceLevel>(static_cast<int>(Globals::StartResources()) + 1);
         } else {
-            if (Globals::Minerals() == 1)
+            if (Globals::StartResources() == ::game::StartResourceLevel::Few)
                 return true;
-            Globals::Minerals() = Globals::Minerals() - 1;
+            Globals::StartResources() = static_cast<::game::StartResourceLevel>(static_cast<int>(Globals::StartResources()) - 1);
         }
         RefreshEntries();
         return true;

@@ -37,7 +37,6 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/GoalTable.hpp"
-#include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
@@ -83,7 +82,6 @@ int HalfOfByte6(int v)
 CCarrierRole *CCarrierRole::Construct()
 {
     ISettlerRole::Construct();
-    vtable = (void *)0x005C6904u;
     byte2C = 0;
     byte2D = 0;
     word2E = 0;
@@ -99,8 +97,6 @@ CCarrierRole *CCarrierRole::Construct()
 CCarrierRole *CCarrierRole::ConstructForLoad(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = (void *)0x005C6904u;
     unsigned version = 0;
     stream >> &version;
     if (version != 1 && version != 2 && version != 3)
@@ -117,7 +113,6 @@ CCarrierRole *CCarrierRole::ConstructForLoad(msvc6::IStream &stream)
         stream >> &randomGoalCounter;
         stream >> &randomGoalLimit;
     }
-    onThrow.Dismiss();
     return this;
 }
 
@@ -144,7 +139,7 @@ void CCarrierRole::Release(game::simulation::ObjectBase *settler)
    and, when the role's byte +0x2D is set, releases the work place: the settler's flag 0x20 gives the manager's slot 20 (and
    the object's slot 16); the eco sector of the group (table 0x7798A4) gets 0x49C370 (kinds 2, 3) or 0x49BF00 (kinds 0x2F,
    0x31, 0x32). Then the role's word +0x20 object is released (slot 16) and the base release (0x459470) runs. */
-void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int releaseSector)
+uint8_t CCarrierRole::Release16(game::simulation::ObjectBase *settler, int releaseSector)
 {
     unsigned id = settler->id;
     unsigned player = (unsigned)(MovingOf(settler).Player());
@@ -190,9 +185,10 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int releaseS
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         obj->CallNotifyObjectReleased((int)id);
     }
-    ReleaseBase(settler, releaseSector);
+    const uint8_t released = ReleaseBase(settler, releaseSector);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
     S4R_NO_TAIL_JUMP();
+    return released;
 }
 
 /* states 10 and 37 (0x445A9A): one walk step by the stored offsets; the flag 0x2000 when the state is 0x25 */
@@ -551,7 +547,6 @@ void CCarrierRole::ReturnToPrevPos(game::simulation::ObjectBase *settler)
    (0x445180 in the original) stores the ISettlerRole vtable; then bit 0 of the flags frees the block. */
 CCarrierRole *CCarrierRole::DeletingDestructor(uint32_t flags)
 {
-    vtable = (void *)0x005C67A8u;
     if ((flags & 1u) != 0) {
         CARRIER_OPERATOR_DELETE(this);
     }
@@ -595,7 +590,7 @@ void CCarrierRole::RandomGoal(game::simulation::ObjectBase *settler)
         StateSwitch(settler);
         return;
     }
-    reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler); /* 0x458C10: the base step */
+    ISettlerRole::StepTarget(settler); /* 0x458C10: the base step */
     if ((goalFlags & 8) == 0) {
         return;
     }
@@ -932,12 +927,12 @@ CC_THISCALL void S4R_CCarrierRole_CarryOrRelease(game::roles::settlers::CCarrier
 
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CCarrierRole(game::roles::ISettlerRole::Created{}));
 }
 
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_ConstructForLoad(game::roles::settlers::CCarrierRole *self, void *stream)
 {
-    game::roles::settlers::CCarrierRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CCarrierRole *result = (::new (self) game::roles::settlers::CCarrierRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

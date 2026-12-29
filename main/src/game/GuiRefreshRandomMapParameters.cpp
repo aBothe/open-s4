@@ -72,7 +72,7 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void)
     const uint32_t second = static_cast<uint32_t>(crt_rand());
     block.seed = (first + second) % 1000000u;
 
-    block.unk10 = 0xA;
+    block.mineralResources = ::game::MineralResourceLevel::Medium;
     block.mapSize = 0x200;
     ::GuiRefreshRandomMapParameters::Byte171D0() = 1;
     ::GuiRefreshRandomMapParameters::Byte17290() = 0;

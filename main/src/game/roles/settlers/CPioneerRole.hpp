@@ -16,8 +16,54 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CPioneerRole : public ISelectableSettlerRole {
+class CPioneerRole final : public ISelectableSettlerRole {
 public:
+    CPioneerRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CPioneerRole(Created) { Construct(); }
+    ~CPioneerRole() override { Destruct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CPioneerRole::ReturnGlobal629FC4());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CPioneerRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CPioneerRole::ReregisterAndPopQueue(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CPioneerRole::MakeWalker(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CPioneerRole::DispatchReleaseState(settler);
+    } /* 7 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CPioneerRole::ReleaseStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CPioneerRole::LogicUpdate(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CPioneerRole::PrepareWalk(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CPioneerRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CPioneerRole::ReturnEleven());
+    } /* 18 */
+
     static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629FC4u); } /* the value ReturnGlobal629FC4 returns (guess: a role id) */
     /* 0x4512B0 (thiscall, one argument: the settler; ret 4; virtual slot 11): settlerId = the settler's id (+8); the settler's
        field14 gets the flags 0x32000; then the cdecl registration of CWalking (0x526010). The name is a guess. */

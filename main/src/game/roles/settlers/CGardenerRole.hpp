@@ -24,8 +24,58 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CGardenerRole : public ISelectableSettlerRole {
+class CGardenerRole final : public ISelectableSettlerRole {
 public:
+    CGardenerRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CGardenerRole(Created) { Construct(); }
+    ~CGardenerRole() override { DestroyBody(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CGardenerRole::ReturnGlobal6299FC());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CGardenerRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CGardenerRole::ResetQueue(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CGardenerRole::NewTask(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CGardenerRole::StateSwitch(settler);
+    } /* 7 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CGardenerRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CGardenerRole::LogicUpdate(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CGardenerRole::Start(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CGardenerRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CGardenerRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CGardenerRole::TypeId());
+    } /* 18 */
+
     static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x006299FCu); } /* the value ReturnGlobal6299FC returns (guess: a role id) */
     /* 0x44B630 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x006299FC (not named yet) */
     int32_t ReturnGlobal6299FC();
@@ -61,7 +111,7 @@ public:
 
     /* 0x44BAF0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16, the release: the cell mark of the
        target object (0x40FC10 for a deco object at rest), the target word cleared, then the base release 0x459470. */
-    void Release(game::simulation::ObjectBase *settler, int value);
+    uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
     /* 0x44B620 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the gardener (0xD). */
     int TypeId();

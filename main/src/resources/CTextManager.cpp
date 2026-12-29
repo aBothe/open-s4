@@ -1,4 +1,4 @@
-/* resources/CTextManager.cpp - CTextManager: the constructor (0x4F4ED0). */
+/* resources/CTextManager.cpp - CTextManager: the loader of the language's text files (0x4F4ED0, 0x4F5250, 0x4F5090). */
 #include "s4.h"
 #include "resources/CTextManager.hpp"
 #include "io/CFile.hpp"
@@ -27,7 +27,7 @@ static bool __attribute__((noinline)) TryReadTextFile(CTextManager *self, io::CF
     if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
         S4R_CFileEx_OpenC(FileEx_Base(file), path, 6, 0, FILEEX_H, 0x5C);
         if (self->table == nullptr) {
-            self->table = util::NewBytes<uint32_t>(TableBytes());
+            self->table = util::NewBytes<char *>(TableBytes());
             __builtin_memset(self->table, 0, TableBytes());
         }
         *size       = static_cast<int32_t>(S4R_CFileEx_GetSize(file));
@@ -66,7 +66,6 @@ CTextManager *CTextManager::Construct(int language)
 {
     typedef int (CC_CDECL *SprintfFn)(char *, const char *, ...);
 
-    vtbl = reinterpret_cast<const void *>(0x005F4DA0u);
     char format[19];
     __builtin_memcpy(format, "Txt\\S4_Texts.dat%d", sizeof format);
     BBSupportTracePrintF(1u,"Init strings for language %i...", language);
@@ -112,7 +111,7 @@ bool CTextManager::ExtractStrings(const uint8_t *data, int32_t length, bool appe
         }
     }
 
-    char **strings = reinterpret_cast<char **>(table);
+    char **strings = table;
     int32_t count = 0;
     int32_t offset = 4;
     while (offset < length) {
@@ -153,13 +152,6 @@ bool CTextManager::ExtractStrings(const uint8_t *data, int32_t length, bool appe
     return ok;
 }
 
-}
-
-resources::CTextManager *CC_THISCALL S4R_CTextManager_Construct(resources::CTextManager *self, int language)
-{
-    resources::CTextManager *const result = self->Construct(language);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 bool CC_THISCALL S4R_CTextManager_ExtractStrings(resources::CTextManager *self, const uint8_t *data, int32_t length, bool append)

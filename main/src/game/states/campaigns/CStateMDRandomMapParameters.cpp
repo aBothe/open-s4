@@ -91,7 +91,7 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
     CStateMDRandomMapParameters::Players() = 2;
     CStateMDRandomMapParameters::CycleA() = 1;
     CStateMDRandomMapParameters::CycleB() = 1;
-    CStateMDRandomMapParameters::Minerals() = 2;
+    CStateMDRandomMapParameters::StartResources() = ::game::StartResourceLevel::Medium;
     block.size     = sizeof(State);
     block.landMass = 70;
     block.unk20    = 2;
@@ -100,7 +100,7 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
     uint32_t part = (uint32_t)r1 * 32767u;
     int r2 = crt_rand();
     block.seed = (uint32_t)(part + (uint32_t)r2) % RANDOM_MAP_SEED_RANGE;
-    block.unk10 = 10;
+    block.mineralResources = ::game::MineralResourceLevel::Medium;
     block.mapSize = 0x200;
     for (int i = 0; i < 9; i++) {
         block.entries[i].size  = 0x10;

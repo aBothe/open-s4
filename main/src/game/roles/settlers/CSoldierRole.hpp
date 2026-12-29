@@ -16,10 +16,15 @@
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "game/objects/SelectionMark.hpp"
+#include "game/map/MapPosition.hpp"
 
 /* CSoldierRole.cpp */
 
 namespace game {
+namespace movement {
+class CWalking;
+}
 namespace roles {
 struct RoleEvent;
 }
@@ -29,13 +34,90 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CSoldierRole : public ISelectableSettlerRole {
+class CSoldierRole : public ISelectableSettlerRole, public game::roles::CWarriorBehavior {
 public:
+    CSoldierRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CSoldierRole(Created) { Construct(); }
+    ~CSoldierRole() override { DestructorBody(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CSoldierRole::TypeId());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CSoldierRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CSoldierRole::SetGoalEntry(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CSoldierRole::CreateWalk(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CSoldierRole::Slot7(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CSoldierRole::UpdateJob(settler);
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CSoldierRole::AdvanceJob(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CSoldierRole::TakeJob(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CSoldierRole::BeginWalk(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CSoldierRole::ConvertEventIntoGoal(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CSoldierRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CSoldierRole::Kind());
+    } /* 18 */
+    game::roles::CWarriorBehavior *VirtualBehavior() override
+    {
+        return static_cast<game::roles::CWarriorBehavior *>(this);
+    } /* 22 */
+    int VirtualSelectionMark(game::simulation::ObjectBase *settler) override
+    {
+        return static_cast<int>(RankSelectionMark(settler));
+    } /* 27 */
+
+    /* the behaviour's slots */
+    uint32_t VirtualSlot1(game::simulation::ObjectBase *settler) override { return SecondarySlot1(this, settler); }
+    uint32_t VirtualSlot2(game::simulation::ObjectBase *settler) override { return SecondarySlot2(this, settler); }
+    uint32_t VirtualSlot3(game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t engageMode) override
+    {
+        return SecondarySlot3(this, settler, targetId, engageMode);
+    }
+    void VirtualSlot4(game::simulation::ObjectBase *settler) override { SecondarySlot4(this, settler); }
+
     static uint16_t &GarrisonCount() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x1Au)); } /* the count of the object loop in ConvertEventIntoGoal (guess) */
     static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x16u)); } /* the limit (fourth field) of the NeighbourWalk in Slot7 (guess) */
     static uint32_t &TickDelay() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicTicksToRegeneration)); } /* the tick period of the attack-charge recharge in Slot7 (guess) */
     static uint32_t &AttackChargesLimit() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicNumberOfHealings)); } /* the bound of attackCharges in Slot7, read as a dword (guess) */
     static uint8_t &InitialAttackCharges() { return reinterpret_cast<uint8_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicNumberOfHealings)); } /* the byte that starts attackCharges (guess) */
+    /* the role ids (slot 18) of this class and of the classes derived from it (CHJBRole answers SQUAD_LEADER) */
+    static bool IsSoldierRoleId(game::roles::SettlerRoleId id)
+    {
+        return id == game::roles::SettlerRoleId::SOLDIER || id == game::roles::SettlerRoleId::SABOTEUR
+            || id == game::roles::SettlerRoleId::SHAMAN || id == game::roles::SettlerRoleId::SQUAD_LEADER;
+    }
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BF80u); }
     /* 0x45B200 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor 0x452C70, the warrior
        behaviour mixin at +0x30 (0x47B320), a list sentinel at +0x58 (game_new 0x20 bytes), the vtables 0x5C967C at +0 and
@@ -114,8 +196,7 @@ public:
 
     /* 0x45C600 (thiscall, two arguments: the settler, the event; ret 8; no result): slot 14 of the secondary vtable 0x5C9664, the
        goal event conversion (ConvertEventIntoGoal, its trace text at 0x62C004). Shared by the soldier roles (CSaboteurRole and
-       CSquadLeaderRole derive from this class) and by CHJBRole, which is not derived: its second base at +0x30 has the same layout
-       and it reaches this code through the same address. The original's eax at the exits is not reproduced (see the .cpp). */
+       CSquadLeaderRole derive from this class) and by CHJBRole, which derives from the squad leader. The original's eax at the exits is not reproduced (see the .cpp). */
     void ConvertEventIntoGoal(game::simulation::ObjectBase *settler, game::roles::RoleEvent *event);
 
     /* 0x45B8C0 (slot 7 of the primary vtable 0x5C967C, thiscall, one argument: the settler; ret 4; returns eax): the settler's
@@ -123,8 +204,39 @@ public:
        with the tick). Shared by CSaboteurRole and CSoldierRole (CSaboteurRole derives from this class); the steps are in the .cpp. */
     uint32_t Slot7(game::simulation::ObjectBase *settler);
 
+    /* The functions below are the soldier family's other slots; their code is in CShamanRole.cpp. */
+
+    /* 0x45B710 (slot 3, thiscall, one argument: the settler; ret 4): the goal entry of the walk and the goal record */
+    void SetGoalEntry(game::simulation::ObjectBase *settler);
+    /* 0x45BE40 (slot 8, thiscall, one argument: the settler; ret 4): the job update by the state */
+    void UpdateJob(game::simulation::ObjectBase *settler);
+    /* 0x45C550 (slot 9) */
+    void AdvanceJob(game::simulation::ObjectBase *settler);
+    /* 0x45C1E0 (slot 10, thiscall, one argument: the settler; ret 4): the job step by the state */
+    void TakeJob(game::simulation::ObjectBase *settler);
+    /* 0x45D060 (slot 27, stdcall, one argument: the settler; ret 4; returns a SelectionMark by the settler kind) */
+    static game::simulation::SelectionMark RankSelectionMark(game::simulation::ObjectBase *settler);
+
+    /* 0x45CFF0 (slot 5, thiscall, one argument: the settler; ret 4; returns the walk): a walk of type 0 for the settler's
+       kind (byte +0x20 >> 4). Unlike the slave's CreateWalk, the walk is not started through its slot 2 */
+    game::movement::CWalking *CreateWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x45B7D0 (slot 11, thiscall, one argument: the settler; ret 4): the start of a walk. Stores the settler's id at +0x12,
+       clears +0x50, sets the settler's flags (0x32000 and the byte table at 0x72E0B4 for the settler's type), runs the walk
+       cleanup (0x526010) and calls the second base's slot 0 with (settler, -1, 0). Then the state becomes 0x1B and +0x60
+       gets the goal table entry of the settler's kind (byte +0x20 & 0xF) and word +0x0C */
+    void BeginWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x45D010 (slot 16, thiscall, two arguments: the settler, the value; ret 8): when a target object exists (+0x20), its
+       slot 16 is called with the settler's id. Returns 0 */
+    uint8_t Release(game::simulation::ObjectBase *settler, int value);
+
+    /* 0x45D050 (slot 22, thiscall; ret 0): the second base sub-object (this + 0x30), or 0 when this is 0 */
+    void *SecondaryBase();
+
     /* the fields after the base (0x30 bytes); meanings past the mixin and the list are not known */
-    game::roles::CWarriorBehavior mixin;        /* +0x30: the warrior behaviour mixin (its vtable is replaced by 0x5C9664) */
+    /* +0x30: the second base, the warrior behaviour */
+    game::roles::CWarriorBehavior &Mixin() { return *this; }
     uint8_t  byte48;                            /* +0x48 */
     uint8_t  attackCharges;                     /* +0x49: starts at InitialAttackCharges, goes down by one after each hit of state 0x22,
                                                    goes up by one each TickDelay ticks (types 0x23 to 0x25) up to AttackChargesLimit;
@@ -133,12 +245,14 @@ public:
     uint32_t lastRechargeTick;                  /* +0x4C: the game tick of the last recharge step of attackCharges */
     uint32_t pendingJob;                           /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
     game::tasks::EntityTaskList queue;     /* +0x54: the soldier's task list */
+    uint8_t *GoalEntryBytes() { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(goalEntry)); }
     uint32_t goalEntry;                         /* +0x60: the goal table entry (a pointer) read by GoalTable::Word and by the damage (byte 3) */
 };
 
+/* the hook entries of the soldier's slots whose code is in CShamanRole.cpp are declared in CShamanRole.hpp */
+
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(CSoldierRole, mixin) == 0x30, "mixin");
 static_assert(offsetof(CSoldierRole, byte48) == 0x48, "byte48");
 static_assert(offsetof(CSoldierRole, attackCharges) == 0x49, "attackCharges");
 static_assert(offsetof(CSoldierRole, lastRechargeTick) == 0x4C, "lastRechargeTick");

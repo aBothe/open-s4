@@ -19,7 +19,20 @@ namespace roles {
 
 class CWarriorBehavior {
 public:
-    /* 0x47B320 (thiscall, no arguments; ret 0; returns this): the constructor. Stores the vtable 0x5CC704 at +0 and the
+    CWarriorBehavior() {}
+
+    /* The virtual table (RTTI 0x5CC704), in the original's slot order; slots 1 to 4 are pure there, and the soldier roles
+       implement them. The catapult's and the warship's mixins have tables of their own, which their constructors store. */
+    virtual void VirtualInit(game::simulation::ObjectBase *obj, int targetArgument, unsigned flagsArgument) /* 0 */
+    {
+        Init(obj, targetArgument, flagsArgument);
+    }
+    virtual uint32_t VirtualSlot1(game::simulation::ObjectBase *settler) = 0;                                /* 1 */
+    virtual uint32_t VirtualSlot2(game::simulation::ObjectBase *settler) = 0;                                /* 2 */
+    virtual uint32_t VirtualSlot3(game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t engageMode) = 0; /* 3 */
+    virtual void VirtualSlot4(game::simulation::ObjectBase *settler) = 0;                                    /* 4 */
+
+    /* 0x47B320 (thiscall, no arguments; ret 0; returns this): the constructor. Stores the
        record table start 0x778A68 at +4, and zeroes the fields +8 to +0x14. */
     CWarriorBehavior *Construct();
 
@@ -122,7 +135,7 @@ public:
     static bool RateApproachCells(int32_t x, int32_t y, int32_t reach, const game::simulation::ObjectBase *building,
                                   int32_t *best, uint32_t *outPos);
 
-    void *vtable;         /* +0x00: the vtable 0x5CC704 (stored by Construct; the soldier's live one is 0x5C9664) */
+    /* +0x00: the vtable pointer */
     uint8_t *record;      /* +0x04: the record of the warrior state (100 bytes each, table 0x778A68) */
     uint8_t mode;         /* +0x08: the mode (0 default, 1, 4, 5 special, 6, 7) */
     uint8_t stateFlags;   /* +0x09: zero after Init; Step sets kFarEnemy for a target from the far search */
@@ -136,13 +149,15 @@ static_assert(sizeof(CWarriorBehavior) == 0x18, "the mixin is 0x18 bytes");
 static_assert(sizeof(CWarriorBehavior::Record) == 100, "a warrior state record is 100 bytes");
 static_assert(offsetof(CWarriorBehavior::Record, farRange) == 0x24, "farRange");
 static_assert(offsetof(CWarriorBehavior::Record, classPriority) == 0x28, "classPriority");
-static_assert(offsetof(CWarriorBehavior, vtable) == 0x00, "vtable");
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CWarriorBehavior, record) == 0x04, "record");
 static_assert(offsetof(CWarriorBehavior, mode) == 0x08, "mode");
 static_assert(offsetof(CWarriorBehavior, enemyId) == 0x0A, "enemyId");
 static_assert(offsetof(CWarriorBehavior, target) == 0x0C, "target");
 static_assert(offsetof(CWarriorBehavior, flags) == 0x10, "flags");
 static_assert(offsetof(CWarriorBehavior, searchTick) == 0x14, "searchTick");
+#pragma clang diagnostic pop
 
 }
 }

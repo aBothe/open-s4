@@ -31,7 +31,7 @@ struct __attribute__((packed)) SLobbyRecord {
     uint8_t  playerType;      /* +0x5D: settings m_playerType[playerIndex] */
     uint8_t  closed;          /* +0x5E: settings m_1a0[playerIndex] (bytes); the lobby slot's closed flag */
     uint8_t  choiceValue;     /* +0x5F: settings m_1ac[playerIndex]; see SLobbyPlayerSlot::choiceValue */
-    uint8_t  mapData28;       /* +0x60: settings m_mapData28 */
+    uint8_t  startResourceLevel; /* +0x60: settings m_startResourceLevel (StartResourceLevel as a byte) */
     uint8_t  m30c;            /* +0x61: settings m_30c */
     uint32_t head;            /* +0x62: settings m_2d4 */
     uint16_t word66;          /* +0x66: settings m_2d8 */

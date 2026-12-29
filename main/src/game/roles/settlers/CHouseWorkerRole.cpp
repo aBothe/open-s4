@@ -479,7 +479,7 @@ game::roles::SettlerRoleId CHouseWorkerRole::Kind()
    bit 0 of the flags frees the object (0x5AFEF6) */
 void CHouseWorkerRole::Destroy(unsigned flags)
 {
-    *(void **)this = (void *)0x005C67A8u;
+    this->CHouseWorkerRole::~CHouseWorkerRole();
     if (flags & 1)
         game_delete(this);
 }
@@ -552,13 +552,19 @@ CC_THISCALL void S4R_CHouseWorkerRole_PopAndUpdate(game::roles::settlers::CHouse
     self->PopAndUpdate(settler);
 }
 
+/* the factory case HOUSE_WORKER of CreateRole: the base constructor, then the walk step is zeroed */
+game::roles::settlers::CHouseWorkerRole::CHouseWorkerRole(Created)
+{
+    ISettlerRole::Construct();
+    dword2C = 0;      /* walkStepX */
+    walkStepY = 0.0f;
+}
+
 /* 0x44ED80 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CHouseWorkerRole.hpp). */
 game::roles::settlers::CHouseWorkerRole *game::roles::settlers::CHouseWorkerRole::ConstructForLoad(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
 
-    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = (void *)0x005C7890u;
 
     unsigned version = 0;
     stream >> (&version);
@@ -566,13 +572,12 @@ game::roles::settlers::CHouseWorkerRole *game::roles::settlers::CHouseWorkerRole
         game::persistence::ThrowInvalidEntityVersion();
     walkStepX = ReadFloatToken(stream);
     walkStepY = ReadFloatToken(stream);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::settlers::CHouseWorkerRole *CC_THISCALL S4R_CHouseWorkerRole_ConstructForLoad(game::roles::settlers::CHouseWorkerRole *self, void *stream)
 {
-    game::roles::settlers::CHouseWorkerRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CHouseWorkerRole *result = (::new (self) game::roles::settlers::CHouseWorkerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

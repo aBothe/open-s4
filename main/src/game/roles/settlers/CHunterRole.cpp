@@ -115,16 +115,17 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
 
 /* 0x450460 (thiscall, two arguments: the settler, the value; ret 8). Forced inline: the hook thunk must end in its own
    ret 8, not in a tail jump through a register (tools\checkrets.py cannot follow that). */
-__attribute__((always_inline)) void CHunterRole::Release(game::simulation::ObjectBase *settler, int value)
+__attribute__((always_inline)) uint8_t CHunterRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (byte2C != 0) {
         int x = settler->pos.X();
         int y = settler->pos.Y();
         game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)byte2C, 1);
     }
-    ReleaseBase(settler, value);
+    const uint8_t released = ReleaseBase(settler, value);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
     S4R_NO_TAIL_JUMP();
+    return released;
 }
 
 /* 0x44FA10 (thiscall, one argument: the stream; ret 4). The base dump 0x458920 (ISettlerRole, not rebuilt) runs first, with
@@ -225,7 +226,6 @@ void CC_THISCALL S4R_CHunterRole_ReduceFrame(game::roles::settlers::CHunterRole 
 /* 0x44F930 (thiscall, no arguments; ret 0): the base vtable (ISettlerRole, 0x5C67A8) is stored at +0; nothing else. */
 void game::roles::settlers::CHunterRole::DtorBody()
 {
-    vtable = reinterpret_cast<void *>(0x005C67A8u);
 }
 
 /* 0x44F9F0 (thiscall, one argument: the flags; ret 4; virtual slot 2): the body, then the object is freed when bit 0 is set. */
@@ -299,8 +299,6 @@ CC_THISCALL void *S4R_CHunterRole_MakeWalker(game::roles::settlers::CHunterRole 
 game::roles::settlers::CHunterRole *game::roles::settlers::CHunterRole::ConstructForLoad(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(0x005C79F8u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -309,13 +307,12 @@ game::roles::settlers::CHunterRole *game::roles::settlers::CHunterRole::Construc
     short raw = 0;
     stream >> (&raw);
     byte2C = static_cast<uint8_t>(raw);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ConstructForLoad(game::roles::settlers::CHunterRole *self, void *stream)
 {
-    game::roles::settlers::CHunterRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CHunterRole *const result = (::new (self) game::roles::settlers::CHunterRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

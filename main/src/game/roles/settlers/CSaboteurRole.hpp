@@ -20,8 +20,39 @@ namespace settlers {
 
 /* The saboteur derives from the soldier (CSoldierRole, which derives from ISelectableSettlerRole): its constructor 0x452940
    calls the soldier's constructor 0x45B200 and its destructor body 0x4529A0 calls the soldier's destructor body 0x45B2D0. */
-class CSaboteurRole : public CSoldierRole {
+class CSaboteurRole final : public CSoldierRole {
 public:
+    CSaboteurRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CSaboteurRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CSaboteurRole::TypeId());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CSaboteurRole::Dump(stream);
+    } /* 1 */
+    void VirtualStepTarget(game::simulation::ObjectBase *settler) override
+    {
+        this->CSaboteurRole::Slot6(settler);
+    } /* 6 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CSaboteurRole::BeginWalk(settler);
+    } /* 11 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CSaboteurRole::Kind());
+    } /* 18 */
+
+    /* the behaviour's slot */
+    uint32_t VirtualSlot3(game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t engageMode) override
+    {
+        return MixinSlot3(this, settler, targetId, engageMode);
+    }
+
     static uint32_t &SabotageChance() { return game::roles::SettlerTables::Instance().sabotageChance; } /* the threshold of the random step in Slot6 (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062A004u); } /* the role's type id (slot 0), the global read by 0x452970 */
     /* 0x452940 (thiscall, no arguments; ret 0; returns this): the constructor. Calls the soldier's constructor 0x45B200,

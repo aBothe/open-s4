@@ -85,7 +85,6 @@ void CDiggerRole::Dump(msvc6::OStream &stream)
 CDiggerRole *CDiggerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)0x005C6BBCu;
     TargetHeight() = 0;
     Byte2E() = 0;
     return this;
@@ -94,7 +93,7 @@ CDiggerRole *CDiggerRole::Construct()
 /* 0x447600 (thiscall, one argument: the flags; ret 4; returns this). The base destructor 0x447620 only sets the vtable. */
 CDiggerRole *CDiggerRole::ScalarDeleting(unsigned flags)
 {
-    *(void **)this = (void *)0x005C67A8u;
+    this->CDiggerRole::~CDiggerRole();
     if (flags & 1)
         game_delete(this);
     return this;
@@ -441,7 +440,7 @@ uint8_t &CDiggerRole::Byte2E()
 
 CC_THISCALL game::roles::settlers::CDiggerRole *S4R_CDiggerRole_Construct(game::roles::settlers::CDiggerRole *self)
 {
-    auto result = self->Construct();
+    auto result = (::new (self) game::roles::settlers::CDiggerRole(game::roles::ISettlerRole::Created{}));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -523,8 +522,6 @@ CC_THISCALL uint8_t S4R_CDiggerRole_Release(game::roles::settlers::CDiggerRole *
 game::roles::settlers::CDiggerRole *game::roles::settlers::CDiggerRole::ConstructForLoad(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(0x005C6BBCu);
 
     unsigned version = 0;
     stream >> (&version);
@@ -534,13 +531,12 @@ game::roles::settlers::CDiggerRole *game::roles::settlers::CDiggerRole::Construc
     short raw = 0;
     stream >> (&raw);
     Byte2E() = static_cast<uint8_t>(raw);
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::settlers::CDiggerRole *CC_THISCALL S4R_CDiggerRole_ConstructForLoad(game::roles::settlers::CDiggerRole *self, void *stream)
 {
-    game::roles::settlers::CDiggerRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CDiggerRole *const result = (::new (self) game::roles::settlers::CDiggerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

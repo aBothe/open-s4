@@ -42,6 +42,7 @@ CATEGORIES = ("code", "vtable", "written", "read", "address", "constant", "impor
 EXCLUDED = {
     0x00400000: "image base: the exe is recognised and its header read",
     0x00800000: "bit flag",
+    0x00810480: "bit mask: clang's bt test for the role ids 7, 10, 16 and 23",
     0x00808080: "grey",
     0x007F7F7F: "grey",
     0x00505050: "grey",

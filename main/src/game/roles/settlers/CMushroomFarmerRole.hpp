@@ -20,8 +20,65 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CMushroomFarmerRole : public ISettlerRole {
+class CMushroomFarmerRole final : public ISettlerRole {
 public:
+    CMushroomFarmerRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CMushroomFarmerRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CMushroomFarmerRole::ReturnGlobal629F40());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CMushroomFarmerRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CMushroomFarmerRole::ReregisterWalker(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CMushroomFarmerRole::MakeWalker(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CMushroomFarmerRole::WorkStep(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CMushroomFarmerRole::Update(settler);
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CMushroomFarmerRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CMushroomFarmerRole::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CMushroomFarmerRole::ReregisterWalkerSlot11(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CMushroomFarmerRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualStepSector(game::simulation::ObjectBase *settler) override
+    {
+        return static_cast<uint8_t>(this->CMushroomFarmerRole::ReturnFalse(static_cast<int>(reinterpret_cast<uintptr_t>(settler))));
+    } /* 15 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CMushroomFarmerRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CMushroomFarmerRole::TypeId());
+    } /* 18 */
+
     static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629F40u); } /* the value ReturnGlobal629F40 returns (guess: a role id) */
     /* 0x450580 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x629F40 (not named yet) */
     int32_t ReturnGlobal629F40();

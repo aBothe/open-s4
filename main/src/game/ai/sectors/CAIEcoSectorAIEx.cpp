@@ -67,16 +67,14 @@ int32_t *PoolNode(int32_t n)
 
 namespace game::ai::sectors {
 
-/* 0x507DA0 (ret 4): slot 0, the deleting destructor. The object's body runs, then its slot is put back on the free list:
+/* 0x507DA0 (slot 0, ret 4): the deleting destructor. The object's body runs, then its slot is put back on the free list:
    the index n is (object - base - 4) / 48 (signed; the original divides by the node size through 0x2AAAAAAB, sar 3); the node gets prev -1 and next = the old head; the old head's +4 is n;
-   the head is n. A null object does nothing. */
-void CAIEcoSectorAIEx::DeletingDtor(CAIEcoSectorAIEx *self)
+   the head is n. The callers always pass a live child (the child arrays hold no null entry in these loops). */
+void CAIEcoSectorAIEx::DeletingDtor()
 {
-    if (self == nullptr)
-        return;
-    self->DtorBody();
+    DtorBody();
 
-    const int32_t n = static_cast<int32_t>(reinterpret_cast<uintptr_t>(self) - reinterpret_cast<uintptr_t>(Pool()) - 4u) / AI_ECO_POOL_OBJECT;
+    const int32_t n = static_cast<int32_t>(reinterpret_cast<uintptr_t>(this) - reinterpret_cast<uintptr_t>(Pool()) - 4u) / AI_ECO_POOL_OBJECT;
     int32_t *node = PoolNode(n);
     node[1] = -1;
     const int32_t head = CAIEcoSectorAIEx::PoolHead();
@@ -105,15 +103,13 @@ void CAIEcoSectorAIEx::Execute()
     TraceAfter(AIRandom().counter);
 }
 
-/* 0x507AC0 (thiscall, two stack arguments: the parent sector, the sector id; ret 8; eax = this): the constructor (see the header).
+/* 0x507AC0 (thiscall, two stack arguments: the parent sector, the sector id; ret 8; eax = this): the setup (see the header).
    The original's exception frame only cleans up a failed construction, and it is not reproduced. The order of the stores and calls
-   is the original's: the vptr is 0x5F6114 while the item vector is built (0x509C10 is called on this + 0x10, its byte argument is
-   read from the callee's own frame and is not rebuilt), then the vptr is 0x5F6108. */
+   is the original's: the item vector is built first (0x509C10 is CAIEventQueue::Construct on this + 0x10). The original stored the
+   vptr of IAIUnknown while the item vector was built; the C++ object has no such step. */
 CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_t sectorId)
 {
-    vptr = 0x005F6114u;
     queue.Construct();
-    vptr = 0x005F6108u;
     sector = static_cast<int32_t>(sectorId);
     serial = static_cast<int32_t>(game::ecosector::CEcoSectorManager::SectorSerial(sectorId));
 
@@ -144,11 +140,12 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Create(CAINormalSectorAI *parent, uint32_t s
     if (head < 0)
         return nullptr;
     int32_t *node = PoolNode(head);
-    CAIEcoSectorAIEx *object = reinterpret_cast<CAIEcoSectorAIEx *>(reinterpret_cast<char *>(node) + 4);
     const int32_t next = node[2];
     PoolHead() = next;
     if (next >= 0)
         PoolNode(next)[1] = -1;
+    /* the object lives at the node's +4 and is constructed there (its vptr and queue), then set up by Construct */
+    CAIEcoSectorAIEx *object = new (reinterpret_cast<char *>(node) + 4) CAIEcoSectorAIEx();
     return object->Construct(parent, sectorId);
 }
 
@@ -173,7 +170,6 @@ void CAIEcoSectorAIEx::InitPool()
    from the begin to the end, and both are the same value at its start, so it never copies: only the end is set to the begin. */
 void CAIEcoSectorAIEx::DtorBody()
 {
-    vptr = 0x005F6108u;
     if (ownedB != nullptr) {
         void *object = ownedB;
         void **vtable = *reinterpret_cast<void ***>(object);
@@ -210,16 +206,18 @@ void CC_THISCALL S4R_CAIEcoSectorAIEx_DtorBody(CAIEcoSectorAIEx *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x507DA0: thunk to CAIEcoSectorAIEx::DeletingDtor */
+/* 0x507DA0: thunk to CAIEcoSectorAIEx::DeletingDtor (slot 0, stdcall with the object; ret 4) */
 void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(CAIEcoSectorAIEx *self)
 {
-    CAIEcoSectorAIEx::DeletingDtor(self);
+    self->DeletingDtor();
+    S4R_NO_TAIL_JUMP();
 }
 
-/* 0x507C60: thunk to CAIEcoSectorAIEx::Execute */
+/* 0x507C60: thunk to CAIEcoSectorAIEx::Execute (slot 1, stdcall with the object; ret 4) */
 void CC_STDCALL S4R_CAIEcoSectorAIEx_Execute(CAIEcoSectorAIEx *self)
 {
     self->Execute();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x507AC0: thunk to CAIEcoSectorAIEx::Construct (thiscall, two stack arguments, ret 8; eax = this) */

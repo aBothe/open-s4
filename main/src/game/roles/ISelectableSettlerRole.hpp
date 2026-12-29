@@ -20,6 +20,18 @@ namespace roles {
 
 class ISelectableSettlerRole : public ISettlerRole {
 public:
+    ISelectableSettlerRole() {}
+    explicit ISelectableSettlerRole(Created) { Construct(); }
+
+    /* the slots that differ from ISettlerRole's (0x5C80DC in the original) */
+    void VirtualDump(msvc6::OStream &stream) override { this->ISelectableSettlerRole::Dump(stream); }          /* 1 */
+    void VirtualSetWord20(uint32_t word) override { this->ISelectableSettlerRole::SetWord20(static_cast<uint16_t>(word)); } /* 12 */
+    int VirtualAdjustValue(int value) override { return this->ISelectableSettlerRole::AdjustForGoal(value); } /* 17 */
+    uint32_t VirtualFlags() override { return this->ISelectableSettlerRole::Flags(); }                        /* 23 */
+    uint32_t VirtualSetFlags(uint32_t value) override { return this->ISelectableSettlerRole::SetFlags(value); } /* 24 */
+    uint32_t VirtualAddFlags(uint32_t bits) override { return this->ISelectableSettlerRole::AddFlags(bits); } /* 25 */
+    uint32_t VirtualClearFlags(uint32_t bits) override { return this->ISelectableSettlerRole::ClearFlags(bits); } /* 26 */
+
     /* the pointer at 0x005D78A0 read by the goal check (AdjustForGoal): its dword at +8 scales the value when the goal object's
        flag 0x200000 is set. Not identified: no class owns it, so it is kept with the check. */
     /* 0x452C70 (thiscall, no arguments; ret 0; returns this): the constructor. The ISettlerRole constructor 0x4586C0, then

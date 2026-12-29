@@ -8,8 +8,8 @@
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
-#include "game/RttiTypes.hpp"
-#include "msvc6_runtime.hpp"
+#include "game/roles/CHJBRole.hpp"
+#include "game/roles/settlers/CSoldierRole.hpp"
 #include "BBSupportImports.h"
 
 namespace game::simulation {
@@ -18,43 +18,37 @@ using game::roles::SettlerRoleId;
 
 game::roles::ISettlerRole *CSettlers::LoadRole(msvc6::IStream &stream, int kind)
 {
-    const void *type = nullptr;
-    switch (static_cast<SettlerRoleId>(kind)) {
-    case SettlerRoleId::CARRIER:         type = RttiTypes::CCarrierRole(); break;
-    case SettlerRoleId::DIGGER:          type = RttiTypes::CDiggerRole(); break;
-    case SettlerRoleId::BUILDER:         type = RttiTypes::CBuilderRole(); break;
-    case SettlerRoleId::HOUSE_WORKER:    type = RttiTypes::CHouseWorkerRole(); break;
-    case SettlerRoleId::FREE_WORKER:     type = RttiTypes::CFreeWorkerRole(); break;
-    case SettlerRoleId::SOLDIER:         type = RttiTypes::CSoldierRole(); break;
-    case SettlerRoleId::HUNTER:          type = RttiTypes::CHunterRole(); break;
-    case SettlerRoleId::PRIEST:          type = RttiTypes::CPriestRole(); break;
-    case SettlerRoleId::SABOTEUR:        type = RttiTypes::CSaboteurRole(); break;
-    case SettlerRoleId::PIONEER:         type = RttiTypes::CPioneerRole(); break;
-    case SettlerRoleId::GEOLOGIST:       type = RttiTypes::CGeologistRole(); break;
-    case SettlerRoleId::GARDENER:        type = RttiTypes::CGardenerRole(); break;
-    case SettlerRoleId::DARK_GARDENER:   type = RttiTypes::CDarkGardenerRole(); break;
-    case SettlerRoleId::MUSHROOM_FARMER: type = RttiTypes::CMushroomFarmerRole(); break;
-    case SettlerRoleId::SHAMAN:          type = RttiTypes::CShamanRole(); break;
-    case SettlerRoleId::SLAVE:           type = RttiTypes::CSlaveRole(); break;
-    case SettlerRoleId::FLEE:            type = RttiTypes::CFleeRole(); break;
-    case SettlerRoleId::THIEF:           type = RttiTypes::CThiefRole(); break;
-    case SettlerRoleId::DONKEY:          type = RttiTypes::CDonkeyRole(); break;
-    case SettlerRoleId::DOOR:            type = RttiTypes::CDoorRole(); break;
-    case SettlerRoleId::TOWER_SOLDIER:   type = RttiTypes::CTowerSoldier(); break;
-    case SettlerRoleId::HJB:             type = RttiTypes::CHJBRole(); break;
-    case SettlerRoleId::SQUAD_LEADER: {
-        return reinterpret_cast<game::roles::ISettlerRole *>(game::roles::settlers::CSquadLeaderRole::ReadFromStream(stream));
-    }
+    const SettlerRoleId wanted = static_cast<SettlerRoleId>(kind);
+    switch (wanted) {
+    case SettlerRoleId::SQUAD_LEADER:
+        return game::roles::settlers::CSquadLeaderRole::ReadFromStream(stream);
+    case SettlerRoleId::PLANTER:
+        break;
     default:
-        /* kind 6 (planter) and every kind outside 1..0x18 */
-        if (BBSupportDbgReportF(1, "MapObjects\\Settler\\SettlerMgr.cpp",
-                                0x6BF, "Can't load settler role %d", kind) == 1)
-            __debugbreak();
-        return nullptr;
+        if (kind < static_cast<int>(SettlerRoleId::CARRIER) || kind > static_cast<int>(SettlerRoleId::HJB))
+            break;
+        /* the original casts the object to the kind's class at run time (a reference cast: a failure throws
+           std::bad_cast). The classes have no runtime type data, so the role's ids are compared; a failure here
+           returns null. */
+        game::roles::ISettlerRole *const role =
+            static_cast<game::roles::ISettlerRole *>(S4R_PersistenceRegistry_ReadObject(&stream));
+        if (role == nullptr)
+            return nullptr;
+        const SettlerRoleId found = static_cast<SettlerRoleId>(role->VirtualRoleId());
+        bool fits;
+        if (wanted == SettlerRoleId::HJB) /* the HJB role answers with the squad leader's role id */
+            fits = role->VirtualTypeId() == CHJBRole::GlobalReturned();
+        else if (wanted == SettlerRoleId::SOLDIER) /* and the classes derived from the soldier's */
+            fits = game::roles::settlers::CSoldierRole::IsSoldierRoleId(found);
+        else
+            fits = found == wanted;
+        return fits ? role : nullptr;
     }
-    /* a reference cast: a failure throws std::bad_cast */
-    return static_cast<game::roles::ISettlerRole *>(
-        msvc6::RTDynamicCast(S4R_PersistenceRegistry_ReadObject(&stream), 0, RttiTypes::CPersistence(), type, 1));
+    /* kind 6 (planter) and every kind outside 1..0x18 */
+    if (BBSupportDbgReportF(1, "MapObjects\\Settler\\SettlerMgr.cpp",
+                            0x6BF, "Can't load settler role %d", kind) == 1)
+        __debugbreak();
+    return nullptr;
 }
 
 }

@@ -1004,7 +1004,7 @@ void CSettler::ChangeType(unsigned newType, uint8_t sendGoal, uint8_t addToSecto
         game::cheats::CHJBMgr::ResetFlag() = id;
         CHJBRole *const block = util::NewBytes<CHJBRole>(0x80);
         msvc6::UnwindGuard freeBlock([block] { util::Free(block); });
-        newRole = block != nullptr ? block->Construct() : nullptr;
+        newRole = block != nullptr ? ::new (block) CHJBRole(game::roles::ISettlerRole::Created{}) : nullptr;
         freeBlock.Dismiss();
     } else {
         newRole = CSettlers::CreateRole(static_cast<int>(Race()), static_cast<int>(newType));

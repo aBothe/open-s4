@@ -409,7 +409,7 @@ int CStateLobbyMapSettings::ScanMaps()
                 e->flag34 = s->m_314;
                 e->flag35 = 0;
                 e->reserved3C = 0;
-                e->mapData28 = s->m_mapData28;
+                e->startResourceLevel = s->m_startResourceLevel;
                 e->cycleA = (s->m_318 != 0 && s->m_317 != 0) ? 0 : 1;
                 e->cycleB = (s->m_317 == 0) ? 1 : 0;
                 e->cycleC = (s->m_316 == 0) ? 1 : 0;
@@ -467,7 +467,7 @@ void CStateLobbyMapSettings::SelectEntry(int index)
         Flag28() = 0;
         ::game::states::addons::CStateMDRandomMapParameters::Players() = 0;
         ::game::states::addons::CStateMDRandomMapParameters::Teams() = 0;
-        ::game::states::addons::CStateMDRandomMapParameters::Minerals() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::StartResources() = ::game::StartResourceLevel::None;
         ::game::states::addons::CStateMDRandomMapParameters::Unnamed7710() = 0;
         ::game::states::addons::CStateMDRandomMapParameters::CycleA() = 0;
         Flag25() = 0;
@@ -515,7 +515,7 @@ void CStateLobbyMapSettings::SelectEntry(int index)
     Globals::Teams() = s->m_teamCount;
     e = CStateLobbyMapSettings::Entries()[index];
     Flag28() = (e->setupCount != 1) ? 1 : 0;
-    Globals::Minerals() = e->mapData28;
+    Globals::StartResources() = e->startResourceLevel;
     Globals::Cycle() = e->cycle;
     SelectedText().Assign(s->m_playerText);
     if (::GuiRefreshRandomMapParameters::Byte76EC() != 0)
@@ -714,10 +714,10 @@ void CStateLobbyMapSettings::RefreshDialog()
     RefreshList();
 
     int mineralsText = 0;
-    switch (::game::states::addons::CStateMDRandomMapParameters::Minerals()) {
-    case 1: mineralsText = 0x808; break;
-    case 2: mineralsText = 0x801; break;
-    case 3: mineralsText = 0x7FE; break;
+    switch (::game::states::addons::CStateMDRandomMapParameters::StartResources()) {
+    case ::game::StartResourceLevel::Few: mineralsText = 0x808; break;
+    case ::game::StartResourceLevel::Medium: mineralsText = 0x801; break;
+    case ::game::StartResourceLevel::Many: mineralsText = 0x7FE; break;
     default: break;
     }
     if (mineralsText != 0)

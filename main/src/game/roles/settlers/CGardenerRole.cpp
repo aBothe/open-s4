@@ -64,7 +64,6 @@ CGardenerRole *CGardenerRole::Construct()
     fields.queue.allocator = 0;
     fields.queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8u);
     return this;
 }
 
@@ -86,7 +85,6 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
 
     fields.queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
-    *reinterpret_cast<void **>(this) = (void *)0x005C72C8u;
 
     unsigned version = 0;
     stream >> &version;
@@ -187,7 +185,7 @@ void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 /* 0x44BAF0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16, the release. When the role's target
    object (taskObjectId) is a deco object (kind 0x20) whose buildOver (+0x44) is 0, the object's slot 10 gives a value and the cell
    marks (0x40FC10) are set for its position; then the target word is cleared and the base release runs. */
-void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
+uint8_t CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (taskObjectId != 0) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[taskObjectId];
@@ -201,7 +199,7 @@ void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
         taskObjectId = 0;
     }
     /* no tail jump: the hook thunk keeps its own ret 8 (tools\checkrets.py cannot follow a jump through eax) */
-    ReleaseBase(settler, value);
+    return ReleaseBase(settler, value);
 }
 
 /* 0x44B620 (thiscall, no arguments; ret 0). Virtual slot 18: the role id. */
@@ -549,7 +547,6 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
    body ResetBaseVtable (0x452CB0). The EH frame of the original is not reproduced (it has no catch block). */
 void CGardenerRole::DestroyBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8u);
 
     game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[settlerId];
     if (kindObject->HasNoFlag(ObjectFlags::Held))
@@ -575,7 +572,6 @@ void CGardenerRole::DestroyBody()
     fields.queue.sentinel = nullptr;
     fields.queue.size = 0;
 
-    ResetBaseVtable();
 }
 
 /* the shared tail of the funghi state (0x44BE5A, also reached from the other paths of 0x44BD96): when the role's cell mark (cellX) is
@@ -743,7 +739,7 @@ CC_THISCALL void S4R_CGardenerRole_Release(game::roles::settlers::CGardenerRole 
 
 CC_THISCALL game::roles::settlers::CGardenerRole *S4R_CGardenerRole_Construct(game::roles::settlers::CGardenerRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CGardenerRole(game::roles::ISettlerRole::Created{}));
 }
 
 CC_THISCALL void S4R_CGardenerRole_LogicUpdate(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler)
@@ -768,7 +764,7 @@ CC_THISCALL void S4R_CGardenerRole_DestroyBody(game::roles::settlers::CGardenerR
 /* hook entry: 0x44B730 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CGardenerRole_Load(game::roles::settlers::CGardenerRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CGardenerRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -801,7 +797,7 @@ int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::
    0x44B660 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
 game::roles::settlers::CGardenerRole *game::roles::settlers::CGardenerRole::ScalarDeleting(unsigned flags)
 {
-    DestroyBody();
+    this->CGardenerRole::~CGardenerRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;

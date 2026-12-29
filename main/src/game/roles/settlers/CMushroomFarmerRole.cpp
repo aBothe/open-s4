@@ -56,7 +56,6 @@ namespace settlers {
 CMushroomFarmerRole *CMushroomFarmerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)0x005C7B54u;
     dword2C = 0;
     return this;
 }
@@ -185,7 +184,7 @@ void CMushroomFarmerRole::Update(game::simulation::ObjectBase *settler)
 
 CC_THISCALL game::roles::settlers::CMushroomFarmerRole *S4R_CMushroomFarmerRole_Construct(game::roles::settlers::CMushroomFarmerRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CMushroomFarmerRole(game::roles::ISettlerRole::Created{}));
 }
 
 CC_THISCALL void S4R_CMushroomFarmerRole_QueueStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler)
@@ -408,7 +407,7 @@ void game::roles::settlers::CMushroomFarmerRole::HandleEvent(game::simulation::O
    0x4505B0 is ISettlerRole::SetVtableOnly (rebuilt); the object is freed only with bit 0 of the flags. */
 game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarmerRole::ScalarDeleting(unsigned flags)
 {
-    game::roles::ISettlerRole::SetVtableOnly();
+    this->CMushroomFarmerRole::~CMushroomFarmerRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -445,8 +444,6 @@ game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarm
 {
     ISettlerRole::Load(stream);
 
-    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = (void *)0x005C7B54u;
 
     unsigned version = 0;
     stream >> (&version);
@@ -459,13 +456,12 @@ game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarm
     } else {
         game::persistence::ThrowInvalidEntityVersion();
     }
-    onThrow.Dismiss();
     return this;
 }
 
 game::roles::settlers::CMushroomFarmerRole *CC_THISCALL S4R_CMushroomFarmerRole_ConstructForLoad(game::roles::settlers::CMushroomFarmerRole *self, void *stream)
 {
-    game::roles::settlers::CMushroomFarmerRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CMushroomFarmerRole *result = (::new (self) game::roles::settlers::CMushroomFarmerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

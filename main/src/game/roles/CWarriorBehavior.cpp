@@ -31,8 +31,6 @@ using game::simulation::SettlerKind;
 /* the record table: 100-byte records, one per warrior state (Init indexes it with state * 100) */
 static inline uintptr_t WarriorRecordTable() { return reinterpret_cast<uintptr_t>(game::roles::CWarriorBehavior::RecordStorage()); }
 #define WARRIOR_RECORD_SIZE     100
-/* the vtable of the mixin itself (RTTI CWarriorBehavior) */
-#define WARRIOR_BEHAVIOR_VTABLE 0x005CC704u
 /* the offset of the notify object (its class is not known) in the object: its vtable slot 2 receives the state */
 #define OBJECT_NOTIFY_OFFSET    0x54
 #define NOTIFY_SLOT             2
@@ -61,7 +59,6 @@ CWarriorBehavior *CWarriorBehavior::Construct()
     flags = 0;
     searchTick = 0;
     record = reinterpret_cast<uint8_t *>(WarriorRecordTable());
-    vtable = reinterpret_cast<void *>(WARRIOR_BEHAVIOR_VTABLE);
     return this;
 }
 

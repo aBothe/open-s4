@@ -11,7 +11,6 @@
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
-#include "game/roles/settlers/CShamanRole.hpp"
 #include "game/EntityConstants.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
@@ -71,7 +70,7 @@ static uint32_t SendHjbPosition(game::simulation::ObjectBase *settler)
    (unsigned), ' '; then the dwords +0x74, +0x78 and +0x7C (unsigned), each as ' ' value ' '. */
 void CHJBRole::Dump(msvc6::OStream &stream)
 {
-    reinterpret_cast<game::roles::settlers::CSquadLeaderRole *>(this)->Dump(stream);
+    this->CSquadLeaderRole::Dump(stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << field74 << ' ';
     stream << ' ' << nextHealTick << ' ';
@@ -85,7 +84,7 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
 {
     if (settler == nullptr)
         return;
-    reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->SetGoalEntry(settler); /* 0x45B710 */
+    this->SetGoalEntry(settler); /* 0x45B710 */
     if (settler->HasFlag(game::simulation::ObjectFlags::OutOfAction))
         return;
     game::cheats::CHJBMgr::ActivePlayer() = static_cast<int>(settler->Player());
@@ -126,7 +125,7 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
         settler->CallAddHealthCapped(1);
     }
 
-    void *secondBase = reinterpret_cast<uint8_t *>(this) + 0x30;
+    game::roles::CWarriorBehavior *const secondBase = this;
 
     if (tick > nextSearchTick) {
         const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
@@ -147,8 +146,7 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
                 const int32_t fy = found >> 16;
                 const int32_t index = game::map::Landscape::Get().Size() * fy + fx;
                 const uint16_t cellWord = game::map::Landscape::Get().CellWords()[index];
-                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))VFUNC(secondBase, 3))(
-                    secondBase, settler, cellWord, 4u);
+                secondBase->VirtualSlot3(settler, cellWord, 4u);
                 return SendAndSearch(settler, fx, fy);
             }
         }
@@ -167,18 +165,18 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
     }
 
     if (settler->HasFlag(game::simulation::ObjectFlags::Bit22 | game::simulation::ObjectFlags::Stunned)) {
-        reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->RoleStep(settler);
+        this->RoleStep(settler);
     } else {
         const uint32_t gameTypeWord = *reinterpret_cast<uint32_t *>(static_cast<void *>(game::CGameType::Current()));
-        static_cast<game::roles::CWarriorBehavior *>(secondBase)->Step(settler, gameTypeWord, 0x10);
+        secondBase->Step(settler, gameTypeWord, 0x10);
     }
-    if (mode38 == 0) {
-        const int32_t lastPositionValue = static_cast<int32_t>(lastSettlerPosition);
+    if (Mixin().mode == 0) {
+        const int32_t lastPositionValue = recordedPosition;
         if (lastPositionValue > 0)
-            return lastSettlerPosition;
+            return static_cast<uint32_t>(recordedPosition);
     }
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
-    lastSettlerPosition = pos;
+    recordedPosition = static_cast<int32_t>(pos);
     return pos;
 }
 
@@ -354,12 +352,12 @@ int32_t CHJBRole::Slot6()
    from the raw bytes, as the header does not declare it. */
 int32_t CHJBRole::Slot17(int32_t amount)
 {
-    const int32_t goal = reinterpret_cast<game::roles::ISelectableSettlerRole *>(this)->AdjustForGoal(amount); /* 0x452DF0 */
+    const int32_t goal = this->AdjustForGoal(amount); /* 0x452DF0 */
     if (goal <= 0) {
         return 0;
     }
     const int32_t step = goal <= 3 ? 1 : goal - 3;
-    const uint16_t id = healthObjectId;
+    const uint16_t id = settlerId;
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (object == nullptr) {
         return 0;
@@ -432,7 +430,7 @@ int32_t CC_STDCALL S4R_CHJBRole_FindKeyCell(int32_t x, int32_t y, uint32_t key)
    deleting destructor. The object is freed only with bit 0 of the flags. */
 CHJBRole *CHJBRole::ScalarDeleting(unsigned flags)
 {
-    DestructorBody();
+    this->CHJBRole::~CHJBRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -443,18 +441,16 @@ CHJBRole *CHJBRole::ScalarDeleting(unsigned flags)
    vptr 0x5C7674 at +0x30. */
 CHJBRole *CHJBRole::Construct()
 {
-    S4R_CSquadLeaderRole_Construct(reinterpret_cast<game::roles::settlers::CSquadLeaderRole *>(this));
-    vtable = 0x005C768Cu;
+    CSquadLeaderRole::Construct();
     field74 = 0;
     nextHealTick = 0;
     nextSearchTick = 0;
-    *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = 0x005C7674u;
     return this;
 }
 
 CHJBRole *CC_THISCALL S4R_CHJBRole_Construct(CHJBRole *self)
 {
-    CHJBRole *result = self->Construct();
+    CHJBRole *result = (::new (self) CHJBRole(game::roles::ISettlerRole::Created{}));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -463,9 +459,7 @@ CHJBRole *CC_THISCALL S4R_CHJBRole_Construct(CHJBRole *self)
    soldier's destructor body 0x45B2D0, here a direct call (the original's tail jump). */
 void CHJBRole::DestructorBody()
 {
-    vtable = 0x005C7730u;
-    *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = 0x005C7718u;
-    reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->DestructorBody();
+    CSoldierRole::DestructorBody();
 }
 
 CHJBRole *CC_THISCALL S4R_CHJBRole_ScalarDeleting(CHJBRole *self, unsigned flags)
@@ -486,11 +480,8 @@ void CC_THISCALL S4R_CHJBRole_DestructorBody(CHJBRole *self)
    (0x45D1A0). Then the vtable 0x5C768C, the second vptr 0x5C7674 at +0x30, the version (must be 1) and the dwords +0x74, +0x78, +0x7C. */
 CHJBRole *CHJBRole::ConstructForLoad(msvc6::IStream &stream)
 {
-    game::roles::settlers::CSquadLeaderRole *const base = reinterpret_cast<game::roles::settlers::CSquadLeaderRole *>(this);
-    base->Load(stream);
-    msvc6::UnwindGuard onThrow([base] { base->DestructorBody(); });
-    vtable = 0x005C768Cu;
-    vtable30 = 0x005C7674u;
+    CSquadLeaderRole::Load(stream);
+    msvc6::UnwindGuard onThrow([this] { this->CSquadLeaderRole::DestructorBody(); });
 
     unsigned version = 0;
     stream >> (&version);
@@ -505,7 +496,7 @@ CHJBRole *CHJBRole::ConstructForLoad(msvc6::IStream &stream)
 
 CHJBRole *CC_THISCALL S4R_CHJBRole_ConstructForLoad(CHJBRole *self, void *stream)
 {
-    CHJBRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    CHJBRole *const result = (::new (self) CHJBRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

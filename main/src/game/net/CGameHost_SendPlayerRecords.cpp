@@ -83,7 +83,7 @@ void game::net::CGameHost::SendLobbyPlayerRecords(uint32_t deliverAsync)
         record->slotOfPlayer = static_cast<uint32_t>(settings->m_21c[playerIndex]);
 
         /* game-wide fields */
-        record->mapData28 = static_cast<uint8_t>(settings->m_mapData28);
+        record->startResourceLevel = static_cast<uint8_t>(settings->m_startResourceLevel);
         record->m30c = static_cast<uint8_t>(settings->m_30c);
         record->head = static_cast<uint32_t>(settings->m_2d4);
         record->word66 = settings->m_2d8;

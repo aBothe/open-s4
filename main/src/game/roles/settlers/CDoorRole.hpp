@@ -22,8 +22,65 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CDoorRole : public ISettlerRole {
+class CDoorRole final : public ISettlerRole {
 public:
+    CDoorRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CDoorRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CDoorRole::GlobalValue());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CDoorRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CDoorRole::Unlink(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return reinterpret_cast<void *>(static_cast<uintptr_t>(this->CDoorRole::Slot5(static_cast<int>(reinterpret_cast<uintptr_t>(settler)))));
+    } /* 5 */
+    void VirtualStepTarget(game::simulation::ObjectBase *settler) override
+    {
+        this->CDoorRole::CountGoal(settler);
+    } /* 6 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDoorRole::Slot7(static_cast<int>(reinterpret_cast<uintptr_t>(settler)));
+    } /* 7 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDoorRole::ReleaseStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDoorRole::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CDoorRole::Assign(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CDoorRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CDoorRole::Release(settler, value);
+    } /* 16 */
+    int VirtualAdjustValue(int value) override
+    {
+        return this->CDoorRole::CheckTask(value);
+    } /* 17 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CDoorRole::RoleId());
+    } /* 18 */
+
     static uint32_t &StoredLimit() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MaxTowerDoorHealth)); }
     static int &StoredValue() { return GAME_VAR(int, 0x006296F8u); }
     /* 0x449A30 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Calls

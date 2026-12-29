@@ -3,6 +3,7 @@
 #define S4R_CGAMESETTINGS_HPP
 
 #include "game/CMapCheck.hpp"
+#include "game/StartResourceLevel.hpp"
 #include "game/LobbyScreenState.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
@@ -38,7 +39,7 @@ public:
     msvc6::MsvcString  m_mapFile;              /* +0x010: the map or savegame file */
     int         m_mapSize;              /* +0x020 */
     int         m_mapData24;            /* +0x024: MA_GetMapData, 1 for a savegame */
-    int         m_mapData28;            /* +0x028 */
+    ::game::StartResourceLevel m_startResourceLevel; /* +0x028 */
     int         m_hostAddress;          /* +0x02c: network address of the host ("Host lost! New Host is ...") */
     int         m_teamCount;            /* +0x030 */
     int         m_teamSize[9];          /* +0x034 */

@@ -17,6 +17,45 @@ namespace settlers {
 
 class CSquadLeaderRole : public CSoldierRole {
 public:
+    CSquadLeaderRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CSquadLeaderRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CSquadLeaderRole::TypeId());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CSquadLeaderRole::Dump(stream);
+    } /* 1 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CSquadLeaderRole::UpdateField70(settler);
+    } /* 7 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CSquadLeaderRole::BeginWalk(settler);
+    } /* 11 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CSquadLeaderRole::Kind());
+    } /* 18 */
+    virtual bool VirtualSlot33()
+    {
+        return this->CSquadLeaderRole::Flag();
+    } /* 33 */
+
+    /* the behaviour's slots */
+    void VirtualInit(game::simulation::ObjectBase *obj, int target, unsigned flags) override { MixinInit(this, obj, target, flags); }
+    uint32_t VirtualSlot1(game::simulation::ObjectBase *settler) override { return MixinSlot1(this, settler); }
+    uint32_t VirtualSlot2(game::simulation::ObjectBase *settler) override { return MixinSlot2(this, settler); }
+    uint32_t VirtualSlot3(game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t engageMode) override
+    {
+        return MixinSlot3(this, settler, targetId, engageMode);
+    }
+    void VirtualSlot4(game::simulation::ObjectBase *settler) override { MixinSlot4(this, settler); }
+
     static const double &SpreadScale() { static const double value = 0x1.8000000000000p-1; /* 0.75 */ return value; } /* the constant k of SpreadMembers (guess) */
     static const double &SpreadOffset() { static const double value = 0x1.8000000000000p+1; /* 3 */ return value; } /* the constant b of SpreadMembers (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062C038u); }

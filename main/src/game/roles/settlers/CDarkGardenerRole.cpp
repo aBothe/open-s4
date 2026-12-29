@@ -491,7 +491,6 @@ bool game::roles::settlers::CDarkGardenerRole::ProbeCell(int x, int y, bool flag
    not reproduced (it has no catch block). */
 void game::roles::settlers::CDarkGardenerRole::DestroyBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60u);
     if (fields.targetX != -1) {
         const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
@@ -509,14 +508,22 @@ void game::roles::settlers::CDarkGardenerRole::DestroyBody()
     CALL_OPERATOR_DELETE(fields.queueList);
     fields.queueList = nullptr;
     fields.queueCount = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C67A8u);
+}
+
+/* the factory case DARK_GARDENER of CreateRole: the base constructor and an empty task list at +0x2C */
+game::roles::settlers::CDarkGardenerRole::CDarkGardenerRole(Created)
+{
+    ISettlerRole::Construct();
+    byte2C = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 0x18); /* the original's byte store */
+    fields.queueList = InitListSentinel(game_new(0x20));
+    fields.queueCount = 0;
 }
 
 /* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs DestroyBody;
    the object is freed only with bit 0. */
 game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRole::ScalarDeleting(unsigned flags)
 {
-    DestroyBody();
+    this->CDarkGardenerRole::~CDarkGardenerRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -607,7 +614,6 @@ bool CC_STDCALL S4R_CDarkGardenerRole_ProbeCell(int x, int y, uint8_t flag)
 game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRole::ConstructForLoad(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    msvc6::UnwindGuard onBase([this] { *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C67A8u); });
     byte2C = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: the stale stream slot (BUGS.md row 140) */
 
     game::tasks::EntityTaskList *queue = reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C);
@@ -626,7 +632,6 @@ game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRo
         fields.queueList = nullptr;
         fields.queueCount = 0;
     });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60u);
 
     unsigned version = 0;
     stream >> &version;
@@ -649,7 +654,6 @@ game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRo
     stream >> &fields.spiralBase;
 
     onQueue.Dismiss();
-    onBase.Dismiss();
     return this;
 }
 
@@ -661,7 +665,7 @@ void CC_THISCALL S4R_CDarkGardenerRole_DestroyBody(game::roles::settlers::CDarkG
 /* 0x4468C0 (thiscall, one argument: the stream; ret 4; returns this): thunk to CDarkGardenerRole::ConstructForLoad */
 game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ConstructForLoad(game::roles::settlers::CDarkGardenerRole *self, void *stream)
 {
-    game::roles::settlers::CDarkGardenerRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CDarkGardenerRole *result = (::new (self) game::roles::settlers::CDarkGardenerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

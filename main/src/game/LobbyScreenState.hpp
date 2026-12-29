@@ -6,6 +6,7 @@
 
 #include "msvc6.h"
 #include "msvc6_string.h"
+#include "game/StartResourceLevel.hpp"
 
 namespace game {
 
@@ -70,7 +71,7 @@ struct LobbyScreenState {
     int32_t  players;
     int32_t  teams;
     int32_t  selectedMapIndex;
-    int32_t  minerals;
+    ::game::StartResourceLevel  startResourceLevel;
     int32_t  cycle;
     int32_t  unnamed7710;
     msvc6::MsvcString  selectedText;
@@ -124,7 +125,7 @@ static_assert(offsetof(LobbyScreenState, mapCursor) == 0x138, "LobbyScreenState:
 static_assert(offsetof(LobbyScreenState, players) == 0x13C, "LobbyScreenState::players");
 static_assert(offsetof(LobbyScreenState, teams) == 0x140, "LobbyScreenState::teams");
 static_assert(offsetof(LobbyScreenState, selectedMapIndex) == 0x144, "LobbyScreenState::selectedMapIndex");
-static_assert(offsetof(LobbyScreenState, minerals) == 0x148, "LobbyScreenState::minerals");
+static_assert(offsetof(LobbyScreenState, startResourceLevel) == 0x148, "LobbyScreenState::startResourceLevel");
 static_assert(offsetof(LobbyScreenState, cycle) == 0x14C, "LobbyScreenState::cycle");
 static_assert(offsetof(LobbyScreenState, unnamed7710) == 0x150, "LobbyScreenState::unnamed7710");
 static_assert(offsetof(LobbyScreenState, selectedText) == 0x154, "LobbyScreenState::selectedText");

@@ -4,6 +4,7 @@
 
 #include <stddef.h>
 #include "msvc6.h"
+#include "game/StartResourceLevel.hpp"
 
 namespace game::states::lobby {
 
@@ -30,7 +31,7 @@ struct CMapEntry {
     uint8_t           cycleC;      /* +0x39: 1 when settings +0x316 is 0 */
     uint32_t          reserved3C;  /* +0x3C: 0 (the scanner) */
     int32_t           setupCount;  /* +0x40: settings +0x31C */
-    int32_t           mapData28;   /* +0x44: settings +0x28 */
+    ::game::StartResourceLevel startResourceLevel;   /* +0x44: settings +0x28 */
     msvc6::MsvcString strC;   /* +0x48 (the ptr at +0x4C): the player text of the settings (+0x2C4) */
 };
 static_assert(sizeof(CMapEntry) == 0x58, "CMapEntry is 0x58 bytes");
@@ -47,7 +48,7 @@ static_assert(offsetof(CMapEntry, listAsMultiplayer) == 0x36, "CMapEntry::listAs
 static_assert(offsetof(CMapEntry, cycleA) == 0x37, "CMapEntry::cycleA");
 static_assert(offsetof(CMapEntry, cycleC) == 0x39, "CMapEntry::cycleC");
 static_assert(offsetof(CMapEntry, setupCount) == 0x40, "CMapEntry::setupCount");
-static_assert(offsetof(CMapEntry, mapData28) == 0x44, "CMapEntry::mapData28");
+static_assert(offsetof(CMapEntry, startResourceLevel) == 0x44, "CMapEntry::startResourceLevel");
 
 } /* namespace game::states::lobby */
 

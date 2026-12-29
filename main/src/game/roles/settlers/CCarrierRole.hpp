@@ -20,8 +20,81 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CCarrierRole : public ISettlerRole {
+class CCarrierRole final : public ISettlerRole {
 public:
+    CCarrierRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CCarrierRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CCarrierRole::ReturnGlobal());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CCarrierRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CCarrierRole::ReregisterWalker(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CCarrierRole::MakeWalker(settler);
+    } /* 5 */
+    void VirtualStepTarget(game::simulation::ObjectBase *settler) override
+    {
+        this->CCarrierRole::RandomGoal(settler);
+    } /* 6 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CCarrierRole::StateSwitch(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CCarrierRole::AdvanceFrame(settler);
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CCarrierRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CCarrierRole::LogicUpdate(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CCarrierRole::Assign(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CCarrierRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CCarrierRole::Release16(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CCarrierRole::ReturnOne());
+    } /* 18 */
+    void VirtualSetByKind(int kind, int value) override
+    {
+        this->CCarrierRole::SetWordByIndex(static_cast<uint32_t>(kind), static_cast<uint32_t>(value));
+    } /* 20 */
+    uint32_t VirtualGetByKind(int kind) override
+    {
+        return static_cast<uint32_t>(this->CCarrierRole::GetWordByIndex(static_cast<uint32_t>(kind)));
+    } /* 21 */
+    int VirtualReturnZero28() override
+    {
+        return this->CCarrierRole::ReturnByte2D();
+    } /* 28 */
+    uint8_t VirtualReturnFalse29(int value) override
+    {
+        return this->CCarrierRole::SetByte2D(static_cast<uint8_t>(value));
+    } /* 29 */
+
     static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x006294BCu); } /* the value ReturnGlobal returns (guess: a role id) */
     /* 0x66E5FA: the number of the search offsets minus one (read by the carrier search and by CSettlers) */
     static uint16_t &SearchCount() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x42u)); }
@@ -40,7 +113,7 @@ public:
 
     /* 0x445E80 (thiscall, two arguments: the settler, the value; ret 8): the release (virtual slot 16): statistics, cell
        marks, the work place and the eco sector, then the base release. */
-    void Release16(game::simulation::ObjectBase *settler, int releaseSector);
+    uint8_t Release16(game::simulation::ObjectBase *settler, int releaseSector);
 
     /* 0x4455F0 (thiscall, one argument: the settler; ret 4; virtual slot 7): the state switch of the carrier. States 6, 16 and
        20 to 23 run (the step, the release step, the walk tails, the object carry); the others return. */

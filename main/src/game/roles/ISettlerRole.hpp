@@ -6,6 +6,7 @@
 #define S4R_ISETTLERROLE_HPP
 
 #include "game/objects/SelectionMark.hpp"
+#include "game/roles/CWarriorBehavior.hpp"
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
@@ -25,8 +26,79 @@ float ReadFloatToken(msvc6::IStream &stream);
 
 class ISettlerRole {
 public:
-    /* 0x4586C0 (thiscall, no arguments; ret 0): the base constructor. Stores the vtable 0x5C67A8 at +0x00 and the
-       start values of the base fields; the derived constructors call it first and then store their own vtable. */
+    /* tag of the constructors that build a new role (the original's constructors). The default constructor writes only
+       the vtable pointer: the stream loaders fill the fields afterwards. */
+    struct Created {};
+
+    ISettlerRole() {}
+    explicit ISettlerRole(Created) { Construct(); }
+
+    /* The virtual table (0x5C67A8 in the original), in the original's slot order. The "Virtual" names keep them apart from
+       the role classes' members of the same work, which the hook entries call directly. */
+    virtual int VirtualTypeId() = 0;                                                        /* 0 */
+    virtual void VirtualDump(msvc6::OStream &stream) { DumpBase(this, stream); }            /* 1 */
+    virtual ~ISettlerRole() {}                                                              /* 2 */
+    virtual void VirtualReregisterWalk(game::simulation::ObjectBase *settler) = 0;          /* 3 */
+    virtual void VirtualBaseStep(game::simulation::ObjectBase *settler) { BaseStep(settler); } /* 4 */
+    virtual void *VirtualMakeWalker(game::simulation::ObjectBase *settler) = 0;             /* 5 */
+    virtual void VirtualStepTarget(game::simulation::ObjectBase *settler) { StepTarget(settler); } /* 6 */
+    virtual void VirtualJobStep(game::simulation::ObjectBase *settler) = 0;                 /* 7 */
+    virtual void VirtualWalkAdvance(game::simulation::ObjectBase *) {}                      /* 8 */
+    virtual void VirtualReleaseStep(game::simulation::ObjectBase *settler) = 0;             /* 9 */
+    virtual void VirtualLogicStep(game::simulation::ObjectBase *settler) = 0;               /* 10 */
+    virtual void VirtualAssign(game::simulation::ObjectBase *settler) = 0;                  /* 11 */
+    virtual void VirtualSetWord20(uint32_t word) { SetTargetWord(word); }                   /* 12 */
+    virtual void VirtualSetTask(uint16_t value) { SetTask(value); }                         /* 13 */
+    virtual void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) = 0; /* 14 */
+    virtual uint8_t VirtualStepSector(game::simulation::ObjectBase *settler) { return StepSectorOfSettler(settler); } /* 15 */
+    virtual uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) { return ReleaseBase(settler, value); } /* 16 */
+    virtual int VirtualAdjustValue(int value) { return BaseReturnArg(value); }              /* 17 */
+    virtual int VirtualRoleId() = 0;                                                        /* 18 */
+    virtual uint32_t VirtualIsIdle() { return 0; }                                          /* 19 */
+    virtual void VirtualSetByKind(int kind, int value)                                      /* 20 */
+    {
+        if (kind == 0)
+            targetId = static_cast<uint16_t>(value);
+        else if (kind == 2)
+            linkedObjectId = static_cast<uint16_t>(value);
+    }
+    virtual uint32_t VirtualGetByKind(int kind)                                             /* 21 */
+    {
+        if (kind == 0)
+            return targetId;
+        if (kind == 2)
+            return linkedObjectId;
+        return 0;
+    }
+    virtual CWarriorBehavior *VirtualBehavior() { return nullptr; }                         /* 22 */
+    virtual uint32_t VirtualFlags() { return BaseReturnZero23(); }                          /* 23 */
+    virtual uint32_t VirtualSetFlags(uint32_t value) { return BaseReturnZero24(static_cast<int>(value)); } /* 24 */
+    virtual uint32_t VirtualAddFlags(uint32_t bits) { return BaseReturnZero25(static_cast<int>(bits)); }   /* 25 */
+    virtual uint32_t VirtualClearFlags(uint32_t bits) { return BaseReturnZero26(static_cast<int>(bits)); } /* 26 */
+    virtual int VirtualSelectionMark(game::simulation::ObjectBase *settler)                 /* 27 */
+    {
+        return static_cast<int>(BaseSelectionMark(static_cast<int>(reinterpret_cast<uintptr_t>(settler))));
+    }
+    virtual int VirtualReturnZero28() { return BaseReturnZero(); }                          /* 28 */
+    virtual uint8_t VirtualReturnFalse29(int value) { return BaseReturnFalse(value) ? 1 : 0; } /* 29 */
+    virtual uint8_t VirtualFindCellNear(const game::simulation::ObjectBase *from, int index) /* 30 */
+    {
+        return FindCellNear(from, index) ? 1 : 0;
+    }
+    virtual uint8_t VirtualCheckGoal(game::simulation::ObjectBase *settler) { return CheckGoal(settler) ? 1 : 0; } /* 31 */
+    virtual void VirtualStartWalkTasks(game::simulation::ObjectBase *settler, game::tasks::EntityTaskList *walk,
+                                       unsigned wordA, unsigned wordB, unsigned flags)      /* 32 */
+    {
+        StartWalkTasks(settler, walk, wordA, wordB, flags);
+    }
+
+    /* 0x458C10 (the body of slot 6): the step after a move, and 0x4597F0 (the body of slot 15): the eco sector's step of
+       the settler's cell. Both are in CShamanRole.cpp. */
+    void StepTarget(game::simulation::ObjectBase *settler);
+    uint8_t StepSectorOfSettler(game::simulation::ObjectBase *settler);
+
+    /* 0x4586C0 (thiscall, no arguments; ret 0): the start values of the base fields; the constructors of the roles run
+       it first. */
     void Construct();
 
     /* 0x458710 (thiscall, one argument: the stream; ret 4): the base load of a settler role; returns the role (see
@@ -128,36 +200,33 @@ public:
     __attribute__((noinline)) void StartWalkTasks(game::simulation::ObjectBase *settler, game::tasks::EntityTaskList *walk,
                                                   unsigned wordA, unsigned wordB, unsigned flags);
 
-    /* The role's virtual slots: each call dispatches through the object's vtable (the role classes have their own
-       functions behind the slots). The slots are the same in the vtables of the five role classes (ISettlerRole
-       0x5C67A8, CCarrierRole 0x5C6904, CHouseWorkerRole 0x5C7890, CHunterRole 0x5C79F8, CPioneerRole 0x5C7CB0),
-       except where the comment says otherwise. Not C++ virtuals: the object has no vptr of its own (layout kept). */
+    /* calls of the virtual slots under the names the callers use */
 
     /* virtual slot 3 (thiscall, one argument: the settler; ret 4): registers the settler's walk again (0x526010; the carrier's
        ReregisterWalker 0x445440, the house worker's UnregisterWalk 0x44F010). The stream constructor of the settler calls it. */
     void CallReregisterWalk(game::simulation::ObjectBase *settler)
     {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 3))(this, settler);
+        VirtualReregisterWalk(settler);
     }
 
     /* virtual slot 9: the step after a release (ROLE_VT_RELEASE_STEP). Carrier: QueueStep 0x445DC0; House worker
        0x44F6F0; hunter 0x450280; pioneer 0x451600; ISettlerRole itself has the pure stub 0x5B037A */
     void ReleaseStep(game::simulation::ObjectBase *settler)
     {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+        VirtualReleaseStep(settler);
     }
 
     /* virtual slot 10: the logic step. Carrier 0x445880; house worker 0x44F3D0; hunter 0x450000; pioneer 0x4513E0 */
     void LogicStep(game::simulation::ObjectBase *settler)
     {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
+        VirtualLogicStep(settler);
     }
 
     /* virtual slot 16: the release, two arguments (the settler, the value; ROLE_VT_RELEASE). Base release 0x459470;
        carrier 0x445E80 (Release16); hunter 0x450460 */
     void ReleaseVirtual(game::simulation::ObjectBase *settler, int value)
     {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, value);
+        VirtualRelease(settler, value);
     }
 
     /* virtual slot 4 (BaseStepBody, the base step 0x458F20; thiscall, one argument: the settler; ret 4). The body is
@@ -166,7 +235,7 @@ public:
     {
         S4R_COUNT_WRAPPER(ISettlerRole_BaseStepBody);
         if (S4R_WRAPPER_VIRTUAL(ISettlerRole_BaseStepBody))
-            reinterpret_cast<void (CC_THISCALL *)(void *, game::simulation::ObjectBase *)>(VFUNC(this, 4))(this, settler);
+            VirtualBaseStep(settler);
         else
             BaseStep(settler);
     }
@@ -175,14 +244,14 @@ public:
        ret 8). Named Call<Name> because the selectable roles have a rebuilt body of that name. */
     void CallSetByKind(int kind, int value)
     {
-        ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 20))(this, kind, value);
+        VirtualSetByKind(kind, value);
     }
 
     /* virtual slot 21 (GetByKind, ISelectableSettlerRole::GetByKind 0x459440; thiscall, one argument: the kind; ret 4;
        returns the word zero-extended, the callers use all of eax). */
     uint32_t CallGetByKind(int kind)
     {
-        return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(this, 21))(this, kind);
+        return VirtualGetByKind(kind);
     }
 
     /* vtable slot 12 (SetWord20, ISelectableSettlerRole::SetWord20 0x444A90; thiscall, one argument: the word; ret 4). Every
@@ -192,7 +261,7 @@ public:
     {
         S4R_COUNT_WRAPPER(ISettlerRole_SetWord20);
         if (S4R_WRAPPER_VIRTUAL(ISettlerRole_SetWord20))
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 12))(this, word);
+            VirtualSetWord20(word);
         else
             SetTargetWord(word);
     }
@@ -210,8 +279,7 @@ public:
     {
         S4R_COUNT_WRAPPER(ISettlerRole_StartWalkTasks);
         if (S4R_WRAPPER_VIRTUAL(ISettlerRole_StartWalkTasks))
-            reinterpret_cast<void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, game::tasks::EntityTaskList *,
-                                                  unsigned, unsigned, unsigned)>(VFUNC(this, 32))(this, settler, walk, wordA, wordB, flags);
+            VirtualStartWalkTasks(settler, walk, wordA, wordB, flags);
         else
             StartWalkTasks(settler, walk, wordA, wordB, flags);
     }
@@ -220,25 +288,29 @@ public:
        frees the role. Named Call<Name> because ScalarDeleting is the base's rebuilt body. */
     void CallScalarDeleting(unsigned flags)
     {
-        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(this, 2))(this, flags);
+        if ((flags & 1) != 0)
+            delete this;
+        else
+            this->~ISettlerRole();
     }
 
     /* vtable slot 5 (MakeWalker; thiscall, one stack argument (the settler); ret 4; returns the walker object or null).
        The carrier, donkey, hunter, pioneer, free worker and house worker roles all name it MakeWalker. */
     void *CallMakeWalker(game::simulation::ObjectBase *settler)
     {
-        return ((void *(CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 5))(this, settler);
+        return VirtualMakeWalker(settler);
     }
 
     /* vtable slot 11 (Assign; thiscall, one stack argument (the settler); ret 4): the role gets the settler as its event.
        Named Assign in the carrier and donkey roles; the other roles name it Begin, PrepareWalk, ClearWalk or BeginWalk. */
     void CallAssign(game::simulation::ObjectBase *settler)
     {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 11))(this, settler);
+        VirtualAssign(settler);
     }
 
     /* vtable slot 14 (HandleEvent; thiscall, two stack arguments (the settler, the event value); ret 8; returns eax).
-       The squad leader role names it ConvertEventIntoGoal. */
+       The squad leader role names it ConvertEventIntoGoal. A call of the table slot and not of the C++ virtual: the
+       bodies are void and the caller passes the eax they leave on. */
     uint32_t CallHandleEvent(game::simulation::ObjectBase *settler, int value)
     {
         return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 14))(this, settler, value);
@@ -248,10 +320,10 @@ public:
        donkey, flee and free worker roles; the callers compare the result with the settler's kinds. */
     uint32_t CallRoleId()
     {
-        return ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 18))(this);
+        return static_cast<uint32_t>(VirtualRoleId());
     }
 
-    void    *vtable;    /* +0x00: the vtable (0x5C67A8 for ISettlerRole; the derived roles store theirs after Construct) */
+    /* +0x00: the vtable pointer */
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
     int8_t   goalFlags;  /* +0x05: the answer of the goal check 0x454550 (BaseStep), or StartSettlerStep's value; bits 8,
                              0x20 and 0x40 are tested */
@@ -350,7 +422,8 @@ public:
     static msvc6::OStream &DumpBase(void *self, msvc6::OStream &stream);
 };
 
-static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(ISettlerRole, byte2C) == 0x2C, "byte2C");
 static_assert(offsetof(ISettlerRole, byte2D) == 0x2D, "byte2D");
 static_assert(offsetof(ISettlerRole, byte2E) == 0x2E, "byte2E");
@@ -370,6 +443,7 @@ static_assert(offsetof(ISettlerRole, linkedObjectId) == 0x14, "linkedObjectId");
 static_assert(offsetof(ISettlerRole, walkX) == 0x24, "walkX");
 static_assert(offsetof(ISettlerRole, walkY) == 0x28, "walkY");
 static_assert(offsetof(ISettlerRole, walkStepX) == 0x2C, "walkStepX");
+#pragma clang diagnostic pop
 static_assert(sizeof(ISettlerRole) == 0x30, "the derived roles start at 0x30");
 static_assert(sizeof(ISettlerRole::WalkRecord) == 8, "the walk table has 8-byte records");
 static_assert(offsetof(ISettlerRole::WalkRecord, kind) == 4, "kind");

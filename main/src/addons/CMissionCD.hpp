@@ -9,7 +9,7 @@
 /* CMissionCD.cpp */
 
 namespace addons {
-class CMissionCD : public CExtraCD {   /* Extra1: Mission CD */
+class CMissionCD final : public CExtraCD {   /* Extra1: Mission CD */
 public:
     /* the object of this add-on, null before it is made */
     static IExtraCD *Current() { return current; }

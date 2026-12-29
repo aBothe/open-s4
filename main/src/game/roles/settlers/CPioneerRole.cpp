@@ -73,7 +73,6 @@ CPioneerRole *CPioneerRole::Construct()
     checkRounds = 0;
     spiralBase = 0;
     targetPos = game::map::MapPosition(0);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7CB0u);
     return this;
 }
 
@@ -87,7 +86,6 @@ CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
 
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
-    *reinterpret_cast<void **>(this) = (void *)0x005C7CB0u;
 
     unsigned version = 0;
     stream >> &version;
@@ -433,12 +431,12 @@ CC_THISCALL void S4R_CPioneerRole_Dump(game::roles::settlers::CPioneerRole *self
 
 CC_THISCALL game::roles::settlers::CPioneerRole *S4R_CPioneerRole_Construct(game::roles::settlers::CPioneerRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CPioneerRole(game::roles::ISettlerRole::Created{}));
 }
 
 void *CC_THISCALL S4R_CPioneerRole_Load(game::roles::settlers::CPioneerRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CPioneerRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -648,7 +646,6 @@ CC_THISCALL void *S4R_CPioneerRole_MakeWalker(game::roles::settlers::CPioneerRol
    runs last (the base vtable). */
 void game::roles::settlers::CPioneerRole::Destruct()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7CB0u);
 
     game::simulation::ObjectBase *settler = CObjectList::Instance()[settlerId];
     if (settler->HasNoFlag(ObjectFlags::Held))
@@ -679,7 +676,6 @@ void game::roles::settlers::CPioneerRole::Destruct()
     queue.sentinel = nullptr;
     queue.size = 0;
 
-    ISelectableSettlerRole::ResetBaseVtable();
 }
 
 CC_THISCALL void S4R_CPioneerRole_Destruct(game::roles::settlers::CPioneerRole *self)
@@ -691,7 +687,7 @@ CC_THISCALL void S4R_CPioneerRole_Destruct(game::roles::settlers::CPioneerRole *
    is Destruct (0x450E60); the object is freed only with bit 0. */
 game::roles::settlers::CPioneerRole *game::roles::settlers::CPioneerRole::ScalarDeleting(unsigned flags)
 {
-    Destruct();
+    this->CPioneerRole::~CPioneerRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;

@@ -19,8 +19,61 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CFreeWorkerRole : public ISettlerRole {
+class CFreeWorkerRole final : public ISettlerRole {
 public:
+    CFreeWorkerRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CFreeWorkerRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CFreeWorkerRole::GlobalValue());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CFreeWorkerRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CFreeWorkerRole::Unlink(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CFreeWorkerRole::MakeWalker(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CFreeWorkerRole::StateSwitch(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CFreeWorkerRole::WalkAdvance(settler);
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CFreeWorkerRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CFreeWorkerRole::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CFreeWorkerRole::ClearWalk(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CFreeWorkerRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CFreeWorkerRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CFreeWorkerRole::RoleId());
+    } /* 18 */
+
     static const float &ConstK255() { static const float value = 0x1.fe00000000000p+7f; /* 255 */ return value; } /* float constant 255 */
     static const float &ConstHalf() { static const float value = 0x1p-1f; /* 0.5 */ return value; } /* float constant 0.5 */
     static const float &ConstK127_5() { static const float value = 0x1.fe00000000000p+6f; /* 127.5 */ return value; } /* float constant 127.5 */

@@ -53,14 +53,12 @@ namespace settlers {
 CGeologistRole *CGeologistRole::Construct()
 {
     ISelectableSettlerRole::Construct();
-    char *thisBytes = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
-    *(void **)thisBytes = (void *)0x005C7424u;
     return this;
 }
 
@@ -74,7 +72,6 @@ CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
 
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
-    *reinterpret_cast<void **>(this) = (void *)0x005C7424u;
 
     unsigned version = 0;
     stream >> &version;
@@ -683,12 +680,12 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
 
 CC_THISCALL game::roles::settlers::CGeologistRole *S4R_CGeologistRole_Construct(game::roles::settlers::CGeologistRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CGeologistRole(game::roles::ISettlerRole::Created{}));
 }
 
 void *CC_THISCALL S4R_CGeologistRole_Load(game::roles::settlers::CGeologistRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CGeologistRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -773,7 +770,6 @@ CC_THISCALL void S4R_CGeologistRole_Dump(game::roles::settlers::CGeologistRole *
    ResetBaseVtable (0x452CB0). The EH frame of the original is not reproduced (it has no catch block). */
 void game::roles::settlers::CGeologistRole::DestroyBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7424u);
 
     game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[settlerId];
     if (kindObject->HasNoFlag(ObjectFlags::Held))
@@ -798,14 +794,13 @@ void game::roles::settlers::CGeologistRole::DestroyBody()
     queue.sentinel = nullptr;
     queue.size = 0;
 
-    ResetBaseVtable();
 }
 
 /* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs DestroyBody;
    the object is freed only with bit 0. */
 game::roles::settlers::CGeologistRole *game::roles::settlers::CGeologistRole::ScalarDeleting(unsigned flags)
 {
-    DestroyBody();
+    this->CGeologistRole::~CGeologistRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;

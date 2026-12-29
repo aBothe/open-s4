@@ -3,6 +3,7 @@
 #define S4R_CGAMESCRIPTMANAGER_HPP
 
 #include "msvc6.h"
+#include "game/StartResourceLevel.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/SScriptRefs.hpp"
 #include "game/script/SScriptHandlers.hpp"
@@ -29,7 +30,7 @@ public:
     void Load(const void *data, unsigned size);              /* 0x47db10 (ret 8): the script text is kept, the handlers are cleared */
     void Start();                                            /* 0x47db40 (ret 0): runs the text, register_functions, new_game */
     void LoadScript(const char *text, unsigned len, const char *file, bool flag); /* 0x47ec40 (ret 0x10): see CGameScriptManager_Loader.cpp */
-    void StartResources(int level, int a, int b, int c, int d); /* 0x47db80 (ret 0x14): see CGameScriptManager_Resources.cpp */
+    void StartResources(::game::StartResourceLevel level, int a, int b, int c, int d); /* 0x47db80 (ret 0x14): see CGameScriptManager_Resources.cpp */
     void FireEvent(int ev);                               /* 0x47ddf0 (ret 4): call every handler of the event */
     void FireEvent(int ev, int a);                           /* 0x47de90 (ret 8) */
     void FireEvent(int ev, int a, int b);                    /* 0x47df60 (ret 0xC) */
@@ -117,7 +118,7 @@ void CC_THISCALL S4R_CGameScriptManager_ClearHandlers(game::script::CGameScriptM
 void CC_THISCALL S4R_CGameScriptManager_RunBuffer(game::script::CGameScriptManager *self);     /* 0x47DA20 */
 void CC_THISCALL S4R_CGameScriptManager_RegisterFunctions(game::script::CGameScriptManager *self); /* 0x47DA40 */
 void CC_THISCALL S4R_CGameScriptManager_CallNewGame(game::script::CGameScriptManager *self);      /* 0x47DAB0 */
-void CC_THISCALL S4R_CGameScriptManager_StartResources(game::script::CGameScriptManager *self, int level, int a, int b, int c, int d);
+void CC_THISCALL S4R_CGameScriptManager_StartResources(game::script::CGameScriptManager *self, ::game::StartResourceLevel level, int a, int b, int c, int d);
 void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptManager *self, int flags);
 void CC_THISCALL S4R_CGameScriptManager_Dtor(game::script::CGameScriptManager *self);                 /* 0x47D7D0 */
 int CC_THISCALL S4R_CGameScriptManager_SetBuffer(game::script::CGameScriptManager *self, const void *data, unsigned size); /* 0x47D9A0 */

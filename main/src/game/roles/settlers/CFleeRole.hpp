@@ -21,8 +21,69 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CFleeRole : public ISettlerRole {
+class CFleeRole final : public ISettlerRole {
 public:
+    CFleeRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CFleeRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CFleeRole::Slot0Value());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CFleeRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CFleeRole::WalkRegister(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CFleeRole::CreateTask(settler);
+    } /* 5 */
+    void VirtualStepTarget(game::simulation::ObjectBase *settler) override
+    {
+        this->CFleeRole::FleeSearch(settler);
+    } /* 6 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CFleeRole::Stub7(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CFleeRole::Stub8(settler);
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CFleeRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CFleeRole::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CFleeRole::Begin(settler);
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CFleeRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualStepSector(game::simulation::ObjectBase *settler) override
+    {
+        return this->CFleeRole::Slot15(settler) ? 1 : 0;
+    } /* 15 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CFleeRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CFleeRole::RoleId());
+    } /* 18 */
+
     static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x00629730u); } /* the role type id of slot 0 (the global of Slot0Value) */
     static uint16_t &SectorSearchLimit() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0xCEu)); } /* the limit of the sector loop in FindCellNearSector (guess) */
     /* 0x449C20 (fastcall: this in ecx; ret 0; returns this): the base constructor (ISettlerRole::Construct, 0x4586C0), then the

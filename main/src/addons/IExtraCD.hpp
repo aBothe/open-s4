@@ -4,7 +4,8 @@
 
 #include "msvc6.h"
 
-/* Add-ons ("extra CDs"), CExtraCD.cpp. Layout as in the original (12 bytes). */
+/* Add-ons ("extra CDs"), CExtraCD.cpp. The interface of RTTI IExtraCD (vtable 0x5DC2FC): slot 0 is the destructor, slots 1 to 5
+ * are pure here. The implementation is CExtraCD (addons/CExtraCD.cpp). */
 namespace addons {
 class IExtraCD {
 public:
@@ -14,17 +15,7 @@ public:
     virtual void ShowStartScreen(int a, int b) = 0;
     virtual void ShowMainScreen(int a, int b) = 0;
     virtual bool Detect() = 0;
-
-    /* 0x4E3F10 (vtable slot 0 of the original vtable 0x5DC2FC; thiscall, one stack argument; ret 4): stores the vtable,
-     * frees the object when bit 0 of flags is set, returns this */
-    void *DeletingDestructor(uint8_t flags);
-
-    /* 0x4E3F00 (thiscall, no arguments; ret 0): the constructor body of the interface, which stores its vtable 0x5DC2FC only */
-    void SetVtableOnly();
 };
 }
-
-void *CC_THISCALL S4R_IExtraCD_DeletingDestructor(addons::IExtraCD *self, uint8_t flags); /* 0x4E3F10 */
-void CC_THISCALL S4R_IExtraCD_SetVtableOnly(addons::IExtraCD *self); /* 0x4E3F00 */
 
 #endif

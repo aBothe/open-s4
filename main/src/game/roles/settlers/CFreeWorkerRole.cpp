@@ -55,7 +55,6 @@ namespace settlers {
 CFreeWorkerRole *CFreeWorkerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)0x005C715Cu;
     byte2C = 0;
     byte2D = 0;
     word2E = 0;
@@ -85,8 +84,6 @@ CFreeWorkerRole *CFreeWorkerRole::ConstructForLoad(msvc6::IStream &stream)
     };
 
     game::roles::ISettlerRole::Load(stream);
-    msvc6::UnwindGuard onThrow([this] { game::roles::ISettlerRole::SetVtableOnly(); }); /* 0x444C30 */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C715Cu);
 
     unsigned version = 0;
     stream >> (&version);
@@ -102,7 +99,6 @@ CFreeWorkerRole *CFreeWorkerRole::ConstructForLoad(msvc6::IStream &stream)
     walkIncrementY = __builtin_bit_cast(uint32_t, readFloatToken());
     stream >> (&word2E);
 
-    onThrow.Dismiss();
     return this;
 }
 
@@ -832,13 +828,13 @@ CC_THISCALL void S4R_CFreeWorkerRole_LogicStep(game::roles::settlers::CFreeWorke
 
 CC_THISCALL game::roles::settlers::CFreeWorkerRole *S4R_CFreeWorkerRole_Construct(game::roles::settlers::CFreeWorkerRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CFreeWorkerRole(game::roles::ISettlerRole::Created{}));
 }
 
 /* the hook entry of ConstructForLoad (0x44A240: thiscall, one stack argument, the stream; ret 4; returns this) */
 CC_THISCALL game::roles::settlers::CFreeWorkerRole *S4R_CFreeWorkerRole_ConstructForLoad(game::roles::settlers::CFreeWorkerRole *self, void *stream)
 {
-    game::roles::settlers::CFreeWorkerRole *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    game::roles::settlers::CFreeWorkerRole *const result = (::new (self) game::roles::settlers::CFreeWorkerRole)->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -878,7 +874,7 @@ CC_THISCALL void S4R_CFreeWorkerRole_QueueStep(game::roles::settlers::CFreeWorke
    0x44A1C0 is ISettlerRole::SetVtableOnly (rebuilt, the base part of the interface); the object is freed only with bit 0. */
 game::roles::settlers::CFreeWorkerRole *game::roles::settlers::CFreeWorkerRole::ScalarDeleting(unsigned flags)
 {
-    game::roles::ISettlerRole::SetVtableOnly();
+    this->CFreeWorkerRole::~CFreeWorkerRole();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;

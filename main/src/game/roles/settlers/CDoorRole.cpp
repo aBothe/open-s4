@@ -47,7 +47,7 @@ namespace settlers {
    the flags (operator delete 0x5AFEF6, cdecl). */
 CDoorRole *CDoorRole::ScalarDeleting(unsigned flags)
 {
-    static_cast<game::roles::ISettlerRole *>(this)->SetVtableOnly(); /* 0x449A50 */
+    this->CDoorRole::~CDoorRole();
     if ((flags & 1) != 0)
         msvc6::OperatorDelete(this);
     return this;
@@ -173,7 +173,6 @@ void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
 CDoorRole &CDoorRole::Load(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    *reinterpret_cast<void **>(this) = (void *)0x005C6EA4u;
     unsigned version = 0;
     stream >> &version;
     if (version != 1)
@@ -188,7 +187,7 @@ CDoorRole &CDoorRole::Load(msvc6::IStream &stream)
 /* the hook entry (thiscall, one argument: the stream; ret 4). Returns the object (eax in the original). */
 void *CC_THISCALL S4R_CDoorRole_Load(game::roles::settlers::CDoorRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CDoorRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

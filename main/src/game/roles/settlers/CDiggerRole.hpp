@@ -19,8 +19,57 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CDiggerRole : public ISettlerRole {
+class CDiggerRole final : public ISettlerRole {
 public:
+    CDiggerRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CDiggerRole(Created) { Construct(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CDiggerRole::TypeId());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CDiggerRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CDiggerRole::ReleaseWalk(reinterpret_cast<game::movement::CWalking *>(settler));
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CDiggerRole::CreateWalk(settler);
+    } /* 5 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDiggerRole::GetJob(settler);
+    } /* 7 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDiggerRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CDiggerRole::LogicUpdate(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CDiggerRole::ReleaseWalkAndClear(reinterpret_cast<game::movement::CWalking *>(settler));
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CDiggerRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CDiggerRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CDiggerRole::Kind());
+    } /* 18 */
+
     /* 0x6E803D: the cell table of the search: index = the step of the walk */
     static uint8_t *CellTable() { return game::buildings::CBuildingLists::ByteAt(0x30BD); }
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062963Cu); } /* the role's type id (slot 0) */

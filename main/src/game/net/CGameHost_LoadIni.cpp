@@ -363,15 +363,15 @@ bool CGameHost::LoadIni(const char *iniName)
         }
     }
 
-    /* "Resources=": stored as the resource value + 1 (m_mapData28); valid values are 1 to 3 */
+    /* "Resources=": stored as the resource value + 1 (m_startResourceLevel); valid values are 1 to 3 */
     {
         char *value = crt_strstr(buffer, "Resources=");          /* "Resources=" */
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <Resources>!"); /* "...malformed in phase <Resources>!" */
             ReportIniFailure(0x525, kIniDamagedMessageI8C);
         }
-        settings->m_mapData28 = static_cast<int>(crt_strtol(value + 10, &numberEnd, 10)) + 1;
-        if (settings->m_mapData28 < 1 || settings->m_mapData28 > 3) {
+        settings->m_startResourceLevel = static_cast<::game::StartResourceLevel>(static_cast<int>(crt_strtol(value + 10, &numberEnd, 10)) + 1);
+        if (settings->m_startResourceLevel < ::game::StartResourceLevel::Few || settings->m_startResourceLevel > ::game::StartResourceLevel::Many) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed! invalid game mode %d", settings->m_30c); /* the listing prints the game mode here */
             ReportIniFailure(0x52C, kIniDamagedMessageI9C);
         }

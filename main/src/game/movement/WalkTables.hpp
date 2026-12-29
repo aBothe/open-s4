@@ -3,6 +3,7 @@
 #ifndef S4R_WALKTABLES_HPP
 #define S4R_WALKTABLES_HPP
 
+#include "game/CellOffsetTable.hpp"
 #include "game/movement/WalkTablesMemory.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/map/LandscapeState.hpp"
@@ -20,12 +21,14 @@ namespace game::movement {
 /* the width of a row of the cell tables (in cells) */
 
 struct WalkTables {
-    /* 0x5F7FC8 (dwords, by direction): the six packed steps (y << 16 | x) of a goal; the same address is the
-       position deltas of the objects (see CTiling::kDeltaTable) */
-    static const int32_t *GoalSteps() { return reinterpret_cast<const int32_t *>(0x005F7FC8u); }
+    /* 0x5F7FC8 (dwords, by direction): the six packed steps (y << 16 | x) of a goal, copied from the exe; the same address is
+       the position deltas of the objects (CTiling::kDeltaTable holds the same six values) */
+    static inline const int32_t kGoalSteps[6] = {1, 0x10001, 0x10000, -1, -0x10001, -0x10000};
+    static const int32_t *GoalSteps() { return kGoalSteps; }
 
-    /* 0x66E6EC (signed byte pairs): the spiral of SpreadJob, entry k is the step (dx, dy) at bytes 4k and 4k+1 */
-    static const int8_t *Spiral() { return reinterpret_cast<const int8_t *>(0x0066E6ECu); }
+    /* 0x66E6EC (signed byte pairs): the spiral of SpreadJob, entry k is the step (dx, dy) at bytes 4k and 4k+1 (the copy in
+       CellOffsetTable) */
+    static const int8_t *Spiral() { return ::game::CellOffsetTable::Spiral(); }
 
     /* 0x681E20 (dwords): the six cell offsets of the neighbours of a cell (filled at run time by the walkers) */
     static const int *NearOffsets() { return ::game::map::LandscapeState::Instance().nearStrides; }

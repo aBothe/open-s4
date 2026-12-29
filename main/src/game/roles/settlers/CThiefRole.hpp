@@ -29,8 +29,66 @@ namespace settlers {
 
 /* the thief's list (queue) is an EntityTaskList */
 
-class CThiefRole : public ISelectableSettlerRole {
+class CThiefRole final : public ISelectableSettlerRole {
 public:
+    CThiefRole() {}                                   /* the load path: the loaders fill the fields */
+    explicit CThiefRole(Created) { Construct(); }
+    ~CThiefRole() override { DtorBody(); }
+
+    /* the slots this role overrides, in the table's order */
+    int VirtualTypeId() override
+    {
+        return static_cast<int>(this->CThiefRole::Slot0Value());
+    } /* 0 */
+    void VirtualDump(msvc6::OStream &stream) override
+    {
+        this->CThiefRole::Dump(stream);
+    } /* 1 */
+    void VirtualReregisterWalk(game::simulation::ObjectBase *settler) override
+    {
+        this->CThiefRole::ResetQueue(settler);
+    } /* 3 */
+    void *VirtualMakeWalker(game::simulation::ObjectBase *settler) override
+    {
+        return this->CThiefRole::CreateTask(settler);
+    } /* 5 */
+    void VirtualStepTarget(game::simulation::ObjectBase *settler) override
+    {
+        this->CThiefRole::RandomWalk(settler);
+    } /* 6 */
+    void VirtualJobStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CThiefRole::LogicUpdate(settler);
+    } /* 7 */
+    void VirtualWalkAdvance(game::simulation::ObjectBase *settler) override
+    {
+        this->CThiefRole::AdjustWalkValue(settler);
+    } /* 8 */
+    void VirtualReleaseStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CThiefRole::QueueStep(settler);
+    } /* 9 */
+    void VirtualLogicStep(game::simulation::ObjectBase *settler) override
+    {
+        this->CThiefRole::LogicStep(settler);
+    } /* 10 */
+    void VirtualAssign(game::simulation::ObjectBase *settler) override
+    {
+        this->CThiefRole::Assign(reinterpret_cast<game::roles::RoleEvent *>(settler));
+    } /* 11 */
+    void VirtualHandleEvent(game::simulation::ObjectBase *settler, void *event) override
+    {
+        this->CThiefRole::HandleEvent(settler, static_cast<game::roles::RoleEvent *>(event));
+    } /* 14 */
+    uint8_t VirtualRelease(game::simulation::ObjectBase *settler, int value) override
+    {
+        return this->CThiefRole::Release(settler, value);
+    } /* 16 */
+    int VirtualRoleId() override
+    {
+        return static_cast<int>(this->CThiefRole::RoleId());
+    } /* 18 */
+
     static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x0062C03Cu); } /* the role type id of slot 0 (the global of Slot0Value) */
     /* 0x45D900 (thiscall, one argument: the stream; ret 4; returns this): the loader constructor. The base load 0x452CC0, the
        byte +0x30 from the stream argument's stack slot (BUGS.md row 140), the list (sentinel and the entries read by the

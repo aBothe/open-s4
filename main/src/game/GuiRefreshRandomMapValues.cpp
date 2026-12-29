@@ -97,10 +97,10 @@ void CC_CDECL S4R_RefreshRandomMapParameterValues(void)
         SendAddOnEvents();
 
     /* 0x547AFF-0x547B54: the text of the minerals (control 0x7D0); 1 -> 0x808, 2 -> 0x801, 3 -> 0x7FE */
-    switch (CStateMDRandomMapParameters::Minerals()) {
-    case 1: SetDialogText(0x7D0, TextOf(0x808)); break;
-    case 2: SetDialogText(0x7D0, TextOf(0x801)); break;
-    case 3: SetDialogText(0x7D0, TextOf(0x7FE)); break;
+    switch (CStateMDRandomMapParameters::StartResources()) {
+    case ::game::StartResourceLevel::Few: SetDialogText(0x7D0, TextOf(0x808)); break;
+    case ::game::StartResourceLevel::Medium: SetDialogText(0x7D0, TextOf(0x801)); break;
+    case ::game::StartResourceLevel::Many: SetDialogText(0x7D0, TextOf(0x7FE)); break;
     default: break;
     }
 
@@ -155,17 +155,17 @@ void CC_CDECL S4R_RefreshRandomMapParameterValues(void)
         SetDialogText(0x7B4, numberBuf);
     }
 
-    /* 0x547F1E-0x547F5A: the text of unk10 (control 0x7BB): 5 -> 0x808, 0xA -> 0x801, 0xF -> 0x7FE; any other value becomes 0xA (text 0x801) */
+    /* 0x547F1E-0x547F5A: the text of the mineral resources (control 0x7BB): 5 -> 0x808, 0xA -> 0x801, 0xF -> 0x7FE; any other value becomes 0xA (text 0x801) */
     {
-        uint32_t &unk10 = CStateMDRandomMapParameters::Block().unk10;
+        ::game::MineralResourceLevel &level = CStateMDRandomMapParameters::Block().mineralResources;
         int textId;
-        if (unk10 == 5) {
+        if (level == ::game::MineralResourceLevel::Low) {
             textId = 0x808;
-        } else if (unk10 == 0xF) {
+        } else if (level == ::game::MineralResourceLevel::High) {
             textId = 0x7FE;
         } else {
-            if (unk10 != 0xA)
-                unk10 = 0xA;
+            if (level != ::game::MineralResourceLevel::Medium)
+                level = ::game::MineralResourceLevel::Medium;
             textId = 0x801;
         }
         SetDialogText(0x7BB, TextOf(textId));

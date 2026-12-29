@@ -23,8 +23,9 @@ struct NameValueMapHolder {
     /* 0x48FF00 (cdecl, atexit; no arguments): destroys the table when the holder owns it, then frees its block */
     static void Destroy();
 
-    /* 0x4963D0 (cdecl, no arguments; ret 0): clears the owns flag, then destroys and frees the table, owned or not. The name is a
-       guess: the callers are not known; the same steps as Destroy, without its owns check. The map pointer is kept as it was. */
+    /* 0x4963D0 (no arguments; the slot 0 of the registry entry of the table, NameValueMapRegistryEntry::Shutdown): clears the owns
+       flag, then destroys and frees the table, owned or not. The same steps as Destroy, without its owns check. The map pointer
+       is kept as it was. */
     static void ReleaseTable();
 };
 
@@ -39,8 +40,5 @@ game::names::NameValueMapHolder *CC_CDECL S4R_NameValueMapHolder_Instance();
 
 /* hook entry: 0x48FF00 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_NameValueMapHolder_Destroy();
-
-/* hook entry: 0x4963D0 (cdecl, no arguments; ret 0) */
-void CC_CDECL S4R_NameValueMapHolder_ReleaseTable();
 
 #endif

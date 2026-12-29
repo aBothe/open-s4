@@ -23,14 +23,11 @@
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "game/roles/settlers/CShamanRole.hpp"
 #include "msvc6_stream.h"
 #include "util/CRandom.hpp"
 #include "game/states/CStateGame.hpp"
 
 /* the vtable of the ISelectableSettlerRole part of CSaboteurRole, stored by the destructor body 0x4529A0 */
-#define SABOTEUR_VTABLE       0x005C7F80u   /* the interface part at +0 */
-#define SABOTEUR_OWN_VTABLE   0x005C7F68u   /* the saboteur's own vtable at +0x30 */
 #define SABOTEUR_WALK_TYPE    0                           /* the walk type passed to CWalking::Create (the first argument) */
 
 /* the destructor body that the saboteur's destructor tail-jumps to (ret 0, thiscall) */
@@ -45,8 +42,6 @@ namespace settlers {
 CSaboteurRole *CSaboteurRole::Construct()
 {
     CSoldierRole::Construct();
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SABOTEUR_VTABLE);
-    mixin.vtable = (void *)SABOTEUR_OWN_VTABLE;
     nextWatchTick = 0;
     return this;
 }
@@ -58,8 +53,6 @@ CSaboteurRole *CSaboteurRole::Construct()
 CSaboteurRole &CSaboteurRole::Load(msvc6::IStream &stream)
 {
     CSoldierRole::Load(stream);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SABOTEUR_VTABLE);
-    mixin.vtable = (void *)SABOTEUR_OWN_VTABLE;
 
     unsigned version = 0;
     stream >> &version;
@@ -97,7 +90,7 @@ game::movement::CWalking *CSaboteurRole::CreateWalk(game::simulation::ObjectBase
 /* 0x452980 (thiscall, one argument: the flags; ret 4; returns this) */
 CSaboteurRole *CSaboteurRole::ScalarDeleting(unsigned flags)
 {
-    ResetVtable();
+    this->CSaboteurRole::~CSaboteurRole();
     if (flags & 1)
         game_delete(this);
     return this;
@@ -110,7 +103,7 @@ CSaboteurRole *CSaboteurRole::ScalarDeleting(unsigned flags)
    still the role), then zeroes the dword +0x64 */
 void CSaboteurRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
-    reinterpret_cast<CShamanRole *>(this)->BeginWalk(settler);    /* 0x45B7D0, shared code */
+    CSoldierRole::BeginWalk(settler);    /* 0x45B7D0, shared code */
     nextWatchTick = 0;
 }
 
@@ -148,7 +141,7 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
         }
     }
 
-    reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler);
+    ISettlerRole::StepTarget(settler);
 }
 
 /* 0x452BB0 (on the mixin, three arguments: the settler and two more; ret 0xC; returns eax). Steps, as the original:
@@ -170,8 +163,6 @@ uint32_t game::roles::settlers::CSaboteurRole::MixinSlot3(game::roles::CWarriorB
    Uncertain (see the report): the saboteur's destructor ends in the soldier's destructor body; kept as the original does. */
 void CSaboteurRole::ResetVtable()
 {
-    *reinterpret_cast<uint32_t *>(this) = SABOTEUR_VTABLE;
-    mixin.vtable = reinterpret_cast<void *>(SABOTEUR_OWN_VTABLE);
     CSoldierRole::DestructorBody();
     S4R_NO_TAIL_JUMP();
 }
@@ -191,7 +182,7 @@ void CSaboteurRole::Dump(msvc6::OStream &stream)
 
 CC_THISCALL game::roles::settlers::CSaboteurRole *S4R_CSaboteurRole_Construct(game::roles::settlers::CSaboteurRole *self)
 {
-    return self->Construct();
+    return (::new (self) game::roles::settlers::CSaboteurRole(game::roles::ISettlerRole::Created{}));
 }
 
 CC_THISCALL int S4R_CSaboteurRole_TypeId(game::roles::settlers::CSaboteurRole *self)
@@ -256,7 +247,7 @@ CC_THISCALL uint32_t S4R_CSaboteurRole_MixinSlot3(game::roles::CWarriorBehavior 
 /* hook entry: 0x4529C0 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CSaboteurRole_Load(game::roles::settlers::CSaboteurRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CSaboteurRole)->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

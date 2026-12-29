@@ -70,9 +70,12 @@ bool IsBelowHealthCap(ObjectBase *obj)
 /* the settler's role as a soldier role whose byte +0x49 is set (such a soldier also targets wounded allies), or false */
 bool HelpsWoundedAllies(ObjectBase *settler)
 {
-    const auto *const soldier = static_cast<const settlers::CSoldierRole *>(msvc6::RTDynamicCast(
-        static_cast<game::simulation::CSettler *>(settler)->role, 0, game::RttiTypes::ISettlerRole(),
-        game::RttiTypes::CSoldierRole(), 0));
+    /* the original casts at run time; the classes have no runtime type data, so the role id is compared */
+    auto *const role = static_cast<game::roles::ISettlerRole *>(static_cast<game::simulation::CSettler *>(settler)->role);
+    const settlers::CSoldierRole *const soldier =
+        role != nullptr && settlers::CSoldierRole::IsSoldierRoleId(static_cast<game::roles::SettlerRoleId>(role->VirtualRoleId()))
+            ? static_cast<settlers::CSoldierRole *>(role)
+            : nullptr;
     return soldier != nullptr && soldier->attackCharges > 0;
 }
 

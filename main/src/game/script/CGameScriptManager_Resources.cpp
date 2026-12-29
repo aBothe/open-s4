@@ -20,7 +20,7 @@ namespace game::script {
    function. Difference from the original: a file that cannot be read is not an exception here (the original's
    CStdScriptFile throws CBBFileException out of this function); the installed game always has the file.
    The random map start calls it with level 2 (Medium) and two players (checked in the game log). */
-void CGameScriptManager::StartResources(int level, int a, int b, int c, int d)
+void CGameScriptManager::StartResources(::game::StartResourceLevel level, int a, int b, int c, int d)
 {
     char *buf = NULL;
     unsigned size = 0;
@@ -37,11 +37,11 @@ void CGameScriptManager::StartResources(int level, int a, int b, int c, int d)
     }
 
     const char *name = NULL;
-    if (level == 1)
+    if (level == ::game::StartResourceLevel::Few)
         name = "CreateStartResourcesFew";
-    else if (level == 2)
+    else if (level == ::game::StartResourceLevel::Medium)
         name = "CreateStartResourcesMedium";
-    else if (level == 3)
+    else if (level == ::game::StartResourceLevel::Many)
         name = "CreateStartResourcesMany";
     if (name) {
         lua->Select();
@@ -61,7 +61,7 @@ void CGameScriptManager::StartResources(int level, int a, int b, int c, int d)
 }
 
 /* hook entry point: thiscall, five arguments on the stack (ret 0x14) */
-void CC_THISCALL S4R_CGameScriptManager_StartResources(game::script::CGameScriptManager *self, int level, int a, int b, int c, int d)
+void CC_THISCALL S4R_CGameScriptManager_StartResources(game::script::CGameScriptManager *self, ::game::StartResourceLevel level, int a, int b, int c, int d)
 {
     self->StartResources(level, a, b, c, d);
 }

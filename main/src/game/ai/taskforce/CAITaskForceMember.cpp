@@ -19,7 +19,7 @@ void CAITaskForceMember::Release()
     }
 
     if (info) {
-        info->CallScalarDtor(1);
+        info->ScalarDtor(1);
         info = nullptr;
     }
 }
@@ -46,7 +46,7 @@ entities::CAIEntityInfoEx *CAITaskForceMember::SetInfo(uint32_t kind)
         const entities::CAIEntityInfoTower *current = reinterpret_cast<const entities::CAIEntityInfoTower *>(info);
         if (static_cast<uint32_t>(current->kind) == kind)
             return info;
-        info->CallScalarDtor(1);
+        info->ScalarDtor(1);
         info = nullptr;
     }
     info = entities::CAIEntityInfoTower::Create(kind);

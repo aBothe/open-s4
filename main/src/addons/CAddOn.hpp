@@ -10,7 +10,7 @@
 /* CAddOn.cpp */
 
 namespace addons {
-class CAddOn : public CExtraCD {   /* Extra2: Add-On (Trojans) */
+class CAddOn final : public CExtraCD {   /* Extra2: Add-On (Trojans) */
 public:
     /* the object of this add-on, null before it is made */
     static IExtraCD *Current() { return current; }

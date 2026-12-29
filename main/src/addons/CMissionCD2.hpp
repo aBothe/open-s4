@@ -10,7 +10,7 @@
 /* CMissionCD2.cpp */
 
 namespace addons {
-class CMissionCD2 : public CExtraCD {   /* Extra3: Mission CD 2 ("Die Neue Welt") */
+class CMissionCD2 final : public CExtraCD {   /* Extra3: Mission CD 2 ("Die Neue Welt") */
 public:
     /* the object of this add-on, null before it is made */
     static IExtraCD *Current() { return current; }
