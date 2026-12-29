@@ -6,7 +6,8 @@ description: C++ coding rules of the S4Rebuild hook DLL (classes, members, names
 # S4Rebuild C++ coding rules
 
 These rules say how the code in `main\src` is written. How to analyse, hook, test and commit is in the `s4-rebuild` skill.
-The rebuilt code does **exactly** what the original does, including its bugs.
+The rebuilt code does **exactly** what the original does, including its bugs. It is moving away from the original
+binaries (`s4-rebuild`, "The goal"): prefer real C++ to anything that reaches into the exe or a DLL.
 
 Apply the rules to new code and to the functions you touch. Do not sweep other files only for style.
 
@@ -123,7 +124,17 @@ Add no abstraction the original code does not need (no templates, no policy obje
 not name a step is noise. Split a long function only where each step has a name the reader needs; keep the hook's
 signature and `ret` size.
 
+## Real classes
+- A class of the game is a C++ class with `virtual` methods, inheritance, a real constructor and destructor. No exe
+  vtable address, no vtable member, no `VFUNC` or raw vptr read on it. A family converts as a whole.
+- The build has no RTTI: identify a type with a virtual method or a type id, not with `msvc6::RTDynamicCast`.
+- The DLL runs no dynamic initialisers: no namespace-scope or static object with a constructor. Use
+  `alignas(8) static uint8_t s_storage[N];` (`alignas` on declaration and definition) and placement new.
+- Saved classes keep their saved format (a load/save adapter where the layout changes).
+
 ## Globals: owned by their class
+- New work moves a global into a variable of the rebuild (the whole structure, all users). The accessors below are
+  for what has not moved yet.
 - A game global whose type is a class is a singleton at a fixed address. Declare it in the class's header as an accessor:
   ```cpp
   static CLibraryArchive &Instance() { return *reinterpret_cast<CLibraryArchive *>(0x00A32D10); }
@@ -204,16 +215,8 @@ original looks `void`. Read the original's tail and the callers. Read a getter t
 instructions: `ecx` used before written means `CC_THISCALL`, pass the object. Nothing checks the cast except
 `tools\checkcalls.py <exe>`; run it after adding one.
 
-**Virtual calls.** `VFUNC(obj, i)` takes a slot index, not the byte offset: `call [eax+8]` is `VFUNC(obj, 2)`.
-
-**Making a virtual call direct.**
-- Only when `tools\vtcmp.py` says the slot has one body (DIRECT), checked over every class derived from the **static
-  interface of the pointer**: a sibling may override it (a direct `CDecoObject::Save` wrote broken saves).
-- A `void` slot body may leave a result in `eax` that a caller reads. The member called directly is then
-  `__attribute__((noinline))`, and a caller that passes the result on returns it.
-- The wrapper gets a row in `main\src\WrapperId.hpp` and starts like the others (`WrapperTrace.hpp`): it counts the call
-  (`$env:S4R_DEFINES='-DS4R_COUNT_WRAPPERS=1'`) and keeps the raw vtable call for `S4REBUILD_SKIP` of the slot's hook or
-  of `wrapper:Class::CallName`. `-DS4R_COMPARE_EXE=0` compiles the vtable branches out.
+**Virtual calls.** On an object that is not converted yet, `VFUNC(obj, i)` takes a slot index, not the byte offset:
+`call [eax+8]` is `VFUNC(obj, 2)`. A `void` slot body may leave a result in `eax` that a caller reads: return it.
 
 **Out-buffers.** A local passed by address to a callee or import gets the size the original frame reserves for it
 (`sub esp, N`), not only the fields the function reads.
@@ -245,4 +248,5 @@ way, keep the original listing as a comment above the function.
   Older code emulates `catch(...)` with an SEH frame (`winmain.cpp`, `S4R_CatchAllHandler` in `CConfigManager.cpp`):
   record {next, handler, jmpbuf}, `fs:0`, RtlUnwind, `__builtin_setjmp/longjmp`, and the handler registered with
   `__asm__(".safeseh _Name")`.
-- Inlined C++ objects (e.g. BaseLib file classes) are laid out byte for byte as structs with the original vtables.
+- Inlined C++ objects of a library (e.g. BaseLib file classes) that are still shared with a DLL keep their byte
+  layout; the others become ordinary classes.

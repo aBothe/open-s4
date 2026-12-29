@@ -1,184 +1,65 @@
 ---
 name: s4-rebuild-haiku
-description: Short step-by-step version of s4-rebuild for Claude Haiku. Rebuild one function (or a few) of S4_Main.exe in C++ into the S4Rebuild hook DLL, build, test and commit. Use only when running as Haiku; other models use s4-rebuild.
+description: Step-by-step version of s4-rebuild for Claude Haiku - convert one class family of S4Rebuild to real C++ classes, move a global or constant into the sources, or port one remaining function. Use only when running as Haiku; other models use s4-rebuild.
 allowed-tools: Agent
 ---
 
 # S4Rebuild, short version
 
-You rewrite functions of `S4_Main.exe` in C++. A DLL replaces each original function with yours (a "hook").
-Your C++ must do **exactly** what the original does, including its bugs.
+`S4_Main.exe` and its DLLs are rewritten in C++. The aim now: the rebuild uses none of their code and none of their
+memory. Your C++ must do **exactly** what the original does, including its bugs.
 
-The repository is `A:\gog-games\Settlers 4 Gold\Exe\decomp\rebuild`. The game is `A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe`.
-The full rules are in `.claude\skills\s4-rebuild\SKILL.md`. Read a section there when this file does not cover your case.
-**Before writing C++, load the `s4-coding` skill** (Skill tool; `.claude\skills\s4-coding\SKILL.md`). It has the coding rules.
-
-**Do not port what `tools/excluded.txt` lists:** replaced library code (the old statically linked XML parser; the
-game uses AdvXMLParser). Check an address there before analysing it, also when a list of candidates names it.
+Repository: `A:\gog-games\Settlers 4 Gold\Exe\decomp\rebuild`. Full rules: `.claude\skills\s4-rebuild\SKILL.md`.
+**Before writing C++, read `.claude\skills\s4-coding\SKILL.md`.**
 
 ## Always
-1. Run build, test and Python commands with the **PowerShell** tool. Use Bash only for `git`.
-   `build.cmd` run from Bash silently does nothing.
-2. Read before you write: the disassembly, then the class header, then a nearby function that is already rebuilt.
-   Copy the style of that function.
-3. Never guess an address, an offset, a `ret` size or the 5 hook bytes. Read them with a tool.
-4. Work on `main`. No branches. Never force-push.
-5. Report what you really saw. If you did not run a test, say "not run".
+1. Run build and Python commands with the **PowerShell** tool (`python -I`), absolute paths.
+2. Read before you write: the class header, the `.cpp`, the callers.
+3. Never guess an address, offset, slot or `ret` size. Read it with a tool.
+4. If another agent gave you the task: do not build, start the game or run git, and change only your own lines in
+   `main\src\dllmain.cpp` and other shared files. Do not spawn agents.
+5. Say what you really did. "Not built" is an answer; a guess is not.
 
-## Agents
-You may **always** use agents (the Agent tool). Do not ask first. Good uses:
-- search many files for an address, offset or name;
-- map what the callees of a function do;
-- check your C++ against the disassembly a second time.
-
-Give the agent the full paths, the addresses and the question. Tell it to report only and not to edit files or start the
-game. Check its important claims (`ret` size, offsets, signedness) in the disassembly yourself before you use them.
-
-## Setup (once per session)
-`<scratch>` is your session's scratchpad folder.
+## Task A: convert a class family to real C++ classes
+1. Find the whole family and its slots:
 ```powershell
-python -m venv <scratch>\venv
-<scratch>\venv\Scripts\pip.exe install pefile capstone ziglang
+python -I tools\rtti.py  "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" BuildingInfo
+python -I tools\vtcmp.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" CBuildingInfo
 ```
-In every new PowerShell call that builds or runs a tool:
-```powershell
-$env:PYTHON = '<scratch>\venv\Scripts\python.exe'
-Set-Location 'A:\gog-games\Settlers 4 Gold\Exe\decomp\rebuild'
-```
-
-## Step 1: analyse
-```powershell
-& $env:PYTHON -I tools\disasm.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" 0x42F540 0x42F5C0   # disassembly: start and end
-& $env:PYTHON -I tools\rets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" 0x42F540           # ret sizes
-& $env:PYTHON -I tools\rtti.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" Temple             # class names and vtables
-& $env:PYTHON -I tools\findptr.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" 0x42F540        # where the address is stored (vtables, tables)
-& $env:PYTHON -I tools\findstr.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" "some text"     # strings
-```
-Find who calls it (direct `call` and `jmp`; `findptr.py` only finds stored pointers):
-```powershell
-& $env:PYTHON -I -c "import pefile,sys,struct; pe=pefile.PE(sys.argv[1],fast_load=True); t=int(sys.argv[2],16); x=pe.sections[0]; c=x.get_data(); b=pe.OPTIONAL_HEADER.ImageBase+x.VirtualAddress; print([hex(b+i) for i in range(len(c)-4) if c[i] in (0xE8,0xE9) and b+i+5+struct.unpack_from('<i',c,i+1)[0]==t])" "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" 0x42F540
-```
-Already rebuilt, or already named? Search `main\src` for `0x0*42F540` with the **Grep** tool (`-i`). `rg` is not installed
-for PowerShell.
-Check each point before you write code:
-- [ ] The start address is a real function start.
-- [ ] I read to the **last** `ret`, not only the first lines.
-- [ ] `ret N`: N / 4 = number of stack arguments (thiscall and stdcall). Plain `ret` with arguments = cdecl.
-- [ ] `ecx` used before it is written = thiscall (a class member). If the function overwrites `ecx` first, ignore what
-      the callers put there.
-- [ ] The argument pushed **first** by the caller is the **last** parameter.
-- [ ] Each callee's `ret N` checked (`rets.py`): it moves `esp`, so later `[esp+X]` offsets depend on it.
-- [ ] The comment says only what the listing shows: no "when X is set" without a `test` or `cmp` on X.
-- [ ] `jl` / `jg` = signed compare. `jb` / `ja` = unsigned. My C++ types match.
-
-## Step 2: write the C++
-Load `s4-coding` first and follow it: class members, namespaces, names instead of offsets, and its section "Traps".
-Copy the style of a nearby rebuilt function. Rebuild the helpers the function calls if they belong to the same
-subsystem; otherwise call the original (see "Calling an original" in `s4-coding`).
-
-**Calling a rebuilt function.** First leave rebuilt callers calling the original address, run the `-Skip` comparison of
-step 4 (it only tests calls that go through the address), then replace those calls with direct C++ calls, build and test
-again. An argument or callee whose meaning you do not know keeps a plain name (`a`, `b`, the address) and a comment.
-
-A hook needs four things. Real example:
+2. Search `main\src` for each of these, and write down the hits:
+- the vtable addresses, `vtable`, `SetVtableOnly`, `VFUNC`, `void ***`
+- `RTDynamicCast` whose source type is your family
+- `new`, `game_new`, `Construct`, `memset` / `memcpy` over an object, save and load functions
+3. Convert **all** of the family or **nothing**:
+- `virtual` methods in the original slot order; `override` in the subclasses;
+- real constructor and destructor, no vtable member, no vtable store;
+- a `RTDynamicCast` on your objects **will fail** now: replace it with a virtual method or a type id that accepts the
+  same classes;
+- a global object: `alignas(8) static uint8_t s_storage[N];` (`alignas` on declaration and definition) plus placement
+  new. A constructor without a hook row is added to `CONSTRUCTORS` in `tools\gen_initialisers.py`, then run
+  `python -I tools\gen_initialisers.py "<exe>"`. Never edit `InitialiserList.inc` yourself;
+- a hook thunk calling a virtual member:
 ```cpp
-// header, inside the class
-void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
-// header, after the namespace
-void CC_THISCALL S4R_CDarkTempleRole_Slot5(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42F540 */
-// .cpp, the thunk
-CC_THISCALL void S4R_CDarkTempleRole_Slot5(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
-{
-    self->Slot5(obj, out);
-    S4R_NO_TAIL_JUMP();
-}
-// main\src\dllmain.cpp, in kHooks[] (the header must be included there)
-{0x0042F540, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CDarkTempleRole_Slot5, "CDarkTempleRole::Slot5 (vtable slot 5; 0x42F540)"},
+CC_THISCALL void S4R_CFoo_Run(game::CFoo *self) { self->game::CFoo::Run(); S4R_NO_TAIL_JUMP(); }
 ```
-The label has no commas. Get the 5 bytes like this (never type them from memory):
-```powershell
-& $env:PYTHON -I -c "import pefile,sys; pe=pefile.PE(sys.argv[1],fast_load=True); print(', '.join('0x%02X'%b for b in pe.get_data(int(sys.argv[2],16)-pe.OPTIONAL_HEADER.ImageBase,5)))" "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" 0x42F540
-```
+- `static_assert(sizeof(...))` and `offsetof` for members.
+4. Search again for every name you removed. Keep line endings.
+5. Report: classes done, files changed, anything you are not sure of.
 
-### Stop and report instead of guessing
-- An offset disagrees with the class header.
-- The function has C++ exception handling, floating point (x87) code or a jump table you cannot follow.
-- You cannot tell what an argument or the return value is.
-Write what you found in your reply and go to the next function.
+If you cannot finish, undo your own edits and report why.
 
-## Step 3: build and check
-```powershell
-cmd /c .\build.cmd *> <scratch>\build.log; "build exit $LASTEXITCODE"
-Select-String -Path <scratch>\build.log -Pattern 'error:'
-& $env:PYTHON -I tools\checkrets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" build\S4Rebuild.dll
-& $env:PYTHON -I tools\checkcalls.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe"     # casts to original addresses; 4 known hits, no new ones
-```
-- [ ] No `error:` lines. Warnings about redefined macros are old.
-- [ ] No standard headers (`<cstring>` is not found): use `__builtin_memset` / `__builtin_memcpy`.
-- [ ] checkrets says **0 mismatches**. A mismatch means your calling convention or argument count is wrong.
-"undeclared identifier" or "reference is ambiguous" usually means a namespace or include is missing.
+## Task B: move a global or constant into the sources
+- Read its size and all its users first. Move the whole structure, never a part.
+- A constant: copy the value from the exe (read it with pefile), give it a name in its owner.
+- A global: a `static` member or variable of its owner, zero or with the exe's start value.
+- No dynamic initialiser: only constant initialisers, or raw storage plus placement new.
 
-## Step 4: test
-First: `Get-Process S4_Main -ErrorAction SilentlyContinue`. If it runs, the user is playing: **do not test**.
-If your task names which tests to run, run only those.
+## Task C: port one function
+Only when the task names it. Use `tools\disasm.py`, `rets.py`, `dllfuncs.py`. Check: real function start; read to the
+last `ret`; `ret N` / 4 = stack arguments; `ecx` used before written = member; `jl`/`jg` signed, `jb`/`ja` unsigned.
+The five hook bytes come from the binary with pefile. If you meet an offset that disagrees with the header, x87 code
+or a jump table you cannot follow: stop and report.
 
-After a batch of 3 new functions (or before a commit), run in this order, one at a time:
-```powershell
-$env:S4REBUILD_COUNT = '1'
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\savetest.ps1 -Name n
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\loadtest.ps1 -Save n -Name m
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Map "User\1-dark-test.map"
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\random-map.ps1
-```
-**An exit code of 0 does not mean it worked.** After the load test do both, before the next script:
-```powershell
-Select-String -Path build\test\m.log -Pattern 'exception 0xC0000005'   # must find nothing
-```
-and open `build\test\m-game.png` with the Read tool. It must show the game, not an
-error dialog, a black screen or a missing building. After each other script, search `A:\gog-games\Settlers 4 Gold\Exe\S4Rebuild.log` for
-`C0000005` too. `exception 0xE06D7363` is normal.
-
-To check that your hooks do not change the simulation (use the **full** hook label; a short name matches nothing):
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Skip "CDarkTempleRole::Slot5 (vtable slot 5; 0x42F540)"
-```
-This one command does **two** runs (hooks on, then skipped). Their logs are kept as
-`build\test\seed-<mission>-fast-all.log` and `-fast-skip.log`; `S4Rebuild.log` only holds the last one, so look for hit
-lines in the `-all` log.
-
-Expected: `IDENTICAL`. Also check the log says how many hooks were left out, and that the number is not 0.
-"10 / 11 trace lines" means one run printed one line more; only the lines both printed are compared.
-
-**Did your function run at all?** With `S4REBUILD_COUNT=1` the log gets a line `hits <n> <label>` for each hook that
-was called:
-```powershell
-Select-String -Path "A:\gog-games\Settlers 4 Gold\Exe\S4Rebuild.log" -Pattern 'hits .*<your label or name>'
-```
-No line means it was never called: `IDENTICAL` and "no crash" then say **nothing** about your code. Try another mission or
-script; if none calls it, write "not exercised by any test" in the commit and the reply.
-
-Never touch `Exe\ddraw.dll` or game files. The test scripts back up and restore `Config\*.cfg`; do not edit it yourself.
-
-If a test fails: skip half of your new hooks and run again, until you find the bad one. Then compare it with the
-disassembly line by line.
-
-## Step 5: document, commit, push
-- Document the function in the header comment of its source file. A bug of the original: keep it, comment it
-  `/* bug of the original kept: ... */` and add a row to `BUGS.md`.
-- Commit only when built, checked, tested and documented. Add your own files by name, not `git add -A`:
-  the working tree may hold the user's uncommitted changes. Never commit anything from `Save\`.
-```bash
-git add <your files>
-git commit -F - <<'EOF'
-game: <what was rebuilt>
-
-<addresses; checkrets result; which tests ran and what they showed; what is unverified>
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
-EOF
-git push origin main
-```
-
-## Reply to the user
-Short and plain: what you rebuilt, test results as they came out, bugs found in the original, what you did not do.
+## When you work alone (not as an agent)
+Build, check and test as in `s4-rebuild` ("Build and check", "Test"), commit on `main` with
+`Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`, push. Never commit `Save\` or `dev.txt`.
