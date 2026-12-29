@@ -1,6 +1,7 @@
 /*
  * CAIEvaluationTable.cpp - the per-player evaluation records of the AI; see CAIEvaluationTable.hpp.
  */
+#include "game/simulation/CSettlers.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "s4.h"
 #include "game/ai/CAIEvaluationTable.hpp"
@@ -159,7 +160,7 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
     const uint32_t kindBase = kKindStridePerPlayer * player;
     counter = 0;
     for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(0x0065EC88u); row->kind != 0; ++row, ++counter) {
-        const uint32_t count = reinterpret_cast<const uint32_t *>(0x0072D744u)[row->kind + kindBase];
+        const uint32_t count = reinterpret_cast<const uint32_t *>(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0x12F4)))[row->kind + kindBase];
         if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
             e->format = EvalSettlerExFormat();
             e->a = counter;

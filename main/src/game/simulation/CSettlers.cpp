@@ -45,6 +45,8 @@
 #include "game/map/HexDistance.hpp"
 #include "game/CellOffsetTable.hpp"
 
+game::simulation::CSettlers game::simulation::CSettlers::s_instance;
+
 namespace game::simulation {
 
 namespace {

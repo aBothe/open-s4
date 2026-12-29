@@ -13,7 +13,7 @@ namespace game::ecosector {
 
 namespace {
 /* the sector pointers at 0x7798A4 (one per id; the registry's count is CEcoSectorManager::count, at 0x779898) */
-const uint32_t kSectorTableAddr = 0x007798A4u;
+const uint32_t kSectorTableAddr = reinterpret_cast<uintptr_t>(game::ecosector::CEcoSectorManager::Instance().slots);
 /* the sector ids are below this (the table's bound: 4 * id + 0x14 below 0x10014) */
 constexpr uint32_t kSectorIdLimit = 0x4000u;
 /* the tiling object's vtable slot of PositionOfEcoSector (0x522DF0), by its byte offset 0x2C */

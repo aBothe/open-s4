@@ -6,6 +6,7 @@
  */
 
 /* game/info/CGoodsStatisticInfo.cpp - the constructor and the slot 1 size function of CGoodsStatisticInfo (RTTI); the vtable and the object are in the header. */
+#include "game/simulation/CSettlers.hpp"
 #include "game/info/CGoodsStatisticInfo.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/RttiTypes.hpp"
@@ -164,10 +165,10 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
     /* the table sums at base + 4 * 67 player */
     const uint32_t k = player * 67u;
     auto at = [k](uint32_t base) { return *reinterpret_cast<const uint32_t *>(uintptr_t(base) + 4u * k); };
-    const uint32_t total = at(0x0072CE88u) + at(0x0072CED4u) + at(0x0072CECCu) + at(0x0072CE6Cu) + at(0x0072CE68u) +
-                           at(0x0072CE64u) + at(0x0072CE84u) + at(0x0072CE80u) + at(0x0072CE7Cu) + at(0x0072CE78u) +
-                           at(0x0072CE74u) + at(0x0072CE70u) + at(0x0072CE60u) + at(0x0072CE5Cu) + at(0x0072CE58u) +
-                           at(0x0072CE54u) + at(0x0072CE4Cu) + at(0x0072CE50u);
+    const uint32_t total = at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA38))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA84))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA7C))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA1C))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA18))) +
+                           at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA14))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA34))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA30))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA2C))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA28))) +
+                           at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA24))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA20))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA10))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA0C))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA08))) +
+                           at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA04))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0x9FC))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA00)));
     *reinterpret_cast<uint32_t *>(uintptr_t(0x00794634u)) = total;
     uint8_t *const row = static_cast<uint8_t *>(self) + 4392u * player;
     const int32_t x = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(row + 0xBC4u));

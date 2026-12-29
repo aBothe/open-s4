@@ -2,6 +2,7 @@
 #ifndef S4R_CECOSECTORMANAGER_HPP
 #define S4R_CECOSECTORMANAGER_HPP
 
+#include "game/simulation/CSettlers.hpp"
 #include "msvc6.h"
 #include "util/SUShortVector.hpp"
 
@@ -24,13 +25,14 @@ class CEcoSector;
 class CEcoSectorIterator;
 class CEcoSectorManager {
 public:
-    static CEcoSectorManager &Instance() { return GAME_VAR(CEcoSectorManager, 0x00779890u); } /* the object at 0x779890 (the registry of the sectors) */
+    static CEcoSectorManager &Instance() { return s_instance; } /* the registry of the sectors */
+    static CEcoSectorManager s_instance; /* 0x779890 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
     /* one iterator per player, from player 1 (0x7D1BF0) */
     static CEcoSectorIterator *Iterators() { return reinterpret_cast<CEcoSectorIterator *>(0x007D1BF0u); }
     /* the sector table at 0x7798A4: the sector (a pointer per id, below 0x4000; null for an empty id). The slots are the manager's. */
-    static CEcoSector *&SectorSlot(uint32_t id) { return reinterpret_cast<CEcoSector **>(0x007798A4u)[id]; }
+    static CEcoSector *&SectorSlot(uint32_t id) { return s_instance.slots[id]; }
     /* the wanted size of player p's sector ids: the first dword of the player's 0x10C-byte record at 0x72CEE8 */
-    static int32_t &WantedSize(int p) { return *reinterpret_cast<int32_t *>(uintptr_t(0x0072CEE8u) + 0x10Cu * uintptr_t(p - 1)); }
+    static int32_t &WantedSize(int p) { return *reinterpret_cast<int32_t *>(uintptr_t(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA98))) + 0x10Cu * uintptr_t(p - 1)); }
     /* the per-race factors of the building counts in Value: dword tables at 0x695CC0 (kind 0x2A), 0x695970 (0x29) and
        0x695620 (0x28), indexed by the race's record offset (race * 70384); the meaning is a guess from the use */
     static int32_t &RaceFactorKind2A(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(0x00695CC0u) + raceOffset); }
@@ -123,6 +125,7 @@ public:
 }
 
 static_assert(sizeof(util::SUShortVector) == 0x10, "ids are 16-byte vectors");
+static_assert(sizeof(game::ecosector::CEcoSectorManager) == 0x100CC, "manager size");
 static_assert(offsetof(game::ecosector::CEcoSectorManager, sectorMergeInProgress) == 0x00, "manager layout");
 static_assert(offsetof(game::ecosector::CEcoSectorManager, minCleared) == 0x04, "manager layout");
 static_assert(offsetof(game::ecosector::CEcoSectorManager, count) == 0x08, "manager layout");

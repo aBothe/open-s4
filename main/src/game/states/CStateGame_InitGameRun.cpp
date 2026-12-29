@@ -18,6 +18,7 @@
  * load frees the blocks that are not yet owned by a global (the original's unwind states 0 to 5). The unwind actions of
  * the original's FuncInfo (magic 0x19930520, six states, no try block) are reproduced this way.
  */
+#include "game/simulation/CSettlers.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "msvc6_ehvec.h"
@@ -82,7 +83,7 @@ bool CStateGame::InitGameRun()
     guardB.Dismiss();
 
     /* the three setup steps before the objects C and D (they touch only their own globals) */
-    reinterpret_cast<ThisCallProc>(0x00456610u)(reinterpret_cast<void *>(0x0072C450u));
+    reinterpret_cast<ThisCallProc>(0x00456610u)(reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(::game::simulation::CSettlers::ByteAt(0x0))));
     reinterpret_cast<void (*)(void)>(0x00425D40u)();
     ::game::simulation::CDecoObjects::Instance().EnsureObjectInfoLoaded();
     reinterpret_cast<void (*)(void)>(0x0046C600u)();

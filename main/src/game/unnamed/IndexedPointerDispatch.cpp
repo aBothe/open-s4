@@ -2,6 +2,7 @@
  * @file IndexedPointerDispatch.cpp
  * @brief S4R_IndexedPointerDispatch_4A1890 (IndexedPointerDispatch.hpp): table lookup, then a three-argument thiscall when not null.
  */
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "s4.h"
 #include "game/unnamed/IndexedPointerDispatch.hpp"
 
@@ -9,7 +10,7 @@ namespace {
 
 using DispatchMethod = uint32_t(CC_THISCALL *)(void *element, uint32_t firstArgument, uint32_t secondArgument, uint32_t fourthArgument);
 
-const uintptr_t kDispatchTableAddress = 0x007798A4u;
+const uintptr_t kDispatchTableAddress = reinterpret_cast<uintptr_t>(game::ecosector::CEcoSectorManager::Instance().slots);
 const uintptr_t kDispatchMethodAddress = 0x0049CC90u;
 
 } /* namespace */

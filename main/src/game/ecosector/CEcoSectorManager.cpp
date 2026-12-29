@@ -37,6 +37,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/map/CellObjectList.hpp"
 #include "game/info/CTransportpriorityInfo.hpp"
+
+game::ecosector::CEcoSectorManager game::ecosector::CEcoSectorManager::s_instance;
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;

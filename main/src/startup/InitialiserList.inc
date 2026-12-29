@@ -276,7 +276,7 @@ static void CC_CDECL Destroy_0048C330()
 
 static void CC_CDECL Destroy_0049FD40()
 {
-    startup::CallThis(S4R_CEcoSectorManager_DestructBody, 0x00779890u);
+    startup::CallThis(S4R_CEcoSectorManager_DestructBody, reinterpret_cast<uintptr_t>(&game::ecosector::CEcoSectorManager::s_instance));
 }
 
 static void CC_CDECL Destroy_004A4070()
@@ -1195,7 +1195,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x0072C440u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x0072E0B1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x0072E0B0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CSettlers_Construct, 0x0072C450u);
+    startup::CallThis(S4R_CSettlers_Construct, reinterpret_cast<uintptr_t>(&game::simulation::CSettlers::s_instance));
     msvc6::AtExit(Destroy_004548F0);
     S4R_StoreRangeConstants_454900();
     GAME_VAR(uint32_t, 0x0072E144u) = 0xC000u;
@@ -1393,7 +1393,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00779888u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x0078995Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x0078995Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CEcoSectorManager_Construct, 0x00779890u);
+    startup::CallThis(S4R_CEcoSectorManager_Construct, reinterpret_cast<uintptr_t>(&game::ecosector::CEcoSectorManager::s_instance));
     msvc6::AtExit(Destroy_0049FD40);
     startup::ConstructImported<0x00789961u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00789960u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

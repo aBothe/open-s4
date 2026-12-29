@@ -266,7 +266,9 @@ for entry in table:
 
 # objects that are variables of the rebuild now (engine/MovedGlobals.cpp): their address is taken from the variable
 MOVED = {0x795938: "reinterpret_cast<uintptr_t>(&game::statistics::CStatistic::s_instance)",
-         0x6E4F80: "reinterpret_cast<uintptr_t>(&game::buildings::CBuildingLists::s_instance)"}
+         0x6E4F80: "reinterpret_cast<uintptr_t>(&game::buildings::CBuildingLists::s_instance)",
+         0x72C450: "reinterpret_cast<uintptr_t>(&game::simulation::CSettlers::s_instance)",
+         0x779890: "reinterpret_cast<uintptr_t>(&game::ecosector::CEcoSectorManager::s_instance)"}
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

@@ -2,6 +2,7 @@
  * @file AIObjectTable_Sweep9.cpp
  * @brief Four lookups of the sweep K=9 in the object table (0x738A4C) and the sector table (0x7798A4); see AIObjectTable_Sweep9.hpp.
  */
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/AIObjectTable_Sweep9.hpp"
@@ -9,7 +10,7 @@
 namespace game::ai {
 
 namespace {
-const uintptr_t kSectorTableAddress = 0x007798A4u;  /* dword pointers to the sector entries, indexed by id */
+const uintptr_t kSectorTableAddress = reinterpret_cast<uintptr_t>(game::ecosector::CEcoSectorManager::Instance().slots);  /* dword pointers to the sector entries, indexed by id */
 constexpr uint32_t kSectorTableIdLimit = 0x4000u;
 constexpr uint32_t kBuildingKind = 8u;
 

@@ -88,7 +88,7 @@ int32_t SettlerCap()
    67 dwords a group; this pointer is grids[1][1], the kind 1 of the group 0) */
 int32_t GroupSettlerTotal(int32_t group)
 {
-    const uint32_t *table = reinterpret_cast<const uint32_t *>(0x0072CDDCu);
+    const uint32_t *table = reinterpret_cast<const uint32_t *>(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0x98C)));
     int32_t total = 0;
     for (int32_t kind = 0; kind < 66; ++kind)
         total += static_cast<int32_t>(table[67 * group + kind]);
