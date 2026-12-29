@@ -5,6 +5,7 @@
 #ifndef S4R_CASTAR64WORKER_HPP
 #define S4R_CASTAR64WORKER_HPP
 
+#include "game/astar/PathSearchState.hpp"
 #include "msvc6.h"
 #include "game/astar/CAStar64.hpp"
 
@@ -12,7 +13,11 @@ namespace game::movement {
 
 class CAStar64Worker : public game::astar::CAStar64 {
 public:
-    static CAStar64Worker &Instance() { return *reinterpret_cast<CAStar64Worker *>(0x0081FDF0u); }
+    static CAStar64Worker &Instance()
+    {
+        static_assert(sizeof(CAStar64Worker) == 4, "CAStar64Worker size");
+        return *reinterpret_cast<CAStar64Worker *>(::game::astar::PathSearchState::Instance().worker);
+    }
     /* 0x5186E0 (cdecl, no arguments): the constructor, which sets the object's vtable */
     static void Construct();
 
@@ -24,7 +29,7 @@ public:
     static int CC_FASTCALL CellCost(unsigned cell, unsigned dir);
 
     /* 0x81FDF8: the class value of the start cell (set by the setup) */
-    static uint32_t &ClassValue() { return *reinterpret_cast<uint32_t *>(0x0081FDF8u); }
+    static uint32_t &ClassValue() { return ::game::astar::PathSearchState::Instance().workerClassValue; }
 };
 
 }

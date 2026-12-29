@@ -10,6 +10,7 @@
 #ifndef S4R_CASTAR64_HPP
 #define S4R_CASTAR64_HPP
 
+#include "game/astar/PathSearchState.hpp"
 #include "game/map/Landscape.hpp"
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
@@ -50,14 +51,14 @@ public:
     static int StepCost(unsigned cell, unsigned dir, unsigned mask, unsigned orBits);
 
     /* the callbacks and the setup helpers of the classes */
-    static PassableProc &Passable() { return *reinterpret_cast<PassableProc *>(0x0081FE3Cu); }
-    static CostProc &Cost() { return *reinterpret_cast<CostProc *>(0x0081FE40u); }
+    static PassableProc &Passable() { return reinterpret_cast<PassableProc &>(::game::astar::PathSearchState::Instance().passable); }
+    static CostProc &Cost() { return reinterpret_cast<CostProc &>(::game::astar::PathSearchState::Instance().cost); }
 
     /* the search state (0x81F9E8 goal in window coordinates, 0x81F9EC window base, 0x81F9F0 visited bitmap, 0x8179E4 the start,
        0x8179E8 the record of each cell: cost << 8 | direction, bit 7 is "closed") */
-    static unsigned &GoalCell() { return *reinterpret_cast<unsigned *>(0x0081F9E8u); }
-    static int &WindowBase() { return *reinterpret_cast<int *>(0x0081F9ECu); }
-    static uint32_t *VisitedBits() { return reinterpret_cast<uint32_t *>(0x0081F9F0u); }
+    static unsigned &GoalCell() { return reinterpret_cast<unsigned &>(::game::astar::PathSearchState::Instance().goalCell); }
+    static int &WindowBase() { return reinterpret_cast<int &>(::game::astar::PathSearchState::Instance().windowBase); }
+    static uint32_t *VisitedBits() { return ::game::astar::PathSearchState::Instance().visitedBits; }
     static unsigned &StartCell() { return *reinterpret_cast<unsigned *>(0x008179E4u); }
     static uint32_t *Records() { return reinterpret_cast<uint32_t *>(0x008179E8u); }
     static util::MinHeap &Open() { return *reinterpret_cast<util::MinHeap *>(0x008079E0u); }

@@ -4,6 +4,7 @@
 #ifndef S4R_CASTAR64NORMAL_HPP
 #define S4R_CASTAR64NORMAL_HPP
 
+#include "game/astar/PathSearchState.hpp"
 #include "msvc6.h"
 #include "game/astar/CAStar64.hpp"
 
@@ -12,7 +13,11 @@ namespace game::movement {
 class CAStar64Normal : public game::astar::CAStar64 {
 public:
     /* the object (it holds only the vtable) */
-    static CAStar64Normal &Instance() { return *reinterpret_cast<CAStar64Normal *>(0x0081FE00u); }
+    static CAStar64Normal &Instance()
+    {
+        static_assert(sizeof(CAStar64Normal) == 4, "CAStar64Normal size");
+        return *reinterpret_cast<CAStar64Normal *>(::game::astar::PathSearchState::Instance().normal);
+    }
     /* 0x5186C0 (cdecl, no arguments): the constructor, which sets the object's vtable */
     static void Construct();
 

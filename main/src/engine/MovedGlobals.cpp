@@ -195,6 +195,8 @@ static const struct {
     {0x00A094FFu, 0x2u, "GUI refresh variables"},
     {0x00A09508u, 0x1u, "GUI refresh variables"},
     {0x00A0950Bu, 0x1u, "GUI refresh variables"},
+    {0x0081F9E8u, 0x414u, "path search state"},
+    {0x0081FE00u, 0x44u, "path search state"},
     {0x007B872Eu, 0x1u, "menu state statics"},
     {0x007B8730u, 0x8u, "menu state statics"},
     {0x007B873Au, 0x1u, "menu state statics"},
