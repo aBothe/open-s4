@@ -13,7 +13,7 @@ namespace economyai {
 
 namespace {
 
-/* 0x19801300 (thiscall, three stack arguments: prNr, part, entry; ret 0xC; returns an int32): the insertion, not rebuilt yet */
+/* InsertIntoList is called at its original address, so that its hook can be skipped on its own */
 using InsertIntoListFn = int32_t(CC_THISCALL *)(void *self, int32_t prNr, void *part, void *entry);
 
 } /* namespace */

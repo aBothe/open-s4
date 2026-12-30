@@ -38,6 +38,15 @@ public:
      * the 46 fixed rows. */
     static void *InitializeFixedRows(void *self);
 
+    /* 0x19808F80 (thiscall, no arguments; ret 0; returns self): the first call zeroes the index table and appends the
+     * production rows (German names); the entry counter, 1 from then on, is the once flag. */
+    static void *InitializeEntries(void *self);
+
+    /* 0x198091E0 and 0x19809AB0 (thiscall, no arguments; ret 0): the empty destructor bodies of the two objects that
+     * InitializeEntries and InitializeFixedRows construct */
+    static void DestructEntries(void *self);
+    static void DestructFixedRows(void *self);
+
     /* the index table element at (row, column) (the row stride is kColumnCount dwords) */
     static int32_t &IndexAt(uint32_t row, uint32_t column) { return GAME_VAR(int32_t, 0x19819FF8u + 4u * (column + kColumnCount * row)); }
 
@@ -62,6 +71,9 @@ uint32_t CC_STDCALL S4R_EcoRecordTable_AppendEntry(int32_t firstValue, int32_t r
                                                    int32_t fifthValue, int32_t sixthValue, int32_t seventhValue, int32_t eighthValue);
 int32_t CC_STDCALL S4R_EcoRecordTable_FindEntryNumber(int32_t column, int32_t row);
 void *CC_THISCALL S4R_EcoRecordTable_InitializeFixedRows(void *self);
+void *CC_THISCALL S4R_EcoRecordTable_InitializeEntries(void *self);
+void CC_THISCALL S4R_EcoRecordTable_DestructEntries(void *self);
+void CC_THISCALL S4R_EcoRecordTable_DestructFixedRows(void *self);
 
 } /* namespace engine::economyai */
 

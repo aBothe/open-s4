@@ -16,6 +16,8 @@ public:
     /* 0x19804010 (thiscall, one argument: the key; ret 4; returns this): stores the key, zeroes the two next dwords, sets the
      * fourth dword to 0x50 */
     EcoSlotRecord *Initialize(int32_t key);
+    /* 0x19804000 (thiscall, ret 0; returns this): element constructor of the record array; does nothing */
+    EcoSlotRecord *ConstructElement();
     /* 0x19804030 (thiscall, ret 0): element destructor of the record array; does nothing */
     void Destruct();
 
@@ -34,6 +36,7 @@ static_assert(sizeof(EcoSlotRecord) == 0x10, "EcoSlotRecord size");
 /* hook thunks of EcoSlotRecord (original calling convention, ret N as the listing) */
 EcoSlotRecord *CC_THISCALL S4R_EcoSlotRecord_Initialize(EcoSlotRecord *self, int32_t key);
 void CC_THISCALL S4R_EcoSlotRecord_Destruct(EcoSlotRecord *self);
+EcoSlotRecord *CC_THISCALL S4R_EcoSlotRecord_ConstructElement(EcoSlotRecord *self);
 
 } /* namespace engine::economyai */
 

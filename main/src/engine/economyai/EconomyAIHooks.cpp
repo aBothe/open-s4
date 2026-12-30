@@ -73,6 +73,13 @@
 #include "engine/economyai/support/EcoLimitSlots.hpp"
 #include "engine/economyai/support/EcoDoubleMinimum.hpp"
 #include "engine/economyai/sector/IAIEcoSectorAI.hpp"
+#include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
+#include "engine/economyai/planning/EcoGoalSlotsConstructor.hpp"
+#include "engine/economyai/planning/EcoCandidateSearch.hpp"
+#include "engine/economyai/sector/EcoStorageScoring.hpp"
+#include "engine/economyai/sector/EcoStorageUpdate.hpp"
+#include "engine/economyai/sector/EcoStoragePointScoring.hpp"
+#include "engine/economyai/sector/EcoPlannerActions.hpp"
 
 namespace engine::economyai {
 
@@ -425,6 +432,44 @@ const DllHook kHooks[] = {
     {0x19814350, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_Stop), "EcoPhaseTimer::Stop (0x19814350)"},
     {0x198143D0, {0x8B, 0x44, 0x24, 0x04, 0x83}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_FormatElapsed), "EcoPhaseTimer::FormatElapsed (0x198143D0)"},
     {0x19814550, {0x83, 0xEC, 0x10, 0x8D, 0x44}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_FormatReportLine), "EcoPhaseTimer::FormatReportLine (0x19814550)"},
+    {0x19802130, {0xC3, 0x90, 0x90, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoCandidateEntry_Destruct), "EcoCandidateEntry::Destruct (0x19802130)"},
+    {0x19802C20, {0xE9, 0x1B, 0x02, 0x00, 0x00}, reinterpret_cast<void *>(S4R_EcoNodeList_Destruct), "EcoNodeList::Destruct (0x19802C20)"},
+    {0x19804000, {0x8B, 0xC1, 0xC3, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoSlotRecord_ConstructElement), "EcoSlotRecord::ConstructElement (0x19804000)"},
+    {0x198091E0, {0xC3, 0x90, 0x90, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoRecordTable_DestructEntries), "EcoRecordTable::DestructEntries (0x198091E0)"},
+    {0x19809AB0, {0xC3, 0x90, 0x90, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoRecordTable_DestructFixedRows), "EcoRecordTable::DestructFixedRows (0x19809AB0)"},
+    {0x19808F80, {0xA1, 0x54, 0xA3, 0x81, 0x19}, reinterpret_cast<void *>(S4R_EcoRecordTable_InitializeEntries), "EcoRecordTable::InitializeEntries (0x19808F80)"},
+    {0x19809D10, {0x6A, 0xFF, 0x68, 0x31, 0x54}, reinterpret_cast<void *>(S4R_EcoNumberedNodeRegistry_Construct), "EcoNumberedNodeRegistry::Construct (0x19809D10)"},
+    {0x19809DE0, {0x64, 0xA1, 0x00, 0x00, 0x00}, reinterpret_cast<void *>(S4R_EcoNumberedNodeRegistry_AddNumberedNode), "EcoNumberedNodeRegistry::AddNumberedNode (0x19809DE0)"},
+    {0x19809F20, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, reinterpret_cast<void *>(S4R_EcoNumberedNodeRegistry_DestructBody), "EcoNumberedNodeRegistry::DestructBody (0x19809F20)"},
+    {0x19801000, {0x6A, 0xFF, 0x68, 0x06, 0x4C}, reinterpret_cast<void *>(S4R_EcoActionQueue_Construct), "EcoActionQueue::Construct (0x19801000)"},
+    {0x19801300, {0x6A, 0xFF, 0x68, 0x86, 0x4C}, reinterpret_cast<void *>(S4R_EcoActionQueue_InsertIntoList), "EcoActionQueue::InsertIntoList (0x19801300)"},
+    {0x19801670, {0x6A, 0xFF, 0x68, 0xB1, 0x4C}, reinterpret_cast<void *>(S4R_EcoActionQueue_ChooseAlternative), "EcoActionQueue::ChooseAlternative (0x19801670)"},
+    {0x198019A0, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, reinterpret_cast<void *>(S4R_EcoActionQueue_ScoreKeyedNode), "EcoActionQueue::ScoreKeyedNode (0x198019A0)"},
+    {0x19801AC0, {0x53, 0x56, 0x57, 0x8B, 0xF9}, reinterpret_cast<void *>(S4R_EcoActionQueue_IsCheckedAction), "EcoActionQueue::IsCheckedAction (0x19801AC0)"},
+    {0x19802F30, {0x6A, 0xFF, 0x68, 0x4E, 0x4F}, reinterpret_cast<void *>(S4R_EcoGoalSlots_Construct), "EcoGoalSlots::Construct (0x19802F30)"},
+    {0x19804440, {0x51, 0x56, 0x8B, 0xF1, 0xE8}, reinterpret_cast<void *>(S4R_EcoPackedKeyList_Construct), "EcoPackedKeyList::Construct (0x19804440)"},
+    {0x19804540, {0x6A, 0xFF, 0x68, 0x0B, 0x50}, reinterpret_cast<void *>(S4R_EcoPackedKeyList_UpdateAndPlan), "EcoPackedKeyList::UpdateAndPlan (0x19804540)"},
+    {0x1980A1E0, {0x83, 0xEC, 0x10, 0x8B, 0x44}, reinterpret_cast<void *>(S4R_EcoCandidateSearch_CollectRelatedNodes), "EcoCandidateSearch::CollectRelatedNodes (0x1980A1E0)"},
+    {0x1980A750, {0x8B, 0x44, 0x24, 0x10, 0x53}, reinterpret_cast<void *>(S4R_EcoCandidateSearch_NoEntryRejectsPoint), "EcoCandidateSearch::NoEntryRejectsPoint (0x1980A750)"},
+    {0x1980E240, {0x83, 0xEC, 0x10, 0x53, 0x55}, reinterpret_cast<void *>(S4R_EcoCandidateSearch_FindBestPoint), "EcoCandidateSearch::FindBestPoint (0x1980E240)"},
+    {0x1980E030, {0x6A, 0xFF, 0x68, 0x88, 0x57}, reinterpret_cast<void *>(S4R_EcoCandidateSearch_ReleaseSurplusObject), "EcoCandidateSearch::ReleaseSurplusObject (0x1980E030)"},
+    {0x1980B370, {0x6A, 0xFF, 0x68, 0x2E, 0x56}, reinterpret_cast<void *>(S4R_EcoStorageScoring_AddProductRecords), "EcoStorageScoring::AddProductRecords (0x1980B370)"},
+    {0x1980DDC0, {0x6A, 0xFF, 0x68, 0x6B, 0x57}, reinterpret_cast<void *>(S4R_EcoStorageScoring_CentrePointForCode), "EcoStorageScoring::CentrePointForCode (0x1980DDC0)"},
+    {0x1980D700, {0x83, 0xEC, 0x10, 0x8B, 0x44}, reinterpret_cast<void *>(S4R_EcoStorageScoring_ChooseSlot), "EcoStorageScoring::ChooseSlot (0x1980D700)"},
+    {0x1980D880, {0x6A, 0xFF, 0x68, 0x28, 0x57}, reinterpret_cast<void *>(S4R_EcoStorageScoring_TotalForKey), "EcoStorageScoring::TotalForKey (0x1980D880)"},
+    {0x19806600, {0x6A, 0xFF, 0x68, 0x37, 0x52}, reinterpret_cast<void *>(S4R_EcoModeTask_Step), "EcoModeTask::Step (0x19806600)"},
+    {0x198069F0, {0x83, 0xEC, 0x10, 0x53, 0x55}, reinterpret_cast<void *>(S4R_EcoModeTask_CheckSupply), "EcoModeTask::CheckSupply (0x198069F0)"},
+    {0x19808770, {0x6A, 0xFF, 0x68, 0x03, 0x54}, reinterpret_cast<void *>(S4R_EcoTransferRecord_DestructBody), "EcoTransferRecord::DestructBody (0x19808770)"},
+    {0x19808A00, {0x83, 0xEC, 0x08, 0xC6, 0x41}, reinterpret_cast<void *>(S4R_EcoTransferRecord_AppendPendingPoint), "EcoTransferRecord::AppendPendingPoint (0x19808A00)"},
+    {0x19808BC0, {0x83, 0xEC, 0x14, 0x53, 0x55}, reinterpret_cast<void *>(S4R_EcoTransferRecord_QueueCellsAroundTargets), "EcoTransferRecord::QueueCellsAroundTargets (0x19808BC0)"},
+    {0x1980F950, {0x6A, 0xFF, 0x68, 0x28, 0x58}, reinterpret_cast<void *>(S4R_EcoStorageUpdate_GiveAmountsToUnit), "EcoStorageUpdate::GiveAmountsToUnit (0x1980F950)"},
+    {0x1980FD10, {0x6A, 0xFF, 0x68, 0x4B, 0x58}, reinterpret_cast<void *>(S4R_EcoStorageUpdate_ProcessManagerEvents), "EcoStorageUpdate::ProcessManagerEvents (0x1980FD10)"},
+    {0x1980E8B0, {0x6A, 0xFF, 0x68, 0xC8, 0x57}, reinterpret_cast<void *>(S4R_EcoStoragePointScoring_CollectScoredRecords), "EcoStoragePointScoring::CollectScoredRecords (0x1980E8B0)"},
+    {0x1980EAC0, {0x83, 0xEC, 0x1C, 0x53, 0x55}, reinterpret_cast<void *>(S4R_EcoStoragePointScoring_ScorePoint), "EcoStoragePointScoring::ScorePoint (0x1980EAC0)"},
+    {0x198141B0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, reinterpret_cast<void *>(S4R_EcoStoragePointScoring_ReleaseEntries), "EcoStoragePointScoring::ReleaseEntries (0x198141B0)"},
+    {0x198138A0, {0x51, 0x8B, 0x44, 0x24, 0x08}, reinterpret_cast<void *>(S4R_EcoPlannerActions_RateRequest), "EcoPlannerActions::RateRequest (0x198138A0)"},
+    {0x19813D00, {0x64, 0xA1, 0x00, 0x00, 0x00}, reinterpret_cast<void *>(S4R_EcoPlannerActions_QueueRequestJob), "EcoPlannerActions::QueueRequestJob (0x19813D00)"},
+    {0x198140D0, {0x8B, 0x44, 0x24, 0x08, 0x56}, reinterpret_cast<void *>(S4R_EcoPlannerActions_ScoreNode), "EcoPlannerActions::ScoreNode (0x198140D0)"},
 };
 
 } /* namespace */

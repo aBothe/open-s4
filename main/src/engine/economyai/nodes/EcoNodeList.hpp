@@ -18,6 +18,7 @@ struct EcoNode;
 class EcoNodeList {
 public:
     void Construct();                                        /* 0x19802C10 */
+    void Destruct();                                         /* 0x19802C20: a jump to Clear */
     int32_t Append(EcoListNode *node);                       /* 0x19802C30 */
     EcoListNode *FindByIndex(int32_t index) const;           /* 0x19802CC0 */
     int32_t RenumberNodes();                                 /* 0x19802CF0 */
@@ -49,6 +50,7 @@ int32_t CC_THISCALL S4R_EcoNodeList_InsertAt(EcoNodeList *self, EcoListNode *nod
 int32_t CC_THISCALL S4R_EcoNodeList_RemoveAt(EcoNodeList *self, int32_t index);
 int32_t CC_THISCALL S4R_EcoNodeList_Remove(EcoNodeList *self, EcoListNode *node);
 void CC_THISCALL S4R_EcoNodeList_Clear(EcoNodeList *self);
+void CC_THISCALL S4R_EcoNodeList_Destruct(EcoNodeList *self);
 
 } /* namespace engine::economyai */
 
