@@ -1,7 +1,7 @@
 /* RebuiltGuiEngine_Init.cpp - Init of GuiEngine2.dll (IGuiEngine::Init, 0x188075D0: stdcall, this and six arguments, ret 0x1C).
  * Checked against the listing: the jump table at 0x188077FC (14 entries, index = fontKind - 5, unsigned range check), the
  * font templates at 0x18809940 (stride 0x54), the call order, the stores and the early returns.
- * Unported callees: none; InitShadeTables and OpenDialog are called by name. */
+ * InitShadeTables and OpenDialog are called by name. */
 #include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/WinApi.hpp"
 #include <stdint.h>

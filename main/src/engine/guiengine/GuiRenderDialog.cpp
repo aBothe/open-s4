@@ -352,11 +352,4 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
     return true;
 }
 
-/* 0x18803C70 (cdecl, one argument, ret): the hook thunk of Render */
-void CC_CDECL S4R_GuiRenderDialog_Render(int32_t dialog)
-{
-    GuiRenderDialog::Render(dialog);
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::guiengine */

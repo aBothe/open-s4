@@ -25,7 +25,7 @@ bool IGuiEngine::CreateCurrent(void *guiSet, GuiDialogProc proc)
 {
     if (Current() != nullptr)
         return false;
-    if (GetGuiInterfaceVersion() != kGuiInterfaceVersion) {
+    if (engine::IGuiEngine::InterfaceVersion() != kGuiInterfaceVersion) {
         util::ShowMessage(util::SAppGlobals::MainWindow(), "Wrong version of GUI engine!", "Error:", 0x30);
         S4R_Trace("Wrong version of GUI engine!");
         return false;
@@ -37,7 +37,7 @@ bool IGuiEngine::CreateCurrent(void *guiSet, GuiDialogProc proc)
     {
         msvc6::UnwindGuard freeBlock([&] { msvc6::OperatorDelete(block); });
         if (block != nullptr)
-            created = IGuiEngine_ctor(block);
+            created = engine::IGuiEngine::Construct(block);
         freeBlock.Dismiss();
     }
     Current() = created;

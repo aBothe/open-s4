@@ -72,13 +72,3 @@ bool GuiControl::SelectRadio()
 
 } /* namespace engine::guiengine */
 
-/* hook thunks: the original entries are __cdecl with the control as the first argument */
-bool CC_CDECL GuiControl_SetFlag(engine::guiengine::GuiControl *c, uint8_t mask, uint8_t on)
-{
-    return c->SetFlag(mask, on != 0);
-}
-
-bool CC_CDECL GuiControl_SelectRadio(engine::guiengine::GuiControl *c)
-{
-    return c->SelectRadio();
-}

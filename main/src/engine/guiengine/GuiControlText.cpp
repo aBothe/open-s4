@@ -1,5 +1,5 @@
 /* GuiControlText.cpp - the text helpers of a GuiEngine2 control: MeasureCharWidths (0x18806600) and WrapText (0x18806910).
- * Both are cdecl with the control as the first argument (no return value); the thunks at the bottom are the hook entries.
+ * Both are cdecl with the control as the first argument (no return value).
  * Checked against the listing: the call order, the stack arguments of TextMetrics::Measure, the width table at 0x188115C4 and
  * the byte stores of wrapSkip. */
 #include "engine/WinApi.hpp"
@@ -167,18 +167,3 @@ bool GuiControl::SetEditCaret(int32_t x)
 
 } /* namespace engine::guiengine */
 
-/* hook thunks: the original entries are __cdecl with the control as the first argument */
-void CC_CDECL GuiControl_MeasureCharWidths(engine::guiengine::GuiControl *c)
-{
-    c->MeasureCharWidths();
-}
-
-void CC_CDECL GuiControl_WrapText(engine::guiengine::GuiControl *c, int32_t mode)
-{
-    c->WrapText(mode);
-}
-
-bool CC_CDECL GuiControl_SetEditCaret(engine::guiengine::GuiControl *c, int32_t x)
-{
-    return c->SetEditCaret(x);
-}

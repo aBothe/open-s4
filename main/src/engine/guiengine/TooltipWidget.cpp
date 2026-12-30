@@ -34,25 +34,5 @@ bool TooltipWidget::ReleaseSurface()
     return true;
 }
 
-void CC_CDECL TooltipWidget::ReleasePlainAtExit()
-{
-    PlainTooltip.ReleaseSurface();
-}
-
-void CC_CDECL TooltipWidget::ReleaseExtAtExit()
-{
-    ExtTooltip.ReleaseSurface();
-}
-
 } /* namespace engine::guiengine */
 
-/* hook thunks (the original entries call these; the member functions do the work) */
-void CC_THISCALL TooltipWidget_SetText(engine::guiengine::TooltipWidget *self, const char *src)
-{
-    self->SetText(src);
-}
-
-bool CC_THISCALL TooltipWidget_ReleaseSurface(engine::guiengine::TooltipWidget *self)
-{
-    return self->ReleaseSurface();
-}

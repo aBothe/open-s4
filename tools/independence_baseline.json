@@ -6,7 +6,7 @@
  "dll address": 817,
  "dll constant": 52,
  "dll import": 358,
- "source literals": 2002,
+ "source literals": 1969,
  "msvcrt imports": 74,
  "msvcp60 imports": 112,
  "unhooked calls": 0,

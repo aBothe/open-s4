@@ -264,7 +264,7 @@ void CStateGame::ReleaseGuiObjects()
     }
     ::engine::IGuiEngine *gui = ::engine::IGuiEngine::Current();
     if (gui != nullptr) {
-        IGuiEngine_dtor(gui);
+        gui->Destruct();
         game_delete(gui);
         ::engine::IGuiEngine::Current() = nullptr;
     }

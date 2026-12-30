@@ -9,8 +9,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.dirname(here)
 game = os.path.join(repo, '..', '..')
 DLL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, 'build', 'S4Rebuild.dll')
-TABLES = (('GuiEngine2.dll', 'guiengine/GuiEngineHooks.cpp'),
-          ('SoundEngine.dll', 'soundengine/SoundEngineHooks.cpp'),
+TABLES = (('SoundEngine.dll', 'soundengine/SoundEngineHooks.cpp'),
           ('BB_Support.dll', 'bbsupport/BBSupportHooks.cpp'),
           ('EconomyAI.dll', 'economyai/EconomyAIHooks.cpp'))
 

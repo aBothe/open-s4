@@ -346,7 +346,7 @@ void CC_CDECL S4R_CreateEventEngine()
     if (engine)
         ::new (static_cast<void *>(engine)) engine::IEventEngine;
     engine::IEventEngine::Current() = engine;
-    engine->SetGuiEventProc(GuiEngine2_EventProc);
+    engine->SetGuiEventProc(engine::IGuiEngine::EventProcedure());
 }
 
 /* 0x5825a0 - map the system language (2-letter abbreviation) to the game's language id */

@@ -1,7 +1,6 @@
 /* RebuiltGuiEngine_Layout.cpp - Resize of GuiEngine2.dll (IGuiEngine::Resize, 0x18807450: stdcall, this and four ints, ret 0x14)
  * and its body ResizeSurfaces (0x18807470: cdecl, no arguments, plain ret). Checked against the listing: ret sizes, the order of
- * every push, the flag byte of the description, the status callback arguments and the calls after them.
- * Unported callee: 0x18803C70 (render dialogs: cdecl, one argument), called by address. */
+ * every push, the flag byte of the description, the status callback arguments and the calls after them. */
 #include "engine/guiengine/GuiRenderDialog.hpp"
 #include <stdint.h>
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
@@ -12,13 +11,6 @@
 #include "engine/guiengine/GuiSurfaceDescription.hpp"
 
 namespace engine::guiengine {
-
-namespace {
-
-
-/* 0x18803C70 (cdecl, one argument): the unported renderer, called with the record slot index */
-
-} /* namespace */
 
 /* 0x18807450 (stdcall, this and four ints, ret 0x14): the listing calls the body and does not read the four ints
  * (guess: the new size of the screen). The renderer and the dialog procedure run only for open slots (see the body). */

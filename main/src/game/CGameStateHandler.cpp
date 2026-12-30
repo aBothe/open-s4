@@ -210,7 +210,7 @@ void CC_CDECL CGameStateHandler::Shutdown()
     }
     if (engine::IGuiEngine::Current()) {
         IGuiEngine *gui = engine::IGuiEngine::Current();
-        IGuiEngine_dtor(gui);
+        gui->Destruct();
         game_delete(gui);
         engine::IGuiEngine::Current() = NULL;
     }

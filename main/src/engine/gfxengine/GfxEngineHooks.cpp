@@ -1178,7 +1178,6 @@ bool S4R_GfxInstallHooks(unsigned char *base)
     }
     GfxStaticInit::Run();
     RedirectImports(nullptr, skip, wipe ? base : nullptr);
-    RedirectImports("GuiEngine2.dll", skip, wipe ? base : nullptr);
 
     ok = true;
     S4R_Log("GfxEngine hooks: %u of %u installed%s", installed, kHookCount,

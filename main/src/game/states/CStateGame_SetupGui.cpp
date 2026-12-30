@@ -46,7 +46,7 @@ bool CStateGame::SetupGui(void *guiSet)
         /* 1. the GUI engine: game_new(1), constructor, Init */
         void *mem = game_new(1); /* IGuiEngine has no data members */
         pending = mem;
-        engine::IGuiEngine *gui = mem ? IGuiEngine_ctor(mem) : nullptr;
+        engine::IGuiEngine *gui = mem ? engine::IGuiEngine::Construct(mem) : nullptr;
         engine::IGuiEngine::Current() = gui;
         gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, 0,
                   S4R_InGameDialog0_MessageProc, ::config::CConfigManager::Language());

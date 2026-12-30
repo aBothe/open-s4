@@ -57,12 +57,12 @@
  "GuiEngine2": {
   "imports": 34,
   "functions": 135,
-  "hooked": 81,
-  "open": 57,
+  "hooked": 0,
+  "open": 0,
   "data": 28304,
   "resources": 0,
-  "addresses": 249,
-  "slots": 34,
+  "addresses": 210,
+  "slots": 1,
   "names": 0
  },
  "MapGenerator": {

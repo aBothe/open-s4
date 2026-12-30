@@ -27,10 +27,6 @@ struct TooltipWidget {
     void SetText(const char *src);
     /* 0x18807F20: hides and destroys the surface; false when there is none or it cannot be destroyed */
     bool ReleaseSurface();
-    /* 0x18807AB0 / 0x18807AF0 (atexit stubs of the DLL, run when it is unloaded): release the surface of the plain / the
-     * ext tooltip. Once ~IGuiEngine has cleared the gfx handle this does nothing. */
-    static void CC_CDECL ReleasePlainAtExit();
-    static void CC_CDECL ReleaseExtAtExit();
 };
 
 static_assert(sizeof(TooltipWidget) == 0x150, "TooltipWidget is 0x150 bytes");
@@ -41,8 +37,9 @@ static_assert(offsetof(TooltipWidget, active) == 0x14A, "active at +0x14A");
 static_assert(offsetof(TooltipWidget, controlIndex) == 0x14C, "controlIndex at +0x14C");
 
 /* the plain tooltip (SetTooltip) and the ext tooltip (SetTooltipExt, EnableTooltipsExt, the owner surface of CloseDialog) */
-/* the start values are those of the constructors 0x18807B50 (plain) and 0x18807B90 (ext); the DLL's records at 0x18811D30 and
- * 0x18811BD8 are unused */
+/* The start values are those of the constructors 0x18807B50 (plain) and 0x18807B90 (ext), for the DLL's records at 0x18811D30
+ * and 0x18811BD8. The DLL's atexit stubs (0x18807AB0, 0x18807AF0) released the surfaces when it was unloaded; ~IGuiEngine
+ * clears the gfx handle, after which that did nothing, so they are not rebuilt. */
 inline TooltipWidget PlainTooltip{10, -1, {}, 0, 0, 0, 0, {1}, 0, 0, 1, 0, 0};
 inline TooltipWidget ExtTooltip{7, -1, {}, 0, 0, 0, 0, {1}, 0, 0, 1, 0, -1};
 

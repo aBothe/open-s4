@@ -6,8 +6,6 @@
 #     thiscall, ret 0): random cores with stream and sample arrays, fade records and AIL statuses; random fades and ticks.
 #   - GfxEngine.dll SetCameraTriangleSize (0x18C07E00) and SetTriangleSize (0x18C05160), stdcall this + size: the float
 #     scale stores and the lift tables; the whole writable data of GfxEngine.dll is compared after each call.
-#   - GuiEngine2.dll InitShadeTables (0x188072D0, thiscall): the double arithmetic of the shade tables, with the
-#     ConvertRgbToHicol and _ftol imports resolved as the loader does; the whole writable data is compared.
 # Every case runs twice: on the untouched game DLL, and on the game DLL with the rebuilt DLL's hook entered by a jump at
 # the original address (as the launcher does). Both sides see the same memory, the same AIL stubs (status by handle, the
 # calls recorded), the same allocator (bump heap, frees checked) and the same _ftol (fnstcw/fldcw truncation, fistp).
@@ -35,18 +33,14 @@ def load(path):
 
 gfx_pe, gimg, GBASE = load(os.path.join(GAME, 'GfxEngine.dll'))
 snd_pe, simg, SBASE = load(os.path.join(GAME, 'SoundEngine.dll'))
-gui_pe, uimg, UBASE = load(os.path.join(GAME, 'GuiEngine2.dll'))
 dll_pe, dimg, DBASE = load(DLL)
-assert (GBASE, SBASE, UBASE) == (0x18C00000, 0x19000000, 0x18800000), 'unexpected image bases'
+assert (GBASE, SBASE) == (0x18C00000, 0x19000000), 'unexpected image bases'
 DLL_CODE = (DBASE + 0x1000, DBASE + 0x1000 + dll_pe.sections[0].Misc_VirtualSize)
 
 GET_RENDER_HEIGHT = 0x18C07E90
 SET_CAMERA_TRIANGLE = 0x18C07E00      # IGfxEngine::SetCameraTriangleSize (stdcall, this + size)
 SET_TRIANGLE = 0x18C05160             # IGfxEngine::SetTriangleSize (stdcall, this + size)
-INIT_SHADE_TABLES = 0x188072D0        # GuiEngine: RebuiltGuiEngine::InitShadeTables (thiscall)
 GFX_DATA = (0x18C38000, 0x18CBB000)   # the writable sections of GfxEngine.dll
-GUI_DATA = (0x1880B000, 0x18812000)   # the writable sections of GuiEngine2.dll
-COLOUR_CLASS = 0x18C39024             # read by ConvertRgbToHicol
 CAMERA_WIDTH = 0x18C3A50C           # float global, CameraWidthFloat
 FADE, UPDATE_FADES = 0x19001E8E, 0x19001FA3
 NEW, DELETE = 0x190046EE, 0x1900468C  # the operator new / delete of SoundEngine.dll (cdecl)
@@ -76,20 +70,7 @@ def read_hook(orig, gimg_, gbase):
 HOOKS = {GET_RENDER_HEIGHT: read_hook(GET_RENDER_HEIGHT, gimg, GBASE),
          SET_CAMERA_TRIANGLE: read_hook(SET_CAMERA_TRIANGLE, gimg, GBASE),
          SET_TRIANGLE: read_hook(SET_TRIANGLE, gimg, GBASE),
-         INIT_SHADE_TABLES: read_hook(INIT_SHADE_TABLES, uimg, UBASE),
          FADE: read_hook(FADE, simg, SBASE), UPDATE_FADES: read_hook(UPDATE_FADES, simg, SBASE)}
-GFX_EXPORTS = {s.name.decode(): gfx_pe.OPTIONAL_HEADER.ImageBase + s.address for s in gfx_pe.DIRECTORY_ENTRY_EXPORT.symbols
-               if s.name}
-GUI_IMPORTS = []                             # (name, IAT slot) of GuiEngine2.dll that GfxEngine.dll exports
-for entry in gui_pe.DIRECTORY_ENTRY_IMPORT:
-    for imp in entry.imports:
-        if not imp.name:
-            continue
-        if entry.dll.decode().lower() == 'gfxengine.dll' and imp.name.decode() in GFX_EXPORTS:
-            GUI_IMPORTS.append((GFX_EXPORTS[imp.name.decode()], imp.address))
-        elif entry.dll.decode().lower() == 'msvcrt.dll' and imp.name == b'_ftol':
-            GUI_IMPORTS.append((FTOL_CODE, imp.address))      # the same _ftol as SoundEngine.dll (see Machine)
-assert len(GUI_IMPORTS) > 1, 'GuiEngine2.dll imports not found'
 IMPORTS = []                                 # (name, IAT slot) of SoundEngine.dll
 for entry in snd_pe.DIRECTORY_ENTRY_IMPORT:
     for imp in entry.imports:
@@ -112,11 +93,9 @@ class Machine:
         self.u = u = Uc(UC_ARCH_X86, UC_MODE_32)
         page = lambda n: (n + 0xFFF) & ~0xFFF
         u.mem_map(0, 0x1000)
-        for base, img in ((GBASE, gimg), (SBASE, simg), (UBASE, uimg), (DBASE, dimg)):
+        for base, img in ((GBASE, gimg), (SBASE, simg), (DBASE, dimg)):
             u.mem_map(base, page(len(img)))
             u.mem_write(base, img)
-        for target, slot in GUI_IMPORTS:       # the loader's job: the GUI's imports of GfxEngine.dll point at its exports
-            self.w32(slot, target)
         for base, size in ((HEAP, 0x400000), (STACK, 0x100000), (STUB, 0x4000), (SCRATCH, 0x100000)):
             u.mem_map(base, size)
         self.trace, self.live, self.next, self.error = [], {}, HEAP, None
@@ -381,16 +360,6 @@ def camera_run(m, seed, cw, target=SET_CAMERA_TRIANGLE):
     return log
 
 
-def shade_run(m, seed, cw):
-    rng = random.Random(seed)
-    m.set_cw(cw)
-    m.w32(COLOUR_CLASS, rng.choice((0, 1, 2, 3)))
-    m.u.mem_write(GUI_DATA[0], bytes(rng.randrange(256) for _ in range(0x100)))
-    this = m.scratch(0x10)
-    m.call(INIT_SHADE_TABLES, (), ecx=this)
-    return [('shade tables', bytes(m.u.mem_read(GUI_DATA[0], GUI_DATA[1] - GUI_DATA[0])))]
-
-
 def first_difference(a, b, path='result'):
     if type(a) == type(b) and isinstance(a, (tuple, list)) and len(a) == len(b):
         for i, (x, y) in enumerate(zip(a, b)):
@@ -439,8 +408,6 @@ def main():
         for seed in range(3):
             ok &= compare('SetCameraTriangleSize, cw %04X, seed %d' % (cw, seed),
                           lambda m, s=seed, c=cw: camera_run(m, s, c))
-            ok &= compare('InitShadeTables, cw %04X, seed %d' % (cw, seed),
-                          lambda m, s=seed, c=cw: shade_run(m, s, c))
             ok &= compare('SetTriangleSize, cw %04X, seed %d' % (cw, seed),
                           lambda m, s=seed, c=cw: camera_run(m, s, c, target=SET_TRIANGLE))
     return collections.Counter(), bool(ok)

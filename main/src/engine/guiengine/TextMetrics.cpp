@@ -30,8 +30,3 @@ bool TextMetrics::Measure(int32_t font, const char *text, SIZE *size, int32_t sk
 
 } /* namespace engine::guiengine */
 
-/* hook thunk: __cdecl (font, text, size, skip, maxChars) */
-bool CC_CDECL TextMetrics_Measure(int32_t font, const char *text, SIZE *size, int32_t skip, int32_t maxChars)
-{
-    return engine::guiengine::TextMetrics::Measure(font, text, size, skip, maxChars);
-}

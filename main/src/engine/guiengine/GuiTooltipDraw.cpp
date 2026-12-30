@@ -38,34 +38,6 @@ int32_t PixelAddress(const uint16_t *pixels)
 
 } /* namespace */
 
-/* 0x18807B50 (thiscall, ret 0, returns this): text cleared (0x12C bytes at +0x08), hasSurface 0, pad149 0, pad144 1,
- * active 1, surfaceId 10, dialogId -1. */
-TooltipWidget *TooltipDraw::ConstructPlain(TooltipWidget *self)
-{
-    memset(self->text, 0, sizeof(self->text));
-    self->hasSurface = 0;
-    self->suppressed = 0;
-    self->pad144[0] = 1;
-    self->active = 1;
-    self->surfaceId = 10;
-    self->dialogId = -1;
-    return self;
-}
-
-/* 0x18807B90 (thiscall, ret 0, returns this): ConstructPlain (0x18807B50), then the text is cleared again, hasSurface 0,
- * pad149 0, pad144 1, surfaceId 7, controlIndex -1. The active flag stays as ConstructPlain set it. */
-TooltipWidget *TooltipDraw::ConstructExt(TooltipWidget *self)
-{
-    ConstructPlain(self);
-    memset(self->text, 0, sizeof(self->text));
-    self->hasSurface = 0;
-    self->suppressed = 0;
-    self->surfaceId = 7;
-    self->pad144[0] = 1;
-    self->controlIndex = -1;
-    return self;
-}
-
 TooltipDraw::DrawItem TooltipDraw::MakeItem(uint16_t width, uint16_t height, uint8_t type, uint8_t font, uint8_t mode)
 {
     DrawItem item;
@@ -316,14 +288,6 @@ bool TooltipDraw::RepaintForDialog(TooltipWidget *self)
         return false;
     }
     return true;
-}
-
-/* 0x18808020 (thiscall, self in ecx, ret 0; bool in al): the hook thunk of ShowForDialog */
-bool CC_THISCALL S4R_TooltipDraw_ShowForDialog(TooltipWidget *self)
-{
-    bool shown = TooltipDraw::ShowForDialog(self);
-    S4R_NO_TAIL_JUMP();
-    return shown;
 }
 
 } /* namespace engine::guiengine */

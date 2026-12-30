@@ -771,14 +771,14 @@ bool S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc)
 {
     if (engine::IGuiEngine::Current())
         return false;
-    if (GetGuiInterfaceVersion() != 0x78) {
+    if (engine::IGuiEngine::InterfaceVersion() != 0x78) {
         util::ShowMessage(util::SAppGlobals::MainWindow(), "Wrong version of GUI engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of GUI engine!");
         return false;
     }
 
     void *mem = game_new(1); /* IGuiEngine has no data members */
-    IGuiEngine *gui = mem ? IGuiEngine_ctor(mem) : NULL;
+    IGuiEngine *gui = mem ? engine::IGuiEngine::Construct(mem) : NULL;
     engine::IGuiEngine::Current() = gui;
     gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, dialog, proc, ::config::CConfigManager::Language());
 

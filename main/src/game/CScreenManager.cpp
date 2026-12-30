@@ -61,7 +61,7 @@ bool CScreenManager::Show(int screen, void *guiSet, int dialog, GuiDialogProc pr
     if (!engine::IGfxEngine::Current())
         return false;
     if (IGuiEngine *old = engine::IGuiEngine::Current()) {
-        IGuiEngine_dtor(old);
+        old->Destruct();
         operator delete(old);
         /* the old screen's graphics file is released if it is loaded; bug of the original kept: at -1 (no
            screen) the slot before the first one is read */
@@ -71,7 +71,7 @@ bool CScreenManager::Show(int screen, void *guiSet, int dialog, GuiDialogProc pr
     resources::CGfxManager::Current()->EnableGfxFile(screen, 9, true, -1);
     IGuiEngine *gui = (IGuiEngine *)operator new(1);
     if (gui)
-        IGuiEngine_ctor(gui);
+        engine::IGuiEngine::Construct(gui);
     engine::IGuiEngine::Current() = gui;
     if (!gui)
         return false;

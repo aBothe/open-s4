@@ -1,7 +1,7 @@
 /* RebuiltGuiEngine_OwnerImage.cpp - LockOwnerImage (0x18802E20) and EraseOwnerImage (0x18803070) of GuiEngine2.dll, checked
  * against the listings: frame offsets (the originals read their arguments above the locals), the owner lookup (vtable slot 0,
  * thiscall, two stack arguments: an out block of 0x2D0 bytes and the key), the GfxEngine calls, the blit helper 0x18802150
- * (unported, cdecl, eleven arguments, the caller pops them), ret 0x18 / ret 0xC and the return values.
+ * (PaletteBlit::CopyRows, cdecl, eleven arguments), ret 0x18 / ret 0xC and the return values.
  *
  * Frame of LockOwnerImage (S = esp after the prologue): out[0] at S+0x10, out[1] at S+0x14. EraseOwnerImage: out[0] at S+0x14,
  * out[1] at S+0x18; its pitch local is at S+0x10. */

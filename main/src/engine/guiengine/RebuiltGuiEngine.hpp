@@ -1,6 +1,6 @@
 /* RebuiltGuiEngine.hpp - the rebuilt exports, constructor and destructor of GuiEngine2.dll (its class IGuiEngine).
- * Exports are __stdcall with `this` as the first stack argument (QAG); ctor, dtor, InitShadeTables and CopyAssign are
- * __thiscall. They are static members that are installed over the original entry points (see GuiEngineHooks.cpp). */
+ * Exports are __stdcall with `this` as the first stack argument (QAG); ctor, dtor and InitShadeTables are __thiscall.
+ * The game reaches them through engine::IGuiEngine; the signatures are those of the exports (engine/GuiEngineImports.cpp). */
 #ifndef S4R_GUI_REBUILTGUIENGINE_HPP
 #define S4R_GUI_REBUILTGUIENGINE_HPP
 
@@ -15,7 +15,6 @@ namespace engine::guiengine {
 class RebuiltGuiEngine {
 public:
     static uint32_t CC_STDCALL GetGuiInterfaceVersion(void);
-    static void *CC_THISCALL CopyAssign(void *self, const void *src);
     static const char *CC_STDCALL GetText(void *self, int32_t dialog, int32_t ctrl);
     static int32_t CC_STDCALL GetSliderPosition(void *self, int32_t dialog, int32_t ctrl);
     static bool CC_STDCALL GetDialogRect(void *self, int32_t dialog, Rectangle *rectangle);
@@ -26,7 +25,6 @@ public:
     static bool CC_STDCALL SetEditProperties(void *self, int32_t dialog, int32_t ctrl, uint8_t maxLen, EditFlags flags);
     static void CC_STDCALL SetDlgToIgnore(void *self, int32_t dialog, bool ignore);
     static void CC_STDCALL EnableEventInput(void *self, bool enable);
-    static void CC_STDCALL EnableShortcuts(void *self, bool enable);
     static bool CC_STDCALL SetText(void *self, int32_t dialog, int32_t ctrl, const char *text);
     static bool CC_STDCALL SetTooltip(void *self, const char *text);
     static bool CC_STDCALL SetTooltipExt(void *self, const char *text);
@@ -40,7 +38,6 @@ public:
     static void *CC_THISCALL ctor(void *self);
     static void CC_THISCALL dtor(void *self);
     static void CC_THISCALL InitShadeTables(void *self);
-    static bool CC_STDCALL SetDialogRect(void *self, int32_t dialog, int32_t left, int32_t top, int32_t right, int32_t bottom);
     static bool CC_STDCALL MoveDialog(void *self, int32_t dialog, int32_t x, int32_t y);
     static bool CC_STDCALL UnlockOwnerImage(void *self, int32_t dialog, int32_t ctrl);
     static bool CC_STDCALL OpenDialog(void *self, int32_t dialog, GuiDialogCallback proc);

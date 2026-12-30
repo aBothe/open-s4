@@ -1,6 +1,6 @@
 /* GuiEngineDialogs.cpp - ported dialog functions of GuiEngine2.dll, checked against the disassembly (ret N, argument order,
- * stores, call order, return values). Hooked callees are called by name; unported callees stay at their addresses:
- * 0x18801000 (startup), 0x18803C70 (render dialogs), 0x18804B60 (event proc). */
+ * stores, call order, return values). The callees are called by name: BuildRampTables (0x18801000),
+ * GuiRenderDialog::Render (0x18803C70), GuiEventProc::Proc (0x18804B60). */
 #include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/guiengine/GuiEventProc.hpp"
 #include "engine/guiengine/GuiRenderDialog.hpp"
@@ -50,7 +50,7 @@ int32_t ClampUpper255(int32_t v)
 } /* namespace */
 
 /* 0x18807220 (thiscall, no args): ??0IGuiEngine: clears the font handles and the globals, sets the event input off, then
- * runs the unported startup at 0x18801000. Returns this. */
+ * builds the colour ramp tables (0x18801000). Returns this. */
 void *CC_THISCALL RebuiltGuiEngine::ctor(void *self)
 {
     for (int32_t i = 0; i < kFontCount; ++i)
@@ -120,20 +120,6 @@ void CC_THISCALL RebuiltGuiEngine::InitShadeTables(void *)
     ShadeColourC = GUI_ConvertRgbToHicol(50, 50, 50);
 }
 
-/* 0x18803630 (ret 0x18): SetDialogRect(dialog, left, top, right, bottom): stores x = left, y = top, w = right - left + 1,
- * h = bottom - top + 1 in the dialog record, then moves its gfx surface to (left, top). Always true after the move. */
-bool CC_STDCALL RebuiltGuiEngine::SetDialogRect(void *, int32_t dialog, int32_t left, int32_t top, int32_t right, int32_t bottom)
-{
-    GuiDialogRecord *d = FindDialog(dialog);
-    if (d == nullptr)
-        return false;
-    d->x = static_cast<uint16_t>(left);
-    d->w = static_cast<uint16_t>(right - left + 1);
-    d->y = static_cast<uint16_t>(top);
-    d->h = static_cast<uint16_t>(bottom - top + 1);
-    GUI_SetGuiSurfacePosition(GuiHandle, d->id, left, top);
-    return true;
-}
 
 /* 0x188036B0 (ret 0x10): MoveDialog(dialog, x, y): stores x and y in the record, then returns the result of the gfx move */
 bool CC_STDCALL RebuiltGuiEngine::MoveDialog(void *, int32_t dialog, int32_t x, int32_t y)
@@ -165,7 +151,7 @@ bool CC_STDCALL RebuiltGuiEngine::UnlockOwnerImage(void *, int32_t dialog, int32
 /* 0x188039F0 (ret 0xC): OpenDialog(dialog, proc). Fails when the dialog is missing, already open or proc is null. Loop A clears
  * flag 1 of the controls, fills the text of edit controls without a text slot (through SetText, by name) and reports each control
  * to the callback (phase 3). Then the gfx surface is created and shown, the dialog is marked open, proc(0, 0, 0) is sent, loop B
- * reports each control again (phase 1), the unported renderer 0x18803C70 runs for the id, and the event proc gets {5, 0, packed
+ * reports each control again (phase 1), the renderer (0x18803C70) runs for the id, and the event proc gets {5, 0, packed
  * pointer word, 0}. */
 bool CC_STDCALL RebuiltGuiEngine::OpenDialog(void *self, int32_t dialog, GuiDialogCallback proc)
 {

@@ -20,13 +20,6 @@ uint32_t CC_STDCALL RebuiltGuiEngine::GetGuiInterfaceVersion(void)
     return 0x78;
 }
 
-/* 0x188028D0 (thiscall, ret 4): copies one byte from src to self, returns self */
-void *CC_THISCALL RebuiltGuiEngine::CopyAssign(void *self, const void *src)
-{
-    *static_cast<uint8_t *>(self) = *static_cast<const uint8_t *>(src);
-    return self;
-}
-
 /* 0x188028E0 (ret 0xC): the text of the control (its 300-byte pool slot), or null */
 const char *CC_STDCALL RebuiltGuiEngine::GetText(void *, int32_t dialog, int32_t ctrl)
 {
@@ -147,11 +140,6 @@ void CC_STDCALL RebuiltGuiEngine::EnableEventInput(void *, bool enable)
     EventInputFlag = enable ? 0 : 1;
 }
 
-/* 0x188079F0 (ret 8): `ret 8` only, the listing has no body */
-void CC_STDCALL RebuiltGuiEngine::EnableShortcuts(void *, bool)
-{
-}
-
 /* 0x188026C0 (ret 0x10): text of a control. Kind 0x15 keeps the text pointer; other kinds copy into a 300-byte slot of the
  * text pool. An equal text returns true at once; an empty text frees the slot (kinds 5 and 0x14 keep it). */
 bool CC_STDCALL RebuiltGuiEngine::SetText(void *, int32_t dialog, int32_t ctrl, const char *text)
@@ -229,7 +217,7 @@ bool CC_STDCALL RebuiltGuiEngine::SetTooltipExt(void *, const char *text)
 
 /* 0x18802A80 (ret 8): disabling hides the ext tooltip surface when there is one (and clears its dialog id); the active flag is
  * stored; enabling with an owner control notifies the owner's dialog (event 9, the second text id as param), stores the owner's
- * dialog id and refreshes the ext tooltip through 0x18808020 (unported: called by address). */
+ * dialog id and refreshes the ext tooltip through 0x18808020 (TooltipDraw::ShowForDialog). */
 void CC_STDCALL RebuiltGuiEngine::EnableTooltipsExt(void *, bool enable)
 {
     TooltipWidget &ext = ExtTooltip;
