@@ -7,7 +7,6 @@
 #include "engine/economyai/nodes/EcoKindNode.hpp"
 #include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNodeHoldingList.hpp"
-#include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 #include "engine/economyai/nodes/EcoValueListNode.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 
@@ -46,16 +45,15 @@ void StoreFlag28(EcoNode *node, uint8_t value)
 } /* namespace */
 
 /* 0x19809D10 (thiscall, ret 0; eax = this) */
-EcoNumberedNodeRegistry *EcoNumberedNodeRegistry::Construct()
+EcoNumberedNodeRegistry::EcoNumberedNodeRegistry()
 {
     lastNumber = 0;
     valueNodes = NewNodeList();
-    registryNodes = NewNodeList();
+    nodes = NewNodeList();
     numberNodes = NewNodeList();
     unknown14 = 0;
     unknown18 = 0;
-    unknown10 = 1;
-    return this;
+    firstNumber = 1;
 }
 
 /* 0x19809DE0 (thiscall, ret 0x1C; eax = [node+0x18]) */
@@ -66,7 +64,7 @@ int32_t EcoNumberedNodeRegistry::AddNumberedNode(int32_t id, int32_t kind, int32
     if (parentId == 0) {
         void *block = EconomyNew(0x2Cu);
         if (block != nullptr) {
-            node = reinterpret_cast<EcoNode *>(static_cast<EcoValueListNode *>(block)->InitializeWithValues(id, kind, stateFlag));
+            node = reinterpret_cast<EcoNode *>(::new (block) EcoValueListNode(id, kind, stateFlag));
         }
         lastNumber = static_cast<int32_t>(static_cast<uint32_t>(lastNumber) + 1u);
         node->field18 = lastNumber;
@@ -77,20 +75,20 @@ int32_t EcoNumberedNodeRegistry::AddNumberedNode(int32_t id, int32_t kind, int32
     } else {
         void *block = EconomyNew(0x34u);
         if (block != nullptr) {
-            node = reinterpret_cast<EcoNode *>(static_cast<EcoNodeHoldingList *>(block)->Construct(id, kind, stateFlag, parentId));
+            node = reinterpret_cast<EcoNode *>(::new (block) EcoNodeHoldingList(id, kind, stateFlag, parentId));
         }
         lastNumber = static_cast<int32_t>(static_cast<uint32_t>(lastNumber) + 1u);
         node->field18 = lastNumber;
         StoreFlag28(node, flag28);
         node->linkedId = linkedId;
         StoreValue1C(node, value1C);
-        reinterpret_cast<EcoNodeRegistry *>(this)->AppendNodeUnlessKeyFound(reinterpret_cast<EcoListNode *>(node), parentId);
+        AppendNodeUnlessKeyFound(reinterpret_cast<EcoListNode *>(node), parentId);
 
         EcoKindNode *numberNode = nullptr;
         void *numberBlock = EconomyNew(0x14u);
         if (numberBlock != nullptr) {
-            numberNode = static_cast<EcoKindNode *>(numberBlock)
-                             ->Construct(node->field18, static_cast<int32_t>(reinterpret_cast<uintptr_t>(node)));
+            numberNode = ::new (numberBlock) EcoKindNode(node->field18,
+                                                         static_cast<int32_t>(reinterpret_cast<uintptr_t>(node)));
         }
         numberNodes->Append(reinterpret_cast<EcoListNode *>(numberNode));
     }
@@ -98,16 +96,16 @@ int32_t EcoNumberedNodeRegistry::AddNumberedNode(int32_t id, int32_t kind, int32
 }
 
 /* 0x19809F20 (thiscall, ret 0) */
-void EcoNumberedNodeRegistry::DestructBody()
+EcoNumberedNodeRegistry::~EcoNumberedNodeRegistry()
 {
     FreeNodeList(valueNodes);
-    FreeNodeList(registryNodes);
+    FreeNodeList(nodes);
     FreeNodeList(numberNodes);
 }
 
 EcoNumberedNodeRegistry *CC_THISCALL S4R_EcoNumberedNodeRegistry_Construct(EcoNumberedNodeRegistry *self)
 {
-    EcoNumberedNodeRegistry *result = self->Construct();
+    EcoNumberedNodeRegistry *result = ::new (self) EcoNumberedNodeRegistry();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -123,7 +121,7 @@ int32_t CC_THISCALL S4R_EcoNumberedNodeRegistry_AddNumberedNode(EcoNumberedNodeR
 
 void CC_THISCALL S4R_EcoNumberedNodeRegistry_DestructBody(EcoNumberedNodeRegistry *self)
 {
-    self->DestructBody();
+    self->~EcoNumberedNodeRegistry();
     S4R_NO_TAIL_JUMP();
 }
 

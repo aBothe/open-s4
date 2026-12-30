@@ -1,13 +1,12 @@
 /*
  * EcoListOwner_OwnerNodes.cpp - AddOwnerNode (0x198027A0) and InsertOwnerNodeSorted (0x198027E0) of EcoListOwner (see
- * EcoListOwner.hpp). The thunks at the bottom keep the calling convention and ret N of each entry.
+ * EcoListOwner.hpp).
  */
 #include "msvc6.h"
 #include "engine/economyai/nodes/EcoListOwner.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/nodes/EcoOwnerNode.hpp"
 #include "engine/economyai/planning/EcoCandidateEntry.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -20,13 +19,11 @@ int32_t EntryFirstWord(const EcoCandidateEntry *entry)
     return static_cast<int32_t>(reinterpret_cast<uintptr_t>(entry->nodes.head));
 }
 
-/* new(0x18) and EcoOwnerNode::Construct(value, ownedNode, entry); null when the allocation fails */
-EcoOwnerNode *ConstructOwnerNode(int32_t value, EcoListNode *ownedNode, EcoCandidateEntry *entry)
+/* a new EcoOwnerNode; null when the allocation fails */
+EcoOwnerNode *NewOwnerNode(int32_t value, EcoListNode *ownedNode, EcoCandidateEntry *entry)
 {
-    void *block = EconomyNew(0x18u);
-    if (block == nullptr)
-        return nullptr;
-    return static_cast<EcoOwnerNode *>(block)->Construct(value, ownedNode, entry);
+    void *block = operator new(sizeof(EcoOwnerNode));
+    return block != nullptr ? ::new (block) EcoOwnerNode(value, ownedNode, entry) : nullptr;
 }
 
 } /* namespace */
@@ -35,10 +32,8 @@ EcoOwnerNode *ConstructOwnerNode(int32_t value, EcoListNode *ownedNode, EcoCandi
  *   entry = new(0x18) ? EcoCandidateEntry::Construct() : 0;  return InsertOwnerNodeSorted(arg1, arg2, entry); */
 int32_t EcoListOwner::AddOwnerNode(int32_t value, EcoListNode *ownedNode)
 {
-    EcoCandidateEntry *entry = nullptr;
-    void *block = EconomyNew(0x18u);
-    if (block != nullptr)
-        entry = static_cast<EcoCandidateEntry *>(block)->Construct();
+    void *block = operator new(sizeof(EcoCandidateEntry));
+    EcoCandidateEntry *entry = block != nullptr ? ::new (block) EcoCandidateEntry() : nullptr;
     return InsertOwnerNodeSorted(value, ownedNode, entry);
 }
 
@@ -50,7 +45,7 @@ int32_t EcoListOwner::AddOwnerNode(int32_t value, EcoListNode *ownedNode)
 int32_t EcoListOwner::InsertOwnerNodeSorted(int32_t value, EcoListNode *ownedNode, EcoCandidateEntry *entry)
 {
     if (list->count <= 0)
-        return list->Append(ConstructOwnerNode(value, ownedNode, entry));
+        return list->Append(NewOwnerNode(value, ownedNode, entry));
 
     int32_t insertIndex = 0;
     for (; insertIndex < list->count; ++insertIndex) {
@@ -58,23 +53,7 @@ int32_t EcoListOwner::InsertOwnerNodeSorted(int32_t value, EcoListNode *ownedNod
         if (EntryFirstWord(entry) > EntryFirstWord(existing->entry))
             break;
     }
-    return list->InsertAt(ConstructOwnerNode(value, ownedNode, entry), insertIndex);
-}
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-int32_t CC_THISCALL S4R_EcoListOwner_AddOwnerNode(EcoListOwner *self, int32_t value, EcoListNode *ownedNode)
-{
-    const int32_t result = self->AddOwnerNode(value, ownedNode);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoListOwner_InsertOwnerNodeSorted(EcoListOwner *self, int32_t value, EcoListNode *ownedNode, EcoCandidateEntry *entry)
-{
-    const int32_t result = self->InsertOwnerNodeSorted(value, ownedNode, entry);
-    S4R_NO_TAIL_JUMP();
-    return result;
+    return list->InsertAt(NewOwnerNode(value, ownedNode, entry), insertIndex);
 }
 
 } /* namespace engine::economyai */

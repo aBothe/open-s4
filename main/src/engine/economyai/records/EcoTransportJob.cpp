@@ -3,20 +3,11 @@
  * keep the calling convention and the ret N of each original entry.
  */
 #include "msvc6.h"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/records/EcoTransportJob.hpp"
 
 namespace engine::economyai {
-
-namespace {
-
-/* 0x19802C90 (thiscall, ret 0): the base constructor (not rebuilt; stores the base vtable 0x198160D0 and zeroes two words) */
-using EcoTransportJobBaseConstructFn = void(CC_THISCALL *)(void *self);
-
-/* the base table of the object, stored by the destructor body */
-constexpr uintptr_t kBaseVtableAddress = 0x198160D0u;
-
-} /* namespace */
 
 /* 0x19804040 (thiscall, seven arguments, ret 0x1C; returns this):
  *   push esi; mov esi,ecx; call 0x19802C90; the arguments are stored at +0x2C (1), +0x48 (2), +0x3C (3), +0x40 (4), +0x44 (5),
@@ -25,7 +16,7 @@ EcoTransportJob *EcoTransportJob::Construct(int32_t firstArgument, int32_t secon
                                             int32_t fourthArgument, int32_t fifthArgument, int32_t sixthArgument,
                                             int32_t seventhArgument)
 {
-    reinterpret_cast<EcoTransportJobBaseConstructFn>(static_cast<uintptr_t>(0x19802C90u))(this);
+    ConstructBaseRecord(this);
     productId = firstArgument;
     argument2 = secondArgument;
     cellX = thirdArgument;
@@ -56,7 +47,7 @@ void *EcoTransportJob::DeletingDestructor(uint32_t flags)
 /* 0x198040D0 (thiscall, ret 0): mov dword [ecx],0x198160D0; ret */
 void EcoTransportJob::DestructorBody()
 {
-    vtable = reinterpret_cast<void *>(kBaseVtableAddress);
+    StepDownToBaseRecordVtable(this);
 }
 
 /* ---- thunks: original calling convention and ret N ---- */

@@ -282,13 +282,18 @@ sources still take from the DLL: fixed addresses, the exe's import slots and man
 | MapAccess | no (replaced) | 12 | 150 | 0 | 0 | 5392 | 0 | 262 | 0 | 0 |
 | GuiEngine2 | no (replaced) | 34 | 135 | 0 | 0 | 28304 | 0 | 210 | 1 | 0 |
 | MapGenerator | no (replaced) | 3 | 89 | 0 | 0 | 32180 | 0 | 103 | 0 | 0 |
-| EconomyAI | yes | 1 | 839 | 342 | 542 | 9624 | 0 | 1479 | 1 | 0 |
+| EconomyAI | yes | 1 | 839 | 273 | 542 | 9624 | 0 | 1296 | 1 | 0 |
 | GfxEngine | yes | 86 | 323 | 286 | 64 | 531634 | 16976 | 326 | 81 | 0 |
 | S4_BBGCClient | yes | 1 | 427 | 0 | 427 | 36684 | 0 | 0 | 1 | 0 |
 | RTComp | yes | 0 | 359 | 0 | 359 | 11344 | 0 | 19 | 0 | 0 |
 | Utility | for screenshots | 0 | 334 | 0 | 334 | 4836 | 0 | 19 | 0 | 0 |
 | SaveGameAccess | no (unused) | 0 | 126 | 0 | 126 | 6576 | 0 | 0 | 0 | 0 |
 
+- EconomyAI: the list and node classes, the record and production tables and the node registry are C++ classes;
+  their 69 functions need no hook (`tools/enginedependence_converted.txt`). Still called by address in the DLL, to port
+  before it can go: the library routines `0x19808F00`, `0x19808F30`, `0x19810110`, `0x19810170`, `0x19810180`,
+  `0x19810390`, `0x198108F0`, `0x19810CD0` (and `0x19811010`, called by them), `0x19814822`/`28` (delete, new),
+  `0x19814840` and `0x19814934` (array helpers).
 - "Loaded" was read from the module list of a running romans1 game on 2026-12-29.
 - A DLL the exe imports statically cannot just be deleted. The launcher already removes the import of
   `GuiEngine2.dll`, `MapAccess.dll`, `MapGenerator.dll`, `EventEngine.dll`, `SoundEngine.dll` and `VideoEngine.dll` in the new process; the DLL calls its own replacements (the video one over

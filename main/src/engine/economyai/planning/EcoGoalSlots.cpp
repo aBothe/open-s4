@@ -22,8 +22,8 @@ const int32_t kRecordKeys[11] = {7, 0x20, 0x0E, 4, 0x12, 0x19, 0x1F, 0x1C, 0x1D,
  * 0x19816128 and the array constructor iterator (its element constructor and destructor do nothing) are not reproduced. */
 EcoGoalSlots *EcoGoalSlots::Construct()
 {
-    listNode.Construct();
-    listNode.vtable = reinterpret_cast<void *>(kGoalSlotsVtableAddress);
+    EcoListNode::ConstructBase(&listNode);
+    listNode.StoreVtable(kGoalSlotsVtableAddress);
     kind = kGoalSlotsRecordKind;
     gateValue = 0;
     subKind = 2;
@@ -55,7 +55,7 @@ void *EcoGoalSlots::DeletingDestructor(uint32_t flags)
  * (a plain ret) eleven times. Those calls have no effect, so the body only stores the base vtable. */
 void EcoGoalSlots::DestructorBody()
 {
-    listNode.vtable = reinterpret_cast<void *>(EcoListNode::kVtableAddress);
+    EcoListNode::StoreBaseVtable(&listNode);
 }
 
 /* 0x19803530 (thiscall, ret 0): mov al,1; ret */

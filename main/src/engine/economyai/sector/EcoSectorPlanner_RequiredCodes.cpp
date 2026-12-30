@@ -9,7 +9,7 @@
 #include "engine/economyai/records/EcoDemandRecord.hpp"
 #include "engine/economyai/records/EcoStockRecord.hpp"
 #include "engine/economyai/records/EcoRecordTable.hpp"
-#include "engine/economyai/sector/EcoNodeIndexView.hpp"
+#include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
 
 namespace engine::economyai {
 
@@ -81,7 +81,7 @@ void EcoSectorPlanner::FillRequiredCodes(const void *record, int32_t *codes)
 int32_t EcoSectorPlanner::TargetPointOfProduct(int32_t code, int32_t unusedSecond, int32_t thirdValue, int32_t unusedFourth,
                                                int32_t fifthValue)
 {
-    const EcoNodeIndexView *const index = reinterpret_cast<const EcoNodeIndexView *>(static_cast<uintptr_t>(valueTwo));
+    const EcoNumberedNodeRegistry *const index = reinterpret_cast<const EcoNumberedNodeRegistry *>(static_cast<uintptr_t>(valueTwo));
     switch (code) {
     case 4:
     case 5:

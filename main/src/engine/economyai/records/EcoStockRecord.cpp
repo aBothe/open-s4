@@ -3,29 +3,18 @@
  * Callees outside this class are called by their original addresses.
  */
 #include "engine/economyai/records/EcoStockRecord.hpp"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
+#include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-/* 0x1980F820 (thiscall, one argument; ret 4; returns eax): owner lookup of the identifier */
-using OwnerLookupFn = uint32_t(CC_THISCALL *)(void *self, int32_t value);
 /* 0x1980A7C0 (thiscall, no argument; ret 0; returns eax): owner query, called with the owner's first word */
 using OwnerQueryFn = int32_t(CC_THISCALL *)(void *self);
-/* 0x1980FC30 (thiscall, one argument; ret 4; returns al): owner accepts the identifier */
-using OwnerAcceptFn = uint8_t(CC_THISCALL *)(void *self, int32_t value);
-/* 0x19802130 (thiscall, no argument; ret 0): reset of the auxiliary block, called before it is freed */
-using AuxiliaryResetFn = void(CC_THISCALL *)(void *self);
-/* 0x19802C90 (thiscall, no argument; ret 0): base constructor of vtable 0x198160D0 */
-using BaseConstructFn = void(CC_THISCALL *)(void *self);
 /* 0x19813B00 (thiscall, two arguments: the owner and the zeroed slots; ret 8): initialises the subobject */
 using SubobjectInitFn = void(CC_THISCALL *)(void *self, void *owner, void *slots);
-
-void CallBaseConstruct(void *self)
-{
-    reinterpret_cast<BaseConstructFn>(static_cast<uintptr_t>(0x19802C90u))(self);
-}
 
 void CallSubobjectInit(void *subobject, void *owner, void *slots)
 {
@@ -34,7 +23,7 @@ void CallSubobjectInit(void *subobject, void *owner, void *slots)
 
 uint32_t CallOwnerLookup(void *self, int32_t value)
 {
-    return reinterpret_cast<OwnerLookupFn>(static_cast<uintptr_t>(0x1980F820u))(self, value);
+    return static_cast<uint32_t>(static_cast<EcoNodeRegistry *>(self)->FollowKindBChainId(value));
 }
 
 int32_t CallOwnerQuery(void *self)
@@ -44,12 +33,7 @@ int32_t CallOwnerQuery(void *self)
 
 uint8_t CallOwnerAccept(void *self, int32_t value)
 {
-    return reinterpret_cast<OwnerAcceptFn>(static_cast<uintptr_t>(0x1980FC30u))(self, value);
-}
-
-void CallAuxiliaryReset(void *self)
-{
-    reinterpret_cast<AuxiliaryResetFn>(static_cast<uintptr_t>(0x19802130u))(self);
+    return static_cast<EcoNodeRegistry *>(self)->NoUnclaimedKindBNodeWith(value);
 }
 
 } /* namespace */
@@ -60,7 +44,7 @@ EcoStockRecord *EcoStockRecord::Construct(void *subobjectArgument, int32_t value
                                           int32_t fourthArgument, int32_t fifthArgument, int32_t sixthArgument,
                                           int32_t seventhArgument, void *auxiliaryArgument)
 {
-    CallBaseConstruct(this);
+    ConstructBaseRecord(this);
     vtableAddress = reinterpret_cast<void *>(static_cast<uintptr_t>(0x19816238u));
     limit = 0xB;
     state = 2;
@@ -90,16 +74,15 @@ EcoStockRecord *EcoStockRecord::DeletingDestructor(uint32_t flags)
     return this;
 }
 
-/* 0x19808390 (thiscall, ret 0): the vtable is 0x19816238 while the auxiliary block is reset and freed, then 0x198160D0 */
+/* 0x19808390 (thiscall, ret 0): the vtable is 0x19816238 while the auxiliary block is freed (its destructor 0x19802130 is empty), then 0x198160D0 */
 void EcoStockRecord::DestructBody()
 {
     vtableAddress = reinterpret_cast<void *>(static_cast<uintptr_t>(0x19816238u));
     void *auxiliary = auxiliaryBlock;
     if (auxiliary != nullptr) {
-        CallAuxiliaryReset(auxiliary);
         EconomyDelete(auxiliary);
     }
-    vtableAddress = reinterpret_cast<void *>(static_cast<uintptr_t>(0x198160D0u));
+    StepDownToBaseRecordVtable(this);
 }
 
 /* 0x198083F0 (thiscall, ret 0; returns al): owner lookup equals the owner query, no pending object, owner accepts */

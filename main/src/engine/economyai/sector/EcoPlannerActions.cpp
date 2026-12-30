@@ -11,24 +11,17 @@
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
+#include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-/* 0x1980A560 (thiscall on the node registry: node id; ret 4): the node */
-using FindNodeFn = const uint8_t *(CC_THISCALL *)(void *registry, int32_t nodeId);
-/* 0x1980A440 (thiscall: node id; ret 4) */
-using ReadNodeReferenceFn = int32_t(CC_THISCALL *)(void *registry, int32_t nodeId);
-/* 0x1980A3A0 (thiscall: node id, out x, out y; ret 0xC) */
-using ReadNodePositionFn = void(CC_THISCALL *)(void *registry, int32_t nodeId, int32_t *x, int32_t *y);
 /* 0x1980E350 (thiscall on the storage, seven arguments; ret 0x1C) */
 using ScoreCodeAtPointsFn = int32_t(CC_THISCALL *)(void *storage, int32_t code, int32_t mode, int32_t firstPoint,
                                                    int32_t secondPoint, int32_t thirdPoint, uint32_t flagWord, int32_t value);
 /* 0x1980B890 (thiscall: record id; ret 4) */
 using FindRecordByIdFn = void *(CC_THISCALL *)(void *storage, int32_t id);
-/* 0x1980F900 (thiscall, four arguments; ret 0x10) */
-using SetKindSevenChildFn = void(CC_THISCALL *)(void *storage, int32_t first, int32_t second, int32_t x, int32_t y);
 /* 0x19804040 (thiscall, seven arguments; ret 0x1C; returns this): constructor of the 0x58-byte job */
 using JobConstructFn = void *(CC_THISCALL *)(void *self, int32_t first, int32_t second, int32_t x, int32_t y,
                                              int32_t packedPoint, int32_t sixth, int32_t seventh);
@@ -46,9 +39,9 @@ constexpr uint32_t kNodeValueOffset = 0x28u;
 constexpr int32_t kQueryKey = 0x2E;
 constexpr int32_t kAnsweredKey = 0x2F;
 
-void *Registry(const EcoSectorPlanner &planner)
+EcoNumberedNodeRegistry *Registry(const EcoSectorPlanner &planner)
 {
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(planner.valueTwo)));
+    return reinterpret_cast<EcoNumberedNodeRegistry *>(static_cast<uintptr_t>(static_cast<uint32_t>(planner.valueTwo)));
 }
 
 EcoSectorStorage *Storage(const EcoSectorPlanner &planner)
@@ -60,9 +53,9 @@ EcoSectorStorage *Storage(const EcoSectorPlanner &planner)
  * can reach into the following rows; it is not checked, as in the original. */
 void ReadRowPair(const EcoSectorPlanner &planner, int32_t index, int32_t *first, int32_t *second)
 {
-    const uint32_t offset = static_cast<uint32_t>(planner.rowIndex) * 32u + static_cast<uint32_t>(index) * 4u;
-    *first = *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x19819CC4u + offset));
-    *second = *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x19819CC8u + offset));
+    const uint32_t offset = static_cast<uint32_t>(index) * 4u;
+    *first = EcoRecordTable::Word(planner.rowIndex, 0x0Cu + offset);
+    *second = EcoRecordTable::Word(planner.rowIndex, 0x10u + offset);
 }
 
 /* the flag word of the codes 3 and 5: this with its low byte replaced */
@@ -77,10 +70,10 @@ uint32_t FlagWord(const EcoSectorPlanner &planner, bool flag)
 double EcoPlannerActions::ScoreNode(EcoSectorPlanner &planner, int32_t code, int32_t nodeId, int32_t otherNodeId,
                                     uint32_t flagWord)
 {
-    const uint8_t *const node = reinterpret_cast<FindNodeFn>(0x1980A560u)(Registry(planner), nodeId);
+    const uint8_t *const node = reinterpret_cast<const uint8_t *>(Registry(planner)->LinkedNodeOfId(nodeId));
     const int32_t value = *reinterpret_cast<const int8_t *>(node + kNodeValueOffset);
     const int32_t thirdPoint = planner.unknownAt44;
-    const int32_t otherPoint = reinterpret_cast<ReadNodeReferenceFn>(0x1980A440u)(Registry(planner), otherNodeId);
+    const int32_t otherPoint = Registry(planner)->LinkedIdOfNode(otherNodeId);
     const int32_t nodePoint = *reinterpret_cast<const int32_t *>(node + kNodePointOffset);
     return reinterpret_cast<ScoreCodeAtPointsFn>(0x1980E350u)(Storage(planner), code, 1, nodePoint, otherPoint, thirdPoint,
                                                              flagWord, value);
@@ -139,8 +132,8 @@ int32_t EcoPlannerActions::QueueRequestJob(EcoSectorPlanner &planner, int32_t st
     if (request->firstValue != 0) {
         x = 0;
         y = 0; /* 0x1980A3A0 writes both (the original passes its two argument slots) */
-        reinterpret_cast<ReadNodePositionFn>(0x1980A3A0u)(Registry(planner), request->firstValue, &x, &y);
-        packedPoint = reinterpret_cast<ReadNodeReferenceFn>(0x1980A440u)(Registry(planner), request->firstValue);
+        Registry(planner)->FindNodeWords(request->firstValue, &x, &y);
+        packedPoint = Registry(planner)->LinkedIdOfNode(request->firstValue);
     } else {
         packedPoint = request->secondValue;
         x = packedPoint & 0xFFFF;
@@ -155,7 +148,7 @@ int32_t EcoPlannerActions::QueueRequestJob(EcoSectorPlanner &planner, int32_t st
         reinterpret_cast<FindRecordByIdFn>(0x1980B890u)(Storage(planner), planner.configuredValue);
         if (answer != 0)
             request->key = kAnsweredKey;
-        reinterpret_cast<SetKindSevenChildFn>(0x1980F900u)(Storage(planner), planner.configuredValue, request->key, x, y);
+        reinterpret_cast<EcoNodeRegistry *>(Storage(planner))->SetFieldsOfKindSevenChild(planner.configuredValue, request->key, x, y);
     }
 
     void *const block = EconomyNew(kJobBytes);

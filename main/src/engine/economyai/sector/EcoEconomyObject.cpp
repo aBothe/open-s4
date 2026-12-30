@@ -1,5 +1,5 @@
 /*
- * EcoEconomyObject.cpp - the constructor (0x19807AE0) and the destructor body (0x19807B00) of EcoEconomyObject, with their thunks.
+ * EcoEconomyObject.cpp - the members of EcoEconomyObject with their thunks (0x19807AE0 is the inline constructor).
  */
 #include "msvc6.h"
 #include "engine/economyai/sector/EcoEconomyObject.hpp"
@@ -7,20 +7,6 @@
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 
 namespace engine::economyai {
-
-/* 0x19807AE0 (thiscall on the new object, one argument: the storage; ret 4; returns the object in eax):
- *   mov eax,ecx; mov ecx,[esp+4]; mov [eax+0x320],0; mov [eax+0x324],ecx; ret 4 */
-EcoEconomyObject *EcoEconomyObject::Construct(EcoSectorStorage *storage)
-{
-    entryCount = 0;
-    storageAt324 = storage;
-    return this;
-}
-
-/* 0x19807B00 (thiscall, no arguments; ret 0): a single ret. */
-void EcoEconomyObject::DestructorBody()
-{
-}
 
 namespace {
 
@@ -57,7 +43,6 @@ int32_t EcoEconomyObject::CheckCode(int32_t code)
 {
     if (static_cast<uint32_t>(code) > 10u)
         return 1;
-    EcoSectorStorage *storage = storageAt324;
     switch (code) {
     case 0:
         return 0;
@@ -201,7 +186,7 @@ int32_t CC_THISCALL S4R_EcoEconomyObject_FindEntryResult(EcoEconomyObject *self,
 
 EcoEconomyObject *CC_THISCALL S4R_EcoEconomyObject_Construct(EcoEconomyObject *self, EcoSectorStorage *storage)
 {
-    EcoEconomyObject *result = self->Construct(storage);
+    EcoEconomyObject *result = ::new (self) EcoEconomyObject(storage);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return result;
@@ -209,7 +194,7 @@ EcoEconomyObject *CC_THISCALL S4R_EcoEconomyObject_Construct(EcoEconomyObject *s
 
 void CC_THISCALL S4R_EcoEconomyObject_DestructorBody(EcoEconomyObject *self)
 {
-    self->DestructorBody();
+    static_cast<void>(self);
     S4R_NO_TAIL_JUMP();
 }
 

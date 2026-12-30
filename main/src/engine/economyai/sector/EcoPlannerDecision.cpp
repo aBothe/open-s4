@@ -137,11 +137,6 @@ EcoNodeRegistry *EcoPlannerDecision::ValueTwoRegistry() const
     return reinterpret_cast<EcoNodeRegistry *>(static_cast<uintptr_t>(static_cast<uint32_t>(planner.valueTwo)));
 }
 
-EcoNodeIndexView *EcoPlannerDecision::ValueTwoIndexView() const
-{
-    return reinterpret_cast<EcoNodeIndexView *>(static_cast<uintptr_t>(static_cast<uint32_t>(planner.valueTwo)));
-}
-
 EcoNumberedNodeRegistry *EcoPlannerDecision::ValueTwoNumberedRegistry() const
 {
     return reinterpret_cast<EcoNumberedNodeRegistry *>(static_cast<uintptr_t>(static_cast<uint32_t>(planner.valueTwo)));
@@ -179,8 +174,8 @@ int32_t EcoPlannerDecision::CollectCandidates(int32_t product, const SearchCentr
 
 EcoOwningListNode *EcoPlannerDecision::NewList()
 {
-    EcoOwningListNode *const list = static_cast<EcoOwningListNode *>(EconomyNew(sizeof(EcoOwningListNode)));
-    return list != nullptr ? list->ConstructWithList() : nullptr;
+    void *const block = EconomyNew(sizeof(EcoOwningListNode));
+    return block != nullptr ? ::new (block) EcoOwningListNode() : nullptr;
 }
 
 EcoAllocatedRecord *EcoPlannerDecision::NewScoreList()
@@ -193,10 +188,11 @@ EcoAllocatedRecord *EcoPlannerDecision::NewScoreList()
 void EcoPlannerDecision::AppendKeyNode(EcoOwningListNode *list, int32_t keyWordA, int32_t keyWordB, int32_t keyWordC,
                                        int32_t keyWordD)
 {
-    EcoKeyNode *node = static_cast<EcoKeyNode *>(EconomyNew(sizeof(EcoKeyNode)));
-    if (node != nullptr)
-        node = node->ConstructWithKey(static_cast<uint32_t>(keyWordA), static_cast<uint32_t>(keyWordB),
-                                      static_cast<uint32_t>(keyWordC), static_cast<uint32_t>(keyWordD));
+    void *const block = EconomyNew(sizeof(EcoKeyNode));
+    EcoKeyNode *node = nullptr;
+    if (block != nullptr)
+        node = ::new (block) EcoKeyNode(static_cast<uint32_t>(keyWordA), static_cast<uint32_t>(keyWordB),
+                                        static_cast<uint32_t>(keyWordC), static_cast<uint32_t>(keyWordD));
     list->AppendListNode(node);
 }
 

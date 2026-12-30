@@ -1,6 +1,6 @@
 /*
- * EcoRecordTable_Entries.cpp - the production rows of EcoRecordTable (0x19808F80) and the two empty destructor bodies
- * (0x198091E0, 0x19809AB0). The rows were generated from the pushes of the listing; the names are copied from the DLL, so the
+ * EcoRecordTable_Entries.cpp - the production rows of EcoRecordTable (0x19808F80) and the empty destructor body
+ * 0x198091E0. The rows were generated from the pushes of the listing; the names are copied from the DLL, so the
  * entries point to the strings of the rebuild.
  */
 #include "msvc6.h"
@@ -48,7 +48,7 @@ static_assert(kIndexTableDwords == 0xD7, "index table size");
 } /* namespace */
 
 /* 0x19808F80 (thiscall, no arguments; ret 0; returns self):
- *   if (counter == 0) { zero 0xD7 dwords at 0x19819FF8; counter = 1; 21 calls of 0x198091F0 } return this */
+ *   if (counter == 0) { zero the index table (0xD7 dwords); counter = 1; 21 calls of 0x198091F0 } return this */
 void *EcoRecordTable::InitializeEntries(void *self)
 {
     if (EntryCounter() != 0)
@@ -70,11 +70,6 @@ void EcoRecordTable::DestructEntries(void *)
 {
 }
 
-/* 0x19809AB0 (thiscall, ret 0): a plain ret */
-void EcoRecordTable::DestructFixedRows(void *)
-{
-}
-
 void *CC_THISCALL S4R_EcoRecordTable_InitializeEntries(void *self)
 {
     void *result = EcoRecordTable::InitializeEntries(self);
@@ -85,12 +80,6 @@ void *CC_THISCALL S4R_EcoRecordTable_InitializeEntries(void *self)
 void CC_THISCALL S4R_EcoRecordTable_DestructEntries(void *self)
 {
     EcoRecordTable::DestructEntries(self);
-    S4R_NO_TAIL_JUMP();
-}
-
-void CC_THISCALL S4R_EcoRecordTable_DestructFixedRows(void *self)
-{
-    EcoRecordTable::DestructFixedRows(self);
     S4R_NO_TAIL_JUMP();
 }
 

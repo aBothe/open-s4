@@ -3,15 +3,13 @@
  * calling convention and the ret N of each original entry.
  */
 #include "msvc6.h"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/planning/EcoGoalPlan.hpp"
 
 namespace engine::economyai {
 
 namespace {
-
-/* 0x19802C90 (thiscall, ret 0): the base constructor (not rebuilt) */
-using EcoGoalPlanBaseConstructFn = void(CC_THISCALL *)(void *self);
 
 /* 0x19804A10 (thiscall, ret 0): the destructor body of this class (not rebuilt yet; it frees the two lists of the object) */
 using EcoGoalPlanBodyFn = void(CC_THISCALL *)(void *self);
@@ -24,7 +22,7 @@ using EcoGoalPlanBodyFn = void(CC_THISCALL *)(void *self);
  *   vtable 0x19816170; mov eax,esi; ret 0xC */
 EcoGoalPlan *EcoGoalPlan::Construct(int32_t firstValue, int32_t secondValue, int32_t thirdValue)
 {
-    reinterpret_cast<EcoGoalPlanBaseConstructFn>(static_cast<uintptr_t>(0x19802C90u))(this);
+    ConstructBaseRecord(this);
     firstArgument = firstValue;
     firstArgumentLowByte = static_cast<uint8_t>(firstValue);
     firstArgumentLowByteCopy = static_cast<uint8_t>(firstValue);

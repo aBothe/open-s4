@@ -7,15 +7,15 @@
 #include "msvc6.h"
 #include "engine/economyai/sector/EcoSectorAiObject.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
+#include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
+#include "engine/economyai/records/EcoProductionTable.hpp"
+#include "engine/economyai/records/EcoRecordTable.hpp"
 
 namespace engine {
 namespace economyai {
 
 namespace {
 
-/* 0x19809D10, 0x19808F80, 0x198092F0 (thiscall, no arguments; ret 0): constructors of parts A, B, C; the eax they leave is
- * stored by the caller. */
-using EcoSectorAiObjectPartConstructFn = void *(CC_THISCALL *)(void *self);
 
 /* 0x1980B5E0 (thiscall, three arguments: owner, two values; ret 0xC): constructor of the storage object; eax is stored. */
 using EcoSectorAiObjectStorageConstructFn = void *(CC_THISCALL *)(void *self, void *owner, int32_t thirdArgument, int32_t fourthArgument);
@@ -48,13 +48,13 @@ EcoSectorAiObject *EcoSectorAiObject::Initialize(int32_t firstArgumentValue, int
     value = 0;
 
     void *memoryPartA = EconomyNew(0x1Cu);
-    partA = memoryPartA != nullptr ? reinterpret_cast<EcoSectorAiObjectPartConstructFn>(0x19809D10u)(memoryPartA) : nullptr;
+    partA = memoryPartA != nullptr ? ::new (memoryPartA) EcoNumberedNodeRegistry() : nullptr;
 
     void *memoryPartB = EconomyNew(1u);
-    partB = memoryPartB != nullptr ? reinterpret_cast<EcoSectorAiObjectPartConstructFn>(0x19808F80u)(memoryPartB) : nullptr;
+    partB = memoryPartB != nullptr ? EcoRecordTable::InitializeEntries(memoryPartB) : nullptr;
 
     void *memoryPartC = EconomyNew(1u);
-    partC = memoryPartC != nullptr ? reinterpret_cast<EcoSectorAiObjectPartConstructFn>(0x198092F0u)(memoryPartC) : nullptr;
+    partC = memoryPartC != nullptr ? EcoProductionTable::InitializeFixedRows(memoryPartC) : nullptr;
 
     firstArgument = firstArgumentValue;
     secondArgument = secondArgumentValue;
@@ -73,15 +73,15 @@ void EcoSectorAiObject::ReleaseMembers()
 {
     vtable = reinterpret_cast<void *>(kVtableAddress);
     if (partA != nullptr) {
-        reinterpret_cast<EcoSectorAiObjectPartDestroyFn>(0x19809F20u)(partA);
+        static_cast<EcoNumberedNodeRegistry *>(partA)->~EcoNumberedNodeRegistry();
         EconomyDelete(partA);
     }
     if (partB != nullptr) {
-        reinterpret_cast<EcoSectorAiObjectPartDestroyFn>(0x198091E0u)(partB);
+        EcoRecordTable::DestructEntries(partB);
         EconomyDelete(partB);
     }
     if (partC != nullptr) {
-        reinterpret_cast<EcoSectorAiObjectPartDestroyFn>(0x19809AB0u)(partC);
+        EcoProductionTable::DestructFixedRows(partC);
         EconomyDelete(partC);
     }
     if (storage != nullptr) {

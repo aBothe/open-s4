@@ -1,6 +1,6 @@
 /*
- * EcoNodeList.cpp - the list container of EconomyAI.dll (see EcoNodeList.hpp). The thunks at the bottom keep the calling
- * convention and the ret N of each original entry. Nodes are freed through their vtable slot 0, as the original does.
+ * EcoNodeList.cpp - the list container of EconomyAI.dll (see EcoNodeList.hpp). Nodes are freed through their vtable slot 0
+ * (delete), as the original does.
  */
 #include "msvc6.h"
 #include "engine/economyai/nodes/EcoListNode.hpp"
@@ -8,17 +8,6 @@
 
 namespace engine {
 namespace economyai {
-
-namespace {
-
-/* Calls slot 0 of a node's vtable (the scalar deleting destructor) with flag 1, as the original does: push 1; call [vptr]. */
-void DeleteNodeThroughVtable(EcoListNode *node)
-{
-    auto deletingDestructor = reinterpret_cast<EcoListNode *(CC_THISCALL *)(EcoListNode *, uint8_t)>(VFUNC(node, 0));
-    deletingDestructor(node, 1);
-}
-
-} /* namespace */
 
 /* 0x19802C10 (thiscall, ret 0): mov eax,ecx; xor ecx,ecx; mov [eax],ecx; mov [eax+4],ecx; mov [eax+8],ecx; ret */
 void EcoNodeList::Construct()
@@ -119,7 +108,7 @@ int32_t EcoNodeList::RemoveAt(int32_t index)
     if (front->index == index) {
         First() = front->next;
         if (front != nullptr)
-            DeleteNodeThroughVtable(front);
+            delete front;
         RenumberNodes();
         return 1;
     }
@@ -129,7 +118,7 @@ int32_t EcoNodeList::RemoveAt(int32_t index)
     while (candidate != nullptr) {
         if (candidate->index == index) {
             predecessor->next = candidate->next;
-            DeleteNodeThroughVtable(candidate);
+            delete candidate;
             RenumberNodes();
             return 1;
         }
@@ -145,56 +134,19 @@ int32_t EcoNodeList::Remove(EcoListNode *node)
     return RemoveAt(node->index);
 }
 
-/* ---- thunks: original calling convention and ret N ---- */
-
-EcoNodeList *CC_THISCALL S4R_EcoNodeList_Construct(EcoNodeList *self)
+/* 0x19802E40 (thiscall, ret 0): every node is deleted (slot 0, flags 1) in list order (the next link is read before the
+ * call), then head, count and cursor are set to 0. */
+void EcoNodeList::Clear()
 {
-    self->Construct();
-    S4R_NO_TAIL_JUMP();
-    return self; /* the original leaves this in eax; EcoAllocatedRecord reads it */
-}
-
-int32_t CC_THISCALL S4R_EcoNodeList_Append(EcoNodeList *self, EcoListNode *node)
-{
-    const int32_t result = self->Append(node);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoListNode *CC_THISCALL S4R_EcoNodeList_FindByIndex(EcoNodeList *self, int32_t index)
-{
-    EcoListNode *result = self->FindByIndex(index);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoNodeList_RenumberNodes(EcoNodeList *self)
-{
-    /* the count is returned in eax: the original leaves it there and a caller outside this range reads it */
-    const int32_t result = self->RenumberNodes();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoNodeList_InsertAt(EcoNodeList *self, EcoListNode *node, int32_t index)
-{
-    const int32_t result = self->InsertAt(node, index);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoNodeList_RemoveAt(EcoNodeList *self, int32_t index)
-{
-    const int32_t result = self->RemoveAt(index);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoNodeList_Remove(EcoNodeList *self, EcoListNode *node)
-{
-    const int32_t result = self->Remove(node);
-    S4R_NO_TAIL_JUMP();
-    return result;
+    EcoListNode *node = First();
+    while (node != nullptr) {
+        EcoListNode *following = node->next;
+        delete node;
+        node = following;
+    }
+    head = nullptr;
+    count = 0;
+    cursor = nullptr;
 }
 
 } /* namespace economyai */

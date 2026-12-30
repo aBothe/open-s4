@@ -8,9 +8,22 @@
 #include "msvc6.h"
 #include "engine/economyai/planning/EcoActionQueue.hpp"
 #include "engine/economyai/nodes/EcoKeyedListNode.hpp"
+#include "engine/economyai/nodes/EcoNodeList.hpp"
 
 namespace engine {
 namespace economyai {
+
+namespace {
+
+/* EcoNodeList::FindByIndex with a plain name, for the call in inline assembly */
+__attribute__((used)) EcoListNode *CC_THISCALL FindChild(const EcoNodeList *list, int32_t index) __asm__("s4r_EcoActionQueue_FindChild");
+
+EcoListNode *CC_THISCALL FindChild(const EcoNodeList *list, int32_t index)
+{
+    return list->FindByIndex(index);
+}
+
+} /* namespace */
 
 static_assert(offsetof(EcoKeyedListNode, keyNode) == 12 && offsetof(EcoKeyedListNode, storedValue) == 16 &&
                   offsetof(EcoKeyedListNode, list) == 20 && offsetof(EcoNodeList, count) == 4,
@@ -62,8 +75,7 @@ __attribute__((naked)) double CC_THISCALL S4R_EcoActionQueue_ScoreKeyedNode(EcoA
         "jle 5f\n\t"
         "3:\n"
         "pushl %ebx\n\t"
-        "movl $0x19802cc0, %eax\n\t"
-        "calll *%eax\n\t"
+        "calll s4r_EcoActionQueue_FindChild\n\t"
         "cmpl $1, %edi\n\t"
         "jne 4f\n\t"
         "movl 12(%ebp), %ecx\n\t"
@@ -71,8 +83,7 @@ __attribute__((naked)) double CC_THISCALL S4R_EcoActionQueue_ScoreKeyedNode(EcoA
         "pushl %ecx\n\t"
         "pushl %eax\n\t"
         "movl %esi, %ecx\n\t"
-        "movl $0x198019a0, %edx\n\t"
-        "calll *%edx\n\t"
+                "calll s4r_EcoActionQueue_ScoreKeyedNode\n\t"
         "fmull 16(%esp)\n\t"
         "jmp 6f\n\t"
         "4:\n"
@@ -81,8 +92,7 @@ __attribute__((naked)) double CC_THISCALL S4R_EcoActionQueue_ScoreKeyedNode(EcoA
         "pushl %edx\n\t"
         "pushl %eax\n\t"
         "movl %esi, %ecx\n\t"
-        "movl $0x198019a0, %edx\n\t"
-        "calll *%edx\n\t"
+                "calll s4r_EcoActionQueue_ScoreKeyedNode\n\t"
         "faddl 16(%esp)\n\t"
         "6:\n"
         "movl 8(%ebp), %eax\n\t"

@@ -16,15 +16,6 @@ namespace {
 /* the vtable this record has once its destructor body has run (0x19813ED0: mov [ecx], 0x198162D8) */
 constexpr uint32_t kAllocatedRecordVtable = 0x198162D8u;
 
-/* base destructor of the owned block (0x19802C20: jmp 0x19802E40, a thiscall without arguments that returns nothing) */
-using OwnedBlockBaseDestructorFn = void(CC_THISCALL *)(void *);
-
-/* base constructor of the owned block (0x19802C10: thiscall without arguments; zeroes its first three dwords; eax = this) */
-using OwnedBlockBaseConstructorFn = void *(CC_THISCALL *)(void *);
-
-/* size of the owned block (0x19813E40: push 0xC before operator new) */
-constexpr uint32_t kOwnedBlockSize = 0x0C;
-
 /* vtable slot 2 of an item (thiscall, no arguments): the score, left in st0 as a float or double (read as extended here) */
 using ItemScoreFn = long double(CC_THISCALL *)(void *self);
 
@@ -60,10 +51,8 @@ void DestroyItem(EcoListNode *item)
 EcoAllocatedRecord *EcoAllocatedRecord::Construct(uint32_t value)
 {
     vtable = kAllocatedRecordVtable;
-    void *block = EconomyNew(kOwnedBlockSize);
-    if (block != nullptr)
-        block = reinterpret_cast<OwnedBlockBaseConstructorFn>(static_cast<uintptr_t>(0x19802C10u))(block);
-    ownedBlock = block;
+    void *block = EconomyNew(sizeof(EcoNodeList));
+    ownedBlock = block != nullptr ? ::new (block) EcoNodeList() : nullptr;
     zeroedFieldA = 0;
     storedValue = value;
     zeroedFieldB = 0;
@@ -78,7 +67,7 @@ void EcoAllocatedRecord::DestructBody()
     void *block = ownedBlock;
     vtable = kAllocatedRecordVtable;
     if (block != nullptr) {
-        reinterpret_cast<OwnedBlockBaseDestructorFn>(static_cast<uintptr_t>(0x19802C20u))(block);
+        static_cast<EcoNodeList *>(block)->Destruct();
         EconomyDelete(block);
     }
 }

@@ -16,8 +16,6 @@ namespace engine::economyai {
 
 namespace {
 
-/* 0x19809C00 (stdcall: product, kind; ret 8) */
-using SearchKeyOfProductFn = int32_t(CC_STDCALL *)(int32_t productId, int32_t kind);
 /* 0x1980B900 (thiscall: key2C; ret 4) */
 using FindKind5Fn = EcoSectorRecord *(CC_THISCALL *)(EcoSectorStorage *storage, int32_t key2C);
 /* 0x19813FF0 (thiscall: index; ret 4) */
@@ -133,7 +131,7 @@ int32_t EcoStoragePointScoring::ScorePoint(EcoSectorStorage &storage, int32_t co
                                            int32_t scale)
 {
     static_cast<void>(unused);
-    const int32_t product = reinterpret_cast<SearchKeyOfProductFn>(0x19809C00u)(code, storage.kind);
+    const int32_t product = EcoProductionTable::SearchKeyOfProduct(code, storage.kind);
     if (product == -1)
         return 0;
 

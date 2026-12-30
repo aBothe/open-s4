@@ -262,7 +262,7 @@ bool EcoSectorAgent::RecomputeCellRecords()
     }
 
     /* listing 0x198074C0..0x198074C8: the node list of the owned object is renumbered */
-    S4R_EcoNodeList_RenumberNodes(reinterpret_cast<EcoNodeList *>(ownedObject54->ownedBlock));
+    reinterpret_cast<EcoNodeList *>(ownedObject54->ownedBlock)->RenumberNodes();
 
     /* listing 0x198074C2..0x198074E9: the cell list is cleared (end = begin) */
     cells.end = cells.begin;

@@ -3,6 +3,7 @@
  * The SEH frame of the listing is not reproduced: it only restores the frame on the normal path.
  */
 #include "msvc6.h"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/planning/EcoGoalPlan.hpp"
 
@@ -10,9 +11,8 @@ namespace engine::economyai {
 
 namespace {
 
-/* The vtable of EcoGoalPlan (0x19816170) and the base table it is reset to (0x198160D0). */
+/* The vtable of EcoGoalPlan; the destructor resets it to the table of EcoListNode. */
 constexpr uintptr_t kGoalPlanVtableAddress = 0x19816170u;
-constexpr uintptr_t kBaseVtableAddress = 0x198160D0u;
 
 /* A word of the object that holds an address. */
 void *WordAsPointer(int32_t word)
@@ -46,7 +46,7 @@ void EcoGoalPlan::DestructorBody()
     unmappedWordAt38 = 0;
     unmappedWordAt3C = 0;
 
-    vtable = reinterpret_cast<void *>(kBaseVtableAddress);
+    StepDownToBaseRecordVtable(this);
 }
 
 /* ---- thunk: original calling convention and ret N ---- */

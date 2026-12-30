@@ -23,7 +23,6 @@
 
 namespace engine::economyai {
 
-class EcoNodeIndexView;
 class EcoNodeRegistry;
 class EcoNumberedNodeRegistry;
 class EcoOwningListNode;
@@ -70,7 +69,6 @@ private:
     EcoSectorStorage *Storage() const;
     EcoNodeRegistry *StorageRegistry() const;
     EcoNodeRegistry *ValueTwoRegistry() const;
-    EcoNodeIndexView *ValueTwoIndexView() const;
     EcoNumberedNodeRegistry *ValueTwoNumberedRegistry() const;
 
     EcoCandidateNodeEntry::Buffer &NodeBuffer();

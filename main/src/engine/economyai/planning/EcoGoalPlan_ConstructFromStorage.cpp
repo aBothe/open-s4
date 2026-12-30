@@ -56,7 +56,7 @@ int32_t ScaledAmount(int32_t amount, float weight)
  * +0x5C and +0x60 as they are. */
 EcoGoalPlan *EcoGoalPlan::ConstructFromStorage(int32_t firstValue, EcoSectorStorage *storage)
 {
-    reinterpret_cast<EcoListNode *>(this)->Construct();
+    EcoListNode::ConstructBase(this);
     firstArgumentLowByte = static_cast<uint8_t>(firstValue);
     unmappedWordAt34 = 0;
     unmappedWordAt38 = 0;

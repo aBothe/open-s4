@@ -1,16 +1,15 @@
 /*
  * EcoActionQueue_Insert.cpp - the base constructor (0x19801000) and the recursive insertion of EcoActionQueue (0x19801300,
- * 0x19801670, 0x19801AC0). The calls between them and to 0x198019A0 go to the original addresses, so that each hook can be
- * skipped on its own. The exception frames are not reproduced.
+ * 0x19801670, 0x19801AC0) and its base destructor (0x198010A0). The exception frames are not reproduced.
  */
 #include "msvc6.h"
 #include "engine/economyai/planning/EcoActionQueue.hpp"
 #include "engine/economyai/planning/EcoActionNode.hpp"
 #include "engine/economyai/nodes/EcoListOwner.hpp"
+#include "engine/economyai/nodes/EcoNodeListNode.hpp"
 #include "engine/economyai/nodes/EcoOwnerNode.hpp"
 #include "engine/economyai/nodes/EcoOwningListNode.hpp"
 #include "engine/economyai/nodes/EcoPartHolderNode.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine {
 namespace economyai {
@@ -28,40 +27,25 @@ constexpr int32_t kCheckDone = 2;
 
 constexpr int32_t kInitialNodeLimit = 200;
 
-using InsertIntoListFn = EcoKeyedListNode *(CC_THISCALL *)(EcoActionQueue *, int32_t, EcoListNode *, EcoCandidateEntry *);
-using ChooseAlternativeFn = EcoKeyedListNode *(CC_THISCALL *)(EcoActionQueue *, EcoNodeListNode *, EcoCandidateEntry *);
-/* 0x198019A0 returns in st0; ScoreAndKeepIfBetter reads it there */
-
+/* a new EcoNodeList; null when the allocation fails */
 EcoNodeList *NewNodeList()
 {
-    void *block = EconomyNew(0x0Cu);
-    if (block == nullptr)
-        return nullptr;
-    static_cast<EcoNodeList *>(block)->Construct();
-    return static_cast<EcoNodeList *>(block);
-}
-
-/* slot 0 with flag 1, skipped for a null pointer */
-void DeleteNode(EcoListNode *node)
-{
-    if (node != nullptr)
-        reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(VFUNC(node, 0))(node, 1);
+    void *block = operator new(sizeof(EcoNodeList));
+    return block != nullptr ? ::new (block) EcoNodeList() : nullptr;
 }
 
 void DeleteCandidates(EcoListOwner *candidates)
 {
     if (candidates != nullptr) {
         candidates->ReleaseList();
-        EconomyDelete(candidates);
+        operator delete(candidates);
     }
 }
 
 EcoKeyedListNode *NewKeyedNode(const EcoPartHolderNode *action)
 {
-    void *block = EconomyNew(0x18u);
-    if (block == nullptr)
-        return nullptr;
-    return static_cast<EcoKeyedListNode *>(block)->Construct(action->value0C, static_cast<const EcoKeyNode *>(action->part));
+    void *block = operator new(sizeof(EcoKeyedListNode));
+    return block != nullptr ? ::new (block) EcoKeyedListNode(action->value0C, action->part) : nullptr;
 }
 
 EcoListOwner *CandidatesOf(EcoActionQueue *queue, const EcoPartHolderNode *action)
@@ -89,8 +73,8 @@ int32_t ProbeOrInsert(EcoActionQueue *queue, const EcoOwnerNode *candidate)
     const int32_t part = static_cast<int32_t>(reinterpret_cast<uintptr_t>(candidate->ownedNode));
     int32_t inserted = queue->ProbeAndApply(candidate->value0C, part);
     if (inserted == 0) {
-        inserted = static_cast<int32_t>(reinterpret_cast<uintptr_t>(reinterpret_cast<InsertIntoListFn>(0x19801300u)(
-            queue, candidate->value0C, candidate->ownedNode, candidate->entry)));
+        inserted = static_cast<int32_t>(reinterpret_cast<uintptr_t>(
+            queue->InsertIntoList(candidate->value0C, candidate->ownedNode, candidate->entry)));
     }
     return inserted;
 }
@@ -115,8 +99,7 @@ __attribute__((naked)) uint8_t CC_CDECL ScoreAndKeepIfBetter(EcoActionQueue *que
         "pushl 4(%eax)\n\t"
         "pushl 16(%esp)\n\t"
         "movl 16(%esp), %ecx\n\t"
-        "movl $0x198019a0, %eax\n\t"
-        "calll *%eax\n\t"
+        "calll s4r_EcoActionQueue_ScoreKeyedNode\n\t"
         "movl 16(%esp), %edx\n\t"
         "fcoml (%edx)\n\t"
         "fnstsw %ax\n\t"
@@ -157,6 +140,22 @@ EcoActionQueue *EcoActionQueue::Construct()
     return this;
 }
 
+/* 0x198010A0 (thiscall, ret 0) */
+void EcoActionQueue::DestructBody()
+{
+    vtable = reinterpret_cast<void *>(kVtableAddress);
+    if (nodes != nullptr) {
+        nodes->Clear();
+        operator delete(nodes);
+    }
+    nodes = nullptr;
+    if (checkedActions != nullptr) {
+        checkedActions->Clear();
+        operator delete(checkedActions);
+    }
+    checkedActions = nullptr;
+}
+
 /* 0x19801AC0 (thiscall, ret 4; returns al) */
 bool EcoActionQueue::IsCheckedAction(int32_t actionId) const
 {
@@ -181,12 +180,8 @@ EcoKeyedListNode *EcoActionQueue::InsertIntoList(int32_t prNr, EcoListNode *part
         return nullptr;
     }
 
-    EcoNodeListNode *actions = nullptr;
-    void *block = EconomyNew(0x10u);
-    if (block != nullptr)
-        actions = static_cast<EcoNodeListNode *>(block)->Construct();
-    /* the same layout as EcoOwningListNode, whose members the original calls on it */
-    EcoOwningListNode *actionList = reinterpret_cast<EcoOwningListNode *>(actions);
+    void *block = operator new(sizeof(EcoNodeListNode));
+    EcoNodeListNode *actions = block != nullptr ? ::new (block) EcoNodeListNode() : nullptr;
 
     for (int32_t index = 0; index < nodes->count; ++index) {
         const EcoActionNode *node = static_cast<const EcoActionNode *>(nodes->FindByIndex(index));
@@ -195,42 +190,42 @@ EcoKeyedListNode *EcoActionQueue::InsertIntoList(int32_t prNr, EcoListNode *part
         using SlotFn = EcoOwningListNode *(CC_THISCALL *)(void *, int32_t, EcoListNode *);
         EcoOwningListNode *required = reinterpret_cast<SlotFn>(VFUNC(this, kSlotRequirements))(this, node->actionId, part);
         if (required == nullptr) {
-            actionList->AppendRecord(static_cast<uint32_t>(node->actionId), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(part)));
+            actions->AppendRecord(static_cast<uint32_t>(node->actionId), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(part)));
         } else {
             if (required->ListCount() != 0) {
                 for (int32_t child = 0; child < required->ListCount(); ++child) {
                     EcoListNode *requiredPart = required->FindListNodeByIndex(child);
-                    actionList->AppendRecord(static_cast<uint32_t>(node->actionId),
+                    actions->AppendRecord(static_cast<uint32_t>(node->actionId),
                                              static_cast<uint32_t>(reinterpret_cast<uintptr_t>(requiredPart)));
                 }
             }
-            DeleteNode(required);
+            delete required;
         }
     }
 
-    if (actionList->ListCount() == 0) {
+    if (actions->ListCount() == 0) {
         --nodeCount;
-        DeleteNode(actions);
+        delete actions;
         return nullptr;
     }
-    if (actionList->ListCount() > 1) {
-        EcoKeyedListNode *best = reinterpret_cast<ChooseAlternativeFn>(0x19801670u)(this, actions, entry);
+    if (actions->ListCount() > 1) {
+        EcoKeyedListNode *best = ChooseAlternative(actions, entry);
         --nodeCount;
-        DeleteNode(actions);
+        delete actions;
         return best;
     }
 
-    const EcoPartHolderNode *action = static_cast<const EcoPartHolderNode *>(actions->nodes->FindByIndex(0));
+    const EcoPartHolderNode *action = static_cast<const EcoPartHolderNode *>(actions->list->FindByIndex(0));
     if (IsCheckedAction(action->value0C)) {
         const int32_t check = CheckAction(this, action);
         if (check == kCheckRejected) {
             --nodeCount;
-            DeleteNode(actions);
+            delete actions;
             return nullptr;
         }
         if (check == kCheckDone) {
             --nodeCount;
-            DeleteNode(actions);
+            delete actions;
             entry->value10 = 0;
             return nullptr;
         }
@@ -254,30 +249,29 @@ EcoKeyedListNode *EcoActionQueue::InsertIntoList(int32_t prNr, EcoListNode *part
             keyed->AppendNode(reinterpret_cast<EcoListNode *>(static_cast<uintptr_t>(inserted)));
         } else if (candidate->entry->value10 == 1) {
             --nodeCount;
-            DeleteNode(actions);
+            delete actions;
             DeleteCandidates(candidates);
-            DeleteNode(keyed);
+            delete keyed;
             return nullptr;
         }
     }
 
     --nodeCount;
     DeleteCandidates(candidates);
-    DeleteNode(actions);
+    delete actions;
     return keyed;
 }
 
 /* 0x19801670 (thiscall, ret 8). The best node so far is not deleted when a better one replaces it (bug of the original kept:
  * it leaks), nor when an alternative ends the search with "done". */
-EcoKeyedListNode *EcoActionQueue::ChooseAlternative(EcoNodeListNode *alternatives, EcoCandidateEntry *entry)
+EcoKeyedListNode *EcoActionQueue::ChooseAlternative(EcoOwningListNode *alternatives, EcoCandidateEntry *entry)
 {
-    const EcoOwningListNode *alternativeList = reinterpret_cast<const EcoOwningListNode *>(alternatives);
     EcoKeyedListNode *best = nullptr;
     double bestScore = entry->nodes.count != 0 ? -100000.0 : 100000.0;
     int32_t scored = 0;
 
-    for (int32_t index = 0; index < alternativeList->ListCount(); ++index) {
-        const EcoPartHolderNode *action = static_cast<const EcoPartHolderNode *>(alternatives->nodes->FindByIndex(index));
+    for (int32_t index = 0; index < alternatives->ListCount(); ++index) {
+        const EcoPartHolderNode *action = static_cast<const EcoPartHolderNode *>(alternatives->list->FindByIndex(index));
         if (IsCheckedAction(action->value0C)) {
             const int32_t check = CheckAction(this, action);
             if (check == kCheckRejected)
@@ -285,7 +279,7 @@ EcoKeyedListNode *EcoActionQueue::ChooseAlternative(EcoNodeListNode *alternative
             if (check == kCheckDone) {
                 EcoKeyedListNode *unused = NewKeyedNode(action);
                 entry->value10 = 0;
-                DeleteNode(unused);
+                delete unused;
                 return nullptr;
             }
         }
@@ -302,7 +296,7 @@ EcoKeyedListNode *EcoActionQueue::ChooseAlternative(EcoNodeListNode *alternative
                 const int32_t inserted = ProbeOrInsert(this, candidate);
                 secondaryLimit = savedLimit;
                 if (inserted == 0) {
-                    DeleteNode(keyed);
+                    delete keyed;
                     keyed = nullptr;
                     break;
                 }
@@ -318,40 +312,12 @@ EcoKeyedListNode *EcoActionQueue::ChooseAlternative(EcoNodeListNode *alternative
             if (ScoreAndKeepIfBetter(this, keyed, entry, &bestScore) != 0)
                 best = keyed;
             else
-                DeleteNode(keyed);
+                delete keyed;
             if (scored == entry->value14 && entry->value14 != 0)
                 break;
         }
     }
     return best;
-}
-
-EcoActionQueue *CC_THISCALL S4R_EcoActionQueue_Construct(EcoActionQueue *self)
-{
-    EcoActionQueue *result = self->Construct();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoKeyedListNode *CC_THISCALL S4R_EcoActionQueue_InsertIntoList(EcoActionQueue *self, int32_t prNr, EcoListNode *part, EcoCandidateEntry *entry)
-{
-    EcoKeyedListNode *result = self->InsertIntoList(prNr, part, entry);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoKeyedListNode *CC_THISCALL S4R_EcoActionQueue_ChooseAlternative(EcoActionQueue *self, EcoNodeListNode *alternatives, EcoCandidateEntry *entry)
-{
-    EcoKeyedListNode *result = self->ChooseAlternative(alternatives, entry);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoActionQueue_IsCheckedAction(EcoActionQueue *self, int32_t actionId)
-{
-    const bool result = self->IsCheckedAction(actionId);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace economyai */

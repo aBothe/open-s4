@@ -1,6 +1,6 @@
 /*
- * EcoRecordTableEntry.hpp - one 0x20-byte entry of the record table of EconomyAI.dll (the array at 0x19819CB8, entry number n at
- * 0x19819CB8 + 0x20 * n). EcoRecordTable::AppendEntry writes the eight arguments, the lookup reads row and column. The field
+ * EcoRecordTableEntry.hpp - one 0x20-byte entry of the record table of EconomyAI.dll (EcoRecordTable::EntryAt(n); the array at
+ * 0x19819CB8 in the DLL). EcoRecordTable::AppendEntry writes the eight arguments, the lookup reads row and column. The field
  * names are guesses from those two uses; the first, fourth to eighth values are not known.
  */
 #ifndef S4R_ECONOMYAI_ECORECORDTABLEENTRY_HPP

@@ -1,11 +1,12 @@
 /*
  * EcoNodeRegistry.cpp - the functions of EconomyAI.dll that walk the node list of an EcoNodeRegistry (see the header for the
- * addresses). Node lookups by id (0x1980B890) and by index (0x19802CC0) are original code outside this range; they are called
+ * addresses). Node lookups by id (0x1980B890) are original code outside this range; they are called
  * through the aliases below with the registry (or the list) as ecx, as the original does.
  */
 #include "msvc6.h"
 #include "engine/economyai/nodes/EcoNodeGroup.hpp"
 #include "engine/economyai/nodes/EcoNodeKind.hpp"
+#include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 
 namespace engine::economyai {
@@ -20,12 +21,9 @@ EcoNode *FindNodeById(EcoNodeRegistry *registry, int32_t id)
     return reinterpret_cast<FindNodeByIdFn>(0x1980B890u)(registry, id);
 }
 
-/* 0x19802CC0 (thiscall, ret 4, ecx = list): the node whose index field equals the argument, NULL when none. */
-using FindNodeByIndexFn = EcoNode *(CC_THISCALL *)(EcoNodeList *, int32_t);
-
 EcoNode *FindNodeByIndex(EcoNodeList *list, int32_t index)
 {
-    return reinterpret_cast<FindNodeByIndexFn>(0x19802CC0u)(list, index);
+    return reinterpret_cast<EcoNode *>(list->FindByIndex(index));
 }
 
 } /* namespace */

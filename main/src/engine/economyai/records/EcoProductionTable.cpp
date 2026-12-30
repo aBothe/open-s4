@@ -7,8 +7,11 @@
 
 namespace engine::economyai {
 
+EcoProductionTable::Storage EcoProductionTable::s_storage;
+int32_t EcoProductionTable::s_nextRecordIndex;
+
 /* 0x19809AC0 (stdcall, 15 arguments, ret 0x3C):
- *   edx = kind; edi = productId; ecx = counter (0x1981A358)
+ *   edx = kind; edi = productId; ecx = the next row number
  *   if kind == 5: for r in 0..4: index[productId + 83 * r] = counter
  *   else:         index[productId + 83 * kind] = counter
  *   row = counter; the 15 arguments go to fields 0..14 of row; counter = row + 1 */
@@ -83,7 +86,7 @@ int32_t EcoProductionTable::FindNthProductIdByMatchKey(int32_t matchKey, int32_t
 }
 
 /* 0x19809C00 (stdcall, 2 arguments: productId, kind; ret 8; returns eax):
- *   row = index[productId + 83 * kind]; return searchKey of row (row * 15 dwords from 0x198182C8 is 0x198182F0 + 0x3C * row) */
+ *   row = index[productId + 83 * kind]; return searchKey of row (+0x28 of the 0x3C-byte row) */
 int32_t EcoProductionTable::SearchKeyOfProduct(int32_t productId, int32_t kind)
 {
     const int32_t row = RowIndexTable()[productId + kind * kProductIdCount];

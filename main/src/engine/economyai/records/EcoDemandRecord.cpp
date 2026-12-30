@@ -3,14 +3,14 @@
  * Callees outside this class are called by their original addresses; the destructor body 0x19807EF0 stays original.
  */
 #include "engine/economyai/records/EcoDemandRecord.hpp"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
+#include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-/* 0x19802C90 (thiscall, no argument; ret 0): base constructor of vtable 0x198160D0 */
-using BaseConstructFn = void(CC_THISCALL *)(void *self);
 /* 0x19811590 (thiscall, no argument; ret 0; the callee stores 0x19816298 and jumps to 0x198010A0): reset of the block */
 using BlockResetFn = void(CC_THISCALL *)(void *self);
 /* slot 0 of the pending object's vtable (its deleting destructor), thiscall with one argument (flags); ret 4 */
@@ -21,15 +21,6 @@ using OwnerQueryFn = int32_t(CC_THISCALL *)(void *self);
 using OwnerUpdateFn = int32_t(CC_THISCALL *)(void *self, int32_t value);
 /* 0x1980A820 (thiscall, one argument; ret 4): owner step */
 using OwnerStepFn = int32_t(CC_THISCALL *)(void *self, int32_t value);
-/* 0x1980F5B0 (thiscall, two arguments; ret 8): owner action */
-using OwnerActionFn = int32_t(CC_THISCALL *)(void *self, int32_t first, int32_t second);
-/* 0x1980FC30 (thiscall, one argument; ret 4; returns al): owner accepts the identifier */
-using OwnerAcceptFn = uint8_t(CC_THISCALL *)(void *self, int32_t value);
-
-void CallBaseConstruct(void *self)
-{
-    reinterpret_cast<BaseConstructFn>(static_cast<uintptr_t>(0x19802C90u))(self);
-}
 
 void CallBlockReset(void *self)
 {
@@ -61,12 +52,12 @@ int32_t CallOwnerStep(void *self, int32_t value)
 
 int32_t CallOwnerAction(void *self, int32_t first, int32_t second)
 {
-    return reinterpret_cast<OwnerActionFn>(static_cast<uintptr_t>(0x1980F5B0u))(self, first, second);
+    return static_cast<EcoNodeRegistry *>(self)->SetNodeStateFromFlag(first, static_cast<uint8_t>(second));
 }
 
 uint8_t CallOwnerAccept(void *self, int32_t value)
 {
-    return reinterpret_cast<OwnerAcceptFn>(static_cast<uintptr_t>(0x1980FC30u))(self, value);
+    return static_cast<EcoNodeRegistry *>(self)->NoUnclaimedKindBNodeWith(value);
 }
 
 /* the vtable address the constructor stores (the original table at 0x19816220) */
@@ -81,7 +72,7 @@ void *VtableAddress()
 EcoDemandRecord *EcoDemandRecord::Construct(int32_t argumentOne, int32_t argumentTwo, int32_t argumentThree,
                                             int32_t argumentFour, int32_t argumentFive, int32_t argumentSix)
 {
-    CallBaseConstruct(this);
+    ConstructBaseRecord(this);
     vtableAddress = VtableAddress();
     mode = 0;
     pendingObject = nullptr;
@@ -124,7 +115,7 @@ void EcoDemandRecord::DestructBody()
         CallBlockReset(block);
         EconomyDelete(block);
     }
-    vtableAddress = reinterpret_cast<void *>(static_cast<uintptr_t>(0x198160D0u));
+    StepDownToBaseRecordVtable(this);
 }
 
 /* 0x19807F60 (thiscall, ret 0; returns al): owner query, identifier check, pending object and owner acceptance */

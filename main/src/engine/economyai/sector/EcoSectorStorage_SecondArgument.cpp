@@ -4,17 +4,11 @@
  * EcoStockRecord); the storage is taken as this here (a guess from the fields the listings use: +0x14, +0x18, +0x0C, +0x10).
  */
 #include "msvc6.h"
+#include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 
 namespace engine::economyai {
-
-namespace {
-
-/* 0x19802E40 (thiscall, no arguments; ret 0): EcoNodeList::Clear, the body the list clear 0x19802C20 calls. Original. */
-using NodeListClearFn = void(CC_THISCALL *)(void *list);
-
-} /* namespace */
 
 /* 0x1980A7C0 (thiscall, no arguments; ret 0; returns eax): mov eax, [ecx + 0x14]; ret */
 uint32_t EcoSectorStorage::SecondArgument() const
@@ -46,7 +40,7 @@ bool EcoSectorStorage::ResetWhenSecondArgumentIs(uint32_t value)
         return false;
     secondArgument = 0;
     reinterpret_cast<EcoNodeRegistry *>(this)->RemoveMatchingNodes(0, nullptr);
-    reinterpret_cast<NodeListClearFn>(static_cast<uintptr_t>(0x19802E40u))(economyObject);
+    reinterpret_cast<EcoNodeList *>(economyObject)->Clear();
     recordCursor = 0;
     counter = 1;
     return true;

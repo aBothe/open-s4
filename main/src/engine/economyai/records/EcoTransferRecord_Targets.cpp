@@ -11,13 +11,12 @@
 #include "engine/economyai/records/EcoRateRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
+#include "engine/economyai/records/EcoProductionTable.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-/* 0x19809C00 (stdcall: product, kind; ret 8) */
-using SearchKeyOfProductFn = int32_t(CC_STDCALL *)(int32_t productId, int32_t kind);
 /* 0x1980B900 (thiscall: key2C; ret 4) */
 using FindKind5Fn = EcoSectorRecord *(CC_THISCALL *)(EcoSectorStorage *storage, int32_t key2C);
 /* 0x19813FF0 (thiscall: index; ret 4) */
@@ -93,7 +92,7 @@ int32_t EcoTransferRecord::QueueCellsAroundTargets(int32_t code, int32_t targetP
     case 17:
     case 18: {
         EcoSectorStorage *const storage = static_cast<EcoSectorStorage *>(ownerObject);
-        const int32_t key = reinterpret_cast<SearchKeyOfProductFn>(0x19809C00u)(code, storage->kind);
+        const int32_t key = EcoProductionTable::SearchKeyOfProduct(code, storage->kind);
         const EcoSectorRecord *const record =
             reinterpret_cast<FindKind5Fn>(0x1980B900u)(static_cast<EcoSectorStorage *>(ownerObject), key);
         if (record == nullptr)

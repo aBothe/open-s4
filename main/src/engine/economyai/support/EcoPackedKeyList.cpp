@@ -3,17 +3,11 @@
  * keep the calling convention and the ret N of each original entry.
  */
 #include "msvc6.h"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/support/EcoPackedKeyList.hpp"
 
 namespace engine::economyai {
-
-namespace {
-
-/* the base table of the object, stored at the end of the destructor body */
-constexpr uintptr_t kBaseVtableAddress = 0x198160D0u;
-
-} /* namespace */
 
 /* 0x198044C0 (thiscall, one argument, ret 4; returns this):
  *   push esi; mov esi,ecx; call 0x198044E0; test byte [esp+8],1; je; push esi; call 0x19814822 (delete); mov eax,esi; ret 4 */
@@ -36,7 +30,7 @@ void EcoPackedKeyList::DestructorBody()
     begin = nullptr;
     end = nullptr;
     capacityEnd = nullptr;
-    vtable = reinterpret_cast<void *>(kBaseVtableAddress);
+    StepDownToBaseRecordVtable(this);
 }
 
 /* 0x198046A0 (thiscall, two arguments, ret 8):

@@ -20,8 +20,8 @@ constexpr int32_t kKindEightRecordSubKind = 2;
  *   mov [esi+0x40],eax; mov [esi+0x10],8; mov [esi+0x14],2; mov byte [esi+0x3C],1; mov eax,esi; pop esi; ret */
 EcoKindEightRecord *EcoKindEightRecord::Construct()
 {
-    listNode.Construct();
-    listNode.vtable = reinterpret_cast<void *>(kVtableAddress);
+    EcoListNode::ConstructBase(&listNode);
+    listNode.StoreVtable(kVtableAddress);
     storedValue = 0;
     key2C = 0;
     key40 = 0;
@@ -36,7 +36,7 @@ EcoKindEightRecord *EcoKindEightRecord::Construct()
  *   call operator delete (0x19814822); add esp,4; skip: mov eax,esi; pop esi; ret 4 */
 EcoKindEightRecord *EcoKindEightRecord::DeletingDestructor(uint8_t flags)
 {
-    listNode.StepDownToBaseVtable();
+    EcoListNode::StoreBaseVtable(&listNode);
     if ((flags & 1) != 0)
         EconomyDelete(this);
     return this;

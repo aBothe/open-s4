@@ -3,6 +3,7 @@
  * convention and the ret N of each original entry.
  */
 #include "msvc6.h"
+#include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
@@ -16,7 +17,7 @@ namespace {
 /* 0x19802C20 (thiscall, ret 0): frees what the record at +0x4C owns (a jump to 0x19802E40); called before the buffer is deleted */
 void ReleaseBufferContents(void *buffer)
 {
-    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x19802C20u)(buffer);
+    static_cast<EcoNodeList *>(buffer)->Destruct();
 }
 
 } /* namespace */

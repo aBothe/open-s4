@@ -76,7 +76,7 @@ public:
     /* +0x65: set by EcoGoalSlots::Update once the record has been counted as wanting its key (kind 2 records) */
     uint8_t isCounted;
 
-    /* the slots of the record's own table (the vptr is listNode.vtable) */
+    /* the slots of the record's own table (the vptr is the first dword, listNode) */
     IEcoSectorRecordSlots &Slots() { return *reinterpret_cast<IEcoSectorRecordSlots *>(this); }
 
     /* sub kind value the scans skip */

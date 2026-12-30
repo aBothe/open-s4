@@ -14,7 +14,6 @@
 #include "engine/economyai/records/EcoLinkedRecord.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 #include "engine/economyai/sector/EcoCellEntry.hpp"
-#include "engine/economyai/sector/EcoNodeIndexView.hpp"
 #include "engine/economyai/sector/EcoPlannerDecision.hpp"
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
@@ -85,20 +84,22 @@ void EcoPlannerDecision::DecideKind4()
             const int32_t added = ValueTwoNumberedRegistry()->AddNumberedNode(
                 static_cast<int32_t>(entry.slotKey), x, y, static_cast<int32_t>(point), 0, 0, number);
             /* the entry is read again after the calls */
-            EcoKeyNode *node = static_cast<EcoKeyNode *>(EconomyNew(sizeof(EcoKeyNode)));
-            if (node != nullptr) {
+            void *const block = EconomyNew(sizeof(EcoKeyNode));
+            EcoKeyNode *node = nullptr;
+            if (block != nullptr) {
                 const EcoCellEntry &current = reinterpret_cast<const EcoCellEntry *>(cells.begin)[offset];
-                node = node->ConstructWithKey(current.slotKey, static_cast<uint32_t>(added), 0, current.key2C);
+                node = ::new (block) EcoKeyNode(current.slotKey, static_cast<uint32_t>(added), 0, current.key2C);
             }
             list->AppendListNode(node);
             nothingAdded = false;
         } else {
             const int32_t found = ValueTwoRegistry()->FindField18ByKeyAndId(number, 0);
             if (found != 0) {
-                EcoKeyNode *node = static_cast<EcoKeyNode *>(EconomyNew(sizeof(EcoKeyNode)));
-                if (node != nullptr) {
+                void *const block = EconomyNew(sizeof(EcoKeyNode));
+                EcoKeyNode *node = nullptr;
+                if (block != nullptr) {
                     const EcoCellEntry &current = reinterpret_cast<const EcoCellEntry *>(cells.begin)[offset];
-                    node = node->ConstructWithKey(static_cast<uint32_t>(product), static_cast<uint32_t>(found), 0, current.key2C);
+                    node = ::new (block) EcoKeyNode(static_cast<uint32_t>(product), static_cast<uint32_t>(found), 0, current.key2C);
                 }
                 list->AppendListNode(node);
                 nothingAdded = false;
@@ -119,8 +120,8 @@ void EcoPlannerDecision::DecideKind8()
     const int32_t nodeId = request->firstValue;
     int32_t nodeKind;
     int32_t nodeState;
-    ValueTwoIndexView()->FindNodeWords(nodeId, &nodeKind, &nodeState);
-    const int32_t parentKey = ValueTwoIndexView()->Field2COfNode(nodeId);
+    ValueTwoNumberedRegistry()->FindNodeWords(nodeId, &nodeKind, &nodeState);
+    const int32_t parentKey = ValueTwoNumberedRegistry()->Field2COfNode(nodeId);
 
     EcoOwningListNode *const list = NewList();
     resultList = list;
@@ -232,9 +233,10 @@ void EcoPlannerDecision::DecideKind9()
     if (static_cast<int32_t>(scores->zeroedFieldA) > 0) {
         do {
             const EcoLinkedRecord *const entry = reinterpret_cast<const EcoLinkedRecord *>(scores->NodeAtPosition(index));
-            EcoKeyNode *node = static_cast<EcoKeyNode *>(EconomyNew(sizeof(EcoKeyNode)));
-            if (node != nullptr)
-                node = node->ConstructWithKey(static_cast<uint32_t>(product), static_cast<uint32_t>(entry->tableWord), 0,
+            void *const block = EconomyNew(sizeof(EcoKeyNode));
+            EcoKeyNode *node = nullptr;
+            if (block != nullptr)
+                node = ::new (block) EcoKeyNode(static_cast<uint32_t>(product), static_cast<uint32_t>(entry->tableWord), 0,
                                               static_cast<uint32_t>(targetPoint));
             list->AppendListNode(node);
             ++index;
@@ -324,9 +326,10 @@ void EcoPlannerDecision::DecideKind10()
     if (static_cast<int32_t>(scores->zeroedFieldA) > 0) {
         do {
             const EcoLinkedRecord *const entry = reinterpret_cast<const EcoLinkedRecord *>(scores->NodeAtPosition(index));
-            EcoKeyNode *node = static_cast<EcoKeyNode *>(EconomyNew(sizeof(EcoKeyNode)));
-            if (node != nullptr)
-                node = node->ConstructWithKey(0x2E, static_cast<uint32_t>(entry->tableWord),
+            void *const block = EconomyNew(sizeof(EcoKeyNode));
+            EcoKeyNode *node = nullptr;
+            if (block != nullptr)
+                node = ::new (block) EcoKeyNode(0x2E, static_cast<uint32_t>(entry->tableWord),
                                               static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(entry->tableFlag))),
                                               static_cast<uint32_t>(entry->conditionalWord));
             resultList->AppendListNode(node);

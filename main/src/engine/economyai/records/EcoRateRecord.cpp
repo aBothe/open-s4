@@ -2,26 +2,15 @@
  * EcoRateRecord.cpp - EcoRateRecord (vtable 0x19816214) of EconomyAI.dll. Names are guesses (see the header).
  */
 #include "engine/economyai/records/EcoRateRecord.hpp"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
-namespace {
-
-/* 0x19802C90 (thiscall, no argument; ret 0): base constructor of vtable 0x198160D0 */
-using BaseConstructFn = void(CC_THISCALL *)(void *self);
-
-void CallBaseConstruct(void *self)
-{
-    reinterpret_cast<BaseConstructFn>(static_cast<uintptr_t>(0x19802C90u))(self);
-}
-
-} /* namespace */
-
 /* 0x19807860 (thiscall, three arguments; ret 0xC; returns this): base constructor, then the vtable and the three values */
 EcoRateRecord *EcoRateRecord::Construct(int32_t firstValue, int32_t secondValue, int32_t thirdValue)
 {
-    CallBaseConstruct(this);
+    ConstructBaseRecord(this);
     this->firstValue = firstValue;
     vtableAddress = reinterpret_cast<void *>(static_cast<uintptr_t>(0x19816214u));
     this->secondValue = secondValue;
@@ -41,7 +30,7 @@ EcoRateRecord *EcoRateRecord::DeletingDestructor(uint32_t flags)
 /* 0x198078B0 (thiscall, ret 0): the vtable becomes the base one, 0x198160D0 */
 void EcoRateRecord::DestructBody()
 {
-    vtableAddress = reinterpret_cast<void *>(static_cast<uintptr_t>(0x198160D0u));
+    StepDownToBaseRecordVtable(this);
 }
 
 /* 0x198078C0 (thiscall, ret 0; returns st0): fild dword [ecx+0x14] - the value is converted exactly, no rounding to float */

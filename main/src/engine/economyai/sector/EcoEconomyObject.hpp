@@ -1,8 +1,9 @@
 /*
  * EcoEconomyObject.hpp - the economy object of EconomyAI.dll that EcoSectorStorage creates for itself (0x19807AE0 is its
  * constructor, 0x19807B00 the empty body of its destructor). The class name is a guess from the storage's comments: the
- * listings only show the two fields below, and the size of the object is not known (EcoSectorStorage allocates it).
- * The object has no vtable.
+ * listings only show the two fields below, and EcoSectorStorage allocates it.
+ * The object has no vtable. It is 0x328 bytes (the allocation of the storage) and not initialised beyond the two fields
+ * the constructor writes.
  */
 #ifndef S4R_ENGINE_ECONOMYAI_ECOECONOMYOBJECT_HPP
 #define S4R_ENGINE_ECONOMYAI_ECOECONOMYOBJECT_HPP
@@ -34,11 +35,8 @@ public:
     };
 
     /* 0x19807AE0 (thiscall, one argument: the storage object; ret 4; returns this): clears the entry count and stores the
-     * storage at +0x324. */
-    EcoEconomyObject *Construct(EcoSectorStorage *storage);
-
-    /* 0x19807B00 (thiscall, no arguments; ret 0): the body of the destructor; it does nothing. */
-    void DestructorBody();
+     * storage at +0x324. The destructor (0x19807B00) is a single ret, so none is declared. */
+    explicit EcoEconomyObject(EcoSectorStorage *storageObject) : entryCount(0), storage(storageObject) {}
 
     /* 0x19807C50 (thiscall, one argument: a code; ret 4; returns eax): 0 when the code's condition holds, 1 otherwise. Codes
      * above 10 give 1. The meaning of the codes is not known; the storage's counts and limits decide each case. */
@@ -57,23 +55,25 @@ public:
     bool AddOrReplaceEntry(int32_t key1, int32_t key2, uint8_t flag, int32_t key4, int32_t resultWhenChecked, int32_t threshold,
                            int32_t value, int32_t limit, int32_t valueB);
 
-    /* the entry at index (the table starts at +0x00) */
+    static constexpr int32_t kEntryCapacity = 20;
+
+    /* the entry at index; the index is not range checked (bug of the original kept: a 21st entry overwrites entryCount) */
     Entry &EntryAt(int32_t index)
     {
-        return *reinterpret_cast<Entry *>(reinterpret_cast<uint8_t *>(this) + static_cast<uintptr_t>(index) * sizeof(Entry));
+        return *reinterpret_cast<Entry *>(reinterpret_cast<uint8_t *>(entries) + static_cast<uintptr_t>(index) * sizeof(Entry));
     }
 
-    /* data members (the fields the listings use; the rest of the object is not known) */
-    uint8_t entryTableBytes[0x320];      /* +0x000 .. +0x31F: the entries (see Entry) */
+    Entry entries[kEntryCapacity];       /* +0x000 */
     int32_t entryCount;                  /* +0x320: the number of entries */
-    EcoSectorStorage *storageAt324;      /* +0x324: the storage the object was built for */
+    EcoSectorStorage *storage;           /* +0x324: the storage the object was built for */
 };
 
 static_assert(sizeof(EcoEconomyObject::Entry) == 0x28, "EcoEconomyObject::Entry size");
 static_assert(offsetof(EcoEconomyObject::Entry, resultWhenChecked) == 0x10, "Entry::resultWhenChecked");
 static_assert(offsetof(EcoEconomyObject::Entry, valueB) == 0x20, "Entry::valueB");
 static_assert(offsetof(EcoEconomyObject, entryCount) == 0x320, "EcoEconomyObject::entryCount");
-static_assert(offsetof(EcoEconomyObject, storageAt324) == 0x324, "EcoEconomyObject::storageAt324");
+static_assert(offsetof(EcoEconomyObject, storage) == 0x324, "EcoEconomyObject::storage");
+static_assert(sizeof(EcoEconomyObject) == 0x328, "EcoEconomyObject size");
 
 /* hook thunks of EcoEconomyObject (original calling convention and ret N) */
 EcoEconomyObject *CC_THISCALL S4R_EcoEconomyObject_Construct(EcoEconomyObject *self, EcoSectorStorage *storage);

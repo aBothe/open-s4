@@ -11,6 +11,8 @@
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/sector/EcoEconomyObject.hpp"
+#include "engine/economyai/records/EcoProductionTable.hpp"
 
 namespace engine::economyai {
 
@@ -18,18 +20,9 @@ using game::ecosector::IAIEcoManager;
 
 namespace {
 
-/* 0x19802C30 (EcoNodeList::Append; thiscall, one argument: the node; ret 4; returns 1): appends the node to the list */
-using NodeListAppendFn = int32_t(CC_THISCALL *)(void *list, void *node);
-
-/* 0x19802C20 (jumps to 0x19802E40, EcoNodeList::Clear; thiscall, no arguments; ret 0): empties the list */
-using NodeListClearFn = void(CC_THISCALL *)(void *list);
-
 /* 0x198046A0 (thiscall, two arguments, ret 8; eax is returned as it is): the callee of ForwardToKind6Record. Its meaning is
  * not known; the kind 6 record is its ecx. */
 using KindSixRecordCalleeFn = uint32_t(CC_THISCALL *)(void *record, int32_t first, int32_t second);
-
-/* 0x19807B00 (thiscall, no arguments; ret 0): the body of the economy object's destructor (empty) */
-using EconomyObjectDestroyFn = void(CC_THISCALL *)(void *economyObject);
 
 /* 0x1980DB90 (thiscall, one argument: the code; ret 4; returns eax): the limit of a code (the meaning is not known; the
  * name is a guess from its use in CountForCodeWithinLimit) */
@@ -41,12 +34,7 @@ constexpr int32_t kStorageKindOne = 1;
 constexpr int32_t kStorageKindTwo = 2;
 constexpr int32_t kStorageKindFour = 4;
 
-/* 0x19807B10 (thiscall on the economy object, nine int32 arguments, ret 0x24; no result) */
-using BuildEconomySlotFn = void(CC_THISCALL *)(void *economyObject, int32_t arg1, int32_t arg2, int32_t arg3, int32_t arg4,
-                                               int32_t arg5, int32_t arg6, int32_t arg7, int32_t arg8, int32_t arg9);
 
-/* 0x19807AE0 (thiscall on the new economy object, one argument: the storage object; ret 4; returns the object) */
-using EconomyObjectInitFn = void *(CC_THISCALL *)(void *economyObject, void *owner);
 
 /* 0x1980AAD0 (thiscall, no arguments; ret 0; meaning not known) */
 using StorageSetupFn = void(CC_THISCALL *)(void *self);
@@ -60,9 +48,6 @@ using VectorInsertFillFn = void(CC_THISCALL *)(void *vector, int32_t *position, 
 using ObjectConstructFn = void *(CC_THISCALL *)(void *self);            /* 0x198142D0: no arguments, returns self */
 using VoidThisNoArgumentFn = void(CC_THISCALL *)(void *self);         /* 0x198144B0 */
 using ByteThisNoArgumentFn = uint8_t(CC_THISCALL *)(void *self);      /* 0x1980FD10: no arguments, returns a bool in al */
-using ListRemoveRecordFn = void(CC_THISCALL *)(void *list, void *record); /* 0x19802E30 */
-/* 0x19809C00 (thiscall, two arguments: first, second; ret 8; returns the classification) */
-using ClassifyFn = int32_t(CC_THISCALL *)(void *self, int32_t first, int32_t second);
 
 /* 0x19809C00-style distance of the listing: with dx and dy, the Manhattan sum when their signs differ, else the larger
  * absolute value. */
@@ -74,9 +59,6 @@ int32_t PackedPointDistance(int32_t dx, int32_t dy)
         return absX + absY;
     return absX < absY ? absY : absX;
 }
-
-/* 0x19802CC0 (EcoNodeList::FindByIndex; thiscall, one argument: the index; ret 4; returns the node or 0) */
-using ListFindByIndexFn = void *(CC_THISCALL *)(void *list, int32_t index);
 
 /* 0x19803600 (thiscall, one argument: the key; ret 4; returns al): tests the kind 3 record found by FindRecordByKind(3) */
 using KindThreeRecordTestFn = uint8_t(CC_THISCALL *)(void *record, int32_t key);
@@ -105,7 +87,7 @@ int32_t EcoSectorStorage::AddRecord(EcoSectorRecord *record)
 {
     record->id = NextRecordId();
     record->owner = this;
-    reinterpret_cast<NodeListAppendFn>(0x19802C30u)(records, record);
+    static_cast<EcoNodeList *>(records)->Append(reinterpret_cast<EcoListNode *>(record));
     return record->id;
 }
 
@@ -360,7 +342,7 @@ bool EcoSectorStorage::UpdateNearestDistance(int32_t key, int32_t x, int32_t y, 
         int32_t index = 0;
         do {
             EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(
-                reinterpret_cast<ListFindByIndexFn>(0x19802CC0u)(records, index));
+                static_cast<EcoNodeList *>(records)->FindByIndex(index));
             if (record->subKind != EcoSectorRecord::kExcludedSubKind) {
                 const bool kindTwoMatch = record->kind == kKindTwo && record->key54 == key;
                 const bool kindNineMatch = record->kind == kKindNine && record->key2C == key;
@@ -393,7 +375,7 @@ bool EcoSectorStorage::NearRecordWithinLimit(int32_t unusedFirst, int32_t key, i
 void EcoSectorStorage::BuildEconomySlot(int32_t arg1, int32_t arg2, int32_t arg3, int32_t arg4, int32_t arg5, int32_t arg6,
                                          int32_t arg7, int32_t arg8, int32_t arg9)
 {
-    reinterpret_cast<BuildEconomySlotFn>(0x19807B10u)(economyObject, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+    static_cast<EcoEconomyObject *>(economyObject)->AddOrReplaceEntry(arg1, arg2, static_cast<uint8_t>(arg3), arg4, arg5, arg6, arg7, arg8, arg9);
 }
 
 /* 0x1980CA80 (thiscall, two arguments; ret 8; returns the count): see the header. The listing's copy loop before the erase
@@ -407,7 +389,7 @@ int32_t EcoSectorStorage::CollectCellsAroundKind2(int32_t key, EcoPackedCellVect
     int32_t count = 0;
     for (int32_t index = 0; index < records->count; ++index) {
         EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(
-            reinterpret_cast<ListFindByIndexFn>(0x19802CC0u)(records, index));
+            static_cast<EcoNodeList *>(records)->FindByIndex(index));
         if (record->subKind == EcoSectorRecord::kExcludedSubKind || record->kind != kKindTwo || record->key54 != key)
             continue;
 
@@ -438,8 +420,7 @@ int32_t EcoSectorStorage::ClassifyAtCell(int32_t firstArgument, int32_t secondAr
 
     const int32_t localRounded = (local + (local < 0 ? 0xF : 0)) >> 4;
     const int32_t firstRounded = (first + (first < 0 ? 0xF : 0)) >> 4;
-    const int32_t result = reinterpret_cast<ClassifyFn>(0x19809C00u)(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(parentSecondDword)), secondArgument, kind);
+    const int32_t result = EcoProductionTable::SearchKeyOfProduct(secondArgument, kind);
 
     if (result == -6 || result == -3 || result == -2)
         return CountMatchingCells(secondArgument, local, first);
@@ -458,8 +439,7 @@ int32_t EcoSectorStorage::CountMatchingCells(int32_t firstArgument, int32_t seco
     const int32_t thirdRounded = (thirdArgument + (thirdArgument < 0 ? 0xF : 0)) >> 4;
     IAIEcoManager *const evaluator = parent->evaluatorObject;
     const int32_t localA = evaluator->Slot31(firstArgument);
-    const int32_t result = reinterpret_cast<ClassifyFn>(0x19809C00u)(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(parentSecondDword)), firstArgument, kind);
+    const int32_t result = EcoProductionTable::SearchKeyOfProduct(firstArgument, kind);
 
     if (result == -6) {
         const int32_t n = evaluator->Slot74(0x14);
@@ -505,8 +485,7 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
     const int32_t firstOut13 = static_cast<int32_t>(firstOutUnsigned13);
     /* the packed point P of the listing: high 16 bits firstOut13, low 16 bits secondOut13 (added, not or-ed) */
     const int32_t packedPoint = static_cast<int32_t>(static_cast<uint32_t>(firstOut13) << 16) + secondOut13;
-    const int32_t rangeKind = reinterpret_cast<ClassifyFn>(0x19809C00u)(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(parentSecondDword)), secondArgument, kind);
+    const int32_t rangeKind = EcoProductionTable::SearchKeyOfProduct(secondArgument, kind);
     const int32_t best0 = ClassifyAtCell(firstArgument, secondArgument);
     int32_t localOut30 = 0;
     int32_t firstOut30 = 0;
@@ -607,7 +586,7 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
     for (;;) {
         EcoSectorRecord *record = nullptr;
         if (scanStartRecordId == 0) {
-            record = reinterpret_cast<EcoSectorRecord *>(reinterpret_cast<ListFindByIndexFn>(0x19802CC0u)(records, recordCursor));
+            record = reinterpret_cast<EcoSectorRecord *>(static_cast<EcoNodeList *>(records)->FindByIndex(recordCursor));
         } else {
             record = FindRecordById(static_cast<int32_t>(scanStartRecordId));
             if (record != nullptr)
@@ -629,7 +608,7 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
         }
 
         if (record->subKind == EcoSectorRecord::kExcludedSubKind) {
-            reinterpret_cast<ListRemoveRecordFn>(0x19802E30u)(records, record);
+            static_cast<EcoNodeList *>(records)->Remove(reinterpret_cast<EcoListNode *>(record));
             --recordCursor;
             result = false;
             break;
@@ -666,8 +645,7 @@ bool EcoSectorStorage::FindBestCellInWindow(int32_t firstArgument, int32_t secon
     evaluator->Slot13(firstArgument, &secondOutUnsigned13, &firstOutUnsigned13);
     const int32_t centreSecond = static_cast<int32_t>(secondOutUnsigned13);
     const int32_t centreFirst = static_cast<int32_t>(firstOutUnsigned13);
-    const int32_t r = reinterpret_cast<ClassifyFn>(0x19809C00u)(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(parentSecondDword)), secondArgument, kind);
+    const int32_t r = EcoProductionTable::SearchKeyOfProduct(secondArgument, kind);
 
     int32_t localOut30 = 0;
     int32_t firstOut30 = 0;
@@ -719,10 +697,8 @@ EcoSectorStorage *EcoSectorStorage::Initialize(EcoSectorParent *parentObject, in
     parent = parentObject;
     keyAtZero = parentObject->key0C;
     parentSecondDword = parentObject->key14;
-    void *economyObjectMemory = EconomyNew(0x328u);
-    economyObject = economyObjectMemory != nullptr
-                        ? reinterpret_cast<EconomyObjectInitFn>(0x19807AE0u)(economyObjectMemory, this)
-                        : nullptr;
+    void *economyObjectMemory = EconomyNew(sizeof(EcoEconomyObject));
+    economyObject = economyObjectMemory != nullptr ? ::new (economyObjectMemory) EcoEconomyObject(this) : nullptr;
     reinterpret_cast<StorageSetupFn>(0x1980AAD0u)(this);
     BuildKindSlots();
     return this;
@@ -770,11 +746,10 @@ void EcoSectorStorage::BuildKindSlots()
 void EcoSectorStorage::ReleaseOwnedObjects()
 {
     if (records != nullptr) {
-        reinterpret_cast<NodeListClearFn>(0x19802C20u)(records);
+        static_cast<EcoNodeList *>(records)->Destruct();
         EconomyDelete(records);
     }
     if (economyObject != nullptr) {
-        reinterpret_cast<EconomyObjectDestroyFn>(0x19807B00u)(economyObject);
         EconomyDelete(economyObject);
     }
 }

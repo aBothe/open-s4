@@ -2,23 +2,24 @@
  * EcoSectorPlanner_KindRecords.cpp - EcoSectorPlanner::BuildKindRecords (0x198130D0, virtual slot 0 of vtable 0x19816298;
  * thiscall, two arguments: kind, request; ret 8; returns the result list in eax) of EconomyAI.dll.
  *
- * Rewrite boundary: the functions that are still original are called by their address (aliases below): EconomyNew
- * (0x19814828), the constructors 0x19802690, 0x19802110, 0x19802A10, the base functions 0x19801F50, 0x198027A0, 0x198027E0,
- * 0x19802970 and the node search 0x1980A560. The rebuilt members (EcoNodeRegistry, EcoSectorStorage, EcoStockRecord) are called
- * as members.
+ * The constructors and list calls of the node classes are members (nodes/, planning/EcoCandidateEntry). The node search
+ * 0x1980A560 is EcoNumberedNodeRegistry::LinkedNodeOfId.
  *
  * The body is the original's control flow: the labels are the block addresses of the listing, so each branch can be checked
  * against it. The stack slots are named by their use: [esp+0x10] is `list`, [esp+0x28] is `scratch` (the request, then the
  * key, then each new block), [esp+0x24] (the temporary blocks of the kind 3 and kind 5 branches) is `fresh`. The exception
  * frame and its state numbers are not reproduced. Names of the record and table fields are guesses (see the headers).
  *
- * Table: the kind rows at 0x19819CB8 (0x20 bytes each, indexed by EcoSectorPlanner::rowIndex). The table has no C++ type, so
- * the bodies use byte offsets into the row (+0x0C, +0x10, and +0x0C/+0x10 plus 4 * key).
+ * Table: the kind rows are the entries of EcoRecordTable (0x19819CB8 in the DLL; 0x20 bytes each, indexed by
+ * EcoSectorPlanner::rowIndex). The bodies read them by byte offset (+0x0C, +0x10, and +0x0C/+0x10 plus 4 * key).
  *
  * Conflicts (see EcoSectorPlanner.hpp): +0x2C (valueOne) and +0x3C (valueTwo) are object pointers here, the header types them
  * as int32_t; EcoDecisionPlanner (same vtable) names +0x3C a byte. Both are kept as the original reads them.
  */
 #include "msvc6.h"
+#include "engine/economyai/planning/EcoCandidateEntry.hpp"
+#include "engine/economyai/nodes/EcoListOwner.hpp"
+#include "engine/economyai/nodes/EcoKeyNode.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
@@ -27,15 +28,13 @@
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/records/EcoStockRecord.hpp"
+#include "engine/economyai/records/EcoRecordTable.hpp"
+#include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
 
 namespace engine {
 namespace economyai {
 
 namespace {
-
-/* the kind table (global at 0x19819CB8, 0x20-byte rows) */
-constexpr uintptr_t kKindRowTableAddress = 0x19819CB8u;
-constexpr uintptr_t kKindRowBytes = 0x20u;
 
 /* the values the original stores in +0x24 (status) before an allocation of its branch: 1, 2 or 3 (meaning not known) */
 constexpr int32_t kStatusOne = 1;
@@ -44,25 +43,6 @@ constexpr int32_t kStatusThree = 3;
 
 /* the value that the tails pass as the first argument of the 0x198027A0 calls (0x14 in the listing) */
 constexpr int32_t kTailFirstArgument = 0x14;
-
-/* 0x19801F50 (thiscall, two arguments: first, second; ret 8): a base function of the planner, called with (object, 5) */
-using PlannerBaseCallFn = void(CC_THISCALL *)(void *self, int32_t first, int32_t second);
-
-/* 0x19802690, 0x19802110, 0x19802A10 (thiscall, no arguments; ret 0; each returns its this): the constructors of the holder
- * (0x19802690), the 0x18-byte record (0x19802110) and the 0x1C-byte task (0x19802A10) */
-using ConstructReturningThisFn = void *(CC_THISCALL *)(void *self);
-
-/* 0x19802970 (thiscall, four arguments: first, second, third, fourth; ret 0x10; returns eax) */
-using PlannerRecordFn = int32_t(CC_THISCALL *)(void *self, int32_t first, int32_t second, int32_t third, int32_t fourth);
-
-/* 0x198027A0 (thiscall, two arguments: first, second; ret 8): appends a result to the list or object */
-using PlannerAppendFn = void(CC_THISCALL *)(void *self, int32_t first, int32_t second);
-
-/* 0x198027E0 (thiscall, three arguments: first, second, third; ret 0xC) */
-using PlannerAppendThreeFn = void(CC_THISCALL *)(void *self, int32_t first, int32_t second, int32_t third);
-
-/* 0x1980A560 (thiscall, one argument: value; ret 4; returns a node): the node whose id is read at +0x0C */
-using PlannerIndexedNodeFn = void *(CC_THISCALL *)(void *self, int32_t value);
 
 /* a value of a register or stack slot as a pointer, and back */
 void *WordAsPointer(int32_t word)
@@ -75,11 +55,58 @@ int32_t PointerAsWord(const void *pointer)
     return static_cast<int32_t>(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pointer)));
 }
 
-/* the dword at a byte offset of the kind row `rowIndex` (the table has no C++ type) */
+/* the EcoListOwner that is returned to the caller of the kind (0x19802690) */
+void *ConstructHolder(void *block)
+{
+    return ::new (block) EcoListOwner();
+}
+
+/* the entry of an owner node (0x19802110) */
+void *ConstructRecord(void *block)
+{
+    return ::new (block) EcoCandidateEntry();
+}
+
+/* an EcoKeyNode with zero key words (0x19802A10) */
+void *ConstructTask(void *block)
+{
+    return ::new (block) EcoKeyNode();
+}
+
+/* 0x19801F50 (ret 8: the entry and a value): stores value14 of the entry, the number of alternatives to score */
+void SetScoredLimit(void *entry, int32_t limit)
+{
+    static_cast<EcoCandidateEntry *>(entry)->value14 = limit;
+}
+
+/* 0x19802970: an EcoKeyNode with the four key words; the block as a word */
+int32_t ConstructKeyNode(void *block, int32_t first, int32_t second, int32_t third, int32_t fourth)
+{
+    return PointerAsWord(::new (block) EcoKeyNode(first, second, third, fourth));
+}
+
+EcoListNode *NodeOfWord(int32_t word)
+{
+    return static_cast<EcoListNode *>(WordAsPointer(word));
+}
+
+/* 0x198027A0 */
+void AppendOwnerNode(void *owner, int32_t value, int32_t ownedNode)
+{
+    static_cast<EcoListOwner *>(owner)->AddOwnerNode(value, NodeOfWord(ownedNode));
+}
+
+/* 0x198027E0 */
+void InsertOwnerNode(void *owner, int32_t value, int32_t ownedNode, int32_t entry)
+{
+    static_cast<EcoListOwner *>(owner)->InsertOwnerNodeSorted(value, NodeOfWord(ownedNode),
+                                                              static_cast<EcoCandidateEntry *>(WordAsPointer(entry)));
+}
+
+/* the dword at a byte offset of the kind row `rowIndex` (an entry of EcoRecordTable) */
 int32_t KindRowWord(int32_t rowIndex, uintptr_t byteOffset)
 {
-    const uintptr_t row = kKindRowTableAddress + static_cast<uintptr_t>(static_cast<uint32_t>(rowIndex)) * kKindRowBytes;
-    return *reinterpret_cast<const int32_t *>(row + byteOffset);
+    return EcoRecordTable::Word(rowIndex, static_cast<uint32_t>(byteOffset));
 }
 
 /* the dword at firstByte + 4 * column of the kind row (the row is indexed by the key) */
@@ -98,47 +125,6 @@ EcoNodeRegistry *NodeRegistryOf(const EcoSectorPlanner *planner)
 EcoSectorStorage *SectorStorageOf(const EcoSectorPlanner *planner)
 {
     return reinterpret_cast<EcoSectorStorage *>(WordAsPointer(planner->valueOne));
-}
-
-/* 0x19814828 is EconomyNew (EconomyMemory.hpp) */
-void *ConstructHolder(void *block)
-{
-    return reinterpret_cast<ConstructReturningThisFn>(0x19802690u)(block);
-}
-
-void *ConstructRecord(void *block)
-{
-    return reinterpret_cast<ConstructReturningThisFn>(0x19802110u)(block);
-}
-
-void *ConstructTask(void *block)
-{
-    return reinterpret_cast<ConstructReturningThisFn>(0x19802A10u)(block);
-}
-
-void CallPlannerBase19801F50(void *planner, int32_t first, int32_t second)
-{
-    reinterpret_cast<PlannerBaseCallFn>(0x19801F50u)(planner, first, second);
-}
-
-int32_t CallRecord19802970(void *object, int32_t first, int32_t second, int32_t third, int32_t fourth)
-{
-    return reinterpret_cast<PlannerRecordFn>(0x19802970u)(object, first, second, third, fourth);
-}
-
-void CallAppend198027A0(void *object, int32_t first, int32_t second)
-{
-    reinterpret_cast<PlannerAppendFn>(0x198027A0u)(object, first, second);
-}
-
-void CallAppend198027E0(void *object, int32_t first, int32_t second, int32_t third)
-{
-    reinterpret_cast<PlannerAppendThreeFn>(0x198027E0u)(object, first, second, third);
-}
-
-void *CallIndexedNode1980A560(void *object, int32_t value)
-{
-    return reinterpret_cast<PlannerIndexedNodeFn>(0x1980A560u)(object, value);
 }
 
 } /* namespace */
@@ -208,15 +194,15 @@ Block_1981312F:
 Block_19813178:
     fresh = EconomyNew(0x1C);
     if (fresh != nullptr)
-        temp = CallRecord19802970(fresh, rowKey, idOrNone, 0, 0);
+        temp = ConstructKeyNode(fresh, rowKey, idOrNone, 0, 0);
     else
         temp = 0;
-    CallAppend198027A0(object, 1, temp);
+    AppendOwnerNode(object, 1, temp);
     if (KindRowWord(rowIndex, 0x10) == 0)
         goto Exit;
     fresh = EconomyNew(0x18);
     object = (fresh != nullptr) ? ConstructRecord(fresh) : nullptr;
-    CallPlannerBase19801F50(this, PointerAsWord(object), 5);
+    SetScoredLimit(object, 5);
     keyPlusOne = key + 1;
     registry = NodeRegistryOf(this);
     found = registry->FindIdOfKindBNode(configuredValue, 4, keyPlusOne, 0, 0, idOrNone);
@@ -239,21 +225,21 @@ Block_198132AE:
 Block_19813287:
     if (scratch == nullptr)
         goto Block_1981366E;
-    temp = CallRecord19802970(scratch, 0, 0, 0, 0);
-    CallAppend198027A0(list, kTailFirstArgument, temp);
+    temp = ConstructKeyNode(scratch, 0, 0, 0, 0);
+    AppendOwnerNode(list, kTailFirstArgument, temp);
     goto Exit;
 
 Block_1981366E:
-    CallAppend198027A0(list, kTailFirstArgument, 0);
+    AppendOwnerNode(list, kTailFirstArgument, 0);
     goto Exit;
 
     /* the found branch of kind 3 and the found branch of kind 5 (0x19813421): appended with 4 (0x198027E0) */
 Block_19813421:
     if (scratch != nullptr)
-        temp = CallRecord19802970(scratch, keyPlusOne, 0, 0, idOrNone);
+        temp = ConstructKeyNode(scratch, keyPlusOne, 0, 0, idOrNone);
     else
         temp = 0;
-    CallAppend198027E0(list, 4, temp, PointerAsWord(object));
+    InsertOwnerNode(list, 4, temp, PointerAsWord(object));
     goto Exit;
 
     /* ---- kind 5 (0x198132C9) ---- */
@@ -270,15 +256,15 @@ Block_198132C9:
         goto Block_19813450;
     scratch = EconomyNew(0x1C);
     if (scratch != nullptr)
-        temp = CallRecord19802970(scratch, rowValue, idOrNone, 0, 0);
+        temp = ConstructKeyNode(scratch, rowValue, idOrNone, 0, 0);
     else
         temp = 0;
-    CallAppend198027A0(list, 1, temp);
+    AppendOwnerNode(list, 1, temp);
     if (KindRowColumnWord(rowIndex, 0x10, key) == 0)
         goto Exit;
     scratch = EconomyNew(0x18);
     object = (scratch != nullptr) ? ConstructRecord(scratch) : nullptr;
-    CallPlannerBase19801F50(this, PointerAsWord(object), 5);
+    SetScoredLimit(object, 5);
     keyPlusOne = key + 1;
     registry = NodeRegistryOf(this);       /* 0x19813390 re-reads [esi+0x2c] after the base call */
     found = registry->FindIdOfKindBNode(configuredValue, 4, keyPlusOne, 0, 0, idOrNone);
@@ -305,10 +291,10 @@ Block_19813450:
     /* the shared tail of the kind 5 and kind 6 failures (0x198134BD): appended with 0x14 */
 Block_198134BD:
     if (scratch != nullptr)
-        temp = CallRecord19802970(scratch, 0, 0, 0, 0);
+        temp = ConstructKeyNode(scratch, 0, 0, 0, 0);
     else
         temp = 0;
-    CallAppend198027A0(list, kTailFirstArgument, temp);
+    AppendOwnerNode(list, kTailFirstArgument, temp);
     goto Exit;
 
     /* ---- kind 6 (0x1981346F) ---- */
@@ -334,10 +320,10 @@ Block_198134E8:
     valueAt18 = request->thirdValue;
     scratch = EconomyNew(0x1C);
     if (scratch != nullptr)
-        temp = CallRecord19802970(scratch, key, valueAt10, 0, valueAt18);
+        temp = ConstructKeyNode(scratch, key, valueAt10, 0, valueAt18);
     else
         temp = 0;
-    CallAppend198027A0(list, 1, temp);
+    AppendOwnerNode(list, 1, temp);
     goto Exit;
 
 Block_19813529:
@@ -357,7 +343,7 @@ Block_1981354B:
     else
         temp = 0;
     status = kStatusThree;
-    CallAppend198027A0(list, kTailFirstArgument, temp);
+    AppendOwnerNode(list, kTailFirstArgument, temp);
     goto Exit;
 
 Block_19813599:
@@ -366,8 +352,8 @@ Block_19813599:
         scratch = ConstructRecord(scratch);
     else
         scratch = nullptr;
-    CallPlannerBase19801F50(this, PointerAsWord(scratch), 5);
-    indexedNode = static_cast<EcoNode *>(CallIndexedNode1980A560(WordAsPointer(valueTwo), valueAt10));
+    SetScoredLimit(scratch, 5);
+    indexedNode = static_cast<EcoNumberedNodeRegistry *>(WordAsPointer(valueTwo))->LinkedNodeOfId(valueAt10);
     registry = NodeRegistryOf(this);
     found = registry->FindIdOfKindBNode(configuredValue, 8, indexedNode->id, valueAt10, 0, valueAt18);
     if (found != 0)
@@ -384,10 +370,10 @@ Block_19813599:
 Block_19813680:
     scratch = EconomyNew(0x1C);
     if (scratch != nullptr)
-        temp = CallRecord19802970(scratch, indexedNode->id, valueAt10, 0, valueAt18);
+        temp = ConstructKeyNode(scratch, indexedNode->id, valueAt10, 0, valueAt18);
     else
         temp = 0;
-    CallAppend198027A0(list, 8, temp);
+    AppendOwnerNode(list, 8, temp);
     goto Exit;
 
     /* ---- kind 8 (0x198136C1) ---- */
@@ -403,7 +389,7 @@ Block_198136C1:
     scratch = EconomyNew(0x1C);
     if (scratch == nullptr)
         goto Block_1981378D;
-    temp = CallRecord19802970(scratch, key, valueAt10, 0, 0);
+    temp = ConstructKeyNode(scratch, key, valueAt10, 0, 0);
     goto Block_1981385D;
 
 Block_19813717:
@@ -425,7 +411,7 @@ Block_19813739:
     scratch = EconomyNew(0x1C);
     if (scratch == nullptr)
         goto Block_1981378D;
-    temp = CallRecord19802970(scratch, key, 0, valueAt10, valueAt18);
+    temp = ConstructKeyNode(scratch, key, 0, valueAt10, valueAt18);
     goto Block_1981385D;
 
 Block_1981379C:
@@ -439,16 +425,16 @@ Block_1981378D:
 
     /* the value of kinds 8 and 9 is appended to object (0x1981385D, 0x19813860) */
 Block_1981385D:
-    CallAppend198027A0(object, 1, temp);
+    AppendOwnerNode(object, 1, temp);
     goto Exit;
 
     /* the shared tail of kinds 3, 6, 7 and 9 (0x198137B9): appended to object with 0x14 */
 Block_198137B9:
     if (scratch != nullptr)
-        temp = CallRecord19802970(scratch, 0, 0, 0, 0);
+        temp = ConstructKeyNode(scratch, 0, 0, 0, 0);
     else
         temp = 0;
-    CallAppend198027A0(object, kTailFirstArgument, temp);
+    AppendOwnerNode(object, kTailFirstArgument, temp);
     goto Exit;
 
     /* ---- kind 10 (0x198137EB) ---- */
@@ -462,17 +448,17 @@ Block_198137EB:
     else
         temp = 0;
     status = kStatusThree;
-    CallAppend198027A0(object, kTailFirstArgument, temp);
+    AppendOwnerNode(object, kTailFirstArgument, temp);
     goto Exit;
 
 Block_1981382B:
     valueAt18 = request->thirdValue;
     scratch = EconomyNew(0x1C);
     if (scratch != nullptr)
-        temp = CallRecord19802970(scratch, 0x2E, 0, valueAt10, valueAt18);
+        temp = ConstructKeyNode(scratch, 0x2E, 0, valueAt10, valueAt18);
     else
         temp = 0;
-    CallAppend198027A0(object, 1, temp);
+    AppendOwnerNode(object, 1, temp);
     goto Exit;
 
 Exit:

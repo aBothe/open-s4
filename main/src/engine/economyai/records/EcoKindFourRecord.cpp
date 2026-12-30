@@ -31,8 +31,8 @@ using KindFourCountFn = int32_t(CC_THISCALL *)(void *self, int32_t key34);
  *   mov [esi+0x30],1; mov [esi+0x40],edx; mov eax,esi; pop esi; ret 8 */
 EcoKindFourRecord *EcoKindFourRecord::Construct(int32_t firstValue, int32_t secondValue)
 {
-    listNode.Construct();
-    listNode.vtable = reinterpret_cast<void *>(kVtableAddress);
+    EcoListNode::ConstructBase(&listNode);
+    listNode.StoreVtable(kVtableAddress);
     key2C = 0;
     pointsBegin = nullptr;
     key3C = 0;
@@ -49,7 +49,7 @@ EcoKindFourRecord *EcoKindFourRecord::Construct(int32_t firstValue, int32_t seco
  *   call operator delete (0x19814822); add esp,4; skip: mov eax,esi; pop esi; ret 4 */
 EcoKindFourRecord *EcoKindFourRecord::DeletingDestructor(uint8_t flags)
 {
-    listNode.StepDownToBaseVtable();
+    EcoListNode::StoreBaseVtable(&listNode);
     if ((flags & 1) != 0)
         EconomyDelete(this);
     return this;

@@ -15,6 +15,7 @@
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/records/EcoProductionTable.hpp"
 
 namespace engine::economyai {
 
@@ -32,9 +33,6 @@ using SlotArrayDestroyFn = void(CC_STDCALL *)(void *first, uint32_t size, int32_
 /* 0x19806930 (thiscall, the record as this, no arguments; ret 0; returns eax): a weight of the record (meaning not known) */
 using RecordWeightFn = uint32_t(CC_THISCALL *)(void *record);
 
-/* 0x19809C30 (thiscall on the economy object, three arguments: first, second, third; ret 0xC; returns eax): a classification
- * (meaning not known) */
-using EconomyClassifyFn = int32_t(CC_THISCALL *)(void *economyObject, int32_t first, int32_t second, int32_t third);
 
 /* 0x1980D700 (thiscall on the storage object, four arguments: sector, zero, third, fourth; ret 0x10; returns a count) */
 using SlotCountFn = int32_t(CC_THISCALL *)(void *self, uint8_t *sector, uint32_t zero, uint32_t third, uint32_t *fourth);
@@ -52,12 +50,6 @@ using VectorInsertEntriesFn = void(CC_THISCALL *)(void *vector, uint8_t *positio
 constexpr uint32_t kSlotCount = 7;
 constexpr uint32_t kNoPairIndex = 7;
 constexpr uint32_t kEntrySize = 0x10;
-
-/* The tables of the DLL (their meaning is not known): the index of (key, kind), the limit of a row, the value of a row. */
-constexpr uint32_t kTableOfRows = 0x1981963C;
-constexpr uint32_t kTableLimits = 0x198182D0;
-constexpr uint32_t kTableValuesEven = 0x198182E0;
-constexpr uint32_t kTableValuesOdd = 0x198182E4;
 
 constexpr uint32_t kSlotConstructorAddress = 0x198078D0;
 constexpr uint32_t kSlotDestructorAddress = 0x19807AA0;
@@ -112,12 +104,10 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
         const uint32_t kind = static_cast<uint32_t>(this->kind);
         const uint32_t earlierKey = slots[earlierSlot].key;
         const uint32_t tableIndex = earlierKey + 83u * kind;
-        const uint32_t tableRow = GAME_VAR(uint32_t, kTableOfRows + tableIndex * 4u) * 15u;
-        const uint32_t valueTable = (parity == 0) ? kTableValuesEven : kTableValuesOdd;
-        const int32_t tableValue = GAME_VAR(int32_t, valueTable + tableRow * 4u);
+        const EcoProductionRecord &production = EcoProductionTable::Record(EcoProductionTable::RowIndexTable()[tableIndex]);
+        const int32_t tableValue = (parity == 0) ? production.unknown18 : production.unknown1C;
 
-        int32_t classified = reinterpret_cast<EconomyClassifyFn>(0x19809C30u)(
-            reinterpret_cast<void *>(static_cast<uintptr_t>(this->parentSecondDword)), tableValue, 0, static_cast<int32_t>(kind));
+        int32_t classified = EcoProductionTable::FindNthProductIdByMatchKey(tableValue, 0, static_cast<int32_t>(kind));
         if (classified == 5)
             classified = 0;
         slot.key = static_cast<uint32_t>(classified);
@@ -182,8 +172,8 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
 
                         const uint32_t kind = static_cast<uint32_t>(this->kind);
                         const uint32_t tableIndex = slots[0].key + 83u * kind;
-                        const uint32_t tableRow = GAME_VAR(uint32_t, kTableOfRows + tableIndex * 4u) * 15u;
-                        const int32_t limit = GAME_VAR(int32_t, kTableLimits + tableRow * 4u);
+                        const int32_t limit =
+                            EcoProductionTable::Record(EcoProductionTable::RowIndexTable()[tableIndex]).unknown08;
 
                         const uint32_t entryPacked = reinterpret_cast<const EcoCellEntry *>(outBegin)[entryIndex].packedPoint;
                         const int32_t entryX = static_cast<int32_t>(entryPacked & 0xFFFFu);

@@ -3,6 +3,7 @@
  * 0x198162DC). The thunks at the bottom keep the original calling convention and ret N.
  */
 #include "msvc6.h"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/records/EcoLinkedRecord.hpp"
 
@@ -11,19 +12,15 @@ namespace economyai {
 
 namespace {
 
-/* the vtable of this class (0x198162DC) and the base class table it falls back to (0x198160D0) */
+/* the vtable of this class; it falls back to the table of EcoListNode */
 constexpr uint32_t kLinkedRecordVtable = 0x198162DCu;
-constexpr uint32_t kBaseRecordVtable = 0x198160D0u;
-
-/* base constructor 0x19802C90 (thiscall, no arguments; ret 0; eax = this) */
-using BaseRecordConstructorFn = void *(CC_THISCALL *)(void *);
 
 } /* namespace */
 
 /* 0x198140B0 (thiscall, ret 0): mov [ecx], 0x198160D0; ret */
 void EcoLinkedRecord::ResetToBaseVtable()
 {
-    vtable = kBaseRecordVtable;
+    StepDownToBaseRecordVtable(this);
 }
 
 /* 0x19814030 (thiscall, ret 4):
@@ -45,7 +42,7 @@ EcoLinkedRecord *EcoLinkedRecord::DeletingDestructor(uint32_t flags)
 EcoLinkedRecord *EcoLinkedRecord::ConstructFromSource(int32_t firstArgumentValue, const EcoLinkedRecordSource *source,
                                                       int32_t tableIndex, int32_t fourthArgumentValue, int32_t fifthArgumentValue)
 {
-    reinterpret_cast<BaseRecordConstructorFn>(static_cast<uintptr_t>(0x19802C90u))(this);
+    ConstructBaseRecord(this);
     vtable = kLinkedRecordVtable;
     firstArgument = firstArgumentValue;
     copiedWordAt08 = source->wordAt08;

@@ -7,21 +7,15 @@
  * calls it by its address, which the hook redirects.
  */
 #include "engine/economyai/records/EcoTransferRecord.hpp"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-/* 0x19802C90 (thiscall, no argument; ret 0): base constructor of vtable 0x198160D0 */
-using BaseConstructFn = void(CC_THISCALL *)(void *self);
 /* 0x19808770 (thiscall, no argument; ret 0): destructor body, ported in EcoTransferRecord_Targets.cpp (hooked at this address) */
 using DestructBodyFn = void(CC_THISCALL *)(void *self);
-
-void CallBaseConstruct(void *self)
-{
-    reinterpret_cast<BaseConstructFn>(static_cast<uintptr_t>(0x19802C90u))(self);
-}
 
 void CallDestructBody(void *self)
 {
@@ -34,7 +28,7 @@ void CallDestructBody(void *self)
  * The copy loop of the original runs from [+0x44] to [+0x44] (the same register holds both), so it never runs. */
 EcoTransferRecord *EcoTransferRecord::Construct(uint32_t argumentValue)
 {
-    CallBaseConstruct(this);
+    ConstructBaseRecord(this);
     argumentLowByte = static_cast<uint8_t>(argumentValue);
     pendingBlockA = nullptr;
     pendingBlockB = nullptr;

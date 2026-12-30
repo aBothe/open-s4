@@ -12,6 +12,7 @@
 #include "engine/economyai/sector/EcoEconomyObject.hpp"
 #include "engine/economyai/records/EcoProductionRecord.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
+#include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 
 namespace engine::economyai {
 
@@ -84,15 +85,13 @@ bool EcoSectorAgent::RunStateStep()
     }
 }
 
-/* 0x1980F8D0 (ContainsKindSevenNode: thiscall on the storage, no arguments; ret 0; returns al). */
-using StorageContainsKindSevenFn = bool(CC_THISCALL *)(void *storage);
 
 /* 0x19807560 (thiscall, no arguments; ret 0; returns al = 1): when the storage holds no kind 7 node, a 0x74-byte EcoGoalPlan is
  * built from (idAt0C, 0, key2C) (a null block is passed on as it is), added to the storage with AddRecord and its result is
  * stored at +0x20. The exception frame of the original is not reproduced. The name is a guess. */
 bool EcoSectorAgent::AddGoalPlanWithoutKindSeven()
 {
-    if (!reinterpret_cast<StorageContainsKindSevenFn>(static_cast<uintptr_t>(0x1980F8D0u))(storage)) {
+    if (!reinterpret_cast<EcoNodeRegistry *>(storage)->ContainsKindSevenNode()) {
         EcoGoalPlan *plan = nullptr;
         void *block = EconomyNew(0x74);
         if (block != nullptr)

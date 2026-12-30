@@ -1,6 +1,7 @@
 /*
- * EcoNodeRegistry.hpp - the object that owns an EcoNodeList (EconomyAI.dll, image base 0x19800000). The class name and the
- * member names are guesses from the functions below; the object's +0x00 is not used by them.
+ * EcoNodeRegistry.hpp - the part of an object that holds an EcoNodeList at +0x04, with the searches over that list
+ * (EconomyAI.dll, image base 0x19800000). EcoNumberedNodeRegistry derives from it (its registry list); the sector storage has
+ * the same list at +0x04 and is viewed as one. The class name and the member names are guesses.
  *
  * Ported here (original address, convention, ret N):
  *   0x1980F5B0 SetNodeStateFromFlag         thiscall, ret 8
@@ -68,7 +69,8 @@ public:
      * See EcoNodeRegistry_Remove.cpp. */
     void RemoveMatchingNodes(int32_t key, EcoNode *parent);
 
-    int32_t unknown00; /* +0x00: not read by the ported functions */
+    /* +0x00: the value node list of EcoNumberedNodeRegistry (another word in the storage); not read by these functions */
+    EcoNodeList *valueNodes;
     /* +0x04: the list of nodes the functions walk */
     EcoNodeList *nodes;
 };

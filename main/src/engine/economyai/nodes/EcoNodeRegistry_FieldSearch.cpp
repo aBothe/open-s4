@@ -15,12 +15,9 @@ namespace engine::economyai {
 
 namespace {
 
-/* 0x19802CC0 (thiscall, ret 4, ecx = list): the node whose index field equals the argument, NULL when none. */
-using FindNodeByIndexFn = EcoNode *(CC_THISCALL *)(EcoNodeList *, int32_t);
-
 EcoNode *FindNodeByIndex(EcoNodeList *list, int32_t index)
 {
-    return reinterpret_cast<FindNodeByIndexFn>(0x19802CC0u)(list, index);
+    return reinterpret_cast<EcoNode *>(list->FindByIndex(index));
 }
 
 /* the child list of a node: its field30 read as the EcoNodeList pointer (see the file note) */

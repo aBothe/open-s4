@@ -82,6 +82,8 @@ def main():
             print(name, ",".join(importers))
         return 0
 
+    with open(os.path.join(HERE, "enginedependence_converted.txt")) as source:
+        converted = {int(line, 16) for line in source if line.startswith("0x")}
     hooked_rows, values, mangled = set(), [], []
     for name, text in source_files():
         code = without_comments(text)
@@ -108,7 +110,7 @@ def main():
             "imports": len(used[name.lower()]),
             "functions": len(real),
             "hooked": len(hooked),
-            "open": 0 if name in REPLACED else len([a for a in real if a not in hooked_rows]),
+            "open": 0 if name in REPLACED else len([a for a in real if a not in hooked_rows | converted]),
             "data": data,
             "resources": resources,
             "addresses": sum(1 for v in values if base <= v < base + size),

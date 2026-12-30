@@ -1,6 +1,6 @@
 /*
- * EcoProductionRecord.hpp - one row of the production table of EconomyAI.dll (image base 0x19800000). The table starts at
- * 0x198182C8, 60 bytes per row, and row 0 is not searched (the searches start at row 1). AddRecord writes the 15 arguments
+ * EcoProductionRecord.hpp - one row of the production table of EconomyAI.dll (image base 0x19800000). The rows are
+ * EcoProductionTable's (0x198182C8 in the DLL), 60 bytes each, and row 0 is not searched (the searches start at row 1). AddRecord writes the 15 arguments
  * of 0x19809AC0 into the row in order: field 0 is the first argument, field N is argument N + 1.
  * Names are guesses from the readers (0x19809BB0, 0x19809C30, 0x19809C00); fields no ported function reads are unknownNN.
  */

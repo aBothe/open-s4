@@ -32,7 +32,7 @@ constexpr int32_t kIdleTickLimit = 0x0A;
 /* 0x19804440 (thiscall, ret 0; eax = this) */
 EcoPackedKeyList *EcoPackedKeyList::Construct()
 {
-    reinterpret_cast<EcoListNode *>(this)->Construct();
+    EcoListNode::ConstructBase(this);
     allocator = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
     begin = nullptr;
     end = nullptr;

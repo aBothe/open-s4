@@ -11,7 +11,6 @@
 #include "engine/economyai/planning/EcoCandidateArea.hpp"
 #include "engine/economyai/planning/EcoCandidateSearch.hpp"
 #include "engine/economyai/records/EcoRecordTable.hpp"
-#include "engine/economyai/sector/EcoNodeIndexView.hpp"
 #include "engine/economyai/sector/EcoPlannerDecision.hpp"
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
@@ -27,11 +26,10 @@ namespace {
 using InsertRecordsFn = void(CC_THISCALL *)(msvc6::Vector<EcoRecord> *vector, EcoRecord *position, uint32_t count,
                                             const EcoRecord *value);
 
-/* one dword of a kind row (0x20-byte entries at 0x19819CB8) */
+/* one dword of a kind row (an entry of EcoRecordTable) */
 int32_t KindRowWord(int32_t rowIndex, uint32_t byteOffset)
 {
-    const uint8_t *const row = reinterpret_cast<const uint8_t *>(EcoRecordTable::EntryAt(static_cast<uint32_t>(rowIndex)));
-    return *reinterpret_cast<const int32_t *>(row + byteOffset);
+    return EcoRecordTable::Word(rowIndex, byteOffset);
 }
 
 const EcoCandidateArea *AreaOf(const EcoRecord *record)
@@ -45,7 +43,7 @@ const EcoCandidateArea *AreaOf(const EcoRecord *record)
 void EcoPlannerDecision::DecideKind3()
 {
     const uint32_t childResult = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(planner.childResult));
-    /* the 43-wide index table at 0x19819FF8 */
+    /* the 43-wide index table */
     planner.rowIndex = EcoRecordTable::IndexAt(childResult, static_cast<uint32_t>(request->key));
     int32_t flagWord = 0;
     if (request->secondValue != 0) {
@@ -138,7 +136,7 @@ void EcoPlannerDecision::DecideKind5()
 {
     const int32_t key = request->key;
     const int32_t thirdValue = request->thirdValue;
-    const EcoNode *const linkedNode = ValueTwoIndexView()->LinkedNodeOfId(thirdValue);
+    const EcoNode *const linkedNode = ValueTwoNumberedRegistry()->LinkedNodeOfId(thirdValue);
     if (linkedNode == nullptr) {
         planner.status = 3;
         return;
@@ -218,19 +216,19 @@ void EcoPlannerDecision::DecideKind6()
     const int32_t thirdValue = request->thirdValue;
     int32_t nodeKind;
     int32_t nodeState;
-    ValueTwoIndexView()->FindNodeWords(thirdValue, &nodeKind, &nodeState);
+    ValueTwoNumberedRegistry()->FindNodeWords(thirdValue, &nodeKind, &nodeState);
     /* not tested for null; its linkedId is read only when a candidate is scored */
-    const EcoNode *const linkedNode = ValueTwoIndexView()->LinkedNodeOfId(thirdValue);
+    const EcoNode *const linkedNode = ValueTwoNumberedRegistry()->LinkedNodeOfId(thirdValue);
 
     SearchCentre centre;
     centre.x = nodeKind;
     centre.radius = kSearchRadius;
     centre.y = nodeState;
-    centre.id = ValueTwoIndexView()->IdOfLinkedNode(thirdValue);
+    centre.id = ValueTwoNumberedRegistry()->IdOfLinkedNode(thirdValue);
 
     EcoOwningListNode *const list = NewList();
     resultList = list;
-    const int32_t parentKey = ValueTwoIndexView()->Field2COfNode(thirdValue);
+    const int32_t parentKey = ValueTwoNumberedRegistry()->Field2COfNode(thirdValue);
 
     if (ValueTwoRegistry()->FindField18ByKeyAndId(EcoIndexInTenWideRows(parentKey, 1), product) != 0) {
         /* 0x1981223A */

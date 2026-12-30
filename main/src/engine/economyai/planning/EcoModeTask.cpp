@@ -3,6 +3,7 @@
  * bottom keep the calling convention and the ret N of each original entry.
  */
 #include "msvc6.h"
+#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/planning/EcoModeTask.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
@@ -11,9 +12,6 @@
 namespace engine::economyai {
 
 namespace {
-
-/* 0x19802C90 (thiscall, ret 0): the base constructor, sets the base vtable 0x198160D0 (called by address) */
-using EcoModeTaskBaseConstructFn = void(CC_THISCALL *)(void *self);
 
 /* 0x19806050 (thiscall, ret 0): the body of the destructor (not rebuilt yet) */
 using EcoModeTaskBodyFn = void(CC_THISCALL *)(void *self);
@@ -37,7 +35,7 @@ constexpr uint32_t kEcoModeTaskVtable = 0x198161C4u;
 EcoModeTask *EcoModeTask::Construct(int32_t firstArgument, int32_t secondArgument, int32_t mode, int32_t fourthArgument,
                                     int32_t fifthArgument)
 {
-    reinterpret_cast<EcoModeTaskBaseConstructFn>(static_cast<uintptr_t>(0x19802C90u))(this);
+    ConstructBaseRecord(this);
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(kEcoModeTaskVtable));
     this->fifthArgument = fifthArgument;
     this->fourthArgument = fourthArgument;

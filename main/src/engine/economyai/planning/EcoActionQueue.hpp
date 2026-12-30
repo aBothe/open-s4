@@ -3,7 +3,7 @@
  * is set by a constructor outside this group; the slots 9 and 10 are called by ProbeAndApply and their owner is not known.
  * The class name is a guess from the node types it inserts (EcoActionNode-like parts with a priority number).
  * The same object is the base of the sector planner: the constructor 0x19801000 stores the pure table 0x1981609C.
- * Rebuilt: 0x19801000, 0x19801170, 0x19801220, 0x19801300, 0x19801670, 0x198019A0, 0x19801950, 0x19801AC0 and the tree walks.
+ * Rebuilt: 0x19801000, 0x198010A0, 0x19801170, 0x19801220, 0x19801300, 0x19801670, 0x198019A0, 0x19801950, 0x19801AC0 and the tree walks.
  * Not reproduced: the exception frames, which would free the temporaries when a callee throws.
  */
 #ifndef S4R_ENGINE_ECONOMYAI_ECOACTIONQUEUE_HPP
@@ -14,7 +14,7 @@
 #include "msvc6.h"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/nodes/EcoKeyedListNode.hpp"
-#include "engine/economyai/nodes/EcoNodeListNode.hpp"
+#include "engine/economyai/nodes/EcoOwningListNode.hpp"
 #include "engine/economyai/planning/EcoCandidateEntry.hpp"
 
 namespace engine {
@@ -29,6 +29,9 @@ public:
      * nodeCount 0 and both limits 200. */
     EcoActionQueue *Construct();
 
+    /* 0x198010A0 (thiscall, ret 0): the pure table again, then both lists are cleared, freed and reset */
+    void DestructBody();
+
     /* 0x19801300 (thiscall, three stack arguments: prNr, part, entry; ret 0xC; returns the new keyed node or 0): expands the
      * actions whose prNr is the argument into an EcoKeyedListNode, recursively through the candidates of the chosen action.
      * entry limits the search: value0C lowers secondaryLimit, value10 == 1 means a failed child fails the whole insertion. */
@@ -37,7 +40,7 @@ public:
     /* 0x19801670 (thiscall, two stack arguments: the alternatives, the entry; ret 8; returns the best keyed node or 0): builds a
      * keyed node for each alternative and keeps the one with the best ScoreKeyedNode. entry: nodes.count != 0 asks for the
      * highest score (else the lowest), nodes.cursor is the score mode, value14 limits the number scored. */
-    EcoKeyedListNode *ChooseAlternative(EcoNodeListNode *alternatives, EcoCandidateEntry *entry);
+    EcoKeyedListNode *ChooseAlternative(EcoOwningListNode *alternatives, EcoCandidateEntry *entry);
 
     /* 0x19801AC0 (thiscall, one stack argument: actionId; ret 4; returns al): true when checkedActions holds a node with that id */
     bool IsCheckedAction(int32_t actionId) const;
@@ -84,21 +87,11 @@ static_assert(offsetof(EcoActionQueue, nodeCount) == 0x0C, "EcoActionQueue::node
 static_assert(offsetof(EcoActionQueue, maximumNodeCount) == 0x10, "EcoActionQueue::maximumNodeCount");
 static_assert(offsetof(EcoActionQueue, secondaryLimit) == 0x14, "EcoActionQueue::secondaryLimit");
 
-int32_t CC_THISCALL S4R_EcoActionQueue_InsertNode(EcoActionQueue *self, int32_t prNr, int32_t partWordFirst, int32_t partWordSecond,
-                                                  int32_t partWordThird, int32_t partWordFourth);
-int32_t CC_THISCALL S4R_EcoActionQueue_ProbeAndApply(EcoActionQueue *self, int32_t firstArgument, int32_t secondArgument);
-int32_t CC_THISCALL S4R_EcoActionQueue_AppendAction(EcoActionQueue *self, int32_t actionId, int32_t prNr);
-void CC_THISCALL S4R_EcoActionQueue_ApplySlot7ToKeyedTreeIfPresent(EcoActionQueue *self, EcoKeyedListNode *node);
-void CC_THISCALL S4R_EcoActionQueue_ApplySlot7ToKeyedTree(EcoActionQueue *self, EcoKeyedListNode *node);
-
-EcoActionQueue *CC_THISCALL S4R_EcoActionQueue_Construct(EcoActionQueue *self);
-EcoKeyedListNode *CC_THISCALL S4R_EcoActionQueue_InsertIntoList(EcoActionQueue *self, int32_t prNr, EcoListNode *part, EcoCandidateEntry *entry);
-EcoKeyedListNode *CC_THISCALL S4R_EcoActionQueue_ChooseAlternative(EcoActionQueue *self, EcoNodeListNode *alternatives, EcoCandidateEntry *entry);
 /* 0x198019A0 (thiscall, three stack arguments: the keyed node, maximize, mode; ret 0xC; returns st0): the score of a keyed tree.
  * Slot 1 scores one node; the children's scores are multiplied (mode 1) or added (any other mode) onto 1.0 or 0.0, and the
  * node's own score likewise. Naked: the listing as x87 code, because the value decides what the AI does. */
-double CC_THISCALL S4R_EcoActionQueue_ScoreKeyedNode(EcoActionQueue *self, EcoKeyedListNode *node, int32_t maximize, int32_t mode);
-bool CC_THISCALL S4R_EcoActionQueue_IsCheckedAction(EcoActionQueue *self, int32_t actionId);
+double CC_THISCALL S4R_EcoActionQueue_ScoreKeyedNode(EcoActionQueue *self, EcoKeyedListNode *node, int32_t maximize, int32_t mode)
+    __asm__("s4r_EcoActionQueue_ScoreKeyedNode"); /* a plain name, for the calls in inline assembly */
 
 } /* namespace economyai */
 } /* namespace engine */

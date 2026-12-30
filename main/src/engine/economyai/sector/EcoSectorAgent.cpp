@@ -16,6 +16,7 @@
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/sector/EcoEconomyObject.hpp"
 
 namespace engine::economyai {
 
@@ -43,8 +44,6 @@ using AgentValueFn = uint32_t(CC_THISCALL *)(EcoSectorAgent *agent);
 /* 0x19806BC0 (thiscall on the agent, no arguments; ret 0; returns al). Name not known. */
 using AgentFlagFn = bool(CC_THISCALL *)(EcoSectorAgent *agent);
 
-/* 0x19807C50 (thiscall on the storage's economy object, one argument; ret 4; returns eax). Name not known. */
-using EconomyObjectQueryFn = int32_t(CC_THISCALL *)(void *economyObject, int32_t value);
 
 /* 0x1980DB90 (LimitForCode: thiscall on the storage, one argument, the code; ret 4; returns eax). */
 using StorageLimitForCodeFn = int32_t(CC_THISCALL *)(void *storage, int32_t code);
@@ -368,7 +367,7 @@ bool EcoSectorAgent::ChooseAction()
     case 10: { /* state 43 */
         if (reinterpret_cast<EcoGoalSlots *>(kindThreeRecord)->ContainsInTenSlots(0x2C))
             return false;
-        if (reinterpret_cast<EconomyObjectQueryFn>(static_cast<uintptr_t>(0x19807C50u))(storage->economyObject, 9) != 0)
+        if (static_cast<EcoEconomyObject *>(storage->economyObject)->CheckCode(9) != 0)
             return false;
         if (modeAt30 == 1)
             return false;
