@@ -57,6 +57,7 @@ The CD subdirectory string (empty in the GOG exe, "S4" in Gold+) and the build t
 `throw`, so no type or throw descriptor of the exe is used.
 
 - Engine DLLs, steps 0 and 1: the measure counts the program's imports, file names and virtual calls; the original SoundEngine path and the wipe tables of the replaced DLLs are gone.
+- The Game Channel is dropped and screenshots no longer need `Utility.dll`.
 <!-- notes: tools/independence_doc.py adds one line per step above this comment -->
 
 ## Rules for constants and globals
@@ -123,9 +124,9 @@ inside the DLL, "program" functions of the DLL that `S4Rebuild.exe` imports, "lo
 | BB_Support | mapped for GfxEngine | 0 | 249 | 0 | 1 | 0 |
 | EconomyAI | used | 542 | 876 | 1 | 3 | 0 |
 | GfxEngine | used | 64 | 327 | 79 | 5 | 0 |
-| S4_BBGCClient | used | 427 | 0 | 1 | 0 | 7 |
+| S4_BBGCClient | dropped | 0 | 0 | 0 | 0 | 0 |
 | RTComp | used | 359 | 19 | 0 | 1 | 5 |
-| Utility | for screenshots | 334 | 19 | 0 | 1 | 0 |
+| Utility | replaced | 0 | 19 | 0 | 0 | 0 |
 
 The rises above the first baseline, explained on 2026-12-30: "names" counted the imports by name that had replaced
 references to the exe's import slots (now "program"); BB_Support "open" rose when its hooks went away with its use by
@@ -142,5 +143,7 @@ checks.
   sector storage are C++ (`tools/enginedependence_converted.txt`). Still called by address in the DLL: the library
   routines `0x19808F00`, `0x19808F30`, `0x19810110`, `0x19810170`, `0x19810180`, `0x19810390`, `0x198108F0`, `0x19810CD0`
   (and `0x19811010`, called by them), `0x19814822`/`28` (delete, new), `0x19814840` and `0x19814934` (array helpers).
-- `S4_BBGCClient.dll` is the client of Blue Byte's Game Channel, `RTComp.dll` the run-time compiler the start-up loads,
-  `Utility.dll` writes the JPEG screenshots.
+- The Game Channel is dropped: `S4_BBGCClient.dll`, its client, is not loaded, so a game is recorded in no database and no
+  result is reported; the lobby's Game Channel button still starts Blue Byte's program or web page. Screenshots are
+  written by `util::JpegWriter` instead of `Utility.dll`.
+- `RTComp.dll` is the run-time compiler the start-up loads.

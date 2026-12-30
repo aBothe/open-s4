@@ -631,10 +631,7 @@ bool CGameHost::LoadIni(const char *iniName)
         }
     }
 
-    /* the race of each random-race player is 0; each player of type 0 counts once more in openSlotCount (0x576ACD).
-     * The listing's [ebp+8] is the offset cursor of the PlayerTeam loop, left at 0x80 + 4 * count; proc_create_game writes the
-     * game id there on success, and every other path stores the cursor as m_dbGameId */
-    int32_t procedureGameId = 0x80 + 4 * settings->m_sessionPlayerCount;
+    /* the race of each random-race player is 0; each player of type 0 counts once more in openSlotCount (0x576ACD) */
     for (int32_t slot = 0; slot < settings->m_sessionPlayerCount; ++slot) {
         if (settings->m_isRandomRace[slot] != 0)
             settings->m_race[slot] = 0;
@@ -685,79 +682,9 @@ bool CGameHost::LoadIni(const char *iniName)
         S4R_ListDispatch(this->sendTarget, 0x400, 0);
     }
 
-    /* 0x576CA1: the runtime check; the old BBGC client (0xA31AF0) is deleted, and a new one is created (IAT 0x5C17EC) */
+    /* 0x576CA1: the runtime check. The rest of the original records the game in the Game Channel's database, which is gone:
+     * m_dbGameId stays as it is, as in the original without a server. */
     S4R_CStateLobbyGameSettings_CheckRtCompiler();
-    if (DatabaseConnection() != nullptr) {
-        msvc6::OperatorDelete(DatabaseConnection());
-        DatabaseConnection() = nullptr;
-    }
-    DatabaseConnection() = bbgc_CreateBBGCClient();
-
-    /* the exit of 0x576F77: m_dbGameId = the game id of proc_create_game (the listing's [ebp+8]) when it is above 0, else 0 */
-    const auto storeProcedureGameId = [&]() {
-        settings->m_dbGameId = procedureGameId > 0 ? procedureGameId : 0;
-    };
-
-    if (DatabaseConnection() == nullptr) {
-        /* 0x576CD1: no client; the error is traced. A host goes to the store of the game id (0x576CE9 to 0x576F71). */
-        BBSupportTracePrint(1, "BBGC: Error opening connection to ProcServer!"); /* "BBGC: Error opening connection to ProcServer!" */
-        if (this->isHost != 0)
-            storeProcedureGameId();
-        return true;
-    }
-
-    /* 0x576DD0: the connection to the proc server: vfunc slot 1 (offset 4) with the client, the ProcedureServer text (or the
-     * empty string) and the port (procedureServerPort). Failure: trace, and the end without the store (0x576FE6). */
-    void *bbgc = DatabaseConnection();
-    if (reinterpret_cast<uint8_t (CC_STDCALL *)(void *, const char *, uint32_t)>(VFUNC(bbgc, 1))(
-            bbgc, TextOrEmpty(settings->m_2ec.ptr), settings->procedureServerPort) == 0) {
-        BBSupportTracePrint(1, "BBGC: Error opening connection to ProcServer!"); /* "BBGC: Error opening connection to ProcServer!" */
-        return true;
-    }
-
-    /* 0x576E81: login: vfunc slot 2 (offset 8) with the client and the SessionID text (m_2dc). Failure: trace, end. */
-    if (reinterpret_cast<uint8_t (CC_STDCALL *)(void *, const char *)>(VFUNC(bbgc, 2))(bbgc, TextOrEmpty(settings->m_2dc.ptr)) == 0) {
-        BBSupportTracePrint(1, "BBGC: Error login to ProcServer!"); /* "BBGC: Error login to ProcServer!" */
-        return true;
-    }
-
-    /* 0x576CDE: a client (not a host) goes to the end; a savegame goes to the store of the game id (0x576F77) */
-    if (this->isHost == 0)
-        return true;
-    if (settings->m_isSavegame != 0) {
-        storeProcedureGameId();
-        return true;
-    }
-
-    /* 0x576D09: the game name (narrowName) is copied into sqlEscaped with ' replaced by " (at most 0x400 characters) */
-    char sqlEscaped[0x400];       /* [ebp-0x163C] */
-    char sqlStatement[0x400];     /* [ebp-0x1A3C] */
-    for (uint32_t index = 0; index < 0x400; ++index) {
-        const char character = narrowName[index];
-        sqlEscaped[index] = character;
-        if (character == 0)
-            break;
-        if (character == '\'')
-            sqlEscaped[index] = '"';
-    }
-
-    /* 0x576D32: the map file test: vfunc slot 8 (offset 0x20) of the object at 0x65D6D0, with &m_mapFile and 0; the value is
-     * 1 when it is false, 2 when it is true (0x576D48) */
-    CRandomMaps *const mapObject = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
-    const uint8_t mapFileTest = mapObject->CallSlot8(&settings->m_mapFile, 0);
-    const int32_t mapFileTestValue = mapFileTest != 0 ? 2 : 1;
-
-    /* the statement: "{ ? = CALL proc_create_game( '%s', %d, %d, %d, %d, %d, %d, %d, %d, '' ) }" with the escaped name, 3, 0,
-     * the test value, IsClanGame (m_usePlayerName2), the ladder flag (isLadderGame), 0, 0 and m_mapChecksum (0x576D83..0x576D8F) */
-    crt_sprintf(sqlStatement, "{ ? = CALL proc_create_game( '%s', %d, %d, %d, %d, %d, %d, %d, %d, '' ) }", sqlEscaped, 3, 0, mapFileTestValue, settings->m_usePlayerName2 != 0 ? 1 : 0,
-                settings->isLadderGame != 0 ? 1 : 0, 0, 0, settings->m_mapChecksum);
-
-    /* proc_create_game: vfunc slot 3 (offset 0xC) with the client, the statement and &game id (listing [ebp+8]); the
-     * game id is stored in any case (0x576F6F), an error is traced first (0x576DB6) */
-    bbgc = DatabaseConnection();
-    if (reinterpret_cast<uint8_t (CC_STDCALL *)(void *, const char *, int32_t *)>(VFUNC(bbgc, 3))(bbgc, sqlStatement, &procedureGameId) == 0)
-        BBSupportTracePrint(1, "BBGC: Error for proc_create_game!"); /* "BBGC: Error for proc_create_game!" */
-    storeProcedureGameId();
     return true;
 }
 

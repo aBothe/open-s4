@@ -39,10 +39,6 @@ void PushMessageBoxThen(int textId, GameStateFactory nextFactory, int nextParam)
 
 /* the statement of the database report (0x664078, the original's format), its argument "Team" (0x6640C0) and the two traces
    (0x664044 and 0x664004) */
-const char kPlayerClanStatement[] = "{ ? = CALL proc_addtogame_playerclan( %d, %d, %d, 1, '%s', %d, '' ) }";
-const char kPlayerClanTeam[]      = "Team";
-const char kPlayerClanFailed[]    = "BBGC: Error executing of proc_add_to_playerclan!";
-const char kPlayerClanResult[]    = "BBGC: Error occured during proc_add_to_playerclan for host: %d!";
 
 /* the tail of 0x57A970 and 0x57A5C0: the message stacks are made again for the session. A block of 0x65C bytes (game_new) is
    set up by CMessageStacks::Construct (0x57DCF0) with the session's player count, the second argument
@@ -119,34 +115,11 @@ bool game::net::CGameHost::OnStacksResetAndSend3F9(const void *)
 }
 
 /* 0x579260 (handler table slot 0x20; thiscall, one stack argument that is not read; ret 4; al = 0, always false): the send target
-   gets 0x406 (S4R_ListForward, 0). Then, unless the settings' flag +0x4A7 is zero or the game is a loaded save (+0x294), the slot of
-   the host address is the first index i with m_address[i] == m_hostAddress (no bound: a bug of the original, kept). The statement
-   proc_addtogame_playerclan gets m_dbGameId, m_dbPlayerId[i], m_race[i], "Team" and m_slot[i] (crt sprintf, 0x400 bytes). The
-   database connection (+0xA31AF0; without one the function ends) gets it through its slot 3 (stdcall: connection, statement, result).
-   A failed call is traced, and a nonzero result is traced with its number. The name is a guess. */
+   gets 0x406 (S4R_ListForward, 0). The original then records the player in the Game Channel's database, which is gone. The
+   name is a guess. */
 bool game::net::CGameHost::OnReportPlayerClan(const void *)
 {
     S4R_ListForward(sendTarget, 0x406u, 0u);
-    game::CGameSettings *const settings = game::CGameSettings::Current();
-    if (settings->m_4a7 == 0 || settings->m_isSavegame != 0)
-        return false;
-    int32_t index = 0;
-    while (settings->m_address[index] != settings->m_hostAddress) /* the original's search has no bound (kept) */
-        ++index;
-    char sql[0x400];
-    crt_sprintf(sql, kPlayerClanStatement, settings->m_dbGameId, settings->m_dbPlayerId[index], settings->m_race[index],
-                kPlayerClanTeam, settings->m_slot[index]);
-    void *const db = DatabaseConnection();
-    if (db == nullptr)
-        return false;
-    int  result = 0;
-    const bool ok = ((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(db, 3))(db, sql, &result);
-    if (!ok) {
-        BBSupportTracePrintF(1, kPlayerClanFailed);
-        return false;
-    }
-    if (result != 0)
-        BBSupportTracePrintF(1, kPlayerClanResult, result);
     return false;
 }
 

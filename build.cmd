@@ -94,12 +94,11 @@ rem the program's own imports from MSVCRT and MSVCP60 (main\imports\*.def, src\m
 rem and from the game's DLLs that are not replaced
 %ZIG% dlltool -m i386 -d main\imports\gfxengine.def -l build\obj\gfxengine_game.lib || exit /b 1
 %ZIG% dlltool -m i386 -d main\imports\economyai.def -l build\obj\economyai_game.lib || exit /b 1
-%ZIG% dlltool -m i386 -d main\imports\s4_bbgcclient.def -l build\obj\s4_bbgcclient_game.lib || exit /b 1
 rem LineDDA is not in Zig's gdi32 import library
 %ZIG% dlltool -m i386 -d main\imports\gdi32.def -l build\obj\gdi32_game.lib || exit /b 1
 %ZIG% rc /:auto-includes none /i build\generated /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
 %ZIG% c++ %LDFLAGS% -Wl,--subsystem,windows -Wl,--image-base=0x10000000 -o build\S4Rebuild.exe @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\launcher.res build\obj\msvcrt_game.lib build\obj\msvcp60_game.lib ^
-    build\obj\gfxengine_game.lib build\obj\economyai_game.lib build\obj\s4_bbgcclient_game.lib build\obj\gdi32_game.lib ^
+    build\obj\gfxengine_game.lib build\obj\economyai_game.lib build\obj\gdi32_game.lib ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32 -lshell32 || exit /b 1
 rem the header fields of S4_Main.exe that the linker does not set (no DEP, 1 MB stack, not large-address-aware)
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch_pe.ps1 -Path build\S4Rebuild.exe || exit /b 1

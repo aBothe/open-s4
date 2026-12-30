@@ -24,10 +24,6 @@
 namespace {
 
 /* the statement of the database report (0x664420) and its texts (0x6640C0 "Team", 0x664044, 0x6643DC) */
-const char kJoinClanStatement[] = "{ ? = CALL proc_addtogame_playerclan( %d, %d, %d, 0, '%s', %d, '' ) }";
-const char kJoinClanTeam[]      = "Team";
-const char kJoinClanFailed[]    = "BBGC: Error executing of proc_add_to_playerclan!";
-const char kJoinClanResult[]    = "BBGC: Error occured during proc_add_to_playerclan for a player: %d!";
 
 /* 0x572ED0 (thiscall, two stack arguments: the address, then the slot; ret 8; not rebuilt): the client list takes the address for
    the slot (its name is a guess; the function grows the vector and copies the clients with exception frames) */
@@ -108,28 +104,6 @@ bool game::net::CGameHost::OnJoinRecordFromClient(const void *message)
             uint16_t acceptKind = 0x409;
             net->SendPacket(sender, 0xC21u, &acceptKind, 2, 1, 1);
             S4R_Trace("CGameHost: RegConnect IP %s", net->StoreAddressAndConvert(sender));
-
-            /* the slot of the sender for the statement: the first of the nine entries with its address; the index 8 gives 0
-               and no entry gives 9, which reads the next array (the original does the same) */
-            uint32_t slot = 0;
-            while (slot < 9 && static_cast<uint32_t>(settings->m_address[slot]) != sender)
-                ++slot;
-            if (slot == 8)
-                slot = 0;
-
-            char statement[0x400];
-            crt_sprintf(statement, kJoinClanStatement, settings->m_dbGameId, settings->m_dbPlayerId[slot],
-                        settings->m_race[slot], kJoinClanTeam, settings->m_slot[slot]);
-            void *const database = DatabaseConnection();
-            if (database != nullptr) {
-                int result = 0;
-                const bool executed =
-                    ((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(database, 3))(database, statement, &result);
-                if (!executed)
-                    BBSupportTracePrintF(1, kJoinClanFailed);
-                else if (result != 0)
-                    BBSupportTracePrintF(1, kJoinClanResult, result);
-            }
         }
     }
 

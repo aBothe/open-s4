@@ -11,7 +11,7 @@ State of 2026-12-30; measure again with the tools named in [docs/independence.md
 
 - **`S4_Main.exe`:** no code, data address or constant of it is used, and no rebuilt code calls a function of it that is not rebuilt.
 - **Replaced DLLs:** EventEngine, GuiEngine2, MapAccess, MapGenerator, SoundEngine, VideoEngine (over `binkw32.dll`). BB_Support is still mapped, for one import of GfxEngine.
-- **DLLs still used:** GfxEngine (most of it rebuilt as hooks), EconomyAI (partly C++), S4_BBGCClient, RTComp, Utility.
+- **DLLs still used:** GfxEngine (most of it rebuilt as hooks), EconomyAI (partly C++), RTComp.
 - **Open:** the two DLLs above and the three small ones, the imports of `msvcrt.dll` and `msvcp60.dll`, class clean-up.
 - **Works end to end:** menus, campaigns into a mission and back over the statistics, the running game, save and load, random maps. What no run has reached: [docs/open-points.md](docs/open-points.md).
 

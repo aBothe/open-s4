@@ -157,29 +157,6 @@ MsvcString *CGameHost::AddressText(MsvcString *out, unsigned addr)
     return out;
 }
 
-/* 0x57BC80 (ret 4): report the result of the game to the game database (BBGC), then forget the connection */
-bool CGameHost::SendGameResult(int value)
-{
-    if (!game::CGameSettings::Current()->m_dbGameId || !CGameHost::DatabaseConnection())
-        return true;
-    BBSupportTracePrint(1, "BBGC: Sending game result to database!");
-    int  team = game::CGameSettings::Current()->m_dbPlayerId[(signed char)game::CGameSettings::Current()->m_localPlayerIndex];
-    char sql[0x400];
-    crt_sprintf(sql, "{ ? = CALL proc_add_game_result( %d, %d, %d, %d, '' ) }", game::CGameSettings::Current()->m_dbGameId, team, team, value);
-    S4R_Trace(sql); /* bug of the original kept: the statement is the trace's format */
-    int  result;
-    bool ok = ((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(CGameHost::DatabaseConnection(), 3))(CGameHost::DatabaseConnection(), sql, &result);
-    if (!ok) {
-        BBSupportTracePrint(1, "BBGC: Error for proc_add_game_result!");
-        return true;
-    }
-    if (result)
-        BBSupportTracePrintF(1, "BBGC: Error for proc_add_game_result, result: %d!", result);
-    operator delete(CGameHost::DatabaseConnection());
-    CGameHost::DatabaseConnection() = NULL;
-    return true;
-}
-
 /* 0x57A0E0 (ret 8): a command to the players of the mask. As host it is sent to the other human players
    (packet 0x40F: the event's first 0x20 bytes and its payload) unless a computer player sent it; the local
    player gets it as an event. */
@@ -248,15 +225,6 @@ bool CGameHost::DropPlayer(unsigned addr)
             break;
         }
     }
-    if (CGameHost::DatabaseConnection()) {
-        char sql[0x400];
-        crt_sprintf(sql, "{ ? = CALL proc_delgame_player( %d, %d, -1, '' ) }", game::CGameSettings::Current()->m_dbGameId, game::CGameSettings::Current()->m_dbPlayerId[i]);
-        int  result;
-        if (!((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(CGameHost::DatabaseConnection(), 3))(CGameHost::DatabaseConnection(), sql, &result))
-            BBSupportTracePrintF(1, "BBGC: Error executing of proc_delgame_player!");
-        else if (result)
-            BBSupportTracePrintF(1, "BBGC: Error occured during proc_delgame_player for host: %d!", result);
-    }
     S4R_Trace("GameHost.cpp: Message stack index#%d set to AI in Tick %d!", (int)i, Tick2());
     if (!clients->Remove((unsigned)game::CGameSettings::Current()->m_address[i]))
         S4R_Trace("GameHost.cpp: Player index#%d could not be removed from client list!", (int)i);
@@ -285,7 +253,6 @@ bool CC_THISCALL S4R_CGameHost_TickReady(CGameHost *self, uint8_t commit)
 }
 int CC_THISCALL S4R_CGameHost_Tick(CGameHost *self) { return self->Tick(); }
 bool CC_THISCALL S4R_CGameHost_IsLocalAddress(CGameHost *self, unsigned addr) { return self->IsLocalAddress(addr); }
-bool CC_THISCALL S4R_CGameHost_SendGameResult(CGameHost *self, int value) { return self->SendGameResult(value); }
 /* the original ends in a jump to the engine's slot 4 (plain ret); here its body is called directly (tools/checkrets.py) */
 uint32_t CC_THISCALL S4R_CGameHost_LocalAddress(CGameHost *self)
 {

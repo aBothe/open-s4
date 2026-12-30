@@ -143,15 +143,6 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
         unsigned text = ev->lParam;
         CTextMsgHandler::ShowMessage(text ? (int)(text >> 16) : 0x78E, color, 1);
     }
-    /* the session value of the first player in the winning team */
-    int value = 0, team = *(int *)(me + 0x58) - 1;
-    for (int i = 0; i < ::game::CPlayerManager::NumPlayers(); i++) {
-        if (::game::CGameSettings::Current()->m_team[i] == team) {
-            value = ::game::CGameSettings::Current()->m_dbPlayerId[i];
-            break;
-        }
-    }
-    ((CGameHost *)NetSession())->SendGameResult(value);
     ::game::statistics::CStatistic::Instance().CopyStartValues();
 }
 

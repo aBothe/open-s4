@@ -179,7 +179,7 @@ what would settle it. "Listing only" means it was compared with the disassembly 
   (`engine/economyai/EconomyAIHooks.cpp`). Not ported: the library routines and helpers it still calls by address
   (`independence.md`). SEH frames are not reproduced. Class and member names are guesses; `EcoDecisionPlanner` and
   `EcoSectorPlanner` should be checked for being one class.
-- **S4_BBGCClient.dll, RTComp.dll, Utility.dll:** nothing rebuilt. **BB_Support.dll:** only GfxEngine uses it.
+- **RTComp.dll:** nothing rebuilt. **BB_Support.dll:** only GfxEngine uses it.
 - **Replaced DLLs**, what the comparisons did not cover:
   - Sound (`engine/audio`): no test checks the output or the fades, and no run without a sound device was made. Voice
     chat is not provided.

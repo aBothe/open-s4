@@ -129,15 +129,15 @@
   "imports": 1,
   "functions": 427,
   "hooked": 0,
-  "open": 427,
+  "open": 0,
   "data": 36684,
   "resources": 0,
   "addresses": 0,
   "slots": 0,
   "names": 0,
-  "program": 1,
+  "program": 0,
   "loads": 0,
-  "calls": 7
+  "calls": 0
  },
  "RTComp": {
   "imports": 0,

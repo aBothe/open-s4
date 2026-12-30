@@ -107,11 +107,8 @@ public:
     bool  SendMessagePairA(uint32_t flag);
     /* 0x5795E0 (thiscall, one stack argument: flag; ret 4): sends 0x3F8 when flag is nonzero, else 0x3F0; returns true */
     bool  SendMessagePairB(uint32_t flag);
-    bool  SendGameResult(int value);                       /* 0x57bc80 (ret 4): to the game database (BBGC) */
     /* 0x5754c0 (thiscall, one stack argument: the ini file name; ret 4; returns al = 1): reads the net game ini file */
     bool  LoadIni(const char *iniName);
-    /* the game database connection (BBGC), or NULL: the pointer variable at 0xA31AF0 (reference: the session assigns it) */
-    static void *&DatabaseConnection() { static void *connection; return connection; } /* 0xA31AF0 */
     /* the timeouts of the host, in milliseconds, and the ratio threshold of the sync test. Names are by use (the readers are the
        functions named in their comments in CGameHost_Session.cpp; no string or RTTI names them). */
     /* login: the give-up count is this value / 1000 retries of one second (0xA31BD0) */
@@ -421,7 +418,6 @@ void CC_THISCALL S4R_CGameHost_SendAsyncMessage(game::net::CGameHost *self, engi
 int  CC_THISCALL S4R_CGameHost_Tick2(game::net::CGameHost *self);
 int  CC_THISCALL S4R_CGameHost_Tick(game::net::CGameHost *self);
 bool CC_THISCALL S4R_CGameHost_IsLocalAddress(game::net::CGameHost *self, unsigned addr);
-bool CC_THISCALL S4R_CGameHost_SendGameResult(game::net::CGameHost *self, int value);
 engine::CEvn_Logic *CC_THISCALL S4R_CGameHost_NextEvent(game::net::CGameHost *self, engine::CEvn_Logic *out); /* 0x57a2f0 (ret 4) */
 game::net::CGameHost::QueueNode **CC_THISCALL S4R_CGameHost_EraseQueueNode(game::net::CGameHost *self, game::net::CGameHost::QueueNode **out,
                                                                           game::net::CGameHost::QueueNode *node); /* 0x57c070 (ret 8) */
