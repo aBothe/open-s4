@@ -1,11 +1,9 @@
 /*
  * EcoSectorStorage_Kinds.cpp - two members of EcoSectorStorage in EconomyAI.dll: ScoreRecordsForCode (0x1980EDF0) and
  * UpdateKindSevenNodes (0x1980F860). Each body follows its listing branch by branch. The evaluator is the exe's eco manager
- * (IAIEcoManager). Callees outside the ported code are called by address through the
- * aliases below.
+ * (IAIEcoManager).
  */
 #include "msvc6.h"
-#include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNodeKind.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
@@ -25,7 +23,6 @@ constexpr int32_t kRecordKindFive = 5;
 constexpr int32_t kRecordKindSix = 6;
 constexpr int32_t kCodeExcludedFromScore = 0x2E;
 constexpr int32_t kEvaluatorSlotPlusTwo = 2;
-constexpr int32_t kStateFlagKindSevenNode = 3;
 constexpr int32_t kLinkedNodeFlagValue = 1;
 constexpr int32_t kScoreKeyOffsetBase = 0x0F;
 
@@ -130,7 +127,7 @@ int32_t EcoSectorStorage::ScoreRecordsForCode(int32_t code, int32_t first, int32
 /* 0x1980F860 (thiscall, one argument: value; ret 4):
  *   slot13(evaluator, value, &secondOut, &firstOut) (the outs are not read back);
  *   for (index = 0; index < list.count; ++index) { node = list.FindByIndex(index); if (node.kind == 7) {
- *       node.stateFlag = 3; SetNodeStateFromFlag(node.linkedId, 1) (0x1980F5B0 on this object); } }
+ *       node.subKind = 3; SetNodeStateFromFlag(node.storedValue, 1) (0x1980F5B0 on this object); } }
  *   FindRecordByKind(6)->planRequested = 1;
  * The name is a guess from these steps. */
 void EcoSectorStorage::UpdateKindSevenNodes(int32_t value)
@@ -140,33 +137,19 @@ void EcoSectorStorage::UpdateKindSevenNodes(int32_t value)
     parent->evaluatorObject->Slot13(value, &secondOut, &firstOut);
 
     for (int32_t index = 0; index < records->count; ++index) {
-        EcoNode *node = reinterpret_cast<EcoNode *>(records->FindByIndex(index));
-        if (node->kind == EcoNodeKindSeven) {
-            node->stateFlag = kStateFlagKindSevenNode;
+        EcoSectorRecord *record = static_cast<EcoSectorRecord *>(records->FindByIndex(index));
+        if (record->kind == EcoNodeKindSeven) {
+            record->subKind = EcoSectorRecord::kExcludedSubKind;
             /* the registry's SetNodeStateFromFlag runs on this object in the original: its +0x04 is the same list */
-            reinterpret_cast<EcoNodeRegistry *>(this)->SetNodeStateFromFlag(node->linkedId,
+            reinterpret_cast<EcoNodeRegistry *>(this)->SetNodeStateFromFlag(record->storedValue,
                                                                             static_cast<uint8_t>(kLinkedNodeFlagValue));
         }
     }
 
     /* bug of the original kept: without a kind 6 record the flag write is to address 0x4C (an access violation there too) */
-    EcoSectorRecord *kindSixRecord = FindRecordByKind(kRecordKindSix);
-    static_cast<EcoPackedKeyList *>(kindSixRecord)->planRequested = 1;
-}
-
-/* Thunks: the original calling convention and ret N of each entry. */
-
-void CC_THISCALL S4R_EcoSectorStorage_UpdateKindSevenNodes(EcoSectorStorage *self, int32_t value)
-{
-    self->UpdateKindSevenNodes(value);
-    S4R_NO_TAIL_JUMP();
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_ScoreRecordsForCode(EcoSectorStorage *self, int32_t code, int32_t first, int32_t second)
-{
-    const int32_t result = self->ScoreRecordsForCode(code, first, second);
-    S4R_NO_TAIL_JUMP();
-    return result;
+    EcoPackedKeyList *kindSix = static_cast<EcoPackedKeyList *>(FindRecordByKind(kRecordKindSix));
+    asm volatile("" : "+r"(kindSix)); /* the compiler must not assume the pointer is not null */
+    kindSix->planRequested = 1;
 }
 
 } /* namespace engine::economyai */

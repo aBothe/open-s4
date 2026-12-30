@@ -66,25 +66,5 @@ uint32_t EcoSectorPlanner::DestroyBody()
 }
 
 /* Hook entry points: the original calling conventions, the members above do the work. */
-EcoSectorPlanner *CC_THISCALL S4R_EcoSectorPlanner_Construct(EcoSectorPlanner *self, EcoSectorContext *context, int32_t variant)
-{
-    EcoSectorPlanner *result = self->Construct(context, variant);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoSectorPlanner_ConfigureIndexPairs(EcoSectorPlanner *self, int32_t value)
-{
-    self->ConfigureIndexPairs(value);
-    S4R_NO_TAIL_JUMP();
-}
-
-uint32_t CC_THISCALL S4R_EcoSectorPlanner_DestroyBody(EcoSectorPlanner *self)
-{
-    uint32_t result = self->DestroyBody();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace economyai */
 } /* namespace engine */

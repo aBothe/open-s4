@@ -1,7 +1,7 @@
 /*
  * EcoStoragePointScoring.cpp - 0x1980E8B0, 0x1980EAC0 and 0x198141B0 of EconomyAI.dll (see the header). The exception
- * frame of 0x1980E8B0 is not reproduced. Original calls left, by address: 0x19809C00, 0x1980B900,
- * 0x19810FF0, 0x198108F0.
+ * frame of 0x1980E8B0 is not reproduced. The library vector insert (0x198108F0) is called
+ * by address.
  */
 #include <stdint.h>
 #include "msvc6.h"
@@ -17,10 +17,6 @@ namespace engine::economyai {
 
 namespace {
 
-/* 0x1980B900 (thiscall: key2C; ret 4) */
-using FindKind5Fn = EcoSectorRecord *(CC_THISCALL *)(EcoSectorStorage *storage, int32_t key2C);
-/* 0x19810FF0 (thiscall: flags; ret 4): the scalar deleting destructor of EcoRecord */
-using DestructRecordFn = void(CC_THISCALL *)(EcoRecord *record, int32_t flags);
 /* 0x198108F0 (thiscall on the vector: position, count, value; ret 0xC): insert of the vector of EcoRecord */
 using InsertRecordsFn = void(CC_THISCALL *)(msvc6::Vector<EcoRecord> *vector, EcoRecord *position, uint32_t count,
                                             const EcoRecord *value);
@@ -68,7 +64,7 @@ int32_t Sum(int32_t left, int32_t right)
 int32_t ScoreNearTargets(EcoSectorStorage &storage, int32_t product, int32_t x, int32_t y)
 {
     int32_t total = 0;
-    const EcoSectorRecord *const record = reinterpret_cast<FindKind5Fn>(0x1980B900u)(&storage, product);
+    const EcoSectorRecord *const record = storage.FindKind5ByKey2C(product);
     if (record != nullptr) {
         for (int32_t index = 0; index < static_cast<int32_t>(TargetsOf(record)->zeroedFieldA); ++index) {
             /* no null test, as in the original */
@@ -92,7 +88,7 @@ int32_t ScoreNearTargets(EcoSectorStorage &storage, int32_t product, int32_t x, 
  * code's row */
 int32_t ScoreLastTarget(EcoSectorStorage &storage, int32_t code, int32_t product, int32_t x, int32_t y)
 {
-    const EcoSectorRecord *const record = reinterpret_cast<FindKind5Fn>(0x1980B900u)(&storage, product);
+    const EcoSectorRecord *const record = storage.FindKind5ByKey2C(product);
     if (record == nullptr)
         return 0;
     int32_t value = 0;
@@ -181,7 +177,7 @@ int32_t EcoStoragePointScoring::CollectScoredRecords(EcoSectorStorage &storage, 
     EcoRecord *const first = output->first;
     EcoRecord *const oldLast = output->last;
     for (EcoRecord *record = first; record != oldLast; ++record)
-        reinterpret_cast<DestructRecordFn>(0x19810FF0u)(record, 0);
+        record->ScalarDeletingDestructor(0);
     output->last = first;
 
     if (count > 0) {
@@ -226,32 +222,6 @@ int32_t EcoStoragePointScoring::ReleaseEntries(msvc6::Vector<EcoIndexPair> &entr
     entries.last = nullptr;
     entries.end = nullptr;
     return 0;
-}
-
-int32_t CC_THISCALL S4R_EcoStoragePointScoring_CollectScoredRecords(EcoSectorStorage *self, int32_t code,
-                                                                    const EcoRecord *sources, int32_t unused,
-                                                                    msvc6::Vector<EcoRecord> *output, int32_t count,
-                                                                    int32_t unusedLast)
-{
-    const int32_t result =
-        EcoStoragePointScoring::CollectScoredRecords(*self, code, sources, unused, output, count, unusedLast);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoStoragePointScoring_ScorePoint(EcoSectorStorage *self, int32_t code, int32_t packedPoint,
-                                                          int32_t unused, int32_t scale)
-{
-    const int32_t result = EcoStoragePointScoring::ScorePoint(*self, code, packedPoint, unused, scale);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoStoragePointScoring_ReleaseEntries(msvc6::Vector<EcoIndexPair> *self)
-{
-    const int32_t result = EcoStoragePointScoring::ReleaseEntries(*self);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

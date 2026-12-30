@@ -31,15 +31,6 @@ public:
     static int32_t ReleaseEntries(msvc6::Vector<EcoIndexPair> &entries);
 };
 
-/* hook thunks: the original calling convention and ret N */
-int32_t CC_THISCALL S4R_EcoStoragePointScoring_CollectScoredRecords(EcoSectorStorage *self, int32_t code,
-                                                                    const EcoRecord *sources, int32_t unused,
-                                                                    msvc6::Vector<EcoRecord> *output, int32_t count,
-                                                                    int32_t unusedLast);
-int32_t CC_THISCALL S4R_EcoStoragePointScoring_ScorePoint(EcoSectorStorage *self, int32_t code, int32_t packedPoint,
-                                                          int32_t unused, int32_t scale);
-int32_t CC_THISCALL S4R_EcoStoragePointScoring_ReleaseEntries(msvc6::Vector<EcoIndexPair> *self);
-
 } /* namespace engine::economyai */
 
 #endif

@@ -1,7 +1,6 @@
 /*
  * EcoStorageUpdate.cpp - 0x1980F950 and 0x1980FD10 of EconomyAI.dll (see the header). The exception frames are not
- * reproduced. Original calls left, by address: 0x1980BA80, 0x1980CF30, 0x1980B930, 0x1980B9C0, 0x1980B840, 0x1980B8B0,
- * 0x1980F860.
+ * reproduced.
  */
 #include <stdint.h>
 #include "msvc6.h"
@@ -20,18 +19,6 @@ namespace {
 
 using game::ecosector::IAIEcoManager;
 
-/* 0x1980BA80 (thiscall: x, y; ret 8) */
-using FindKind9ByPointFn = EcoSectorRecord *(CC_THISCALL *)(EcoSectorStorage *storage, int32_t x, int32_t y);
-/* 0x1980CF30 (thiscall: key2C, new key2C, new key30; ret 0xC) */
-using ReplaceKind2KeysFn = void(CC_THISCALL *)(EcoSectorStorage *storage, int32_t key2C, int32_t newKey2C, int32_t newKey30);
-/* 0x1980B930 and 0x1980B9C0 (thiscall: two keys; ret 8) */
-using FindByTwoKeysFn = EcoSectorRecord *(CC_THISCALL *)(EcoSectorStorage *storage, int32_t first, int32_t second);
-/* 0x1980B8B0 (thiscall: kind; ret 4) */
-using FindByKindFn = EcoSectorRecord *(CC_THISCALL *)(EcoSectorStorage *storage, int32_t kind);
-/* 0x1980B840 (thiscall: record; ret 4) */
-using AddRecordFn = void(CC_THISCALL *)(EcoSectorStorage *storage, void *record);
-/* 0x1980F860 (thiscall: value; ret 4) */
-using UpdateKindSevenFn = void(CC_THISCALL *)(EcoSectorStorage *storage, int32_t value);
 /* slot 2 of the manager's event queue (stdcall: queue, out event, count) */
 using NextEventFn = uint8_t(CC_STDCALL *)(void *queue, EcoStorageUpdate::ManagerEvent *event, int32_t count);
 
@@ -83,18 +70,17 @@ bool HandleBuildingAdded(EcoSectorStorage &storage, int32_t id)
     uint32_t x = 0;
     int32_t y = 0;
     Manager(storage)->Slot13(static_cast<uint32_t>(id), &x, &y);
-    EcoSectorRecord *const marker =
-        reinterpret_cast<FindKind9ByPointFn>(0x1980BA80u)(&storage, static_cast<int32_t>(x), y);
+    EcoSectorRecord *const marker = storage.FindKind9ByPackedPoint(static_cast<int32_t>(x), y);
     if (marker != nullptr) {
         EcoTransportJob *const job = static_cast<EcoTransportJob *>(marker);
-        reinterpret_cast<ReplaceKind2KeysFn>(0x1980CF30u)(&storage, job->buildingId, id, 2);
+        storage.ReplaceKind2Keys(job->buildingId, id, 2);
         job->buildingId = id;
         job->buildingState = 2;
         job->step = 4;
     }
 
     const int32_t product = static_cast<int32_t>(Manager(storage)->Slot18(static_cast<uint32_t>(id)));
-    if (reinterpret_cast<FindByTwoKeysFn>(0x1980B930u)(&storage, id, 2) != nullptr)
+    if (storage.FindKind2ByKeys2CAnd30(id, 2) != nullptr)
         return true;
     const int32_t row = EcoProductionTable::RowIndexTable()[product + storage.kind * EcoProductionTable::kProductIdCount];
     if (EcoProductionTable::Record(row).unknown38 == 0)
@@ -105,7 +91,7 @@ bool HandleBuildingAdded(EcoSectorStorage &storage, int32_t id)
         block != nullptr
             ? ::new (block) EcoModeTask(id, 2, product, static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + x), 0)
             : nullptr;
-    reinterpret_cast<AddRecordFn>(0x1980B840u)(&storage, task);
+    storage.AddRecord(task);
     return true;
 }
 
@@ -116,13 +102,13 @@ bool HandleBuildingLost(EcoSectorStorage &storage, int32_t id)
         return false;
     if (!IsOwnId(storage, id))
         return false;
-    EcoSectorRecord *const marker = reinterpret_cast<FindByTwoKeysFn>(0x1980B9C0u)(&storage, id, 2);
+    EcoSectorRecord *const marker = storage.FindKind9ByKeys30And34(id, 2);
     if (marker != nullptr) {
         EcoTransportJob *const job = static_cast<EcoTransportJob *>(marker);
         job->step = 7;
         job->buildingState = 3;
     }
-    reinterpret_cast<ReplaceKind2KeysFn>(0x1980CF30u)(&storage, id, id, 3);
+    storage.ReplaceKind2Keys(id, id, 3);
     return true;
 }
 
@@ -132,12 +118,12 @@ bool HandleRecordFinished(EcoSectorStorage &storage, int32_t id)
     if (!IsOwnId(storage, id))
         return false;
     int32_t secondKey = EcoSectorRecord::kExcludedSubKind;
-    EcoSectorRecord *const marker = reinterpret_cast<FindByTwoKeysFn>(0x1980B9C0u)(&storage, id, 2);
+    EcoSectorRecord *const marker = storage.FindKind9ByKeys30And34(id, 2);
     if (marker != nullptr) {
         secondKey = 2;
         marker->subKind = EcoSectorRecord::kExcludedSubKind;
     }
-    EcoSectorRecord *const record = reinterpret_cast<FindByTwoKeysFn>(0x1980B930u)(&storage, id, secondKey);
+    EcoSectorRecord *const record = storage.FindKind2ByKeys2CAnd30(id, secondKey);
     if (record != nullptr)
         record->subKind = EcoSectorRecord::kExcludedSubKind;
     return true;
@@ -157,9 +143,9 @@ bool HandleEvent(EcoSectorStorage &storage, const EcoStorageUpdate::ManagerEvent
     case kEventKind2Check:
         if (!IsOwnId(storage, id))
             return false;
-        return reinterpret_cast<FindByTwoKeysFn>(0x1980B930u)(&storage, id, 3) != nullptr;
+        return storage.FindKind2ByKeys2CAnd30(id, 3) != nullptr;
     case kEventMarkKind8: {
-        EcoSectorRecord *const record = reinterpret_cast<FindByKindFn>(0x1980B8B0u)(&storage, 8);
+        EcoSectorRecord *const record = storage.FindRecordByKind(8);
         if (!IsOwnId(storage, id))
             return false;
         if (record != nullptr) {
@@ -170,7 +156,7 @@ bool HandleEvent(EcoSectorStorage &storage, const EcoStorageUpdate::ManagerEvent
     case kEventUpdateKindSeven:
         if (!IsOwnId(storage, id))
             return false;
-        reinterpret_cast<UpdateKindSevenFn>(0x1980F860u)(&storage, id);
+        storage.UpdateKindSevenNodes(id);
         return true;
     case kEventAmounts:
         /* the result of the call is not used; neither is the one of slot 33 */
@@ -267,20 +253,6 @@ bool EcoStorageUpdate::ProcessManagerEvents(EcoSectorStorage &storage)
             handled = true;
     }
     return handled;
-}
-
-bool CC_THISCALL S4R_EcoStorageUpdate_GiveAmountsToUnit(EcoSectorStorage *self, int32_t firstAmounts, int32_t secondAmounts)
-{
-    const bool result = EcoStorageUpdate::GiveAmountsToUnit(*self, firstAmounts, secondAmounts);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoStorageUpdate_ProcessManagerEvents(EcoSectorStorage *self)
-{
-    const bool result = EcoStorageUpdate::ProcessManagerEvents(*self);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

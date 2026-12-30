@@ -36,14 +36,4 @@ uint32_t EcoWeightedMatches::Sum(int32_t kind, int32_t value, uint32_t unusedThi
     return sum;
 }
 
-/* ---- thunk: original calling convention and ret N ---- */
-
-uint32_t CC_STDCALL S4R_EcoWeightedMatches_Sum(int32_t kind, int32_t value, uint32_t unusedThird, int32_t *begin, int32_t *end,
-                                               uint32_t unusedSixth)
-{
-    const uint32_t result = EcoWeightedMatches::Sum(kind, value, unusedThird, begin, end, unusedSixth);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

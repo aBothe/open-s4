@@ -14,9 +14,6 @@ namespace engine::economyai {
  * the listing: a byte table for codes 7 to 36 selects one of two jump targets); false for every other code. */
 bool IsListedCode(int32_t code);
 
-/* hook thunk (defined in EcoCodeSet.cpp) */
-bool CC_STDCALL S4R_IsListedCode(int32_t code);
-
 } /* namespace engine::economyai */
 
 #endif

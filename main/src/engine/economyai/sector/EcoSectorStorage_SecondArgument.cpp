@@ -46,26 +46,4 @@ bool EcoSectorStorage::ResetWhenSecondArgumentIs(uint32_t value)
     return true;
 }
 
-/* hook thunks: the original calling convention and ret N of each entry */
-uint32_t CC_THISCALL S4R_EcoSectorStorage_SecondArgument(EcoSectorStorage *self)
-{
-    const uint32_t result = self->SecondArgument();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_TryClaimSecondArgument(EcoSectorStorage *self, uint32_t value)
-{
-    const bool result = self->TryClaimSecondArgument(value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_ResetWhenSecondArgumentIs(EcoSectorStorage *self, uint32_t value)
-{
-    const bool result = self->ResetWhenSecondArgumentIs(value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

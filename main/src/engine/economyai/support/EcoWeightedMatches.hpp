@@ -19,10 +19,6 @@ public:
     static uint32_t Sum(int32_t kind, int32_t value, uint32_t unusedThird, int32_t *begin, int32_t *end, uint32_t unusedSixth);
 };
 
-/* hook thunk of EcoWeightedMatches::Sum (0x1980CBF0) */
-uint32_t CC_STDCALL S4R_EcoWeightedMatches_Sum(int32_t kind, int32_t value, uint32_t unusedThird, int32_t *begin, int32_t *end,
-                                               uint32_t unusedSixth);
-
 } /* namespace engine::economyai */
 
 #endif

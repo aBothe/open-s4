@@ -51,7 +51,6 @@ static_assert(sizeof(EcoRecord) == 0x4C, "EcoRecord size");
 /* Hook entry points (the original calling conventions). */
 void CC_CDECL S4R_EcoRecord_CopyConstruct(EcoRecord *destination, const EcoRecord *source);
 EcoRecord *CC_THISCALL S4R_EcoRecord_AssignFrom(EcoRecord *self, const EcoRecord *source);
-EcoRecord *CC_THISCALL S4R_EcoRecord_ScalarDeletingDestructor(EcoRecord *self, uint8_t flags);
 
 } /* namespace economyai */
 } /* namespace engine */

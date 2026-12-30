@@ -93,39 +93,4 @@ int32_t EcoProductionTable::SearchKeyOfProduct(int32_t productId, int32_t kind)
     return Record(row).searchKey;
 }
 
-/* 0x19809C00 thunk */
-int32_t CC_STDCALL S4R_EcoProductionTable_SearchKeyOfProduct(int32_t productId, int32_t kind)
-{
-    const int32_t result = EcoProductionTable::SearchKeyOfProduct(productId, kind);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x19809AC0 thunk */
-void CC_STDCALL S4R_EcoProductionTable_AddRecord(int32_t kind, int32_t productId, int32_t unknown08, int32_t unknown0C,
-                                                 int32_t unknown10, int32_t unknown14, int32_t unknown18, int32_t unknown1C,
-                                                 int32_t matchKey, int32_t unknown24, int32_t searchKey, int32_t unknown2C,
-                                                 int32_t unknown30, int32_t unknown34, int32_t unknown38)
-{
-    EcoProductionTable::AddRecord(kind, productId, unknown08, unknown0C, unknown10, unknown14, unknown18, unknown1C, matchKey,
-                                  unknown24, searchKey, unknown2C, unknown30, unknown34, unknown38);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x19809BB0 thunk */
-int32_t CC_STDCALL S4R_EcoProductionTable_FindProductIdBySearchKey(int32_t searchKey, int32_t unusedArgument)
-{
-    const int32_t result = EcoProductionTable::FindProductIdBySearchKey(searchKey, unusedArgument);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x19809C30 thunk */
-int32_t CC_STDCALL S4R_EcoProductionTable_FindNthProductIdByMatchKey(int32_t matchKey, int32_t occurrence, int32_t unusedArgument)
-{
-    const int32_t result = EcoProductionTable::FindNthProductIdByMatchKey(matchKey, occurrence, unusedArgument);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

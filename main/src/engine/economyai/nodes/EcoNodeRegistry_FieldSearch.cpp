@@ -107,28 +107,4 @@ bool EcoNodeRegistry::AppendNodeUnlessKeyFound(EcoListNode *node, int32_t key)
     return true;
 }
 
-/* hook thunk: 0x1980A020 (thiscall, three stack arguments; ret 0xC; returns al) */
-bool CC_THISCALL S4R_EcoNodeRegistry_FindNodeByField2CAndId(EcoNodeRegistry *self, int32_t key, EcoNode **foundNode, int32_t id)
-{
-    const bool result = self->FindNodeByField2CAndId(key, foundNode, id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* hook thunk: 0x19809F70 (thiscall, two stack arguments; ret 8; returns eax) */
-int32_t CC_THISCALL S4R_EcoNodeRegistry_FindField18ByKeyAndId(EcoNodeRegistry *self, int32_t key, int32_t id)
-{
-    const int32_t result = self->FindField18ByKeyAndId(key, id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* hook thunk: 0x19809FC0 (thiscall, two stack arguments; ret 8; returns al) */
-bool CC_THISCALL S4R_EcoNodeRegistry_AppendNodeUnlessKeyFound(EcoNodeRegistry *self, EcoListNode *node, int32_t key)
-{
-    const bool result = self->AppendNodeUnlessKeyFound(node, key);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

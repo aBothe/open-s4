@@ -75,41 +75,4 @@ int32_t EcoNumberedNodeRegistry::IdOfLinkedNode(int32_t id) const
     return node != nullptr ? node->id : 0;
 }
 
-/* ---- thunks: original calling conventions and ret sizes ---- */
-
-EcoNode *CC_THISCALL S4R_EcoNumberedNodeRegistry_LinkedNodeOfId(EcoNumberedNodeRegistry *self, int32_t id)
-{
-    EcoNode *result = self->LinkedNodeOfId(id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoNumberedNodeRegistry_FindNodeWords(EcoNumberedNodeRegistry *self, int32_t id, int32_t *firstOut, int32_t *secondOut)
-{
-    const bool found = self->FindNodeWords(id, firstOut, secondOut);
-    S4R_NO_TAIL_JUMP();
-    return found;
-}
-
-int32_t CC_THISCALL S4R_EcoNumberedNodeRegistry_LinkedIdOfNode(EcoNumberedNodeRegistry *self, int32_t id)
-{
-    const int32_t result = self->LinkedIdOfNode(id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoNumberedNodeRegistry_Field2COfNode(EcoNumberedNodeRegistry *self, int32_t id)
-{
-    const int32_t result = self->Field2COfNode(id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoNumberedNodeRegistry_IdOfLinkedNode(EcoNumberedNodeRegistry *self, int32_t id)
-{
-    const int32_t result = self->IdOfLinkedNode(id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

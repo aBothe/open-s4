@@ -33,11 +33,6 @@ static_assert(offsetof(EcoSlotRecord, zeroedWordB) == 0x8, "EcoSlotRecord::zeroe
 static_assert(offsetof(EcoSlotRecord, constantWord) == 0xC, "EcoSlotRecord::constantWord");
 static_assert(sizeof(EcoSlotRecord) == 0x10, "EcoSlotRecord size");
 
-/* hook thunks of EcoSlotRecord (original calling convention, ret N as the listing) */
-EcoSlotRecord *CC_THISCALL S4R_EcoSlotRecord_Initialize(EcoSlotRecord *self, int32_t key);
-void CC_THISCALL S4R_EcoSlotRecord_Destruct(EcoSlotRecord *self);
-EcoSlotRecord *CC_THISCALL S4R_EcoSlotRecord_ConstructElement(EcoSlotRecord *self);
-
 } /* namespace engine::economyai */
 
 #endif

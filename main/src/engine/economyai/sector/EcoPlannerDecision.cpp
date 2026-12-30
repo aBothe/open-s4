@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "msvc6.h"
+#include "engine/economyai/records/EcoTransferRecord.hpp"
 #include "engine/economyai/nodes/EcoKeyNode.hpp"
 #include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
@@ -155,8 +156,8 @@ EcoRecord *EcoPlannerDecision::SlotRecords()
 
 bool EcoPlannerDecision::HasUnusedKindCNode(int32_t product) const
 {
-    const EcoNode *const node = StorageRegistry()->FindKindCNodeByField2C(product);
-    return node != nullptr && node->field30 == 0;
+    const EcoTransferRecord *const node = StorageRegistry()->FindKindCNodeByField2C(product);
+    return node != nullptr && node->phase == 0;
 }
 
 int32_t EcoPlannerDecision::SearchCount(int32_t product) const

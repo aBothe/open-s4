@@ -203,7 +203,6 @@ public:
     bool FindBestCellInWindow(int32_t firstArgument, int32_t secondArgument, int32_t unusedThird, int32_t unusedFourth,
                               int32_t unusedFifth);
 
-
     /* 0x1980B6C0 (thiscall, no arguments; ret 0; returns bool in al). Increments counter, calls 0x198144B0 on the global
      * 0x1981A360 and 0x1980FD10 on this (true returns at once). Then it allocates a 0x18-byte temporary (EconomyNew and the
      * constructor 0x198142D0) and scans records from recordCursor (or the record with id scanStartRecordId when it is not zero). A
@@ -310,64 +309,6 @@ static_assert(offsetof(EcoSectorStorage, parent) == 0x24, "EcoSectorStorage::par
 static_assert(offsetof(EcoSectorStorage, parentSecondDword) == 0x28, "EcoSectorStorage::parentSecondDword");
 static_assert(sizeof(EcoSectorStorage::OutputEntry) == 0x2C, "EcoSectorStorage::OutputEntry size");
 static_assert(offsetof(EcoSectorStorage::OutputBuffer, entries) == 0x0C, "EcoSectorStorage::OutputBuffer::entries");
-
-/* hook thunks: the original calling convention and ret N of each entry */
-int32_t CC_THISCALL S4R_EcoSectorStorage_NextRecordId(EcoSectorStorage *self);
-int32_t CC_THISCALL S4R_EcoSectorStorage_AddRecord(EcoSectorStorage *self, EcoSectorRecord *record);
-int32_t CC_THISCALL S4R_EcoSectorStorage_AddRecordWithValue(EcoSectorStorage *self, EcoSectorRecord *record, int32_t value);
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindRecordById(EcoSectorStorage *self, int32_t id);
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindRecordByKind(EcoSectorStorage *self, int32_t kind);
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind5ByKey2C(EcoSectorStorage *self, int32_t key2C);
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind2ByKeys2CAnd30(EcoSectorStorage *self, int32_t key2C, int32_t key30);
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind7ByKey58(EcoSectorStorage *self, int32_t key58);
-uint32_t CC_THISCALL S4R_EcoSectorStorage_ForwardToKind6Record(EcoSectorStorage *self, int32_t first, int32_t second);
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind9ByKeys30And34(EcoSectorStorage *self, int32_t key30, int32_t key34);
-bool CC_THISCALL S4R_EcoSectorStorage_CopyKind9Entries(EcoSectorStorage *self, EcoSectorStorage::OutputEntry *entries);
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind9ByPackedPoint(EcoSectorStorage *self, int32_t x, int32_t y);
-void CC_THISCALL S4R_EcoSectorStorage_ClearKind2Flags(EcoSectorStorage *self);
-void CC_THISCALL S4R_EcoSectorStorage_ReleaseOwnedObjects(EcoSectorStorage *self);
-void CC_THISCALL S4R_EcoSectorStorage_AddInitialRecords(EcoSectorStorage *self);
-int32_t CC_THISCALL S4R_EcoSectorStorage_CountForCode(EcoSectorStorage *self, int32_t code);
-bool CC_THISCALL S4R_EcoSectorStorage_CountForCodeWithinLimit(EcoSectorStorage *self, int32_t code);
-bool CC_THISCALL S4R_EcoSectorStorage_UpdateNearestDistance(EcoSectorStorage *self, int32_t key, int32_t x, int32_t y,
-                                                            int32_t *best);
-void CC_THISCALL S4R_EcoSectorStorage_BuildKindSlots(EcoSectorStorage *self);
-bool CC_THISCALL S4R_EcoSectorStorage_ScanRecordsFromCursor(EcoSectorStorage *self);
-void CC_THISCALL S4R_EcoSectorStorage_ReplaceKind2Keys(EcoSectorStorage *self, int32_t key2C, int32_t newKey2C, int32_t newKey30);
-int32_t CC_THISCALL S4R_EcoSectorStorage_CountKind2ByKey54WhenKey30IsThree(EcoSectorStorage *self, int32_t key54);
-void CC_THISCALL S4R_EcoSectorStorage_FindKind9PointByKey30(EcoSectorStorage *self, int32_t key30, int32_t *x, int32_t *y);
-int32_t CC_THISCALL S4R_EcoSectorStorage_CountKind9AboveEvaluatorValue(EcoSectorStorage *self, int32_t key2C, int32_t threshold,
-                                                                       int32_t addKind2Count);
-int32_t CC_THISCALL S4R_EcoSectorStorage_NearestKind6Point(EcoSectorStorage *self, int32_t x, int32_t y);
-int32_t CC_THISCALL S4R_EcoSectorStorage_StatusCode(EcoSectorStorage *self);
-int32_t CC_THISCALL S4R_EcoSectorStorage_CollectKeyedPairs(EcoSectorStorage *self, int32_t kind, int32_t *pairs);
-int32_t CC_THISCALL S4R_EcoSectorStorage_CollectKind2PairsByKey54(EcoSectorStorage *self, int32_t key54, int32_t *pairs);
-bool CC_THISCALL S4R_EcoSectorStorage_FindBestCellInWindow(EcoSectorStorage *self, int32_t firstArgument, int32_t secondArgument,
-                                                           int32_t unusedThird, int32_t unusedFourth, int32_t unusedFifth);
-bool CC_THISCALL S4R_EcoSectorStorage_UpdateBestCell(EcoSectorStorage *self, int32_t firstArgument, int32_t secondArgument,
-                                                     int32_t unusedThird, int32_t unusedFourth);
-int32_t CC_THISCALL S4R_EcoSectorStorage_ClassifyAtCell(EcoSectorStorage *self, int32_t firstArgument, int32_t secondArgument);
-int32_t CC_THISCALL S4R_EcoSectorStorage_CountMatchingCells(EcoSectorStorage *self, int32_t firstArgument, int32_t secondArgument,
-                                                            int32_t thirdArgument);
-int32_t CC_THISCALL S4R_EcoSectorStorage_CollectCellsAroundKind2(EcoSectorStorage *self, int32_t key,
-                                                                 EcoPackedCellVector *cells);
-int32_t CC_THISCALL S4R_EcoSectorStorage_CollectWindowCellsAroundKind6Points(EcoSectorStorage *self, int32_t unusedFirst,
-                                                                             int32_t unusedSecond, EcoPackedCellVector *cells);
-EcoSectorStorage *CC_THISCALL S4R_EcoSectorStorage_Initialize(EcoSectorStorage *self, EcoSectorParent *parentObject,
-                                                             int32_t secondArgumentValue, int32_t kindValue);
-bool CC_THISCALL S4R_EcoSectorStorage_NearRecordWithinLimit(EcoSectorStorage *self, int32_t unusedFirst, int32_t key, int32_t x,
-                                                            int32_t y, int32_t limit);
-void CC_THISCALL S4R_EcoSectorStorage_UpdateKindSevenNodes(EcoSectorStorage *self, int32_t value);
-int32_t CC_THISCALL S4R_EcoSectorStorage_ScoreRecordsForCode(EcoSectorStorage *self, int32_t code, int32_t first, int32_t second);
-int32_t CC_THISCALL S4R_EcoSectorStorage_ScoreCodeAtPoints(EcoSectorStorage *self, int32_t code, int32_t mode, int32_t pointA,
-                                                           int32_t pointB, int32_t pointC, int32_t flagWord, int32_t value);
-bool CC_THISCALL S4R_EcoSectorStorage_CollectKindSlotCells(EcoSectorStorage *self, int32_t key, EcoCellEntryVector *cells,
-                                                           uint32_t arg3, uint32_t *arg4);
-uint32_t CC_THISCALL S4R_EcoSectorStorage_SecondArgument(EcoSectorStorage *self);
-int32_t CC_THISCALL S4R_EcoSectorStorage_AveragePointForCode(EcoSectorStorage *self, int32_t code);
-bool CC_THISCALL S4R_EcoSectorStorage_TryClaimSecondArgument(EcoSectorStorage *self, uint32_t value);
-bool CC_THISCALL S4R_EcoSectorStorage_ResetWhenSecondArgumentIs(EcoSectorStorage *self, uint32_t value);
-int32_t CC_THISCALL S4R_EcoSectorStorage_CountKind2RecordsByKey54(EcoSectorStorage *self, int32_t key54);
 
 } /* namespace engine::economyai */
 

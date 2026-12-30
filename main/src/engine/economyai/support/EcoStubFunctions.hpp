@@ -24,15 +24,6 @@ void CC_STDCALL S4R_EcoNoOpStdcallOne_19813CD0(uint32_t argument);
 /* 0x19813CF0 (stdcall, two arguments; ret 8): does nothing (EcoDecisionPlanner vtable slot 8) */
 void CC_STDCALL S4R_EcoNoOpStdcallTwo_19813CF0(uint32_t firstArgument, uint32_t secondArgument);
 
-/* 0x198142A0 (stdcall, two arguments; ret 8): does nothing */
-void CC_STDCALL S4R_EcoNoOpStdcallTwo_198142A0(uint32_t firstArgument, uint32_t secondArgument);
-
-/* 0x198142C0 (stdcall, one argument; ret 4): does nothing (its padding follows; the body at 0x198142D0 is another function) */
-void CC_STDCALL S4R_EcoNoOpStdcallOne_198142C0(uint32_t argument);
-
-/* 0x198142B0 (stdcall, two arguments; ret 8): frees the first argument with operator delete of the DLL; the second is unused */
-void CC_STDCALL S4R_EcoDeleteFirstStdcallTwo_198142B0(void *block, uint32_t unusedSecondArgument);
-
 } /* namespace engine::economyai */
 
 #endif

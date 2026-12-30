@@ -42,16 +42,6 @@ public:
     static bool ReleaseSurplusObject(EcoSectorStorage &storage);
 };
 
-/* hook thunks: the original calling convention and ret N of each entry (EcoCandidateSearch.cpp) */
-bool CC_THISCALL S4R_EcoCandidateSearch_CollectRelatedNodes(EcoNodeRegistry *registry, int32_t key,
-                                                            EcoCandidateNodeEntry::Buffer *buffer);
-bool CC_THISCALL S4R_EcoCandidateSearch_NoEntryRejectsPoint(void *self, game::ecosector::IAIEcoManager *evaluator, int32_t code,
-                                                            int32_t point, EcoCandidateNodeEntry::Buffer *buffer);
-bool CC_THISCALL S4R_EcoCandidateSearch_FindBestPoint(EcoSectorStorage *storage, int32_t code, const EcoCandidateArea *area,
-                                                      EcoCandidateNodeEntry::Buffer *buffer, int32_t *bestScore,
-                                                      int32_t *bestIndex, int32_t pointB, int32_t pointC, int32_t flagWord);
-bool CC_THISCALL S4R_EcoCandidateSearch_ReleaseSurplusObject(EcoSectorStorage *storage);
-
 } /* namespace engine::economyai */
 
 #endif

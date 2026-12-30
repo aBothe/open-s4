@@ -31,10 +31,6 @@ public:
     static bool ProcessManagerEvents(EcoSectorStorage &storage);
 };
 
-/* hook thunks: the original calling convention and ret N */
-bool CC_THISCALL S4R_EcoStorageUpdate_GiveAmountsToUnit(EcoSectorStorage *self, int32_t firstAmounts, int32_t secondAmounts);
-bool CC_THISCALL S4R_EcoStorageUpdate_ProcessManagerEvents(EcoSectorStorage *self);
-
 } /* namespace engine::economyai */
 
 #endif

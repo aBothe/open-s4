@@ -97,18 +97,4 @@ int32_t EcoSectorPlanner::TargetPointOfProduct(int32_t code, int32_t unusedSecon
     }
 }
 
-void CC_THISCALL S4R_EcoSectorPlanner_FillRequiredCodes(EcoSectorPlanner *self, const void *record, int32_t *codes)
-{
-    self->FillRequiredCodes(record, codes);
-    S4R_NO_TAIL_JUMP();
-}
-
-int32_t CC_THISCALL S4R_EcoSectorPlanner_TargetPointOfProduct(EcoSectorPlanner *self, int32_t code, int32_t unusedSecond,
-                                                              int32_t thirdValue, int32_t unusedFourth, int32_t fifthValue)
-{
-    const int32_t result = self->TargetPointOfProduct(code, unusedSecond, thirdValue, unusedFourth, fifthValue);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

@@ -13,9 +13,6 @@ namespace engine::economyai {
 /* 0x198051D0 (cdecl, three stack arguments: begin, end, out; plain ret; returns the out pointer after the last copied dword) */
 int32_t *EcoCopyDwordRange(const int32_t *begin, const int32_t *end, int32_t *out);
 
-/* hook thunk: original calling convention and ret (cdecl, plain ret) */
-int32_t *CC_CDECL S4R_EcoCopyDwordRange(const int32_t *begin, const int32_t *end, int32_t *out);
-
 } /* namespace engine::economyai */
 
 #endif

@@ -1,10 +1,11 @@
 /*
  * EcoRecord.cpp - EcoRecord of EconomyAI.dll: copy constructor (0x19810D10), operator= (0x19810E00) and the scalar deleting
  * destructor (0x19810FF0). Calls out of this range: operator new / delete (EconomyMemory.hpp) and the destructor body
- * 0x1980EA00. The STL vector copy helpers (0x198111B0, 0x198111F0) are inlined here: same steps, same null checks.
+ * 0x1980EA00 (EcoSectorBuffer::ReleaseBlock). The STL vector copy helpers (0x198111B0, 0x198111F0) are inlined here: same steps, same null checks.
  */
 #include <stdint.h>
 #include "msvc6.h"
+#include "engine/economyai/sector/EcoSectorBuffer.hpp"
 #include "engine/economyai/records/EcoRecord.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 
@@ -12,9 +13,6 @@ namespace engine {
 namespace economyai {
 
 namespace {
-
-/* 0x1980EA00 (thiscall, no arguments; ret 0): the record's destructor body. Deletes the vector block and clears the pointers. */
-using EcoRecordDestructorBodyFn = void(CC_THISCALL *)(void *self);
 
 /* Element count of a vector range as the original computes it: 0 for a null begin, else (end - begin) >> 3 (signed). */
 int32_t EntryCount(const EcoIndexPair *begin, const EcoIndexPair *end)
@@ -160,7 +158,8 @@ EcoRecord *EcoRecord::AssignFrom(const EcoRecord *source)
 /* 0x19810FF0 (thiscall, one argument: flags; ret 4; returns this). */
 EcoRecord *EcoRecord::ScalarDeletingDestructor(uint8_t flags)
 {
-    reinterpret_cast<EcoRecordDestructorBodyFn>(0x1980EA00u)(this);
+    /* the destructor body is EcoSectorBuffer::ReleaseBlock (0x1980EA00): the vector block at +0x40 and the two words after it */
+    reinterpret_cast<EcoSectorBuffer *>(this)->ReleaseBlock();
     if ((flags & 1) != 0) {
         EconomyDelete(this);
     }
@@ -177,13 +176,6 @@ void CC_CDECL S4R_EcoRecord_CopyConstruct(EcoRecord *destination, const EcoRecor
 EcoRecord *CC_THISCALL S4R_EcoRecord_AssignFrom(EcoRecord *self, const EcoRecord *source)
 {
     EcoRecord *result = self->AssignFrom(source);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoRecord *CC_THISCALL S4R_EcoRecord_ScalarDeletingDestructor(EcoRecord *self, uint8_t flags)
-{
-    EcoRecord *result = self->ScalarDeletingDestructor(flags);
     S4R_NO_TAIL_JUMP();
     return result;
 }

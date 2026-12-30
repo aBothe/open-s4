@@ -46,7 +46,7 @@ static_assert(offsetof(EcoKindSlot, key) == 0x1F4, "EcoKindSlot::key");
 static_assert(offsetof(EcoKindSlot, weightY) == 0x200, "EcoKindSlot::weightY");
 static_assert(sizeof(EcoKindSlot) == 0x204, "EcoKindSlot size");
 
-/* hook thunks of EcoKindSlot (original calling convention; ret 0; Construct returns this in eax) */
+/* thiscall forms of Construct and Destruct (ret 0; Construct returns this in eax), as the array helpers take them */
 EcoKindSlot *CC_THISCALL S4R_EcoKindSlot_Construct(EcoKindSlot *self);
 void CC_THISCALL S4R_EcoKindSlot_Destruct(EcoKindSlot *self);
 

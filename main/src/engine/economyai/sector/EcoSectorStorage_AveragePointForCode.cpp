@@ -79,13 +79,4 @@ int32_t EcoSectorStorage::AveragePointForCode(int32_t code)
     return result;
 }
 
-/* ---- thunk: original calling convention and ret N ---- */
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_AveragePointForCode(EcoSectorStorage *self, int32_t code)
-{
-    const int32_t result = self->AveragePointForCode(code);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

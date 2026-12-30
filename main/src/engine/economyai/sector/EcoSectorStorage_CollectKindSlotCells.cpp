@@ -16,6 +16,7 @@
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/planning/EcoModeTask.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/sector/EcoStorageScoring.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 
 namespace engine::economyai {
@@ -31,9 +32,6 @@ using SlotArrayConstructFn = void(CC_STDCALL *)(void *first, uint32_t size, int3
  * reverse order */
 using SlotArrayDestroyFn = void(CC_STDCALL *)(void *first, uint32_t size, int32_t count, void(CC_THISCALL *destructor)(void *));
 
-/* 0x1980D700 (thiscall on the storage object, four arguments: sector, zero, third, fourth; ret 0x10; returns a count) */
-using SlotCountFn = int32_t(CC_THISCALL *)(void *self, uint8_t *sector, uint32_t zero, uint32_t third, uint32_t *fourth);
-
 /* 0x19810CD0 (cdecl, three arguments: first, last, destination; returns the destination; copies 16-byte entries) */
 using CopyEntriesFn = uint8_t *(CC_CDECL *)(uint8_t *first, uint8_t *last, uint8_t *destination);
 
@@ -48,9 +46,6 @@ constexpr uint32_t kSlotCount = 7;
 constexpr uint32_t kNoPairIndex = 7;
 constexpr uint32_t kEntrySize = 0x10;
 
-constexpr uint32_t kSlotConstructorAddress = 0x198078D0;
-constexpr uint32_t kSlotDestructorAddress = 0x19807AA0;
-
 /* The weighted sums of a list of 16-byte entries: the packed points (low 16 bits x, high 16 bits y) of the entries. */
 struct PointSums {
     int32_t sumX;
@@ -61,7 +56,7 @@ struct PointSums {
 } /* namespace */
 
 /* 0x1980CF90 (thiscall, four arguments: key, cells (the output vector of 16-byte entries), arg3, arg4 (a pointer that is set to
- * 0); ret 0x10; bool in al). The first argument is the key of the first slot; arg3 and arg4 are passed to 0x1980D700. */
+ * 0); ret 0x10; bool in al). The first argument is the key of the first slot; arg3 and arg4 are passed to EcoStorageScoring::ChooseSlot (0x1980D700). */
 bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cells, uint32_t arg3, uint32_t *arg4)
 {
     /* the locals of the listing: the slot array at [esp + 0x54] and the output list at [esp + 0x24] */
@@ -71,8 +66,8 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
 
     /* the slot array is constructed first (listing 0x1980CFA5..0x1980CFCB) */
     reinterpret_cast<SlotArrayConstructFn>(0x19814934u)(slots, sizeof(EcoKindSlot), static_cast<int32_t>(kSlotCount),
-                                                        reinterpret_cast<void(CC_THISCALL *)(void *)>(kSlotConstructorAddress),
-                                                        reinterpret_cast<void(CC_THISCALL *)(void *)>(kSlotDestructorAddress));
+                                                        reinterpret_cast<void(CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_EcoKindSlot_Construct)),
+                                                        reinterpret_cast<void(CC_THISCALL *)(void *)>(&S4R_EcoKindSlot_Destruct));
 
     *arg4 = 0;
     output.begin = nullptr;
@@ -243,7 +238,8 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
         }
 
         /* listing 0x1980D373..0x1980D5A1: the slot count of the output, then the average over slot pairs or the output */
-        const int32_t slotCount = reinterpret_cast<SlotCountFn>(0x1980D700u)(this, slotStorage, 0, arg3, arg4);
+        const int32_t slotCount = EcoStorageScoring::ChooseSlot(*this, slots, 0, static_cast<int32_t>(arg3),
+                                                                reinterpret_cast<int32_t *>(arg4));
 
         PointSums sums{0, 0, 0};
         const auto accumulate = [&](const EcoKindSlot &slot) {
@@ -330,20 +326,11 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
     if (outputBuffer != nullptr)
         EconomyDelete(outputBuffer);
     reinterpret_cast<SlotArrayDestroyFn>(0x19814840u)(slots, sizeof(EcoKindSlot), static_cast<int32_t>(kSlotCount),
-                                                      reinterpret_cast<void(CC_THISCALL *)(void *)>(kSlotDestructorAddress));
+                                                      reinterpret_cast<void(CC_THISCALL *)(void *)>(&S4R_EcoKindSlot_Destruct));
 
     uint8_t *argumentBegin = cells->begin;
     const int32_t argumentCount = (argumentBegin == nullptr) ? 0 : (static_cast<int32_t>(cells->end - argumentBegin) >> 4);
     return !emptyOutput && argumentCount > 0;
-}
-
-/* hook thunk for 0x1980CF90: thiscall, four arguments, ret 0x10, bool in al */
-bool CC_THISCALL S4R_EcoSectorStorage_CollectKindSlotCells(EcoSectorStorage *self, int32_t key, EcoCellEntryVector *cells,
-                                                           uint32_t arg3, uint32_t *arg4)
-{
-    const bool result = self->CollectKindSlotCells(key, cells, arg3, arg4);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

@@ -2,6 +2,8 @@
  * EcoNodeRegistry.hpp - the part of an object that holds an EcoNodeList at +0x04, with the searches over that list
  * (EconomyAI.dll, image base 0x19800000). EcoNumberedNodeRegistry derives from it (its registry list); the sector storage has
  * the same list at +0x04 and is viewed as one. The class name and the member names are guesses.
+ * The functions of 0x1980F5B0..0x1980FCD0 are only used on the storage: there the nodes are sector records and the "kind A, B,
+ * C" of their names are the record kinds 10 (EcoDemandRecord), 11 (EcoStockRecord) and 12 (EcoTransferRecord).
  *
  * Ported here (original address, convention, ret N):
  *   0x1980F5B0 SetNodeStateFromFlag         thiscall, ret 8
@@ -15,7 +17,6 @@
  *   0x1980FC80 MarkKindBNodesWithLinkedId   thiscall, ret 4
  *   0x1980FCD0 FindKindCNodeByField2C       thiscall, ret 4
  *   0x1980A020 FindNodeByField2CAndId       thiscall, ret 0xC (EcoNodeRegistry_FieldSearch.cpp)
- * Calls into original code outside this range go through the aliases in EcoNodeRegistry.cpp (0x1980B890, 0x19802CC0).
  */
 #ifndef S4R_ECONOMYAI_ECONODEREGISTRY_HPP
 #define S4R_ECONOMYAI_ECONODEREGISTRY_HPP
@@ -28,6 +29,8 @@
 
 namespace engine::economyai {
 
+class EcoTransferRecord;
+
 class EcoNodeRegistry {
 public:
     /* 0x1980F5B0 (thiscall, ret 8): finds the node by id; kinds 2..8 get a state of 1 (flag 0) or 2 (flag != 0) in the field
@@ -35,7 +38,8 @@ public:
     bool SetNodeStateFromFlag(int32_t id, uint8_t flag);
     /* 0x1980F6E0 (thiscall, ret 0x18): the id of the kind-B node whose linkedId and four fields equal the arguments and whose
      * field40 is set; 0 when there is none or field40 is 0. The argument names are guesses from the comparisons. */
-    int32_t FindIdOfKindBNode(int32_t linkedId, int32_t field3C, int32_t field2C, int32_t field30, int32_t field34, int32_t field38);
+    int32_t FindIdOfKindBNode(int32_t linkedId, int32_t thirdArgument, int32_t fourthArgument, int32_t fifthArgument,
+                              int32_t sixthArgument, int32_t seventhArgument);
     /* 0x1980F760 (thiscall, ret 4): for kinds A and B sets stateFlag to 1 and returns state44; 0 for other nodes and missing ids. */
     int32_t ReadNodeReference(int32_t id);
     /* 0x1980F7A0 (thiscall, ret 4): true when a node of kind A or B lists the id in its zero-terminated idListHead array. */
@@ -52,8 +56,8 @@ public:
     bool NoUnclaimedKindBNodeWith(int32_t linkedId);
     /* 0x1980FC80 (thiscall, ret 4): stateFlag becomes 3 for every kind-B node with linkedId == the argument; always true. */
     bool MarkKindBNodesWithLinkedId(int32_t linkedId);
-    /* 0x1980FCD0 (thiscall, ret 4): the first kind-C node whose field2C equals the argument, or NULL. */
-    EcoNode *FindKindCNodeByField2C(int32_t key);
+    /* 0x1980FCD0 (thiscall, ret 4): the first kind-C record whose value (+0x2C) equals the argument, or NULL. */
+    EcoTransferRecord *FindKindCNodeByField2C(int32_t key);
     /* 0x1980A020 (thiscall, three arguments: key, out pointer, id; ret 0xC; returns al): the node whose field2C is the key (or a
      * decimal prefix of it) with the id check, searched through the child lists at +0x30 of the matching nodes. The out pointer
      * receives the node found; see EcoNodeRegistry_FieldSearch.cpp for the order of the tests. */
@@ -81,20 +85,6 @@ static_assert(offsetof(EcoNodeRegistry, nodes) == 0x04, "EcoNodeRegistry::nodes"
 
 /* thunks: the original calling convention and ret N of each entry, one per ported function */
 namespace engine::economyai {
-bool CC_THISCALL S4R_EcoNodeRegistry_SetNodeStateFromFlag(EcoNodeRegistry *self, int32_t id, uint8_t flag);
-int32_t CC_THISCALL S4R_EcoNodeRegistry_FindIdOfKindBNode(EcoNodeRegistry *self, int32_t linkedId, int32_t field3C, int32_t field2C, int32_t field30, int32_t field34, int32_t field38);
-int32_t CC_THISCALL S4R_EcoNodeRegistry_ReadNodeReference(EcoNodeRegistry *self, int32_t id);
-bool CC_THISCALL S4R_EcoNodeRegistry_ContainsIdInIdLists(EcoNodeRegistry *self, int32_t id);
-int32_t CC_THISCALL S4R_EcoNodeRegistry_FollowKindBChainId(EcoNodeRegistry *self, int32_t id);
-bool CC_THISCALL S4R_EcoNodeRegistry_ContainsKindSevenNode(EcoNodeRegistry *self);
-bool CC_THISCALL S4R_EcoNodeRegistry_SetFieldsOfKindSevenChild(EcoNodeRegistry *self, int32_t nodeId, int32_t unusedArgument, int32_t value5C, int32_t value60);
-bool CC_THISCALL S4R_EcoNodeRegistry_NoUnclaimedKindBNodeWith(EcoNodeRegistry *self, int32_t linkedId);
-bool CC_THISCALL S4R_EcoNodeRegistry_MarkKindBNodesWithLinkedId(EcoNodeRegistry *self, int32_t linkedId);
-EcoNode *CC_THISCALL S4R_EcoNodeRegistry_FindKindCNodeByField2C(EcoNodeRegistry *self, int32_t key);
-bool CC_THISCALL S4R_EcoNodeRegistry_FindNodeByField2CAndId(EcoNodeRegistry *self, int32_t key, EcoNode **foundNode, int32_t id);
-int32_t CC_THISCALL S4R_EcoNodeRegistry_FindField18ByKeyAndId(EcoNodeRegistry *self, int32_t key, int32_t id);
-bool CC_THISCALL S4R_EcoNodeRegistry_AppendNodeUnlessKeyFound(EcoNodeRegistry *self, EcoListNode *node, int32_t key);
-void CC_THISCALL S4R_EcoNodeRegistry_RemoveMatchingNodes(EcoNodeRegistry *self, int32_t key, EcoNode *parent);
 } /* namespace engine::economyai */
 
 #endif

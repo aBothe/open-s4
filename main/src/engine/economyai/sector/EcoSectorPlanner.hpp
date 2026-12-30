@@ -93,12 +93,6 @@ static_assert(offsetof(EcoSectorPlanner, childResult) == 0x40, "EcoSectorPlanner
 static_assert(offsetof(EcoSectorPlanner, unknownAt44) == 0x44, "EcoSectorPlanner::unknownAt44");
 
 /* Hook entry points (the original calling conventions). */
-void CC_THISCALL S4R_EcoSectorPlanner_FillRequiredCodes(EcoSectorPlanner *self, const void *record, int32_t *codes);
-int32_t CC_THISCALL S4R_EcoSectorPlanner_TargetPointOfProduct(EcoSectorPlanner *self, int32_t code, int32_t unusedSecond,
-                                                              int32_t thirdValue, int32_t unusedFourth, int32_t fifthValue);
-EcoSectorPlanner *CC_THISCALL S4R_EcoSectorPlanner_Construct(EcoSectorPlanner *self, EcoSectorContext *context, int32_t variant);
-void CC_THISCALL S4R_EcoSectorPlanner_ConfigureIndexPairs(EcoSectorPlanner *self, int32_t value);
-uint32_t CC_THISCALL S4R_EcoSectorPlanner_DestroyBody(EcoSectorPlanner *self);
 void *CC_THISCALL S4R_EcoSectorPlanner_BuildKindRecords(EcoSectorPlanner *self, int32_t kind, EcoPlanRequest *request);
 int32_t CC_THISCALL S4R_EcoSectorPlanner_ReadKindBNodeState(EcoSectorPlanner *self, int32_t count, const EcoPlanRequest *request);
 

@@ -13,9 +13,6 @@ namespace engine::economyai {
 /* 0x19805EA0 (stdcall, one argument, ret 4; returns al): true for the kinds 0xB, 0x20 and 0x25 */
 uint8_t IsSelectedKind(int32_t kind);
 
-/* hook thunk: keeps the calling convention and the ret N of the original entry */
-uint8_t CC_STDCALL S4R_EcoKindRules_IsSelectedKind(int32_t kind);
-
 } /* namespace engine::economyai */
 
 #endif

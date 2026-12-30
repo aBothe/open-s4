@@ -2,7 +2,7 @@
  * EcoSectorStorage_WindowCells.cpp - EcoSectorStorage::CollectWindowCellsAroundKind6Points (0x1980EFE0, EconomyAI.dll), the
  * window scan around the packed points of the kind 6 record. Name is a guess from the listing. The listing's callees are
  * called as follows: FindRecordByKind, the constructors of EcoAllocatedRecord and EcoRateRecord and their methods are
- * rebuilt and called directly; the evaluator's slots are the IAIEcoManager's virtuals; 0x19810110, 0x19805180, 0x19808F00 and 0x19808F30 are open and called by address; EconomyNew and
+ * rebuilt and called directly; the evaluator's slots are the IAIEcoManager's virtuals; 0x19810110, 0x19808F00 and 0x19808F30 are open and called by address; EconomyNew and
  * EconomyDelete are the DLL's operator new and delete (the records use the global ones). The vector's push_back is inlined here (the listing has no call to
  * an insert helper for it).
  */
@@ -31,9 +31,6 @@ constexpr uint32_t kRateListStoredValue = 5u;
 /* 0x19810110 (thiscall on a vector of dwords, no arguments; ret 0; returns (end - begin) / 4, reading only). */
 using VectorDwordSizeFn = int32_t(CC_THISCALL *)(void *vector);
 
-/* 0x19805180 (thiscall on a vector, two arguments: first, last; ret 8). Its body is empty for dword elements. */
-using VectorEraseRangeFn = void(CC_THISCALL *)(void *vector, int32_t *first, int32_t *last);
-
 /* 0x19808F00 (stdcall, three arguments: first, last, out; ret 0xC): copies the dwords of [first, last) to out and returns the
  * position after the last copied dword. */
 using CopyDwordRangeFn = int32_t *(CC_STDCALL *)(int32_t *first, int32_t *last, int32_t *out);
@@ -43,8 +40,8 @@ using FillDwordsFn = void(CC_STDCALL *)(int32_t *out, int32_t count, const int32
 
 /* The inlined push_back of the listing (0x1980F204..0x1980F35A). With free room the cell is written at end and end moves on.
  * Otherwise the vector is rebuilt: its size is S (0x19810110), the new capacity is S + max(S, 1) dwords, the old elements
- * are copied to the new block with the cell after them (0x19808F00, 0x19808F30), the old block is erased (0x19805180) and
- * freed, and begin, end and capacity end point into the new block. */
+ * are copied to the new block with the cell after them (0x19808F00, 0x19808F30), the old block is erased (0x19805180, which
+ * does nothing for dwords, so no call here) and freed, and begin, end and capacity end point into the new block. */
 void AppendCellValue(EcoPackedCellVector *cells, int32_t cell)
 {
     if (cells->capacityEnd - cells->end >= 1) {
@@ -65,7 +62,6 @@ void AppendCellValue(EcoPackedCellVector *cells, int32_t cell)
     int32_t *copiedEnd = reinterpret_cast<CopyDwordRangeFn>(0x19808F00u)(oldFirst, oldLast, newFirst);
     reinterpret_cast<FillDwordsFn>(0x19808F30u)(copiedEnd, 1, &cell);
     /* the listing then copies the empty tail [oldLast, end) to copiedEnd + 1: the end has not moved, so nothing is copied */
-    reinterpret_cast<VectorEraseRangeFn>(0x19805180u)(cells, oldFirst, oldLast);
     EconomyDelete(oldFirst);
 
     cells->capacityEnd = newFirst + newSize;
@@ -149,14 +145,6 @@ int32_t EcoSectorStorage::CollectWindowCellsAroundKind6Points(int32_t unusedFirs
     if (cells->begin == nullptr)
         return 0;
     return static_cast<int32_t>(cells->end - cells->begin);
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_CollectWindowCellsAroundKind6Points(EcoSectorStorage *self, int32_t unusedFirst,
-                                                                             int32_t unusedSecond, EcoPackedCellVector *cells)
-{
-    const int32_t result = self->CollectWindowCellsAroundKind6Points(unusedFirst, unusedSecond, cells);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

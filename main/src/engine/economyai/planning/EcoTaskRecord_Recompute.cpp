@@ -84,7 +84,7 @@ bool EcoTaskRecord::Review()
     EcoSectorStorage *const storage = owner;
 
     /* listing 0x19806EFD..0x19806F1D: the product id of the argument and the kind */
-    fieldKey = S4R_EcoProductionTable_FindProductIdBySearchKey(argument, storage->kind);
+    fieldKey = EcoProductionTable::FindProductIdBySearchKey(argument, storage->kind);
 
     /* listing 0x19806F1D..0x19806F3D: the cell list is cleared (0x19805180 is a no-op) and then filled by
      * CollectCellsAroundKind2 with the product id */
@@ -170,7 +170,7 @@ bool EcoTaskRecord::Review()
 
             /* the weighted sum over the temporary (the callee frees the copy; the listing passes the four words of the
              * vector, of which the first and the last are not read) */
-            const uint32_t sumWeights = S4R_EcoWeightedMatches_Sum(
+            const uint32_t sumWeights = EcoWeightedMatches::Sum(
                 argument, static_cast<int32_t>(packedPoint), cells.unknown00[0], copy, copyEnd,
                 static_cast<uint32_t>(reinterpret_cast<uintptr_t>(copyEnd)));
 

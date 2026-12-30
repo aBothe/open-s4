@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/economyai/nodes/EcoKeyNode.hpp"
+#include "engine/economyai/planning/EcoBudgetEstimate.hpp"
 #include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 #include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
@@ -280,13 +281,13 @@ void EcoPlannerDecision::DecideKind10()
         int32_t y;
         int32_t point;
         if (key != -5) {
-            /* the node's +0x0C, +0x10 and +0x18, read through the key node's layout */
-            const EcoKeyNode *const target =
-                reinterpret_cast<const EcoKeyNode *>(TargetsOf(record)->NodeAtPosition(pointIndex));
-            const int32_t linked = static_cast<int32_t>(target->keyWordD);
+            /* the candidates of a kind 7 record are budget estimates (EcoGoalPlan) */
+            const EcoBudgetEstimate *const target =
+                static_cast<const EcoBudgetEstimate *>(TargetsOf(record)->NodeAtPosition(pointIndex));
+            const int32_t linked = target->amountD;
             if (linked == 0)
                 continue;
-            searchedPoint = MiddleOfCell(static_cast<int32_t>(target->keyWordA), static_cast<int32_t>(target->keyWordB));
+            searchedPoint = MiddleOfCell(target->amountA, target->amountB);
             point = searchedPoint;
             x = linked & 0xFFFF;
             y = linked >> 16;

@@ -1,7 +1,6 @@
 /*
  * EcoPlannerActions.cpp - 0x198138A0, 0x198140D0 and 0x19813D00 of EconomyAI.dll (see the header). The exception frame of
- * 0x19813D00 is not reproduced. Original calls left, by address: 0x1980A560, 0x1980A440, 0x1980A3A0, 0x1980E350,
- * 0x1980B890, 0x1980F900, 0x19804040, 0x1980B840.
+ * 0x19813D00 is not reproduced.
  */
 #include <stdint.h>
 #include "msvc6.h"
@@ -18,14 +17,6 @@ namespace engine::economyai {
 
 namespace {
 
-/* 0x1980E350 (thiscall on the storage, seven arguments; ret 0x1C) */
-using ScoreCodeAtPointsFn = int32_t(CC_THISCALL *)(void *storage, int32_t code, int32_t mode, int32_t firstPoint,
-                                                   int32_t secondPoint, int32_t thirdPoint, uint32_t flagWord, int32_t value);
-/* 0x1980B890 (thiscall: record id; ret 4) */
-using FindRecordByIdFn = void *(CC_THISCALL *)(void *storage, int32_t id);
-/* 0x1980B840 (thiscall: record; ret 4): returns the record's id in eax */
-using AddRecordFn = int32_t(CC_THISCALL *)(void *storage, void *record);
-/* slot 2 of the object at +0x1C of the storage's parent (stdcall: object, x, y, zero, out) */
 using QueryPointFn = int32_t(CC_STDCALL *)(void *object, int32_t x, int32_t y, int32_t zero, int32_t *out);
 
 /* offsets into a node of the registry */
@@ -72,8 +63,8 @@ double EcoPlannerActions::ScoreNode(EcoSectorPlanner &planner, int32_t code, int
     const int32_t thirdPoint = planner.unknownAt44;
     const int32_t otherPoint = Registry(planner)->LinkedIdOfNode(otherNodeId);
     const int32_t nodePoint = *reinterpret_cast<const int32_t *>(node + kNodePointOffset);
-    return reinterpret_cast<ScoreCodeAtPointsFn>(0x1980E350u)(Storage(planner), code, 1, nodePoint, otherPoint, thirdPoint,
-                                                             flagWord, value);
+    return Storage(planner)->ScoreCodeAtPoints(code, 1, nodePoint, otherPoint, thirdPoint, static_cast<int32_t>(flagWord),
+                                               value);
 }
 
 /* 0x198138A0 (thiscall, four arguments; ret 0x10). The constants are the doubles at 0x198162C8 (0.0) and 0x198162D0 (1.0). */
@@ -106,12 +97,11 @@ double EcoPlannerActions::RateRequest(EcoSectorPlanner &planner, int32_t code, c
     case 8:
         return ScoreNode(planner, request->key, request->firstValue, request->firstValue, 1);
     case 9:
-        return reinterpret_cast<ScoreCodeAtPointsFn>(0x1980E350u)(Storage(planner), request->key, 1, request->firstValue,
-                                                                 request->thirdValue, request->thirdValue, 1,
-                                                                 request->secondValue);
+        return Storage(planner)->ScoreCodeAtPoints(request->key, 1, request->firstValue, request->thirdValue,
+                                                   request->thirdValue, 1, request->secondValue);
     case 10:
-        return reinterpret_cast<ScoreCodeAtPointsFn>(0x1980E350u)(Storage(planner), request->key, 1, request->firstValue, 0,
-                                                                 request->thirdValue, 1, request->secondValue);
+        return Storage(planner)->ScoreCodeAtPoints(request->key, 1, request->firstValue, 0, request->thirdValue, 1,
+                                                   request->secondValue);
     default:
         return 1.0;
     }
@@ -142,7 +132,7 @@ int32_t EcoPlannerActions::QueueRequestJob(EcoSectorPlanner &planner, int32_t st
         int32_t answer = 0; /* not initialised in the original; the object's slot 2 is expected to write it */
         reinterpret_cast<QueryPointFn>(VFUNC(object, 2))(object, x, y, 0, &answer);
         /* the result of the search is not used */
-        reinterpret_cast<FindRecordByIdFn>(0x1980B890u)(Storage(planner), planner.configuredValue);
+        Storage(planner)->FindRecordById(planner.configuredValue);
         if (answer != 0)
             request->key = kAnsweredKey;
         reinterpret_cast<EcoNodeRegistry *>(Storage(planner))->SetFieldsOfKindSevenChild(planner.configuredValue, request->key, x, y);
@@ -151,21 +141,13 @@ int32_t EcoPlannerActions::QueueRequestJob(EcoSectorPlanner &planner, int32_t st
     void *const block = operator new(sizeof(EcoTransportJob));
     EcoTransportJob *const job =
         block != nullptr ? ::new (block) EcoTransportJob(request->key, 0, x, y, packedPoint, 0, 1) : nullptr;
-    return reinterpret_cast<AddRecordFn>(0x1980B840u)(Storage(planner), job);
+    return Storage(planner)->AddRecord(job);
 }
 
 double CC_THISCALL S4R_EcoPlannerActions_RateRequest(EcoSectorPlanner *self, int32_t code, const EcoPlanRequest *request,
                                                      int32_t unused, int32_t unusedLast)
 {
     const double result = EcoPlannerActions::RateRequest(*self, code, request, unused, unusedLast);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-double CC_THISCALL S4R_EcoPlannerActions_ScoreNode(EcoSectorPlanner *self, int32_t code, int32_t nodeId, int32_t otherNodeId,
-                                                   uint32_t flagWord)
-{
-    const double result = EcoPlannerActions::ScoreNode(*self, code, nodeId, otherNodeId, flagWord);
     S4R_NO_TAIL_JUMP();
     return result;
 }

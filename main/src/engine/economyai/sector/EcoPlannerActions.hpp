@@ -34,8 +34,6 @@ public:
 /* hook thunks: the original calling convention and ret N */
 double CC_THISCALL S4R_EcoPlannerActions_RateRequest(EcoSectorPlanner *self, int32_t code, const EcoPlanRequest *request,
                                                      int32_t unused, int32_t unusedLast);
-double CC_THISCALL S4R_EcoPlannerActions_ScoreNode(EcoSectorPlanner *self, int32_t code, int32_t nodeId, int32_t otherNodeId,
-                                                   uint32_t flagWord);
 int32_t CC_THISCALL S4R_EcoPlannerActions_QueueRequestJob(EcoSectorPlanner *self, int32_t step, EcoPlanRequest *request);
 
 } /* namespace economyai */

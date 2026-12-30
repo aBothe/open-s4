@@ -16,10 +16,6 @@ bool EcoPositionsShareBlock(int32_t first, int32_t second);
 /* 0x1980A4C0 (stdcall, two arguments, ret 8; returns eax). Guess: row-major index in a grid 10 cells wide. */
 int32_t EcoIndexInTenWideRows(int32_t row, int32_t column);
 
-/* hook thunks: the original calling convention and ret size */
-bool CC_STDCALL S4R_EcoGridArithmetic_PositionsShareBlock(int32_t first, int32_t second);
-int32_t CC_STDCALL S4R_EcoGridArithmetic_IndexInTenWideRows(int32_t row, int32_t column);
-
 } /* namespace engine::economyai */
 
 #endif

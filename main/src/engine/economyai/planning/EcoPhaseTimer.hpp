@@ -63,10 +63,7 @@ static_assert(offsetof(EcoPhaseTimer, sampleCount) == 0xA0, "EcoPhaseTimer::samp
 
 /* hook thunks (defined in EcoPhaseTimer.cpp) */
 void CC_CDECL S4R_EcoPhaseTimer_InitializeFrequency(void);
-void CC_THISCALL S4R_EcoPhaseTimer_StampLastCounter(EcoPhaseTimer *self);
 void CC_THISCALL S4R_EcoPhaseTimer_Reset(EcoPhaseTimer *self);
-void CC_THISCALL S4R_EcoPhaseTimer_Sample(EcoPhaseTimer *self);
-EcoPhaseTimer *CC_THISCALL S4R_EcoPhaseTimer_InitializeAndClear(EcoPhaseTimer *self);
 
 } /* namespace engine::economyai */
 

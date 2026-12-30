@@ -26,12 +26,4 @@ bool EcoIdPrefixRelation::IsEqualOrDecimalPrefix(int32_t first, int32_t second)
     return false;
 }
 
-/* 0x1980A4E0 thunk */
-bool CC_STDCALL S4R_EcoIdPrefixRelation_IsEqualOrDecimalPrefix(int32_t first, int32_t second)
-{
-    const bool result = EcoIdPrefixRelation::IsEqualOrDecimalPrefix(first, second);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

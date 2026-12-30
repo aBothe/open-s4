@@ -36,13 +36,6 @@ public:
     static int32_t TotalForKey(EcoSectorStorage &storage, int32_t key);
 };
 
-/* hook thunks: the original calling convention and ret N of each entry (EcoStorageScoring.cpp) */
-int32_t CC_THISCALL S4R_EcoStorageScoring_AddProductRecords(EcoSectorStorage *storage);
-int32_t CC_THISCALL S4R_EcoStorageScoring_CentrePointForCode(EcoSectorStorage *storage, int32_t code);
-int32_t CC_THISCALL S4R_EcoStorageScoring_ChooseSlot(EcoSectorStorage *storage, EcoKindSlot *slots, int32_t defaultResult,
-                                                     int32_t matchKey, int32_t *total);
-int32_t CC_THISCALL S4R_EcoStorageScoring_TotalForKey(EcoSectorStorage *storage, int32_t key);
-
 } /* namespace engine::economyai */
 
 #endif

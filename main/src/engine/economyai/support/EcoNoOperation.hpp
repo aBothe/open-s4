@@ -16,9 +16,6 @@ public:
     static void Ignore(void *first, int32_t second);
 };
 
-/* hook thunk of EcoNoOperation::Ignore (0x19805190) */
-void CC_STDCALL S4R_EcoNoOperation_Ignore(void *first, int32_t second);
-
 } /* namespace engine::economyai */
 
 #endif

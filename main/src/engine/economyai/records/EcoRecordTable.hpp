@@ -65,12 +65,6 @@ private:
     static Storage s_storage; /* zero until InitializeEntries; lives as long as the process */
 };
 
-/* hook thunks: the original calling convention and ret N of each entry (EcoRecordTable.cpp) */
-uint32_t CC_STDCALL S4R_EcoRecordTable_AppendEntry(int32_t firstValue, int32_t row, int32_t column, int32_t fourthValue,
-                                                   int32_t fifthValue, int32_t sixthValue, int32_t seventhValue, int32_t eighthValue);
-void *CC_THISCALL S4R_EcoRecordTable_InitializeEntries(void *self);
-void CC_THISCALL S4R_EcoRecordTable_DestructEntries(void *self);
-
 } /* namespace engine::economyai */
 
 #endif

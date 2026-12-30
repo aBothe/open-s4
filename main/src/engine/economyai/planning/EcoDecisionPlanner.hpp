@@ -46,7 +46,6 @@ static_assert(offsetof(EcoDecisionPlanner, counterC) == 0x48, "EcoDecisionPlanne
 /* hook thunks: keep the calling convention and the ret N of each original entry */
 int32_t CC_THISCALL S4R_EcoDecisionPlanner_ClassifyKindFourFiveEight(EcoDecisionPlanner *self, int32_t kind, int32_t unused);
 int32_t CC_THISCALL S4R_EcoDecisionPlanner_ClassifyKindTwoOrOne(EcoDecisionPlanner *self, int32_t kind, int32_t unused);
-void CC_THISCALL S4R_EcoDecisionPlanner_ResetState(EcoDecisionPlanner *self);
 
 } /* namespace economyai */
 } /* namespace engine */

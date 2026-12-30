@@ -87,17 +87,4 @@ void EcoProductionTable::DestructFixedRows(void *)
 {
 }
 
-void *CC_THISCALL S4R_EcoProductionTable_InitializeFixedRows(void *self)
-{
-    void *result = EcoProductionTable::InitializeFixedRows(self);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoProductionTable_DestructFixedRows(void *self)
-{
-    EcoProductionTable::DestructFixedRows(self);
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

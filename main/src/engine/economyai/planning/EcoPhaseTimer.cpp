@@ -68,11 +68,4 @@ void CC_THISCALL S4R_EcoPhaseTimer_Reset(EcoPhaseTimer *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x198144C0 thunk: thiscall, no arguments, ret 0 */
-void CC_THISCALL S4R_EcoPhaseTimer_Sample(EcoPhaseTimer *self)
-{
-    self->Sample();
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

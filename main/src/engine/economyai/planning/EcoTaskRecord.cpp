@@ -3,6 +3,7 @@
  * The exception frames of the listings are not reproduced.
  */
 #include "msvc6.h"
+#include "engine/economyai/records/EcoTransferRecord.hpp"
 #include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
@@ -66,12 +67,12 @@ bool EcoTaskRecord::IsReadyToStart()
 }
 
 /* 0x198075F0 (thiscall, no arguments; ret 0; returns al):
- *   node = registry 0x1980FCD0 (+0x50 as the key); when node->field30 == 2 { +0x24 = 1; return 0 }; return 1.
+ *   node = registry 0x1980FCD0 (+0x50 as the key); when node->phase == 2 { +0x24 = 1; return 0 }; return 1.
  *   The registry is the storage object at +0x28 (EcoNodeRegistry runs on the same object). No null check, as the original. */
 bool EcoTaskRecord::TryStart()
 {
-    const EcoNode *const node = reinterpret_cast<EcoNodeRegistry *>(owner)->FindKindCNodeByField2C(fieldKey);
-    if (node->field30 == 2) {
+    const EcoTransferRecord *const node = reinterpret_cast<EcoNodeRegistry *>(owner)->FindKindCNodeByField2C(fieldKey);
+    if (node->phase == 2) {
         continueScanFlag = 1;
         return false;
     }

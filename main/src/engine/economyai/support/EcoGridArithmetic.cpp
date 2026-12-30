@@ -37,21 +37,4 @@ int32_t EcoIndexInTenWideRows(int32_t row, int32_t column)
     return static_cast<int32_t>(static_cast<uint32_t>(column) + 10u * static_cast<uint32_t>(row));
 }
 
-/* 0x1980A870 thunk */
-bool CC_STDCALL S4R_EcoGridArithmetic_PositionsShareBlock(int32_t first, int32_t second)
-{
-    const bool result = EcoPositionsShareBlock(first, second);
-    /* not a tail call: a jump at the end would hide this entry's ret 8 from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x1980A4C0 thunk */
-int32_t CC_STDCALL S4R_EcoGridArithmetic_IndexInTenWideRows(int32_t row, int32_t column)
-{
-    const int32_t result = EcoIndexInTenWideRows(row, column);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

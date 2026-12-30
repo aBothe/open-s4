@@ -36,7 +36,7 @@ bool EcoStockRecord::Execute()
 
     if (zeroedSlots[0] != 0) {
         EcoTransferRecord *const transfer =
-            reinterpret_cast<EcoTransferRecord *>(registry->FindKindCNodeByField2C(zeroedSlots[0]));
+            registry->FindKindCNodeByField2C(zeroedSlots[0]);
         if (transfer == nullptr) {
             void *const block = operator new(sizeof(EcoTransferRecord));
             EcoTransferRecord *const created =

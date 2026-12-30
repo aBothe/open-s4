@@ -25,12 +25,4 @@ bool IsListedCode(int32_t code)
     }
 }
 
-/* hook thunk: the calling convention and the stack cleanup of the original; S4R_NO_TAIL_JUMP keeps the ret visible */
-bool CC_STDCALL S4R_IsListedCode(int32_t code)
-{
-    const bool result = IsListedCode(code);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

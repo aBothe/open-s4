@@ -38,27 +38,4 @@ void CC_STDCALL S4R_EcoNoOpStdcallTwo_19813CF0(uint32_t firstArgument, uint32_t 
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x198142A0 thunk: ret 8, empty body */
-void CC_STDCALL S4R_EcoNoOpStdcallTwo_198142A0(uint32_t firstArgument, uint32_t secondArgument)
-{
-    (void)firstArgument;
-    (void)secondArgument;
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x198142C0 thunk: ret 4, empty body */
-void CC_STDCALL S4R_EcoNoOpStdcallOne_198142C0(uint32_t argument)
-{
-    (void)argument;
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x198142B0 thunk: push the first argument; call operator delete; pop; ret 8 */
-void CC_STDCALL S4R_EcoDeleteFirstStdcallTwo_198142B0(void *block, uint32_t unusedSecondArgument)
-{
-    (void)unusedSecondArgument;
-    EconomyDelete(block);
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

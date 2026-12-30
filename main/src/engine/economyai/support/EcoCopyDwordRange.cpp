@@ -18,13 +18,4 @@ int32_t *EcoCopyDwordRange(const int32_t *begin, const int32_t *end, int32_t *ou
     return out;
 }
 
-/* ---- thunk: original calling convention (cdecl, plain ret); eax holds the result ---- */
-
-int32_t *CC_CDECL S4R_EcoCopyDwordRange(const int32_t *begin, const int32_t *end, int32_t *out)
-{
-    int32_t *result = EcoCopyDwordRange(begin, end, out);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

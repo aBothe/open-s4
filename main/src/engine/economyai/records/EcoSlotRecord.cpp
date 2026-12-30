@@ -22,19 +22,4 @@ void EcoSlotRecord::Destruct()
 {
 }
 
-/* ---- thunks: original calling convention and ret N ---- */
-
-EcoSlotRecord *CC_THISCALL S4R_EcoSlotRecord_Initialize(EcoSlotRecord *self, int32_t key)
-{
-    EcoSlotRecord *result = self->Initialize(key);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoSlotRecord_Destruct(EcoSlotRecord *self)
-{
-    self->Destruct();
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

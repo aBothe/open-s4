@@ -103,26 +103,4 @@ EcoNumberedNodeRegistry::~EcoNumberedNodeRegistry()
     FreeNodeList(numberNodes);
 }
 
-EcoNumberedNodeRegistry *CC_THISCALL S4R_EcoNumberedNodeRegistry_Construct(EcoNumberedNodeRegistry *self)
-{
-    EcoNumberedNodeRegistry *result = ::new (self) EcoNumberedNodeRegistry();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoNumberedNodeRegistry_AddNumberedNode(EcoNumberedNodeRegistry *self, int32_t id, int32_t kind,
-                                                                int32_t stateFlag, int32_t linkedId, int32_t flag28,
-                                                                int32_t value1C, int32_t parentId)
-{
-    const int32_t result = self->AddNumberedNode(id, kind, stateFlag, linkedId, static_cast<uint8_t>(flag28), value1C, parentId);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoNumberedNodeRegistry_DestructBody(EcoNumberedNodeRegistry *self)
-{
-    self->~EcoNumberedNodeRegistry();
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

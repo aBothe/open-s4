@@ -70,17 +70,4 @@ void EcoRecordTable::DestructEntries(void *)
 {
 }
 
-void *CC_THISCALL S4R_EcoRecordTable_InitializeEntries(void *self)
-{
-    void *result = EcoRecordTable::InitializeEntries(self);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoRecordTable_DestructEntries(void *self)
-{
-    EcoRecordTable::DestructEntries(self);
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

@@ -58,12 +58,5 @@ int32_t CC_THISCALL S4R_EcoDecisionPlanner_ClassifyKindTwoOrOne(EcoDecisionPlann
     return result;
 }
 
-/* 0x198130B0 thunk: ResetState (thiscall, no arguments; ret 0) */
-void CC_THISCALL S4R_EcoDecisionPlanner_ResetState(EcoDecisionPlanner *self)
-{
-    self->ResetState();
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace economyai */
 } /* namespace engine */

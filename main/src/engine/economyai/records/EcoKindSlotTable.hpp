@@ -16,9 +16,6 @@ public:
     static uint32_t FindSlotIndex(uint8_t *sector, uint32_t value);
 };
 
-/* hook thunk of EcoKindSlotTable::FindSlotIndex (0x1980D6D0) */
-uint32_t CC_STDCALL S4R_EcoKindSlotTable_FindSlotIndex(uint8_t *sector, uint32_t value);
-
 } /* namespace engine::economyai */
 
 #endif

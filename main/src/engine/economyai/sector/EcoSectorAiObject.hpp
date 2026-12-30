@@ -65,9 +65,6 @@ static_assert(offsetof(EcoSectorAiObject, value) == 0x20, "EcoSectorAiObject::va
 static_assert(sizeof(EcoSectorAiObject) == 0x24, "EcoSectorAiObject size");
 
 /* Hook entry points (the original calling conventions). */
-EcoSectorAiObject *CC_THISCALL S4R_EcoSectorAiObject_Initialize(EcoSectorAiObject *self, int32_t firstArgument, int32_t secondArgument,
-                                                    int32_t thirdArgument, int32_t fourthArgument);
-void CC_THISCALL S4R_EcoSectorAiObject_ReleaseMembers(EcoSectorAiObject *self);
 void CC_STDCALL S4R_EcoSectorAiObject_DestroyAndFree(EcoSectorAiObject *self);
 uint32_t CC_STDCALL S4R_EcoSectorAiObject_StorageFinish(EcoSectorAiObject *self);
 uint32_t CC_STDCALL S4R_EcoSectorAiObject_AppendObject(EcoSectorAiObject *self, int32_t secondArgument, int32_t thirdArgument,

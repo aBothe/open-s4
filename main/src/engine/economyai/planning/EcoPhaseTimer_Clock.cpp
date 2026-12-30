@@ -18,12 +18,4 @@ EcoPhaseTimer *EcoPhaseTimer::InitializeAndClear()
     return this;
 }
 
-/* 0x198142D0 thunk: thiscall, no arguments, ret 0; returns this in eax */
-EcoPhaseTimer *CC_THISCALL S4R_EcoPhaseTimer_InitializeAndClear(EcoPhaseTimer *self)
-{
-    EcoPhaseTimer *const result = self->InitializeAndClear();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

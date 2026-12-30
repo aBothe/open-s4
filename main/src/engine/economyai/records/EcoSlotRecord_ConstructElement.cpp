@@ -12,11 +12,4 @@ EcoSlotRecord *EcoSlotRecord::ConstructElement()
     return this;
 }
 
-EcoSlotRecord *CC_THISCALL S4R_EcoSlotRecord_ConstructElement(EcoSlotRecord *self)
-{
-    EcoSlotRecord *result = self->ConstructElement();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

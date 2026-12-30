@@ -10,17 +10,9 @@ namespace engine::economyai {
 
 namespace {
 
-/* 0x1980DB90 (LimitForCode: thiscall on the storage, one argument, the code; ret 4; returns eax). */
-using StorageLimitForCodeFn = int32_t(CC_THISCALL *)(void *storage, int32_t code);
-
 /* Slot 38 of the evaluator's vtable (VFUNC index 38 = the original offset 0x98): stdcall with the evaluator and one key;
  * returns eax. The name is not known. */
 using EvaluatorStdcallIntOneFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t key);
-
-int32_t LimitForCode(EcoSectorStorage *storage, int32_t code)
-{
-    return reinterpret_cast<StorageLimitForCodeFn>(static_cast<uintptr_t>(0x1980DB90u))(storage, code);
-}
 
 /* 1 when the count of kind 2 records for the key is at most one; the test the listing makes in case 2 and case 8. */
 bool CountAtMostOne(EcoSectorStorage *storage, int32_t key)
@@ -57,11 +49,11 @@ int32_t EcoEconomyObject::CheckCode(int32_t code)
     case 4:
         return storage->CountKind2ByKey54WhenKey30IsThree(0x13) > 0 ? 0 : 1;
     case 5:
-        return LimitForCode(storage, 0x11) > 0 ? 0 : 1;
+        return storage->CountKind2RecordsByKey54(0x11) > 0 ? 0 : 1;
     case 6:
-        return LimitForCode(storage, 0x0F) > 0 ? 0 : 1;
+        return storage->CountKind2RecordsByKey54(0x0F) > 0 ? 0 : 1;
     case 7:
-        return LimitForCode(storage, 0x10) > 0 ? 0 : 1;
+        return storage->CountKind2RecordsByKey54(0x10) > 0 ? 0 : 1;
     case 8: {
         void *evaluator = storage->parent->evaluatorObject;
         if (reinterpret_cast<EvaluatorStdcallIntOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 38)))(evaluator, 0x2D) > 0)
@@ -82,7 +74,7 @@ int32_t EcoEconomyObject::CheckCode(int32_t code)
     }
     default:
         /* case 10 */
-        if (LimitForCode(storage, 0x2C) > 0 && LimitForCode(storage, 0x2B) > 0)
+        if (storage->CountKind2RecordsByKey54(0x2C) > 0 && storage->CountKind2RecordsByKey54(0x2B) > 0)
             return 0;
         return 1;
     }
@@ -149,53 +141,6 @@ bool EcoEconomyObject::AddOrReplaceEntry(int32_t key1, int32_t key2, uint8_t fla
     target.valueB = valueB;
     entryCount += 1;
     return true;
-}
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-int32_t CC_THISCALL S4R_EcoEconomyObject_CheckCode(EcoEconomyObject *self, int32_t code)
-{
-    const int32_t result = self->CheckCode(code);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoEconomyObject_ReturnsZeroForArgument(EcoEconomyObject *self, int32_t argument)
-{
-    const int32_t result = self->ReturnsZeroForArgument(argument);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoEconomyObject_AddOrReplaceEntry(EcoEconomyObject *self, int32_t key1, int32_t key2, uint8_t flag,
-                                                     int32_t key4, int32_t resultWhenChecked, int32_t threshold, int32_t value,
-                                                     int32_t limit, int32_t valueB)
-{
-    const bool result = self->AddOrReplaceEntry(key1, key2, flag, key4, resultWhenChecked, threshold, value, limit, valueB);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoEconomyObject_FindEntryResult(EcoEconomyObject *self, int32_t key1, int32_t key2, uint8_t flag,
-                                                         int32_t threshold)
-{
-    const int32_t result = self->FindEntryResult(key1, key2, flag, threshold);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoEconomyObject *CC_THISCALL S4R_EcoEconomyObject_Construct(EcoEconomyObject *self, EcoSectorStorage *storage)
-{
-    EcoEconomyObject *result = ::new (self) EcoEconomyObject(storage);
-    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoEconomyObject_DestructorBody(EcoEconomyObject *self)
-{
-    static_cast<void>(self);
-    S4R_NO_TAIL_JUMP();
 }
 
 } /* namespace engine::economyai */

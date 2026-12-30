@@ -249,35 +249,4 @@ int32_t EcoStorageScoring::TotalForKey(EcoSectorStorage &storage, int32_t key)
     return static_cast<int32_t>(total);
 }
 
-/* ---- thunks: original calling convention and ret N ---- */
-
-int32_t CC_THISCALL S4R_EcoStorageScoring_AddProductRecords(EcoSectorStorage *storage)
-{
-    const int32_t result = EcoStorageScoring::AddProductRecords(*storage);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoStorageScoring_CentrePointForCode(EcoSectorStorage *storage, int32_t code)
-{
-    const int32_t result = EcoStorageScoring::CentrePointForCode(*storage, code);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoStorageScoring_ChooseSlot(EcoSectorStorage *storage, EcoKindSlot *slots, int32_t defaultResult,
-                                                     int32_t matchKey, int32_t *total)
-{
-    const int32_t result = EcoStorageScoring::ChooseSlot(*storage, slots, defaultResult, matchKey, total);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoStorageScoring_TotalForKey(EcoSectorStorage *storage, int32_t key)
-{
-    const int32_t result = EcoStorageScoring::TotalForKey(*storage, key);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

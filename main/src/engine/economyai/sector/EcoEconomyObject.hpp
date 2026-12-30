@@ -75,17 +75,6 @@ static_assert(offsetof(EcoEconomyObject, entryCount) == 0x320, "EcoEconomyObject
 static_assert(offsetof(EcoEconomyObject, storage) == 0x324, "EcoEconomyObject::storage");
 static_assert(sizeof(EcoEconomyObject) == 0x328, "EcoEconomyObject size");
 
-/* hook thunks of EcoEconomyObject (original calling convention and ret N) */
-EcoEconomyObject *CC_THISCALL S4R_EcoEconomyObject_Construct(EcoEconomyObject *self, EcoSectorStorage *storage);
-void CC_THISCALL S4R_EcoEconomyObject_DestructorBody(EcoEconomyObject *self);
-int32_t CC_THISCALL S4R_EcoEconomyObject_CheckCode(EcoEconomyObject *self, int32_t code);
-int32_t CC_THISCALL S4R_EcoEconomyObject_ReturnsZeroForArgument(EcoEconomyObject *self, int32_t argument);
-bool CC_THISCALL S4R_EcoEconomyObject_AddOrReplaceEntry(EcoEconomyObject *self, int32_t key1, int32_t key2, uint8_t flag,
-                                                     int32_t key4, int32_t resultWhenChecked, int32_t threshold, int32_t value,
-                                                     int32_t limit, int32_t valueB);
-int32_t CC_THISCALL S4R_EcoEconomyObject_FindEntryResult(EcoEconomyObject *self, int32_t key1, int32_t key2, uint8_t flag,
-                                                         int32_t threshold);
-
 } /* namespace engine::economyai */
 
 #endif

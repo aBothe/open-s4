@@ -2,8 +2,7 @@
  * EcoSectorStorage_KeyScans.cpp - the key rewrite, the key counts and the nearest point scans of EcoSectorStorage (EconomyAI.dll,
  * 0x1980CF30, 0x1980DBC0, 0x1980DC50, 0x1980DC90, 0x1980DCF0, 0x1980DFE0). Each body follows the listing branch by branch. The
  * record list is read through EcoNodeList::FindByIndex (rebuilt, called directly) or its head/next links; the evaluator is the
- * object of parent->evaluatorObject, called through its vtable slots. Calls to 0x1980DB90 (a count of kind 2 records by key54,
- * not ported here) go to its original address.
+ * object of parent->evaluatorObject, called through its vtable slots.
  */
 #include "msvc6.h"
 #include "engine/economyai/support/EconomyMemory.hpp"
@@ -23,10 +22,6 @@ namespace {
 constexpr int32_t kKindTwo = 2;
 constexpr int32_t kKindSix = 6;
 constexpr int32_t kKindNine = 9;
-
-/* 0x1980DB90 (thiscall, one argument: key54; ret 4; returns the count of kind 2 records with that key54, not excluded): the
- * count that EcoSectorStorage::StatusCode compares. Open, not ported here: called by its address. */
-using CountKind2ByKey54Fn = int32_t(CC_THISCALL *)(void *self, int32_t key54);
 
 } /* namespace */
 
@@ -155,11 +150,11 @@ int32_t EcoSectorStorage::StatusCode()
     if (evaluatorValue > 2)
         return kStatusCodeB;
 
-    const int32_t countKeyThree = reinterpret_cast<CountKind2ByKey54Fn>(0x1980DB90u)(this, 3);
+    const int32_t countKeyThree = CountKind2RecordsByKey54(3);
     if (countKeyThree < 2)
         return kStatusCodeA;
 
-    const int32_t countKeyFour = reinterpret_cast<CountKind2ByKey54Fn>(0x1980DB90u)(this, 4);
+    const int32_t countKeyFour = CountKind2RecordsByKey54(4);
     return countKeyFour >= 2 ? kStatusCodeB : kStatusCodeA;
 }
 
@@ -199,55 +194,6 @@ int32_t EcoSectorStorage::CollectKeyedPairs(int32_t kind, int32_t *pairs)
 
     EconomyDelete(pointList.begin);
     return count;
-}
-
-/* hook thunks: the calling convention and the stack cleanup of each original; S4R_NO_TAIL_JUMP keeps the ret visible */
-int32_t CC_THISCALL S4R_EcoSectorStorage_CollectKeyedPairs(EcoSectorStorage *self, int32_t kind, int32_t *pairs)
-{
-    const int32_t result = self->CollectKeyedPairs(kind, pairs);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoSectorStorage_ReplaceKind2Keys(EcoSectorStorage *self, int32_t key2C, int32_t newKey2C, int32_t newKey30)
-{
-    self->ReplaceKind2Keys(key2C, newKey2C, newKey30);
-    S4R_NO_TAIL_JUMP();
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_CountKind2ByKey54WhenKey30IsThree(EcoSectorStorage *self, int32_t key54)
-{
-    const int32_t result = self->CountKind2ByKey54WhenKey30IsThree(key54);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoSectorStorage_FindKind9PointByKey30(EcoSectorStorage *self, int32_t key30, int32_t *x, int32_t *y)
-{
-    self->FindKind9PointByKey30(key30, x, y);
-    S4R_NO_TAIL_JUMP();
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_CountKind9AboveEvaluatorValue(EcoSectorStorage *self, int32_t key2C, int32_t threshold,
-                                                                       int32_t addKind2Count)
-{
-    const int32_t result = self->CountKind9AboveEvaluatorValue(key2C, threshold, addKind2Count);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_NearestKind6Point(EcoSectorStorage *self, int32_t x, int32_t y)
-{
-    const int32_t result = self->NearestKind6Point(x, y);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_StatusCode(EcoSectorStorage *self)
-{
-    const int32_t result = self->StatusCode();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

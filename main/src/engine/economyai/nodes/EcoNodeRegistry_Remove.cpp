@@ -46,11 +46,4 @@ void EcoNodeRegistry::RemoveMatchingNodes(int32_t key, EcoNode *parent)
     }
 }
 
-/* hook thunk: 0x1980A110 (thiscall, two stack arguments; ret 8) */
-void CC_THISCALL S4R_EcoNodeRegistry_RemoveMatchingNodes(EcoNodeRegistry *self, int32_t key, EcoNode *parent)
-{
-    self->RemoveMatchingNodes(key, parent);
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

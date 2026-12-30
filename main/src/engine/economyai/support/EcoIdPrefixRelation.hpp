@@ -20,9 +20,6 @@ public:
     static bool IsEqualOrDecimalPrefix(int32_t first, int32_t second);
 };
 
-/* hook thunk: the original calling convention and ret size, defined in EcoIdPrefixRelation.cpp */
-bool CC_STDCALL S4R_EcoIdPrefixRelation_IsEqualOrDecimalPrefix(int32_t first, int32_t second);
-
 } /* namespace engine::economyai */
 
 #endif

@@ -75,17 +75,6 @@ private:
     static int32_t s_nextRecordIndex;
 };
 
-/* hook thunks: the original calling convention and ret size, defined in EcoProductionTable.cpp and _FixedRows.cpp */
-void *CC_THISCALL S4R_EcoProductionTable_InitializeFixedRows(void *self);
-void CC_THISCALL S4R_EcoProductionTable_DestructFixedRows(void *self);
-void CC_STDCALL S4R_EcoProductionTable_AddRecord(int32_t kind, int32_t productId, int32_t unknown08, int32_t unknown0C,
-                                                 int32_t unknown10, int32_t unknown14, int32_t unknown18, int32_t unknown1C,
-                                                 int32_t matchKey, int32_t unknown24, int32_t searchKey, int32_t unknown2C,
-                                                 int32_t unknown30, int32_t unknown34, int32_t unknown38);
-int32_t CC_STDCALL S4R_EcoProductionTable_FindProductIdBySearchKey(int32_t searchKey, int32_t unusedArgument);
-int32_t CC_STDCALL S4R_EcoProductionTable_FindNthProductIdByMatchKey(int32_t matchKey, int32_t occurrence, int32_t unusedArgument);
-int32_t CC_STDCALL S4R_EcoProductionTable_SearchKeyOfProduct(int32_t productId, int32_t kind);
-
 } /* namespace engine::economyai */
 
 #endif

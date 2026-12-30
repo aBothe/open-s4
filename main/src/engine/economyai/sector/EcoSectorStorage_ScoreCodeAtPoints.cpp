@@ -3,7 +3,7 @@
  * stack arguments, ret 0x1C, returns eax). The name is a guess: the function scores a code (the first argument, 1 to 82) at up
  * to three packed points (x in the low 16 bits, y in the high 16 bits). The body follows the listing branch by branch. The
  * case of the code comes from the byte table of the listing (index code - 1); the cases 0 to 4 are the switch of the listing.
- * The callees are called by address (aliases below) and through the evaluator's vtable slots of the listing; the slot
+ * The callees are ScorePoint and ScoreRecordsForCode and the evaluator's vtable slots of the listing; the slot
  * numbers are the original offsets / 4. The exception frame of the original is not reproduced.
  */
 #include <stdint.h>
@@ -12,18 +12,13 @@
 #include "engine/economyai/sector/EcoPackedCellVector.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/sector/EcoStoragePointScoring.hpp"
 
 namespace engine::economyai {
 
 using game::ecosector::IAIEcoManager;
 
 namespace {
-
-/* 0x1980EAC0 (thiscall on the storage, four arguments: code, packed point, zero, mode; ret 0x10; returns eax). Name not known. */
-using StorageCodePointFn = int32_t(CC_THISCALL *)(void *storage, int32_t code, int32_t packedPoint, int32_t zero, int32_t mode);
-
-/* 0x1980EDF0 (thiscall on the storage, three arguments: code, x, y; ret 0xC; returns eax). Name not known. */
-using StorageCodeCellFn = int32_t(CC_THISCALL *)(void *storage, int32_t code, int32_t x, int32_t y);
 
 /* PackedPointDistance (the same as EcoSectorStorage.cpp keeps its copy). */
 int32_t PackedPointDistance(int32_t dx, int32_t dy)
@@ -72,7 +67,7 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
 
     switch (caseNumber) {
     case 0: {
-        /* the cell of the first point (scaled by 1/16 when mode is 1) through the storage's 0x1980EDF0 */
+        /* the cell of the first point (scaled by 1/16 when mode is 1) by ScoreRecordsForCode */
         const int32_t pointX = pointA & 0xFFFF;
         const int32_t pointY = pointA >> 16;
         int32_t cellX = pointX;
@@ -81,18 +76,15 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
             cellX = pointX / 16;
             cellY = pointY / 16;
         }
-        const int32_t first = reinterpret_cast<StorageCodePointFn>(static_cast<uintptr_t>(0x1980EAC0u))(
-            static_cast<void *>(this), code, pointA, 0, mode);
-        const int32_t second = reinterpret_cast<StorageCodeCellFn>(static_cast<uintptr_t>(0x1980EDF0u))(
-            static_cast<void *>(this), code, cellX, cellY);
+        const int32_t first = EcoStoragePointScoring::ScorePoint(*this, code, pointA, 0, mode);
+        const int32_t second = ScoreRecordsForCode(code, cellX, cellY);
         result = 10 * (first - second);
         break;
     }
     case 1: {
         const int32_t pointX = pointA & 0xFFFF;
         const int32_t pointY = pointA >> 16;
-        const int32_t rate = reinterpret_cast<StorageCodeCellFn>(static_cast<uintptr_t>(0x1980EDF0u))(
-            static_cast<void *>(this), code, pointX, pointY);
+        const int32_t rate = ScoreRecordsForCode(code, pointX, pointY);
         result = 10 * (200 - 3 * rate - value);
 
         const int32_t pointXB = pointB & 0xFFFF;
@@ -183,16 +175,6 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
     }
 
     EconomyDelete(keys.begin);
-    return result;
-}
-
-/* ---- thunk: original calling convention and ret 0x1C ---- */
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_ScoreCodeAtPoints(EcoSectorStorage *self, int32_t code, int32_t mode, int32_t pointA,
-                                                           int32_t pointB, int32_t pointC, int32_t flagWord, int32_t value)
-{
-    const int32_t result = self->ScoreCodeAtPoints(code, mode, pointA, pointB, pointC, flagWord, value);
-    S4R_NO_TAIL_JUMP();
     return result;
 }
 

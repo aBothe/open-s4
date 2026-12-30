@@ -57,18 +57,6 @@ static_assert(offsetof(EcoNumberedNodeRegistry, firstNumber) == 0x10, "EcoNumber
 static_assert(offsetof(EcoNumberedNodeRegistry, lastNumber) == 0x0C, "EcoNumberedNodeRegistry::lastNumber");
 static_assert(sizeof(EcoNumberedNodeRegistry) == 0x1C, "EcoNumberedNodeRegistry size");
 
-EcoNumberedNodeRegistry *CC_THISCALL S4R_EcoNumberedNodeRegistry_Construct(EcoNumberedNodeRegistry *self);
-int32_t CC_THISCALL S4R_EcoNumberedNodeRegistry_AddNumberedNode(EcoNumberedNodeRegistry *self, int32_t id, int32_t kind,
-                                                                int32_t stateFlag, int32_t linkedId, int32_t flag28,
-                                                                int32_t value1C, int32_t parentId);
-void CC_THISCALL S4R_EcoNumberedNodeRegistry_DestructBody(EcoNumberedNodeRegistry *self);
-EcoNode *CC_THISCALL S4R_EcoNumberedNodeRegistry_LinkedNodeOfId(EcoNumberedNodeRegistry *self, int32_t id);
-bool CC_THISCALL S4R_EcoNumberedNodeRegistry_FindNodeWords(EcoNumberedNodeRegistry *self, int32_t id, int32_t *firstOut,
-                                                           int32_t *secondOut);
-int32_t CC_THISCALL S4R_EcoNumberedNodeRegistry_LinkedIdOfNode(EcoNumberedNodeRegistry *self, int32_t id);
-int32_t CC_THISCALL S4R_EcoNumberedNodeRegistry_Field2COfNode(EcoNumberedNodeRegistry *self, int32_t id);
-int32_t CC_THISCALL S4R_EcoNumberedNodeRegistry_IdOfLinkedNode(EcoNumberedNodeRegistry *self, int32_t id);
-
 } /* namespace engine::economyai */
 
 #endif

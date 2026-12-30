@@ -13,11 +13,4 @@ void EcoNoOperation::Ignore(void *first, int32_t second)
     (void)second;
 }
 
-/* hook thunk: 0x19805190 (ret 8) */
-void CC_STDCALL S4R_EcoNoOperation_Ignore(void *first, int32_t second)
-{
-    EcoNoOperation::Ignore(first, second);
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

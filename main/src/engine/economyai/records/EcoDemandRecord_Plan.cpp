@@ -60,7 +60,7 @@ bool EcoDemandRecord::Execute()
     if (codes[0] != 0) {
         for (int32_t index = 0; codes[index] != 0; ++index) {
             const int32_t code = codes[index];
-            transfer = reinterpret_cast<EcoTransferRecord *>(registry->FindKindCNodeByField2C(code));
+            transfer = registry->FindKindCNodeByField2C(code);
             if (transfer == nullptr) {
                 void *const block = operator new(sizeof(EcoTransferRecord));
                 EcoTransferRecord *const created =

@@ -17,6 +17,7 @@
  * as int32_t; EcoDecisionPlanner (same vtable) names +0x3C a byte. Both are kept as the original reads them.
  */
 #include "msvc6.h"
+#include "engine/economyai/records/EcoTransferRecord.hpp"
 #include "engine/economyai/planning/EcoCandidateEntry.hpp"
 #include "engine/economyai/nodes/EcoListOwner.hpp"
 #include "engine/economyai/nodes/EcoKeyNode.hpp"
@@ -147,7 +148,7 @@ void *EcoSectorPlanner::BuildKindRecords(int32_t kind, EcoPlanRequest *requestAr
     int32_t rowValue = 0;                  /* the kind row's dword at +0x0C + 4 * key (kind 5) */
     int32_t valueAt10 = 0;                 /* request->firstValue, once loaded */
     int32_t valueAt18 = 0;                 /* request->thirdValue, once loaded */
-    EcoNode *node = nullptr;               /* the node of a key search (eax) */
+    EcoTransferRecord *node = nullptr;     /* the record of a key search (eax) */
     EcoNode *indexedNode = nullptr;        /* the node of 0x1980A560 (ebx in kind 4) */
     EcoNodeRegistry *registry = nullptr;
     uint32_t caseIndex = 0;
@@ -252,7 +253,7 @@ Block_198132C9:
     node = registry->FindKindCNodeByField2C(rowValue);
     if (node == nullptr)
         goto Block_19813450;
-    if (node->field30 != 0)
+    if (node->phase != 0)
         goto Block_19813450;
     scratch = EconomyNew(0x1C);
     if (scratch != nullptr)
@@ -304,7 +305,7 @@ Block_1981346F:
     node = registry->FindKindCNodeByField2C(key);
     if (node == nullptr)
         goto Block_19813529;
-    if (node->field30 != 0)
+    if (node->phase != 0)
         goto Block_19813529;
     valueAt10 = request->firstValue;
     if (valueAt10 != 0)
@@ -383,7 +384,7 @@ Block_198136C1:
     node = registry->FindKindCNodeByField2C(key);
     if (node == nullptr)
         goto Block_19813717;
-    if (node->field30 != 0)
+    if (node->phase != 0)
         goto Block_19813717;
     valueAt10 = request->firstValue;
     scratch = EconomyNew(0x1C);
@@ -404,7 +405,7 @@ Block_19813739:
     node = registry->FindKindCNodeByField2C(key);
     if (node == nullptr)
         goto Block_1981379C;
-    if (node->field30 != 0)
+    if (node->phase != 0)
         goto Block_1981379C;
     valueAt10 = request->firstValue;
     valueAt18 = request->thirdValue;

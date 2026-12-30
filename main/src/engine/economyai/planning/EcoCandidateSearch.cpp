@@ -166,39 +166,4 @@ bool EcoCandidateSearch::ReleaseSurplusObject(EcoSectorStorage &storage)
     return false;
 }
 
-/* ---- thunks: original calling convention and ret N ---- */
-
-bool CC_THISCALL S4R_EcoCandidateSearch_CollectRelatedNodes(EcoNodeRegistry *registry, int32_t key,
-                                                            EcoCandidateNodeEntry::Buffer *buffer)
-{
-    const bool result = EcoCandidateSearch::CollectRelatedNodes(*registry, key, *buffer);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoCandidateSearch_NoEntryRejectsPoint(void *self, game::ecosector::IAIEcoManager *evaluator, int32_t code,
-                                                            int32_t point, EcoCandidateNodeEntry::Buffer *buffer)
-{
-    const bool result = EcoCandidateSearch::NoEntryRejectsPoint(*evaluator, code, point, *buffer);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoCandidateSearch_FindBestPoint(EcoSectorStorage *storage, int32_t code, const EcoCandidateArea *area,
-                                                      EcoCandidateNodeEntry::Buffer *buffer, int32_t *bestScore,
-                                                      int32_t *bestIndex, int32_t pointB, int32_t pointC, int32_t flagWord)
-{
-    const bool result = EcoCandidateSearch::FindBestPoint(*storage, code, area, *buffer, bestScore, bestIndex, pointB, pointC,
-                                                          flagWord);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoCandidateSearch_ReleaseSurplusObject(EcoSectorStorage *storage)
-{
-    const bool result = EcoCandidateSearch::ReleaseSurplusObject(*storage);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

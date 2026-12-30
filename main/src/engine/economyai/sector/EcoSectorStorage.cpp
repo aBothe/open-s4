@@ -1,8 +1,8 @@
 /*
  * EcoSectorStorage.cpp - the record list accessors, the record scans and the evaluation of EconomyAI.dll's storage object
  * (0x1980B680..0x1980C4CB). Each body follows the listing (branch by branch, the same order of compares and the same result
- * register). The thunks at the bottom keep the original calling convention and ret N. Callees outside this range are called
- * by address through the aliases below.
+ * register). The thunks at the bottom keep the original calling convention and ret N. The library helper still
+ * in the DLL (the vector insert) is called by address through the alias below.
  */
 #include "msvc6.h"
 #include "engine/economyai/support/EconomyMemory.hpp"
@@ -11,11 +11,13 @@
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/sector/EcoStorageUpdate.hpp"
 #include "engine/economyai/sector/EcoEconomyObject.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 #include "engine/economyai/planning/EcoGoalPlan.hpp"
 #include "engine/economyai/planning/EcoGoalSlots.hpp"
 #include "engine/economyai/planning/EcoModeTask.hpp"
+#include "engine/economyai/planning/EcoPhaseTimer.hpp"
 #include "engine/economyai/planning/EcoTaskRecord.hpp"
 #include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/support/EcoPackedKeyList.hpp"
@@ -26,30 +28,14 @@ using game::ecosector::IAIEcoManager;
 
 namespace {
 
-/* 0x1980DB90 (thiscall, one argument: the code; ret 4; returns eax): the limit of a code (the meaning is not known; the
- * name is a guess from its use in CountForCodeWithinLimit) */
-using LimitForCodeFn = int32_t(CC_THISCALL *)(void *self, int32_t code);
-
 /* The kind values that CountForCode tests (the number is the value of EcoSectorStorage::kind). */
 constexpr int32_t kStorageKindZero = 0;
 constexpr int32_t kStorageKindOne = 1;
 constexpr int32_t kStorageKindTwo = 2;
 constexpr int32_t kStorageKindFour = 4;
 
-
-
-/* 0x1980AAD0 (thiscall, no arguments; ret 0; meaning not known) */
-using StorageSetupFn = void(CC_THISCALL *)(void *self);
-
-/* 0x19805180 (thiscall on a vector, two arguments: first, last; ret 8): erase of the range */
-using VectorEraseRangeFn = void(CC_THISCALL *)(void *vector, int32_t *first, int32_t *last);
-
 /* 0x19810180 (thiscall on a vector, three arguments: position, count, value pointer; ret 0xC): insert of count copies */
 using VectorInsertFillFn = void(CC_THISCALL *)(void *vector, int32_t *position, uint32_t count, const int32_t *value);
-
-using ObjectConstructFn = void *(CC_THISCALL *)(void *self);            /* 0x198142D0: no arguments, returns self */
-using VoidThisNoArgumentFn = void(CC_THISCALL *)(void *self);         /* 0x198144B0 */
-using ByteThisNoArgumentFn = uint8_t(CC_THISCALL *)(void *self);      /* 0x1980FD10: no arguments, returns a bool in al */
 
 /* 0x19809C00-style distance of the listing: with dx and dy, the Manhattan sum when their signs differ, else the larger
  * absolute value. */
@@ -167,8 +153,9 @@ EcoSectorRecord *EcoSectorStorage::FindKind7ByKey58(int32_t key58)
  * The result of 0x198046A0 is returned in eax unchanged. A missing kind 6 record passes ecx = 0, as the original does. */
 uint32_t EcoSectorStorage::ForwardToKind6Record(int32_t first, int32_t second)
 {
-    EcoSectorRecord *kindSixRecord = FindRecordByKind(kKindSix);
-    return static_cast<EcoPackedKeyList *>(kindSixRecord)->ContainsPackedKey(first, second);
+    EcoPackedKeyList *kindSix = static_cast<EcoPackedKeyList *>(FindRecordByKind(kKindSix));
+    asm volatile("" : "+r"(kindSix)); /* no null test, as in the original: the compiler must not assume one is there */
+    return kindSix->ContainsPackedKey(first, second);
 }
 
 /* 0x1980B9C0 (thiscall, two arguments: key30, key34; ret 8): a record that is not excluded, of kind 9, with key30 and key34
@@ -262,15 +249,15 @@ int32_t EcoSectorStorage::CountForCode(int32_t code)
     if (index > 0x17u)
         return 0;
     switch (code) {
-    case 2: { /* 0x1980BB0E: LimitForCode(1) / 2 + 1 (signed) */
-        const int32_t limit = reinterpret_cast<LimitForCodeFn>(0x1980DB90u)(this, 1);
+    case 2: { /* 0x1980BB0E: CountKind2RecordsByKey54(1) / 2 + 1 (signed) */
+        const int32_t limit = CountKind2RecordsByKey54(1);
         return limit / 2 + 1;
     }
     case 5: { /* 0x1980BB26: four limits, summed, / 2 + 1 */
-        const int32_t first = reinterpret_cast<LimitForCodeFn>(0x1980DB90u)(this, 0x27);
-        const int32_t second = reinterpret_cast<LimitForCodeFn>(0x1980DB90u)(this, 0x25);
-        const int32_t third = reinterpret_cast<LimitForCodeFn>(0x1980DB90u)(this, 0xC);
-        const int32_t fourth = reinterpret_cast<LimitForCodeFn>(0x1980DB90u)(this, 0xA);
+        const int32_t first = CountKind2RecordsByKey54(0x27);
+        const int32_t second = CountKind2RecordsByKey54(0x25);
+        const int32_t third = CountKind2RecordsByKey54(0xC);
+        const int32_t fourth = CountKind2RecordsByKey54(0xA);
         const int32_t total = first + second + third + fourth;
         return total / 2 + 1;
     }
@@ -278,9 +265,9 @@ int32_t EcoSectorStorage::CountForCode(int32_t code)
         const uint8_t parentResult = static_cast<uint8_t>(parent->Value());
         return static_cast<int32_t>(parentResult & 0x10u) >> 3;
     }
-    case 11: { /* 0x1980BB61: LimitForCode(12) + LimitForCode(9) + 1 */
-        const int32_t first = reinterpret_cast<LimitForCodeFn>(0x1980DB90u)(this, 0xC);
-        const int32_t second = reinterpret_cast<LimitForCodeFn>(0x1980DB90u)(this, 9);
+    case 11: { /* 0x1980BB61: CountKind2RecordsByKey54(12) + CountKind2RecordsByKey54(9) + 1 */
+        const int32_t first = CountKind2RecordsByKey54(0xC);
+        const int32_t second = CountKind2RecordsByKey54(9);
         return first + second + 1;
     }
     case 14: { /* 0x1980BB80: needs bit 4 of the parent's slot 3 result; then by kind */
@@ -301,11 +288,11 @@ int32_t EcoSectorStorage::CountForCode(int32_t code)
     }
 }
 
-/* 0x1980BC10 (thiscall, one argument; ret 4; bool in al): LimitForCode is called first, then CountForCode; the result is
- * CountForCode <= LimitForCode (signed). */
+/* 0x1980BC10 (thiscall, one argument; ret 4; bool in al): CountKind2RecordsByKey54 (the limit of the code) is called first, then CountForCode; the result is
+ * CountForCode <= that limit (signed). */
 bool EcoSectorStorage::CountForCodeWithinLimit(int32_t code)
 {
-    const int32_t limit = reinterpret_cast<LimitForCodeFn>(0x1980DB90u)(this, code);
+    const int32_t limit = CountKind2RecordsByKey54(code);
     const int32_t count = CountForCode(code);
     return count <= limit;
 }
@@ -388,7 +375,7 @@ void EcoSectorStorage::BuildEconomySlot(int32_t arg1, int32_t arg2, int32_t arg3
  * temporary and is written as EconomyDelete(nullptr). */
 int32_t EcoSectorStorage::CollectCellsAroundKind2(int32_t key, EcoPackedCellVector *cells)
 {
-    reinterpret_cast<VectorEraseRangeFn>(0x19805180u)(cells, cells->begin, cells->end);
+    /* the listing erases [begin, end) first with 0x19805180, which does nothing for dword elements */
     cells->end = cells->begin;
 
     int32_t count = 0;
@@ -576,13 +563,13 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
 bool EcoSectorStorage::ScanRecordsFromCursor()
 {
     ++counter;
-    reinterpret_cast<VoidThisNoArgumentFn>(0x198144B0u)(reinterpret_cast<void *>(0x1981A360u));
-    if (reinterpret_cast<ByteThisNoArgumentFn>(0x1980FD10u)(this) == 1)
+    GAME_VAR(EcoPhaseTimer, 0x1981A360u).StampLastCounter(); /* a timer object of the DLL */
+    if (EcoStorageUpdate::ProcessManagerEvents(*this))
         return true;
 
     void *temporary = EconomyNew(0x18);
     if (temporary != nullptr)
-        temporary = reinterpret_cast<ObjectConstructFn>(0x198142D0u)(temporary);
+        temporary = static_cast<EcoPhaseTimer *>(temporary)->InitializeAndClear();
 
     if (recordCursor + 1 > records->count)
         recordCursor = 0;
@@ -705,7 +692,7 @@ EcoSectorStorage *EcoSectorStorage::Initialize(EcoSectorParent *parentObject, in
     parentSecondDword = parentObject->key14;
     void *economyObjectMemory = EconomyNew(sizeof(EcoEconomyObject));
     economyObject = economyObjectMemory != nullptr ? ::new (economyObjectMemory) EcoEconomyObject(this) : nullptr;
-    reinterpret_cast<StorageSetupFn>(0x1980AAD0u)(this);
+    AddInitialRecords();
     BuildKindSlots();
     return this;
 }
@@ -758,193 +745,6 @@ void EcoSectorStorage::ReleaseOwnedObjects()
     if (economyObject != nullptr) {
         EconomyDelete(economyObject);
     }
-}
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_NextRecordId(EcoSectorStorage *self)
-{
-    const int32_t result = self->NextRecordId();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_AddRecord(EcoSectorStorage *self, EcoSectorRecord *record)
-{
-    const int32_t result = self->AddRecord(record);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_AddRecordWithValue(EcoSectorStorage *self, EcoSectorRecord *record, int32_t value)
-{
-    const int32_t result = self->AddRecordWithValue(record, value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindRecordById(EcoSectorStorage *self, int32_t id)
-{
-    EcoSectorRecord *result = self->FindRecordById(id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindRecordByKind(EcoSectorStorage *self, int32_t kind)
-{
-    EcoSectorRecord *result = self->FindRecordByKind(kind);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind5ByKey2C(EcoSectorStorage *self, int32_t key2C)
-{
-    EcoSectorRecord *result = self->FindKind5ByKey2C(key2C);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind2ByKeys2CAnd30(EcoSectorStorage *self, int32_t key2C, int32_t key30)
-{
-    EcoSectorRecord *result = self->FindKind2ByKeys2CAnd30(key2C, key30);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind7ByKey58(EcoSectorStorage *self, int32_t key58)
-{
-    EcoSectorRecord *result = self->FindKind7ByKey58(key58);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-uint32_t CC_THISCALL S4R_EcoSectorStorage_ForwardToKind6Record(EcoSectorStorage *self, int32_t first, int32_t second)
-{
-    const uint32_t result = self->ForwardToKind6Record(first, second);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind9ByKeys30And34(EcoSectorStorage *self, int32_t key30, int32_t key34)
-{
-    EcoSectorRecord *result = self->FindKind9ByKeys30And34(key30, key34);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_CopyKind9Entries(EcoSectorStorage *self, EcoSectorStorage::OutputEntry *entries)
-{
-    const bool result = self->CopyKind9Entries(entries);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind9ByPackedPoint(EcoSectorStorage *self, int32_t x, int32_t y)
-{
-    EcoSectorRecord *result = self->FindKind9ByPackedPoint(x, y);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoSectorStorage_ClearKind2Flags(EcoSectorStorage *self)
-{
-    self->ClearKind2Flags();
-    S4R_NO_TAIL_JUMP();
-}
-
-void CC_THISCALL S4R_EcoSectorStorage_ReleaseOwnedObjects(EcoSectorStorage *self)
-{
-    self->ReleaseOwnedObjects();
-    S4R_NO_TAIL_JUMP();
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_CountForCode(EcoSectorStorage *self, int32_t code)
-{
-    const int32_t result = self->CountForCode(code);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_CountForCodeWithinLimit(EcoSectorStorage *self, int32_t code)
-{
-    const bool result = self->CountForCodeWithinLimit(code);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_UpdateNearestDistance(EcoSectorStorage *self, int32_t key, int32_t x, int32_t y,
-                                                            int32_t *best)
-{
-    const bool result = self->UpdateNearestDistance(key, x, y, best);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_NearRecordWithinLimit(EcoSectorStorage *self, int32_t unusedFirst, int32_t key, int32_t x,
-                                                            int32_t y, int32_t limit)
-{
-    const bool result = self->NearRecordWithinLimit(unusedFirst, key, x, y, limit);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoSectorStorage_BuildKindSlots(EcoSectorStorage *self)
-{
-    self->BuildKindSlots();
-    S4R_NO_TAIL_JUMP();
-}
-
-EcoSectorStorage *CC_THISCALL S4R_EcoSectorStorage_Initialize(EcoSectorStorage *self, EcoSectorParent *parentObject,
-                                                             int32_t secondArgumentValue, int32_t kindValue)
-{
-    EcoSectorStorage *result = self->Initialize(parentObject, secondArgumentValue, kindValue);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_CollectCellsAroundKind2(EcoSectorStorage *self, int32_t key, EcoPackedCellVector *cells)
-{
-    const int32_t result = self->CollectCellsAroundKind2(key, cells);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_ClassifyAtCell(EcoSectorStorage *self, int32_t firstArgument, int32_t secondArgument)
-{
-    const int32_t result = self->ClassifyAtCell(firstArgument, secondArgument);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_CountMatchingCells(EcoSectorStorage *self, int32_t firstArgument, int32_t secondArgument,
-                                                            int32_t thirdArgument)
-{
-    const int32_t result = self->CountMatchingCells(firstArgument, secondArgument, thirdArgument);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_UpdateBestCell(EcoSectorStorage *self, int32_t firstArgument, int32_t secondArgument,
-                                                     int32_t unusedThird, int32_t unusedFourth)
-{
-    const bool result = self->UpdateBestCell(firstArgument, secondArgument, unusedThird, unusedFourth);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_ScanRecordsFromCursor(EcoSectorStorage *self)
-{
-    const bool result = self->ScanRecordsFromCursor();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_FindBestCellInWindow(EcoSectorStorage *self, int32_t firstArgument, int32_t secondArgument,
-                                                           int32_t unusedThird, int32_t unusedFourth, int32_t unusedFifth)
-{
-    const bool result = self->FindBestCellInWindow(firstArgument, secondArgument, unusedThird, unusedFourth, unusedFifth);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

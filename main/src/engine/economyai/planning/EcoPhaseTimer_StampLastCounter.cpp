@@ -24,11 +24,4 @@ void EcoPhaseTimer::StampLastCounter()
     ((QueryLargeIntegerFn)IAT_PTR(kIatQueryPerformanceCounter))(&lastStamp);
 }
 
-/* 0x198144B0 thunk: thiscall, no arguments, ret 0 */
-void CC_THISCALL S4R_EcoPhaseTimer_StampLastCounter(EcoPhaseTimer *self)
-{
-    self->StampLastCounter();
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

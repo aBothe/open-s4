@@ -89,10 +89,4 @@ void EcoSectorStorage::AddInitialRecords()
     AddRecord(NewRecord<EcoKindFourRecord>(0x0B, 0));
 }
 
-void CC_THISCALL S4R_EcoSectorStorage_AddInitialRecords(EcoSectorStorage *self)
-{
-    self->AddInitialRecords();
-    S4R_NO_TAIL_JUMP();
-}
-
 } /* namespace engine::economyai */

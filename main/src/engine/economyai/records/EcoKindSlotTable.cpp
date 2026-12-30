@@ -29,13 +29,4 @@ uint32_t EcoKindSlotTable::FindSlotIndex(uint8_t *sector, uint32_t value)
     return kSlotCount;
 }
 
-/* hook thunk: 0x1980D6D0 (stdcall, ret 8) */
-uint32_t CC_STDCALL S4R_EcoKindSlotTable_FindSlotIndex(uint8_t *sector, uint32_t value)
-{
-    uint32_t r = EcoKindSlotTable::FindSlotIndex(sector, value);
-    /* not a tail call: a jump at the end would hide this slot's ret 8 from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-    return r;
-}
-
 } /* namespace engine::economyai */
