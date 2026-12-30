@@ -1,10 +1,9 @@
 /*
  * EcoSectorStorage_WindowCells.cpp - EcoSectorStorage::CollectWindowCellsAroundKind6Points (0x1980EFE0, EconomyAI.dll), the
  * window scan around the packed points of the kind 6 record. Name is a guess from the listing. The listing's callees are
- * called as follows: FindRecordByKind, EcoAllocatedRecord::Construct and EcoRateRecord::Construct are rebuilt members and
- * are called directly; the evaluator's slots are the IAIEcoManager's virtuals; 0x19813EF0,
- * 0x19813FF0, 0x19810110, 0x19805180, 0x19808F00 and 0x19808F30 are open and called by address; EconomyNew and
- * EconomyDelete are the DLL's operator new and delete. The vector's push_back is inlined here (the listing has no call to
+ * called as follows: FindRecordByKind, the constructors of EcoAllocatedRecord and EcoRateRecord and their methods are
+ * rebuilt and called directly; the evaluator's slots are the IAIEcoManager's virtuals; 0x19810110, 0x19805180, 0x19808F00 and 0x19808F30 are open and called by address; EconomyNew and
+ * EconomyDelete are the DLL's operator new and delete (the records use the global ones). The vector's push_back is inlined here (the listing has no call to
  * an insert helper for it).
  */
 #include "msvc6.h"
@@ -15,6 +14,7 @@
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/support/EcoPackedKeyList.hpp"
 
 namespace engine::economyai {
 
@@ -25,18 +25,8 @@ constexpr int32_t kKindSix = 6;
 /* The window around a packed point: the cells x - 2 .. x + 1 and y - 2 .. y + 1 (the listing's compares with x - 2 and x + 2). */
 constexpr int32_t kWindowHalfSize = 2;
 
-/* The allocation size of both the rate list (EcoAllocatedRecord, 0x14 bytes) and a rate record (EcoRateRecord): 0x18 bytes. */
-constexpr uint32_t kRateBlockSize = 0x18u;
-
-/* The value EcoAllocatedRecord::Construct stores for the rate list (meaning not known; the listing passes 5). */
+/* The value the constructor of EcoAllocatedRecord stores for the rate list (meaning not known; the listing passes 5). */
 constexpr uint32_t kRateListStoredValue = 5u;
-
-/* 0x19813EF0 (thiscall on the rate list, one argument: the rate record or 0; ret 4): appends the record to the list. */
-using AppendRateRecordFn = void(CC_THISCALL *)(void *rateList, EcoRateRecord *rateRecord);
-
-/* 0x19813FF0 (thiscall on the rate list, one argument: the index; ret 4; returns the entry at the index, walking the list from
- * its head). */
-using RateRecordAtFn = EcoRateRecord *(CC_THISCALL *)(void *rateList, int32_t index);
 
 /* 0x19810110 (thiscall on a vector of dwords, no arguments; ret 0; returns (end - begin) / 4, reading only). */
 using VectorDwordSizeFn = int32_t(CC_THISCALL *)(void *vector);
@@ -107,15 +97,16 @@ int32_t EcoSectorStorage::CollectWindowCellsAroundKind6Points(int32_t unusedFirs
 
     EcoSectorRecord *kindSixRecord = FindRecordByKind(kKindSix);
     EcoAllocatedRecord *rateList = nullptr;
-    void *rateListBlock = EconomyNew(kRateBlockSize);
+    void *const rateListBlock = operator new(EcoAllocatedRecord::kAllocationSize);
     if (rateListBlock != nullptr)
-        rateList = reinterpret_cast<EcoAllocatedRecord *>(rateListBlock)->Construct(kRateListStoredValue);
+        rateList = ::new (rateListBlock) EcoAllocatedRecord(kRateListStoredValue);
 
     for (uint32_t pointIndex = 0;; ++pointIndex) {
-        const uint32_t *pointsBegin = kindSixRecord->pointsBegin;
+        const EcoPackedKeyList *const keyList = static_cast<const EcoPackedKeyList *>(kindSixRecord);
+        const uint32_t *const pointsBegin = reinterpret_cast<const uint32_t *>(keyList->begin);
         if (pointsBegin == nullptr)
             break;
-        const uint32_t pointCount = static_cast<uint32_t>(kindSixRecord->pointsEnd - pointsBegin);
+        const uint32_t pointCount = static_cast<uint32_t>(keyList->end - keyList->begin);
         if (pointIndex >= pointCount)
             break;
 
@@ -137,24 +128,23 @@ int32_t EcoSectorStorage::CollectWindowCellsAroundKind6Points(int32_t unusedFirs
                 rateSum += parent->evaluatorObject->Slot59(0x50, cellX, cellY);
 
                 EcoRateRecord *rateRecord = nullptr;
-                void *rateRecordBlock = EconomyNew(kRateBlockSize);
+                void *const rateRecordBlock = operator new(sizeof(EcoRateRecord));
                 if (rateRecordBlock != nullptr)
-                    rateRecord = reinterpret_cast<EcoRateRecord *>(rateRecordBlock)
-                                     ->Construct(cellX, cellY, static_cast<int32_t>(rateSum));
-                reinterpret_cast<AppendRateRecordFn>(0x19813EF0u)(rateList, rateRecord);
+                    rateRecord = ::new (rateRecordBlock) EcoRateRecord(cellX, cellY, static_cast<int32_t>(rateSum));
+                rateList->InsertByScore(rateRecord);
             }
         }
     }
 
     /* the entries of the rate list: the count is read in each pass, as the listing does */
     for (int32_t entryIndex = 0; entryIndex < static_cast<int32_t>(rateList->zeroedFieldA); ++entryIndex) {
-        const EcoRateRecord *entry = reinterpret_cast<RateRecordAtFn>(0x19813FF0u)(rateList, entryIndex);
+        const EcoRateRecord *entry = static_cast<const EcoRateRecord *>(rateList->NodeAtPosition(entryIndex));
         const uint32_t cellValue = (static_cast<uint32_t>(entry->secondValue) << 16) + static_cast<uint32_t>(entry->firstValue);
         AppendCellValue(cells, static_cast<int32_t>(cellValue));
     }
 
     if (rateList != nullptr)
-        rateList->DeletingDestructor(1u);
+        delete rateList;
 
     if (cells->begin == nullptr)
         return 0;

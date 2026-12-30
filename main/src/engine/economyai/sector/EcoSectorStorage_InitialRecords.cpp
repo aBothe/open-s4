@@ -2,9 +2,8 @@
  * EcoSectorStorage_InitialRecords.cpp - the record setup of the storage object (0x1980AAD0, thiscall, no arguments; ret 0), which
  * Initialize runs. The listing's entry 0x1980AAB0 is a jump to 0x1980AAC0 (a static object's jump chain) and is not ported.
  * The exception frame of the listing (its handler 0x198155F9) is not reproduced: it only cleans up a failed construction; the
- * normal path is the same. Each record is allocated; when the allocation succeeded, its constructor runs and returns the
- * record (eax); otherwise null is passed on. Every record is then added with AddRecord, in the order of the listing. The
- * constructors 0x19805220, 0x19802F30 and 0x19804440 and 0x198059D0 are called by address (they are in other ports).
+ * normal path is the same. Each record is allocated; when the allocation succeeded, its constructor runs; otherwise null is
+ * passed on. Every record is then added with AddRecord, in the order of the listing.
  */
 #include "msvc6.h"
 #include "engine/economyai/support/EconomyMemory.hpp"
@@ -12,46 +11,22 @@
 #include "engine/economyai/records/EcoRecordTable.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/planning/EcoGoalSlots.hpp"
 #include "engine/economyai/planning/EcoTaskRecord.hpp"
+#include "engine/economyai/records/EcoKindEightRecord.hpp"
+#include "engine/economyai/records/EcoKindFourRecord.hpp"
+#include "engine/economyai/support/EcoPackedKeyList.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-/* a constructor with no argument after the block (thiscall, ret 0; eax is returned as it is) */
-using ConstructNoArgumentFn = void *(CC_THISCALL *)(void *self);
-
-/* a constructor with two stack arguments after the block (thiscall, ret 8; eax is returned as it is) */
-using ConstructTwoArgumentsFn = void *(CC_THISCALL *)(void *self, int32_t first, int32_t second);
-
-/* 0x19805220 is called as an allocation's constructor: EconomyNew(size), then the constructor when the block is not null */
-void *NewRecordNoArgument(uint32_t size, uintptr_t constructorAddress)
+/* operator new of the record's size, then the constructor when the block is not null; a null block is passed on */
+template <class Record, class... Arguments>
+Record *NewRecord(Arguments... arguments)
 {
-    void *block = EconomyNew(size);
-    if (block == nullptr) {
-        return nullptr;
-    }
-    return reinterpret_cast<ConstructNoArgumentFn>(constructorAddress)(block);
-}
-
-/* the constructor 0x198059D0 with its two arguments (the first is the one the listing pushes last) */
-void *NewRecordTwoArguments(uint32_t size, uintptr_t constructorAddress, int32_t first, int32_t second)
-{
-    void *block = EconomyNew(size);
-    if (block == nullptr) {
-        return nullptr;
-    }
-    return reinterpret_cast<ConstructTwoArgumentsFn>(constructorAddress)(block, first, second);
-}
-
-/* EcoTaskRecord::ConstructWithArgument (hooked: the rebuilt member) on a block of size bytes */
-void *NewTaskRecord(uint32_t size, int32_t argument)
-{
-    void *block = EconomyNew(size);
-    if (block == nullptr) {
-        return nullptr;
-    }
-    return static_cast<EcoTaskRecord *>(block)->ConstructWithArgument(argument);
+    void *const block = operator new(sizeof(Record));
+    return block != nullptr ? ::new (block) Record(arguments...) : nullptr;
 }
 
 /* the record kinds that the storage object's kind (+0x18) selects in the setup */
@@ -74,44 +49,44 @@ void EcoSectorStorage::AddInitialRecords()
     }
     records = static_cast<EcoNodeList *>(listBlock);
 
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordNoArgument(0x44, 0x19805220u)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordNoArgument(0x14C, 0x19802F30u)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordNoArgument(0x70, 0x19804440u)));
+    AddRecord(NewRecord<EcoKindEightRecord>());
+    AddRecord(NewRecord<EcoGoalSlots>());
+    AddRecord(NewRecord<EcoPackedKeyList>());
 
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, 0x70)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, 0x60)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, 0)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, 0x10)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, 0x20)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, -3)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, -4)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, 0x30)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, 0x40)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, -2)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, -6)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewTaskRecord(0x64, 0x50)));
+    AddRecord(NewRecord<EcoTaskRecord>(0x70));
+    AddRecord(NewRecord<EcoTaskRecord>(0x60));
+    AddRecord(NewRecord<EcoTaskRecord>(0));
+    AddRecord(NewRecord<EcoTaskRecord>(0x10));
+    AddRecord(NewRecord<EcoTaskRecord>(0x20));
+    AddRecord(NewRecord<EcoTaskRecord>(-3));
+    AddRecord(NewRecord<EcoTaskRecord>(-4));
+    AddRecord(NewRecord<EcoTaskRecord>(0x30));
+    AddRecord(NewRecord<EcoTaskRecord>(0x40));
+    AddRecord(NewRecord<EcoTaskRecord>(-2));
+    AddRecord(NewRecord<EcoTaskRecord>(-6));
+    AddRecord(NewRecord<EcoTaskRecord>(0x50));
 
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x20, 0)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 7, 0)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x22, 0)));
+    AddRecord(NewRecord<EcoKindFourRecord>(0x20, 0));
+    AddRecord(NewRecord<EcoKindFourRecord>(7, 0));
+    AddRecord(NewRecord<EcoKindFourRecord>(0x22, 0));
 
     if (kind == kStorageKindTwo) {
-        AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x23, 0)));
+        AddRecord(NewRecord<EcoKindFourRecord>(0x23, 0));
     }
     if (kind == kStorageKindZero) {
-        AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x25, 0)));
+        AddRecord(NewRecord<EcoKindFourRecord>(0x25, 0));
     }
     if (kind == kStorageKindOne) {
-        AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x17, 0)));
+        AddRecord(NewRecord<EcoKindFourRecord>(0x17, 0));
     }
     if (kind == kStorageKindFour) {
-        AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x29, 0)));
+        AddRecord(NewRecord<EcoKindFourRecord>(0x29, 0));
     }
 
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x0E, 0)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x09, 0)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x18, 0)));
-    AddRecord(static_cast<EcoSectorRecord *>(NewRecordTwoArguments(0x44, 0x198059D0u, 0x0B, 0)));
+    AddRecord(NewRecord<EcoKindFourRecord>(0x0E, 0));
+    AddRecord(NewRecord<EcoKindFourRecord>(0x09, 0));
+    AddRecord(NewRecord<EcoKindFourRecord>(0x18, 0));
+    AddRecord(NewRecord<EcoKindFourRecord>(0x0B, 0));
 }
 
 void CC_THISCALL S4R_EcoSectorStorage_AddInitialRecords(EcoSectorStorage *self)

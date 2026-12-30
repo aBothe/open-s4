@@ -1,42 +1,61 @@
 /*
- * EcoPackedKeyList.cpp - the object with vtable 0x19816158 of EconomyAI.dll (see EcoPackedKeyList.hpp). The thunks at the bottom
- * keep the calling convention and the ret N of each original entry.
+ * EcoPackedKeyList.cpp - the record of kind 6 of EconomyAI.dll (see EcoPackedKeyList.hpp). The constructor and Review are in
+ * EcoPackedKeyList_Plan.cpp.
  */
 #include "msvc6.h"
-#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
+#include "engine/economyai/nodes/EcoNodeList.hpp"
+#include "engine/economyai/records/EcoTransportJob.hpp"
+#include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/support/EcoPackedKeyList.hpp"
 
 namespace engine::economyai {
 
-/* 0x198044C0 (thiscall, one argument, ret 4; returns this):
- *   push esi; mov esi,ecx; call 0x198044E0; test byte [esp+8],1; je; push esi; call 0x19814822 (delete); mov eax,esi; ret 4 */
-void *EcoPackedKeyList::DeletingDestructor(uint32_t flags)
-{
-    DestructorBody();
-    if ((flags & 1u) != 0)
-        EconomyDelete(this);
-    return this;
-}
+namespace {
+
+/* the record kinds and the products of the blocking test in IsNotBlockedBy */
+constexpr int32_t kRecordKindSeven = 7;
+constexpr int32_t kRecordKindNine = 9;
+constexpr int32_t kBlockingProductFirst = 0x2E;
+constexpr int32_t kBlockingProductSecond = 0x2F;
+
+} /* namespace */
 
 /* 0x198044E0 (thiscall, ret 0):
  *   mov [esi],0x19816158; edx = end; ecx = begin; the copy loop from end to begin is entered only when end != begin, and
  *   edx == end here, so it never runs; end = begin; call 0x19814822 (delete) with begin; begin, end, capacity end = 0;
  *   mov [esi],0x198160D0; ret */
-void EcoPackedKeyList::DestructorBody()
+EcoPackedKeyList::~EcoPackedKeyList()
 {
     end = begin;
     EconomyDelete(begin);
     begin = nullptr;
     end = nullptr;
     capacityEnd = nullptr;
-    StepDownToBaseRecordVtable(this);
+}
+
+/* 0x19804670 (thiscall, ret 0): xor al,al; ret */
+bool EcoPackedKeyList::Execute()
+{
+    return false;
+}
+
+/* 0x19804680 (thiscall, ret 0): mov al,1; ret */
+bool EcoPackedKeyList::IsReadyToStart()
+{
+    return true;
+}
+
+/* 0x19804690 (thiscall, ret 0): mov al,1; ret */
+bool EcoPackedKeyList::TryStart()
+{
+    return true;
 }
 
 /* 0x198046A0 (thiscall, two arguments, ret 8):
  *   key = (second argument << 16) + first argument (32-bit); when begin is null: false. Otherwise the count is (end - begin) / 4;
  *   the loop index is compared unsigned with the count (jae), and the first entry equal to the key gives true. */
-bool EcoPackedKeyList::ContainsPackedKey(int32_t lowPart, int32_t highPart)
+bool EcoPackedKeyList::ContainsPackedKey(int32_t lowPart, int32_t highPart) const
 {
     const uint32_t key = (static_cast<uint32_t>(highPart) << 16) + static_cast<uint32_t>(lowPart);
     if (begin == nullptr)
@@ -49,65 +68,22 @@ bool EcoPackedKeyList::ContainsPackedKey(int32_t lowPart, int32_t highPart)
     return false;
 }
 
-/* 0x19804670 (thiscall, ret 0): xor al,al; ret */
-bool EcoPackedKeyList::ReturnsFalseSlotThree()
+/* 0x198046E0 (thiscall, one argument; ret 4; returns al) */
+bool EcoPackedKeyList::IsNotBlockedBy(const EcoSectorRecord *other)
 {
-    return false;
-}
-
-/* 0x19804680 (thiscall, ret 0): mov al,1; ret */
-bool EcoPackedKeyList::ReturnsTrueSlotFour()
-{
+    unmappedWordAt2C = 0;
+    for (EcoListNode *node = owner->records->First(); node != nullptr; node = node->next) {
+        const EcoSectorRecord *const record = static_cast<const EcoSectorRecord *>(node);
+        if (record->kind == kRecordKindSeven) {
+            if (record->id != other->id)
+                return false;
+        } else if (record->kind == kRecordKindNine) {
+            const int32_t productId = static_cast<const EcoTransportJob *>(record)->productId;
+            if (productId == kBlockingProductFirst || productId == kBlockingProductSecond)
+                return false;
+        }
+    }
     return true;
-}
-
-/* 0x19804690 (thiscall, ret 0): mov al,1; ret */
-bool EcoPackedKeyList::ReturnsTrueSlotFive()
-{
-    return true;
-}
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-void *CC_THISCALL S4R_EcoPackedKeyList_DeletingDestructor(EcoPackedKeyList *self, uint32_t flags)
-{
-    void *result = self->DeletingDestructor(flags);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoPackedKeyList_DestructorBody(EcoPackedKeyList *self)
-{
-    self->DestructorBody();
-    S4R_NO_TAIL_JUMP();
-}
-
-bool CC_THISCALL S4R_EcoPackedKeyList_ContainsPackedKey(EcoPackedKeyList *self, int32_t lowPart, int32_t highPart)
-{
-    bool result = self->ContainsPackedKey(lowPart, highPart);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoPackedKeyList_ReturnsFalseSlotThree(EcoPackedKeyList *self)
-{
-    bool result = self->ReturnsFalseSlotThree();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoPackedKeyList_ReturnsTrueSlotFour(EcoPackedKeyList *self)
-{
-    bool result = self->ReturnsTrueSlotFour();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoPackedKeyList_ReturnsTrueSlotFive(EcoPackedKeyList *self)
-{
-    bool result = self->ReturnsTrueSlotFive();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

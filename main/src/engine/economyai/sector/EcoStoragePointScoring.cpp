@@ -1,10 +1,11 @@
 /*
  * EcoStoragePointScoring.cpp - 0x1980E8B0, 0x1980EAC0 and 0x198141B0 of EconomyAI.dll (see the header). The exception
- * frame of 0x1980E8B0 is not reproduced. Original calls left, by address: 0x19809C00, 0x1980B900, 0x19813FF0,
+ * frame of 0x1980E8B0 is not reproduced. Original calls left, by address: 0x19809C00, 0x1980B900,
  * 0x19810FF0, 0x198108F0.
  */
 #include <stdint.h>
 #include "msvc6.h"
+#include "engine/economyai/planning/EcoTaskRecord.hpp"
 #include "engine/economyai/records/EcoAllocatedRecord.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 #include "engine/economyai/records/EcoRateRecord.hpp"
@@ -18,8 +19,6 @@ namespace {
 
 /* 0x1980B900 (thiscall: key2C; ret 4) */
 using FindKind5Fn = EcoSectorRecord *(CC_THISCALL *)(EcoSectorStorage *storage, int32_t key2C);
-/* 0x19813FF0 (thiscall: index; ret 4) */
-using NodeAtPositionFn = EcoRateRecord *(CC_THISCALL *)(const EcoAllocatedRecord *list, int32_t index);
 /* 0x19810FF0 (thiscall: flags; ret 4): the scalar deleting destructor of EcoRecord */
 using DestructRecordFn = void(CC_THISCALL *)(EcoRecord *record, int32_t flags);
 /* 0x198108F0 (thiscall on the vector: position, count, value; ret 0xC): insert of the vector of EcoRecord */
@@ -31,10 +30,10 @@ constexpr int32_t kNearDistance = 0x14;
 /* the score of the code 5 when the manager's slot 57 accepts the point */
 constexpr int32_t kAcceptedScore = 0x3E8;
 
-/* the list of target nodes of a kind 5 record: its field at +0x54 */
+/* the list of target nodes of a kind 5 record */
 EcoAllocatedRecord *TargetsOf(const EcoSectorRecord *record)
 {
-    return reinterpret_cast<EcoAllocatedRecord *>(static_cast<uintptr_t>(record->key54));
+    return static_cast<const EcoTaskRecord *>(record)->ownedObject54;
 }
 
 int32_t Magnitude(int32_t value)
@@ -73,7 +72,7 @@ int32_t ScoreNearTargets(EcoSectorStorage &storage, int32_t product, int32_t x, 
     if (record != nullptr) {
         for (int32_t index = 0; index < static_cast<int32_t>(TargetsOf(record)->zeroedFieldA); ++index) {
             /* no null test, as in the original */
-            const EcoRateRecord *const node = reinterpret_cast<NodeAtPositionFn>(0x19813FF0u)(TargetsOf(record), index);
+            const EcoRateRecord *const node = static_cast<const EcoRateRecord *>(TargetsOf(record)->NodeAtPosition(index));
             const int32_t distance = DistanceToNode(node, x, y);
             if (distance < kNearDistance) {
                 const int32_t value = static_cast<int32_t>(static_cast<uint32_t>(node->thirdValue) * 20u
@@ -98,7 +97,7 @@ int32_t ScoreLastTarget(EcoSectorStorage &storage, int32_t code, int32_t product
         return 0;
     int32_t value = 0;
     for (int32_t index = 0; index < static_cast<int32_t>(TargetsOf(record)->zeroedFieldA); ++index) {
-        const EcoRateRecord *const node = reinterpret_cast<NodeAtPositionFn>(0x19813FF0u)(TargetsOf(record), index);
+        const EcoRateRecord *const node = static_cast<const EcoRateRecord *>(TargetsOf(record)->NodeAtPosition(index));
         const int32_t distance = DistanceToNode(node, x, y);
         value = Product(node->thirdValue, 10);
         const int32_t row = EcoProductionTable::RowIndexTable()[code + storage.kind * EcoProductionTable::kProductIdCount];

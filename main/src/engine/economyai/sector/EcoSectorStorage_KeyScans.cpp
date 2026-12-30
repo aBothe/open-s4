@@ -11,6 +11,9 @@
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
+#include "engine/economyai/planning/EcoModeTask.hpp"
+#include "engine/economyai/records/EcoTransportJob.hpp"
+#include "engine/economyai/support/EcoPackedKeyList.hpp"
 
 namespace engine::economyai {
 
@@ -35,9 +38,10 @@ void EcoSectorStorage::ReplaceKind2Keys(int32_t key2C, int32_t newKey2C, int32_t
         EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->FindByIndex(index));
         if (record->subKind == EcoSectorRecord::kExcludedSubKind || record->kind != kKindTwo)
             continue;
-        if (record->key2C == key2C) {
-            record->key2C = newKey2C;
-            record->key30 = newKey30;
+        EcoModeTask *const task = static_cast<EcoModeTask *>(record);
+        if (task->firstArgument == key2C) {
+            task->firstArgument = newKey2C;
+            task->secondArgument = newKey30;
         }
     }
 }
@@ -49,10 +53,10 @@ int32_t EcoSectorStorage::CountKind2ByKey54WhenKey30IsThree(int32_t key54)
     int32_t count = 0;
     EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
     while (record != nullptr) {
-        if (record->subKind != EcoSectorRecord::kExcludedSubKind && record->kind == kKindTwo && record->key54 == key54 &&
-            record->key30 == 3)
+        if (record->subKind != EcoSectorRecord::kExcludedSubKind && record->kind == kKindTwo &&
+            static_cast<EcoModeTask *>(record)->mode == key54 && static_cast<EcoModeTask *>(record)->secondArgument == 3)
             ++count;
-        record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);
+        record = reinterpret_cast<EcoSectorRecord *>(record->next);
     }
     return count;
 }
@@ -66,9 +70,10 @@ void EcoSectorStorage::FindKind9PointByKey30(int32_t key30, int32_t *x, int32_t 
         EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->FindByIndex(index));
         if (record->subKind == EcoSectorRecord::kExcludedSubKind || record->kind != kKindNine)
             continue;
-        if (record->key30 == key30) {
-            *x = static_cast<int32_t>(record->packedPoint44 & 0xFFFFu);
-            *y = static_cast<int32_t>(record->packedPoint44) >> 16;
+        const EcoTransportJob *const job = static_cast<const EcoTransportJob *>(record);
+        if (job->buildingId == key30) {
+            *x = static_cast<int32_t>(static_cast<uint32_t>(job->packedPoint) & 0xFFFFu);
+            *y = job->packedPoint >> 16;
             return;
         }
     }
@@ -86,11 +91,13 @@ int32_t EcoSectorStorage::CountKind9AboveEvaluatorValue(int32_t key2C, int32_t t
 
     for (int32_t index = 0; index < records->count; ++index) {
         EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->FindByIndex(index));
-        if (record->subKind == EcoSectorRecord::kExcludedSubKind || record->kind != kKindNine || record->key2C != key2C)
+        if (record->subKind == EcoSectorRecord::kExcludedSubKind || record->kind != kKindNine ||
+            static_cast<EcoTransportJob *>(record)->productId != key2C)
             continue;
-        if (record->value38 <= 1 || record->key34 == 1 || threshold == 0)
+        const EcoTransportJob *const job = static_cast<const EcoTransportJob *>(record);
+        if (job->step <= 1 || job->buildingState == 1 || threshold == 0)
             continue;
-        const int32_t evaluatorValue = static_cast<int32_t>(parent->evaluatorObject->Slot17(record->key30));
+        const int32_t evaluatorValue = static_cast<int32_t>(parent->evaluatorObject->Slot17(job->buildingId));
         if (evaluatorValue > threshold)
             ++count;
     }
@@ -108,9 +115,10 @@ int32_t EcoSectorStorage::NearestKind6Point(int32_t x, int32_t y)
     int32_t bestX = 0;
     int32_t bestY = 0;
 
-    const uint32_t *points = kindSixRecord->pointsBegin;
+    const EcoPackedKeyList *const keyList = static_cast<const EcoPackedKeyList *>(kindSixRecord);
+    const uint32_t *points = reinterpret_cast<const uint32_t *>(keyList->begin);
     if (points != nullptr) {
-        const int32_t pointCount = static_cast<int32_t>(kindSixRecord->pointsEnd - kindSixRecord->pointsBegin);
+        const int32_t pointCount = static_cast<int32_t>(keyList->end - keyList->begin);
         for (int32_t index = 0; static_cast<uint32_t>(index) < static_cast<uint32_t>(pointCount); ++index) {
             const uint32_t packedPoint = points[index];
             const int32_t pointX = static_cast<int32_t>(packedPoint & 0xFFFFu);
@@ -179,10 +187,10 @@ int32_t EcoSectorStorage::CollectKeyedPairs(int32_t kind, int32_t *pairs)
     int32_t *cursor = pairs + 2 * count + 2;
     for (int32_t index = 0; index < records->count; ++index) {
         EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->FindByIndex(index));
-        if (record->subKind == EcoSectorRecord::kExcludedSubKind || record->kind != kKindNine || record->value38 != 1 ||
-            record->key2C != kind)
+        if (record->subKind == EcoSectorRecord::kExcludedSubKind || record->kind != kKindNine ||
+            static_cast<EcoTransportJob *>(record)->step != 1 || static_cast<EcoTransportJob *>(record)->productId != kind)
             continue;
-        cursor[-2] = record->key30;
+        cursor[-2] = static_cast<EcoTransportJob *>(record)->buildingId;
         cursor[-1] = 1;
         cursor[0] = 0;
         cursor += 2;

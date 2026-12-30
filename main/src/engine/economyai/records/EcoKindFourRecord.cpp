@@ -1,10 +1,11 @@
 /*
- * EcoKindFourRecord.cpp - the constructor, the deleting destructor and the countdown of EcoKindFourRecord (see
- * EcoKindFourRecord.hpp). The callee 0x19805DF0 (one argument, ret 4) is called by address.
+ * EcoKindFourRecord.cpp - the constructor, the countdown and the small slots of EcoKindFourRecord (see EcoKindFourRecord.hpp).
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/records/EcoKindFourRecord.hpp"
+#include "engine/economyai/sector/EcoEconomyObject.hpp"
+#include "engine/economyai/sector/EcoSectorParent.hpp"
+#include "engine/economyai/sector/EcoSectorStorage.hpp"
 
 namespace engine::economyai {
 
@@ -14,82 +15,55 @@ namespace {
 constexpr int32_t kKindFourRecordKind = 4;
 constexpr int32_t kKindFourRecordSubKind = 2;
 
-/* the value key30 takes in the constructor (the meaning is not known) */
-constexpr int32_t kKindFourRecordKey30 = 1;
+/* the state the constructor stores (the meaning is not known) */
+constexpr int32_t kKindFourRecordFirstState = 1;
 
 /* the countdown restarts at this value when it reaches 0 */
 constexpr int32_t kKindFourCountdownRestart = 5;
 
-/* 0x19805DF0 (thiscall, one argument: key34; ret 4; returns eax). Its meaning is not known. */
-using KindFourCountFn = int32_t(CC_THISCALL *)(void *self, int32_t key34);
-
 } /* namespace */
 
 /* 0x198059D0 (thiscall, two arguments; ret 8; returns this):
- *   push esi; mov esi,ecx; call 0x19802C90; mov ecx,[esp+8]; mov edx,[esp+0xC]; xor eax,eax; mov [esi],0x198161AC;
- *   mov [esi+0x2C],eax; mov [esi+0x38],eax; mov [esi+0x3C],eax; mov [esi+0x10],4; mov [esi+0x14],2; mov [esi+0x34],ecx;
- *   mov [esi+0x30],1; mov [esi+0x40],edx; mov eax,esi; pop esi; ret 8 */
-EcoKindFourRecord *EcoKindFourRecord::Construct(int32_t firstValue, int32_t secondValue)
+ *   base constructor; [esi]=0x198161AC; [esi+0x2C]=0; [esi+0x38]=0; [esi+0x3C]=0; [esi+0x10]=4; [esi+0x14]=2;
+ *   [esi+0x34]=first; [esi+0x30]=1; [esi+0x40]=second */
+EcoKindFourRecord::EcoKindFourRecord(int32_t firstArgumentValue, int32_t secondArgumentValue)
 {
-    EcoListNode::ConstructBase(&listNode);
-    listNode.StoreVtable(kVtableAddress);
-    key2C = 0;
-    pointsBegin = nullptr;
-    key3C = 0;
+    keyTotal = 0;
+    value38 = 0;
+    countdown = 0;
     kind = kKindFourRecordKind;
     subKind = kKindFourRecordSubKind;
-    key34 = firstValue;
-    key30 = kKindFourRecordKey30;
-    key40 = secondValue;
-    return this;
-}
-
-/* 0x19805A20 (thiscall, one argument: flags; ret 4; returns this):
- *   push esi; mov esi,ecx; call 0x19805A40 (mov [ecx],0x198160D0; ret); test byte [esp+8],1; je skip; push esi;
- *   call operator delete (0x19814822); add esp,4; skip: mov eax,esi; pop esi; ret 4 */
-EcoKindFourRecord *EcoKindFourRecord::DeletingDestructor(uint8_t flags)
-{
-    EcoListNode::StoreBaseVtable(&listNode);
-    if ((flags & 1) != 0)
-        EconomyDelete(this);
-    return this;
+    firstArgument = firstArgumentValue;
+    state = kKindFourRecordFirstState;
+    secondArgument = secondArgumentValue;
 }
 
 /* 0x19805A50 (thiscall, no arguments; ret 0; returns al):
  *   ecx = --[esi+0x3C]; eax = ecx; if (eax > 0) return 0;
  *   [esi+0x3C] = 5; a = 0x19805E20([esi+0x34]); b = 0x19805DF0([esi+0x34]); return b > a (setg) */
-bool EcoKindFourRecord::TickCountdownAndCompare()
+bool EcoKindFourRecord::Review()
 {
-    key3C -= 1;
-    if (key3C > 0)
+    countdown -= 1;
+    if (countdown > 0)
         return false;
-    key3C = kKindFourCountdownRestart;
-    const int32_t first = StoreKeyTotal(key34);
-    const int32_t second = reinterpret_cast<KindFourCountFn>(0x19805DF0u)(this, key34);
+    countdown = kKindFourCountdownRestart;
+    const int32_t first = StoreKeyTotal(firstArgument);
+    const int32_t second = LookupKindEntry(firstArgument);
     return second > first;
 }
 
-/* ---- thunks: original calling convention and ret N ---- */
-
-EcoKindFourRecord *CC_THISCALL S4R_EcoKindFourRecord_Construct(EcoKindFourRecord *self, int32_t firstValue, int32_t secondValue)
+/* 0x19805CC0 (thiscall, no arguments; ret 0; returns al = 1) */
+bool EcoKindFourRecord::IsReadyToStart()
 {
-    EcoKindFourRecord *result = self->Construct(firstValue, secondValue);
-    S4R_NO_TAIL_JUMP();
-    return result;
+    return true;
 }
 
-EcoKindFourRecord *CC_THISCALL S4R_EcoKindFourRecord_DeletingDestructor(EcoKindFourRecord *self, uint8_t flags)
+/* 0x19805DF0 (thiscall, one argument; ret 4; returns eax): the threshold is slot 73 of the eco manager; the lookup is
+ * 0x19807BC0 on the storage's economy object with (kind, key, 0, threshold) */
+int32_t EcoKindFourRecord::LookupKindEntry(int32_t key)
 {
-    EcoKindFourRecord *result = self->DeletingDestructor(flags);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoKindFourRecord_TickCountdownAndCompare(EcoKindFourRecord *self)
-{
-    const bool result = self->TickCountdownAndCompare();
-    S4R_NO_TAIL_JUMP();
-    return result;
+    const uint32_t threshold = owner->parent->evaluatorObject->Slot73();
+    return static_cast<EcoEconomyObject *>(owner->economyObject)->FindEntryResult(owner->kind, key, 0, threshold);
 }
 
 } /* namespace engine::economyai */

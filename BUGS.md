@@ -303,5 +303,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 297 | EconomyAI.dll point average 0x1980F3B0 | The x and y of a pair are uninitialised until the lookup writes them, and a rejected pair still counts with the previous point. The rebuild starts them at 0. | kept |
 | 298 | EconomyAI.dll planner decision 0x198115A0 | Request kind 6 releases the candidates inside the scoring loop, so later passes work on emptied entries. | kept |
 | 299 | EconomyAI.dll planner decision 0x198115A0 | Request kind 10 makes a new result list on every pass and leaks the earlier ones, and leaks the score list when the record has no target list. | kept |
+| 300 | EconomyAI.dll goal plan from storage (the constructor of the kind 7 record) | The items of the list are rate records of 0x18 bytes but are read as budget estimates, up to +0x1C, past their end. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

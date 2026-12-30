@@ -1,5 +1,5 @@
 /*
- * EcoTransportJob_Step.cpp - 0x198040E0 of EconomyAI.dll, slot 2 of the vtable 0x19816140 (see EcoTransportJob.hpp). The
+ * EcoTransportJob_Step.cpp - 0x198040E0 of EconomyAI.dll, slot 2 of EcoTransportJob (see EcoTransportJob.hpp). The
  * exception frame of the listing (it frees the new mode task while that is constructed) is not reproduced.
  */
 #include <stdint.h>
@@ -10,14 +10,12 @@
 #include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
 constexpr int32_t kGoalSlotsKind = 3;
-constexpr uint32_t kModeTaskBytes = 0x70u;
 constexpr int32_t kNoBuildingState = 1;
 constexpr int32_t kCountdownSteps = 10;
 
@@ -35,10 +33,10 @@ enum TransportStep : int32_t {
 } /* namespace */
 
 /* 0x198040E0 (thiscall, no arguments; ret 0; returns al). */
-bool EcoTransportJob::Step()
+bool EcoTransportJob::Review()
 {
     /* not checked for null */
-    EcoGoalSlots *const goalSlots = reinterpret_cast<EcoGoalSlots *>(owner->FindRecordByKind(kGoalSlotsKind));
+    EcoGoalSlots *const goalSlots = static_cast<EcoGoalSlots *>(owner->FindRecordByKind(kGoalSlotsKind));
 
     if (buildingState != kNoBuildingState) {
         if (owner->parent->evaluatorObject->Slot76(static_cast<uint32_t>(buildingId)) == 0) {
@@ -58,10 +56,11 @@ bool EcoTransportJob::Step()
         const int32_t row =
             EcoProductionTable::RowIndexTable()[owner->kind * EcoProductionTable::kProductIdCount + productId];
         if (EcoProductionTable::Record(row).unknown38 != 0) {
-            EcoModeTask *task = static_cast<EcoModeTask *>(EconomyNew(kModeTaskBytes));
-            if (task != nullptr)
-                task = task->Construct(buildingId, 1, productId, static_cast<int32_t>(packedPoint), 0);
-            owner->AddRecord(reinterpret_cast<EcoSectorRecord *>(task));
+            void *block = operator new(sizeof(EcoModeTask));
+            EcoModeTask *const task =
+                block != nullptr ? ::new (block) EcoModeTask(buildingId, 1, productId, static_cast<int32_t>(packedPoint), 0)
+                                 : nullptr;
+            owner->AddRecord(task);
         }
         modeTaskChecked = 1;
     }
@@ -99,13 +98,6 @@ bool EcoTransportJob::Step()
     if (record != nullptr)
         record->subKind = EcoSectorRecord::kExcludedSubKind;
     return false;
-}
-
-bool CC_THISCALL S4R_EcoTransportJob_Step(EcoTransportJob *self)
-{
-    const bool result = self->Step();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

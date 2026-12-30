@@ -1,5 +1,5 @@
 /*
- * EcoModeTask_Step.cpp - 0x19806600 (slot 3 of the vtable 0x198161C4) and 0x198069F0 of EconomyAI.dll. The exception frame of
+ * EcoModeTask_Step.cpp - 0x19806600 (slot 3 of EcoModeTask) and 0x198069F0 of EconomyAI.dll. The exception frame of
  * 0x19806600 (it frees a half built record) is not reproduced.
  */
 #include <stdint.h>
@@ -11,7 +11,6 @@
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/support/EcoCodeSet.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -52,13 +51,13 @@ void SendNeedMessage(game::ecosector::IAIEcoManager &evaluator, int32_t wanted, 
 } /* namespace */
 
 /* 0x19806600 (thiscall, no arguments; ret 0; returns al): switch on mode - 1. */
-bool EcoModeTask::Step()
+bool EcoModeTask::Execute()
 {
     switch (mode) {
     case 4:
     case 6:
         owner->parent->evaluatorObject->Slot26(static_cast<uint32_t>(firstArgument));
-        stateCode14 = 3;
+        subKind = kExcludedSubKind;
         return true;
     case 14:
     case 15:
@@ -75,13 +74,13 @@ bool EcoModeTask::Step()
         return true;
 
     stateAt5C = 0;
-    EcoDemandRecord *demand = static_cast<EcoDemandRecord *>(EconomyNew(0x70));
-    if (demand != nullptr)
-        demand = demand->Construct(recordId, 9, goalCode, fourthArgument, 0, 0);
-    recordIdAt20 = owner->AddRecord(reinterpret_cast<EcoSectorRecord *>(demand));
-    reinterpret_cast<EcoGoalSlots *>(owner->FindRecordByKind(3))->StoreInFirstFreeTenSlot(goalCode);
-    unmappedByteAt59 = 1;
-    stateCode14 = 1;
+    void *block = operator new(sizeof(EcoDemandRecord));
+    EcoDemandRecord *const demand =
+        block != nullptr ? ::new (block) EcoDemandRecord(id, 9, goalCode, fourthArgument, 0, 0) : nullptr;
+    storedValue = owner->AddRecord(demand);
+    static_cast<EcoGoalSlots *>(owner->FindRecordByKind(3))->StoreInFirstFreeTenSlot(goalCode);
+    byteAt59 = 1;
+    subKind = 1;
     return true;
 }
 
@@ -113,22 +112,6 @@ bool EcoModeTask::CheckSupply()
             SendNeedMessage(*owner->parent->evaluatorObject, kNeededCodes[i], mode);
     }
     return true;
-}
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-bool CC_THISCALL S4R_EcoModeTask_Step(EcoModeTask *self)
-{
-    const bool result = self->Step();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoModeTask_CheckSupply(EcoModeTask *self)
-{
-    const bool result = self->CheckSupply();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

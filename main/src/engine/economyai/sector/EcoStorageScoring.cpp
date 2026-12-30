@@ -7,6 +7,7 @@
 #include "msvc6_vector.h"
 #include "util/Ftol.hpp"
 #include "engine/economyai/planning/EcoModeTask.hpp"
+#include "engine/economyai/records/EcoKindEightRecord.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 #include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoCellEntryVector.hpp"
@@ -81,20 +82,23 @@ int32_t EcoStorageScoring::AddProductRecords(EcoSectorStorage &storage)
             int32_t state;
             if (static_cast<int32_t>(storage.parent->evaluatorObject->Slot17(objects.first[i])) < 100) {
                 state = 2;
-                EcoTransportJob *job = static_cast<EcoTransportJob *>(EconomyNew(0x58));
-                if (job != nullptr)
-                    job = job->Construct(product.productId, 0, static_cast<int32_t>(x) / 16, y / 16, point,
-                                         static_cast<int32_t>(objects.first[i]), state);
-                storage.AddRecord(reinterpret_cast<EcoSectorRecord *>(job));
+                void *const block = operator new(sizeof(EcoTransportJob));
+                EcoTransportJob *const job =
+                    block != nullptr ? ::new (block) EcoTransportJob(product.productId, 0, static_cast<int32_t>(x) / 16, y / 16,
+                                                                     point, static_cast<int32_t>(objects.first[i]), state)
+                                     : nullptr;
+                storage.AddRecord(job);
             } else {
                 state = 3;
             }
 
             if (RowOfProduct(storage.kind, product.productId).unknown38 != 0) {
-                EcoModeTask *task = static_cast<EcoModeTask *>(EconomyNew(0x70));
-                if (task != nullptr)
-                    task = task->Construct(static_cast<int32_t>(objects.first[i]), state, product.productId, point, 0);
-                storage.AddRecord(reinterpret_cast<EcoSectorRecord *>(task));
+                void *const block = operator new(sizeof(EcoModeTask));
+                EcoModeTask *const task =
+                    block != nullptr
+                        ? ::new (block) EcoModeTask(static_cast<int32_t>(objects.first[i]), state, product.productId, point, 0)
+                        : nullptr;
+                storage.AddRecord(task);
             }
 
             const int32_t productId = product.productId;
@@ -103,7 +107,7 @@ int32_t EcoStorageScoring::AddProductRecords(EcoSectorStorage &storage)
                     static_cast<int32_t>(storage.parent->evaluatorObject->Slot23(objects.first[i])) > 0) {
                     EcoSectorRecord *record = storage.FindRecordByKind(8);
                     if (record != nullptr)
-                        *reinterpret_cast<uint8_t *>(&record->key3C) = 0; /* the flag byte of the kind 8 record */
+                        static_cast<EcoKindEightRecord *>(record)->buildingsReadyFlag = 0;
                 }
             }
         }

@@ -7,6 +7,7 @@
 #include "msvc6.h"
 #include "engine/economyai/planning/EcoPlanRequest.hpp"
 #include "engine/economyai/records/EcoRecordTable.hpp"
+#include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoPlannerActions.hpp"
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
@@ -22,15 +23,11 @@ using ScoreCodeAtPointsFn = int32_t(CC_THISCALL *)(void *storage, int32_t code, 
                                                    int32_t secondPoint, int32_t thirdPoint, uint32_t flagWord, int32_t value);
 /* 0x1980B890 (thiscall: record id; ret 4) */
 using FindRecordByIdFn = void *(CC_THISCALL *)(void *storage, int32_t id);
-/* 0x19804040 (thiscall, seven arguments; ret 0x1C; returns this): constructor of the 0x58-byte job */
-using JobConstructFn = void *(CC_THISCALL *)(void *self, int32_t first, int32_t second, int32_t x, int32_t y,
-                                             int32_t packedPoint, int32_t sixth, int32_t seventh);
 /* 0x1980B840 (thiscall: record; ret 4): returns the record's id in eax */
 using AddRecordFn = int32_t(CC_THISCALL *)(void *storage, void *record);
 /* slot 2 of the object at +0x1C of the storage's parent (stdcall: object, x, y, zero, out) */
 using QueryPointFn = int32_t(CC_STDCALL *)(void *object, int32_t x, int32_t y, int32_t zero, int32_t *out);
 
-constexpr uint32_t kJobBytes = 0x58u;
 /* offsets into a node of the registry */
 constexpr uint32_t kNodePointOffset = 0x20u;
 constexpr uint32_t kNodeValueOffset = 0x28u;
@@ -151,10 +148,9 @@ int32_t EcoPlannerActions::QueueRequestJob(EcoSectorPlanner &planner, int32_t st
         reinterpret_cast<EcoNodeRegistry *>(Storage(planner))->SetFieldsOfKindSevenChild(planner.configuredValue, request->key, x, y);
     }
 
-    void *const block = EconomyNew(kJobBytes);
-    void *job = nullptr;
-    if (block != nullptr)
-        job = reinterpret_cast<JobConstructFn>(0x19804040u)(block, request->key, 0, x, y, packedPoint, 0, 1);
+    void *const block = operator new(sizeof(EcoTransportJob));
+    EcoTransportJob *const job =
+        block != nullptr ? ::new (block) EcoTransportJob(request->key, 0, x, y, packedPoint, 0, 1) : nullptr;
     return reinterpret_cast<AddRecordFn>(0x1980B840u)(Storage(planner), job);
 }
 

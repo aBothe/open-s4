@@ -1,8 +1,6 @@
 /*
- * EcoDemandRecord.hpp - a record of EconomyAI.dll with vtable 0x19816220 (constructor 0x19807E60, deleting destructor
- * 0x19807ED0, body of the destructor 0x19807EF0 not ported). The class name and the field names are guesses from what
- * the code does with them. Its base part is the one of vtable 0x198160D0 (base constructor 0x19802C90 sets the vtable,
- * +4 and +8). No C++ virtual functions: the table is the original's, and the hooks replace its entries.
+ * EcoDemandRecord.hpp - the record of kind 10 of EconomyAI.dll (vtable 0x19816220 of the original). The class name and the
+ * field names are guesses from what the code does with them. Slot 3 is in EcoDemandRecord_Plan.cpp.
  */
 #ifndef S4R_ENGINE_ECONOMYAI_ECODEMANDRECORD_HPP
 #define S4R_ENGINE_ECONOMYAI_ECODEMANDRECORD_HPP
@@ -10,67 +8,48 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "msvc6.h"
+#include "engine/economyai/sector/EcoSectorRecord.hpp"
 
 namespace engine::economyai {
 
-class EcoDemandRecord {
-public:
-    /* 0x19807E60 (thiscall, six arguments; ret 0x18; returns this) */
-    EcoDemandRecord *Construct(int32_t firstValue, int32_t secondValue, int32_t thirdValue, int32_t fourthValue,
-                               int32_t fifthValue, int32_t sixthValue);
-    /* 0x19807ED0 (thiscall, one argument: flags; ret 4; returns this): slot 0, the deleting destructor */
-    EcoDemandRecord *DeletingDestructor(uint32_t flags);
-    /* 0x19807EF0 (thiscall, ret 0): destructor body. Deletes the pending object through its slot 0 with flag 1, resets
-     * the block at +0x64 through 0x19811590 and frees it, then sets the base vtable 0x198160D0. */
-    void DestructBody();
-    /* 0x19807F60 (thiscall, ret 0; returns al): slot 2 */
-    bool VerifyOwnerIdentifier();
-    /* 0x19807FC0 (thiscall, ret 0; returns al, always 0): slot 3. See EcoDemandRecord_Plan.cpp. */
-    bool PlanDemand();
-    /* the six code slots at +0x4C..+0x63 that PlanDemand and EcoSectorPlanner::FillRequiredCodes use. The same bytes are named
-     * pathList and pathListSlotsRest after the DLL's path-list functions (reached by nothing, not rebuilt): the two readings
-     * conflict and are not resolved. */
-    int32_t *RequiredCodes() { return reinterpret_cast<int32_t *>(&pathList); }
-    /* 0x19808230 (thiscall, ret 0; returns al): slot 4 */
-    bool AdvanceState();
-    /* 0x198082A0 (thiscall, ret 0; returns al): slot 5 */
-    bool IsOwnerAcceptingIdentifier();
+class EcoKeyedListNode;
+class EcoSectorPlanner;
 
-    /* members; the offsets are checked below */
-    void *vtableAddress;       /* +0x00: 0x19816220 */
-    int32_t baseFirstWord;     /* +0x04: base part, zeroed by 0x19802C90 */
-    int32_t baseSecondWord;    /* +0x08: base part, zeroed by 0x19802C90 */
-    int32_t identifier;        /* +0x0C: set by the owner, compared with the owner's answers */
-    int32_t limit;             /* +0x10: 10 after construction */
-    int32_t state;             /* +0x14: 2 after construction, 3 once advanced */
-    uint8_t unknownBeforeFirstValue[8]; /* +0x18..+0x1F: not written by the code of this class */
-    int32_t firstValue;        /* +0x20: first argument of the constructor */
-    int32_t failureFlag;       /* +0x24: set to 1 when a check fails */
-    void *ownerObject;         /* +0x28: object whose first word is passed to 0x1980A7C0 and 0x1980A7D0 */
+class EcoDemandRecord final : public EcoSectorRecord {
+public:
+    /* 0x19807E60 (thiscall, six arguments; ret 0x18; returns this). The first argument is kept in storedValue. */
+    EcoDemandRecord(int32_t firstValue, int32_t secondValue, int32_t thirdValue, int32_t fourthValue, int32_t fifthValue,
+                    int32_t sixthValue);
+    /* 0x19807EF0 (destructor body; slot 0 is 0x19807ED0): deletes the pending object, resets the planner (0x19811590) and
+     * frees it */
+    ~EcoDemandRecord() override;
+
+    /* 0x19807F60 (slot 2) */
+    bool Review() override;
+    /* 0x19807FC0 (slot 3, al always 0) */
+    bool Execute() override;
+    /* 0x19808230 (slot 4): mode 1 and mode 2 advance the owner and retire the record; other modes give true */
+    bool IsReadyToStart() override;
+    /* 0x198082A0 (slot 5): the owner accepts the record's id */
+    bool TryStart() override;
+
     int32_t thirdValue;        /* +0x2C: third argument */
     int32_t fourthValue;       /* +0x30: fourth argument */
     int32_t fifthValue;        /* +0x34: fifth argument */
     int32_t sixthValue;        /* +0x38: sixth argument */
     int32_t secondValue;       /* +0x3C: second argument */
-    int32_t mode;              /* +0x40: 0 after construction; 1 or 2 selects the branch of AdvanceState */
-    void *pendingObject;       /* +0x44: nonzero makes the checks fail */
-    uint8_t flagByte;          /* +0x48: 0 after construction */
+    int32_t mode;              /* +0x40: 0 after construction; 1 or 2 selects the branch of slot 4 */
+    EcoKeyedListNode *pendingObject; /* +0x44: nonzero makes the checks fail */
+    uint8_t flagByte;          /* +0x48: 0 after construction; 1 once the planner exists */
     uint8_t unknownAfterFlagByte[3]; /* +0x49..+0x4B: padding of the record */
-    void *pathList;            /* +0x4C: list object */
-    int32_t pathListSlotsRest[5]; /* +0x50..+0x63: zeroed by the constructor */
-    void *auxiliaryBlock;      /* +0x64: freed by the destructor */
+    int32_t requiredCodes[6];  /* +0x4C: the codes of what has to be there first (EcoSectorPlanner::FillRequiredCodes fills only
+                                * the first) */
+    EcoSectorPlanner *auxiliaryBlock; /* +0x64: freed by the destructor */
     uint8_t auxiliaryFlag;     /* +0x68 */
     uint8_t unknownAfterAuxiliaryFlag[3]; /* +0x69..+0x6B */
     int32_t fifthValueCopy;    /* +0x6C: fifth argument, stored a second time */
 };
 
-static_assert(offsetof(EcoDemandRecord, vtableAddress) == 0x00, "EcoDemandRecord::vtableAddress");
-static_assert(offsetof(EcoDemandRecord, identifier) == 0x0C, "EcoDemandRecord::identifier");
-static_assert(offsetof(EcoDemandRecord, limit) == 0x10, "EcoDemandRecord::limit");
-static_assert(offsetof(EcoDemandRecord, state) == 0x14, "EcoDemandRecord::state");
-static_assert(offsetof(EcoDemandRecord, firstValue) == 0x20, "EcoDemandRecord::firstValue");
-static_assert(offsetof(EcoDemandRecord, failureFlag) == 0x24, "EcoDemandRecord::failureFlag");
-static_assert(offsetof(EcoDemandRecord, ownerObject) == 0x28, "EcoDemandRecord::ownerObject");
 static_assert(offsetof(EcoDemandRecord, thirdValue) == 0x2C, "EcoDemandRecord::thirdValue");
 static_assert(offsetof(EcoDemandRecord, fourthValue) == 0x30, "EcoDemandRecord::fourthValue");
 static_assert(offsetof(EcoDemandRecord, fifthValue) == 0x34, "EcoDemandRecord::fifthValue");
@@ -79,21 +58,11 @@ static_assert(offsetof(EcoDemandRecord, secondValue) == 0x3C, "EcoDemandRecord::
 static_assert(offsetof(EcoDemandRecord, mode) == 0x40, "EcoDemandRecord::mode");
 static_assert(offsetof(EcoDemandRecord, pendingObject) == 0x44, "EcoDemandRecord::pendingObject");
 static_assert(offsetof(EcoDemandRecord, flagByte) == 0x48, "EcoDemandRecord::flagByte");
-static_assert(offsetof(EcoDemandRecord, pathList) == 0x4C, "EcoDemandRecord::pathList");
+static_assert(offsetof(EcoDemandRecord, requiredCodes) == 0x4C, "EcoDemandRecord::requiredCodes");
 static_assert(offsetof(EcoDemandRecord, auxiliaryBlock) == 0x64, "EcoDemandRecord::auxiliaryBlock");
 static_assert(offsetof(EcoDemandRecord, auxiliaryFlag) == 0x68, "EcoDemandRecord::auxiliaryFlag");
 static_assert(offsetof(EcoDemandRecord, fifthValueCopy) == 0x6C, "EcoDemandRecord::fifthValueCopy");
-
-/* hook thunks (defined in EcoDemandRecord.cpp, installed by the hook table) */
-EcoDemandRecord *CC_THISCALL S4R_EcoDemandRecord_Construct(EcoDemandRecord *self, int32_t firstValue, int32_t secondValue,
-                                                           int32_t thirdValue, int32_t fourthValue, int32_t fifthValue,
-                                                           int32_t sixthValue);
-EcoDemandRecord *CC_THISCALL S4R_EcoDemandRecord_DeletingDestructor(EcoDemandRecord *self, uint32_t flags);
-void CC_THISCALL S4R_EcoDemandRecord_DestructBody(EcoDemandRecord *self);
-bool CC_THISCALL S4R_EcoDemandRecord_VerifyOwnerIdentifier(EcoDemandRecord *self);
-bool CC_THISCALL S4R_EcoDemandRecord_PlanDemand(EcoDemandRecord *self);
-bool CC_THISCALL S4R_EcoDemandRecord_AdvanceState(EcoDemandRecord *self);
-bool CC_THISCALL S4R_EcoDemandRecord_IsOwnerAcceptingIdentifier(EcoDemandRecord *self);
+static_assert(sizeof(EcoDemandRecord) == 0x70, "EcoDemandRecord size");
 
 } /* namespace engine::economyai */
 

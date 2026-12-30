@@ -12,15 +12,14 @@
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/planning/EcoTaskRecord.hpp"
+#include "engine/economyai/support/EcoPackedKeyList.hpp"
 
 namespace engine::economyai {
 
 using game::ecosector::IAIEcoManager;
 
 namespace {
-
-/* 0x19807710 (thiscall on a kind 5 record, two arguments: first, second; ret 8; bool in al; meaning not known) */
-using RecordTestFn = bool(CC_THISCALL *)(void *record, int32_t first, int32_t second);
 
 constexpr int32_t kRecordKindFive = 5;
 constexpr int32_t kRecordKindSix = 6;
@@ -96,8 +95,8 @@ int32_t ScoreForKeyCase(ScoreKeyCase keyCase, int32_t first)
  *       if (ForwardToKind6Record(first, second) & 0xFF) score += 10;
  *   }
  *   if (slot61(evaluator, 2, first, second) > 0) score += 30;
- *   for each record in the list: if (record.kind == 5 && TestAt19807710(record, first, second)) {
- *       score += 1; score += ScoreForKeyCase(case of record.key2C, first);
+ *   for each record in the list: if (record.kind == 5 && record.IsCoveredByNodeList(first, second)) {
+ *       score += 1; score += ScoreForKeyCase(case of record.argument, first);
  *   }
  * The meaning of the code and of the arguments is not known. */
 int32_t EcoSectorStorage::ScoreRecordsForCode(int32_t code, int32_t first, int32_t second)
@@ -118,12 +117,12 @@ int32_t EcoSectorStorage::ScoreRecordsForCode(int32_t code, int32_t first, int32
 
     EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
     while (record != nullptr) {
-        if (record->kind == kRecordKindFive
-            && reinterpret_cast<RecordTestFn>(0x19807710u)(record, first, second)) {
+        const EcoTaskRecord *const task = static_cast<const EcoTaskRecord *>(record);
+        if (record->kind == kRecordKindFive && task->IsCoveredByNodeList(first, second)) {
             score += 1;
-            score += ScoreForKeyCase(ScoreKeyCaseOf(static_cast<uint32_t>(record->key2C)), first);
+            score += ScoreForKeyCase(ScoreKeyCaseOf(static_cast<uint32_t>(task->argument)), first);
         }
-        record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);
+        record = reinterpret_cast<EcoSectorRecord *>(record->next);
     }
     return score;
 }
@@ -132,7 +131,7 @@ int32_t EcoSectorStorage::ScoreRecordsForCode(int32_t code, int32_t first, int32
  *   slot13(evaluator, value, &secondOut, &firstOut) (the outs are not read back);
  *   for (index = 0; index < list.count; ++index) { node = list.FindByIndex(index); if (node.kind == 7) {
  *       node.stateFlag = 3; SetNodeStateFromFlag(node.linkedId, 1) (0x1980F5B0 on this object); } }
- *   FindRecordByKind(6)->updatedFlag4C = 1;
+ *   FindRecordByKind(6)->planRequested = 1;
  * The name is a guess from these steps. */
 void EcoSectorStorage::UpdateKindSevenNodes(int32_t value)
 {
@@ -152,7 +151,7 @@ void EcoSectorStorage::UpdateKindSevenNodes(int32_t value)
 
     /* bug of the original kept: without a kind 6 record the flag write is to address 0x4C (an access violation there too) */
     EcoSectorRecord *kindSixRecord = FindRecordByKind(kRecordKindSix);
-    kindSixRecord->updatedFlag4C = 1;
+    static_cast<EcoPackedKeyList *>(kindSixRecord)->planRequested = 1;
 }
 
 /* Thunks: the original calling convention and ret N of each entry. */

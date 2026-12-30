@@ -116,18 +116,4 @@ bool EcoGoalSlots::HasRequiredBuildings(const EcoTransportJob &job)
 
 /* ---- thunks: original calling convention and ret N ---- */
 
-bool CC_THISCALL S4R_EcoGoalSlots_AcceptTransportJob(EcoGoalSlots *self, EcoTransportJob *job)
-{
-    const bool result = self->AcceptTransportJob(*job);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoGoalSlots_HasRequiredBuildings(EcoGoalSlots *self, EcoTransportJob *job)
-{
-    const bool result = self->HasRequiredBuildings(*job);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

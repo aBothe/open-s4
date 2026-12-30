@@ -1,6 +1,6 @@
 /*
- * EcoDemandRecord_Plan.cpp - EcoDemandRecord::PlanDemand (0x19807FC0, vtable slot 3 of 0x19816220). Names are guesses.
- * The owner (+0x28) is the EcoSectorStorage, the block at +0x64 an EcoSectorPlanner, and the six dwords at +0x4C are the
+ * EcoDemandRecord_Plan.cpp - 0x19807FC0, slot 3 of EcoDemandRecord. Names are guesses.
+ * The block at +0x64 is an EcoSectorPlanner, and the six dwords at +0x4C are the
  * codes of what has to be there first (EcoSectorPlanner::FillRequiredCodes fills only the first). The exception frame of the
  * original is not reproduced.
  */
@@ -21,9 +21,8 @@ namespace engine::economyai {
 
 namespace {
 
-/* the sizes the original passes to operator new */
+/* the size the original passes to operator new */
 constexpr uint32_t kPlannerBytes = 0x48;
-constexpr uint32_t kTransferRecordBytes = 0x50;
 /* the phase of a transfer record that takes target cells */
 constexpr int32_t kTransferPhaseNotifying = 2;
 /* the state values the slot stores in +0x14 of this record and of the transfer record */
@@ -35,9 +34,9 @@ constexpr int32_t kGoalRecordKind = 3;
 } /* namespace */
 
 /* 0x19807FC0 (thiscall, no arguments; ret 0; returns al, 0 on every path) */
-bool EcoDemandRecord::PlanDemand()
+bool EcoDemandRecord::Execute()
 {
-    EcoSectorStorage *const storage = static_cast<EcoSectorStorage *>(ownerObject);
+    EcoSectorStorage *const storage = owner;
     EcoNodeRegistry *const registry = reinterpret_cast<EcoNodeRegistry *>(storage);
     EcoTransferRecord *transfer = nullptr; /* the last one found by the loop over the codes */
     bool waiting = false;
@@ -47,15 +46,15 @@ bool EcoDemandRecord::PlanDemand()
         void *const block = EconomyNew(kPlannerBytes);
         if (block != nullptr)
             created = static_cast<EcoSectorPlanner *>(block)->Construct(reinterpret_cast<EcoSectorContext *>(storage->parent),
-                                                                        identifier);
+                                                                        id);
         auxiliaryBlock = created;
         flagByte = 1;
     } else {
-        static_cast<EcoSectorPlanner *>(auxiliaryBlock)->configuredValue = identifier;
+        auxiliaryBlock->configuredValue = id;
     }
 
-    EcoSectorPlanner *planner = static_cast<EcoSectorPlanner *>(auxiliaryBlock);
-    int32_t *const codes = RequiredCodes();
+    EcoSectorPlanner *planner = auxiliaryBlock;
+    int32_t *const codes = requiredCodes;
     planner->FillRequiredCodes(this, codes);
 
     if (codes[0] != 0) {
@@ -63,11 +62,10 @@ bool EcoDemandRecord::PlanDemand()
             const int32_t code = codes[index];
             transfer = reinterpret_cast<EcoTransferRecord *>(registry->FindKindCNodeByField2C(code));
             if (transfer == nullptr) {
-                EcoTransferRecord *created = nullptr;
-                void *const block = EconomyNew(kTransferRecordBytes);
-                if (block != nullptr)
-                    created = static_cast<EcoTransferRecord *>(block)->Construct(static_cast<uint32_t>(codes[index]));
-                storage->AddRecord(reinterpret_cast<EcoSectorRecord *>(created));
+                void *const block = operator new(sizeof(EcoTransferRecord));
+                EcoTransferRecord *const created =
+                    block != nullptr ? ::new (block) EcoTransferRecord(static_cast<uint32_t>(codes[index])) : nullptr;
+                storage->AddRecord(created);
                 if (index == 0)
                     waiting = true;
             } else if (transfer->phase == kTransferPhaseNotifying) {
@@ -81,63 +79,56 @@ bool EcoDemandRecord::PlanDemand()
             }
         }
         if (waiting) {
-            failureFlag = 1;
+            continueScanFlag = 1;
             return false;
         }
     }
 
-    if (!registry->NoUnclaimedKindBNodeWith(identifier)) {
-        failureFlag = 1;
+    if (!registry->NoUnclaimedKindBNodeWith(id)) {
+        continueScanFlag = 1;
         return false;
     }
 
-    planner = static_cast<EcoSectorPlanner *>(auxiliaryBlock);
+    planner = auxiliaryBlock;
     planner->status = 0;
     EcoActionQueue *const queue = reinterpret_cast<EcoActionQueue *>(planner);
     const int32_t node = queue->InsertNode(secondValue, thirdValue, fourthValue, fifthValue, sixthValue);
-    pendingObject = reinterpret_cast<void *>(static_cast<uintptr_t>(node));
+    pendingObject = reinterpret_cast<EcoKeyedListNode *>(static_cast<uintptr_t>(node));
 
     if (node != 0) {
         reinterpret_cast<EcoActionQueue *>(auxiliaryBlock)
-            ->ApplySlot7ToKeyedTreeIfPresent(reinterpret_cast<EcoKeyedListNode *>(static_cast<uintptr_t>(node)));
+            ->ApplySlot7ToKeyedTreeIfPresent(pendingObject);
         reinterpret_cast<EcoSectorStorage *>(static_cast<uintptr_t>(storage->keyAtZero))
-            ->ResetWhenSecondArgumentIs(static_cast<uint32_t>(identifier));
-        state = kStateStarted;
-        registry->SetNodeStateFromFlag(firstValue, 1);
-        state = kStateDone;
+            ->ResetWhenSecondArgumentIs(static_cast<uint32_t>(id));
+        subKind = kStateStarted;
+        registry->SetNodeStateFromFlag(storedValue, 1);
+        subKind = kStateDone;
         if (transfer != nullptr)
-            transfer->state = kStateDone;
+            transfer->subKind = kStateDone;
         return false;
     }
 
-    state = kStateStarted;
-    const int32_t status = static_cast<EcoSectorPlanner *>(auxiliaryBlock)->status;
+    subKind = kStateStarted;
+    const int32_t status = auxiliaryBlock->status;
     if (status == 3 || status == 1) {
         mode = 1;
-        registry->SetNodeStateFromFlag(firstValue, 0);
+        registry->SetNodeStateFromFlag(storedValue, 0);
         reinterpret_cast<EcoSectorStorage *>(static_cast<uintptr_t>(storage->keyAtZero))
-            ->ResetWhenSecondArgumentIs(static_cast<uint32_t>(identifier));
-        state = kStateDone;
+            ->ResetWhenSecondArgumentIs(static_cast<uint32_t>(id));
+        subKind = kStateDone;
         if (transfer != nullptr) {
-            transfer->state = kStateDone;
+            transfer->subKind = kStateDone;
             /* the goal record is used without a null check, as in the original */
-            reinterpret_cast<EcoGoalSlots *>(storage->FindRecordByKind(kGoalRecordKind))->RemoveFromTenSlots(transfer->value);
+            static_cast<EcoGoalSlots *>(storage->FindRecordByKind(kGoalRecordKind))->RemoveFromTenSlots(transfer->value);
         }
     }
-    if (static_cast<EcoSectorPlanner *>(auxiliaryBlock)->status == 0) {
+    if (auxiliaryBlock->status == 0) {
         mode = 2;
         reinterpret_cast<EcoSectorStorage *>(static_cast<uintptr_t>(storage->keyAtZero))
-            ->ResetWhenSecondArgumentIs(static_cast<uint32_t>(identifier));
-        registry->SetNodeStateFromFlag(firstValue, 0);
+            ->ResetWhenSecondArgumentIs(static_cast<uint32_t>(id));
+        registry->SetNodeStateFromFlag(storedValue, 0);
     }
     return false;
-}
-
-bool CC_THISCALL S4R_EcoDemandRecord_PlanDemand(EcoDemandRecord *self)
-{
-    const bool result = self->PlanDemand();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

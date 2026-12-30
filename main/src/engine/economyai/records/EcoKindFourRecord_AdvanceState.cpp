@@ -1,7 +1,7 @@
 /*
- * EcoKindFourRecord_AdvanceState.cpp - EcoKindFourRecord::AdvanceState (0x19805CD0), vtable 0x198161AC slot 5. The name is a guess:
- * the function steps the state key30 through 1..4 and reads the kind 3 record of the owner, which the original calls as an
- * EcoGoalSlots object (0x19803590 on that record). The jump table of the listing (0x19805DDC) maps key30 - 1 to the four cases.
+ * EcoKindFourRecord_AdvanceState.cpp - 0x19805CD0, slot 5 of EcoKindFourRecord. The function steps the state through 1..4 and
+ * reads the kind 3 record of the owner (an EcoGoalSlots object, 0x19803590 on it). The jump table of the listing (0x19805DDC)
+ * maps state - 1 to the four cases.
  */
 #include <stdint.h>
 #include "msvc6.h"
@@ -13,7 +13,7 @@ namespace engine::economyai {
 
 namespace {
 
-/* the owner's kind of the record that is an EcoGoalSlots object (guess: the scans of kind 3 are the goal slots) */
+/* the record kind of EcoGoalSlots */
 constexpr int32_t kGoalSlotsRecordKind = 3;
 
 /* the value that the goal slots are asked for (0x19803590 with clearSlot 1) */
@@ -23,27 +23,27 @@ constexpr int32_t kGoalSlotsValue = 0x2E;
 
 /* 0x19805CD0 (thiscall, no arguments; ret 0; returns al):
  *   goalSlots = owner.FindRecordByKind(3)  (0x1980B8B0; always called first)
- *   switch (key30) with the jump table of 0x19805DDC:
- *     1: value38 == 1 -> key30 = 2; value38 == 2 -> key30 = 1; storedValue = 0; return true
- *     2: value38 == 1 -> key30 = 3; value38 == 2 -> key30 = 1; storedValue = 0; return true
+ *   switch (state) with the jump table of 0x19805DDC:
+ *     1: value38 == 1 -> state = 2; value38 == 2 -> state = 1; storedValue = 0; return true
+ *     2: value38 == 1 -> state = 3; value38 == 2 -> state = 1; storedValue = 0; return true
  *     3: if goalSlots.RemoveFromFiveSlots(0x2E, 1) then value38 = 1;
- *        value38 == 2 -> key30 = 1; value38 == 1 -> key30 = 4; storedValue = 0; return true
+ *        value38 == 2 -> state = 1; value38 == 1 -> state = 4; storedValue = 0; return true
  *     4: if goalSlots.RemoveFromFiveSlots(0x2E, 1) then value38 = 1;
- *        value38 == 1 or 2 -> key30 = 1; storedValue = 0; return true
+ *        value38 == 1 or 2 -> state = 1; storedValue = 0; return true
  *   default (no case returned): if storedValue != 0 and owner.FindRecordById(storedValue) == NULL, value38 = 1; return false. */
-bool EcoKindFourRecord::AdvanceState()
+bool EcoKindFourRecord::TryStart()
 {
     EcoSectorRecord *goalSlotsRecord = owner->FindRecordByKind(kGoalSlotsRecordKind);
 
-    switch (key30) {
+    switch (state) {
     case 1:
         if (value38 == 1) {
-            key30 = 2;
+            state = 2;
             storedValue = 0;
             return true;
         }
         if (value38 == 2) {
-            key30 = 1;
+            state = 1;
             storedValue = 0;
             return true;
         }
@@ -51,35 +51,35 @@ bool EcoKindFourRecord::AdvanceState()
     case 2:
         if (value38 == 1) {
             storedValue = 0;
-            key30 = 3;
+            state = 3;
             return true;
         }
         if (value38 == 2) {
             storedValue = 0;
-            key30 = 1;
+            state = 1;
             return true;
         }
         break;
     case 3:
-        if (reinterpret_cast<EcoGoalSlots *>(goalSlotsRecord)->RemoveFromFiveSlots(kGoalSlotsValue, 1))
+        if (static_cast<EcoGoalSlots *>(goalSlotsRecord)->RemoveFromFiveSlots(kGoalSlotsValue, 1))
             value38 = 1;
         if (value38 == 2) {
             storedValue = 0;
-            key30 = 1;
+            state = 1;
             return true;
         }
         if (value38 == 1) {
             storedValue = 0;
-            key30 = 4;
+            state = 4;
             return true;
         }
         break;
     case 4:
-        if (reinterpret_cast<EcoGoalSlots *>(goalSlotsRecord)->RemoveFromFiveSlots(kGoalSlotsValue, 1))
+        if (static_cast<EcoGoalSlots *>(goalSlotsRecord)->RemoveFromFiveSlots(kGoalSlotsValue, 1))
             value38 = 1;
         if (value38 == 1 || value38 == 2) {
             storedValue = 0;
-            key30 = 1;
+            state = 1;
             return true;
         }
         break;
@@ -90,13 +90,6 @@ bool EcoKindFourRecord::AdvanceState()
     if (storedValue != 0 && owner->FindRecordById(storedValue) == nullptr)
         value38 = 1;
     return false;
-}
-
-bool CC_THISCALL S4R_EcoKindFourRecord_AdvanceState(EcoKindFourRecord *self)
-{
-    const bool result = self->AdvanceState();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

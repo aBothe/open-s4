@@ -6,19 +6,14 @@
 #include "util/DwordVector.hpp"
 #include "game/ecosector/IAIEcoManager.hpp"
 #include "engine/economyai/support/EcoPackedKeyList.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
-#include "engine/economyai/nodes/EcoListNode.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 #include "engine/economyai/planning/EcoGoalPlan.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
-#include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 
 namespace engine::economyai {
 
 namespace {
-
-constexpr uintptr_t kPackedKeyListVtableAddress = 0x19816158u;
 
 constexpr int32_t kPlanStateIdle = 0;
 constexpr int32_t kPlanStateRequested = 1;
@@ -30,9 +25,8 @@ constexpr int32_t kIdleTickLimit = 0x0A;
 } /* namespace */
 
 /* 0x19804440 (thiscall, ret 0; eax = this) */
-EcoPackedKeyList *EcoPackedKeyList::Construct()
+EcoPackedKeyList::EcoPackedKeyList()
 {
-    EcoListNode::ConstructBase(this);
     allocator = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
     begin = nullptr;
     end = nullptr;
@@ -40,7 +34,6 @@ EcoPackedKeyList *EcoPackedKeyList::Construct()
     unmappedWordAt2C = 0;
     ticksUntilNextPlan = 0;
     planArgumentIndex = 0;
-    vtable = reinterpret_cast<void *>(kPackedKeyListVtableAddress);
     kind = 6;
     subKind = 2;
     planState = 2;
@@ -52,11 +45,10 @@ EcoPackedKeyList *EcoPackedKeyList::Construct()
     planArguments[5] = -3;
     planArguments[6] = -4;
     planRequested = 1;
-    return this;
 }
 
 /* 0x19804540 (thiscall, ret 0). The compares of ticksUntilNextPlan and planArgumentIndex are signed. */
-uint32_t EcoPackedKeyList::UpdateAndPlan()
+bool EcoPackedKeyList::Review()
 {
     static_assert(offsetof(util::DwordVector, first) == 4, "the vector at the allocator byte");
     util::DwordVector *keys = reinterpret_cast<util::DwordVector *>(&allocator);
@@ -72,11 +64,10 @@ uint32_t EcoPackedKeyList::UpdateAndPlan()
         }
         if (planRequested != 0 && ticksUntilNextPlan < kPlanTickLimit &&
             !reinterpret_cast<EcoNodeRegistry *>(owner)->ContainsKindSevenNode()) {
-            EcoGoalPlan *plan = nullptr;
-            void *block = EconomyNew(0x74u);
-            if (block != nullptr)
-                plan = static_cast<EcoGoalPlan *>(block)->Construct(id, 0, planArguments[planArgumentIndex]);
-            lastPlanId = owner->AddRecord(reinterpret_cast<EcoSectorRecord *>(plan));
+            void *const block = operator new(sizeof(EcoGoalPlan));
+            EcoGoalPlan *const plan =
+                block != nullptr ? ::new (block) EcoGoalPlan(id, 0, planArguments[planArgumentIndex]) : nullptr;
+            storedValue = owner->AddRecord(plan);
             planState = kPlanStateIdle;
             ticksUntilNextPlan = kTicksAfterPlan;
             planRequested = 0;
@@ -89,21 +80,8 @@ uint32_t EcoPackedKeyList::UpdateAndPlan()
     }
 
     ticksUntilNextPlan = static_cast<int32_t>(static_cast<uint32_t>(ticksUntilNextPlan) - 1u);
-    return static_cast<uint32_t>(ticksUntilNextPlan) & 0xFFFFFF00u;
-}
-
-EcoPackedKeyList *CC_THISCALL S4R_EcoPackedKeyList_Construct(EcoPackedKeyList *self)
-{
-    EcoPackedKeyList *result = self->Construct();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-uint32_t CC_THISCALL S4R_EcoPackedKeyList_UpdateAndPlan(EcoPackedKeyList *self)
-{
-    const uint32_t result = self->UpdateAndPlan();
-    S4R_NO_TAIL_JUMP();
-    return result;
+    /* the listing returns the counter with al cleared */
+    return false;
 }
 
 } /* namespace engine::economyai */

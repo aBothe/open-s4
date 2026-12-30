@@ -1,18 +1,18 @@
 /*
- * EcoGoalPlan.cpp - the object with vtable 0x19816170 of EconomyAI.dll (see EcoGoalPlan.hpp). The thunks at the bottom keep the
- * calling convention and the ret N of each original entry.
+ * EcoGoalPlan.cpp - the record of kind 7 of EconomyAI.dll (see EcoGoalPlan.hpp). The exception frames of the listings are not
+ * reproduced.
  */
 #include "msvc6.h"
-#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/planning/EcoGoalPlan.hpp"
+#include "engine/economyai/records/EcoDemandRecord.hpp"
+#include "engine/economyai/sector/EcoSectorStorage.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-/* 0x19804A10 (thiscall, ret 0): the destructor body of this class (not rebuilt yet; it frees the two lists of the object) */
-using EcoGoalPlanBodyFn = void(CC_THISCALL *)(void *self);
+/* the kind of the demand record that Execute adds (the second value of its constructor) */
+constexpr int32_t kDemandChildKind = 0x0B;
 
 } /* namespace */
 
@@ -20,56 +20,45 @@ using EcoGoalPlanBodyFn = void(CC_THISCALL *)(void *self);
  *   call 0x19802C90; the first argument is stored at +0x20 (dword), its low byte at +0x30 and +0x40; the second at +0x50, the
  *   third at +0x58; +0x2C, +0x34, +0x38, +0x3C, +0x44, +0x48, +0x4C, +0x5C, +0x60, +0x68, +0x6C = 0; +0x10 = 7; +0x14 = 2;
  *   vtable 0x19816170; mov eax,esi; ret 0xC */
-EcoGoalPlan *EcoGoalPlan::Construct(int32_t firstValue, int32_t secondValue, int32_t thirdValue)
+EcoGoalPlan::EcoGoalPlan(int32_t firstValue, int32_t secondValue, int32_t thirdValue)
 {
-    ConstructBaseRecord(this);
-    firstArgument = firstValue;
-    firstArgumentLowByte = static_cast<uint8_t>(firstValue);
-    firstArgumentLowByteCopy = static_cast<uint8_t>(firstValue);
+    storedValue = firstValue;
+    firstVector.allocator = static_cast<uint8_t>(firstValue);
+    secondVector.allocator = static_cast<uint8_t>(firstValue);
     secondArgument = secondValue;
     thirdArgument = thirdValue;
-    unmappedWordAt2C = 0;
-    unmappedWordAt34 = 0;
-    unmappedWordAt38 = 0;
-    unmappedWordAt3C = 0;
-    unmappedWordAt44 = 0;
-    unmappedWordAt48 = 0;
-    unmappedWordAt4C = 0;
+    candidates = nullptr;
+    firstVector.begin = nullptr;
+    firstVector.end = nullptr;
+    firstVector.capacityEnd = nullptr;
+    secondVector.begin = nullptr;
+    secondVector.end = nullptr;
+    secondVector.capacityEnd = nullptr;
     unmappedWordAt5C = 0;
     unmappedWordAt60 = 0;
-    unmappedWordAt68 = 0;
-    unmappedWordAt6C = 0;
-    initialCode10 = 7;
-    initialCode14 = 2;
-    vtable = reinterpret_cast<void *>(0x19816170u);
-    return this;
+    threshold = 0;
+    planState = 0;
+    kind = 7;
+    subKind = 2;
 }
 
-/* 0x198047B0 (thiscall, one argument, ret 4; returns this):
- *   push esi; mov esi,ecx; call 0x19804A10; test byte [esp+8],1; je; push esi; call 0x19814822 (delete); mov eax,esi; ret 4 */
-void *EcoGoalPlan::DeletingDestructor(uint32_t flags)
+/* 0x19804F50 (thiscall, no arguments; ret 0; returns 1 in eax):
+ *   block = operator new(0x70); child = block ? demand(id, 0x0B, +0x58, 0, 0, 0) : 0;
+ *   +0x54 = owner->AddRecordWithValue(child, id); +0x14 = 1; return 1 */
+bool EcoGoalPlan::Execute()
 {
-    reinterpret_cast<EcoGoalPlanBodyFn>(static_cast<uintptr_t>(0x19804A10u))(this);
-    if ((flags & 1u) != 0)
-        EconomyDelete(this);
-    return this;
+    void *const block = operator new(sizeof(EcoDemandRecord));
+    EcoDemandRecord *const child =
+        block != nullptr ? ::new (block) EcoDemandRecord(id, kDemandChildKind, thirdArgument, 0, 0, 0) : nullptr;
+    demandRecordId = owner->AddRecordWithValue(child, id);
+    subKind = 1;
+    return true;
 }
 
-/* ---- thunks: original calling convention and ret N ---- */
-
-EcoGoalPlan *CC_THISCALL S4R_EcoGoalPlan_Construct(EcoGoalPlan *self, int32_t firstArgument, int32_t secondArgument,
-                                                   int32_t thirdArgument)
+/* 0x19804FD0 (thiscall, ret 0): mov al,1; ret */
+bool EcoGoalPlan::IsReadyToStart()
 {
-    EcoGoalPlan *result = self->Construct(firstArgument, secondArgument, thirdArgument);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void *CC_THISCALL S4R_EcoGoalPlan_DeletingDestructor(EcoGoalPlan *self, uint32_t flags)
-{
-    void *result = self->DeletingDestructor(flags);
-    S4R_NO_TAIL_JUMP();
-    return result;
+    return true;
 }
 
 } /* namespace engine::economyai */

@@ -18,30 +18,5 @@ float EcoListNode::IndexAsFloat(int32_t ignoredArgument) const
     return static_cast<float>(index);
 }
 
-/* ---- thunks: original calling convention and ret N ---- */
-
-void CC_THISCALL S4R_EcoListNode_StepDownToBaseVtable(EcoListNode *self)
-{
-    EcoListNode::StoreBaseVtable(self);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x198051B0 (slot 0 of the record table 0x19816128; the body of 0x19802000): steps down and frees on bit 0 */
-EcoListNode *CC_THISCALL S4R_EcoListNode_ScalarDeletingDestructor(EcoListNode *self, uint8_t flags)
-{
-    EcoListNode::StoreBaseVtable(self);
-    if ((flags & 1) != 0)
-        operator delete(self);
-    S4R_NO_TAIL_JUMP();
-    return self;
-}
-
-float CC_THISCALL S4R_EcoListNode_IndexAsFloat(EcoListNode *self, int32_t ignoredArgument)
-{
-    const float result = self->EcoListNode::IndexAsFloat(ignoredArgument);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace economyai */
 } /* namespace engine */

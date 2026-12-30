@@ -1,12 +1,15 @@
 /*
  * EcoStorageUpdate.cpp - 0x1980F950 and 0x1980FD10 of EconomyAI.dll (see the header). The exception frames are not
  * reproduced. Original calls left, by address: 0x1980BA80, 0x1980CF30, 0x1980B930, 0x1980B9C0, 0x1980B840, 0x1980B8B0,
- * 0x1980F860, 0x19805F90.
+ * 0x1980F860.
  */
 #include <stdint.h>
 #include "msvc6.h"
 #include "msvc6_vector.h"
+#include "engine/economyai/planning/EcoModeTask.hpp"
+#include "engine/economyai/records/EcoKindEightRecord.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
+#include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/sector/EcoStorageUpdate.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
@@ -29,13 +32,8 @@ using FindByKindFn = EcoSectorRecord *(CC_THISCALL *)(EcoSectorStorage *storage,
 using AddRecordFn = void(CC_THISCALL *)(EcoSectorStorage *storage, void *record);
 /* 0x1980F860 (thiscall: value; ret 4) */
 using UpdateKindSevenFn = void(CC_THISCALL *)(EcoSectorStorage *storage, int32_t value);
-/* 0x19805F90 (thiscall, five arguments; ret 0x14; returns this): constructor of the 0x70-byte mode task */
-using ModeTaskConstructFn = void *(CC_THISCALL *)(void *self, int32_t first, int32_t second, int32_t third, int32_t packedPoint,
-                                                  int32_t fifth);
 /* slot 2 of the manager's event queue (stdcall: queue, out event, count) */
 using NextEventFn = uint8_t(CC_STDCALL *)(void *queue, EcoStorageUpdate::ManagerEvent *event, int32_t count);
-
-constexpr uint32_t kModeTaskBytes = 0x70u;
 
 /* the manager's event types that change records (the others only count as handled) */
 enum ManagerEventType : int32_t {
@@ -88,10 +86,11 @@ bool HandleBuildingAdded(EcoSectorStorage &storage, int32_t id)
     EcoSectorRecord *const marker =
         reinterpret_cast<FindKind9ByPointFn>(0x1980BA80u)(&storage, static_cast<int32_t>(x), y);
     if (marker != nullptr) {
-        reinterpret_cast<ReplaceKind2KeysFn>(0x1980CF30u)(&storage, marker->key30, id, 2);
-        marker->key30 = id;
-        marker->key34 = 2;
-        marker->value38 = 4;
+        EcoTransportJob *const job = static_cast<EcoTransportJob *>(marker);
+        reinterpret_cast<ReplaceKind2KeysFn>(0x1980CF30u)(&storage, job->buildingId, id, 2);
+        job->buildingId = id;
+        job->buildingState = 2;
+        job->step = 4;
     }
 
     const int32_t product = static_cast<int32_t>(Manager(storage)->Slot18(static_cast<uint32_t>(id)));
@@ -101,12 +100,11 @@ bool HandleBuildingAdded(EcoSectorStorage &storage, int32_t id)
     if (EcoProductionTable::Record(row).unknown38 == 0)
         return true;
 
-    void *const block = EconomyNew(kModeTaskBytes);
-    void *task = nullptr;
-    if (block != nullptr) {
-        task = reinterpret_cast<ModeTaskConstructFn>(0x19805F90u)(
-            block, id, 2, product, static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + x), 0);
-    }
+    void *const block = operator new(sizeof(EcoModeTask));
+    EcoModeTask *const task =
+        block != nullptr
+            ? ::new (block) EcoModeTask(id, 2, product, static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + x), 0)
+            : nullptr;
     reinterpret_cast<AddRecordFn>(0x1980B840u)(&storage, task);
     return true;
 }
@@ -120,8 +118,9 @@ bool HandleBuildingLost(EcoSectorStorage &storage, int32_t id)
         return false;
     EcoSectorRecord *const marker = reinterpret_cast<FindByTwoKeysFn>(0x1980B9C0u)(&storage, id, 2);
     if (marker != nullptr) {
-        marker->value38 = 7;
-        marker->key34 = 3;
+        EcoTransportJob *const job = static_cast<EcoTransportJob *>(marker);
+        job->step = 7;
+        job->buildingState = 3;
     }
     reinterpret_cast<ReplaceKind2KeysFn>(0x1980CF30u)(&storage, id, id, 3);
     return true;
@@ -164,8 +163,7 @@ bool HandleEvent(EcoSectorStorage &storage, const EcoStorageUpdate::ManagerEvent
         if (!IsOwnId(storage, id))
             return false;
         if (record != nullptr) {
-            /* the byte at +0x3C of the kind 8 record (the other kinds read a dword there) */
-            *reinterpret_cast<uint8_t *>(&record->key3C) = 1;
+            static_cast<EcoKindEightRecord *>(record)->buildingsReadyFlag = 1;
         }
         return true;
     }

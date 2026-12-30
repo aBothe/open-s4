@@ -1,17 +1,20 @@
 /*
- * EcoGoalSlots.cpp - the object with vtable 0x19816110 of EconomyAI.dll (see EcoGoalSlots.hpp). The thunks at the bottom keep
- * the calling convention and the ret N of each original entry. Step, Update and SelectRequest are in EcoGoalSlots_Step.cpp.
+ * EcoGoalSlots.cpp - the record of kind 3 of EconomyAI.dll (see EcoGoalSlots.hpp). Review, Update and SelectRequest are in
+ * EcoGoalSlots_Step.cpp.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
+#include "engine/economyai/records/EcoDemandRecord.hpp"
+#include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/sector/EcoStorageScoring.hpp"
 #include "engine/economyai/planning/EcoGoalSlots.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-constexpr uintptr_t kGoalSlotsVtableAddress = 0x19816110u;
 constexpr int32_t kGoalSlotsRecordKind = 3;
+constexpr int32_t kCentrePointCode = 0x15;
+constexpr int32_t kDemandRecordSecondValue = 9;
 
 /* the keys of the eleven records, in order */
 const int32_t kRecordKeys[11] = {7, 0x20, 0x0E, 4, 0x12, 0x19, 0x1F, 0x1C, 0x1D, 0x1B, 8};
@@ -19,11 +22,10 @@ const int32_t kRecordKeys[11] = {7, 0x20, 0x0E, 4, 0x12, 0x19, 0x1F, 0x1C, 0x1D,
 } /* namespace */
 
 /* 0x19802F30 (thiscall, no arguments; ret 0; returns this). The exception frame, the store of the intermediate base table
- * 0x19816128 and the array constructor iterator (its element constructor and destructor do nothing) are not reproduced. */
-EcoGoalSlots *EcoGoalSlots::Construct()
+ * 0x19816128 and the array constructor iterator (its element constructor and destructor do nothing) are not reproduced.
+ * The destructor 0x19803240 only destroys the array of records with a destructor that does nothing. */
+EcoGoalSlots::EcoGoalSlots()
 {
-    EcoListNode::ConstructBase(&listNode);
-    listNode.StoreVtable(kGoalSlotsVtableAddress);
     kind = kGoalSlotsRecordKind;
     gateValue = 0;
     subKind = 2;
@@ -38,34 +40,30 @@ EcoGoalSlots *EcoGoalSlots::Construct()
         slot = 0;
     for (int32_t &slot : tenSlots)
         slot = 0;
-    return this;
 }
 
-/* 0x19803220 (thiscall, one argument, ret 4; returns this):
- *   push esi; mov esi,ecx; call 0x19803240; test byte [esp+8],1; je; push esi; call 0x19814822 (delete); mov eax,esi; ret 4 */
-void *EcoGoalSlots::DeletingDestructor(uint32_t flags)
+/* 0x198034A0 (thiscall, no arguments; ret 0; returns al = 0):
+ *   kindId = 0x1980DDC0(owner, 0x15); demand = new(0x70) ? demand(id, 9, 0x15, kindId, 0, 0) : 0;
+ *   +0x20 = owner->AddRecord(demand); +0x14 = 1; return false. The exception frame is not reproduced. */
+bool EcoGoalSlots::Execute()
 {
-    DestructorBody();
-    if ((flags & 1u) != 0)
-        EconomyDelete(this);
-    return this;
-}
-
-/* 0x19803240 (thiscall, ret 0): the array of records is destroyed by a loop that calls the element destructor 0x19804030
- * (a plain ret) eleven times. Those calls have no effect, so the body only stores the base vtable. */
-void EcoGoalSlots::DestructorBody()
-{
-    EcoListNode::StoreBaseVtable(&listNode);
+    const int32_t kindId = EcoStorageScoring::CentrePointForCode(*owner, kCentrePointCode);
+    void *block = operator new(sizeof(EcoDemandRecord));
+    EcoDemandRecord *const demand =
+        block != nullptr ? ::new (block) EcoDemandRecord(id, kDemandRecordSecondValue, kCentrePointCode, kindId, 0, 0) : nullptr;
+    storedValue = owner->AddRecord(demand);
+    subKind = 1;
+    return false;
 }
 
 /* 0x19803530 (thiscall, ret 0): mov al,1; ret */
-bool EcoGoalSlots::IsEnabled()
+bool EcoGoalSlots::IsReadyToStart()
 {
     return true;
 }
 
 /* 0x19803540 (thiscall, ret 0): push esi; mov esi,ecx; push 0; call 0x19803670; mov eax,[esi+0x58]; test; setne al; ret */
-bool EcoGoalSlots::RefreshAndCheckGate()
+bool EcoGoalSlots::TryStart()
 {
     Update(0);
     return gateValue != 0;
@@ -146,91 +144,6 @@ int32_t EcoGoalSlots::FindRecordIndex(int32_t key)
             return index;
     }
     return 11;
-}
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-EcoGoalSlots *CC_THISCALL S4R_EcoGoalSlots_Construct(EcoGoalSlots *self)
-{
-    EcoGoalSlots *result = self->Construct();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void *CC_THISCALL S4R_EcoGoalSlots_DeletingDestructor(EcoGoalSlots *self, uint32_t flags)
-{
-    void *result = self->DeletingDestructor(flags);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoGoalSlots_DestructorBody(EcoGoalSlots *self)
-{
-    self->DestructorBody();
-    S4R_NO_TAIL_JUMP();
-}
-
-bool CC_THISCALL S4R_EcoGoalSlots_IsEnabled(EcoGoalSlots *self)
-{
-    bool result = self->IsEnabled();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoGoalSlots_RefreshAndCheckGate(EcoGoalSlots *self)
-{
-    bool result = self->RefreshAndCheckGate();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoGoalSlots_StoreInFirstFreeFiveSlot(EcoGoalSlots *self, int32_t value)
-{
-    int32_t result = self->StoreInFirstFreeFiveSlot(value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoGoalSlots_RemoveFromFiveSlots(EcoGoalSlots *self, int32_t value, uint8_t clearSlot)
-{
-    bool result = self->RemoveFromFiveSlots(value, clearSlot);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoGoalSlots_StoreInFirstFreeTenSlot(EcoGoalSlots *self, int32_t value)
-{
-    bool result = self->StoreInFirstFreeTenSlot(value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoGoalSlots_ContainsInTenSlots(EcoGoalSlots *self, int32_t value)
-{
-    bool result = self->ContainsInTenSlots(value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoGoalSlots_RemoveFromTenSlots(EcoGoalSlots *self, int32_t value)
-{
-    bool result = self->RemoveFromTenSlots(value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoGoalSlots_ReturnsFalse(EcoGoalSlots *self)
-{
-    bool result = self->ReturnsFalse();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoGoalSlots_FindRecordIndex(EcoGoalSlots *self, int32_t key)
-{
-    int32_t result = self->FindRecordIndex(key);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

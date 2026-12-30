@@ -11,6 +11,7 @@
 #include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
 #include "engine/economyai/nodes/EcoOwningListNode.hpp"
 #include "engine/economyai/planning/EcoDecisionPlanner.hpp"
+#include "engine/economyai/records/EcoAllocatedRecord.hpp"
 #include "engine/economyai/records/EcoLinkedRecord.hpp"
 #include "engine/economyai/records/EcoLinkedRecordSource.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
@@ -180,9 +181,8 @@ EcoOwningListNode *EcoPlannerDecision::NewList()
 
 EcoAllocatedRecord *EcoPlannerDecision::NewScoreList()
 {
-    /* the block is 0x18 bytes; EcoAllocatedRecord maps the first 0x14 */
-    EcoAllocatedRecord *const scores = static_cast<EcoAllocatedRecord *>(EconomyNew(0x18));
-    return scores != nullptr ? scores->Construct(kScoreListCapacity) : nullptr;
+    void *const block = operator new(EcoAllocatedRecord::kAllocationSize);
+    return block != nullptr ? ::new (block) EcoAllocatedRecord(kScoreListCapacity) : nullptr;
 }
 
 void EcoPlannerDecision::AppendKeyNode(EcoOwningListNode *list, int32_t keyWordA, int32_t keyWordB, int32_t keyWordC,
@@ -199,17 +199,18 @@ void EcoPlannerDecision::AppendKeyNode(EcoOwningListNode *list, int32_t keyWordA
 void EcoPlannerDecision::InsertCandidate(EcoAllocatedRecord *scores, const EcoRecord *area, int32_t tableIndex,
                                          int32_t fourthValue, int32_t score)
 {
-    EcoLinkedRecord *record = static_cast<EcoLinkedRecord *>(EconomyNew(sizeof(EcoLinkedRecord)));
-    if (record != nullptr)
-        record = record->ConstructFromSource(planner.valueOne, reinterpret_cast<const EcoLinkedRecordSource *>(area),
-                                             tableIndex, fourthValue, score);
+    void *const block = operator new(sizeof(EcoLinkedRecord));
+    EcoLinkedRecord *const record =
+        block != nullptr ? ::new (block) EcoLinkedRecord(planner.valueOne, reinterpret_cast<const EcoLinkedRecordSource *>(area),
+                                                         tableIndex, fourthValue, score)
+                         : nullptr;
     /* a null record is inserted too, and a null list is not tested, as in the original */
-    scores->InsertByScore(reinterpret_cast<EcoListNode *>(record));
+    scores->InsertByScore(record);
 }
 
 int32_t EcoPlannerDecision::AddNumberedCandidate(const EcoListNode *entry, int32_t parentNumber)
 {
-    const EcoLinkedRecord *const record = reinterpret_cast<const EcoLinkedRecord *>(entry);
+    const EcoLinkedRecord *const record = static_cast<const EcoLinkedRecord *>(entry);
     /* _ftol (0x198149B6): truncation through 64 bits, the low dword is used */
     const int32_t value = static_cast<int32_t>(static_cast<int64_t>(record->doubleValue));
     return ValueTwoNumberedRegistry()->AddNumberedNode(record->copiedWordAt08, record->copiedWordAt00,
@@ -219,9 +220,7 @@ int32_t EcoPlannerDecision::AddNumberedCandidate(const EcoListNode *entry, int32
 
 void EcoPlannerDecision::DeleteScoreList(EcoAllocatedRecord *scores)
 {
-    /* slot 0 of the list's table 0x198162D8 */
-    if (scores != nullptr)
-        scores->DeletingDestructor(1);
+    delete scores;
 }
 
 void EcoPlannerDecision::EraseRecords(msvc6::Vector<EcoRecord> &records)

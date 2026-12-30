@@ -14,6 +14,7 @@
 #include "engine/economyai/records/EcoKindSlotTable.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
+#include "engine/economyai/planning/EcoModeTask.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 
@@ -29,10 +30,6 @@ using SlotArrayConstructFn = void(CC_STDCALL *)(void *first, uint32_t size, int3
 /* 0x19814840 (stdcall, four arguments: the first slot, its size, the count, the destructor; ret 0x10): destroys the array in
  * reverse order */
 using SlotArrayDestroyFn = void(CC_STDCALL *)(void *first, uint32_t size, int32_t count, void(CC_THISCALL *destructor)(void *));
-
-/* 0x19806930 (thiscall, the record as this, no arguments; ret 0; returns eax): a weight of the record (meaning not known) */
-using RecordWeightFn = uint32_t(CC_THISCALL *)(void *record);
-
 
 /* 0x1980D700 (thiscall on the storage object, four arguments: sector, zero, third, fourth; ret 0x10; returns a count) */
 using SlotCountFn = int32_t(CC_THISCALL *)(void *self, uint8_t *sector, uint32_t zero, uint32_t third, uint32_t *fourth);
@@ -145,11 +142,12 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
                     continue;
                 if (record->kind != 2)
                     continue;
-                if (record->isCollected != 0)
+                EcoModeTask *const task = static_cast<EcoModeTask *>(record);
+                if (task->isCollected != 0)
                     continue;
 
                 const uint32_t recordSlot = EcoKindSlotTable::FindSlotIndex(slotStorage,
-                                                                            static_cast<uint32_t>(record->key54));
+                                                                            static_cast<uint32_t>(task->mode));
                 if (recordSlot == kNoPairIndex)
                     continue;
 
@@ -178,7 +176,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
                         const uint32_t entryPacked = reinterpret_cast<const EcoCellEntry *>(outBegin)[entryIndex].packedPoint;
                         const int32_t entryX = static_cast<int32_t>(entryPacked & 0xFFFFu);
                         const int32_t entryY = static_cast<int32_t>(entryPacked) >> 16;
-                        const uint32_t recordPacked = record->packedPoint44;
+                        const uint32_t recordPacked = static_cast<uint32_t>(task->fourthArgument);
                         const int32_t recordX = static_cast<int32_t>(recordPacked & 0xFFFFu);
                         const int32_t recordY = static_cast<int32_t>(recordPacked) >> 16;
                         const int32_t deltaX = recordX - entryX;
@@ -213,20 +211,20 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
 
                 /* listing 0x1980D272..0x1980D337: the record joins the output and the two slots of its key pair */
                 EcoCellEntry recordEntry;
-                recordEntry.key2C = static_cast<uint32_t>(record->key2C);
-                recordEntry.key30 = static_cast<uint32_t>(record->key30);
-                recordEntry.slotKey = static_cast<uint32_t>(record->key54);
-                recordEntry.packedPoint = record->packedPoint44;
+                recordEntry.key2C = static_cast<uint32_t>(task->firstArgument);
+                recordEntry.key30 = static_cast<uint32_t>(task->secondArgument);
+                recordEntry.slotKey = static_cast<uint32_t>(task->mode);
+                recordEntry.packedPoint = static_cast<uint32_t>(task->fourthArgument);
                 reinterpret_cast<VectorInsertEntriesFn>(0x19810390u)(&output, output.end, 1u, &recordEntry);
 
-                record->isCollected = 1;
+                task->isCollected = 1;
                 EcoKindSlot &slotA = slots[recordSlot];
-                const uint32_t weightA = reinterpret_cast<RecordWeightFn>(0x19806930u)(record);
+                const uint32_t weightA = static_cast<uint32_t>(task->StateProductionValue());
                 slotA.weightX += weightA;
                 const uint32_t pairM = slotA.pairIndex;
                 if (pairM != kNoPairIndex) {
                     EcoKindSlot &slotM = slots[pairM];
-                    const uint32_t weightM = reinterpret_cast<RecordWeightFn>(0x19806930u)(record);
+                    const uint32_t weightM = static_cast<uint32_t>(task->StateProductionValue());
                     slotM.weightX += weightM;
                     reinterpret_cast<VectorInsertEntriesFn>(0x19810390u)(
                         slotM.Vector(), static_cast<uint8_t *>(slotM.vectorEnd), 1u, &recordEntry);

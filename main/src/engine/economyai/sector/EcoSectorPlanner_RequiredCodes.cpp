@@ -33,7 +33,7 @@ void EcoSectorPlanner::FillRequiredCodes(const void *record, int32_t *codes)
 
     const EcoStockRecord *const stock = static_cast<const EcoStockRecord *>(record);
     const EcoDemandRecord *const demand = static_cast<const EcoDemandRecord *>(record);
-    const int32_t recordKind = demand->limit;
+    const int32_t recordKind = static_cast<const EcoSectorRecord *>(record)->kind;
 
     /* bug of the original kept: for a record of neither kind, both words are the address of the code slots (the second
      * argument is read where the record's words are expected) */

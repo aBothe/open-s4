@@ -1,8 +1,7 @@
 /*
- * EcoKindEightRecord.hpp - a sector record of EconomyAI.dll with kind 8 and subKind 2 (vtable 0x19816194; constructor 0x19805220,
- * deleting destructor 0x19805250, destructor body 0x19805270 which only steps down to the base vtable). The class name is a guess
- * from the kind the constructor stores at +0x10. In this class key2C holds the shortage bits, key34 a state, key40 a countdown
- * and the low byte of +0x3C a flag. The names of the methods are guesses.
+ * EcoKindEightRecord.hpp - the record of kind 8 of EconomyAI.dll (vtable 0x19816194 of the original). The class name is a guess
+ * from the kind, the method names are guesses. Slots 2 to 5 are in EcoKindEightRecord_Slots.cpp, the building walks in
+ * EcoKindEightRecord_Buildings.cpp.
  */
 #ifndef S4R_ENGINE_ECONOMYAI_ECOKINDEIGHTRECORD_HPP
 #define S4R_ENGINE_ECONOMYAI_ECOKINDEIGHTRECORD_HPP
@@ -14,50 +13,52 @@
 
 namespace engine::economyai {
 
-class EcoKindEightRecord : public EcoSectorRecord {
+class EcoKindEightRecord final : public EcoSectorRecord {
 public:
-    /* 0x19816194: the vtable of this class (the original table address; the class has no C++ virtual functions) */
-    static constexpr uintptr_t kVtableAddress = 0x19816194u;
+    /* 0x19805220 (thiscall, no arguments; ret 0; returns this): storedValue 0, shortage 0, countdown 0 and the flag 1 (state and
+     * value38 are left alone) */
+    EcoKindEightRecord();
 
-    /* 0x19805220 (thiscall, no arguments; ret 0; returns this): base constructor, then the vtable 0x19816194, kind 8, subKind 2,
-     * storedValue 0, key2C 0, key40 0 and the byte at +0x3C set to 1 (the other bytes of the record are left alone). */
-    EcoKindEightRecord *Construct();
+    /* 0x19805280 (slot 2): sets the shortage bits; true when a demand is requested */
+    bool Review() override;
+    /* 0x198053A0 (slot 3, al = 1) */
+    bool Execute() override;
+    /* 0x19805470 (slot 4): true */
+    bool IsReadyToStart() override;
+    /* 0x19805480 (slot 5) */
+    bool TryStart() override;
 
-    /* 0x19805250 (thiscall, one argument: flags; ret 4; returns this): the destructor body, then the block is freed with the
-     * DLL's operator delete when bit 0 of flags is set. */
-    EcoKindEightRecord *DeletingDestructor(uint8_t flags);
-
-    /* 0x19805280 (thiscall, no arguments; ret 0; returns al): slot 2. Sets the shortage bits of key2C; true when a demand is
-     * requested. */
-    bool CheckShortage();
-    /* 0x198053A0 (thiscall, no arguments; ret 0; returns al = 1): slot 3 */
-    bool AddRequestedDemand();
-    /* 0x19805480 (thiscall, no arguments; ret 0; returns al): slot 5 */
-    bool AdvanceState();
     /* 0x19805630 (thiscall, no arguments; ret 0; returns al) */
     bool OrderFirstEligibleBuilding();
     /* 0x198057F0 (thiscall, no arguments; ret 0; returns al) */
     bool ClearReadyFlagForWeakBuildings();
+    /* 0x19805590 (stdcall, one argument; ret 4): ((value - 20) / 6) + 5, clamped to 5..15 */
+    static int32_t ClampedCountFromValue(int32_t value);
+    /* 0x198055D0 (thiscall, no arguments): the limit total of the kind 2 counts and two slot 36 values of the eco manager */
+    int32_t EvaluateLimitTotal();
+    /* 0x19805930 (thiscall, no arguments): passes a clamped count limit to the eco manager (slots 38, 80 and 78) */
+    int32_t PushCountedLimitToEvaluator();
 
-    /* the byte at +0x3C (the low byte of key3C) */
-    uint8_t &BuildingsReadyFlag() { return *reinterpret_cast<uint8_t *>(&key3C); }
-
-    /* the bits of key2C */
+    /* the bits of shortage */
     static constexpr int32_t kFirstShortage = 1;
     static constexpr int32_t kSecondShortage = 2;
     static constexpr int32_t kDemandRequested = 4;
+
+    int32_t shortage;           /* +0x2C */
+    int32_t unmappedWordAt30;   /* +0x30: not written by the code of this class */
+    int32_t state;              /* +0x34: not written by the constructor */
+    int32_t value38;            /* +0x38: the storage's status code */
+    uint8_t buildingsReadyFlag; /* +0x3C: 1 after construction */
+    uint8_t unknownAt3D[3];
+    int32_t countdown;          /* +0x40 */
 };
 
-static_assert(sizeof(EcoKindEightRecord) == sizeof(EcoSectorRecord), "EcoKindEightRecord adds no fields");
-
-/* hook thunks of EcoKindEightRecord (original calling convention, ret N as the listing) */
-EcoKindEightRecord *CC_THISCALL S4R_EcoKindEightRecord_Construct(EcoKindEightRecord *self);
-EcoKindEightRecord *CC_THISCALL S4R_EcoKindEightRecord_DeletingDestructor(EcoKindEightRecord *self, uint8_t flags);
-bool CC_THISCALL S4R_EcoKindEightRecord_CheckShortage(EcoKindEightRecord *self);
-bool CC_THISCALL S4R_EcoKindEightRecord_AddRequestedDemand(EcoKindEightRecord *self);
-bool CC_THISCALL S4R_EcoKindEightRecord_AdvanceState(EcoKindEightRecord *self);
-bool CC_THISCALL S4R_EcoKindEightRecord_OrderFirstEligibleBuilding(EcoKindEightRecord *self);
-bool CC_THISCALL S4R_EcoKindEightRecord_ClearReadyFlagForWeakBuildings(EcoKindEightRecord *self);
+static_assert(offsetof(EcoKindEightRecord, shortage) == 0x2C, "EcoKindEightRecord::shortage");
+static_assert(offsetof(EcoKindEightRecord, state) == 0x34, "EcoKindEightRecord::state");
+static_assert(offsetof(EcoKindEightRecord, value38) == 0x38, "EcoKindEightRecord::value38");
+static_assert(offsetof(EcoKindEightRecord, buildingsReadyFlag) == 0x3C, "EcoKindEightRecord::buildingsReadyFlag");
+static_assert(offsetof(EcoKindEightRecord, countdown) == 0x40, "EcoKindEightRecord::countdown");
+static_assert(sizeof(EcoKindEightRecord) == 0x44, "EcoKindEightRecord size");
 
 } /* namespace engine::economyai */
 

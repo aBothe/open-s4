@@ -74,29 +74,13 @@ bool EcoKindEightRecord::ClearReadyFlagForWeakBuildings()
                 break;
             if (static_cast<int32_t>(owner->parent->evaluatorObject->Slot17(buildings.first[i])) < kFullSlot17Value ||
                 static_cast<int32_t>(owner->parent->evaluatorObject->Slot23(buildings.first[i])) > 0)
-                BuildingsReadyFlag() = 0;
+                buildingsReadyFlag = 0;
         }
     }
 
-    const uint8_t ready = BuildingsReadyFlag();
+    const uint8_t ready = buildingsReadyFlag;
     EconomyDelete(buildings.first);
     return ready != 0;
-}
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-bool CC_THISCALL S4R_EcoKindEightRecord_OrderFirstEligibleBuilding(EcoKindEightRecord *self)
-{
-    const bool result = self->OrderFirstEligibleBuilding();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-bool CC_THISCALL S4R_EcoKindEightRecord_ClearReadyFlagForWeakBuildings(EcoKindEightRecord *self)
-{
-    const bool result = self->ClearReadyFlagForWeakBuildings();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

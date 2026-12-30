@@ -1,8 +1,6 @@
 /*
- * EcoKindFourRecord.hpp - a sector record of EconomyAI.dll with kind 4 and subKind 2 (vtable 0x198161AC; constructor 0x198059D0,
- * deleting destructor 0x19805A20, destructor body 0x19805A40 which only steps down to the base vtable). The class name is a guess
- * from the kind the constructor stores at +0x10. The field +0x3C is a countdown in this class (the record's key3C), and the
- * constructor's two arguments are stored at +0x34 and +0x40 (EcoSectorRecord key34 and key40).
+ * EcoKindFourRecord.hpp - the record of kind 4 of EconomyAI.dll (vtable 0x198161AC of the original). The class name is a guess
+ * from the kind. Slot 3 is in EcoKindFourRecord_AddNextRecord.cpp, slot 5 in EcoKindFourRecord_AdvanceState.cpp.
  */
 #ifndef S4R_ENGINE_ECONOMYAI_ECOKINDFOURRECORD_HPP
 #define S4R_ENGINE_ECONOMYAI_ECOKINDFOURRECORD_HPP
@@ -14,44 +12,42 @@
 
 namespace engine::economyai {
 
-class EcoKindFourRecord : public EcoSectorRecord {
+class EcoKindFourRecord final : public EcoSectorRecord {
 public:
-    /* 0x198161AC: the vtable of this class (the original table address; the class has no C++ virtual functions) */
-    static constexpr uintptr_t kVtableAddress = 0x198161ACu;
+    /* 0x198059D0 (thiscall, two arguments; ret 8; returns this) */
+    EcoKindFourRecord(int32_t firstArgumentValue, int32_t secondArgumentValue);
 
-    /* 0x198059D0 (thiscall, two arguments: firstValue (+0x34), secondValue (+0x40); ret 8; returns this): base constructor, then
-     * the vtable 0x198161AC, kind 4, subKind 2, key2C, key38 and key3C 0, key30 1. */
-    EcoKindFourRecord *Construct(int32_t firstValue, int32_t secondValue);
+    /* 0x19805A50 (slot 2): decrements the countdown. While it stays above 0 the answer is false. Otherwise the countdown
+     * restarts at 5 and the answer is whether 0x19805DF0(firstArgument) > 0x19805E20(firstArgument). */
+    bool Review() override;
+    /* 0x19805A90 (slot 3; the name of the class's old method was AddNextRecord) */
+    bool Execute() override;
+    /* 0x19805CC0 (slot 4): true */
+    bool IsReadyToStart() override;
+    /* 0x19805CD0 (slot 5): reads the kind 3 record of the owner, then steps the state (1 to 4) by value38 (1 or 2). The
+     * fallback when no step applies: value38 becomes 1 when the record of storedValue is missing. */
+    bool TryStart() override;
 
-    /* 0x19805A20 (thiscall, one argument: flags; ret 4; returns this): the destructor body, then the block is freed with the DLL's
-     * operator delete when bit 0 of flags is set. */
-    EcoKindFourRecord *DeletingDestructor(uint8_t flags);
-
-    /* 0x19805A50 (thiscall, no arguments; ret 0; returns al): decrements the countdown key3C. While it stays above 0 the answer is
-     * false. Otherwise the countdown restarts at 5 and the answer is whether 0x19805DF0(key34) > 0x19805E20(key34). */
-    bool TickCountdownAndCompare();
-
-    /* 0x19805A90 (thiscall, no arguments; ret 0; returns al): vtable 0x198161AC slot 3 (the name is a guess) */
-    bool AddNextRecord();
-
-    /* 0x19805E20 (thiscall, one argument that is not read; ret 4; returns eax): sets key2C to the total for key34 */
+    /* 0x19805E20 (thiscall, one argument that is not read; ret 4; returns eax): sets keyTotal to the total for firstArgument */
     int32_t StoreKeyTotal(int32_t unusedArgument);
+    /* 0x19805DF0 (thiscall, one argument: key; ret 4; returns eax): the entry of the economy object for the key */
+    int32_t LookupKindEntry(int32_t key);
 
-    /* 0x19805CD0 (thiscall, no arguments; ret 0; returns al): vtable 0x198161AC slot 5 (the name is a guess). Reads the kind 3
-     * record of the owner (0x1980B8B0), then steps the state key30 (1 to 4) by value38 (1 or 2). The name of the state
-     * machine is not known. The fallback when no step applies: value38 becomes 1 when the record of storedValue is missing. */
-    bool AdvanceState();
+    int32_t keyTotal;       /* +0x2C: the result of StoreKeyTotal */
+    int32_t state;          /* +0x30: 1 to 4 */
+    int32_t firstArgument;  /* +0x34 */
+    int32_t value38;        /* +0x38 */
+    int32_t countdown;      /* +0x3C */
+    int32_t secondArgument; /* +0x40 */
 };
 
-static_assert(sizeof(EcoKindFourRecord) == sizeof(EcoSectorRecord), "EcoKindFourRecord adds no fields");
-
-/* hook thunks of EcoKindFourRecord (original calling convention, ret N as the listing) */
-EcoKindFourRecord *CC_THISCALL S4R_EcoKindFourRecord_Construct(EcoKindFourRecord *self, int32_t firstValue, int32_t secondValue);
-EcoKindFourRecord *CC_THISCALL S4R_EcoKindFourRecord_DeletingDestructor(EcoKindFourRecord *self, uint8_t flags);
-bool CC_THISCALL S4R_EcoKindFourRecord_TickCountdownAndCompare(EcoKindFourRecord *self);
-bool CC_THISCALL S4R_EcoKindFourRecord_AdvanceState(EcoKindFourRecord *self);
-bool CC_THISCALL S4R_EcoKindFourRecord_AddNextRecord(EcoKindFourRecord *self);
-int32_t CC_THISCALL S4R_EcoKindFourRecord_StoreKeyTotal(EcoKindFourRecord *self, int32_t unusedArgument);
+static_assert(offsetof(EcoKindFourRecord, keyTotal) == 0x2C, "EcoKindFourRecord::keyTotal");
+static_assert(offsetof(EcoKindFourRecord, state) == 0x30, "EcoKindFourRecord::state");
+static_assert(offsetof(EcoKindFourRecord, firstArgument) == 0x34, "EcoKindFourRecord::firstArgument");
+static_assert(offsetof(EcoKindFourRecord, value38) == 0x38, "EcoKindFourRecord::value38");
+static_assert(offsetof(EcoKindFourRecord, countdown) == 0x3C, "EcoKindFourRecord::countdown");
+static_assert(offsetof(EcoKindFourRecord, secondArgument) == 0x40, "EcoKindFourRecord::secondArgument");
+static_assert(sizeof(EcoKindFourRecord) == 0x44, "EcoKindFourRecord size");
 
 } /* namespace engine::economyai */
 

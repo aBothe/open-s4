@@ -1,5 +1,5 @@
 /*
- * EcoGoalSlots_Step.cpp - 0x198032A0 (slot 2 of the vtable 0x19816110), 0x19803670 and 0x19803B20 of EconomyAI.dll (see
+ * EcoGoalSlots_Step.cpp - 0x198032A0 (slot 2 of EcoGoalSlots), 0x19803670 and 0x19803B20 of EconomyAI.dll (see
  * EcoGoalSlots.hpp). The exception frame of 0x198032A0 (it frees its local vector) is not reproduced, and neither are its two
  * calls on the still empty vector (0x198051D0 copies an empty range, 0x19805180 does nothing).
  */
@@ -7,7 +7,9 @@
 #include "msvc6.h"
 #include "engine/economyai/planning/EcoCandidateSearch.hpp"
 #include "engine/economyai/planning/EcoGoalSlots.hpp"
+#include "engine/economyai/planning/EcoModeTask.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
+#include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/support/EconomyMemory.hpp"
@@ -51,7 +53,7 @@ bool IsShortfallKey(int32_t key)
 } /* namespace */
 
 /* 0x198032A0 (thiscall, no arguments; ret 0; returns al). */
-bool EcoGoalSlots::Step()
+bool EcoGoalSlots::Review()
 {
     util::DwordVector buildings{};
     Update(1);
@@ -117,18 +119,19 @@ void EcoGoalSlots::Update(uint8_t markCounted)
             continue;
 
         if (node->kind == kBuildingKind9) {
-            if (node->key34 == 1) {
+            const EcoTransportJob *const job = static_cast<const EcoTransportJob *>(node);
+            if (job->buildingState == 1) {
                 for (int32_t index = 0; index < 3; ++index)
                     records[index].zeroedWordA += static_cast<int32_t>(owner->parent->evaluatorObject->Slot15(
-                        static_cast<uint32_t>(node->key2C), static_cast<uint32_t>(index)));
+                        static_cast<uint32_t>(job->productId), static_cast<uint32_t>(index)));
             } else {
-                if (owner->parent->evaluatorObject->Slot76(static_cast<uint32_t>(node->key30)) == 0)
+                if (owner->parent->evaluatorObject->Slot76(static_cast<uint32_t>(job->buildingId)) == 0)
                     continue;
                 ++acceptedBuildingCount;
                 bool empty = true;
                 for (int32_t index = 0; index < 3; ++index) {
                     const int32_t amount = static_cast<int32_t>(owner->parent->evaluatorObject->Slot16(
-                        static_cast<uint32_t>(node->key30), static_cast<uint32_t>(index)));
+                        static_cast<uint32_t>(job->buildingId), static_cast<uint32_t>(index)));
                     records[index].zeroedWordA += amount;
                     if (amount > 0)
                         empty = false;
@@ -142,9 +145,10 @@ void EcoGoalSlots::Update(uint8_t markCounted)
             }
 
             const int32_t wantedKey =
-                EcoProductionTable::Record(EcoProductionTable::RowIndexTable()[node->key2C]).unknown24;
+                EcoProductionTable::Record(EcoProductionTable::RowIndexTable()[job->productId]).unknown24;
             if (wantedKey != 0) {
-                EcoSectorRecord *producer = owner->FindKind2ByKeys2CAnd30(node->key30, node->key34);
+                EcoModeTask *producer =
+                    static_cast<EcoModeTask *>(owner->FindKind2ByKeys2CAnd30(job->buildingId, job->buildingState));
                 if (producer != nullptr && producer->isCounted == 0 && targetBuildingId != 0) {
                     if (markCounted != 0)
                         producer->isCounted = 1;
@@ -153,16 +157,19 @@ void EcoGoalSlots::Update(uint8_t markCounted)
             }
         }
 
-        if (node->kind == kProductionBuildingKind && node->key30 == 3 &&
-            owner->parent->evaluatorObject->Slot76(static_cast<uint32_t>(node->key2C)) != 0 && node->isCounted == 0 &&
-            targetBuildingId != 0) {
-            const int32_t wantedKey =
-                EcoProductionTable::Record(EcoProductionTable::RowIndexTable()[node->key54]).unknown24;
-            if (wantedKey != 0 &&
-                static_cast<uint8_t>(owner->parent->evaluatorObject->Slot21(static_cast<uint32_t>(node->key2C))) == 0) {
-                countWanted(wantedKey);
-                if (markCounted != 0)
-                    node->isCounted = 1;
+        if (node->kind == kProductionBuildingKind) {
+            EcoModeTask *const task = static_cast<EcoModeTask *>(node);
+            if (task->secondArgument == 3 &&
+                owner->parent->evaluatorObject->Slot76(static_cast<uint32_t>(task->firstArgument)) != 0 && task->isCounted == 0 &&
+                targetBuildingId != 0) {
+                const int32_t wantedKey =
+                    EcoProductionTable::Record(EcoProductionTable::RowIndexTable()[task->mode]).unknown24;
+                if (wantedKey != 0 && static_cast<uint8_t>(owner->parent->evaluatorObject->Slot21(
+                                          static_cast<uint32_t>(task->firstArgument))) == 0) {
+                    countWanted(wantedKey);
+                    if (markCounted != 0)
+                        task->isCounted = 1;
+                }
             }
         }
     }
@@ -259,28 +266,6 @@ bool EcoGoalSlots::SelectRequest()
         amount > static_cast<int32_t>(owner->parent->evaluatorObject->Slot36(0x20)))
         EcoCandidateSearch::ReleaseSurplusObject(*owner);
     return false;
-}
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-bool CC_THISCALL S4R_EcoGoalSlots_Step(EcoGoalSlots *self)
-{
-    const bool result = self->Step();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoGoalSlots_Update(EcoGoalSlots *self, uint8_t markCounted)
-{
-    self->Update(markCounted);
-    S4R_NO_TAIL_JUMP();
-}
-
-bool CC_THISCALL S4R_EcoGoalSlots_SelectRequest(EcoGoalSlots *self)
-{
-    const bool result = self->SelectRequest();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

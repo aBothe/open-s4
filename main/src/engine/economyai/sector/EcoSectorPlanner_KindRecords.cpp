@@ -138,7 +138,7 @@ void *EcoSectorPlanner::BuildKindRecords(int32_t kind, EcoPlanRequest *requestAr
     int32_t idOrNone = -1;                 /* ebx: request->firstValue, or -1 at the start */
     void *scratch = requestArgument;       /* [esp+0x28]: the request argument, then keys and new blocks */
     void *fresh = nullptr;                 /* the block of the kind 3 and kind 5 branches */
-    void *record = nullptr;                /* a new stock record (the argument of AddRecord) */
+    EcoStockRecord *record = nullptr;      /* a new stock record (the argument of AddRecord) */
     int32_t key = 0;                       /* request->key */
     int32_t rowKey = 0;                    /* edi: the row's dword at +0x0C (kind 3) */
     int32_t keyPlusOne = 0;                /* key + 1 (edi after lea or inc) */
@@ -208,11 +208,11 @@ Block_19813178:
     found = registry->FindIdOfKindBNode(configuredValue, 4, keyPlusOne, 0, 0, idOrNone);
     if (found != 0)
         goto Block_198132AE;
-    scratch = EconomyNew(0x6C);
+    scratch = operator new(sizeof(EcoStockRecord));
     record = nullptr;
     if (scratch != nullptr)
-        record = reinterpret_cast<EcoStockRecord *>(scratch)->Construct(this, configuredValue, 4, keyPlusOne, 0, 0, idOrNone, object);
-    SectorStorageOf(this)->AddRecord(reinterpret_cast<EcoSectorRecord *>(record));
+        record = ::new (scratch) EcoStockRecord(this, configuredValue, 4, keyPlusOne, 0, 0, idOrNone, object);
+    SectorStorageOf(this)->AddRecord(record);
     status = kStatusTwo;
     scratch = EconomyNew(0x1C);
     goto Block_19813287;
@@ -270,11 +270,11 @@ Block_198132C9:
     found = registry->FindIdOfKindBNode(configuredValue, 4, keyPlusOne, 0, 0, idOrNone);
     if (found != 0)
         goto Block_1981340B;
-    scratch = EconomyNew(0x6C);
+    scratch = operator new(sizeof(EcoStockRecord));
     record = nullptr;
     if (scratch != nullptr)
-        record = reinterpret_cast<EcoStockRecord *>(scratch)->Construct(this, configuredValue, 4, keyPlusOne, 0, 0, idOrNone, object);
-    SectorStorageOf(this)->AddRecord(reinterpret_cast<EcoSectorRecord *>(record));
+        record = ::new (scratch) EcoStockRecord(this, configuredValue, 4, keyPlusOne, 0, 0, idOrNone, object);
+    SectorStorageOf(this)->AddRecord(record);
     status = kStatusTwo;
     scratch = EconomyNew(0x1C);
     goto Block_19813287;
@@ -358,11 +358,11 @@ Block_19813599:
     found = registry->FindIdOfKindBNode(configuredValue, 8, indexedNode->id, valueAt10, 0, valueAt18);
     if (found != 0)
         goto Block_19813680;
-    fresh = EconomyNew(0x6C);
+    fresh = operator new(sizeof(EcoStockRecord));
     record = nullptr;
     if (fresh != nullptr)
-        record = reinterpret_cast<EcoStockRecord *>(fresh)->Construct(this, configuredValue, 8, indexedNode->id, valueAt10, 0, valueAt18, scratch);
-    SectorStorageOf(this)->AddRecord(reinterpret_cast<EcoSectorRecord *>(record));
+        record = ::new (fresh) EcoStockRecord(this, configuredValue, 8, indexedNode->id, valueAt10, 0, valueAt18, scratch);
+    SectorStorageOf(this)->AddRecord(record);
     status = kStatusTwo;
     scratch = EconomyNew(0x1C);
     goto Block_19813287;

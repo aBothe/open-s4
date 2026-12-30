@@ -10,6 +10,7 @@
 #include "engine/economyai/nodes/EcoOwningListNode.hpp"
 #include "engine/economyai/planning/EcoCandidateArea.hpp"
 #include "engine/economyai/planning/EcoCandidateSearch.hpp"
+#include "engine/economyai/records/EcoAllocatedRecord.hpp"
 #include "engine/economyai/records/EcoRecordTable.hpp"
 #include "engine/economyai/sector/EcoPlannerDecision.hpp"
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"

@@ -1,32 +1,18 @@
 /*
- * EcoTransferRecord_Targets.cpp - the destructor body and the pending points of EcoTransferRecord (vtable 0x19816250) of
- * EconomyAI.dll: 0x19808770, 0x19808A00 and 0x19808BC0. The record's owner is the EcoSectorStorage. The exception frame of
- * 0x19808770 is not reproduced. Original calls left: 0x19809C00, 0x1980B900, 0x19813FF0 (by address).
+ * EcoTransferRecord_Targets.cpp - the pending points of EcoTransferRecord: 0x19808A00 and 0x19808BC0.
  */
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/economyai/records/EcoTransferRecord.hpp"
 #include "engine/economyai/records/EcoAllocatedRecord.hpp"
-#include "engine/economyai/records/EcoBaseRecordCalls.hpp"
 #include "engine/economyai/records/EcoRateRecord.hpp"
+#include "engine/economyai/planning/EcoTaskRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 
 namespace engine::economyai {
 
 namespace {
-
-/* 0x1980B900 (thiscall: key2C; ret 4) */
-using FindKind5Fn = EcoSectorRecord *(CC_THISCALL *)(EcoSectorStorage *storage, int32_t key2C);
-/* 0x19813FF0 (thiscall: index; ret 4) */
-using NodeAtPositionFn = EcoRateRecord *(CC_THISCALL *)(const EcoAllocatedRecord *list, int32_t index);
-
-/* the list of target nodes of a kind 5 record: its field at +0x54 */
-EcoAllocatedRecord *TargetsOf(const EcoSectorRecord *record)
-{
-    return reinterpret_cast<EcoAllocatedRecord *>(static_cast<uintptr_t>(record->key54));
-}
 
 /* the cells taken around a target, on each axis: from centre - 6 up to centre + 5 */
 constexpr int32_t kCellReach = 6;
@@ -55,26 +41,11 @@ uint32_t PackCell(int32_t x, int32_t y)
 
 } /* namespace */
 
-/* 0x19808770 (thiscall, no arguments; ret 0; eax 0): vtable = 0x19816250; manager slot 4 (value); the pending vector is
- * erased, freed and zeroed (operator delete is called even for a null block); vtable = 0x198160D0. */
-void EcoTransferRecord::DestructBody()
-{
-    vtableAddress = reinterpret_cast<void *>(static_cast<uintptr_t>(0x19816250u));
-    static_cast<EcoSectorStorage *>(ownerObject)->parent->evaluatorObject->Slot4(static_cast<uint32_t>(value));
-    msvc6::Vector<uint32_t> &pending = PendingPoints();
-    pending.last = pending.first;
-    EconomyDelete(pending.first);
-    pending.first = nullptr;
-    pending.last = nullptr;
-    pending.end = nullptr;
-    StepDownToBaseRecordVtable(this);
-}
-
 /* 0x19808A00 (thiscall, one argument; ret 4; al 1): completedByte = 0, then the inlined push_back of the MSVC6 vector */
 bool EcoTransferRecord::AppendPendingPoint(uint32_t packedPoint)
 {
     completedByte = 0;
-    PendingPoints().PushBack(packedPoint);
+    pendingPoints.PushBack(packedPoint);
     return true;
 }
 
@@ -91,14 +62,13 @@ int32_t EcoTransferRecord::QueueCellsAroundTargets(int32_t code, int32_t targetP
     case 16:
     case 17:
     case 18: {
-        EcoSectorStorage *const storage = static_cast<EcoSectorStorage *>(ownerObject);
-        const int32_t key = EcoProductionTable::SearchKeyOfProduct(code, storage->kind);
-        const EcoSectorRecord *const record =
-            reinterpret_cast<FindKind5Fn>(0x1980B900u)(static_cast<EcoSectorStorage *>(ownerObject), key);
+        const int32_t key = EcoProductionTable::SearchKeyOfProduct(code, owner->kind);
+        const EcoTaskRecord *const record = static_cast<EcoTaskRecord *>(owner->FindKind5ByKey2C(key));
         if (record == nullptr)
             break;
-        for (int32_t index = 0; index < static_cast<int32_t>(TargetsOf(record)->zeroedFieldA); ++index) {
-            const EcoRateRecord *const node = reinterpret_cast<NodeAtPositionFn>(0x19813FF0u)(TargetsOf(record), index);
+        for (int32_t index = 0; index < static_cast<int32_t>(record->ownedObject54->zeroedFieldA); ++index) {
+            const EcoRateRecord *const node =
+                static_cast<const EcoRateRecord *>(record->ownedObject54->NodeAtPosition(index));
             if (node == nullptr)
                 continue;
             /* the node's position in sixteenths of a cell, at the middle of its cell */
@@ -142,26 +112,6 @@ int32_t EcoTransferRecord::QueueCellsAroundTargets(int32_t code, int32_t targetP
     }
     }
     return taken;
-}
-
-void CC_THISCALL S4R_EcoTransferRecord_DestructBody(EcoTransferRecord *self)
-{
-    self->DestructBody();
-    S4R_NO_TAIL_JUMP();
-}
-
-bool CC_THISCALL S4R_EcoTransferRecord_AppendPendingPoint(EcoTransferRecord *self, uint32_t packedPoint)
-{
-    const bool result = self->AppendPendingPoint(packedPoint);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoTransferRecord_QueueCellsAroundTargets(EcoTransferRecord *self, int32_t code, int32_t targetPoint)
-{
-    const int32_t result = self->QueueCellsAroundTargets(code, targetPoint);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

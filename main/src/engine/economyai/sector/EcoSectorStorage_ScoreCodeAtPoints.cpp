@@ -25,7 +25,7 @@ using StorageCodePointFn = int32_t(CC_THISCALL *)(void *storage, int32_t code, i
 /* 0x1980EDF0 (thiscall on the storage, three arguments: code, x, y; ret 0xC; returns eax). Name not known. */
 using StorageCodeCellFn = int32_t(CC_THISCALL *)(void *storage, int32_t code, int32_t x, int32_t y);
 
-/* PackedPointDistance (the same as EcoSectorStorage.cpp and EcoSectorAgent.cpp keep their copies). */
+/* PackedPointDistance (the same as EcoSectorStorage.cpp keeps its copy). */
 int32_t PackedPointDistance(int32_t dx, int32_t dy)
 {
     const int32_t absoluteX = dx < 0 ? -dx : dx;

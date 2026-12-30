@@ -11,6 +11,8 @@
 #include "engine/economyai/nodes/EcoOwningListNode.hpp"
 #include "engine/economyai/planning/EcoCandidateArea.hpp"
 #include "engine/economyai/planning/EcoCandidateSearch.hpp"
+#include "engine/economyai/planning/EcoGoalPlan.hpp"
+#include "engine/economyai/records/EcoAllocatedRecord.hpp"
 #include "engine/economyai/records/EcoLinkedRecord.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 #include "engine/economyai/sector/EcoCellEntry.hpp"
@@ -42,10 +44,10 @@ int32_t MiddleOfCell(int32_t x, int32_t y)
     return static_cast<int32_t>((static_cast<uint32_t>(PackedPoint(x, y)) << 4) + 0x80008u);
 }
 
-/* the list of target nodes of a kind 7 record: its field at +0x2C */
+/* the list of target nodes of a kind 7 record */
 EcoAllocatedRecord *TargetsOf(const EcoSectorRecord *record)
 {
-    return reinterpret_cast<EcoAllocatedRecord *>(static_cast<uintptr_t>(static_cast<uint32_t>(record->key2C)));
+    return static_cast<const EcoGoalPlan *>(record)->candidates;
 }
 
 } /* namespace */

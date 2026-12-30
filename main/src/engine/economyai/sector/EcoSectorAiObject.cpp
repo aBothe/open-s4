@@ -10,6 +10,7 @@
 #include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 #include "engine/economyai/records/EcoRecordTable.hpp"
+#include "engine/economyai/records/EcoDemandRecord.hpp"
 
 namespace engine {
 namespace economyai {
@@ -29,10 +30,6 @@ using EcoSectorAiObjectPartDestroyFn = void(CC_THISCALL *)(void *self);
 /* 0x1980B6C0 (thiscall, no arguments; ret 0): the storage object's function of interface slot 1; its eax is the result. */
 using EcoSectorAiObjectStorageCallFn = uint32_t(CC_THISCALL *)(void *self);
 
-/* 0x19807E60 (thiscall, six arguments; ret 0x18): constructor of the 0x70-byte object of interface slot 2; eax is the object. */
-using EcoSectorAiObjectGoalConstructFn = void *(CC_THISCALL *)(void *self, int32_t firstArgument, int32_t secondArgument,
-                                                         int32_t thirdArgument, int32_t fourthArgument, int32_t fifthArgument,
-                                                         int32_t sixthArgument);
 
 /* 0x1980B840 (thiscall, one argument: the item; ret 4): adds an item to the storage object. */
 using EcoSectorAiObjectStorageAddFn = void(CC_THISCALL *)(void *self, void *item);
@@ -102,11 +99,9 @@ uint32_t EcoSectorAiObject::AppendObject(int32_t secondArgumentValue, int32_t th
 {
     const int32_t packedValue = static_cast<int32_t>((static_cast<uint32_t>(fourthArgumentValue) << 16) +
                                                      static_cast<uint32_t>(thirdArgumentValue));
-    void *memoryGoal = EconomyNew(0x70u);
-    void *goal = nullptr;
-    if (memoryGoal != nullptr) {
-        goal = reinterpret_cast<EcoSectorAiObjectGoalConstructFn>(0x19807E60u)(memoryGoal, -1, 9, secondArgumentValue, packedValue, 0, 0);
-    }
+    void *const memoryGoal = operator new(sizeof(EcoDemandRecord));
+    EcoDemandRecord *const goal =
+        memoryGoal != nullptr ? ::new (memoryGoal) EcoDemandRecord(-1, 9, secondArgumentValue, packedValue, 0, 0) : nullptr;
     reinterpret_cast<EcoSectorAiObjectStorageAddFn>(0x1980B840u)(storage, goal);
     return 1u;
 }
