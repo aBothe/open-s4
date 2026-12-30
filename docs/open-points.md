@@ -179,7 +179,8 @@ what would settle it. "Listing only" means it was compared with the disassembly 
   (2026-12-30). Probably not reached: vector growth, AI object slots 2 and 3, scoring branches that only some goals take.
   SEH frames are not reproduced. Class and member names are guesses; `EcoDecisionPlanner` and `EcoSectorPlanner` may be
   one class.
-- **RTComp.dll:** nothing rebuilt. **BB_Support.dll:** only GfxEngine uses it.
+- **RTComp.dll**, replaced (`resources/logos`). Its out-of-memory and channel-count errors are not tested.
+- **BB_Support.dll:** only GfxEngine uses it.
 - **Replaced DLLs**, what the comparisons did not cover:
   - Sound (`engine/audio`): no test checks the output or the fades, and no run without a sound device was made. Voice
     chat is not provided.

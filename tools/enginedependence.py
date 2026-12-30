@@ -39,7 +39,7 @@ SOURCES = os.path.join(HERE, "..", "main")
 BASELINE = os.path.join(HERE, "enginedependence_baseline.json")
 # replaced by the rebuild and no longer loaded (launcher/launcher.cpp): no function of theirs is left to port
 # BB_Support is still mapped, because GfxEngine.dll imports one function of it, which is redirected to the rebuild
-REPLACED = ["SoundEngine", "VideoEngine", "EventEngine", "MapGenerator", "MapAccess", "GuiEngine2", "BB_Support", "S4_BBGCClient", "Utility", "EconomyAI"]
+REPLACED = ["SoundEngine", "VideoEngine", "EventEngine", "MapGenerator", "MapAccess", "GuiEngine2", "BB_Support", "S4_BBGCClient", "Utility", "EconomyAI", "RTComp"]
 # figures that no step may raise ("hooked" only grows)
 FALLING = ["imports", "open", "addresses", "slots", "names", "program", "loads", "calls"]
 

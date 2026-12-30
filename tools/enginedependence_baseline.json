@@ -143,15 +143,15 @@
   "imports": 0,
   "functions": 359,
   "hooked": 0,
-  "open": 359,
+  "open": 0,
   "data": 11344,
   "resources": 0,
   "addresses": 0,
   "slots": 0,
   "names": 0,
   "program": 0,
-  "loads": 1,
-  "calls": 5
+  "loads": 0,
+  "calls": 0
  },
  "Utility": {
   "imports": 0,

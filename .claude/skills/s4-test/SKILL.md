@@ -13,6 +13,9 @@ folder. The environment switches, the test maps, the chat cheats and the emulato
 - Never start the game while someone is playing (`Get-Process S4_Main,S4Rebuild`).
 - The scripts take over mouse and keyboard. Warn the user before a run; keys typed meanwhile end up in the game, and
   script input can end up in their windows if the focus changes.
+- While the user works on the PC, set `S4TEST_POSTINPUT=1`: clicks and keys are posted to the game window, mouse,
+  keyboard and focus stay theirs. Ctrl+S does not work that way (save through the Extras menu), and scripts take no
+  screenshots; a posted `PrintScreen` (key `2C`) writes one to `Grab\`.
 - The scripts back up and restore `Config\*.cfg`. `run.ps1` takes its backup when it starts, so a test that edits a
   config file before that must keep its own copy and restore it in `finally`.
 - Never remove or rename `Exe\ddraw.dll`, never modify game files.

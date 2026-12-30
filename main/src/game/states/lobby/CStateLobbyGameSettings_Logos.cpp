@@ -1,10 +1,9 @@
 /*
  * game/states/lobby/CStateLobbyGameSettings_Logos.cpp - CStateLobbyGameSettings::CollectLogoFiles (0x4CD740): fills the
- * 1000 strings of m_texts with the files "Logo\*.PNG" that the RTComp probe accepts, and reports whether eight were found.
+ * 1000 strings of m_texts with the files "Logo\*.PNG" that the logo compiler's probe accepts, and reports whether eight were found.
  *
  * Called by the original constructor 0x4CD0A0 (at 0x4CD213), which tests the returned al. Rebuilt: the whole function.
- * The probe is vtable slot 4 of the RTComp object (the global at 0x7B93E8); its job is not confirmed, the three outputs are
- * named after the values the original compares them with (20, 20 and 24).
+ * The probe is slot 4 of the original compiler object (RTComp.dll); its outputs are width, height and depth.
  *
  * Listing notes: the three std::string locals are the directory "Logo\\" (dir), the search pattern (path) and the entry name
  * (fileName). The loop body releases fileName with the inline release of the listing (msvc6::MsvcString::ReleaseShared),
@@ -18,7 +17,7 @@
 #include "msvc6_msvcp.h"
 #include "msvc6_crt.h"
 #include "UnwindGuard.hpp"
-#include "game/CGameStateHandler.hpp"
+#include "resources/logos/LogoCompiler.hpp"
 #include "game/savegame/MsvcFindData.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 
@@ -33,11 +32,6 @@ constexpr char kPngExtension[] = ".PNG";      /* 0x5D9454 */
 constexpr int32_t kLogoEdge = 0x14;           /* the probe's first two outputs (20) */
 constexpr int32_t kLogoDepth = 0x18;          /* the probe's third output (24); the meaning is a guess */
 constexpr int32_t kMinimumLogoCount = 8;      /* the result: the constructor needs eight logos */
-
-/* vtable slot 4 of RTComp's object: stdcall with the object as the first argument (the callee pops five words); returns
-   the accept flag in al (the original tests it with and 0xFF, so any nonzero value accepts). The three outputs are the
-   width, the height and the depth (a guess from the compared values). */
-using LogoProbeFn = uint8_t(CC_STDCALL *)(void *, const char *, int32_t *, int32_t *, int32_t *);
 
 unsigned TextLength(const char *text)
 {
@@ -100,9 +94,8 @@ bool CStateLobbyGameSettings::CollectLogoFiles()
             }
 
             /* the probe reads the file; only a file of the expected size and depth becomes an entry */
-            void *rtCompiler = reinterpret_cast<void *>(::game::CGameStateHandler::StateModuleAux());
-            const uint8_t accepted = reinterpret_cast<LogoProbeFn>(VFUNC(rtCompiler, 4))(rtCompiler, fileName.CStr(), &width, &height, &depth);
-            if (accepted != 0 && width == kLogoEdge && height == kLogoEdge && depth == kLogoDepth) {
+            const bool accepted = resources::logos::LogoCompiler::ProbeImage(fileName.CStr(), width, height, depth);
+            if (accepted && width == kLogoEdge && height == kLogoEdge && depth == kLogoDepth) {
                 MSVCP60_AssignStr(&m_texts[m_41c8], &fileName, 0, MSVCP60_npos);
                 m_41c8++;
             }

@@ -37,6 +37,7 @@ public static class User32 {
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint c, uint t);
     [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
 }
 }
 "@
@@ -45,12 +46,44 @@ public static class User32 {
 # the original game (S4_Main) counts too: no test starts while one is running
 function Test-GameRunning { [bool](Get-Process S4_Main*,S4Rebuild* -ErrorAction SilentlyContinue) }
 
+# S4TEST_POSTINPUT=1: clicks and keys are posted to the game's window as messages. The mouse, the keyboard and the focus
+# stay with the user; there are no screenshots unless the game is in front anyway.
+$PostInput = [bool]$env:S4TEST_POSTINPUT
+$script:Pointer = [IntPtr]::Zero
+function Send-Posted([uint32]$Message, [int]$W, [IntPtr]$L) {
+    $p = Get-Process S4Rebuild* -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($p) { [void][S4Test.User32]::PostMessage($p.MainWindowHandle, $Message, [IntPtr]$W, $L) }
+}
+function Move-Pointer([int]$X, [int]$Y) {
+    if (-not $PostInput) { [S4Test.User32]::SetCursorPos($X, $Y) | Out-Null; return }
+    $script:Pointer = [IntPtr](($Y -shl 16) -bor $X)
+    Send-Posted 0x200 0 $script:Pointer
+}
+function Set-Button([string]$Button, [bool]$Down) {
+    if (-not $PostInput) {
+        $flag = if ($Button -eq "right") { 8 } else { 2 }
+        if (-not $Down) { $flag *= 2 }
+        [S4Test.User32]::mouse_event($flag, 0, 0, 0, [IntPtr]::Zero); return
+    }
+    $message = if ($Button -eq "right") { 0x204 } else { 0x201 }
+    if (-not $Down) { $message++ }
+    Send-Posted $message $(if ($Down) { if ($Button -eq "right") { 2 } else { 1 } } else { 0 }) $script:Pointer
+}
+function Set-Key([byte]$Key, [bool]$Down) {
+    $scan = [byte][S4Test.User32]::MapVirtualKey($Key, 0)
+    if (-not $PostInput) { [S4Test.User32]::keybd_event($Key, $scan, $(if ($Down) { 0 } else { 2 }), [IntPtr]::Zero); return }
+    $l = 1 -bor ([int64]$scan -shl 16)
+    if (-not $Down) { $l = $l -bor 0xC0000000L }
+    Send-Posted $(if ($Down) { 0x100 } else { 0x101 }) $Key ([IntPtr][int]($l -band 0x7FFFFFFF))
+}
+
 # The running game, brought to the front. Exits the calling script when the game is not running or not in front, so
 # that no click or key ever reaches the user's own windows.
 function Get-GameProcess {
     $p = Get-Process S4Rebuild* -ErrorAction SilentlyContinue |
         Where-Object { -not $_.HasExited -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
     if (-not $p) { Write-Host "S4Rebuild is not running"; exit 2 }
+    if ($PostInput) { return $p }
     [S4Test.User32]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
     Start-Sleep -Milliseconds 200
     $front = [S4Test.User32]::GetForegroundWindow()

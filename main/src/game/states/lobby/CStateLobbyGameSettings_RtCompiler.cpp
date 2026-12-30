@@ -1,4 +1,5 @@
-/* game/states/lobby/CStateLobbyGameSettings_RtCompiler.cpp - 0x4CF910: compiles the logo graphics with RTComp.dll.
+/* game/states/lobby/CStateLobbyGameSettings_RtCompiler.cpp - 0x4CF910: compiles the players' logo graphics
+ * (resources::logos::LogoCompiler, which stands in for RTComp.dll).
  *
  * The working path of the compiler (the object at 0x7B93E8) is "Logo\Current"; it gets the colours of the eight players and
  * compiles GFX file 8. On success the files "1.<ext>" of Logo\Current are moved over "GFX\1.<ext>"; on an error they are
@@ -12,19 +13,11 @@
 #include "BBSupportImports.h"
 #include "UnwindGuard.hpp"
 #include "engine/IGfxEngine.hpp"
-#include "game/CGameStateHandler.hpp"
+#include "resources/logos/LogoCompiler.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 
 namespace {
-/* the methods of RTComp's object (stdcall with the object as the first argument; only these four are used) */
-using RtSetWorkingPathFn = int (CC_STDCALL *)(void *, const char *);
-using RtSetColoursFn = void (CC_STDCALL *)(void *, const uint8_t *);
-using RtCompileFn = int (CC_STDCALL *)(void *, int);
-using RtErrorFileFn = const char *(CC_STDCALL *)(void *);
-
 constexpr int kExtensionCount = 11; /* the last one is the empty string that ends the loops */
-
-void *Compiler() { return reinterpret_cast<void *>(::game::CGameStateHandler::StateModuleAux()); }
 
 void Append(msvc6::MsvcString &s, const char *text) { msvcp_string_append(&s, text, static_cast<unsigned>(strlen(text))); }
 
@@ -58,7 +51,8 @@ int32_t CStateLobbyGameSettings::CheckRtCompiler()
     for (int i = 0; i < kExtensionCount; i++)
         extensions[i].Assign(kExtensions[i]);
 
-    if (reinterpret_cast<RtSetWorkingPathFn>(VFUNC(Compiler(), 0))(Compiler(), "Logo\\Current") != 0) {
+    resources::logos::LogoCompiler &compiler = resources::logos::LogoCompiler::Instance();
+    if (compiler.SetWorkingPath("Logo\\Current") != resources::logos::LogoError::None) {
         BBSupportTracePrintF(3, "RTComp: Could not set Working Path!");
         return -6;
     }
@@ -72,7 +66,7 @@ int32_t CStateLobbyGameSettings::CheckRtCompiler()
         for (int channel = 0; channel < 3; channel++)
             colours[player][channel] = static_cast<uint8_t>(colour[channel]);
     }
-    reinterpret_cast<RtSetColoursFn>(VFUNC(Compiler(), 1))(Compiler(), &colours[0][0]);
+    compiler.SetColours(colours);
 
     msvc6::MsvcString logoPath;
     logoPath.InitEmpty();
@@ -88,13 +82,12 @@ int32_t CStateLobbyGameSettings::CheckRtCompiler()
     gfxPath.Assign(cwd);
     Append(gfxPath, "\\GFX\\1");
 
-    const int error = reinterpret_cast<RtCompileFn>(VFUNC(Compiler(), 2))(Compiler(), 8);
+    const int error = static_cast<int>(compiler.Compile(resources::logos::LogoCompiler::kMaximumLogoCount));
     if (error != 0) {
         char message[0x104];
         crt_sprintf(message, "RTComp Reported Error %d!", error);
         BBSupportTracePrintF(3, message);
-        crt_sprintf(message, "RTComp Error loading file %s!",
-                    reinterpret_cast<RtErrorFileFn>(VFUNC(Compiler(), 3))(Compiler()));
+        crt_sprintf(message, "RTComp Error loading file %s!", compiler.ErrorFile());
         BBSupportTracePrintF(3, message);
         for (const msvc6::MsvcString *extension = extensions; extension->CStr()[0] != '\0'; extension++) {
             msvc6::MsvcString file;

@@ -59,6 +59,7 @@ The CD subdirectory string (empty in the GOG exe, "S4" in Gold+) and the build t
 - Engine DLLs, steps 0 and 1: the measure counts the program's imports, file names and virtual calls; the original SoundEngine path and the wipe tables of the replaced DLLs are gone.
 - The Game Channel is dropped and screenshots no longer need `Utility.dll`.
 - `EconomyAI.dll` is replaced: its classes are C++ and the program no longer loads it.
+- `RTComp.dll` is replaced by the logo compiler of the program; only GfxEngine and BB_Support are left.
 <!-- notes: tools/independence_doc.py adds one line per step above this comment -->
 
 ## Rules for constants and globals
@@ -126,8 +127,8 @@ inside the DLL, "program" functions of the DLL that `S4Rebuild.exe` imports, "lo
 | EconomyAI | replaced | 0 | 0 | 0 | 0 | 0 |
 | GfxEngine | used | 64 | 327 | 79 | 5 | 0 |
 | S4_BBGCClient | dropped | 0 | 0 | 0 | 0 | 0 |
-| RTComp | used | 359 | 19 | 0 | 1 | 5 |
-| Utility | replaced | 0 | 19 | 0 | 0 | 0 |
+| RTComp | replaced | 0 | 0 | 0 | 0 | 0 |
+| Utility | replaced | 0 | 0 | 0 | 0 | 0 |
 
 The rises above the first baseline, explained on 2026-12-30: "names" counted the imports by name that had replaced
 references to the exe's import slots (now "program"); BB_Support "open" rose when its hooks went away with its use by
@@ -143,4 +144,4 @@ checks.
 - The Game Channel is dropped: `S4_BBGCClient.dll`, its client, is not loaded, so a game is recorded in no database and no
   result is reported; the lobby's Game Channel button still starts Blue Byte's program or web page. Screenshots are
   written by `util::JpegWriter` instead of `Utility.dll`.
-- `RTComp.dll` is the run-time compiler the start-up loads.
+- The players' logos are compiled by `resources::logos::LogoCompiler` instead of `RTComp.dll`.

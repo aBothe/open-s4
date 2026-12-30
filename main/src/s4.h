@@ -162,7 +162,6 @@ uint32_t CC_CDECL S4R_CpuFeatures();                /* 0x4e3520 */
 uint32_t *CC_CDECL S4R_CpuSpeed(uint32_t *out, int ms); /* 0x4e30e0 (cdecl; ret 0; returns out) */
 void     CC_CDECL S4R_ShowFatalError(const char *text); /* 0x5824d0 */
 void     CC_CDECL S4R_CountResolutions();           /* 0x4e9060 (CGameStateHandler_Render.cpp) */
-bool     CC_CDECL S4R_InitRTCompiler();             /* 0x4eca70 (game/RTComp.cpp) */
 void     CC_CDECL S4R_PlayGuiSound(int sound, int flag); /* 0x57d390 (resources/GuiSound.cpp) */
 void  CC_CDECL    S4R_ClearReadOnly(const char *dir, const char *pattern);                    /* 0x583090 */
 void  CC_CDECL    S4R_ClearReadOnlyGfxFiles();                                                /* 0x583060 */

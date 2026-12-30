@@ -1,3 +1,1 @@
 # Virtual calls into objects of an engine DLL, which the import counts do not show: DLL, source file, regular expression.
-RTComp main/src/game/states/lobby/CStateLobbyGameSettings_RtCompiler.cpp VFUNC\(Compiler\(\)
-RTComp main/src/game/states/lobby/CStateLobbyGameSettings_Logos.cpp VFUNC\(rtCompiler,

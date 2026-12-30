@@ -31,8 +31,6 @@ public:
     static char &QuitRequested() { static char value{}; return value; } /* 0x7B93DD */
     static DWORD &LastMouseTick() { static DWORD value{}; return value; } /* 0x7B93D8 */
     static char &ScreenshotRequested() { static char value{}; return value; } /* 0x7B93E4 */
-    static HMODULE &StateModule() { static HMODULE value{}; return value; } /* 0x7B93E0: RTComp.dll, FreeLibrary at shutdown */
-    static int &StateModuleAux() { static int value{}; return value; } /* 0x7B93E8: the instance of RTComp.dll */
     static int &PossibleResolutions() { static int value{}; return value; } /* 0x7B8E74: resolution modes the GfxEngine accepts (1..3) */
 };
 }

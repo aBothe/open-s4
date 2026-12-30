@@ -16,13 +16,13 @@ $ErrorActionPreference = "Stop"
 if ($WaitFor) { $before = Count-LogLines $WaitFor }
 Get-GameProcess | Out-Null
 if ($Key -eq "esc") {
-    [S4Test.User32]::keybd_event(0x1B, 1, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 80
-    [S4Test.User32]::keybd_event(0x1B, 1, 2, [IntPtr]::Zero)
+    Set-Key 0x1B $true; Start-Sleep -Milliseconds 80
+    Set-Key 0x1B $false
 } elseif ($X -ge 0) {
-    [S4Test.User32]::SetCursorPos($X, $Y) | Out-Null
+    Move-Pointer $X $Y
     Start-Sleep -Milliseconds 100
-    [S4Test.User32]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds $HoldMs
-    [S4Test.User32]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
+    Set-Button left $true; Start-Sleep -Milliseconds $HoldMs
+    Set-Button left $false
 }
 if ($WaitFor) {
     $deadline = (Get-Date).AddSeconds(15)

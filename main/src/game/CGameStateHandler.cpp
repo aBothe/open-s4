@@ -12,6 +12,7 @@
  * The original keeps the handler's data in globals, so its members are static here.
  */
 #include "s4.h"
+#include "msvc6_crt.h"
 #include "game/states/CStateGame.hpp"
 #include "game/states/StateFactories.hpp"
 #include "util/SAppGlobals.hpp"
@@ -123,11 +124,8 @@ bool CC_CDECL CGameStateHandler::Init()
     }
     S4R_Trace("INIT GFX-MANAGER COMPLETE");
 
-    if (!S4R_InitRTCompiler()) {
-        S4R_Trace("INIT GFX-RTCompiler FAILED");
-        return false;
-    }
-    S4R_Trace("INIT GFX-RTCompiler COMPLETE");
+    /* the floating point mode the original sets here, where it loaded RTComp.dll */
+    crt_controlfp(0x000A031F, 0x030F031F);
 
     S4R_Trace(S4R_InitSoundManager() ? "INIT SOUND-MANAGER COMPLETE" : "INIT SOUND-MANAGER FAILED");
 
@@ -225,11 +223,6 @@ void CC_CDECL CGameStateHandler::Shutdown()
         obj->CGfxManager::~CGfxManager();
         game_delete(obj);
         resources::CGfxManager::Current() = NULL;
-    }
-    if (::game::CGameStateHandler::StateModule()) {
-        FreeLibrary(::game::CGameStateHandler::StateModule());
-        ::game::CGameStateHandler::StateModule()   = NULL;
-        ::game::CGameStateHandler::StateModuleAux() = 0;
     }
     if (resources::CSoundManager::Current()) {
         CSoundManager *obj = resources::CSoundManager::Current();
