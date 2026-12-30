@@ -6,6 +6,7 @@
 #ifndef S4R_IEVENTENGINE_HPP
 #define S4R_IEVENTENGINE_HPP
 
+#include "engine/IEngineEventHandler.hpp"
 #include "msvc6.h"
 #include "engine/EvnEventType.hpp"
 #include "engine/CEvn_Event.hpp"
@@ -32,9 +33,9 @@ public:
     /* 0x1840160E: bool (__stdcall *)(&event.type) */
     void SetGuiEventProc(void *proc);
     /* 0x184014E8: adds the handle (the list is made on the first call); false for a null handle */
-    bool RegisterHandle(void *handle);
+    bool RegisterHandle(IEngineEventHandler *handle);
     /* 0x18401559: removes the handle; true if it was there */
-    bool UnRegisterHandle(void *handle);
+    bool UnRegisterHandle(IEngineEventHandler *handle);
 
     /* g_pEventEngine (0xA32A10 in the game, 0x184041E0 in EventEngine.dll: the same object) */
     static IEventEngine *&Current() { static IEventEngine *value{}; return value; }

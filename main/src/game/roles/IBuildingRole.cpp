@@ -466,9 +466,8 @@ void IBuildingRole::BaseSlot8()
         message.event.event = 8;
         message.flag = 1;
     }
-    void *const vtable = *reinterpret_cast<void *const *>(owner);
-    void *const *const slots = reinterpret_cast<void *const *>(vtable);
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(slots[0x7C / 4])(owner, &message);
+    /* the owner of a role is a building: its virtual slot 31 (NotifyIds) passes the message to the objects of its list */
+    static_cast<game::simulation::CBuilding *>(owner)->NotifyIds(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&message)));
 }
 
 /* the pair n of SearchCandidate: the word at +0x14 + 4n (cursor) and at +0x16 + 4n (limit). Byte offsets from searchCursor0, so n

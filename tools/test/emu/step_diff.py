@@ -1,4 +1,4 @@
-# usage: python -I tools\test\emu\step_diff.py [S4_Main.exe] [build\S4Rebuild.exe] [-j workers]
+# usage: python -I tools\test\emu\step_diff.py [S4_Main.exe] [build\S4Rebuild-checks.exe] [-j workers]
 # Differential test of the building roles' slot 3 (the logic step, a small state machine) in a CPU emulator (no game is
 # started; needs pefile and unicorn). Each runs on a fake building and role with random fields, once as the original and once
 # with its kHooks entry patched in. Virtual calls, the event registrations and the unrebuilt predicates are recorded stubs

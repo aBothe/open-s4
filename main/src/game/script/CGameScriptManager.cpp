@@ -15,6 +15,7 @@
  * is the old one that works on a global current state (0xA340E4): every call is preceded by setting it. The
  * loading of the scripts, the registration of the script functions and the commands the scripts call are original.
  */
+#include "util/Ftol.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/PlayerTeams.hpp"
@@ -452,7 +453,6 @@ struct NameTableEntry {
 static_assert(sizeof(NameTableEntry) == 8, "a name table entry is eight bytes");
 /* the 0xEFC entries of the name table (0x5CC9D8 in the exe), copied from the exe into the generated include */
 #include "game/script/ScriptNameTable.inc"
-#include "util/Ftol.hpp"
 }
 
 /* the value of a name that is not in the name table, which holds as many entries: 0xEFC */
@@ -603,20 +603,11 @@ const int32_t kTimeLimitMinutes = 60;
 const uint32_t kCountedKindsOffset = 0x68;
 const uint32_t kCountedKindCount = 7;
 /* one dword per player (player 1 first) at 0x8076E0: 1 is side A, any other value side B */
-/* _ftol (the CRT thunk the original calls) */
-/* the whole seconds of the game time: _ftol(tick * SecondsPerTick()), the product in x87 extended precision as the original
-   computes it (fild of the tick as an unsigned dword, fmul by the float 0.071 at 0x5D6548, call _ftol) */
+/* the whole seconds of the game time: _ftol(tick * SecondsPerTick()), the tick an unsigned dword:
+ *   fild qword [tick]; fmul dword [0.071 at 0x5D6548]; call _ftol */
 int32_t SecondsOfTicks(uint32_t tick)
 {
-    const int64_t wide = static_cast<int64_t>(tick);
-    int32_t seconds;
-    __asm__ volatile("fildll %[t]\n\t"
-                     "fmuls  %[k]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     : "=a"(seconds)
-                     : [t] "m"(wide), [k] "m"(::game::script::SecondsPerTick()), [ftol] "m"(kFtol)
-                     : "edx", "ecx", "st", "memory");
-    return seconds;
+    return ::util::TruncateToInt(static_cast<float>(static_cast<double>(tick) * ::game::script::SecondsPerTick()));
 }
 
 bool PlayerIsSideA(int32_t player)

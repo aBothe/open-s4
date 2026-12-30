@@ -366,7 +366,7 @@ uint8_t ComputeMaxReach(const game::buildings::BuildingFootprint &record)
     int32_t largest = 0;
     const int32_t startX = -static_cast<int32_t>(record.dx);
     const int32_t offsetY = -static_cast<int32_t>(record.dy);
-    const uint32_t *siteMaskEntries = reinterpret_cast<const uint32_t *>(record.siteMask.begin);
+    const uint32_t *siteMaskEntries = record.siteMask.Masks();
     for (uint32_t entry = 0; entry < record.lineCount; ++entry) {
         const int32_t y = static_cast<int32_t>(entry) + offsetY;
         int32_t x = startX;

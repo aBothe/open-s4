@@ -29,7 +29,7 @@ inline void InitStaticWideStringAt(uintptr_t objectAddress, uintptr_t registerVa
 /* 0x4A96A0 (thiscall, the flag from ecx; ret 0): the record at 0x794C08 (the same 16-byte layout as a string) */
 void CC_THISCALL S4R_StaticStringInit_4A96A0(uintptr_t registerValue)
 {
-    InitStaticStringAt(reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x70)), registerValue);
+    InitStaticStringAt(reinterpret_cast<uintptr_t>(&::game::CInputProcessor::Instance().selectedIds), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 

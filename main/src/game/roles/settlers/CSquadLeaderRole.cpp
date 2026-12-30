@@ -157,17 +157,12 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
         return;
     }
     const uint32_t walkFlags = (Mixin().flags & (1u << 21)) != 0 ? 0x200000u : 0x100000u;
-    int32_t radius = 0;
-    __asm__ volatile("fildl %[n]\n\t"
-                     "fsqrt\n\t"
-                     "fmull %[k]\n\t"
-                     "faddl %[b]\n\t"
-                     "calll *%[ftol]\n\t"
-                     "movl %%eax, %[r]\n\t"
-                     : [r] "=m"(radius)
-                     : [n] "m"(count), [k] "m"(game::roles::settlers::CSquadLeaderRole::SpreadScale()), [b] "m"(game::roles::settlers::CSquadLeaderRole::SpreadOffset()),
-                       [ftol] "m"(kFtol)
-                     : "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory");
+    /* fild [count]; fsqrt; fmul qword [SpreadScale]; fadd qword [SpreadOffset]; call _ftol */
+    const float root = static_cast<float>(__builtin_sqrt(static_cast<double>(count)));
+    const float scaled =
+        static_cast<float>(static_cast<double>(root) * game::roles::settlers::CSquadLeaderRole::SpreadScale());
+    const int32_t radius = util::TruncateToInt(
+        static_cast<float>(static_cast<double>(scaled) + game::roles::settlers::CSquadLeaderRole::SpreadOffset()));
     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;
     const bool firstTime = spreadDestination <= 0;
     int32_t dest = walker->CallPendingNextPos();

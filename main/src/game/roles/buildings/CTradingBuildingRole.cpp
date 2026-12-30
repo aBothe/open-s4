@@ -4,6 +4,7 @@
    0x43C8C0 (slot 3), 0x43D500 (NotifyOwnerList), 0x441750 (NotifyOwnerListPair), 0x43FBB0 (ClearShipTarget), 0x440DF0
    (RouteCartGoods), 0x4405A0 (ClearDonkeyTarget), 0x43EA00 (IsDispatchDue), 0x43E230 (SumCountersForIndex), 0x441690
    (ChooseOwnerAction), 0x441430 (SumTradeAmounts). Not rebuilt: see the header. */
+#include "game/movement/TradingBlockRecord.hpp"
 #include "game/CPlayerManager.hpp"
 #include "msvc6_vector.h"
 #include "game/map/TileRecord.hpp"
@@ -96,11 +97,11 @@ static game::roles::settlers::CDonkeyRole *DonkeyTaskOf(game::simulation::Object
 
 /* the 20-byte block record (at 0x9A4690) of a point: the row (the signed high word shifted by 4) times 64 plus the column (the low word
    shifted by 4). Word +4 is the head object id, signed word +6 the count. */
-static uint8_t *TradingBlockRecordOf(int32_t point)
+static game::movement::TradingBlockRecord *TradingBlockRecordOf(int32_t point)
 {
     const int32_t row = (point >> 16) >> 4;
     const int32_t column = static_cast<int32_t>((static_cast<uint32_t>(point) & 0xFFFFu) >> 4);
-    return reinterpret_cast<uint8_t *>(&game::movement::WalkTables::CellLists()[(row * 64 + column) * 5]);
+    return reinterpret_cast<game::movement::TradingBlockRecord *>(&game::movement::WalkTables::CellLists()[(row * 64 + column) * 5]);
 }
 
 /* the ship of a block head: the object of the id when it is of kind 2 or 4, else null (a null head is read as null, as the original) */
@@ -2530,10 +2531,10 @@ void game::roles::buildings::CTradingBuildingRole::ClearPileCounters(int32_t ind
    as the original does: a head that is not a ship of kind 2 or 4 faults at the type read. */
 bool game::roles::buildings::CTradingBuildingRole::BlockShipInState3(game::simulation::CBuilding *building)
 {
-    const uint8_t *record = TradingBlockRecordOf(building->point50);
-    if (*reinterpret_cast<const int16_t *>(record + 6) == 0)
+    const game::movement::TradingBlockRecord *record = TradingBlockRecordOf(building->point50);
+    if (record->count == 0)
         return false;
-    game::simulation::ObjectBase *ship = TradingShipOfBlockHead(*reinterpret_cast<const uint16_t *>(record + 4));
+    game::simulation::ObjectBase *ship = TradingShipOfBlockHead(record->headId);
     return ship->type == 3;
 }
 
@@ -2543,19 +2544,19 @@ bool game::roles::buildings::CTradingBuildingRole::BlockShipActive(game::simulat
 {
     if (preferredShipId != 0 || shipTargetId != 0)
         return true;
-    const uint8_t *record = TradingBlockRecordOf(building->point50);
-    if (*reinterpret_cast<const int16_t *>(record + 6) == 0)
+    const game::movement::TradingBlockRecord *record = TradingBlockRecordOf(building->point50);
+    if (record->count == 0)
         return false;
-    game::simulation::ObjectBase *ship = TradingShipOfBlockHead(*reinterpret_cast<const uint16_t *>(record + 4));
+    game::simulation::ObjectBase *ship = TradingShipOfBlockHead(record->headId);
     return IsActiveShipType(ship->type) != 0;
 }
 
 /* 0x43F5E0 (thiscall, one stack argument: the building; ret 4; returns eax). See the header. */
 uint32_t game::roles::buildings::CTradingBuildingRole::BlockShipId(game::simulation::CBuilding *building)
 {
-    const uint8_t *record = TradingBlockRecordOf(building->point50);
-    if (*reinterpret_cast<const int16_t *>(record + 6) != 0) {
-        const uint16_t head = *reinterpret_cast<const uint16_t *>(record + 4);
+    const game::movement::TradingBlockRecord *record = TradingBlockRecordOf(building->point50);
+    if (record->count != 0) {
+        const uint16_t head = record->headId;
         game::simulation::ObjectBase *ship = TradingShipOfBlockHead(head);
         if (IsActiveShipType(ship->type) != 0)
             return head;
@@ -2758,15 +2759,15 @@ int32_t game::roles::buildings::CTradingBuildingRole::SumMatchedPileSlot10(game:
     if (list2AC == nullptr)
         return 0;
 
-    uint8_t block[16] = {};
-    S4R_CollectByTable4B0CB0(block, reinterpret_cast<uint8_t *>(building));
-    uint8_t *const begin = *reinterpret_cast<uint8_t *const *>(block + 4);
-    uint8_t *const end = *reinterpret_cast<uint8_t *const *>(block + 8);
+    msvc6::Vector<game::trade::CInternationalTrader::SlotMatch> block = {};
+    S4R_CollectByTable4B0CB0(reinterpret_cast<uint8_t *>(&block), reinterpret_cast<uint8_t *>(building));
+    game::trade::CInternationalTrader::SlotMatch *const begin = block.first;
+    game::trade::CInternationalTrader::SlotMatch *const end = block.last;
 
     uint32_t acc = 0;
-    for (uint8_t *p = begin; p != end; p += 8) {
+    for (game::trade::CInternationalTrader::SlotMatch *p = begin; p != end; ++p) {
         /* the first dword of the entry is not read by the original */
-        const uint32_t key = *reinterpret_cast<const uint32_t *>(p + 4);
+        const uint32_t key = p->slotIndex;
         /* the building's role is read for each entry; its pileIds are the ones the loop reads (the count is this footprint's) */
         auto *const other = reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(
             reinterpret_cast<game::simulation::CBuilding *>(building)->role);

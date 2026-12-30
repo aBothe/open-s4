@@ -5,6 +5,7 @@
 #ifndef S4R_CGUIEVENTHANDLER_HPP
 #define S4R_CGUIEVENTHANDLER_HPP
 
+#include "engine/IEngineEventHandler.hpp"
 #include "game/InGameDialogState.hpp"
 #include "CMenuItemList.hpp"
 #include "msvc6.h"
@@ -13,7 +14,7 @@ namespace engine {
 struct CEvn_Event;
 }
 
-class CGuiEventHandler final {
+class CGuiEventHandler final : public engine::IEngineEventHandler {
 public:
     /* the handler object the game keeps at 0xA32A30 (MenuDialog, CStateGame's options and the in-game panel); NULL when none */
     static CGuiEventHandler * &Current() { static CGuiEventHandler *value{}; return value; } /* 0xA32A30 */
@@ -55,7 +56,7 @@ public:
     uint8_t pad52;             /* +0x52: cleared by ResetFields; read by HandleMenuMessage (0x562110) and set by 0x55C970 */
 
     /* slot 0, 0x55F860 (stdcall: this and the message are stack arguments, ecx is not read; ret 8). Returns al. */
-    virtual uint8_t CC_STDCALL HandleEvent(const engine::CEvn_Event &message);
+    uint8_t CC_STDCALL HandleEvent(engine::CEvn_Event &message) override;
 
     /* slot 1: 0x55F7F0 (thiscall, one stack argument: flags; ret 4) is the deleting form; it runs the body 0x55F810, which is
      * ResetFields, and deletes the object when bit 0 of flags is set */

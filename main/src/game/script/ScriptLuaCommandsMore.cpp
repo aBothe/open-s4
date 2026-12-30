@@ -14,6 +14,8 @@
  *   local) is not freed: the original reads [esp+0x1c] after two pushes for 0x5A3C00, which is the first local.
  */
 
+#include "game/objects/ObjectBase.hpp"
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "s4.h"
 #include "BBSupportImports.h"
 #include "lua/LuaCore.hpp"
@@ -37,23 +39,13 @@
 #define lua_pushnumber lua::PushNumber
 
 /* the fields these commands read (guesses by use where the original has no name) */
-#define OBJECT_KIND_BYTE        0x0Au
-#define OBJECT_TYPE_WORD        0x0Cu
-#define OBJECT_NEXT_WORD        0x2Au
-#define OBJECT_FLAGS_DWORD      0x14u
-#define OBJECT_DATA_PTR         0x58u
-#define DATA_FLAG_BYTE          0x1Du
-#define DATA_COUNT_A_BYTE       0x17Cu /* guess: a count of the data, the first of two */
-#define DATA_COUNT_B_BYTE       0x17Du /* guess: a count of the data, the second of two */
 #define KIND_BUILDING           8u
 #define OBJECT_FLAG_NO_DEMOLISH 0x4000000u
-#define SLOT_4                  0x10u /* the vtable byte offset of slot 4 */
 
 namespace game::script {
 
 namespace {
 
-typedef void (CC_THISCALL *ObjectVoidFn)(void *);
 typedef int (CC_CDECL *Callee51CF60Fn)(int, int, int, int);
 
 SLuaHolder *CurrentLuaHolder()
@@ -78,36 +70,9 @@ const char *ArgString(SLuaHolder *holder, int index)
 }
 
 /* the event sender etc. are not used here; the object of an id from the shared object table (one pointer per id) */
-void *ObjectById(uint32_t id)
+game::simulation::ObjectBase *ObjectById(uint32_t id)
 {
     return game::simulation::CObjectList::Instance()[id];
-}
-
-uint8_t ByteAt(const void *obj, uint32_t offset)
-{
-    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
-}
-
-uint16_t WordAt(const void *obj, uint32_t offset)
-{
-    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
-}
-
-uint32_t DwordAt(const void *obj, uint32_t offset)
-{
-    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
-}
-
-void *PtrAt(const void *obj, uint32_t offset)
-{
-    return *reinterpret_cast<void *const *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
-}
-
-/* the function at byte offset `slot` of the object's vtable */
-void *VirtualAt(void *obj, uint32_t slot)
-{
-    void *const *vtable = *reinterpret_cast<void *const *const *>(obj);
-    return vtable[slot / 4u];
 }
 
 /* the building lists object at 0x6E4F80 */
@@ -163,10 +128,10 @@ void CC_CDECL S4R_LuaCommand_482E00(void)
     const int id = ArgInt(CurrentLuaHolder(), 1);
     if (id <= 0)
         return;
-    void *obj = ObjectById(static_cast<uint32_t>(id));
-    if (obj == nullptr || ByteAt(obj, OBJECT_KIND_BYTE) != KIND_BUILDING)
+    game::simulation::ObjectBase *obj = ObjectById(static_cast<uint32_t>(id));
+    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != KIND_BUILDING)
         return;
-    if ((DwordAt(obj, OBJECT_FLAGS_DWORD) & OBJECT_FLAG_NO_DEMOLISH) != 0)
+    if ((static_cast<uint32_t>(obj->flags) & OBJECT_FLAG_NO_DEMOLISH) != 0)
         return;
     S4R_CBuilding_Demolish(static_cast<game::simulation::CBuilding *>(obj));
 }
@@ -194,9 +159,9 @@ void CC_CDECL S4R_LuaCommand_483440(void)
     if (copy != 0 && words > 0) {
         const uint16_t *ids = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(copy));
         for (int32_t i = 0; i < words && !found; ++i) {
-            void *obj = ObjectById(ids[i]);
-            if (obj != nullptr && ByteAt(obj, OBJECT_KIND_BYTE) == KIND_BUILDING &&
-                static_cast<uint32_t>(WordAt(obj, OBJECT_TYPE_WORD)) == static_cast<uint32_t>(wanted))
+            const game::simulation::ObjectBase *obj = ObjectById(ids[i]);
+            if (obj != nullptr && static_cast<uint8_t>(obj->kind) == KIND_BUILDING &&
+                static_cast<uint32_t>(obj->type) == static_cast<uint32_t>(wanted))
                 found = true;
         }
     }
@@ -218,15 +183,16 @@ void CC_CDECL S4R_LuaCommand_483620(void)
     uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(BuildingLists(), player, kind));
     uint32_t total = 0;
     while (id != 0) {
-        void *obj = ObjectById(id);
-        const uint32_t type = WordAt(obj, OBJECT_TYPE_WORD);
+        const auto *obj = static_cast<const game::simulation::CBuilding *>(ObjectById(id));
+        const uint32_t type = obj->type;
         if (S4R_CBuilding_StateTest(type)) {
-            void *data = PtrAt(obj, OBJECT_DATA_PTR);
-            total += static_cast<uint32_t>(ByteAt(data, DATA_COUNT_A_BYTE)) + ByteAt(data, DATA_COUNT_B_BYTE);
-        } else if (ByteAt(PtrAt(obj, OBJECT_DATA_PTR), DATA_FLAG_BYTE) == 0) {
+            /* the types of that test are the military building and the castle */
+            const auto *data = static_cast<const game::roles::buildings::CMilitaryBuildingRole *>(obj->role);
+            total += static_cast<uint32_t>(data->count) + data->class2SlotCounter;
+        } else if (obj->role->hasTarget == 0) {
             total += 1u;
         }
-        id = WordAt(obj, OBJECT_NEXT_WORD);
+        id = obj->nextInList;
     }
 
     holder->Select();
@@ -241,12 +207,12 @@ void CC_CDECL S4R_LuaCommand_483840(void)
     const int id = ArgInt(holder, 1);
     const int action = ArgInt(holder, 2);
 
-    void *obj = ObjectById(static_cast<uint32_t>(id));
-    if (obj == nullptr || ByteAt(obj, OBJECT_KIND_BYTE) != KIND_BUILDING)
+    game::simulation::ObjectBase *obj = ObjectById(static_cast<uint32_t>(id));
+    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != KIND_BUILDING)
         return;
     switch (action) {
     case 0:
-        ((ObjectVoidFn)VirtualAt(obj, SLOT_4))(obj);
+        static_cast<game::simulation::CBuilding *>(obj)->RemoveFromWorld();
         break;
     case 1:
         S4R_CBuilding_Demolish(static_cast<game::simulation::CBuilding *>(obj));

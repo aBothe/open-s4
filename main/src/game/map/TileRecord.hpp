@@ -23,6 +23,7 @@
 #include "game/map/CTilingState.hpp"
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
+#include "game/map/TileLinkList.hpp"
 
 namespace game::map {
 
@@ -57,13 +58,12 @@ public:
     /* the chain links, written when a tile is linked into or out of its block's chain (0x51E5A0, 0x51E650) */
     void SetPrevId(uint16_t id) { prevId_ = id; }
     void SetNextId(uint16_t id) { nextId_ = id; }
-    /* the link list of the tile (+0x10, a pointer into the word pool 0x873E04): a count byte, and from +4 the indices of the
-       linked tiles as words. The name is a guess from the readers (0x51F270, 0x522F50, the link walks of CTiling). */
-    uint8_t *Links() const { return links_; }
+    /* the link list of the tile (+0x10, a pointer into the word pool 0x873E04): the indices of the linked tiles. The name is a guess from the readers (0x51F270, 0x522F50, the link walks of CTiling). */
+    TileLinkList *Links() const { return links_; }
     /* the same pointer typed as words: kept for the callers outside game\map (AStarTilingFindPath.cpp, CEcoManager.cpp,
        CWalking_Walk.cpp), which read it as words; move them to Links() when those files are next touched */
     uint16_t *Words() const { return reinterpret_cast<uint16_t *>(links_); }
-    void SetLinks(uint8_t *links) { links_ = links; }
+    void SetLinks(TileLinkList *links) { links_ = links; }
     /* the position as the raw dword at +0x08 (the packed (y << 16) + x of MapPosition), for the readers that take it whole */
     uint32_t RawPosition() const { return *reinterpret_cast<const uint32_t *>(&pos_); }
     void SetRawPosition(uint32_t raw) { *reinterpret_cast<uint32_t *>(&pos_) = raw; }
@@ -73,6 +73,9 @@ public:
     void SetFreePrevId(uint32_t id) { *reinterpret_cast<uint32_t *>(&sector_) = id; }
     uint32_t FreeNextId() const { return RawPosition(); }
     void SetFreeNextId(uint32_t id) { SetRawPosition(id); }
+    /* the same two dwords as references, for the list heads that live in records (CTiling) */
+    uint32_t &FreePrevIdReference() { return *reinterpret_cast<uint32_t *>(&sector_); }
+    uint32_t &FreeNextIdReference() { return *reinterpret_cast<uint32_t *>(&pos_); }
 
     /* writers used by CTilingBlock::Publish: the flags (+0x00) and the position (+0x08) of the tile */
     void SetFlags(uint32_t flags) { flags_ = flags; }
@@ -105,7 +108,7 @@ private:
     MapPosition pos_;       /* +0x08 */
     uint16_t    prevId_;    /* +0x0C */
     uint16_t    nextId_;    /* +0x0E */
-    uint8_t    *links_;     /* +0x10 */
+    TileLinkList *links_;   /* +0x10 */
 
     static void CheckLayout()
     {

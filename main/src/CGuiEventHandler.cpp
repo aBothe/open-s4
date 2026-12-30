@@ -300,44 +300,27 @@ void CC_CDECL S4R_CGuiEventHandler_SetMenuFonts(uint32_t control, uint8_t large)
 
 namespace {
 
-/* the x87 chains of 0x55C990 (the same instructions as the original; _ftol truncates st(0) to eax and pops it) */
-#define X87_CALL_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory"
+/* the two x87 chains of 0x55C990, each ending in _ftol */
 
 // Origin (inferred): compiler-generated (same chain as S4R_CGuiEventHandler_UpdateWaitText (0x55C990, listed above))
 // Float->int: _ftol truncation (call 0x5B043E, 2x)
 // Original 0x0055C990-0x0055CA6A (75 insns, too long to list; end from ret + padding)
-/* st(0) = start - tick * 0.071 (the flag at 0xA18224 is set) */
+/* the flag at 0xA18224 is set: start - tick * 0.071
+ *   fild [start]; fild [tick]; fmul dword [0.071]; fsubp st(1), st; call _ftol */
 int32_t CountdownTicks(int32_t start, int32_t tick)
 {
-    int32_t result;
-    __asm__ volatile("fildl  %[start]\n\t"
-                     "fildl  %[tick]\n\t"
-                     "fmuls  %[seconds]\n\t"
-                     ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st: st(1) = st(1) - st(0), pop */
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[result]\n\t"
-                     : [result] "=m"(result)
-                     : [start] "m"(start), [tick] "m"(tick), [ftol] "m"(kFtol),
-                        [seconds] "m"(game::script::kSecondsPerTick)
-                     : X87_CALL_CLOBBERS);
-    return result;
+    const float elapsed = static_cast<float>(static_cast<double>(tick) * game::script::kSecondsPerTick);
+    return util::TruncateToInt(static_cast<float>(static_cast<double>(start) - elapsed));
 }
 
 // Origin (inferred): compiler-generated (same chain as S4R_CGuiEventHandler_UpdateWaitText (0x55C990, listed above))
 // Float->int: _ftol truncation (call 0x5B043E, 2x)
 // Original 0x0055C990-0x0055CA6A (75 insns, too long to list; end from ret + padding)
-/* st(0) = tick * 0.071 (the flag at 0xA18224 is clear) */
+/* the flag at 0xA18224 is clear: tick * 0.071
+ *   fild [tick]; fmul dword [0.071]; call _ftol */
 int32_t ScaledTicks(int32_t tick)
 {
-    int32_t result;
-    __asm__ volatile("fildl  %[tick]\n\t"
-                     "fmuls  %[seconds]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[result]\n\t"
-                     : [result] "=m"(result)
-                     : [tick] "m"(tick), [ftol] "m"(kFtol), [seconds] "m"(game::script::kSecondsPerTick)
-                     : X87_CALL_CLOBBERS);
-    return result;
+    return util::TruncateToInt(static_cast<float>(static_cast<double>(tick) * game::script::kSecondsPerTick));
 }
 
 } /* namespace */
@@ -815,7 +798,7 @@ uint8_t CGuiEventHandler::OnTooltip(const engine::CEvn_Event &message)
     return 1;
 }
 
-uint8_t CC_STDCALL CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
+uint8_t CC_STDCALL CGuiEventHandler::HandleEvent(engine::CEvn_Event &message)
 {
     switch (message.type) {
     case engine::EvnEventType::kTick: return OnTick();
@@ -1004,7 +987,7 @@ bool CC_CDECL S4R_CGuiEventHandler_WaitDialogProc(int32_t event, int32_t ctrl, i
 /* the stdcall hook thunk (two arguments, ret 8) */
 uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message)
 {
-    uint8_t result = self->CGuiEventHandler::HandleEvent(*message);
+    uint8_t result = self->CGuiEventHandler::HandleEvent(*const_cast<engine::CEvn_Event *>(message));
     S4R_NO_TAIL_JUMP();
     return result;
 }

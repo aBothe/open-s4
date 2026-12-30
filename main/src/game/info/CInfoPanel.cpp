@@ -39,14 +39,14 @@ int32_t GetSliderPosition(engine::IGuiEngine *engine, int32_t dialog, int32_t ct
 
 } /* namespace */
 
-/* 0x554A50 and the four siblings (cdecl, two stack arguments: index, blank; ret). Record 'index' of the table 0x793FC0 has
+/* 0x554A50 and the four siblings (cdecl, two stack arguments: index, blank; ret). Row 'index' of SBuildingMenu has
  * three signed bytes; when blank is set, all three are 0. Each value is written as "%u" to control firstCtrl + k. */
 void CInfoPanel::SetRowText(int32_t index, uint8_t blank, int32_t dialog, int32_t firstCtrl)
 {
     uint32_t values[3] = {0, 0, 0};
     if (blank == 0) {
-        const uintptr_t record = static_cast<uintptr_t>(kRecordTable) + (static_cast<uint32_t>(index) << 4);
-        const int8_t *bytes = reinterpret_cast<const int8_t *>(record);
+        /* bytesC of SBuildingMenu::rows[index] (0x793FC0 + 16 index); not range checked */
+        const int8_t *bytes = reinterpret_cast<const int8_t *>((SBuildingMenu::Instance().rows + 0)[index].bytesC);
         values[0] = static_cast<uint32_t>(static_cast<int32_t>(bytes[0]));
         values[1] = static_cast<uint32_t>(static_cast<int32_t>(bytes[1]));
         values[2] = static_cast<uint32_t>(static_cast<int32_t>(bytes[2]));
@@ -116,10 +116,10 @@ int32_t TooltipTextId(int32_t index, uint32_t w)
 void CInfoPanel::RefreshCountRows()
 {
     for (int32_t k = 0; k < kCountRows; ++k) {
-        const CInfoPanel::CountRow &row = CInfoPanel::CountRow::At(k);
-        const int32_t index = row.index;
-        const int32_t firstValue = row.firstValue;
-        const int32_t secondValue = row.secondValue;
+        const CEconomyGameInfo::Row &row = CEconomyGameInfo::Instance().rows[k];
+        const int32_t index = static_cast<int32_t>(row.key);
+        const int32_t firstValue = static_cast<int32_t>(row.sumA);
+        const int32_t secondValue = static_cast<int32_t>(row.sumB);
         const CInfoPanel::CountRowControls &controls = CInfoPanel::CountRowControls::At(k);
         const int32_t ctrlA = controls.ctrlA;
         const int32_t ctrlB = controls.ctrlB;

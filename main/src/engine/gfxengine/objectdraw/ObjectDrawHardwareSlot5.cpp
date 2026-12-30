@@ -35,17 +35,10 @@ float OffsetFloat(int32_t position, int32_t offset, const float &scale)
     return result;
 }
 
-/* fild a; fcomp b (float): the status word; C0 (0x100 in ah) is set when a < b */
-uint16_t CompareIntWithFloat(int32_t a, float b)
+/* fild a; fcomp b (float); fnstsw; test C0 (0x100): a < b, or unordered */
+bool IsBelow(int32_t a, float b)
 {
-    uint16_t status;
-    __asm__ __volatile__("fildl  %[a]\n\t"
-                         "fcomps %[b]\n\t"
-                         "fnstsw %[s]\n\t"
-                         : [s] "=m"(status)
-                         : [a] "m"(a), [b] "m"(b)
-                         : "st", "memory");
-    return status;
+    return !(static_cast<double>(a) >= static_cast<double>(b));
 }
 
 /* fild a; fadd b (float); fild c; fcompp: the status word of c against a + b; C0 is set when c < a + b, C3 when equal */
@@ -107,9 +100,9 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot5::Run(uint32_t shadeFactor, int32_t x, i
     const float top = OffsetFloat(y >> 16, words[3], scale);
 
     /* the four tests of the listing (fcomp / fcompp followed by test ah, 1 / 0x41 and a jump to the result 1) */
-    if (CompareIntWithFloat(ObjectDrawGlobals::ClipRight(), left) & 0x100)     /* ClipRight < left */
+    if (IsBelow(ObjectDrawGlobals::ClipRight(), left))     /* ClipRight < left */
         return 1;
-    if (CompareIntWithFloat(ObjectDrawGlobals::ClipBottom(), top) & 0x100)     /* ClipBottom < top */
+    if (IsBelow(ObjectDrawGlobals::ClipBottom(), top))     /* ClipBottom < top */
         return 1;
     const int32_t *sizes = ObjectDrawGlobals::Sizes();
     if ((CompareSumWithInt(sizes[srcCols], left, ObjectDrawGlobals::ClipLeft()) & 0x4100) == 0)  /* ClipLeft > left + width */

@@ -1,6 +1,6 @@
-/* GuiBlitB.hpp - the three blit routines of GuiEngine2 (0x18801BD0, 0x18801DA0, 0x18801F70). All three are naked and
- * transcribed from the listing (GuiBlitB.cpp): they take their arguments on the stack (cdecl, the caller pops them) and
- * keep their scratch values in the variables defined in GuiBlitB.cpp. */
+/* GuiBlitB.hpp - the three blit routines of GuiEngine2 (0x18801BD0, 0x18801DA0, 0x18801F70). All three take their
+ * arguments on the stack (cdecl, the caller pops them). The two grey blitters are naked, transcribed from the listing, and
+ * keep their scratch values in the variables defined in GuiBlitB.cpp; FrameRect16 is C++. */
 #ifndef S4R_GUI_GUIBLITB_HPP
 #define S4R_GUI_GUIBLITB_HPP
 

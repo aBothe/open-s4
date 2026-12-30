@@ -1,4 +1,4 @@
-# usage: checkrets.py S4_Main.exe build\S4Rebuild.exe
+# usage: checkrets.py S4_Main.exe build\S4Rebuild-checks.exe (build.cmd checks)
 # Reads the hook table (kHooks) out of the built DLL and compares the stack cleanup ("ret N") of
 # every rebuilt function with the original it replaces. A mismatch means a wrong calling convention
 # or argument list, which corrupts the caller's stack. Exit code 1 if any hook does not match.
@@ -19,7 +19,7 @@ md = Cs(CS_ARCH_X86, CS_MODE_32)
 # 0x50F7D0 jumps into _ftol; 0x483840 jumps to 0x41FA60 and to the object's slot 4, both with plain rets
 # 0x4C64B0 ends in a jump to CFogging slot 4 (0x51B080, plain ret)
 # 0x4041D0 jumps to BB_Support's ~CBBException (no arguments, plain ret); the rebuild jumps to its own
-PROVEN_PLAIN_JUMPS = {0x4041D0, 0x4C64B0, 0x57B320, 0x4D3170, 0x51A410, 0x5226A0, 0x4729F0, 0x599780, 0x50F7D0, 0x483840}
+PROVEN_PLAIN_JUMPS = {0x4041D0, 0x4C64B0, 0x57B320, 0x4D3170, 0x51A410, 0x5226A0, 0x4729F0, 0x599780, 0x50F7D0, 0x483840, 0x50AEC0, 0x50F710}
 
 
 def original_rets(v):

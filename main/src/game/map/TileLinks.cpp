@@ -62,7 +62,7 @@ uint32_t *FirstPoolDwordsFromAt8() { return reinterpret_cast<uint32_t *>(&::game
 } /* namespace */
 
 /* the pool index of a record: its offset from the word pool (TileRecord::WordPool) in words */
-int32_t PoolIndexOf(const uint8_t *list)
+int32_t PoolIndexOf(const TileLinkList *list)
 {
     return static_cast<int32_t>(reinterpret_cast<uint32_t>(list) - reinterpret_cast<uint32_t>(TileRecord::WordPool())) >> 1;
 }
@@ -76,21 +76,19 @@ uint8_t WordHigh(int32_t index)
 } // namespace
 
 /* 0x51F0B0 (cdecl, one stack argument; plain ret) */
-uint8_t *TileLinks::Create(const Source &source)
+TileLinkList *TileLinks::Create(const Source &source)
 {
     /* the count is read as a dword; the record keeps its low byte (mov byte [edi], dl) and only a positive count fills entries */
     const uint32_t count = source.count;
-    uint8_t *record = AllocateLinks(count);
-    record[0] = static_cast<uint8_t>(count);
-    record[1] = 0xFD;
+    TileLinkList *record = AllocateLinks(count);
+    record->count = static_cast<uint8_t>(count);
+    record->marker = 0xFD;
     /* the head word is the low word of the source dword at +4 (mov word [edi + 2], ax) */
-    *reinterpret_cast<uint16_t *>(record + 2) = static_cast<uint16_t>(source.head);
+    record->head = static_cast<uint16_t>(source.head);
     if (static_cast<int32_t>(count) > 0) {
-        /* entries: the source dwords start at +8 and are 4 bytes apart; the record words start at +4 and are 2 bytes apart */
-        const uint8_t *entries = reinterpret_cast<const uint8_t *>(&source) + 8;
         for (uint32_t k = 0; k < count; ++k) {
-            const uint32_t entry = *reinterpret_cast<const uint32_t *>(entries + 4 * k);
-            *reinterpret_cast<uint16_t *>(record + 4 + 2 * k) = static_cast<uint16_t>(entry);
+            const uint32_t entry = source.entries[k];
+            record->entries[k] = static_cast<uint16_t>(entry);
         }
     }
     TouchLinks();
@@ -98,11 +96,11 @@ uint8_t *TileLinks::Create(const Source &source)
 }
 
 /* 0x51ED30 (cdecl, three stack arguments; plain ret) */
-bool TileLinks::ReplaceEntry(uint8_t *list, uint32_t value, uint16_t replacement)
+bool TileLinks::ReplaceEntry(TileLinkList *list, uint32_t value, uint16_t replacement)
 {
-    const uint32_t count = list[0];
+    const uint32_t count = list->count;
     for (uint32_t i = 0; i < count; ++i) {
-        uint16_t *entry = reinterpret_cast<uint16_t *>(list + 4 + 2 * i);
+        uint16_t *entry = &list->entries[i];
         if (static_cast<uint32_t>(*entry) == value) {
             *entry = replacement;
             return true;
@@ -112,15 +110,15 @@ bool TileLinks::ReplaceEntry(uint8_t *list, uint32_t value, uint16_t replacement
 }
 
 /* 0x51EC10 (cdecl, one stack argument; the original ends with a jump to 0x51EDD0) */
-void TileLinks::Release(uint8_t *list)
+void TileLinks::Release(TileLinkList *list)
 {
     TouchLinks();
     /* the count is read before the pattern is written over it */
-    const uint32_t count = list[0];
+    const uint32_t count = list->count;
     *reinterpret_cast<uint32_t *>(list) = 0xFF00FF00u;
     /* ceil(count / 2) dwords from +4 (the rep stosd of the original) */
     const uint32_t dwords = (count + (count & 1u)) >> 1;
-    uint32_t *words = reinterpret_cast<uint32_t *>(list + 4);
+    uint32_t *words = reinterpret_cast<uint32_t *>(list->entries);
     for (uint32_t i = 0; i < dwords; ++i) {
         words[i] = 0xFF00FF00u;
     }
@@ -133,42 +131,42 @@ void TileLinks::Release(uint8_t *list)
 }
 
 /* 0x51F1F0 (cdecl, one stack argument; plain ret) */
-void TileLinks::ReleaseEntries(uint8_t *list)
+void TileLinks::ReleaseEntries(TileLinkList *list)
 {
-    const uint32_t count = list[0];
-    const uint32_t head = *reinterpret_cast<uint16_t *>(list + 2);
+    const uint32_t count = list->count;
+    const uint32_t head = list->head;
     for (uint32_t k = 0; k < count; ++k) {
-        const uint32_t word = *reinterpret_cast<uint16_t *>(list + 4 + 2 * k);
+        const uint32_t word = list->entries[k];
         RemoveFromRecord(word, head);
     }
     Release(list);
 }
 
 /* 0x51F230 (cdecl, one stack argument; plain ret; name a guess) */
-void TileLinks::AddEntries(uint8_t *list)
+void TileLinks::AddEntries(TileLinkList *list)
 {
-    const uint32_t count = list[0];
-    const uint32_t head = *reinterpret_cast<uint16_t *>(list + 2);
+    const uint32_t count = list->count;
+    const uint32_t head = list->head;
     for (uint32_t k = 0; k < count; ++k) {
-        const uint32_t word = *reinterpret_cast<uint16_t *>(list + 4 + 2 * k);
+        const uint32_t word = list->entries[k];
         AddWord(word, head);
     }
 }
 
 /* 0x51ECA0 (cdecl, two stack arguments; bool result; plain ret) */
-bool TileLinks::RemoveEntry(uint8_t *list, uint32_t value)
+bool TileLinks::RemoveEntry(TileLinkList *list, uint32_t value)
 {
-    const uint32_t count = list[0];
+    const uint32_t count = list->count;
     for (uint32_t i = 0; i < count; ++i) {
-        uint16_t *entry = reinterpret_cast<uint16_t *>(list + 4 + 2 * i);
+        uint16_t *entry = &list->entries[i];
         if (static_cast<uint32_t>(*entry) != value) {
             continue;
         }
-        /* the last entry (at +2 + 2 * count, the word after the entries) moves into the removed slot, and its own slot is cleared */
-        uint16_t *last = reinterpret_cast<uint16_t *>(list + 2 + 2 * count);
+        /* the last entry moves into the removed slot, and its own slot is cleared */
+        uint16_t *last = &list->entries[count - 1];
         *entry = *last;
         *last = 0xFF00u;
-        list[0] = static_cast<uint8_t>(count - 1);
+        list->count = static_cast<uint8_t>(count - 1);
         if (count & 1u) {
             /* an odd old count frees the pool index past the released words; the first-free mark at 0x869D38 is signed */
             const int32_t base = PoolIndexOf(list);
@@ -185,11 +183,11 @@ bool TileLinks::RemoveEntry(uint8_t *list, uint32_t value)
 }
 
 /* 0x51EC60 (cdecl, two stack arguments; plain ret) */
-void TileLinks::AppendEntry(uint8_t *list, uint32_t value)
+void TileLinks::AppendEntry(TileLinkList *list, uint32_t value)
 {
-    const uint32_t count = list[0];
-    list[0] = static_cast<uint8_t>(count + 1);
-    *reinterpret_cast<uint16_t *>(list + 4 + 2 * count) = static_cast<uint16_t>(value);
+    const uint32_t count = list->count;
+    list->count = static_cast<uint8_t>(count + 1);
+    list->entries[count] = static_cast<uint16_t>(value);
     const int32_t base = PoolIndexOf(list);
     const int32_t used = base + static_cast<int32_t>(((count - 1) & 1u) + count + 3);
     if (used >= TopMark()) {
@@ -251,30 +249,30 @@ int32_t TileLinks::AllocateWords(int32_t count)
 /* 0x51F1D0 (cdecl, two stack arguments; plain ret) */
 void TileLinks::RemoveFromRecord(uint32_t index, uint32_t value)
 {
-    uint8_t *list = TileRecord::At(index).Links();
+    TileLinkList *list = TileRecord::At(index).Links();
     RemoveEntry(list, value);
 }
 
 /* 0x51F030 (cdecl, one stack argument: the entry count; returns the record's address in the word pool). See the header for the steps.
    The second AllocateWords succeeding runs CompactWordPool(0x7FFFFFFF) and its block is then left unused (the original's quirk). The
    report is BBSupportDbgReport (stdcall import 0x5C1054, the file, line 0x558 and the text); answer 1 runs an int3. */
-uint8_t *TileLinks::AllocateLinks(uint32_t count)
+TileLinkList *TileLinks::AllocateLinks(uint32_t count)
 {
     const int32_t first = AllocateWords(static_cast<int32_t>(count));
     if (first != 0)
-        return reinterpret_cast<uint8_t *>(TileRecord::WordPool() + first);
+        return reinterpret_cast<TileLinkList *>(TileRecord::WordPool() + first);
     CTiling::CompactWordPool(0x10);
     const int32_t second = AllocateWords(static_cast<int32_t>(count));
     if (second != 0)
         CTiling::CompactWordPool(0x7FFFFFFF);
     const int32_t third = AllocateWords(static_cast<int32_t>(count));
     if (third != 0)
-        return reinterpret_cast<uint8_t *>(TileRecord::WordPool() + third);
+        return reinterpret_cast<TileLinkList *>(TileRecord::WordPool() + third);
     if (BBSupportDbgReport(
             1, CTiling::SourceFile(), 0x558u, "Tiling: Out of links!") == 1) {
         __asm__ __volatile__("int3");
     }
-    return reinterpret_cast<uint8_t *>(TileRecord::WordPool());
+    return reinterpret_cast<TileLinkList *>(TileRecord::WordPool());
 }
 
 /* 0x51F100 (cdecl, two stack arguments: the record index, the value; plain ret). The list of the record is the count byte at +0,
@@ -287,22 +285,22 @@ uint8_t *TileLinks::AllocateLinks(uint32_t count)
 void TileLinks::AddWord(uint32_t index, uint32_t value)
 {
     TileRecord &record = TileRecord::At(index);
-    uint8_t *list = record.Links();
-    const uint32_t count = list[0];
-    const uint16_t *words = reinterpret_cast<const uint16_t *>(list + 4);
+    TileLinkList *list = record.Links();
+    const uint32_t count = list->count;
+    const uint16_t *words = list->entries;
     for (uint32_t k = 0; k < count; ++k)
     {
         if (words[k] == value)
             return;
     }
 
-    if (list[5 + 2 * count] == 0xFFu)
+    if (static_cast<uint8_t>(list->entries[count] >> 8) == 0xFFu)
     {
         AppendEntry(list, value);
     }
     else
     {
-        uint8_t *fresh = AllocateLinks(count + 1);
+        TileLinkList *fresh = AllocateLinks(count + 1);
         record.SetLinks(fresh);
         /* the copy is (count + 3) / 2 dwords: the head and the words (the original copies the dwords with one loop) */
         const uint32_t dwords = (count + 3) >> 1;
@@ -347,22 +345,19 @@ void TileLinks::ResetPools()
 
 /* 0x51EAC0 (cdecl, one stack argument: the set; plain ret; returns the record). The record is bumped from the top mark, which rises by
    the count rounded up to even, plus 2. The count is a signed compare: a count of 0 or less writes no ids. */
-uint8_t *TileLinks::CreateFromSet(const TileIdSet *set)
+TileLinkList *TileLinks::CreateFromSet(const TileIdSet *set)
 {
     const int32_t oldTop = TopMark();
     const int32_t count = static_cast<int32_t>(set->count_);
     TopMark() = oldTop + count + (count & 1) + 2;
 
-    uint8_t *const record = reinterpret_cast<uint8_t *>(
-        reinterpret_cast<uintptr_t>(TileRecord::WordPool()) + static_cast<uintptr_t>(static_cast<uint32_t>(oldTop) * 2u));
-    record[0] = static_cast<uint8_t>(count);
-    record[1] = 0xFD;
-    *reinterpret_cast<uint16_t *>(record + 2) = static_cast<uint16_t>(set->value_);
+    TileLinkList *const record = reinterpret_cast<TileLinkList *>(TileRecord::WordPool() + oldTop);
+    record->count = static_cast<uint8_t>(count);
+    record->marker = 0xFD;
+    record->head = static_cast<uint16_t>(set->value_);
     if (count > 0) {
-        const uint32_t *const ids = reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(set) + 8);
-        uint16_t *const out = reinterpret_cast<uint16_t *>(record + 4);
         for (int32_t k = 0; k < count; ++k)
-            out[k] = static_cast<uint16_t>(ids[k]);
+            record->entries[k] = static_cast<uint16_t>(set->ids_[k]);
     }
     return record;
 }
@@ -377,28 +372,28 @@ CC_CDECL void S4R_TileLinks_AddWord(uint32_t index, uint32_t value)
 
 CC_CDECL void S4R_TileLinks_Release(void *list)
 {
-    game::map::TileLinks::Release(static_cast<uint8_t *>(list));
+    game::map::TileLinks::Release(static_cast<game::map::TileLinkList *>(list));
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
 CC_CDECL void S4R_TileLinks_ReleaseEntries(void *list)
 {
-    game::map::TileLinks::ReleaseEntries(static_cast<uint8_t *>(list));
+    game::map::TileLinks::ReleaseEntries(static_cast<game::map::TileLinkList *>(list));
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
 CC_CDECL void S4R_TileLinks_AddEntries(void *list)
 {
-    game::map::TileLinks::AddEntries(static_cast<uint8_t *>(list));
+    game::map::TileLinks::AddEntries(static_cast<game::map::TileLinkList *>(list));
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
 CC_CDECL bool S4R_TileLinks_RemoveEntry(void *list, uint32_t value)
 {
-    const bool removed = game::map::TileLinks::RemoveEntry(static_cast<uint8_t *>(list), value);
+    const bool removed = game::map::TileLinks::RemoveEntry(static_cast<game::map::TileLinkList *>(list), value);
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return removed;
@@ -406,7 +401,7 @@ CC_CDECL bool S4R_TileLinks_RemoveEntry(void *list, uint32_t value)
 
 CC_CDECL void S4R_TileLinks_AppendEntry(void *list, uint32_t value)
 {
-    game::map::TileLinks::AppendEntry(static_cast<uint8_t *>(list), value);
+    game::map::TileLinks::AppendEntry(static_cast<game::map::TileLinkList *>(list), value);
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -420,12 +415,12 @@ CC_CDECL void S4R_TileLinks_RemoveFromRecord(uint32_t index, uint32_t value)
 
 CC_CDECL uint8_t *S4R_TileLinks_Create(const void *source)
 {
-    return game::map::TileLinks::Create(*static_cast<const game::map::TileLinks::Source *>(source));
+    return reinterpret_cast<uint8_t *>(game::map::TileLinks::Create(*static_cast<const game::map::TileLinks::Source *>(source)));
 }
 
 CC_CDECL bool S4R_TileLinks_ReplaceEntry(void *list, uint32_t value, uint16_t replacement)
 {
-    return game::map::TileLinks::ReplaceEntry(static_cast<uint8_t *>(list), value, replacement);
+    return game::map::TileLinks::ReplaceEntry(static_cast<game::map::TileLinkList *>(list), value, replacement);
 }
 
 CC_CDECL int32_t S4R_TileLinks_FindFreeRun(int32_t words)
@@ -446,7 +441,7 @@ CC_CDECL int32_t S4R_TileLinks_AllocateWords(int32_t count)
 
 CC_CDECL uint8_t *S4R_TileLinks_AllocateLinks(uint32_t count)
 {
-    uint8_t *const record = game::map::TileLinks::AllocateLinks(count);
+    uint8_t *const record = reinterpret_cast<uint8_t *>(game::map::TileLinks::AllocateLinks(count));
     S4R_NO_TAIL_JUMP();
     return record;
 }
@@ -474,7 +469,7 @@ CC_CDECL void S4R_TileLinks_ResetPools()
 /* 0x51EAC0 (cdecl, one stack argument, plain ret; returns the record): thunk to TileLinks::CreateFromSet */
 CC_CDECL uint8_t *S4R_TileLinks_CreateFromSet(const void *set)
 {
-    uint8_t *const record = game::map::TileLinks::CreateFromSet(static_cast<const game::map::TileIdSet *>(set));
+    uint8_t *const record = reinterpret_cast<uint8_t *>(game::map::TileLinks::CreateFromSet(static_cast<const game::map::TileIdSet *>(set)));
     S4R_NO_TAIL_JUMP();
     return record;
 }

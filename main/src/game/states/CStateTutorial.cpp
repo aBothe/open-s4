@@ -115,8 +115,8 @@ bool CStateTutorial::StartTutorial(int index)
         BBSupportTracePrintF(3, "Tutorial Map '%s' not found!", path);
         return true;
     }
-    char *gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
-    if (gs[0x360] == 1 || gs[0x361] == 1) {
+    ::game::CGameSettings *gs = ::game::CGameSettings::Current();
+    if (gs->m_editorMap == 1 || gs->m_campaignMap == 1) {
         ShowTutorialError();
         BBSupportTracePrintF(3, "Tutorial Map '%s' is not a Release Map!", path);
         engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
@@ -129,13 +129,13 @@ bool CStateTutorial::StartTutorial(int index)
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
-    char *net = (char *)NewNetGame();
-    gs        = reinterpret_cast<char *>(::game::CGameSettings::Current());
-    *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
-    for (unsigned i = 0; i < *(unsigned *)(gs + 0x58); i++)
+    ::game::net::CNetGame *net = static_cast<::game::net::CNetGame *>(NewNetGame());
+    gs        = ::game::CGameSettings::Current();
+    gs->m_sessionPlayerCount = gs->m_playerCount;
+    for (unsigned i = 0; i < static_cast<unsigned>(gs->m_sessionPlayerCount); i++)
         ::game::CGameSettings::Current()->m_1a0[i] = 0;
-    net = (char *)::game::net::CNetGame::Current();
-    ::game::CGameSettings::Current()->m_address[0] = net[0xC] ? S4R_CGameHost_LocalAddress(reinterpret_cast<::game::net::CGameHost *>(*(void **)(net + 8))) : 0x0100007F;
+    net = ::game::net::CNetGame::Current();
+    ::game::CGameSettings::Current()->m_address[0] = net->usesNetwork ? S4R_CGameHost_LocalAddress(static_cast<::game::net::CGameHost *>(net->host)) : 0x0100007F;
     ::game::CGameSettings::Current()->m_gameMode = 4;
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_sessionPlayerCount, NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);

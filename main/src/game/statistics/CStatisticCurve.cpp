@@ -1,5 +1,5 @@
-/* game/statistics/CStatisticCurve.cpp - the curve code of the statistic graph bodies 0x5687D0, 0x569E20 and 0x56B600. The x87 chains
-   repeat the original instructions (the truncation is the game's _ftol). */
+/* game/statistics/CStatisticCurve.cpp - the curve code of the statistic graph bodies 0x5687D0, 0x569E20 and 0x56B600. The float steps
+   round as the original's x87 chains do (util/Ftol.hpp). */
 #include "s4.h"
 #include "game/statistics/CStatisticCurve.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -10,7 +10,6 @@
 
 namespace game::statistics {
 
-#define X87_CALL_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory"
 
 namespace {
 
@@ -20,53 +19,30 @@ const float &AxisMarkStep() { static const float value = 0x1.4000000000000p+4f; 
 
 // Origin (inferred): compiler-generated from ordinary C++: fld and _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
 // Float to int: _ftol truncation
+/* fld dword [value]; call _ftol */
 int32_t Truncate(const float &value)
 {
-    int32_t result;
-    __asm__ volatile("flds   %[value]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[result]\n\t"
-                     : [result] "=m"(result)
-                     : [value] "m"(value), [ftol] "m"(kFtol)
-                     : X87_CALL_CLOBBERS);
-    return result;
+    return util::TruncateToInt(value);
 }
 
 } /* namespace */
 
 // Origin (inferred): compiler-generated from ordinary C++: fld/fsub/fild/fmul chains with _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
 // Float to int: _ftol truncation
-/* (height - 1) - value * yScale */
+/* (height - 1) - value * yScale: fld [height]; fsub [1.0]; fild [value]; fmul [yScale]; fsubp st(1), st; call _ftol */
 int32_t CStatisticCurve::ValueY(int32_t value) const
 {
-    int32_t result;
-    __asm__ volatile("flds   %[height]\n\t"
-                     "fsubs  %[one]\n\t"
-                     "fildl  %[value]\n\t"
-                     "fmuls  %[scale]\n\t"
-                     ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st */
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[result]\n\t"
-                     : [result] "=m"(result)
-                     : [height] "m"(*height), [one] "m"(One()), [value] "m"(value), [scale] "m"(*yScale), [ftol] "m"(kFtol)
-                     : X87_CALL_CLOBBERS);
-    return result;
+    const float bottom = *height - One();
+    const float rise   = static_cast<float>(static_cast<double>(value) * *yScale);
+    return util::TruncateToInt(bottom - rise);
 }
 
 // Origin (inferred): compiler-generated from ordinary C++: fld/fsub/fild/fmul chains with _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
 // Float to int: _ftol truncation
-/* column * xScale */
+/* column * xScale: fild [column]; fmul [xScale]; call _ftol */
 int32_t CStatisticCurve::ColumnX(int32_t column) const
 {
-    int32_t result;
-    __asm__ volatile("fildl  %[column]\n\t"
-                     "fmuls  %[scale]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[result]\n\t"
-                     : [result] "=m"(result)
-                     : [column] "m"(column), [scale] "m"(*xScale), [ftol] "m"(kFtol)
-                     : X87_CALL_CLOBBERS);
-    return result;
+    return util::TruncateToInt(static_cast<float>(static_cast<double>(column) * *xScale));
 }
 
 void CStatisticCurve::WriteLabel(int32_t value) const
@@ -106,26 +82,15 @@ void CStatisticCurve::Draw(bool labelFirst, const float *fit)
 {
     const int32_t first = *newest;
     if (fit != nullptr) {
-        __asm__ volatile("flds   %[height]\n\t"
-                         "fsubs  %[one]\n\t"
-                         "fdivs  %[fit]\n\t"
-                         "fstps  %[scale]\n\t"
-                         : [scale] "=m"(*yScale)
-                         : [height] "m"(*height), [one] "m"(One()), [fit] "m"(*fit)
-                         : "st", "memory");
+        /* fld [height]; fsub [1.0]; fdiv [fit]; fstp [yScale] */
+        *yScale = (*height - One()) / *fit;
     }
     const int32_t value = Value(first);
     if (labelFirst)
         WriteLabel(value);
     int32_t prevY = ValueY(value);
-    int32_t prevX;
-    __asm__ volatile("flds   %[scale]\n\t"
-                     "fmuls  %[column]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[result]\n\t"
-                     : [result] "=m"(prevX)
-                     : [scale] "m"(*xScale), [column] "m"(FirstColumn()), [ftol] "m"(kFtol)
-                     : X87_CALL_CLOBBERS);
+    /* fld [xScale]; fmul [15.0]; call _ftol */
+    int32_t prevX = util::TruncateToInt(*xScale * FirstColumn());
 
     /* the newest sample down to 0, then the older half of the ring from the end; the column goes on from 15 */
     int32_t column = 15;

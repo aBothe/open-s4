@@ -26,6 +26,19 @@ exe it reads). Exe addresses are compiled in as they are. Support for the unpatc
 | 7 | UCRT only, linked dynamically: no import of `msvcrt.dll` or `msvcp60.dll` (minimum Windows 7 with KB2999226, or Windows 10) | done (2026-12-30) |
 | DLLs | Replace the game's own DLLs, smallest first | open: see "Engine DLLs" |
 
+## What stays of the base address machinery
+
+Nothing in the program depends on an address of `S4_Main.exe`. Three things from the time when it did are kept:
+
+- **Link base 0x10000000** (`build.cmd`, `CMakeLists.txt`): no code needs it. A stray address of the original exe
+  (0x400000 up) then faults at once instead of hitting this program, which the default base would allow.
+- **`tools/patch_pe.ps1`**: the process properties of the original that the rebuilt code was written against: no DEP, no
+  dynamic base, 1 MB stack, not large-address-aware, and
+  subsystem version 4.0 (a newer one changes the window border metrics).
+- **`kHooks`** (`main/src/GameStart.cpp`): the list of rebuilt functions with their original addresses. The program
+  does not read it: it is compiled only by `build.cmd checks` (`S4R_HOOK_TABLE`), for `tools/checkrets.py` and
+  `tools/independence.py`. The product build leaves it out and drops unused code (5.7 MB to 4.3 MB).
+
 ## What is still taken from the exe
 
 `python -I tools/independence.py <S4_Main.exe>` counts it in the built `S4Rebuild.exe`: every distinct address of

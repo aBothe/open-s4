@@ -6,16 +6,6 @@
 #include "s4.h"
 #include "game/CellWordTable.hpp"
 
-namespace {
-
-/* the word tables of the exe (guesses of their use; the values are read as they are) */
-uint16_t WordAt(uint32_t offset, uint32_t index) /* a word of the vehicles' owner tables, from a byte offset */
-{
-    return reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(&game::simulation::OwnerTables::Instance()) + offset)[index];
-}
-
-} /* namespace */
-
 uint32_t CC_CDECL S4R_LookupCellWord(uint32_t row, uint32_t col, uint32_t flag)
 {
     /* the original: ecx = col + 6 * row; the index I = 3 * ecx */
@@ -23,10 +13,11 @@ uint32_t CC_CDECL S4R_LookupCellWord(uint32_t row, uint32_t col, uint32_t flag)
     uint32_t index = cell * 3u;
     if (flag != 0) {
         /* ecx = 3 * cell + flag, the word of table 0x731F14 */
-        return WordAt(0x1Cu, index + flag);
+        return game::simulation::OwnerTables::Instance().counters[index + flag];
     }
     /* the word of 0x731EF8 at I + 15, plus the word of 0x731F18 at I */
-    uint32_t first = WordAt(0x00u, index + 15u);
-    uint32_t second = WordAt(0x20u, index);
+    /* 0x731EF8 + 2 * (I + 15) is counters[I + 1], 0x731F18 + 2 * I is counters[I + 2] */
+    uint32_t first = game::simulation::OwnerTables::Instance().counters[index + 1u];
+    uint32_t second = game::simulation::OwnerTables::Instance().counters[index + 2u];
     return first + second;
 }

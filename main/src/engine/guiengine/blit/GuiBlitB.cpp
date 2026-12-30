@@ -1,32 +1,25 @@
 /* GuiBlitB.cpp - the three blit routines of GuiEngine2 (0x18801BD0, 0x18801DA0, 0x18801F70), transcribed instruction by
- * instruction from the listing as GNU inline asm (Intel syntax) in naked functions. The stack frames, the pushal/popal
- * blocks, the register use, the globals at their absolute addresses and the ret (cdecl, the caller pops the arguments)
- * are those of the original. The comment after each instruction is its address in GuiEngine2.dll.
+ * instruction from the listing. The two grey blitters are GNU inline asm (Intel syntax) in naked functions: their stack
+ * frames, pushal/popal blocks, register use, scratch globals and ret (cdecl, the caller pops the arguments) are those of
+ * the original, and the comment after each instruction is its address in GuiEngine2.dll. FrameRect16 is C++.
  */
 #include "engine/guiengine/blit/GuiRampTables.hpp"
 #include "engine/guiengine/blit/GuiBlitB.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 
-/* The scratch words of the two grey blitters and FrameRect16: the asm stores its arguments and running values here, as the original does in its own
+/* The scratch words of the two grey blitters: the asm stores its arguments and running values here, as the original does in its own
  * data (the original address is in each comment). C names, so that the asm can use them. */
 extern "C" {
 __attribute__((used)) int32_t S4RGui_Rle555GreyDst; /* 0x1880B574 */
 __attribute__((used)) int32_t S4RGui_Rle555GreyPalette; /* 0x1880B578 */
-__attribute__((used)) int32_t S4RGui_FrameX0; /* 0x1880B580 */
 __attribute__((used)) int32_t S4RGui_Rle565GreyStride; /* 0x1880B594 */
 __attribute__((used)) int32_t S4RGui_Rle555GreySpare; /* 0x1880B5A4 */
 __attribute__((used)) int32_t S4RGui_Rle555GreyStream; /* 0x1880B5A8 */
-__attribute__((used)) int32_t S4RGui_FrameY1; /* 0x1880B5B0 */
 __attribute__((used)) int32_t S4RGui_Rle565GreyDst; /* 0x1880B5FC */
 __attribute__((used)) int32_t S4RGui_Rle565GreyStream; /* 0x1880B608 */
 __attribute__((used)) int32_t S4RGui_Rle565GreySpare; /* 0x1880B61C */
-__attribute__((used)) int32_t S4RGui_FrameBase; /* 0x1880B628 */
-__attribute__((used)) int32_t S4RGui_FrameY0; /* 0x1880B6B4 */
 __attribute__((used)) int32_t S4RGui_Rle565GreyWidth; /* 0x1880B6B8 */
 __attribute__((used)) int32_t S4RGui_Rle555GreyWidth; /* 0x1880B6E4 */
-__attribute__((used)) uint16_t S4RGui_FrameColour; /* 0x1880B6EC */
-__attribute__((used)) int32_t S4RGui_FrameXEnd; /* 0x1880B6F8 */
-__attribute__((used)) int32_t S4RGui_FrameStride; /* 0x1880B718 */
 __attribute__((used)) int32_t S4RGui_Rle565GreyPalette; /* 0x1880B730 */
 __attribute__((used)) int32_t S4RGui_Rle555GreyStride; /* 0x1880B7B0 */
 }
@@ -362,76 +355,98 @@ __attribute__((naked)) void GuiBlitB::BlitRle565Grey(const uint16_t *palette, co
  *   +0x14 y0 -> 0x1880B6B4; +0x18 xEnd -> 0x1880B6F8; +0x1C y1 -> 0x1880B5B0; +0x20 colour (word) -> 0x1880B6EC.
  *   Row y0 is filled from x0 to xEnd (both inclusive); rows y0+1 .. y1 get their first and last pixel; row y1 is filled
  *   from x0+1 to xEnd. With y1 == y0 only the first row is written.
- */
-__attribute__((naked)) void GuiBlitB::FrameRect16(uint8_t *dstBase, int32_t stride, int32_t x0, int32_t y0, int32_t xEnd, int32_t y1, uint16_t colour)
+ *
+ * Listing (the Frame* names are its scratch words 0x1880B580..0x1880B718, which only this routine uses):
+ *   18801F70  push ebp
+ *   18801F71  mov ebp, esp
+ *   18801F73  mov eax, dword [ebp + 0x14]
+ *   18801F76  mov ecx, dword [ebp + 0x1c]
+ *   18801F79  mov edx, dword [ebp + 0x10]
+ *   18801F7C  mov dword [FrameY0], eax
+ *   18801F81  mov eax, dword [ebp + 0x18]
+ *   18801F84  mov dword [FrameY1], ecx
+ *   18801F8A  mov ecx, dword [ebp + 0xc]
+ *   18801F8D  mov dword [FrameX0], edx
+ *   18801F93  mov dx, word [ebp + 0x20]
+ *   18801F97  mov dword [FrameXEnd], eax
+ *   18801F9C  mov eax, dword [ebp + 8]
+ *   18801F9F  push ebx
+ *   18801FA0  push esi
+ *   18801FA1  push edi
+ *   18801FA2  mov dword [FrameStride], ecx
+ *   18801FA8  mov word [FrameColour], dx
+ *   18801FAF  mov dword [FrameBase], eax
+ *   18801FB4  pushal
+ *   18801FB5  mov edi, dword [FrameBase]
+ *   18801FBB  mov eax, dword [FrameY0]
+ *   18801FC0  imul eax, dword [FrameStride]
+ *   18801FC7  add edi, eax
+ *   18801FC9  add edi, dword [FrameX0]
+ *   18801FCF  mov cx, word [FrameColour]
+ *   18801FD6  add edi, dword [FrameX0]
+ *   18801FDC  mov ebx, edi
+ *   18801FDE  mov esi, edi
+ *   18801FE0  mov eax, dword [FrameXEnd]
+ *   18801FE5  sub eax, dword [FrameX0]
+ *   18801FEB  add esi, eax
+ *   18801FED  add esi, eax
+ *   FR_18801fef:
+ *   18801FEF  mov word [edi], cx
+ *   18801FF2  add edi, 2
+ *   18801FF5  cmp edi, esi
+ *   18801FF7  jle FR_18801fef
+ *   18801FF9  mov edi, ebx
+ *   18801FFB  mov edx, dword [FrameY1]
+ *   18802001  sub edx, dword [FrameY0]
+ *   18802007  je FR_18802028
+ *   FR_18802009:
+ *   18802009  add esi, dword [FrameStride]
+ *   1880200F  add edi, dword [FrameStride]
+ *   18802015  mov word [edi], cx
+ *   18802018  mov word [esi], cx
+ *   1880201B  dec edx
+ *   1880201C  jg FR_18802009
+ *   FR_1880201e:
+ *   1880201E  add edi, 2
+ *   18802021  mov word [edi], cx
+ *   18802024  cmp edi, esi
+ *   18802026  jl FR_1880201e
+ *   FR_18802028:
+ *   18802028  popal
+ *   18802029  pop edi
+ *   1880202A  pop esi
+ *   1880202B  pop ebx
+ *   1880202C  pop ebp
+ *   1880202D  ret */
+void GuiBlitB::FrameRect16(uint8_t *dstBase, int32_t stride, int32_t x0, int32_t y0, int32_t xEnd, int32_t y1, uint16_t colour)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n\t"
-        "push ebp\t# 18801f70\n\t"
-        "mov ebp, esp\t# 18801f71\n\t"
-        "mov eax, dword ptr [ebp + 0x14]\t# 18801f73\n\t"
-        "mov ecx, dword ptr [ebp + 0x1c]\t# 18801f76\n\t"
-        "mov edx, dword ptr [ebp + 0x10]\t# 18801f79\n\t"
-        "mov dword ptr [_S4RGui_FrameY0], eax\t# 18801f7c\n\t"
-        "mov eax, dword ptr [ebp + 0x18]\t# 18801f81\n\t"
-        "mov dword ptr [_S4RGui_FrameY1], ecx\t# 18801f84\n\t"
-        "mov ecx, dword ptr [ebp + 0xc]\t# 18801f8a\n\t"
-        "mov dword ptr [_S4RGui_FrameX0], edx\t# 18801f8d\n\t"
-        "mov dx, word ptr [ebp + 0x20]\t# 18801f93\n\t"
-        "mov dword ptr [_S4RGui_FrameXEnd], eax\t# 18801f97\n\t"
-        "mov eax, dword ptr [ebp + 8]\t# 18801f9c\n\t"
-        "push ebx\t# 18801f9f\n\t"
-        "push esi\t# 18801fa0\n\t"
-        "push edi\t# 18801fa1\n\t"
-        "mov dword ptr [_S4RGui_FrameStride], ecx\t# 18801fa2\n\t"
-        "mov word ptr [_S4RGui_FrameColour], dx\t# 18801fa8\n\t"
-        "mov dword ptr [_S4RGui_FrameBase], eax\t# 18801faf\n\t"
-        "pushal\t# 18801fb4\n\t"
-        "mov edi, dword ptr [_S4RGui_FrameBase]\t# 18801fb5\n\t"
-        "mov eax, dword ptr [_S4RGui_FrameY0]\t# 18801fbb\n\t"
-        "imul eax, dword ptr [_S4RGui_FrameStride]\t# 18801fc0\n\t"
-        "add edi, eax\t# 18801fc7\n\t"
-        "add edi, dword ptr [_S4RGui_FrameX0]\t# 18801fc9\n\t"
-        "mov cx, word ptr [_S4RGui_FrameColour]\t# 18801fcf\n\t"
-        "add edi, dword ptr [_S4RGui_FrameX0]\t# 18801fd6\n\t"
-        "mov ebx, edi\t# 18801fdc\n\t"
-        "mov esi, edi\t# 18801fde\n\t"
-        "mov eax, dword ptr [_S4RGui_FrameXEnd]\t# 18801fe0\n\t"
-        "sub eax, dword ptr [_S4RGui_FrameX0]\t# 18801fe5\n\t"
-        "add esi, eax\t# 18801feb\n\t"
-        "add esi, eax\t# 18801fed\n\t"
-        "FR_18801fef:\n\t"
-        "mov word ptr [edi], cx\t# 18801fef\n\t"
-        "add edi, 2\t# 18801ff2\n\t"
-        "cmp edi, esi\t# 18801ff5\n\t"
-        "jle FR_18801fef\t# 18801ff7\n\t"
-        "mov edi, ebx\t# 18801ff9\n\t"
-        "mov edx, dword ptr [_S4RGui_FrameY1]\t# 18801ffb\n\t"
-        "sub edx, dword ptr [_S4RGui_FrameY0]\t# 18802001\n\t"
-        "je FR_18802028\t# 18802007\n\t"
-        "FR_18802009:\n\t"
-        "add esi, dword ptr [_S4RGui_FrameStride]\t# 18802009\n\t"
-        "add edi, dword ptr [_S4RGui_FrameStride]\t# 1880200f\n\t"
-        "mov word ptr [edi], cx\t# 18802015\n\t"
-        "mov word ptr [esi], cx\t# 18802018\n\t"
-        "dec edx\t# 1880201b\n\t"
-        "jg FR_18802009\t# 1880201c\n\t"
-        "FR_1880201e:\n\t"
-        "add edi, 2\t# 1880201e\n\t"
-        "mov word ptr [edi], cx\t# 18802021\n\t"
-        "cmp edi, esi\t# 18802024\n\t"
-        "jl FR_1880201e\t# 18802026\n\t"
-        "FR_18802028:\n\t"
-        "popal\t# 18802028\n\t"
-        "pop edi\t# 18802029\n\t"
-        "pop esi\t# 1880202a\n\t"
-        "pop ebx\t# 1880202b\n\t"
-        "pop ebp\t# 1880202c\n\t"
-        "ret\t# 1880202d\n\t"
-        ".att_syntax prefix\n\t"
-        :
-        :
-        : "memory", "cc");
+    uint32_t left = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dstBase)) +
+                    static_cast<uint32_t>(y0) * static_cast<uint32_t>(stride) + 2u * static_cast<uint32_t>(x0);
+    uint32_t right = left + 2u * static_cast<uint32_t>(xEnd - x0);
+    const auto put = [colour](uint32_t address) { *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(address)) = colour; };
+
+    /* the top row, at least one pixel */
+    uint32_t pixel = left;
+    do {
+        put(pixel);
+        pixel += 2;
+    } while (static_cast<int32_t>(pixel) <= static_cast<int32_t>(right));
+
+    int32_t rows = static_cast<int32_t>(static_cast<uint32_t>(y1) - static_cast<uint32_t>(y0));
+    if (rows == 0)
+        return;
+    /* the sides; with y1 < y0 one row, as in the original */
+    do {
+        right += static_cast<uint32_t>(stride);
+        left += static_cast<uint32_t>(stride);
+        put(left);
+        put(right);
+    } while (rows-- > 1);
+    /* the bottom row */
+    do {
+        left += 2;
+        put(left);
+    } while (static_cast<int32_t>(left) < static_cast<int32_t>(right));
 }
 
 } /* namespace engine::guiengine::blit */

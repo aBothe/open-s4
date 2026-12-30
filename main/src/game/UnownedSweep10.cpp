@@ -1,4 +1,8 @@
 /* UnownedSweep10.cpp - original functions of S4_Main.exe that no class owns (sweep 10); see UnownedSweep10.hpp */
+#include "msvc6_vector.h"
+#include "game/unowned/UnownedObject578D00.hpp"
+#include "game/unowned/UnownedObject57E100.hpp"
+#include "game/unowned/UnownedObject589130.hpp"
 #include "game/UnownedSweep10.hpp"
 
 namespace game {
@@ -8,21 +12,15 @@ namespace {
 
 /* 0x5AFEF6 (cdecl, one argument: the block; ret 0; returns eax of its own free call): the game's operator delete wrapper */
 
-/* Reads or writes the dword at a byte offset of an object whose type is not known yet. */
-uint32_t &DwordAt(void *object, uintptr_t offset)
-{
-    return *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + offset);
-}
-
-/* 0x594270 / 0x5942A0 body: the original calls the free wrapper with the block at + 4, then stores 0 to + 4, + 8 and + 0xC.
+/* 0x594270 / 0x5942A0 body (the layout is that of a msvc6 vector): the original calls the free wrapper with the block at + 4, then stores 0 to + 4, + 8 and + 0xC.
    The stored value of eax is the zero of the last xor, so the thunks return 0. */
 void ReleaseAndZeroBody(void *object)
 {
-    uint32_t block = DwordAt(object, 4);
-    msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(block)));
-    DwordAt(object, 4) = 0;
-    DwordAt(object, 8) = 0;
-    DwordAt(object, 0xC) = 0;
+    msvc6::Vector<uint8_t> *vector = static_cast<msvc6::Vector<uint8_t> *>(object);
+    msvc6::OperatorDelete(vector->first);
+    vector->first = nullptr;
+    vector->last = nullptr;
+    vector->end = nullptr;
 }
 
 } /* namespace */
@@ -45,10 +43,10 @@ uint32_t CC_CDECL S4R_ReturnsConstant_5719C0()
     return 0x366;
 }
 
-/* 0x578D00 (thiscall; ret 0; returns al = byte at this + 0x4AD). The object is not known: the offset stays a literal. */
+/* 0x578D00 (thiscall; ret 0; returns al = byte at this + 0x4AD). The class of the object is not known. */
 uint8_t CC_THISCALL S4R_ByteAt4AD_578D00(void *self)
 {
-    return *(static_cast<uint8_t *>(self) + 0x4AD);
+    return static_cast<UnownedObject578D00 *>(self)->byte4AD;
 }
 
 /* 0x57CD00 (ret 0; returns al = 1). */
@@ -66,14 +64,13 @@ uint8_t CC_CDECL S4R_ReturnsTrue_57CD10()
 /* 0x57E100 (thiscall; ret 0; returns eax = dword at this + 0x10). */
 uint32_t CC_THISCALL S4R_DwordAt10_57E100(void *self)
 {
-    return DwordAt(self, 0x10);
+    return static_cast<UnownedObject57E100 *>(self)->field10;
 }
 
 /* 0x589130 (thiscall; ret 0): eax = (dword at this + 0x2C) -> dword at + 0xC, and 0x20. */
 uint32_t CC_THISCALL S4R_FlagThroughPointer_589130(void *self)
 {
-    void *inner = reinterpret_cast<void *>(static_cast<uintptr_t>(DwordAt(self, 0x2C)));
-    return DwordAt(inner, 0xC) & 0x20;
+    return static_cast<UnownedObject589130 *>(self)->target->flags & 0x20;
 }
 
 /* 0x5811F0 (two stack arguments; ret 8; returns eax = the first argument). Table entry: (id, function, data, 0) at 0x665784. */

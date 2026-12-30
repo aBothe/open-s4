@@ -2,6 +2,7 @@
 #ifndef S4R_CTEXTMSGHANDLER_HPP
 #define S4R_CTEXTMSGHANDLER_HPP
 
+#include "engine/IEngineEventHandler.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "msvc6_vector.h"
@@ -25,10 +26,10 @@ bool CC_STDCALL S4R_CTextMsgHandler_HandleEvent(void *self, engine::CEvn_Event *
 namespace game {
 /* The message line's event handler (RTTI CTextMsgHandler, vtable slot 0 = HandleEvent). The object is the global at
    Globals().object; it holds only the vptr (4 bytes). The rest of the class is static: the message line functions. */
-class CTextMsgHandler final {
+class CTextMsgHandler final : public engine::IEngineEventHandler {
 public:
     /* vtable slot 0, stdcall with the object as the first stack argument, ret 8 (0x4F61C0) */
-    virtual bool CC_STDCALL HandleEvent(engine::CEvn_Event *ev);
+    uint8_t CC_STDCALL HandleEvent(engine::CEvn_Event &event) override;
     /* the global object, the visible messages and the tick count (0x7D20E0 to 0x7D272B); the owner is not named */
     struct State {
         uint32_t object[2];

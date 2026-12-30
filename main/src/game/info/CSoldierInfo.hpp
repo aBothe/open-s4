@@ -51,6 +51,9 @@ public:
     int32_t value8C;                   /* +0x8C */
     int32_t value90;                   /* +0x90 */
     int32_t value94;                   /* +0x94 */
+
+    /* the eleven rows from leftRows to fixedRowB (+0x08 to +0x8C) as one list; the index is not range checked */
+    game::GuiPercentRow &RowAt(uint32_t index) { return (leftRows + 0)[index]; }
 };
 
 static_assert(sizeof(CSoldierInfo) == CSoldierInfo::kSize, "CSoldierInfo is 0x98 bytes");

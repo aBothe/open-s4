@@ -60,7 +60,7 @@ static_assert(offsetof(CFileEx, mappedView) == 0x48, "mappedView");
 #define FILEEX_H            "..\\BaseLib\\Include\\FileEx.h"
 
 /* the IFileEx subobject of a CFileEx (at +0x50): the `void *` base the thunks below take */
-inline void *FileEx_Base(io::CFileEx *f) { return reinterpret_cast<char *>(f) + 0x50; }
+inline void *FileEx_Base(io::CFileEx *f) { return static_cast<io::IFileEx *>(f); }
 
 /* CFileEx.cpp: the hook thunks; the `base` argument is the IFileEx subobject (FileEx_Base) */
 void     CC_THISCALL S4R_CFileEx_Open(void *base, const msvc6::MsvcString *name, int mode, bool map, const char *file, int line);

@@ -4,15 +4,15 @@
  * @details
  *   The start of the game (S4R_RunGame), the log, the crash logger and kHooks[]: every rebuilt function as {address in
  *   S4_Main.exe, the first 5 bytes there, the replacement, a name}. Nothing is patched with the table: tools\checkrets.py and
- *   tools\independence.py read it from the built exe.
+ *   tools\independence.py read it from build\S4Rebuild-checks.exe (build.cmd checks).
  */
 
 /*
  * GameStart.cpp - the start of the game, the log, the crash logger and the table of rebuilt functions.
  *
- * S4Rebuild.exe is the process; S4_Main.exe is only read as data (engine/ExeFile) and never runs. The engine DLLs that are
- * not rebuilt are hooked here. kHooks is constant data and must not need a dynamic initializer: a C++ initializer of this
- * program would run before the game's start-up.
+ * S4Rebuild.exe is the process; S4_Main.exe is only read as data (engine/ExeFile) and never runs. Nothing is hooked or
+ * patched. kHooks is constant data and must not need a dynamic initializer: a C++ initializer of this program would run
+ * before the game's start-up.
  */
 #include <float.h>
 #include <process.h>
@@ -892,10 +892,12 @@ static void CC_CDECL S4R_EntryPoint()
 /* ---------------------------------------------------------------------- */
 /* function replacement                                                   */
 /* ---------------------------------------------------------------------- */
+/* The table is only for the checks (build.cmd checks): without it the linker leaves out the thunks it alone names. */
+#ifdef S4R_HOOK_TABLE
 namespace hooks {
 struct Hook {
     uintptr_t   original;
-    const BYTE  expected[5]; /* first bytes of the original, to refuse patching a different build */
+    const BYTE  expected[5]; /* first bytes of the original; tools\independence.py finds the table by WinMain's */
     void       *rebuilt;
     const char *name;
     bool        assumedUnused = false; /* true: the static analysis found no caller left */
@@ -7901,6 +7903,7 @@ static const hooks::Hook kHooks[] = {
 /* nothing in the program reads the table: the export keeps it, and with it the functions only it names, in the built exe */
 __asm__(".section .drectve\n\t.ascii \" -export:S4RebuildHooks,data\"\n\t.text");
 extern "C" __attribute__((used)) const hooks::Hook *const S4RebuildHooks = kHooks;
+#endif
 
 /*
  * Compatibility fix (not part of the original game):
@@ -7991,7 +7994,7 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
 
 int S4R_RunGame(const char *gameExePath)
 {
-    S4R_Log("S4Rebuild.exe runs the game in process %lu, %u rebuilt functions", GetCurrentProcessId(), (unsigned)HOOK_COUNT);
+    S4R_Log("S4Rebuild.exe runs the game in process %lu", GetCurrentProcessId());
     AddVectoredExceptionHandler(1, CrashLogger);
     /* V2.50.1516 by the TimeDateStamp of the file: the sources hold the constants of that build. The same call reads the CD
        directory (game/CCDDrive.cpp) */

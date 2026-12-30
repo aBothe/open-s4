@@ -17,8 +17,7 @@
      +0xF8  blockCursor_ the next block of the list
      +0xFC  objectId_    the id of the object Next found (0 at the end)
      +0x100 object_      the object pointer Next found (null at the end)
-   Object records (of the object table at 0x738A4C, one pointer per id): +0x14 owner in the low nibble, +0x18 the position
-   (x low word, y high word), +0x1E the id of the next object of the block chain (a word), +0x20 the kind in the high nibble.
+   The objects (of the object table at 0x738A4C, one pointer per id) are ObjectBase; nextId chains a block's objects.
    The block table at 0x820324 has nine words per block: the word at 9 * block + team is subtracted from the one at 9 * block.
    The head id of a block's chain is the word at 0x9A4690 + 20 * block. */
 #ifndef S4R_GAME_MAP_BLOCKOBJECTCURSOR_HPP
@@ -26,6 +25,8 @@
 
 #include "msvc6.h"
 #include "game/map/BlockList.hpp"
+
+namespace game::simulation { class ObjectBase; }
 
 namespace game::map {
 
@@ -44,7 +45,7 @@ public:
     BlockList &Blocks() { return *reinterpret_cast<BlockList *>(this); }
 
     /* the object Next found (null at the end) */
-    uint8_t *Object() const { return object_; }
+    game::simulation::ObjectBase *Object() const { return object_; }
 
 private:
     [[maybe_unused]] uint8_t blockBytes_[0xE0];   /* +0x00: the BlockList, read through Blocks() */
@@ -56,7 +57,7 @@ private:
     uint32_t kindMask_;          /* +0xF4 */
     uint32_t blockCursor_;       /* +0xF8 */
     uint32_t objectId_;          /* +0xFC */
-    uint8_t *object_;            /* +0x100 */
+    game::simulation::ObjectBase *object_; /* +0x100 */
 };
 
 /* the fields are private, so only the total size is asserted here; the field offsets are commented at their declarations */

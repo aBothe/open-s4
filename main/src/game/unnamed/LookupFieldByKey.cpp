@@ -2,6 +2,7 @@
  * @file LookupFieldByKey.cpp
  * @brief game::unnamed::LookupFieldByKey (LookupFieldByKey.hpp): a sorted-list search whose result is a dword of a record.
  */
+#include "game/unowned/UnownedObject488750.hpp"
 #include "s4.h"
 #include "game/unnamed/LookupFieldByKey.hpp"
 
@@ -16,7 +17,7 @@ uint32_t LookupFieldByKey(void *self, uint32_t key, uint32_t secondArgument)
 {
     using namespace game::ecosector::supply;
 
-    CSupplyKindTable &table = *reinterpret_cast<CSupplyKindTable *>(static_cast<uint8_t *>(self) + 4);
+    CSupplyKindTable &table = static_cast<::game::unowned::UnownedObject488750 *>(self)->table;
     const int kind = static_cast<int>(key);
 
     /* lower_bound of the table (0x48E520 in the exe) */

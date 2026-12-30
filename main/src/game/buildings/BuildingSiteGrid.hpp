@@ -11,7 +11,7 @@ namespace game::buildings {
    level there). CBuildingSiteRole keeps the slot number at +0x180; its release (0x42C600) clears the slot. */
 struct BuildingSiteGrid {
     uint8_t used;                 /* +0 */
-    uint8_t targetHeight[32][32]; /* +1: [y][x], the site's position at [15][15]; row and column 31 are not used */
+    uint8_t targetHeight[32][32]; /* +1: [x][y], the site's position at [15][15]; row and column 31 are not used */
 };
 
 static_assert(sizeof(BuildingSiteGrid) == 0x401, "BuildingSiteGrid is 0x401 bytes");

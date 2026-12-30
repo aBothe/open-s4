@@ -5,6 +5,8 @@ rem then linked with zig's MinGW tools (no Visual Studio or Windows SDK needed).
 rem Needs "zig" on PATH, or the "ziglang" Python package (pip install ziglang).
 rem Overrides: ZIG (command that runs zig), ZIGLIB (zig's lib folder), PYTHON (python with ziglang).
 rem build.cmd        the product (main\src only)
+rem build.cmd checks build\S4Rebuild-checks.exe for tools\checkrets.py, tools\independence.py and the debugger: with the table
+rem                  of rebuilt functions (S4R_HOOK_TABLE), symbols (.pdb) and no dead-code removal
 rem build.cmd test   the same plus the tests in main\test (S4R_TESTS, added per file by tools\compile.ps1; the main\src objects are shared with the product): the tests run from the game when
 rem                  their env var is set (S4REBUILD_ENCTEST=1, ...); see tools\test\ for the scripts that run them
 rem
@@ -13,6 +15,12 @@ setlocal
 cd /d "%~dp0"
 set TESTS=0
 if /i "%~1"=="test" set TESTS=1
+set CHECKS=0
+if /i "%~1"=="checks" set CHECKS=1
+set EXE=build\S4Rebuild.exe
+rem -s: without debug information the linker leaves out what nothing uses
+set LINKEXTRA=-s -Wl,--gc-sections
+if "%CHECKS%"=="1" (set EXE=build\S4Rebuild-checks.exe& set LINKEXTRA=)
 
 :main
 call :findTools || exit /b 1
@@ -21,7 +29,7 @@ call :compileGame || exit /b 1
 call :compileDependencies || exit /b 1
 call :linkGame || exit /b 1
 del /q build\*.lib 2>nul
-if "%TESTS%"=="1" (echo Built build\S4Rebuild.exe with the tests) else (echo Built build\S4Rebuild.exe)
+if "%TESTS%"=="1" (echo Built %EXE% with the tests) else (echo Built %EXE%)
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
@@ -52,7 +60,7 @@ rem Compiler and linker flags
 rem -Wno-unnecessary-virtual-specifier: a final class that introduces the slots of an original vtable declares them virtual
 rem -Wno-invalid-offsetof: the layout asserts use offsetof on classes with virtual functions (not standard-layout);
 rem the offsets are what the game uses, and the asserts still fail the build when they move.
-set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec -Wno-unnecessary-virtual-specifier ^
+set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec -Wno-unnecessary-virtual-specifier ^
  -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
  %S4R_DEFINES% -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 rem The vendored Lua library (C): its own flags, warnings off (README.S4R.md)
@@ -73,7 +81,7 @@ rem ----------------------------------------------------------------------------
 rem The game code and Lua
 :compileGame
 rem every .cpp under main\src (and main\test with "build.cmd test"), several at a time: tools\compile.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\compile.ps1 -Zig "%ZIG%" -Tests %TESTS% || exit /b 1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\compile.ps1 -Zig "%ZIG%" -Tests %TESTS% -Checks %CHECKS% || exit /b 1
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
@@ -91,9 +99,9 @@ rem The icon and version resource (launcher\launcher.rc) holds the commit; build
 rem LineDDA is not in Zig's gdi32 import library
 %ZIG% dlltool -m i386 -d main\imports\gdi32.def -l build\obj\gdi32_game.lib || exit /b 1
 %ZIG% rc /:auto-includes none /i build\generated /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
-%ZIG% c++ %LDFLAGS% -Wl,--subsystem,windows -Wl,--image-base=0x10000000 -o build\S4Rebuild.exe @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\launcher.res ^
+%ZIG% c++ %LDFLAGS% -Wl,--subsystem,windows -Wl,--image-base=0x10000000 %LINKEXTRA% -o %EXE% @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\launcher.res ^
     build\obj\gdi32_game.lib ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32 -lshell32 || exit /b 1
 rem the header fields of S4_Main.exe that the linker does not set (no DEP, 1 MB stack, not large-address-aware)
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch_pe.ps1 -Path build\S4Rebuild.exe || exit /b 1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch_pe.ps1 -Path %EXE% || exit /b 1
 exit /b 0

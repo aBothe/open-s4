@@ -3,9 +3,9 @@
  * @brief the Lua command 0x484500 of S4_Main.exe (namespace game::script; declared in ScriptNumberCommands.hpp)
  * @details
  *   One number argument x. When 1.0 <= x <= 10000.0 one draw of the shared game random is taken and the result is
- *   _ftol(r * (1/65536) * x), where r is the high word of the new seed; otherwise the result is 0. The product is computed
- *   in x87 extended precision in the original's order (fild r, fmul by the float 1/65536, fmul by x), so the inline asm
- *   below keeps that, and the truncation is the CRT's _ftol (0x5B043E) as in the original. A NaN fails both tests, as in the
+ *   _ftol(r * (1/65536) * x), where r is the high word of the new seed; otherwise the result is 0. The original computes it
+ *   on the x87 stack (fild r, fmul by the float 1/65536, fmul by x, _ftol at 0x5B043E); ScaledRoll rounds each step as
+ *   that does. A NaN fails both tests, as in the
  *   original. The result is pushed with lua_pushnumber; the eax after the push is returned, as in ScriptNumberCommands.cpp.
  *
  *   The shared random is the state object whose pointer is at 0xA32A04 (game::CGameClock::Current): its count is the dword at
@@ -87,24 +87,12 @@ const float kRandomScale = 1.52587890625e-05f; /* 1/65536, the float at 0x5D6534
 const double kLowerLimit = 1.0;                /* the double at 0x5D6540 */
 const double kUpperLimit = 10000.0;            /* the double at 0x5D6538 */
 
-#define S4R_ROLL_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory"
-
-/* _ftol(r * (1/65536) * x), with the product in x87 extended precision as the original computes it (fild, fmul, fmul, call
-   _ftol). The value is below 10000, so the low dword of the 64-bit result is the number. */
+/* _ftol(r * (1/65536) * x); each product is rounded to single precision toward zero, as the game's control word has it
+ * (the value is below 10000):  fld qword [x]; fild qword [r]; fmul dword [1/65536]; fmulp st(1), st; call _ftol */
 int32_t ScaledRoll(double x, uint32_t r)
 {
-    const int64_t wide = static_cast<int64_t>(r);
-    int32_t result;
-    __asm__ volatile("fldl    %[x]\n\t"
-                     "fildll  %[wide]\n\t"
-                     "fmuls   %[scale]\n\t"
-                     "fmulp   %%st, %%st(1)\n\t"
-                     "calll   *%[ftol]\n\t"
-                     "movl    %%eax, %[result]\n\t"
-                     : [result] "=m"(result)
-                     : [x] "m"(x), [wide] "m"(wide), [scale] "m"(kRandomScale), [ftol] "m"(kFtol)
-                     : S4R_ROLL_X87_CLOBBERS);
-    return result;
+    const float share = static_cast<float>(static_cast<double>(r) * kRandomScale);
+    return util::TruncateToInt(static_cast<float>(x * share));
 }
 
 /* selects the holder, pushes the value and returns the Lua state pointer (the eax after lua_pushnumber) */

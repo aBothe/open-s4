@@ -71,8 +71,6 @@ public:
         return static_cast<int>(this->CDiggerRole::Kind());
     } /* 18 */
 
-    /* 0x6E803D: the cell table of the search: index = the step of the walk */
-    static uint8_t *CellTable() { return game::buildings::CBuildingLists::ByteAt(0x30BD); }
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::diggerRole; } /* the role's type id (slot 0) */
     /* 0x4475C0 (thiscall, no arguments; ret 0; returns this): the constructor. The ISettlerRole constructor 0x4586C0,
        then the vtable 0x5C6BBC and the word +0x2C and the byte +0x2E cleared */
@@ -140,7 +138,7 @@ public:
     CDiggerRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* the word at +0x2C: the height the settler's cell must reach. LogicUpdate's state 16 and WalkStep take it from the walk
-       table (CellTable and the site's grid); LevelSiteCell moves the cell's height towards it. Not named by ISettlerRole
+       table (the site's grid, CBuildingLists::SiteGrid); LevelSiteCell moves the cell's height towards it. Not named by ISettlerRole
        (its +0x2C is a union member). */
     uint16_t &TargetHeight();
 

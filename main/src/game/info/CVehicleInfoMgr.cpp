@@ -26,6 +26,8 @@ namespace {
 alignas(4) uint8_t kVehicleInfoMgrStorage[sizeof(CVehicleInfoMgr)] = {};
 
 /* the records of the list (0x5CAC38 of the original, 23 dwords each) */
+static_assert(sizeof(game::simulation::VehicleTypeData) == CVehicleInfoMgr::kRecordDwords * sizeof(uint32_t), "a record");
+
 constexpr uint32_t kRecords[11][CVehicleInfoMgr::kRecordDwords] = {
     {5, 1, 2, 1, 10, 4, 8, 1, 2, 6, 8192, 6, 250, 2, 50, 2, 85, 0, 2, 10, 2, 40, 0},
     {5, 1, 2, 1, 10, 4, 8, 1, 2, 6, 8192, 6, 250, 2, 50, 3, 85, 0, 2, 10, 0, 0, 0},
@@ -92,15 +94,15 @@ void CVehicleInfoMgr::Init(uint8_t force, uint8_t loadFile) {
     }
     *flag = 1;
 
-    auto *table = reinterpret_cast<uint32_t *>(&game::simulation::VehicleTypeData::At(0));
+    game::simulation::VehicleTypeData *const table = &game::simulation::VehicleTypeData::At(0);
     memset(table, 0, kTableDwords * sizeof(uint32_t));
 
     for (const InfoNode &entry : kNodes) {
         const InfoNode *const node = &entry;
         uint32_t index = node->d + 6u * node->c;
-        uint32_t *record = table + kRecordDwords * index;
+        game::simulation::VehicleTypeData *const record = table + index;
         memcpy(record, node->p, kRecordDwords * sizeof(uint32_t));
-        reinterpret_cast<uint8_t *>(record)[0x58] = 1;
+        record->present58 = 1;
     }
 
     if (loadFile == 0) {

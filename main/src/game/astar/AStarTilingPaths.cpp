@@ -10,6 +10,7 @@
  * length, [0x10] the ring index, [0x14..] the ring, [0x54] a flag byte. The globals are the goal tile (0x81FE10), the goal
  * position (0x81FE2C) and the start tile (0x81FE38). The tile positions and flags are the map's tables (AStarTilingCosts.cpp).
  */
+#include "game/astar/PathResult.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
@@ -20,8 +21,9 @@ namespace game::astar {
 
 namespace {
 
-inline uint32_t &O32(uint8_t *out, unsigned off) { return *reinterpret_cast<uint32_t *>(out + off); }
-inline uint8_t &O8(uint8_t *out, unsigned off) { return *(out + off); }
+/* out is a PathResult; its dwords are read and written unsigned */
+inline PathResult &Result(uint8_t *out) { return *reinterpret_cast<PathResult *>(out); }
+inline uint32_t &Unsigned(int32_t &value) { return reinterpret_cast<uint32_t &>(value); }
 
 inline game::map::MapPosition TilePosAt(unsigned tile)
 {
@@ -33,22 +35,22 @@ inline unsigned ParentOf(uint8_t *cand, unsigned tile) { return *reinterpret_cas
 /* the ring entry of a step: count, then the position */
 inline void RingAdd(uint8_t *out, game::map::MapPosition pos)
 {
-    O8(out, 0x54) = O32(out, 0xC) < 0x10 ? 1 : 0;
-    O32(out, 8) = O32(out, 8) + 1;
-    O32(out, 0xC) = (O32(out, 0xC) < 0x10 ? 1u : 0u) + O32(out, 0xC);
-    O32(out, 0x10) = (O32(out, 0x10) + 1) & 0xF;
-    O32(out, 0x14 + O32(out, 0x10) * 4) = pos;
+    reinterpret_cast<uint8_t &>(Result(out).unknown54) = Unsigned(Result(out).count) < 0x10 ? 1 : 0;
+    Unsigned(Result(out).unknown08) = Unsigned(Result(out).unknown08) + 1;
+    Unsigned(Result(out).count) = (Unsigned(Result(out).count) < 0x10 ? 1u : 0u) + Unsigned(Result(out).count);
+    Unsigned(Result(out).ring) = (Unsigned(Result(out).ring) + 1) & 0xF;
+    Result(out).entries[Unsigned(Result(out).ring)] = pos;
 }
 
 /* the endless-loop result of the default construct */
 void EndlessDefault(uint8_t *out, const char *message)
 {
     S4R_Trace(message);
-    O32(out, 0) = 0xFFFFFFFF;
-    O32(out, 8) = 0;
-    O32(out, 0xC) = 0;
-    O32(out, 0x10) = 0xF;
-    O8(out, 0x54) = 0;
+    Unsigned(Result(out).unknown00) = 0xFFFFFFFF;
+    Unsigned(Result(out).unknown08) = 0;
+    Unsigned(Result(out).count) = 0;
+    Unsigned(Result(out).ring) = 0xF;
+    reinterpret_cast<uint8_t &>(Result(out).unknown54) = 0;
 }
 
 }
@@ -57,13 +59,13 @@ void EndlessDefault(uint8_t *out, const char *message)
 int CC_FASTCALL PathDefaultConstruct(uint8_t *cand, uint8_t *out)
 {
     unsigned goal = AStarTiling::GoalTile();
-    O32(out, 8) = 1;
-    O32(out, 0xC) = 1;
-    O32(out, 0x10) = 0;
-    O32(out, 0) = AStarTiling::GoalPosition();
-    O32(out, 0x14) = O32(out, 0);
-    O32(out, 4) = *reinterpret_cast<uint32_t *>(cand + goal * 8);
-    O8(out, 0x54) = 1;
+    Unsigned(Result(out).unknown08) = 1;
+    Unsigned(Result(out).count) = 1;
+    Unsigned(Result(out).ring) = 0;
+    Unsigned(Result(out).unknown00) = AStarTiling::GoalPosition();
+    Result(out).entries[0] = Unsigned(Result(out).unknown00);
+    Unsigned(Result(out).cost) = *reinterpret_cast<uint32_t *>(cand + goal * 8);
+    reinterpret_cast<uint8_t &>(Result(out).unknown54) = 1;
 
     unsigned edi = ParentOf(cand, goal);
     unsigned start = AStarTiling::StartTile();
@@ -90,13 +92,13 @@ int CC_FASTCALL PathGoalOnly(uint8_t *cand, uint8_t *out)
     unsigned goal = AStarTiling::GoalTile();
     uint32_t rec = *reinterpret_cast<uint32_t *>(cand + goal * 8);
     uint32_t pos = AStarTiling::GoalPosition();
-    O32(out, 0) = pos;
-    O32(out, 0x14) = pos;
-    O32(out, 8) = 1;
-    O32(out, 0xC) = 1;
-    O32(out, 0x10) = 0;
-    O32(out, 4) = rec;
-    O8(out, 0x54) = 1;
+    Unsigned(Result(out).unknown00) = pos;
+    Result(out).entries[0] = pos;
+    Unsigned(Result(out).unknown08) = 1;
+    Unsigned(Result(out).count) = 1;
+    Unsigned(Result(out).ring) = 0;
+    Unsigned(Result(out).cost) = rec;
+    reinterpret_cast<uint8_t &>(Result(out).unknown54) = 1;
     return 2;
 }
 
@@ -137,13 +139,13 @@ int CC_FASTCALL PathCoastConstruct(uint8_t *cand, uint8_t *out)
         }
     }
     const uint32_t pos = TilePosAt(tile);
-    O32(out, 0x10) = 0;
-    O32(out, 4) = 0;
-    O32(out, 8) = 1;
-    O32(out, 0xC) = 1;
-    O32(out, 0) = pos;
-    O32(out, 0x14) = pos;
-    O8(out, 0x54) = 1;
+    Unsigned(Result(out).ring) = 0;
+    Unsigned(Result(out).cost) = 0;
+    Unsigned(Result(out).unknown08) = 1;
+    Unsigned(Result(out).count) = 1;
+    Unsigned(Result(out).unknown00) = pos;
+    Result(out).entries[0] = pos;
+    reinterpret_cast<uint8_t &>(Result(out).unknown54) = 1;
     return 1;
 }
 
@@ -153,13 +155,13 @@ int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
 {
     unsigned goal = AStarTiling::GoalTile();
     uint32_t goalPos = AStarTiling::GoalPosition();
-    O32(out, 8) = 1;
-    O32(out, 0xC) = 1;
-    O32(out, 0x10) = 0;
-    O32(out, 0) = goalPos;
-    O32(out, 0x14) = goalPos;
-    O32(out, 4) = *reinterpret_cast<uint32_t *>(cand + goal * 8);
-    O8(out, 0x54) = 1;
+    Unsigned(Result(out).unknown08) = 1;
+    Unsigned(Result(out).count) = 1;
+    Unsigned(Result(out).ring) = 0;
+    Unsigned(Result(out).unknown00) = goalPos;
+    Result(out).entries[0] = goalPos;
+    Unsigned(Result(out).cost) = *reinterpret_cast<uint32_t *>(cand + goal * 8);
+    reinterpret_cast<uint8_t &>(Result(out).unknown54) = 1;
 
     unsigned edi = ParentOf(cand, goal);
     unsigned start = AStarTiling::StartTile();
@@ -188,9 +190,9 @@ int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
             return 0;
         }
     }
-    if (static_cast<int>(O32(out, 0xC)) > 2) {
-        O32(out, 0xC) = O32(out, 0xC) - 1;
-        O32(out, 0x10) = (O32(out, 0x10) - 1) & 0xF;
+    if (static_cast<int>(Unsigned(Result(out).count)) > 2) {
+        Unsigned(Result(out).count) = Unsigned(Result(out).count) - 1;
+        Unsigned(Result(out).ring) = (Unsigned(Result(out).ring) - 1) & 0xF;
     }
     return 1;
 }

@@ -27,8 +27,7 @@ namespace game::ecosector {
 
 uint32_t CEcoSector::PushToKindQueue(uint32_t id, uint32_t kind)
 {
-    msvc6::DequeRecord<uint16_t> *const rec =
-        reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(static_cast<uintptr_t>(kindQueues.begin) + static_cast<uintptr_t>(kind) * 0x30u);
+    msvc6::DequeRecord<uint16_t> *const rec = &KindQueue(kind);
     const uint16_t word = static_cast<uint16_t>(id);
 
     rec->PushBack(word);

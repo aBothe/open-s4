@@ -27,8 +27,9 @@ namespace game::buildings {
 struct CBuildingLists {
     static CBuildingLists &Instance() { return s_instance; }
     static CBuildingLists s_instance; /* 0x6E4F80 in the exe; a variable of the rebuild now */
-    /* the byte at an offset from the object, for code that indexes past a member as the original does */
-    static uint8_t *ByteAt(uint32_t offset) { return reinterpret_cast<uint8_t *>(&s_instance) + offset; }
+    /* the grid of a site by its number over all players (CBuildingSiteRole::gridSlot + 30 * player). Not range checked, as in
+       the original: a gridSlot of -1 with player 0 gives the grid before the first one. */
+    static BuildingSiteGrid &SiteGrid(int32_t slot) { return (&s_instance.siteGrids[0][0])[slot]; }
 
     static constexpr int kPlayers = 9;            /* player 0 is none */
     static constexpr int kBuildingTypes = 83;

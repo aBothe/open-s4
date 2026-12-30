@@ -1,6 +1,6 @@
 """Count the functions of S4_Main.exe that have no hook, and the bytes they take.
 
-usage: python tools/unhooked.py S4_Main.exe build/S4Rebuild.exe funcs.txt [list.txt]
+usage: python tools/unhooked.py S4_Main.exe build/S4Rebuild-checks.exe funcs.txt [list.txt]
   funcs.txt: tools\\ghidra.ps1 Funcs.java <log> <funcs.txt> 0x401000 0x5C0000
   list.txt:  optional output, one line per unhooked function: address, bytes, kind
 

@@ -1,5 +1,5 @@
 /*
- * MiniMap.cpp - see MiniMap.hpp. The x87 chains are inline asm: the callers set the rounding mode (chop), which fistp
+ * MiniMap.cpp - see MiniMap.hpp. The x87 chains are inline asm (UpdateScale is C++): the callers set the rounding mode (chop), which fistp
  * and the float stores follow.
  */
 #include "s4.h"
@@ -78,22 +78,12 @@ int32_t MiniMap::ScaleToPixels(int32_t value, float scale, float bias)
 void MiniMap::UpdateScale()
 {
     const int32_t mapSize = LayerMapSize();
-    /* fild size; fld st(0); fmul 1/160; fst 39F9C; fmul 8; fstp 39FA0 (the product is not reloaded between) */
-    __asm__ volatile("fildl  %[n]\n\t"
-                     "fmuls  %[k]\n\t"
-                     "fsts   %[cells]\n\t"
-                     "fmuls  %[eight]\n\t"
-                     "fstps  %[block]\n\t"
-                     : [cells] "=m"(CellsPerPixel()), [block] "=m"(Scale39FA0())
-                     : [n] "m"(mapSize), [k] "m"(OneOver160()), [eight] "m"(Eight())
-                     : "st", "memory");
+    /* fild size; fld st(0); fmul 1/160; fst 39F9C; fmul 8; fstp 39FA0 (the product is not reloaded between; the factor 8
+     * commutes with the rounding, so the stored float times 8 is the same value) */
+    CellsPerPixel() = static_cast<float>(static_cast<double>(mapSize) * static_cast<double>(OneOver160()));
+    Scale39FA0() = CellsPerPixel() * Eight();
     /* fld 160; fdiv st(1) (= 160 / size; the size is exact in st(1)); fstp 39F98 */
-    __asm__ volatile("flds   %[width]\n\t"
-                     "fidivl %[n]\n\t"
-                     "fstps  %[scale]\n\t"
-                     : [scale] "=m"(PixelsPerCell())
-                     : [width] "m"(Width160()), [n] "m"(mapSize)
-                     : "st", "memory");
+    PixelsPerCell() = static_cast<float>(static_cast<double>(Width160()) / static_cast<double>(mapSize));
 }
 
 /* 0x18C119D0 */

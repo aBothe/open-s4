@@ -110,13 +110,13 @@ void CPlayerStatisticGraph::Draw(const Panel &panel)
 
         CStatisticArchive &archive = CStatisticArchive::Instance();
         const int32_t shown = mode; /* the mode is read once, before the loop over the players */
-        const uint8_t *table = nullptr;
+        const int32_t *table = nullptr;
         const int32_t *newest = nullptr;
         const int32_t *samples = nullptr;
         switch (shown) {
-        case 0: table = archive.tableA; newest = &archive.head0C; samples = &archive.head10; break;
-        case 1: table = archive.tableB; newest = &archive.head20; samples = &archive.head24; break;
-        case 2: table = archive.tableC; newest = &archive.head34; samples = &archive.head38; break;
+        case 0: table = &archive.tableA[0][0][0]; newest = &archive.head0C; samples = &archive.head10; break;
+        case 1: table = &archive.tableB[0][0][0]; newest = &archive.head20; samples = &archive.head24; break;
+        case 2: table = &archive.tableC[0][0][0]; newest = &archive.head34; samples = &archive.head38; break;
         }
         if (table != nullptr && *newest >= 0) {
             for (int32_t i = 0; i < playerCount; ++i) {
@@ -128,7 +128,7 @@ void CPlayerStatisticGraph::Draw(const Panel &panel)
                 CStatisticCurve curve;
                 curve.color = engine::IGfxEngine::ConvertRgbToHicol(rgb[0], rgb[1], rgb[2]);
                 curve.white = white;
-                curve.table = reinterpret_cast<const int32_t *>(table);
+                curve.table = table;
                 curve.newest = newest;
                 curve.samples = samples;
                 curve.series = &series;
@@ -188,13 +188,8 @@ void CPlayerStatisticGraph::RedrawRescaled(const Panel &panel)
 {
     const float height = *panel.height;
     const float one = kOneFloat;
-    __asm__ __volatile__("flds %1\n\t"
-                         "fsubs %2\n\t"
-                         "fdivs %3\n\t"
-                         "fstps %0"
-                         : "=m"(yScale)
-                         : "m"(height), "m"(one), "m"(largest)
-                         : "cc", "memory");
+    /* fld [height]; fsub [1.0]; fdiv [largest]; fstp [yScale] */
+    yScale = (height - one) / largest;
     char buf[0x40];
     /* ftol (truncation toward zero) of the largest value */
     const int32_t value = static_cast<int32_t>(largest);

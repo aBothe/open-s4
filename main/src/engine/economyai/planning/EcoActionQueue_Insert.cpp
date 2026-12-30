@@ -62,40 +62,24 @@ void LowerSecondaryLimit(EcoActionQueue *queue, const EcoOwnerNode *candidate)
         queue->secondaryLimit = limit;
 }
 
-/* calls 0x198019A0 (node, maximize = entry's count, mode = entry's cursor) and, on the x87 stack, compares it with *best:
- * keeps it (returns 1, *best updated) when it is below and the entry asks for the lowest (count 0), or when it is not below
- * and the count is exactly 1. An unordered compare counts as below. */
-__attribute__((naked)) uint8_t CC_CDECL ScoreAndKeepIfBetter(EcoActionQueue *queue, EcoKeyedListNode *node,
-                                                             const EcoCandidateEntry *entry, double *best)
+/* calls 0x198019A0 (node, maximize = entry's count, mode = entry's cursor) and compares the result with *best: keeps it
+ * (returns 1, *best updated) when it is below and the entry asks for the lowest (count 0), or when it is not below and the
+ * count is exactly 1. An unordered compare counts as below. Listing (cdecl; queue, node, entry, best):
+ *   eax = entry; push [eax+8]; push [eax+4]; push node; ecx = queue; call 0x198019A0; edx = best; fcom qword [edx];
+ *   fnstsw ax; test ah, 1; eax = [entry+4]; jne below; cmp eax, 1; je keep; jmp drop
+ *   below: test eax, eax; jne drop
+ *   keep: fstp qword [edx]; al = 1; ret
+ *   drop: fstp st0; eax = 0; ret */
+uint8_t ScoreAndKeepIfBetter(EcoActionQueue *queue, EcoKeyedListNode *node, const EcoCandidateEntry *entry, double *best)
 {
-    __asm__ __volatile__(
-        "movl 12(%esp), %eax\n\t"
-        "pushl 8(%eax)\n\t"
-        "pushl 4(%eax)\n\t"
-        "pushl 16(%esp)\n\t"
-        "movl 16(%esp), %ecx\n\t"
-        "calll s4r_EcoActionQueue_ScoreKeyedNode\n\t"
-        "movl 16(%esp), %edx\n\t"
-        "fcoml (%edx)\n\t"
-        "fnstsw %ax\n\t"
-        "testb $1, %ah\n\t"
-        "movl 12(%esp), %eax\n\t"
-        "movl 4(%eax), %eax\n\t"
-        "jne 1f\n\t"
-        "cmpl $1, %eax\n\t"
-        "je 2f\n\t"
-        "jmp 3f\n"
-        "1:\n\t"
-        "testl %eax, %eax\n\t"
-        "jne 3f\n"
-        "2:\n\t"
-        "fstpl (%edx)\n\t"
-        "movb $1, %al\n\t"
-        "retl\n"
-        "3:\n\t"
-        "fstp %st(0)\n\t"
-        "xorl %eax, %eax\n\t"
-        "retl\n\t");
+    /* the mode argument is the raw word of the list's cursor */
+    const int32_t mode = static_cast<int32_t>(reinterpret_cast<uintptr_t>(entry->nodes.cursor));
+    const double score = S4R_EcoActionQueue_ScoreKeyedNode(queue, node, entry->nodes.count, mode);
+    const bool below = !(score >= *best);
+    if (below ? entry->nodes.count != 0 : entry->nodes.count != 1)
+        return 0;
+    *best = score;
+    return 1;
 }
 
 static_assert(offsetof(EcoCandidateEntry, nodes) + offsetof(EcoNodeList, count) == 4, "the maximize word of the entry");

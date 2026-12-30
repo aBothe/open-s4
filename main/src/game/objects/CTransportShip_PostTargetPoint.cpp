@@ -2,6 +2,7 @@
    The name is a guess. The point is the position of the secondary target: for state 1 the object of objectIdAC, for state 2 the object of
    objectIdA8, each taken at +0x4C when it is of kind 8; otherwise targetPoint. Then CCart::PostPositionEvent runs with x = the low word and
    y = the high word, the two ids are swapped, ArmCargoDrain runs and drainCargoRequested is set. */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/objects/CTransportShip.hpp"
 #include "game/objects/CCart.hpp"
@@ -11,13 +12,13 @@
 namespace {
 
 /* the point at +0x4C of the object with the id, when the object is of kind 8; otherwise the original reads the dword at address 0x4C
-   (an access violation). The read goes through the address arithmetic, so a null object faults at 0x4C as the original does. */
+   (an access violation). There is no null test, so a null object faults at 0x4C as the original does. */
 uint32_t PointOfKindEightObject(uint32_t id)
 {
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (object == nullptr || static_cast<uint8_t>(object->kind) != 8u)
         object = nullptr;
-    return *reinterpret_cast<volatile uint32_t *>(reinterpret_cast<uintptr_t>(object) + 0x4Cu);
+    return static_cast<uint32_t>(static_cast<const volatile game::simulation::CBuilding *>(object)->point4C);
 }
 
 } /* namespace */

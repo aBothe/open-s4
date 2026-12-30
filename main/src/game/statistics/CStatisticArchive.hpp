@@ -46,9 +46,9 @@ public:
     int32_t     head38;      /* +0x38: 0x10 */
     int32_t     head3C;      /* +0x3C: 0xF0 */
     int32_t     head40;      /* +0x40: 0 */
-    uint8_t     tableA[0x6E40]; /* +0x44: the first big table (zeroed by the constructor, saved by Save) */
-    uint8_t     tableB[0x6E40]; /* +0x6E84: the second big table */
-    uint8_t     tableC[0x6E40]; /* +0xDCC4: the third big table */
+    int32_t     tableA[9][49][16]; /* +0x44: [player][series][sample], 0x6E40 bytes (zeroed by the constructor, saved by Save) */
+    int32_t     tableB[9][49][16]; /* +0x6E84: the second big table */
+    int32_t     tableC[9][49][16]; /* +0xDCC4: the third big table */
     int32_t     tail04;      /* +0x14B04: the last block (0xC4 bytes, +0x14B04..+0x14BC8); zeroed by the constructor */
     uint8_t     tailPad08[8]; /* +0x14B08: inside the last block */
     int32_t     tail10;      /* +0x14B10: zeroed by the constructor; inside the last block */

@@ -33,6 +33,7 @@
  * The shared object list is CObjectList (last index CObjectList::LastId). The objects' own Save functions are their classes'
  * (still original).
  */
+#include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
@@ -175,10 +176,10 @@ void SaveGameWriter::SaveFlyingEntities(void *manager)
     s << (char)(' ') << (unsigned)(count) << (char)(' ');
     game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::FlyingEntity, SaveObjectCallback, &s, 1);
     for (int j = 0; j < 18; j++) {
-        s << (char)(' ') << (int)(*(int *)((char *)manager + 4 + 4 * j)) << (char)(' ');
+        s << (char)(' ') << (int)(static_cast<const game::simulation::FlyingEntityBuckets *>(manager)->heads[j]) << (char)(' ');
     }
     for (int j = 0; j < 18; j++) {
-        s << (char)(' ') << (int)(*(int *)((char *)manager + 0x4C + 4 * j)) << (char)(' ');
+        s << (char)(' ') << (int)(static_cast<const game::simulation::FlyingEntityBuckets *>(manager)->counts[j]) << (char)(' ');
     }
     const unsigned length = s.Size();
     file_->WriteChunk(0xA8, 0, length, s.Data(), 0);
@@ -238,10 +239,10 @@ void SaveGameWriter::SaveBuildings(const game::buildings::CBuildingLists &lists)
 
 /* the elements of one list: 32 records of 0x30 bytes (the count at +0x2C, a deque of unsigned shorts in blocks of 0x800:
  * the block end at +8, the current position at +0xC, the map slot at +0x10, the end at +0x1C) */
-static void WriteDequeRecords(io::stream::TextWriter &s, const char *base)
+static void WriteDequeRecords(io::stream::TextWriter &s, const msvc6::DequeRecord<uint16_t> *lists)
 {
     for (int i = 0; i < 0x20; i++) {
-        const msvc6::DequeRecord<uint16_t> *rec = (const msvc6::DequeRecord<uint16_t> *)(base + i * 0x30);
+        const msvc6::DequeRecord<uint16_t> *rec = &lists[i];
         s << (char)(' ') << (unsigned)(rec->count) << (char)(' ');
 
         uint16_t *cur = rec->begin.cur;
@@ -269,11 +270,12 @@ void SaveGameWriter::SaveMapObjects(void *manager)
     BlockInt(s, game::simulation::CObjectList::PeakId());
     BlockInt(s, game::simulation::CObjectList::NextSerial());
     BlockUint(s, game::simulation::CMapObjectMgr::LogicCrc());
-    BlockUint(s, *(uint32_t *)((char *)manager + 0x10));
+    const game::simulation::CMapObjectMgr *objects = static_cast<const game::simulation::CMapObjectMgr *>(manager);
+    BlockUint(s, objects->currentSlot);
     BlockUint(s, 0x20);
-    WriteDequeRecords(s, *(const char *const *)((char *)manager + 0x04));
+    WriteDequeRecords(s, objects->updateLists);
     BlockUint(s, 0x20);
-    WriteDequeRecords(s, *(const char *const *)((char *)manager + 0x18));
+    WriteDequeRecords(s, objects->killedLists);
     s.Put('\0');
     const unsigned length = s.Size();
     file_->WriteChunk(0xAA, 0, length, s.Data(), 0);

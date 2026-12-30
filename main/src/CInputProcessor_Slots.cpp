@@ -7,6 +7,8 @@
  *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
+#include "game/unowned/UnownedRecord426710.hpp"
+#include "msvc6_vector.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/info/SBuildingMenu.hpp"
 #include "game/RingStepTable.hpp"
@@ -126,7 +128,7 @@ static void RegisterWithFlag(uint8_t flag69, const void *fn, const void *info);
 /* the key of the good distribution: set by RegisterGoodDistributionInfo (0x4AB5E0) from the event's wParam, read by SendSupplyPriorities */
 static inline game::GoodKind &GoodDistributionKey() { return ::game::info::CGoodDistributionInfo::Instance().good; }
 /* the count of working area offsets: the dword at +0x1EC of a 848-byte building type record (0x68CFB0), see MarkWorkingAreaCells */
-static inline const int32_t &WorkingAreaOffsetCount(uint32_t row) { return *reinterpret_cast<const int32_t *>((::game::buildings::BuildingInfoAddress() + 0x1ECu) + 848u * row); }
+static inline const int32_t &WorkingAreaOffsetCount(uint32_t row) { return ::game::buildings::BuildingFootprint::At(row).workingAreaRadius; }
 /* the first word of the start/end pair of ring hi (the end word is CellOffsetTable::LastStepOfRing); the name is a guess */
 static inline const uint16_t &RingFirstWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x04u) + 4u * index); }
 /* a second step count, read as the last index of a ring loop (like CellOffsetTable::StepCount); the owner is not known */
@@ -342,7 +344,7 @@ bool CInputProcessor::SetLogicCallback(const engine::CEvn_Event &event)
 {
     /* the lParam is a pointer to an info record; its dword +4 is its type (0x1C) */
     const uint8_t *record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(event.lParam));
-    if (record != nullptr && *reinterpret_cast<const int *>(record + 4) == 0x1C) {
+    if (record != nullptr && reinterpret_cast<const ::game::unowned::UnownedRecord426710 *>(record)->type == 0x1C) {
         /* 0x426710 (cdecl, three arguments: the record, 0, the detail flag) */
         S4R_LogicRecordCommand426710(const_cast<uint8_t *>(record), 0u, infoDetailFlag);
         SetPanelRefresh(reinterpret_cast<const void *>(&S4R_LogicRecordCommand426710), record, infoDetailFlag);
@@ -3187,20 +3189,20 @@ namespace game {
 void CInputProcessor::FetchEvent(void *state, uint8_t *out)
 {
     CLogicRingBuffer *const ring = static_cast<game::states::game::CStateGame *>(state)->LogicRing();
-    const uint8_t *const entry = static_cast<const uint8_t *>(ring->TakeHeadEntry()); /* 0x4E7340 */
+    const engine::CEvn_Logic *const entry = static_cast<const engine::CEvn_Logic *>(ring->TakeHeadEntry()); /* 0x4E7340 */
     if (entry == nullptr) {
         return;
     }
-    ::new (static_cast<void *>(out)) engine::CEvn_Logic(engine::CEvn_Event::Unfilled{});
-    *reinterpret_cast<uint32_t *>(out + 0x04) = *reinterpret_cast<const uint32_t *>(entry + 0x04);
-    *reinterpret_cast<uint32_t *>(out + 0x08) = *reinterpret_cast<const uint32_t *>(entry + 0x08);
-    *reinterpret_cast<uint32_t *>(out + 0x0C) = *reinterpret_cast<const uint32_t *>(entry + 0x0C);
-    *reinterpret_cast<uint32_t *>(out + 0x10) = *reinterpret_cast<const uint32_t *>(entry + 0x10);
-    *reinterpret_cast<uint32_t *>(out + 0x14) = *reinterpret_cast<const uint32_t *>(entry + 0x14);
-    *reinterpret_cast<uint32_t *>(out + 0x18) = *reinterpret_cast<const uint32_t *>(entry + 0x18);
-    *reinterpret_cast<uint16_t *>(out + 0x1C) = *reinterpret_cast<const uint16_t *>(entry + 0x1C);
-    out[0x1E] = entry[0x1E];
-    out[0x1F] = entry[0x1F];
+    engine::CEvn_Logic *const copy = ::new (static_cast<void *>(out)) engine::CEvn_Logic(engine::CEvn_Event::Unfilled{});
+    copy->type = entry->type;
+    copy->wParam = entry->wParam;
+    copy->lParam = entry->lParam;
+    copy->extra = entry->extra;
+    __builtin_memcpy(&copy->handled, &entry->handled, 4); /* the dword: handled and the three bytes after it */
+    copy->logic18 = entry->logic18;
+    copy->logic1c = entry->logic1c;
+    copy->player = entry->player;
+    copy->pad1f = entry->pad1f;
 }
 
 } // namespace game
@@ -4897,11 +4899,11 @@ uint32_t CC_THISCALL S4R_SumMatchedSlots43DEE0(void *self, int32_t index)
    when begin is null. */
 uint32_t CC_THISCALL S4R_VectorCount420470(void *self)
 {
-    uint8_t *const v = static_cast<uint8_t *>(self);
+    const msvc6::Vector<uint32_t> *const v = static_cast<const msvc6::Vector<uint32_t> *>(self);
     uint32_t r = 0u;
-    const uint32_t begin = *reinterpret_cast<const uint32_t *>(v + 4);
+    const uint32_t begin = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(v->first));
     if (begin != 0u) {
-        const int32_t diff = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(v + 8) - begin);
+        const int32_t diff = static_cast<int32_t>(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(v->last)) - begin);
         r = static_cast<uint32_t>(diff >> 2);
     }
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0 (checkrets) */

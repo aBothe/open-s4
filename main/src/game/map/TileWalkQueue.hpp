@@ -49,19 +49,27 @@ public:
     static int32_t CountFloodMismatches(uint32_t recordIndex, uint32_t value);
 
     /* The mark bytes of the walk start at +0xD (the slots of Push start there too; the two share memory, see the open points). */
-    uint8_t *Marks() { return reinterpret_cast<uint8_t *>(this) + 0xD; }
+    uint8_t *Marks() { return marks_; }
 
     /* the layout fields are public so the offset checks below can name them */
     uint32_t key_;
     uint32_t cell_;
     uint32_t local_;
     uint8_t count_;
+#pragma pack(push, 1)
+    union {
+        uint8_t  marks_[0x240]; /* +0x0D */
+        uint32_t slots_[0x90];  /* +0x0D, unaligned as in the original */
+    };
+#pragma pack(pop)
 };
 
 static_assert(offsetof(TileWalkQueue, key_) == 0, "TileWalkQueue::key_ must sit at +0");
 static_assert(offsetof(TileWalkQueue, cell_) == 4, "TileWalkQueue::cell_ must sit at +4");
 static_assert(offsetof(TileWalkQueue, local_) == 8, "TileWalkQueue::local_ must sit at +8");
 static_assert(offsetof(TileWalkQueue, count_) == 0xC, "TileWalkQueue::count_ must sit at +0xC");
+static_assert(offsetof(TileWalkQueue, marks_) == 0xD, "TileWalkQueue::marks_ must sit at +0xD");
+static_assert(offsetof(TileWalkQueue, slots_) == 0xD, "TileWalkQueue::slots_ must sit at +0xD");
 
 } // namespace game::map
 

@@ -18,7 +18,7 @@ cdb output goes to `build\test\debug-watch.out`; the game's own log is `Exe\S4Re
 1. Make sure the game is not running (`Get-Process S4_Main,S4Rebuild`). The script refuses to start otherwise.
 2. Start: `.\tools\test\debug-watch.ps1` (add `-Build` after code changes, `-LoadSave <path>` to start from a save instead of the main menu).
 3. Tell the user to reproduce the crash by hand. Do not play the game yourself unless asked.
-4. After the crash: read `build\test\debug-watch.out` (the `FIRST-CHANCE` blocks) and the `CRASH` lines of `Exe\S4Rebuild.log`. Find the faulting module and RVA and name the function and the caller from the stack (`build\S4Rebuild.pdb` belongs to the built exe; engine DLL code with `python -I tools\disasm.py`, see `SKILL.md`).
+4. After the crash: read `build\test\debug-watch.out` (the `FIRST-CHANCE` blocks) and the `CRASH` lines of `Exe\S4Rebuild.log`. Find the faulting module and RVA and name the function and the caller from the stack (symbols: build with `build.cmd checks` and copy `build\S4Rebuild-checks.exe` over `build\S4Rebuild.exe` for the run, its `.pdb` belongs to it; the product build has none; engine DLL code with `python -I tools\disasm.py`, see `SKILL.md`).
 5. Done: `.\tools\test\debug-watch.ps1 -Stop` stops cdb, closes the game and restores `Config\*.cfg`. Always run it when the session ends; the config stays in the test state until then.
 
 ## Notes

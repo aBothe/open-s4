@@ -47,35 +47,16 @@ const float &ZoomStepFactor() { return kZoomStepFactor; }
 /* 0x56941A: xScale = 299.0 * (1/15) with one rounding to single precision (listing: fld [0x6029F8]; fmul [0x602A08]; fstp [0xA30CD8]) */
 float ProductOfFloats(float factor, float otherFactor)
 {
-    float product;
-    __asm__ __volatile__("flds %[factor]\n\t"
-                         "fmuls %[otherFactor]\n\t"
-                         "fstps %[product]\n\t"
-                         : [product] "=m"(product)
-                         : [factor] "m"(factor), [otherFactor] "m"(otherFactor)
-                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return product;
+    return factor * otherFactor;
 }
 
-/* 0x56983B and 0x56954A (zoom out, control 0x5D6 and the wheel above 10). Listing: fld largest; fmul 0.1; fsubr largest (AT&T fsubrs m32
- * is the Intel fsubr m32fp: memory minus st0, so largest - largest * 0.1); fst largest; fcomp 10.0; fnstsw ax; test ah,1 (C0: below 10).
- * The stored value and the status word are the outputs; the clamp is done in C++ with the same condition. */
+/* 0x56983B and 0x56954A (zoom out, control 0x5D6 and the wheel above 10). Listing: fld largest; fmul 0.1; fsubr largest (memory minus
+ * st0, so largest - largest * 0.1); fst largest; fcomp 10.0; fnstsw ax; test ah,1 (C0: below 10 or unordered). */
 void ZoomOutLargest(float &largest)
 {
-    float reducedLargest;
-    uint16_t statusWord;
-    __asm__ __volatile__("flds %[largest]\n\t"
-                         "fmuls %[zoomStep]\n\t"
-                         "fsubrs %[largest]\n\t"
-                         "fsts %[reducedLargest]\n\t"
-                         "fcomps %[minimum]\n\t"
-                         "fnstsw %%ax\n\t"
-                         "movw %%ax, %[statusWord]\n\t"
-                         : [reducedLargest] "=m"(reducedLargest), [statusWord] "=m"(statusWord)
-                         : [largest] "m"(largest), [zoomStep] "m"(ZoomStepFactor()), [minimum] "m"(kMinimumLargest)
-                         : "ax", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    largest = reducedLargest;
-    if ((statusWord & 0x0100u) != 0) /* C0: below 10 */
+    const float part = largest * ZoomStepFactor();
+    largest = largest - part;
+    if (!(largest >= kMinimumLargest))
         largest = kMinimumLargest;
 }
 
@@ -83,20 +64,9 @@ void ZoomOutLargest(float &largest)
  * fcomp 9999.0; fnstsw ax; test ah,0x41 (C0 or C3: not above 9999). */
 void ZoomInLargest(float &largest)
 {
-    float enlargedLargest;
-    uint16_t statusWord;
-    __asm__ __volatile__("flds %[largest]\n\t"
-                         "fmuls %[zoomStep]\n\t"
-                         "fadds %[largest]\n\t"
-                         "fsts %[enlargedLargest]\n\t"
-                         "fcomps %[maximum]\n\t"
-                         "fnstsw %%ax\n\t"
-                         "movw %%ax, %[statusWord]\n\t"
-                         : [enlargedLargest] "=m"(enlargedLargest), [statusWord] "=m"(statusWord)
-                         : [largest] "m"(largest), [zoomStep] "m"(ZoomStepFactor()), [maximum] "m"(kMaximumLargest)
-                         : "ax", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    largest = enlargedLargest;
-    if ((statusWord & 0x4100u) == 0) /* C0 or C3 clear: above 9999 */
+    const float part = largest * ZoomStepFactor();
+    largest = part + largest;
+    if (largest > kMaximumLargest)
         largest = kMaximumLargest;
 }
 

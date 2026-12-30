@@ -2,6 +2,9 @@
  * @file UnownedAccessors_Sweep1.cpp
  * @brief game::unnamed accessors, constant returns and a forwarding method of game code with no known owner (UnownedAccessors_Sweep1.hpp).
  */
+#include "game/unowned/UnownedObject404C80.hpp"
+#include "game/unowned/UnownedObject4141D0.hpp"
+#include "game/unowned/UnownedObject4075A0.hpp"
 #include "s4.h"
 #include "game/unnamed/UnownedAccessors_Sweep1.hpp"
 #include "io/CFile.hpp"
@@ -11,19 +14,16 @@ namespace game::unnamed {
 /* 0x5890D0 (thiscall, no argument; ret 0; returns eax): eax = [[self + 0x2C] + 0xC] & 0x10 */
 typedef uint32_t(CC_THISCALL *FlagWordTestFn)(void *self);
 
-/* slot 4 of a vtable, called with no stack argument */
-typedef uint32_t(CC_THISCALL *NoArgumentMethodFn)(void *self);
-
 /* 0x404C80 (thiscall; ret 0; returns eax): eax = [self + 0x58] */
 uint32_t ReadDwordAtFiftyEight(const void *self)
 {
-    return *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(self) + 0x58);
+    return static_cast<const ::game::unowned::UnownedObject404C80 *>(self)->field58;
 }
 
 /* 0x4141D0 (thiscall, one stack argument; ret 4; leaves the argument in eax) */
 uint32_t SetDwordAtOffsetTwelve(void *self, uint32_t value)
 {
-    *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0xC) = value;
+    static_cast<::game::unowned::UnownedObject4141D0 *>(self)->field0C = value;
     return value;
 }
 
@@ -56,16 +56,14 @@ bool ReturnTrue(const void *self, uint32_t ignoredFirstArgument, uint32_t ignore
 uint32_t IsFlagAtSecondBaseSet(void *self)
 {
     const FlagWordTestFn testFlagWord = reinterpret_cast<FlagWordTestFn>(&S4R_CFile_IsEof); /* 0x5890D0 */
-    const uint32_t flagWordTest = testFlagWord(static_cast<uint8_t *>(self) + 4);
+    const uint32_t flagWordTest = testFlagWord(static_cast<::game::unowned::UnownedObject4075A0 *>(self)->Second());
     return flagWordTest != 0 ? 1u : 0u;
 }
 
 /* 0x4075A0 (thiscall; no stack argument; the callee's ret is the original's): eax = [self + 4]; ecx = self + 4; jmp [eax + 0x10] */
 uint32_t ForwardThroughVtableSlotFourOfSecondBase(void *self)
 {
-    void *const vtable = *reinterpret_cast<void *const *>(static_cast<uint8_t *>(self) + 4); /* the vptr at self + 4 */
-    void *const slotFour = reinterpret_cast<void *const *>(vtable)[4];
-    return reinterpret_cast<NoArgumentMethodFn>(slotFour)(static_cast<uint8_t *>(self) + 4);
+    return static_cast<::game::unowned::UnownedObject4075A0 *>(self)->Second()->Slot4();
 }
 
 } /* namespace game::unnamed */
@@ -119,12 +117,8 @@ uint32_t CC_THISCALL S4R_IsFlagAtSecondBaseSet_4075B0(void *self)
     return value;
 }
 
-__attribute__((naked)) uint32_t CC_THISCALL S4R_ForwardThroughVtableSlotFourOfSecondBase_4075A0(void *self)
+/* mov eax, [ecx+4]; add ecx, 4; jmp dword [eax+10h] */
+uint32_t CC_THISCALL S4R_ForwardThroughVtableSlotFourOfSecondBase_4075A0(void *self)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "mov eax, dword ptr [ecx + 4]\n"
-        "add ecx, 4\n"
-        "jmp dword ptr [eax + 0x10]\n"
-        ".att_syntax\n");
+    return game::unnamed::ForwardThroughVtableSlotFourOfSecondBase(self);
 }

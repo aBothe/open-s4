@@ -18,6 +18,8 @@
 #include "game/animals/AnimalKind.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/objects/IDecoObject.hpp"
 
 namespace game::map {
 
@@ -143,31 +145,26 @@ int32_t Landscape::MaxSlopeAt(int32_t cell)
 
 namespace {
 
-/* the object table 0x738A4C: one pointer per object id. The fields read here, all of the original's records: byte +0xA (the
-   class), word +0xC (the kind), dword +0x14 (flags), byte +0x44 (a flag byte). */
-constexpr uint32_t kObjClassOffset = 0xA;
-constexpr uint32_t kObjKindOffset = 0xC;
-constexpr uint32_t kObjFlagsOffset = 0x14;
-constexpr uint32_t kObjByte44Offset = 0x44;
-
-const uint8_t *ObjectRecord(uint32_t id)
+/* the object table 0x738A4C: one pointer per object id. The fields read here are of ObjectBase: the object kind
+   ("class" below), the type and the flags; the deco objects' buildOver byte */
+const game::simulation::ObjectBase *ObjectRecord(uint32_t id)
 {
-    return static_cast<const uint8_t *>(static_cast<const void *>(game::simulation::CObjectList::Instance()[id]));
+    return game::simulation::CObjectList::Instance()[id];
 }
 
-uint8_t ObjClass(const uint8_t *rec)
+uint8_t ObjClass(const game::simulation::ObjectBase *rec)
 {
-    return rec[kObjClassOffset];
+    return static_cast<uint8_t>(rec->kind);
 }
 
-uint16_t ObjKind(const uint8_t *rec)
+uint16_t ObjKind(const game::simulation::ObjectBase *rec)
 {
-    return *reinterpret_cast<const uint16_t *>(rec + kObjKindOffset);
+    return rec->type;
 }
 
-uint32_t ObjFlags(const uint8_t *rec)
+uint32_t ObjFlags(const game::simulation::ObjectBase *rec)
 {
-    return *reinterpret_cast<const uint32_t *>(rec + kObjFlagsOffset);
+    return static_cast<uint32_t>(rec->flags);
 }
 
 /* the seven neighbour offsets 0x66E6EC (signed dx at +4i, dy at +4i+1): true when none of their cells has a flag bit of 0x7F
@@ -332,7 +329,7 @@ int32_t Landscape::DecoObjectD4To6At(int32_t x, int32_t y)
     const uint32_t id = land.ObjectStore()[y * land.Size() + x];
     if (id == 0)
         return 0;
-    const uint8_t *const rec = ObjectRecord(id);
+    const game::simulation::ObjectBase *const rec = ObjectRecord(id);
     if (ObjClass(rec) != 0x20u)
         return 0;
     const uint16_t kind = ObjKind(rec);
@@ -340,7 +337,7 @@ int32_t Landscape::DecoObjectD4To6At(int32_t x, int32_t y)
         return 0;
     if ((ObjFlags(rec) & 0x2000000u) == 0)
         return 0;
-    if (rec[kObjByte44Offset] == 0)
+    if (static_cast<uint8_t>(static_cast<const game::simulation::IDecoObject *>(rec)->buildOver) == 0)
         return 0;
     return static_cast<int32_t>(id);
 }
@@ -355,7 +352,7 @@ int32_t Landscape::DecoObjectD9At(int32_t x, int32_t y)
         return 0;
     if ((land.CellFlags()[cell] & 0x20u) != 0)
         return 0;
-    const uint8_t *const rec = ObjectRecord(id);
+    const game::simulation::ObjectBase *const rec = ObjectRecord(id);
     if (ObjClass(rec) != 0x20u)
         return 0;
     if (ObjKind(rec) != 0xD9u)
@@ -380,7 +377,7 @@ int32_t Landscape::HuntableObjectAt(int32_t x, int32_t y)
     const uint32_t id = land.CellWords()[y * land.Size() + x];
     if (id == 0)
         return 0;
-    const uint8_t *const rec = ObjectRecord(id);
+    const game::simulation::ObjectBase *const rec = ObjectRecord(id);
     if (ObjClass(rec) != 0x80u)
         return 0;
     if (game::animals::KindFlag(static_cast<int>(ObjKind(rec))) != 1)

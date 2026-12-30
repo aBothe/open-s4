@@ -49,15 +49,10 @@ namespace {
 /* The helper object of the original's getters (0x779890) and the owner table (0x7798A4) and the player's per-type tables. */
 game::ecosector::CEcoSectorManager *const kStatisticHelper = &game::ecosector::CEcoSectorManager::Instance();
 
-uint32_t &DwordAtStat(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
-
-uint32_t ReadGameDword(uintptr_t address) { return *reinterpret_cast<const uint32_t *>(address); }
-
-/* The sum of the three dwords at table + 4 * index (the three values of the original's per-player tables). */
-uint32_t SumThreeAt(uintptr_t table, uint32_t index)
+/* The sum of three consecutive values of the original's per-player tables. */
+uint32_t SumThree(const uint32_t *at)
 {
-    const uintptr_t at = table + 4u * index;
-    return ReadGameDword(at) + ReadGameDword(at + 4u) + ReadGameDword(at + 8u);
+    return at[0] + at[1] + at[2];
 }
 
 } /* namespace */
@@ -67,31 +62,32 @@ uint32_t SumThreeAt(uintptr_t table, uint32_t index)
    (index key + 67 * player), or with the flag set the getter 0x49A900 of the owner object (zero when there is none). */
 uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t refresh, uint32_t detailFlag)
 {
-    const uintptr_t kCaseTables[6] = {reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0x9FC)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA08)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA14)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA20)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA2C)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA7C))};
+    /* the first settler type of each case's three entries of CSettlers::grids[1] */
+    static constexpr uint32_t kFirstTypeOfCase[6] = {0x1D, 0x20, 0x23, 0x26, 0x29, 0x3D};
+    const uint32_t *const counts = game::simulation::CSettlers::Instance().grids[1];
     const uint8_t flagByte = static_cast<uint8_t>(detailFlag);
 
     CSettlerStatisticInfo *const record = FromExchange(source);
     if (record == nullptr) {
         return 0;
     }
-    uint8_t *const r = reinterpret_cast<uint8_t *>(record);
     const uint32_t player = game::CPlayerManager::LocalPlayer();
     const uint32_t playerIndex = 67u * player;
-    r[0x08] = flagByte;
+    record->selectFlag = flagByte;
 
     /* with the flag set: the cursor's index (0x4A1D00) and its owner object (the owner table at 0x7798A4) */
     int32_t index = 0;
-    uint8_t *owner = nullptr;
+    game::ecosector::CEcoSector *owner = nullptr;
     if (flagByte != 0) {
         index = static_cast<int32_t>(S4R_CursorIndex4A1D00());
         if (index > 0) {
-            owner = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[static_cast<uint32_t>(index)]);
+            owner = reinterpret_cast<game::ecosector::CEcoSector *>(game::ecosector::CEcoSectorManager::Instance().slots[static_cast<uint32_t>(index)]);
         }
     }
 
     for (uint32_t i = 0; i < 36; ++i) {
-        uint8_t *const entry = r + 0x28u + 8u * i;
-        const uint32_t key = DwordAtStat(entry, 0);
+        CSettlerStatisticInfo::Slot &entry = record->slots[i];
+        const uint32_t key = static_cast<uint32_t>(entry.flag);
         if (key == 0) {
             continue;
         }
@@ -102,43 +98,43 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t refresh, uint32_t
         }
         uint32_t value = 0;
         if (caseIndex < 6) {
-            value = SumThreeAt(kCaseTables[caseIndex], playerIndex);
+            value = SumThree(counts + playerIndex + kFirstTypeOfCase[caseIndex]);
         } else if (flagByte != 0) {
             if (owner != nullptr) {
-                value = static_cast<uint32_t>(S4R_CEcoSector_Word24(reinterpret_cast<game::ecosector::CEcoSector *>(owner), static_cast<int32_t>(key)));
+                value = static_cast<uint32_t>(S4R_CEcoSector_Word24(owner, static_cast<int32_t>(key)));
             }
         } else {
             value = game::ai::CAIMain::PlayerKindCounter(key + playerIndex);
         }
-        DwordAtStat(entry, 4) = value;
+        entry.value = static_cast<int32_t>(value);
     }
 
-    DwordAtStat(r, 0x0C) = static_cast<uint32_t>(S4R_CEcoSectorManager_Value(kStatisticHelper, static_cast<int>(player)));
-    DwordAtStat(r, 0x10) = static_cast<uint32_t>(S4R_CEcoSectorManager_Base(kStatisticHelper, static_cast<int>(player)));
-    DwordAtStat(r, 0x14) = DwordAtStat(r, 0x0C) - DwordAtStat(r, 0x10);
-    const uint32_t table = ReadGameDword(uintptr_t(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0x98C))) + 4u * playerIndex);
-    DwordAtStat(r, 0x1C) = static_cast<uint32_t>(S4R_CEcoSectorManager_Count(kStatisticHelper, static_cast<int>(player)));
-    DwordAtStat(r, 0x18) = table - DwordAtStat(r, 0x1C);
+    record->value54B = static_cast<int32_t>(S4R_CEcoSectorManager_Value(kStatisticHelper, static_cast<int>(player)));
+    record->numerator = static_cast<int32_t>(S4R_CEcoSectorManager_Base(kStatisticHelper, static_cast<int>(player)));
+    record->denominator = static_cast<int32_t>(static_cast<uint32_t>(record->value54B) - static_cast<uint32_t>(record->numerator));
+    const uint32_t table = counts[playerIndex + 1u];
+    record->value552 = static_cast<int32_t>(S4R_CEcoSectorManager_Count(kStatisticHelper, static_cast<int>(player)));
+    record->value551 = static_cast<int32_t>(table - static_cast<uint32_t>(record->value552));
     if (flagByte != 0) {
         uint32_t ownerValue = 0;
         if (owner != nullptr) {
-            ownerValue = static_cast<uint32_t>(S4R_CEcoSector_Word24(reinterpret_cast<game::ecosector::CEcoSector *>(owner), 1));
+            ownerValue = static_cast<uint32_t>(S4R_CEcoSector_Word24(owner, 1));
         }
         uint32_t removed = 0;
         if (index > 0) {
             removed = static_cast<uint32_t>(S4R_CEcoSectorManager_CountTakenIn(kStatisticHelper, index));
         }
-        DwordAtStat(r, 0x24) = removed;
-        DwordAtStat(r, 0x20) = ownerValue - removed;
+        record->value54D = static_cast<int32_t>(removed);
+        record->firstValue = static_cast<int32_t>(ownerValue - removed);
     } else {
-        DwordAtStat(r, 0x24) = DwordAtStat(r, 0x1C);
-        DwordAtStat(r, 0x20) = DwordAtStat(r, 0x18);
+        record->value54D = record->value552;
+        record->firstValue = record->value551;
     }
-    DwordAtStat(r, 0x04) = 0x1D;
+    record->firstDword = 0x1D;
 
     const unsigned type = static_cast<uint8_t>(refresh) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
-    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     uint32_t result = 0;
     if (events != nullptr) {
         result = events->SendAMessage(ev) ? 1u : 0u;

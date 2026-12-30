@@ -10,6 +10,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
@@ -24,8 +25,8 @@ simulation::MovingEntity *ObjectAt(uint32_t id)
     return static_cast<simulation::MovingEntity *>(simulation::CObjectList::Instance()[id]);
 }
 
-/* the list table for a cell: the record of the cell word's 20 bytes; a zero count means no list (returns null) */
-void *ListForCell(uint32_t cell, uint32_t &count)
+/* the eco sector of the cell's tile, whose words130 are the list heads; eco sector 0 means no list (returns null) */
+game::ecosector::CEcoSector *ListForCell(uint32_t cell, uint32_t &count)
 {
     const uint16_t *cells = game::map::Landscape::Get().TileIds();
     const uint16_t word = cells[cell];
@@ -45,7 +46,7 @@ void AddToCellList(game::simulation::ObjectBase *self, uint32_t ignored, uint32_
         cell = self->CellIndex();
 
     uint32_t count = 0;
-    void *table = ListForCell(cell, count);
+    game::ecosector::CEcoSector *table = ListForCell(cell, count);
     if (table == nullptr)
         return;
     const uint32_t id = self->id;
@@ -61,7 +62,7 @@ void RemoveFromCellList(game::simulation::ObjectBase *self, uint32_t ignored, ui
         cell = self->CellIndex();
 
     uint32_t count = 0;
-    void *table = ListForCell(cell, count);
+    game::ecosector::CEcoSector *table = ListForCell(cell, count);
     if (table == nullptr)
         return;
     const uint32_t id = self->id;
@@ -79,11 +80,11 @@ void RemoveIfListed(game::simulation::ObjectBase *self, uint32_t cell)
 /* 0x49A9C0 (thiscall on the table; ret 8) */
 void CellListInsertHead(void *table, uint32_t index, uint32_t id)
 {
-    uint8_t *tbl = static_cast<uint8_t *>(table);
+    game::ecosector::CEcoSector *const sector = static_cast<game::ecosector::CEcoSector *>(table);
     simulation::MovingEntity *obj = ObjectAt(id);
     obj->previousListId = 0;
 
-    uint16_t *head = reinterpret_cast<uint16_t *>(tbl + 0x130) + index;
+    uint16_t *head = &sector->words130[index];
     const uint16_t oldHead = *head;
     if (oldHead != 0)
         ObjectAt(oldHead)->previousListId = static_cast<uint16_t>(id);
@@ -97,7 +98,7 @@ void CellListInsertHead(void *table, uint32_t index, uint32_t id)
 void CellListRemove(void *table, uint32_t index, uint32_t id)
 {
     (void)index;
-    uint8_t *tbl = static_cast<uint8_t *>(table);
+    game::ecosector::CEcoSector *const sector = static_cast<game::ecosector::CEcoSector *>(table);
     simulation::MovingEntity *obj = ObjectAt(id);
     const uint16_t prev = obj->previousListId;
     const uint16_t next = obj->nextListId;
@@ -106,7 +107,7 @@ void CellListRemove(void *table, uint32_t index, uint32_t id)
         ObjectAt(prev)->nextListId = next;
     } else {
         const uint32_t slot = obj->EntitySlot15();
-        *(reinterpret_cast<uint16_t *>(tbl + 0x130) + slot) = next;
+        sector->words130[slot] = next;
     }
 
     if (next != 0)

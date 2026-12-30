@@ -96,26 +96,13 @@ float OffsetFloat(int32_t position, int32_t offset, const float &scale)
 /* fild a; fstp dword: the integer as a float (exact for the sizes and positions of the draw) */
 float IntToFloat(int32_t value)
 {
-    float result;
-    __asm__ __volatile__("fildl  %[v]\n\t"
-                         "fstps  %[r]\n\t"
-                         : [r] "=m"(result)
-                         : [v] "m"(value)
-                         : "st", "memory");
-    return result;
+    return static_cast<float>(value);
 }
 
-/* fild a; fcomp b (float): the status word; C0 (0x100 in ah) is set when a < b or unordered */
-uint16_t CompareIntWithFloat(int32_t a, float b)
+/* fild a; fcomp b (float); fnstsw; test C0 (0x100): a < b, or unordered */
+bool IsBelow(int32_t a, float b)
 {
-    uint16_t status;
-    __asm__ __volatile__("fildl  %[a]\n\t"
-                         "fcomps %[b]\n\t"
-                         "fnstsw %[s]\n\t"
-                         : [s] "=m"(status)
-                         : [a] "m"(a), [b] "m"(b)
-                         : "st", "memory");
-    return status;
+    return !(static_cast<double>(a) >= static_cast<double>(b));
 }
 
 /* fild a; fadd b (float); fild c; fcompp: the status word of c against a + b; C0 when c < a + b, C3 when equal */
@@ -184,9 +171,9 @@ void DrawOverlay(Info *obj, uint32_t shadeFactor, float fX, float fY, int32_t ma
     /* the four culls of the overlay: they jump to the tables (not to the result) */
     const float &zero = constants::kZero;
     const int32_t *sizes = ObjectDrawGlobals::Sizes();
-    if (CompareIntWithFloat(ObjectDrawGlobals::ClipRight(), fX) & 0x100)
+    if (IsBelow(ObjectDrawGlobals::ClipRight(), fX))
         return;
-    if (CompareIntWithFloat(ObjectDrawGlobals::ClipBottom(), fY) & 0x100)
+    if (IsBelow(ObjectDrawGlobals::ClipBottom(), fY))
         return;
     if ((CompareSumWithInt(sizes[cols], fX, ObjectDrawGlobals::ClipLeft()) & 0x4100) == 0)
         return;
@@ -223,9 +210,9 @@ void DrawTable(uint8_t &index, int32_t xPx, int32_t yPx)
     /* the four culls: a failing one ends this table (the next one is drawn) */
     const float &zero = constants::kZero;
     const int32_t *sizes = ObjectDrawGlobals::Sizes();
-    if (CompareIntWithFloat(ObjectDrawGlobals::ClipRight(), x) & 0x100)
+    if (IsBelow(ObjectDrawGlobals::ClipRight(), x))
         return;
-    if (CompareIntWithFloat(ObjectDrawGlobals::ClipBottom(), y) & 0x100)
+    if (IsBelow(ObjectDrawGlobals::ClipBottom(), y))
         return;
     if ((CompareSumWithInt(sizes[cols], x, ObjectDrawGlobals::ClipLeft()) & 0x4100) == 0)
         return;
@@ -330,9 +317,9 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot2::Run(uint32_t shadeFactor, int32_t x, i
     /* the four culls of the listing (18C0A55F..18C0A5F6): a failing one returns 1 and draws nothing */
     const float &zero = constants::kZero;
     const int32_t *sizes = ObjectDrawGlobals::Sizes();
-    if (CompareIntWithFloat(ObjectDrawGlobals::ClipRight(), fX) & 0x100)
+    if (IsBelow(ObjectDrawGlobals::ClipRight(), fX))
         return 1;
-    if (CompareIntWithFloat(ObjectDrawGlobals::ClipBottom(), fY) & 0x100)
+    if (IsBelow(ObjectDrawGlobals::ClipBottom(), fY))
         return 1;
     if ((CompareSumWithInt(sizes[Sub32(right, boxLeft)], fX, ObjectDrawGlobals::ClipLeft()) & 0x4100) == 0)
         return 1;

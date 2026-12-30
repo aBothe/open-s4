@@ -78,7 +78,7 @@ void LoadJob(AdvXmlDocument *document, void *map, void *gfx, GoalTable *self, ui
     /* the cell of the job's list: a new list when it is empty */
     uint32_t *cell = GoalTableCell(self, kind, static_cast<uint32_t>(jobList));
     if (*cell == 0) {
-        void *list = GoalTableNewList();
+        game::tasks::EntityTaskList *list = GoalTableNewList();
         *cell = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(list));
         if (list != nullptr) {
             GoalTableEraseAll(list);
@@ -102,7 +102,7 @@ void LoadJob(AdvXmlDocument *document, void *map, void *gfx, GoalTable *self, ui
     record.word12 = 0;
     record.visible = visible ? 1 : 0;
     record.forward = forward ? 1 : 0;
-    GoalTableInsertRecord(reinterpret_cast<void *>(static_cast<uintptr_t>(*cell)), &record);
+    GoalTableInsertRecord(reinterpret_cast<game::tasks::EntityTaskList *>(static_cast<uintptr_t>(*cell)), &record);
 }
 
 } /* namespace */

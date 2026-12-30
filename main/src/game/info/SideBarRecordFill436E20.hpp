@@ -1,5 +1,5 @@
 /* game/info/SideBarRecordFill436E20.hpp - the side bar logic command of 0x436E20 (the target of the forwarder 0x4268F0, see
-   game/objects/ObjectSubobjectForward.hpp). The role's fields are not named here; the .cpp has the overlay. */
+   game/objects/ObjectSubobjectForward.hpp). The role is CProductionBuildingRole. */
 #ifndef S4R_GAME_INFO_SIDEBARRECORDFILL436E20_HPP
 #define S4R_GAME_INFO_SIDEBARRECORDFILL436E20_HPP
 

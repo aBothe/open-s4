@@ -2,8 +2,8 @@
  * @file CStateGame_View.cpp
  * @brief CStateGame: the view, zoom, pause and the orders sent to the GUI controller
  * @details
- *   CStateGame's view: UpdateView (0x4CA8C0), CenterOn (0x4CAA30), ZoomUp / ZoomDown (0x4CA6C0, 0x4CA7C0: x87 code as
- *   the original's, event 0x25D), BorderScroll (0x4CA9B0), ResetViewRect (0x4CA9F0), TogglePause (0x4C6530),
+ *   CStateGame's view: UpdateView (0x4CA8C0), CenterOn (0x4CAA30), ZoomUp / ZoomDown (0x4CA6C0, 0x4CA7C0: rounding as
+ *   the original's x87 code, event 0x25D), BorderScroll (0x4CA9B0), ResetViewRect (0x4CA9F0), TogglePause (0x4C6530),
  *   TicksAllowed (0x4C7520), SendOrder (0x4C65C0), ScreenToMinimap (0x4C6690).
  *   Checked: the view after wheel zoom in Romans 1 equals the original's (screenshots); seed traces identical.
  */
@@ -87,43 +87,15 @@ void CStateGame::CenterOn(int mapX, int mapY)
 
 // Origin (inferred): compiler-generated from ordinary C++: fild qword/fidiv, fmul, _ftol in CStateGame::ZoomUp/ZoomDown (0x4CA6C0)
 // Float to int: _ftol truncation
-/* after a change of the zoom: the scroll offsets scale with it. The x87 code is the original's (the rounding
-   must be the same): offset = ftol(offset * (new / old)). */
+/* after a change of the zoom: the scroll offsets scale with it, offset = ftol(offset * (new / old)). The original's x87
+   code (the steps below round as it does); the new zoom is a signed dword or a qword:
+     fild [new]; fidiv [old]; fild [x]; fmul st, st(1); call _ftol; fild [y]; fmul st, st(1); call _ftol; fstp st(0) */
 static void ScaleOffsets(CStateGame *g, unsigned long long newZoom, bool signedDword, int oldZoom)
 {
-    int ox = g->ViewX(), oy = g->ViewY(), nx, ny;
-    if (signedDword) {
-        int nz = (int)newZoom;
-        __asm__ volatile("fildl   %[nz]\n\t"
-                         "fidivl  %[old]\n\t"
-                         "fildl   %[ox]\n\t"
-                         "fmul    %%st(1), %%st\n\t"
-                         "calll   *%[ftol]\n\t"
-                         "movl    %%eax, %[nx]\n\t"
-                         "fildl   %[oy]\n\t"
-                         "fmul    %%st(1), %%st\n\t"
-                         "calll   *%[ftol]\n\t"
-                         "movl    %%eax, %[ny]\n\t"
-                         "fstp    %%st(0)\n\t"
-                         : [nx] "=m"(nx), [ny] "=m"(ny)
-                         : [nz] "m"(nz), [old] "m"(oldZoom), [ox] "m"(ox), [oy] "m"(oy), [ftol] "m"(kFtol)
-                         : "eax", "edx", "ecx", "st", "st(1)", "memory", "cc");
-    } else {
-        __asm__ volatile("fildll  %[nz]\n\t"
-                         "fidivl  %[old]\n\t"
-                         "fildl   %[ox]\n\t"
-                         "fmul    %%st(1), %%st\n\t"
-                         "calll   *%[ftol]\n\t"
-                         "movl    %%eax, %[nx]\n\t"
-                         "fildl   %[oy]\n\t"
-                         "fmul    %%st(1), %%st\n\t"
-                         "calll   *%[ftol]\n\t"
-                         "movl    %%eax, %[ny]\n\t"
-                         "fstp    %%st(0)\n\t"
-                         : [nx] "=m"(nx), [ny] "=m"(ny)
-                         : [nz] "m"(newZoom), [old] "m"(oldZoom), [ox] "m"(ox), [oy] "m"(oy), [ftol] "m"(kFtol)
-                         : "eax", "edx", "ecx", "st", "st(1)", "memory", "cc");
-    }
+    const double zoom  = signedDword ? static_cast<double>(static_cast<int>(newZoom)) : static_cast<double>(static_cast<long long>(newZoom));
+    const float  ratio = static_cast<float>(zoom / static_cast<double>(oldZoom));
+    const int    nx    = util::TruncateToInt(static_cast<float>(static_cast<double>(g->ViewX()) * ratio));
+    const int    ny    = util::TruncateToInt(static_cast<float>(static_cast<double>(g->ViewY()) * ratio));
     g->ViewX() = nx;
     g->ViewY() = ny;
 }
@@ -133,17 +105,12 @@ static void ScaleOffsets(CStateGame *g, unsigned long long newZoom, bool signedD
 /* 0x5D90B0 of the original: 1 / (ZOOM_MAX - ZOOM_MIN) scaled to the event's range (the exact bits) */
 static const double kZoomFraction = 0x1.b9611a7b9611ap-16;
 
-/* event 0x25D: the zoom as a fraction of its range, lParam = ftol((zoom - min) * kZoomFraction) */
+/* event 0x25D: the zoom as a fraction of its range, lParam = ftol((zoom - min) * kZoomFraction):
+ *   fild qword [zoom - min]; fmul qword [kZoomFraction]; call _ftol */
 static void SendZoomEvent(CStateGame *g, bool signedDword)
 {
-    long long span = (long long)(unsigned)(g->Zoom() - ZOOM_MIN);
-    unsigned  param;
-    __asm__ volatile("fildll %[s]\n\t"
-                     "fmull  %[scale]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     : "=a"(param)
-                     : [s] "m"(span), [ftol] "m"(kFtol), [scale] "m"(kZoomFraction)
-                     : "edx", "ecx", "st", "memory", "cc");
+    const unsigned span  = (unsigned)(g->Zoom() - ZOOM_MIN);
+    const unsigned param = static_cast<unsigned>(util::TruncateToInt(static_cast<float>(static_cast<double>(span) * kZoomFraction)));
     (void)signedDword;
     CEvn_Event ev(engine::EvnEventType::kZoom, 0, param);
     engine::IEventEngine::Current()->SendAMessage(ev);

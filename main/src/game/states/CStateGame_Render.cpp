@@ -43,10 +43,9 @@ using ::game::simulation::ObjectBase;
 using ::game::simulation::ObjectKind;
 
 /* the icon layer (0x681CEC): a global pointer to the icon lists, used by the icon callbacks only */
-static uint8_t *IconLayer()
+static util::TSparseMapU8 *IconLayer()
 {
-    /* a byte view of the icon map object: the callers add raw offsets (+0x14) to it */
-    return reinterpret_cast<uint8_t *>(util::TSparseMapU8::IconLayer());
+    return util::TSparseMapU8::IconLayer();
 }
 
 /* ------------------------------------------------------------------------ */
@@ -140,19 +139,20 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
 }
 
 /* 0x402F20 / 0x402F30: the icon layer, a sorted list {key, next, icon byte} per list index */
-void CC_FASTCALL S4R_GfxIconSelect(int list) { *(int *)(IconLayer() + 0x14) = list; }
+void CC_FASTCALL S4R_GfxIconSelect(int list) { IconLayer()->pad14 = static_cast<uint32_t>(list); }
 
 uint8_t CC_FASTCALL S4R_GfxIconGet(unsigned key)
 {
-    uint8_t  *layer = IconLayer();
-    uint8_t **lists = *(uint8_t ***)(layer + 8);
-    uint8_t *&node  = *(uint8_t **)(layer + 0x24);
-    node            = *(uint8_t **)(lists[*(int *)(layer + 0x14)] + 4);
-    while (*(unsigned *)node < key)
-        node = *(uint8_t **)(node + 4);
-    if (*(unsigned *)node == key)
-        return node[8];
-    return layer[0x28];
+    using Node = util::TSparseMapU8::Node;
+    util::TSparseMapU8 *const layer = IconLayer();
+    Node **const lists = layer->bucketsBegin;
+    Node *&node = reinterpret_cast<Node *&>(layer->field24);
+    node        = lists[static_cast<int32_t>(layer->pad14)]->next;
+    while (node->key < key)
+        node = node->next;
+    if (node->key == key)
+        return node->value;
+    return layer->field28;
 }
 
 /* 0x402F90: owner id of a cell's territory (player slot + 1 of the player table) */

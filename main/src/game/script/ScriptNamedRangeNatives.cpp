@@ -25,30 +25,10 @@ namespace {
 /* the columns of the player slot table, with their ranges (CAIPlayerSlotTable::kColumnRanges) */
 constexpr int kRangeCount = game::ai::CAIPlayerSlotTable::kRowLength;
 /* the three tables: row stride 95 words, the owner's name at +0x14 */
-constexpr uintptr_t kRowStride = 95u * 4u;
-constexpr uintptr_t kOwnerNameOffset = 0x14u;
 
 SLuaHolder *CurrentLuaHolder()
 {
     return CGameScriptManager::OfGameRun()->lua;
-}
-
-/* row r of the first player slot; the same row of player p lies p slots further on */
-uintptr_t SlotRow(int r)
-{
-    return reinterpret_cast<uintptr_t>(game::ai::CAIPlayerSlotTable::Instance().slots[0].rows[r]);
-}
-
-/* the name of an owner (0 when there is none) */
-const char *OwnerName(const void *owner)
-{
-    return *reinterpret_cast<const char *const *>(reinterpret_cast<uintptr_t>(owner) + kOwnerNameOffset);
-}
-
-/* the word of a table at a player row (1 to 8) and a column */
-int32_t &TableWord(uintptr_t table, int row, int column)
-{
-    return *reinterpret_cast<int32_t *>(table + kRowStride * static_cast<uintptr_t>(row) + 4u * static_cast<uintptr_t>(column));
 }
 
 /* an optional integer argument: -1 when it is not a number; a negative truncated value becomes -2 (0x50FA10) */
@@ -103,7 +83,7 @@ void CC_CDECL S4R_LuaSetNamedRangeRow(void)
     int32_t min = 0;
     int32_t max = 0;
     for (int i = 0; i < kRangeCount; ++i) {
-        const char *ownerName = OwnerName(&game::ai::CAIPlayerSlotTable::ColumnObject(i));
+        const char *ownerName = game::ai::CAIPlayerSlotTable::ColumnObject(i).m_key; /* the owner's name */
         if (ownerName == nullptr) {
             continue;
         }
@@ -141,9 +121,11 @@ void CC_CDECL S4R_LuaSetNamedRangeRow(void)
     const int firstRow = (player != 0) ? player : 1;
     const int lastRow = (player != 0) ? player : 8;
     for (int row = firstRow; row <= lastRow; ++row) {
-        TableWord(SlotRow(1), row, column) = arg3;
-        TableWord(SlotRow(2), row, column) = arg5;
-        TableWord(SlotRow(3), row, column) = arg4;
+        uint32_t (&rows)[game::ai::CAIPlayerSlotTable::kRowCount][game::ai::CAIPlayerSlotTable::kRowLength] =
+            game::ai::CAIPlayerSlotTable::Instance().slots[row].rows;
+        rows[1][column] = static_cast<uint32_t>(arg3);
+        rows[2][column] = static_cast<uint32_t>(arg5);
+        rows[3][column] = static_cast<uint32_t>(arg4);
     }
 }
 

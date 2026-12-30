@@ -227,7 +227,7 @@ void CStateGame::OnGameEnd()
     {
         /* the copy of the statistics without the vptr (the players and the tail; Store reads nothing else) */
         ::game::statistics::StatisticSnapshot copy;
-        memcpy(copy.bytes + sizeof(void *), reinterpret_cast<const char *>(&::game::statistics::CStatistic::Instance()) + sizeof(void *),
+        memcpy(copy.bytes + sizeof(void *), reinterpret_cast<const char *>(&::game::statistics::CStatistic::Instance().players),
                sizeof(::game::statistics::CStatistic) - sizeof(void *));
         CEndStatistic::Instance().Store(copy);
     }

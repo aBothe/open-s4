@@ -69,9 +69,9 @@ void CEcoSector::ServeKindQueues()
             queue->PopBack();
     };
 
-    /* the queue record of a kind: kindQueues + 0x30 * kind */
+    /* the queue record of a kind */
     const auto queueOf = [this](int queueKind) {
-        return reinterpret_cast<Queue *>(static_cast<uintptr_t>(kindQueues.begin) + static_cast<uintptr_t>(queueKind) * 0x30u);
+        return &KindQueue(static_cast<uint32_t>(queueKind));
     };
 
     /* the frame arrays of the original: kept across the kinds of one call */

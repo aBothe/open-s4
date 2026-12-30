@@ -3,7 +3,14 @@
  * globals through Landscape and TileRecord. No EH frame in any of them.
  */
 #include "game/objects/CastEntity.hpp"
-#include "game/movement/WalkTablesMemory.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/objects/CVehicle.hpp"
+#include "game/objects/IAnimatedEntity.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/movement/CWalking.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/movement/WalkTables.hpp"
+#include "game/movement/WalkCellList.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/map/CTilingState.hpp"
 #include "game/animals/CAnimalManager.hpp"
@@ -25,33 +32,18 @@ namespace game::map {
 namespace {
 
 /* the object table (CObjectList): one pointer per id at 0x738A4C */
-void *ObjectOfId(uint32_t id)
+game::simulation::ObjectBase *ObjectOfId(uint32_t id)
 {
     return game::simulation::CObjectList::Instance()[id];
 }
 
-/* byte 0x24 of an IAnimatedEntity: the frame byte the two entity getters return (guess: the name is the table text) */
-const uint32_t kAnimatedFrameOffset = 0x24;
-/* byte 0x45 of an object: the byte the Distance getter reads (guess) */
-const uint32_t kDistanceOffset = 0x45;
 /* the value added by the Distance getter (10000) and by the entity frame getter (100) */
 const uint32_t kDistanceBias = 0x2710;
 const uint32_t kEntityFrameBias = 0x64;
-/* the object of Logic Update: the kind byte (+0x0A) that must be 1, and the dword (+0x30) it returns (guesses from the table text) */
-const uint32_t kLogicUpdateKindOffset = 0x0A;
+/* the object kind (+0x0A) that Logic Update and Entity Task require */
 const uint8_t kLogicUpdateKind = 1;
-const uint32_t kLogicUpdateValueOffset = 0x30;
-/* the object of Walking State: the dword at +0x54 (its class is not known) and the vtable slot called on it (0x34 / 4) */
-const uint32_t kWalkingStateOffset = 0x54;
-const uint32_t kWalkingStateSlot = 13;
-/* the object of Entity Dir: the signed byte at +0x44, plus 10 (names from the table text, guesses) */
-const uint32_t kEntityDirOffset = 0x44;
+/* added by the Entity Dir getter to the heading */
 const int32_t kEntityDirBias = 10;
-/* the object of Entity Task: the pointer at +0x64, and the signed byte +4 of the block it points to (guesses) */
-const uint32_t kEntityTaskBlockOffset = 0x64;
-const uint32_t kEntityTaskByteOffset = 4;
-/* the byte the CastByte67 getter reads from the cast object (name unknown) */
-const uint32_t kCastByte67Offset = 0x67;
 
 /* __RTDynamicCast (0x5B03B0, cdecl, five arguments): the object as an IAnimatedEntity (descriptor 0x626AF0) from IEntity
    (descriptor 0x626AD8); null when it is not one */
@@ -174,8 +166,8 @@ SecondaryPropertyRow secondaryPropertyTable[] = {
 /* the first row of the property table and of the second table */
 PropertyRow *PropertyRows() { return propertyTable; }
 SecondaryPropertyRow *SecondaryPropertyRows() { return secondaryPropertyTable; }
-/* the 4-byte entries of the table at 0x9A4692, indexed by a byte distance of 4 * index (the original's form) */
-const uint16_t &WarMapEntityWordAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(::game::movement::WalkTablesMemory::Instance().FirstCell() + 2 + index * 4u); }
+/* the count words of the walkers' cell lists (0x9A4692, 4 bytes per entry) */
+uint16_t WarMapEntityWordAt(uint32_t index) { return static_cast<uint16_t>(::game::movement::WalkTables::CellLists()[index].count); }
 
 /* _strnicmp of the game's C runtime import (cdecl) */
 int StrNiCmp(const char *a, const char *b, size_t count)
@@ -251,8 +243,9 @@ uint32_t CellProperty::Distance(int32_t x, int32_t y)
     if (id == 0) {
         return 0;
     }
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(ObjectOfId(id));
-    return static_cast<uint32_t>(object[kDistanceOffset]) + kDistanceBias;
+    /* the byte at +0x45 of any object of a cell word (of a moving entity: stepRemaining) */
+    const auto *object = static_cast<const game::simulation::MovingEntity *>(ObjectOfId(id));
+    return static_cast<uint32_t>(object->stepRemaining) + kDistanceBias;
 }
 
 /* 0x580E50 (stdcall; ret 8): the territory word of the cell (table at 0x9A4124), zero-extended */
@@ -297,7 +290,7 @@ uint32_t CellProperty::EntityFrame(int32_t x, int32_t y)
     if (entity == nullptr) {
         return 0;
     }
-    return static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(entity)[kAnimatedFrameOffset]) + kEntityFrameBias;
+    return static_cast<uint32_t>(static_cast<const game::simulation::IAnimatedEntity *>(entity)->animationFrame) + kEntityFrameBias;
 }
 
 /* 0x580F80 (stdcall; ret 8): the object word of the cell (the object store at 0x6829A4); when it is nonzero and the object is
@@ -312,7 +305,7 @@ uint32_t CellProperty::DecoObjectFrame(int32_t x, int32_t y)
     if (entity == nullptr) {
         return 0;
     }
-    return static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(entity)[kAnimatedFrameOffset]);
+    return static_cast<uint32_t>(static_cast<const game::simulation::IAnimatedEntity *>(entity)->animationFrame);
 }
 
 /* 0x580FE0 (stdcall; ret 8): the sector of the cell's tile record (the low word of the dword at +4), zero-extended */
@@ -365,11 +358,11 @@ uint32_t CellProperty::Fogging(int32_t x, int32_t y)
 uint32_t CellProperty::LogicUpdate(int32_t x, int32_t y)
 {
     const uint32_t id = Landscape::Get().CellWords()[CellOf(x, y)];
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(ObjectOfId(id));
-    if (object == nullptr || object[kLogicUpdateKindOffset] != kLogicUpdateKind) {
+    const auto *object = static_cast<const game::simulation::MovingEntity *>(ObjectOfId(id));
+    if (object == nullptr || static_cast<uint8_t>(object->kind) != kLogicUpdateKind) {
         return 0;
     }
-    return *reinterpret_cast<const uint32_t *>(object + kLogicUpdateValueOffset);
+    return static_cast<uint32_t>(object->logicUpdateSlot);
 }
 
 /* 0x580C20 (stdcall; ret 8): bit 0 of the cell flags */
@@ -429,8 +422,8 @@ uint32_t CellProperty::WaterCount(int32_t x, int32_t y)
     return static_cast<uint32_t>(blocks[BlockOf(x, y)]) * 2u;
 }
 
-/* 0x581160 (stdcall; ret 8): 0 when the flag bit 0 of the cell is set, its cell word is 0, or the object's dword at +0x54 is null;
-   else the result of vtable slot 13 (0x34) of that object, called with one argument 0 (guess: the object is not named yet) */
+/* 0x581160 (stdcall; ret 8): 0 when the flag bit 0 of the cell is set, its cell word is 0, or the object's walker (+0x54) is null;
+   else the walker's Priority (vtable slot 13), called with 0 */
 uint32_t CellProperty::WalkingState(int32_t x, int32_t y)
 {
     const uint32_t cell = CellOf(x, y);
@@ -441,14 +434,12 @@ uint32_t CellProperty::WalkingState(int32_t x, int32_t y)
     if (id == 0) {
         return 0;
     }
-    void *const object = ObjectOfId(id);
-    void *const sub = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(object) + kWalkingStateOffset);
-    if (sub == nullptr) {
+    const auto *object = static_cast<const game::simulation::MovingEntity *>(ObjectOfId(id));
+    game::movement::CWalking *const walker = object->walker;
+    if (walker == nullptr) {
         return 0;
     }
-    using Slot13 = uint32_t(CC_THISCALL *)(void *, uint32_t);
-    void *const *vtable = *reinterpret_cast<void *const *const *>(sub);
-    return reinterpret_cast<Slot13>(vtable[kWalkingStateSlot])(sub, 0u);
+    return static_cast<uint32_t>(walker->CallPriority(0));
 }
 
 /* 0x5811B0 (stdcall; ret 8): the ship word of the cell (table 0xA094C8) minus 0xC000 when it is at least 0xC000; else 0 */
@@ -511,9 +502,9 @@ uint32_t CatapultTileIndex(int32_t x, int32_t y)
 
 /* the pointer at 0x7792A0 to the game's script manager (CGameScriptManager::OfGameRun); read here so that the map code does not
    include the scripting layer */
-uint8_t *GameScriptManagerPointer()
+game::script::CGameScriptManager *GameScriptManagerPointer()
 {
-    return reinterpret_cast<uint8_t *&>(game::script::CGameScriptManager::OfGameRun());
+    return game::script::CGameScriptManager::OfGameRun();
 }
 
 } /* namespace */
@@ -576,21 +567,19 @@ int32_t CellProperty::EntityDir(int32_t x, int32_t y)
     if (id == 0) {
         return 0;
     }
-    const int8_t *object = reinterpret_cast<const int8_t *>(ObjectOfId(id));
-    return static_cast<int32_t>(object[kEntityDirOffset]) + kEntityDirBias;
+    const auto *object = static_cast<const game::simulation::MovingEntity *>(ObjectOfId(id));
+    return static_cast<int32_t>(static_cast<int8_t>(object->heading)) + kEntityDirBias;
 }
 
-/* 0x580A80 (stdcall; ret 8): when the object of the cell word has kind 1 (byte +0x0A), the signed byte +4 of the block at +0x64 of
-   that object; else 0 */
+/* 0x580A80 (stdcall; ret 8): when the object of the cell word has kind 1 (byte +0x0A), the state of its role; else 0 */
 int32_t CellProperty::EntityTask(int32_t x, int32_t y)
 {
     const uint32_t id = Landscape::Get().CellWords()[CellOf(x, y)];
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(ObjectOfId(id));
-    if (object == nullptr || object[kLogicUpdateKindOffset] != kLogicUpdateKind) {
+    const auto *object = static_cast<const game::simulation::CSettler *>(ObjectOfId(id));
+    if (object == nullptr || static_cast<uint8_t>(object->kind) != kLogicUpdateKind) {
         return 0;
     }
-    const int8_t *block = *reinterpret_cast<const int8_t *const *>(object + kEntityTaskBlockOffset);
-    return static_cast<int32_t>(block[kEntityTaskByteOffset]);
+    return static_cast<int32_t>(object->role->state);
 }
 
 /* 0x580B20 (stdcall; ret 8): bit 2 of the cell flags (the original reads the flag byte at 0x681CF0 + y * W + x and shifts) */
@@ -611,7 +600,7 @@ uint32_t CellProperty::CastByte67(int32_t x, int32_t y)
     if (cast == nullptr) {
         return 0;
     }
-    return static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(cast)[kCastByte67Offset]);
+    return static_cast<uint32_t>(static_cast<const game::simulation::CVehicle *>(cast)->kindByte);
 }
 
 /* 0x581AF0 (cdecl; ret 0): the tag byte of a row found by name. The tag must be 0 or an ASCII letter. The first getter of the table
@@ -693,8 +682,8 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
     }
     for (;;) {
         if (second->tag == tag) {
-            uint8_t *manager = GameScriptManagerPointer();
-            void *receiver = *reinterpret_cast<void **>(manager + 0x0C);
+            game::script::CGameScriptManager *manager = GameScriptManagerPointer();
+            void *receiver = manager->lua;
             reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(reinterpret_cast<void *>(&game::script::S4R_SLuaHolder_DoString))(receiver, reinterpret_cast<uint32_t>(second->value)); /* 0x47F3A0 */
             return 0;
         }

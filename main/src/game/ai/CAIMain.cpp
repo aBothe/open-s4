@@ -18,8 +18,8 @@
  *   order; the load calls Start before it checks the version id, as the original does.
  *   Slots 12 to 14 (static): ForwardPlayerRecordField (0x50B3C0, slot 12) forwards word 11 of the player record at
  *   0x805F50 + p * 0x17C to AddToPlayerCounter; GlobalForKind (0x50B3F0, slot 13) maps a kind code (0x1D, 0x20, 0x34,
- *   0x35, 0x36) to one of five static objects, else null; NoOpSlot14 (0x50B470) is a no-op. Slot 2 (0x50AEC0) is a
- *   naked thunk (S4R_CAIMain_Slot2): it repeats the tail jump through the global at 0x65F36C, so no argument count is needed.
+ *   0x35, 0x36) to one of five static objects, else null; NoOpSlot14 (0x50B470) is a no-op. Slot 2 (0x50AEC0) calls
+ *   slot 0 of the scripting object.
  *   Static helpers: AddToPlayerCounter (0x5096A0, cdecl, player and value) forwards to the original 0x4B7760 that adds
  *   to the counter table (built with S4R_NO_TAIL_JUMP; callers: slot 12 and CAIDarkTribePlayerAI).
  *   SubtractFromPlayerCounter (0x5096C0, cdecl) forwards to the original 0x4B77A0 that subtracts, clamped at 0 (no
@@ -112,10 +112,10 @@ CAIMain::~CAIMain()
     S4R_CAIScheduler_DtorBody(this->Scheduler());
 }
 
-/* 0x50AEC0 (slot 2): see S4R_CAIMain_Slot2 below */
+/* 0x50AEC0 (slot 2): slot 0 of the scripting object */
 void CAIMain::Slot2()
 {
-    __asm__("movl $_S4R_AIScriptingObject, %ecx\n\tmovl (%ecx), %eax\n\tjmpl *(%eax)");
+    reinterpret_cast<CAIScripting *>(&S4R_AIScriptingObject)->Slot0();
 }
 
 /* 0x50AED0 (ret 0): slot 3, Start. Stops a running manager, clears the players, starts the parts and sets the
@@ -704,11 +704,9 @@ void CC_THISCALL S4R_CAIMain_NoOpSlot14(CAIMain *self, int arg)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x50AEC0 (slot 2, thiscall, no ret of its own): the original is a tail jump, not a body. It loads the global at 0x65F36C
-   (the address of the CAIScripting object) into ecx, then jumps to that object's vtable slot 0 with the caller's stack arguments left in place, so the callee's ret
-   decides the stack cleanup. The thunk repeats those three instructions and ends in the same jump; a C++ body would hide
-   the callee's ret size. ecx is not read on entry (the original overwrites it). */
-__attribute__((naked)) void CC_THISCALL S4R_CAIMain_Slot2(void)
+/* 0x50AEC0 (slot 2, thiscall, no arguments; ret 0, the callee's): ecx = [0x65F36C] (the CAIScripting object); mov eax,
+   [ecx]; jmp [eax], its slot 0. */
+void CC_THISCALL S4R_CAIMain_Slot2(void)
 {
-    __asm__("movl $_S4R_AIScriptingObject, %ecx\n\tmovl (%ecx), %eax\n\tjmpl *(%eax)");
+    reinterpret_cast<game::ai::CAIScripting *>(&S4R_AIScriptingObject)->Slot0();
 }

@@ -508,8 +508,9 @@ void CTextMsgHandler::Refresh(int force, int lParamHighByte)
 }
 
 /* 0x4F61C0 (stdcall, the object as the first stack argument, the event; ret 8; returns al) */
-bool CC_STDCALL CTextMsgHandler::HandleEvent(CEvn_Event *ev)
+uint8_t CC_STDCALL CTextMsgHandler::HandleEvent(CEvn_Event &event)
 {
+    CEvn_Event *ev = &event;
     switch (ev->type) {
     case engine::EvnEventType::kMessageActivate:
         Activate((int)ev->wParam);
@@ -533,7 +534,7 @@ bool CC_STDCALL CTextMsgHandler::HandleEvent(CEvn_Event *ev)
 /* hook thunk of 0x4F61C0 (the exe's slot 0 address): the object is the first stack argument; forwards to the member */
 bool CC_STDCALL S4R_CTextMsgHandler_HandleEvent(void *self, engine::CEvn_Event *ev)
 {
-    const bool result = static_cast<game::CTextMsgHandler *>(self)->game::CTextMsgHandler::HandleEvent(ev);
+    const bool result = static_cast<game::CTextMsgHandler *>(self)->game::CTextMsgHandler::HandleEvent(*ev);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -554,7 +555,7 @@ void CC_CDECL S4R_ApplyClassMask(unsigned mask)
 /* 0x4F5820 */
 bool game::CTextMsgHandler::RegisterEventHandle()
 {
-    return engine::IEventEngine::Current()->RegisterHandle(static_cast<void *>(&Instance()));
+    return engine::IEventEngine::Current()->RegisterHandle(&Instance());
 }
 
 bool CC_CDECL S4R_CTextMsgHandler_RegisterEventHandle()

@@ -26,10 +26,12 @@ public:
     int count;          /* +0: the number of items (the items are 1..count) */
 
     /* item i (0 is the sentinel): the items start at +4 */
-    Item &At(int i) { return *reinterpret_cast<Item *>(reinterpret_cast<uint8_t *>(this) + 4 + 8 * i); }
+    Item &At(int i) { return items[i]; }
+    Item items[];
 };
 
 static_assert(offsetof(MinHeap, count) == 0, "count");
+static_assert(offsetof(MinHeap, items) == 4, "items");
 
 }
 

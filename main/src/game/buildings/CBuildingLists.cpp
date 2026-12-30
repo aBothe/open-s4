@@ -42,7 +42,6 @@
 #include "game/roles/buildings/CBigTempleRole.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
-#include "game/statistics/StatisticKindBlock.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/states/CStateGame.hpp"
@@ -433,8 +432,8 @@ uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int 
     const BuildingFootprint *const record = &BuildingFootprint::At(recordIndex);
     const int32_t shiftX = record->dx;
     const int32_t shiftY = record->dy;
-    const uint32_t *const maskBegin = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->heightMask.begin));
-    const uint32_t *const maskEnd = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->heightMask.end));
+    const uint32_t *const maskBegin = record->heightMask.Masks();
+    const uint32_t *const maskEnd = record->heightMask.MasksEnd();
     int32_t element = 0;
     for (const uint32_t *m = maskBegin; m != maskEnd; ++m, ++element) {
         const uint32_t bits = *m;
@@ -547,14 +546,14 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
     }
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
     uint8_t *const map = game::map::Landscape::Get().Bytes();
-    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>((::game::buildings::BuildingInfoAddress() + 0x338D0u) + static_cast<uint32_t>(subIndex) * 0x350u));
+    const BuildingFootprint *const record = &BuildingFootprint::At(3u * kBuildingTypes + static_cast<uint32_t>(subIndex)); /* the records of race 3 */
     const int32_t dx = record->dx;
     const int32_t dy = record->dy;
 
     /* First mask list (+0x2D4): each set cell must be flag-free (0x5F bits equal 4), and of an accepted kind. */
     {
-        const uint32_t *const begin = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->siteMask.begin));
-        const uint32_t *const end = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->siteMask.end));
+        const uint32_t *const begin = record->siteMask.Masks();
+        const uint32_t *const end = record->siteMask.MasksEnd();
         int32_t row = y - dy;
         for (const uint32_t *e = begin; e != end; ++e, ++row) {
             for (int32_t bit = 31; bit >= 0; --bit) {
@@ -580,8 +579,8 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
     uint32_t sum = 0u;
     uint32_t count = 0u;
     {
-        const uint32_t *const begin = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->heightMask.begin));
-        const uint32_t *const end = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->heightMask.end));
+        const uint32_t *const begin = record->heightMask.Masks();
+        const uint32_t *const end = record->heightMask.MasksEnd();
         int32_t row = y - dy;
         for (const uint32_t *e = begin; e != end; ++e, ++row) {
             for (int32_t bit = 31; bit >= 0; --bit) {
@@ -696,12 +695,6 @@ int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(CBuildingLists *self, int x
 }
 
 namespace {
-
-/* memory of the game at fixed addresses (the port reads and writes the globals and the records in place) */
-inline uint32_t Peek32(uint32_t address) { return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(address)); }
-inline uint8_t Peek8(uint32_t address) { return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(address)); }
-inline void Poke8(uint32_t address, uint8_t value) { *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(address)) = value; }
-inline void Poke32(uint32_t address, uint32_t value) { *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(address)) = value; }
 
 /* how much a site has to be levelled, from its height error (0x427D1A..0x427DB5): 1 for 1..0x27, 2 below 0x5A, 3 below 0x96, 4 below 0xDC, 5 below 0x12C,
    6 below 0x186, 7 below 0x1EA, else 8 (unsigned compares; 0 is 2) */
@@ -827,7 +820,7 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
             count = static_cast<int32_t>(list->end - begin) >> 2;
         }
         const bool ok = game::map::CTiling::Current()->RowMaskConflict(x - dx, y - dy, static_cast<uint32_t>(count),
-            reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin)), 0x5Fu);
+            list->Masks(), 0x5Fu);
         if (!ok) {
             return LevellingRating::Blocked;
         }
@@ -835,11 +828,11 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
         /* 0x427828..0x42785B: the first word of the list (the count from 0x420470 is taken again) */
         const int32_t count2 = static_cast<int32_t>(S4R_VectorCount420470(const_cast<BuildingMaskList *>(list)));
         counter = 1u;
-        word = count2 != 0 ? Peek32(list->begin) : 0u;
+        word = count2 != 0 ? list->Masks()[0] : 0u;
 
         if (cls == 3) {
             /* 0x427871..0x427949: the scan of the first list with the flag table (ebp) and the blocking tables 0x681E20 */
-            const uint32_t flagsBase = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags()));
+            const uint8_t *const flagPlane = game::map::Landscape::Get().CellFlags();
             for (;;) {
                 if (word == 0u) {
                     /* 0x427881..0x4278B6: the next word of the list */
@@ -858,7 +851,7 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
                         ++row;
                         bitIdx = start;
                         ++counter;
-                        word = Peek32(beginNow + 4u * (counter - 1u));
+                        word = list->Masks()[counter - 1u];
                         if (word != 0u) {
                             break;
                         }
@@ -890,8 +883,8 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
                     continue;
                 }
                 /* 0x42792B..0x427949: the six blocking entries of 0x681E20 must not have the bit 1 of the cell */
-                for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets() + 6)); p += 4u) {
-                    if ((Peek8(Peek32(p) + flagsBase + cellIdx) & 1u) != 0u) {
+                for (const int *p = game::movement::WalkTables::NearOffsets(); p < game::movement::WalkTables::NearOffsets() + 6; ++p) {
+                    if ((flagPlane[static_cast<int32_t>(static_cast<uint32_t>(*p) + cellIdx)] & 1u) != 0u) {
                         return LevellingRating::Blocked;
                     }
                 }
@@ -916,7 +909,7 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
                         ++row;
                         bitIdx = start;
                         ++counter;
-                        word = Peek32(beginNow + 4u * (counter - 1u));
+                        word = list->Masks()[counter - 1u];
                         if (word != 0u) {
                             break;
                         }
@@ -942,8 +935,8 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
                     return LevellingRating::Blocked;
                 }
                 if (engine::IsInGroup(kind, engine::CellKind::Beach)) {
-                    for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets() + 6)); p += 4u) {
-                        if ((Peek8(Peek32(p) + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())) + cellIdx) & 0x5Fu) != 0u) {
+                    for (const int *p = game::movement::WalkTables::NearOffsets(); p < game::movement::WalkTables::NearOffsets() + 6; ++p) {
+                        if ((game::map::Landscape::Get().CellFlags()[static_cast<int32_t>(static_cast<uint32_t>(*p) + cellIdx)] & 0x5Fu) != 0u) {
                             return LevellingRating::Blocked;
                         }
                     }
@@ -969,7 +962,7 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
         if (begin2 != 0u) {
             const int32_t cnt2 = static_cast<int32_t>(footprint->heightMask.end - begin2) >> 2;
             if (cnt2 != 0) {
-                word = Peek32(begin2);
+                word = footprint->heightMask.Masks()[0];
             }
         }
         uint32_t wordIndex = 1u;
@@ -988,7 +981,7 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
                 ++row;
                 col = start;
                 ++wordIndex;
-                word = Peek32(begin2 + 4u * (wordIndex - 1u));
+                word = footprint->heightMask.Masks()[wordIndex - 1u];
                 continue;
             }
             /* 0x427ABB..0x427B03: the bit of the word and its cell, the kind byte (+0) added to acc */
@@ -1052,44 +1045,37 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
     }
 
     /* 0x427BF9..0x427C09: the new building's sub-object (+0x58) gets the call of 0x42B2A0 (thiscall, k, acc; ret 8) */
-    void *const sub = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[placed])->role;
-    reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(sub)->SetSiteSlotAndSize(static_cast<int32_t>(k), acc);
+    game::roles::buildings::CBuildingSiteRole *const siteRole = reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(
+        static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[placed])->role);
+    siteRole->SetSiteSlotAndSize(static_cast<int32_t>(k), acc);
 
     /* 0x427C0E..0x427CFE: the site's record and its grid; the grid (31 by 31 cells from x - 15, y - 15) takes the scratch
        heights (+0x467DB) into the kind table and the marks; the heights from the kind table give sub+0x17C */
     BuildingSiteGrid &site = siteGrids[player][k];
     site.used = 1u;
-    uint8_t *const marks0 = &site.targetHeight[0][0];
-    const uint8_t *const heights0 = &scratchHeights[0][0];
     for (int32_t i = 0; i < 31; ++i) {
         const int32_t rowIndex = y + i - 15;
-        int32_t colIndex = x - 15;
-        const uint8_t *h = heights0 + i;
-        uint8_t *m = marks0 + i;
-        do {
+        for (int32_t column = 0; column < 31; ++column) {
+            const int32_t colIndex = x - 15 + column;
             const uint32_t cellIdx = static_cast<uint32_t>(game::map::Landscape::Get().Size()) * static_cast<uint32_t>(rowIndex) + static_cast<uint32_t>(colIndex);
             const uint8_t kb = game::map::Landscape::Get().Bytes()[4u * cellIdx];
-            const uint8_t hv = *h;
+            const uint8_t hv = scratchHeights[column][i];
             if (kb != hv) {
-                const uint32_t flags = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags()));
-                Poke8(flags + cellIdx, static_cast<uint8_t>(Peek8(flags + cellIdx) | 0x10u));
-                *m = hv;
+                uint8_t *const flags = game::map::Landscape::Get().CellFlags();
+                flags[cellIdx] = static_cast<uint8_t>(flags[cellIdx] | 0x10u);
+                site.targetHeight[column][i] = hv;
                 if (hv != 0u) {
                     const int32_t diff = static_cast<int32_t>(kb) - static_cast<int32_t>(hv);
-                    const uint32_t counter17C = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sub)) + 0x17Cu;
                     if (diff > 0) {
-                        Poke32(counter17C, Peek32(counter17C) + static_cast<uint32_t>(diff));
+                        siteRole->field17C = static_cast<int32_t>(static_cast<uint32_t>(siteRole->field17C) + static_cast<uint32_t>(diff));
                     } else {
-                        Poke32(counter17C, Peek32(counter17C) - static_cast<uint32_t>(diff));
+                        siteRole->field17C = static_cast<int32_t>(static_cast<uint32_t>(siteRole->field17C) - static_cast<uint32_t>(diff));
                     }
                 }
             } else {
-                *m = 0u;
+                site.targetHeight[column][i] = 0u;
             }
-            ++colIndex;
-            h += 32u;
-            m += 32u;
-        } while (15 - x + colIndex < 31);
+        }
     }
     return RatingOfHeightError(static_cast<uint32_t>(acc));
 }
@@ -1215,7 +1201,7 @@ uint8_t CBuildingLists::AddManakopterHall(uint32_t packed, int player)
         BBSupportTracePrintF(2, "Too many ManakopterHallPositions. Player %d", player);
         return 0;
     }
-    *reinterpret_cast<uint32_t *>(&manakopterHalls[player][count]) = packed;
+    manakopterHalls[player][count] = game::map::MapPosition(static_cast<int>(packed));
     manakopterHallCount[player] = count + 1;
     return 1;
 }
@@ -1281,15 +1267,15 @@ void CBuildingLists::ChangeOwner(uint32_t id, int32_t player)
 }
 
 /* 0x4B92C0 (thiscall on the object at 0x795938; three stack arguments: player, kind, value; ret 0xC). Adds value to the
-   dword at +0x22C of slot kind + 1098*player and to the dword at +0x610 of slot 549*player (8-byte stride), then calls the
+   player's ofKindCount[kind] and ofKindTotal (StatisticPlayerRecord), then calls the
    CStatistic::AddWeightedAmount (0x4B9FC0, thiscall, four arguments: player, the player's word of 0x7D19B4 at 48*player, kind, value) and returns its eax. */
 uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int32_t value)
 {
-    game::statistics::StatisticKindBlock *const blocks = static_cast<game::statistics::StatisticKindBlock *>(self);
-    blocks[player].byKind[kind] += value;
-    blocks[player].total610 += value;
+    game::statistics::CStatistic *const statistic = static_cast<game::statistics::CStatistic *>(self);
+    statistic->players[player].ofKindCount[kind] += value;
+    statistic->players[player].ofKindTotal += value;
     const uint32_t table = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
-    const uint32_t r = static_cast<game::statistics::CStatistic *>(self)->AddWeightedAmount(static_cast<uint32_t>(player), table, static_cast<uint32_t>(kind), value);
+    const uint32_t r = statistic->AddWeightedAmount(static_cast<uint32_t>(player), table, static_cast<uint32_t>(kind), value);
     /* not a tail call: the original's eax is returned after the call */
     S4R_NO_TAIL_JUMP();
     return r;
@@ -1404,12 +1390,12 @@ game::simulation::CBuilding *ObjectById425D50(uint32_t id)
     return static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
 }
 
-/* the vector object at vec (begin +4, end +8): true when the word of row y - row0 has the bit of column x - 1 set. The walk
+/* the mask list: true when the word of row y - row0 has the bit of column x - 1 set. The walk
    of the original starts at column base (bit 31) and moves one column per bit, so that column is bit 31 - (x - 1 - base). */
-bool HallBitSet425D50(const uint8_t *vec, int32_t base, int32_t row0, int32_t x, int32_t y)
+bool HallBitSet425D50(const BuildingMaskList &list, int32_t base, int32_t row0, int32_t x, int32_t y)
 {
-    const uint32_t begin = *reinterpret_cast<const uint32_t *>(vec + 4);
-    const uint32_t end   = *reinterpret_cast<const uint32_t *>(vec + 8);
+    const uint32_t begin = list.begin;
+    const uint32_t end   = list.end;
     const uint32_t count = begin == 0u ? 0u : (end - begin) >> 2;
     const int32_t  column = x - 1 - base;
     if (column < 0 || column > 31) {
@@ -1419,7 +1405,7 @@ bool HallBitSet425D50(const uint8_t *vec, int32_t base, int32_t row0, int32_t x,
     if (row < 0 || row >= static_cast<int64_t>(count)) {
         return false;
     }
-    const uint32_t word = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin) + 4u * static_cast<uint32_t>(row));
+    const uint32_t word = list.Masks()[static_cast<uint32_t>(row)];
     return ((word >> (31 - column)) & 1u) != 0u;
 }
 
@@ -1470,10 +1456,10 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
             }
         }
         if (rec->buildingKind == BuildingKind::Manacopterhall) {
-            /* the original stores into this + 0x472D0 + 4 * (byte +0x20 >> 4) the active object's +0x20 value, or 0 */
-            const uint32_t active = reinterpret_cast<uintptr_t>(game::states::game::CStateGame::Current());
-            const uint32_t hallTime = active != 0u ? *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(active) + 0x20u) : 0u;
-            manakopterHallTime[rec->Player()] = static_cast<int32_t>(hallTime);
+            /* the original stores the running game's tick (0 in the menus) for the hall's player */
+            const game::states::game::CStateGame *const active = game::states::game::CStateGame::Current();
+            const int32_t hallTime = active != nullptr ? active->gameType.tick : 0;
+            manakopterHallTime[rec->Player()] = hallTime;
         }
         const game::RaceKind kind = rec->Race();
         const uint32_t typeIndex = 83u * static_cast<unsigned>(kind) + rec->buildingType;
@@ -1484,9 +1470,9 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
         const int32_t baseColumn = static_cast<int32_t>(pos & 0xFFFFu) - ox - 1;
         const int32_t row0 = (static_cast<int32_t>(pos) >> 16) - oy;
 
-        bool hit = HallBitSet425D50(reinterpret_cast<const uint8_t *>(&type->siteMask), baseColumn, row0, x, y);
+        bool hit = HallBitSet425D50(type->siteMask, baseColumn, row0, x, y);
         if (!hit && type->isWaterKind != 0) {
-            hit = HallBitSet425D50(reinterpret_cast<const uint8_t *>(&type->mask310), baseColumn, row0, x, y);
+            hit = HallBitSet425D50(type->mask310, baseColumn, row0, x, y);
         }
         if (!hit) {
             continue;

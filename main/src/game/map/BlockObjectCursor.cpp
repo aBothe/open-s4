@@ -3,6 +3,9 @@
 #include "game/movement/WalkTablesMemory.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/movement/WalkTables.hpp"
+#include "game/movement/WalkCellList.hpp"
 #include "s4.h"
 #include "game/map/BlockObjectCursor.hpp"
 #include "game/map/BlockCell.hpp"
@@ -15,29 +18,14 @@ namespace game::map {
 
 namespace {
 
-/* the object table at 0x738A4C (one pointer per object id) and the byte and word offsets of an object record */
-constexpr uintptr_t kObjectOwnerOffset = 0x14;     /* dword: the owner in the low nibble */
-constexpr uintptr_t kObjectPositionOffset = 0x18;  /* dword: x low word, y high word */
-constexpr uintptr_t kObjectKindOffset = 0x20;      /* byte: the kind in the high nibble */
-constexpr uintptr_t kObjectNextIdOffset = 0x1E;    /* word: the next object of the block chain */
-
 /* the block table at 0x820324: nine words per block (indexed 9 * block + team) and the head ids at 0x9A4690, 20 bytes per block */
 constexpr uint32_t kBlockTeamCountsPerBlock = 9;
 constexpr int32_t kMinimumTeamCountDifference = 0x10;
 
-uint8_t *ObjectAt(uint32_t objectId)
+/* the object table at 0x738A4C (one pointer per object id) */
+game::simulation::ObjectBase *ObjectAt(uint32_t objectId)
 {
-    return reinterpret_cast<uint8_t *const *>(game::simulation::CObjectList::Instance().entries)[objectId];
-}
-
-uint32_t ReadDword(const uint8_t *base, uintptr_t offset)
-{
-    return *reinterpret_cast<const uint32_t *>(base + offset);
-}
-
-uint32_t ReadWord(const uint8_t *base, uintptr_t offset)
-{
-    return *reinterpret_cast<const uint16_t *>(base + offset);
+    return game::simulation::CObjectList::Instance()[objectId];
 }
 
 } // namespace
@@ -64,19 +52,20 @@ BlockObjectCursor *BlockObjectCursor::Initialise(int32_t x, int32_t y, int32_t r
    difference of its two team counts is skipped (the signed compare of the original). */
 bool BlockObjectCursor::Next()
 {
-    uint32_t objectId = object_ != nullptr ? ReadWord(object_, kObjectNextIdOffset) : 0;
+    uint32_t objectId = object_ != nullptr ? object_->nextId : 0;
     for (;;)
     {
         while (objectId != 0)
         {
-            uint8_t *const object = ObjectAt(objectId);
-            const int32_t kindBit = (1 << (object[kObjectKindOffset] >> 4)) >> 1;
+            game::simulation::ObjectBase *const object = ObjectAt(objectId);
+            const int32_t kindBit = (1 << (object->playerAndRace >> 4)) >> 1;
             if ((kindMask_ & static_cast<uint32_t>(kindBit)) != 0)
             {
-                const uint32_t ownerBit = 1u << (ReadDword(object, kObjectOwnerOffset) & 0xFu);
+                /* the low nibble of the flags dword is the owner */
+                const uint32_t ownerBit = 1u << (static_cast<uint32_t>(object->flags) & 0xFu);
                 if ((playerMask_ & ownerBit) != 0)
                 {
-                    const uint32_t position = ReadDword(object, kObjectPositionOffset);
+                    const uint32_t position = static_cast<uint32_t>(static_cast<int>(object->pos));
                     const int32_t dx = static_cast<int32_t>(position & 0xFFFFu) - positionX_;
                     const int32_t dy = (static_cast<int32_t>(position) >> 16) - positionY_;
                     if (HexDistance(dx, dy) <= radius_)
@@ -87,7 +76,7 @@ bool BlockObjectCursor::Next()
                     }
                 }
             }
-            objectId = ReadWord(object, kObjectNextIdOffset);
+            objectId = object->nextId;
         }
 
         if (static_cast<int32_t>(blockCursor_) >= static_cast<int32_t>(Blocks().count))
@@ -108,7 +97,7 @@ bool BlockObjectCursor::Next()
             objectId = 0;
             continue;
         }
-        objectId = ReadWord(reinterpret_cast<const uint8_t *>(reinterpret_cast<uintptr_t>(::game::movement::WalkTablesMemory::Instance().FirstCell())), 20u * blockIndex);
+        objectId = ::game::movement::WalkTables::CellLists()[5u * blockIndex].head;
     }
 }
 

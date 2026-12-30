@@ -30,12 +30,12 @@ static void SaveUShorts(io::stream::TextWriter &stream, const uint16_t *p, unsig
         FieldUShort(stream, p[i]);
 }
 
-/* a byte group: the pointer at x (a dword) and the byte at x+4. The count is the byte at x+4 less the low byte of the
- * pointer (0 for a null pointer); the bytes are at the pointer. The original writes the count and then the bytes. */
-static void SaveByteGroup(io::stream::TextWriter &stream, unsigned char *x)
+/* a byte group: a byte vector. The count is the low byte of its end less the low byte of its begin (0 for a null begin). The
+ * original writes the count and then the bytes. */
+static void SaveByteGroup(io::stream::TextWriter &stream, const EcoVector &vector)
 {
-    unsigned ptr = *(unsigned *)x;
-    int n = ptr ? (int)(unsigned char)(x[4] - (unsigned char)ptr) : 0;
+    unsigned ptr = vector.begin;
+    int n = ptr ? (int)(unsigned char)((unsigned char)vector.end - (unsigned char)ptr) : 0;
     FieldInt(stream, n);
     unsigned char *bytes = (unsigned char *)(uintptr_t)ptr;
     for (int i = 0; i < n; i++)
@@ -128,12 +128,12 @@ void CEcoSector::Save(io::stream::TextWriter &stream)
     for (int i = 0; i < 10; i++)
         FieldInt(stream, self->bytes358[i]);
 
-    SaveByteGroup(stream, (unsigned char *)&self->roundRobinAmountsType16.begin);
-    SaveByteGroup(stream, (unsigned char *)&self->roundRobinKeysType16.begin);
-    SaveByteGroup(stream, (unsigned char *)&self->storedDwordBytes.begin);
+    SaveByteGroup(stream, self->roundRobinAmountsType16);
+    SaveByteGroup(stream, self->roundRobinKeysType16);
+    SaveByteGroup(stream, self->storedDwordBytes);
     FieldInt(stream, self->byte384);
-    SaveByteGroup(stream, (unsigned char *)&self->roundRobinAmountsType15.begin);
-    SaveByteGroup(stream, (unsigned char *)&self->roundRobinKeysType15.begin);
+    SaveByteGroup(stream, self->roundRobinAmountsType15);
+    SaveByteGroup(stream, self->roundRobinKeysType15);
     FieldInt(stream, 0x3FF7AC3D);
     FieldUInt(stream, self->dwords3B8[0]);
     FieldUInt(stream, self->dwords3B8[1]);

@@ -1,26 +1,19 @@
 /* game/CTutorial.hpp - CTutorial (RTTI ".?AVCTutorial@@", vtable 0x005D7FBC in the original). It is the fixed global object at
  * 0x007B3F98 (the first dword of State().object). Namespace game.
  *
- * Virtual method: slot 0 HandleEvent (0x004BC040, thiscall, two stack arguments, ret 8). There is no other slot and no
+ * Virtual method: slot 0 HandleEvent (0x004BC040, stdcall with the object, ret 8). There is no other slot and no
  * destructor. ConstructInstance (0x004BBE20) stores the class's own vptr at the object and nothing else. */
 
 #ifndef S4R_CTUTORIAL_HPP
 #define S4R_CTUTORIAL_HPP
 
+#include "engine/IEngineEventHandler.hpp"
 #include "msvc6.h"
 
 namespace game {
 
-class CTutorial {
+class CTutorial : public engine::IEngineEventHandler {
 public:
-    /* the event record that the second argument of HandleEvent points to (only the fields the slot reads) */
-    struct Message {
-        uint32_t unknown00; /* +0x00: not read by the slot */
-        int32_t  kind;      /* +0x04: the event kind, the switch key of the slot */
-        int32_t  a;         /* +0x08 */
-        int32_t  b;         /* +0x0C */
-    };
-
     /* the global object and its tables (0x7B3F98 to 0x7B42AB in the original), one block */
     struct Globals {
         uint32_t object[4];
@@ -58,9 +51,9 @@ public:
     /* 0x004BBE20 (cdecl, no arguments; ret 0): constructs the object at Instance(): the vptr is stored and nothing else */
     static void ConstructInstance();
 
-    /* 0x004BC040 (virtual slot 0; thiscall, two stack arguments: out, msg; ret 8): switches on msg->kind and calls the
+    /* 0x004BC040 (virtual slot 0; stdcall, the object and the event; ret 8): switches on the event's type and calls the
        script manager's event handlers (see the .cpp). Always returns 0. */
-    virtual int32_t HandleEvent(int32_t *out, const Message *msg);
+    uint8_t CC_STDCALL HandleEvent(engine::CEvn_Event &event) override;
 
     /* 0x004BBFD0 (thiscall, no arguments; ret 0): the teardown. Clears +0x04, calls ClearStateTables and ResetGuiSize, sets dialog
        0x24 to be not ignored, clears the control status callback, and unregisters the global object (0x7B3F98) as an event handle
@@ -110,11 +103,8 @@ public:
     static bool CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate);
 
 private:
-    /* the int at +offset of the script manager object (0x7792A0), read at each use */
-    static int32_t ManagerInt(uint32_t offset);
 };
 
-static_assert(sizeof(CTutorial::Message) == 0x10, "CTutorial::Message is four dwords");
 static_assert(sizeof(CTutorial) == 0x0C, "CTutorial: vptr, unknown04, handle");
 static_assert(offsetof(CTutorial, unknown04) == 0x04, "CTutorial::unknown04");
 static_assert(offsetof(CTutorial, handle) == 0x08, "CTutorial::handle");
@@ -126,8 +116,8 @@ static_assert(offsetof(CTutorial, handle) == 0x08, "CTutorial::handle");
 /* 0x004BBE20 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_CTutorial_SetVtableOnly();
 
-/* 0x004BC040 (virtual slot 0; thiscall, ret 8) */
-int32_t CC_THISCALL S4R_CTutorial_HandleEvent(game::CTutorial *self, int32_t *out, const game::CTutorial::Message *msg);
+/* 0x004BC040 (virtual slot 0; ret 8): the two stack arguments are the handler and the event, ecx is not used */
+int32_t CC_THISCALL S4R_CTutorial_HandleEvent(void *unused, game::CTutorial *handler, engine::CEvn_Event *event);
 
 /* 0x004BBFD0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CTutorial_Teardown(game::CTutorial *self);

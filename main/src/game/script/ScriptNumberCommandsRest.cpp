@@ -101,15 +101,15 @@ uint8_t CellFlagByte(int32_t x, int32_t y)
 }
 
 /* the object of a word id (0x738A4C: one pointer per id); null for id 0 */
-const uint8_t *ObjectOfId(uint16_t id)
+const game::simulation::ObjectBase *ObjectOfId(uint16_t id)
 {
-    return reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance().entries[static_cast<uint32_t>(id)]);
+    return game::simulation::CObjectList::Instance()[id];
 }
 
 /* the kind word of an object (+0xC) */
-uint16_t ObjectKind(const uint8_t *object)
+uint16_t ObjectKind(const game::simulation::ObjectBase *object)
 {
-    return *reinterpret_cast<const uint16_t *>(object + 0x0C);
+    return object->type;
 }
 
 /* the count of the spiral ring table (0x66E5BE, a word at 4 * ring) */
@@ -288,7 +288,7 @@ void CC_CDECL S4R_LuaRemoveKind6BTo6E(void)
     const int y = IntArg(holder, 2);
     if (!CellInMap(x, y))
         return;
-    const uint8_t *object = ObjectOfId(CellObjectWord(x, y));
+    const game::simulation::ObjectBase *object = ObjectOfId(CellObjectWord(x, y));
     if (object == nullptr)
         return;
     const uint16_t kind = ObjectKind(object);
@@ -359,10 +359,8 @@ void CC_CDECL S4R_LuaDebugEventByName(void)
     winapi::kernel32::OutputDebugStringA(name);
     winapi::kernel32::OutputDebugStringA(" : \n");
     resources::CTextManager *text = resources::CTextManager::Current();
-    void *const *const textVtable = *reinterpret_cast<void *const *const *>(text);
     /* slot 1 takes the value (the original pushes edi, the table dword) and returns the text */
-    using TextSlot1 = const char *(CC_THISCALL *)(resources::CTextManager *, uint32_t);
-    const char *textOut = reinterpret_cast<TextSlot1>(textVtable[1])(text, value);
+    const char *textOut = text->Lookup(static_cast<int32_t>(value));
     winapi::kernel32::OutputDebugStringA(textOut);
     winapi::kernel32::OutputDebugStringA("\n");
     engine::IGuiEngine::Current()->Resize(-1, -1, -1, -1);

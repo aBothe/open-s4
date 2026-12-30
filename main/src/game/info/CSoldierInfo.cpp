@@ -46,19 +46,11 @@ void CSoldierInfo::ConstructInstance() {
 }
 
 
-namespace {
-
-uint32_t &DwordAtS(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
-
-} /* namespace */
-
-/* 0x457970 (see the header). The block offset per map value of the type table 0x457B94 (the original's jump table at 0x457B74):
-   0 and 1: 12*type - 0x154; 2: 12*type - 0x178; 3: 12*type - 0x19C; 4: 0x74; 5: 0x80; 6: 12*type - 0x28C; 7: no block. */
+/* 0x457970 (see the header). The row (RowAt) per map value of the type table 0x457B94 (the original's jump table at 0x457B74):
+   0 and 1: type - 29; 2: type - 32; 3: type - 35; 4: 9; 5: 10; 6: type - 55; 7: no row. */
 uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
 {
-    uint8_t *const r = reinterpret_cast<uint8_t *>(record);
-    void *const vtable = *reinterpret_cast<void *const *>(r);
-    ((void (CC_THISCALL *)(void *))reinterpret_cast<void *const *>(vtable)[0])(r);
+    record->Reset();
 
     const msvc6::Vector<uint16_t> &selection = game::CInputProcessor::Instance().selectedIds;
     const uint16_t *const ids = selection.first;
@@ -78,42 +70,41 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
             continue;
         }
         const uint8_t map = kRowKindBySoldierType[cls];
-        uint32_t offset = 0;
+        uint32_t index = 0;
         switch (map) {
         case 0:
-        case 1: offset = 12u * type - 0x154u; break;
-        case 2: offset = 12u * type - 0x178u; break;
-        case 3: offset = 12u * type - 0x19Cu; break;
-        case 4: offset = 0x74u; break;
-        case 5: offset = 0x80u; break;
-        case 6: offset = 12u * type - 0x28Cu; break;
+        case 1: index = type - 29u; break;
+        case 2: index = type - 32u; break;
+        case 3: index = type - 35u; break;
+        case 4: index = 9u; break;
+        case 5: index = 10u; break;
+        case 6: index = type - 55u; break;
         default: continue;
         }
-        uint8_t *const block = r + offset;
+        game::GuiPercentRow &row = record->RowAt(index);
         const game::RaceKind edi = object->Race();
         const uint32_t cap = game::roles::SettlerTypeEntry::At(type + 70u * static_cast<unsigned>(edi)).maxHealth;
         uint32_t amount = object->health;
         if (amount > cap) {
             amount = cap;
         }
-        DwordAtS(block, 0x00) += amount;
-        DwordAtS(block, 0x04) += cap - amount;
-        DwordAtS(block, 0x08) += 1u;
+        row.part = static_cast<int32_t>(static_cast<uint32_t>(row.part) + amount);
+        row.rest = static_cast<int32_t>(static_cast<uint32_t>(row.rest) + (cap - amount));
+        row.count = static_cast<int32_t>(static_cast<uint32_t>(row.count) + 1u);
     }
 
     const uint32_t player = game::CPlayerManager::LocalPlayer();
-    const uint32_t slot = 549u * player;
-    const uint32_t a = game::statistics::CStatistic::DamageScaleAt(4u + 8u * slot);
-    const uint32_t b = game::statistics::CStatistic::DamageScaleAt(8u * slot);
-    DwordAtS(r, 0x8C) = static_cast<uint32_t>(static_cast<int32_t>((25u * a) << 2) >> 8);
-    DwordAtS(r, 0x90) = static_cast<uint32_t>(static_cast<int32_t>((25u * b) << 2) >> 8);
-    DwordAtS(r, 0x94) = game::statistics::CStatistic::Instance().PlayerWord1064(player);
-    DwordAtS(r, 0x04) = 0x12;
+    const uint32_t a = game::statistics::CStatistic::Instance().DamageScale(player, true);
+    const uint32_t b = game::statistics::CStatistic::Instance().DamageScale(player, false);
+    record->value8C = static_cast<int32_t>((25u * a) << 2) >> 8;
+    record->value90 = static_cast<int32_t>((25u * b) << 2) >> 8;
+    record->value94 = static_cast<int32_t>(game::statistics::CStatistic::Instance().PlayerWord1064(player));
+    record->firstDword = 0x12;
 
     /* the flag is 0 when the input processor opens the panel and 1 in the periodic refresh of CLogic::Update */
     const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
-    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     uint32_t result = 0;
     if (events != nullptr) {
         result = events->SendAMessage(ev) ? 1u : 0u;

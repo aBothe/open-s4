@@ -2,6 +2,9 @@
  * @file Sweep9_Helpers.cpp
  * @brief The helpers and hook thunks of the sweep K=9 that no class owns (see Sweep9_Helpers.hpp).
  */
+#include "msvc6_vector.h"
+#include "game/unowned/UnownedObject503E20.hpp"
+#include "game/unowned/UnownedObject5057E0.hpp"
 #include "s4.h"
 #include "game/unnamed/Sweep9_Helpers.hpp"
 #include "util/FillDwords.hpp"
@@ -15,11 +18,11 @@ namespace game::unnamed {
  * uninitialised local in the source, and the original's value is kept here. eax is left at 0 (a caller does not read it). */
 void ResetSixteenByteRecord(void *record)
 {
-    uint8_t *const bytes = static_cast<uint8_t *>(record);
-    bytes[0] = static_cast<uint8_t>(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(record)) >> 24);
-    *reinterpret_cast<uint32_t *>(bytes + 0x4) = 0;
-    *reinterpret_cast<uint32_t *>(bytes + 0x8) = 0;
-    *reinterpret_cast<uint32_t *>(bytes + 0xC) = 0;
+    msvc6::Vector<uint8_t> *const vector = static_cast<msvc6::Vector<uint8_t> *>(record);
+    vector->alloc = static_cast<uint8_t>(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(record)) >> 24);
+    vector->first = nullptr;
+    vector->last = nullptr;
+    vector->end = nullptr;
 }
 
 /* 0x4FE1A0, 0x501610 (offset 4) and 0x507B70 (offset 0xC) (thiscall; plain ret): push [ecx+offset]; call 0x5AFEF6 (cdecl delete);
@@ -38,13 +41,13 @@ void ReleaseDwordBlock(void *record, uint32_t offset)
  * the pair (0, 0) otherwise. The first argument of 0x508330 is the one pushed last. */
 uint32_t ObjectFlagPairCall(const void *object)
 {
-    const uint8_t *const bytes = static_cast<const uint8_t *>(object);
-    const uint32_t flags = *reinterpret_cast<const uint32_t *>(bytes + 0x38);
+    const ::game::unowned::UnownedObject503E20 *const record = static_cast<const ::game::unowned::UnownedObject503E20 *>(object);
+    const uint32_t flags = record->flags;
     uint32_t first = 0;
     uint32_t second = 0;
     if ((flags & 0x1000u) != 0) {
-        first = *reinterpret_cast<const uint32_t *>(bytes + 0x3C);
-        second = *reinterpret_cast<const uint32_t *>(bytes + 0x40);
+        first = record->first;
+        second = record->second;
     }
     return reinterpret_cast<uint32_t(CC_CDECL *)(uint32_t, uint32_t)>(reinterpret_cast<void *>(&S4R_AIObjectTable_Flag24Or25AndSerial))(first, second) /* 0x508330 */;
 }
@@ -56,11 +59,11 @@ uint32_t ObjectFlagPairCall(const void *object)
  * ret 8 here removes this function's own two arguments. The callee's eax is returned as it is. */
 uint32_t ForwardThroughStoredPointer(void *self, uint32_t a, uint32_t b)
 {
-    uint8_t *const bytes = static_cast<uint8_t *>(self);
-    const uint32_t offset24 = *reinterpret_cast<const uint32_t *>(bytes + 0x24);
-    const uint32_t subObject = *reinterpret_cast<const uint32_t *>(bytes + 0x34) + offset24;
-    void *const handler = *reinterpret_cast<void *const *>(bytes + 0x30);
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))handler)(reinterpret_cast<void *>(subObject), a, b);
+    const ::game::unowned::UnownedObject5057E0 *const record = static_cast<const ::game::unowned::UnownedObject5057E0 *>(self);
+    const uint32_t offset24 = record->offset24;
+    const uint32_t subObject = record->base34 + offset24;
+    const ::game::unowned::UnownedObject5057E0::Handler handler = record->handler;
+    return handler(reinterpret_cast<void *>(subObject), a, b);
 }
 
 } /* namespace game::unnamed */

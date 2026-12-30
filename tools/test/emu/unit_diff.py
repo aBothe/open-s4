@@ -1,4 +1,4 @@
-# usage: python -I tools\test\emu\unit_diff.py [S4_Main.exe] [build\S4Rebuild.exe] [-j workers]
+# usage: python -I tools\test\emu\unit_diff.py [S4_Main.exe] [build\S4Rebuild-checks.exe] [-j workers]
 # The cases are shared out among -j processes (default 4) at idle priority; -j 1 runs them all in this process.
 # Differential unit test of small rebuilt functions, run in a CPU emulator (no game is started; needs pefile and unicorn).
 # Each scenario runs twice: on the untouched exe, and with the DLL's kHooks entries patched in as the launcher does.
@@ -24,7 +24,7 @@ repo = os.path.dirname(os.path.dirname(os.path.dirname(here)))
 import parallel                             # takes -j out of sys.argv
 STATS = collections.Counter()
 EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, '..', '..', 'S4_Main.exe')
-DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.exe')
+DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild-checks.exe')
 
 exe, dll = pefile.PE(EXE), pefile.PE(DLL)
 eimg, dimg = bytes(exe.get_memory_mapped_image()), bytes(dll.get_memory_mapped_image())

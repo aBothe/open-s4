@@ -54,12 +54,12 @@ uint32_t &SendSockaddrAddress() { return SWinsockLibrary::State().sendAddress; }
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 void CSimpleNet::EraseNode(NodeList *list, void *nodev)
 {
-    uint8_t *node = static_cast<uint8_t *>(nodev);
-    void *next = *reinterpret_cast<void **>(node);
-    void *prev = *reinterpret_cast<void **>(node + 4);
+    NodeLinks *node = static_cast<NodeLinks *>(nodev);
+    NodeLinks *next = node->next;
+    NodeLinks *prev = node->prev;
     /* unlink: prev->next = next; next->prev = prev */
-    *reinterpret_cast<void **>(prev) = next;
-    *reinterpret_cast<void **>(static_cast<uint8_t *>(next) + 4) = prev;
+    prev->next = next;
+    next->prev = prev;
     OPERATOR_DELETE(node);
     list->count--;
 }
@@ -67,9 +67,9 @@ void CSimpleNet::EraseNode(NodeList *list, void *nodev)
 void CSimpleNet::DrainList(NodeList *list)
 {
     void *sentinel = list->sentinel;
-    void *node = *reinterpret_cast<void **>(sentinel);
+    void *node = static_cast<NodeLinks *>(sentinel)->next;
     while (node != sentinel) {
-        void *next = *reinterpret_cast<void **>(node);
+        void *next = static_cast<NodeLinks *>(node)->next;
         EraseNode(list, node);
         node = next;
     }
@@ -192,12 +192,12 @@ uint32_t CSimpleNet::UseLocalAddressTowards(uint32_t peer)
     if (route == localAddress)
         return 0;
     /* only an address the game listed (it has a receiver socket); a node's record starts at +8, its address first */
-    uint8_t *const sentinel = static_cast<uint8_t *>(addressList.sentinel);
-    for (uint8_t *node = *reinterpret_cast<uint8_t **>(sentinel); node != sentinel; node = *reinterpret_cast<uint8_t **>(node)) {
-        if (*reinterpret_cast<uint32_t *>(node + 8) != route)
+    AddressNode *const sentinel = static_cast<AddressNode *>(addressList.sentinel);
+    for (AddressNode *node = static_cast<AddressNode *>(sentinel->next); node != sentinel; node = static_cast<AddressNode *>(node->next)) {
+        if (node->record.address != route)
             continue;
         const uint32_t previous = localAddress;
-        __builtin_memcpy(&localAddress, node + 8, 0xA4);
+        __builtin_memcpy(&localAddress, &node->record, sizeof(AddressRecord));
         senderAddr.address = route;
         S4R_Trace("SimpleNet: local address %s is used to reach the other player", StoreAddressAndConvert(route));
         return previous;
@@ -492,27 +492,26 @@ bool CSimpleNet::PollNodes()
         return true;
     }
     const uint32_t now = winapi::winmm::timeGetTime();
-    uint8_t *head = static_cast<uint8_t *>(resendList.sentinel);
-    uint8_t *node = *reinterpret_cast<uint8_t *const *>(head);
+    ResendNode *head = static_cast<ResendNode *>(resendList.sentinel);
+    ResendNode *node = static_cast<ResendNode *>(head->next);
     if (node == head) {
         return true;
     }
     for (;;) {
-        uint32_t *const stamp = reinterpret_cast<uint32_t *>(node + 8);
-        if (static_cast<uint32_t>(*stamp + ResendNodeDelay()) < now) {
-            *reinterpret_cast<uint32_t *>(node + 0xC) += 1;
-            *stamp = now;
-            if (!SendBroadcastOverNodes(reinterpret_cast<const uint8_t *>(stamp))) {
+        if (static_cast<uint32_t>(node->block.tick + ResendNodeDelay()) < now) {
+            node->block.zero += 1;
+            node->block.tick = now;
+            if (!SendBroadcastOverNodes(reinterpret_cast<const uint8_t *>(&node->block))) {
                 return false;
             }
-            const uint32_t count = *reinterpret_cast<uint32_t *>(node + 0xC);
-            const char *const text = StoreAddressAndConvert(*reinterpret_cast<uint32_t *>(node + 0x10));
-            const uint32_t bits = (*reinterpret_cast<uint32_t *>(node + 0x16) >> 2) & 0x3FF;
-            const uint32_t word = *reinterpret_cast<uint16_t *>(node + 0x1A);
+            const uint32_t count = node->block.zero;
+            const char *const text = StoreAddressAndConvert(node->block.arg);
+            const uint32_t bits = (node->block.header >> 2) & 0x3FF;
+            const uint32_t word = *reinterpret_cast<const uint16_t *>(node->block.payload);
             S4R_Trace("SimpleNet.cpp: Msg %d with ID %d resent to IP %s for #%d times!", bits, word, text, count);
         }
-        node = *reinterpret_cast<uint8_t *const *>(node);
-        head = static_cast<uint8_t *>(resendList.sentinel);
+        node = static_cast<ResendNode *>(node->next);
+        head = static_cast<ResendNode *>(resendList.sentinel);
         if (node == head) {
             return true;
         }
@@ -747,17 +746,17 @@ bool CSimpleNet::RemoveAcknowledged(uint32_t seq)
     if (resendList.count == 0)
         return true;
 
-    uint8_t *const sentinel = static_cast<uint8_t *>(resendList.sentinel);
-    uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel);
+    ResendNode *const sentinel = static_cast<ResendNode *>(resendList.sentinel);
+    ResendNode *node = static_cast<ResendNode *>(sentinel->next);
     const uint32_t want = seq & 0xFFFFu;
     while (node != sentinel) {
         /* the sequence is bits 2-11 of the dword at node+0x16 (inside the SendBlock header) */
-        const uint32_t got = (*reinterpret_cast<const uint32_t *>(node + 0x16) >> 2) & 0x3FFu;
+        const uint32_t got = (node->block.header >> 2) & 0x3FFu;
         if (got == want) {
             EraseNode(&resendList, node);
             return true;
         }
-        node = *reinterpret_cast<uint8_t *const *>(node);
+        node = static_cast<ResendNode *>(node->next);
     }
     return false;
 }
@@ -767,18 +766,18 @@ void CSimpleNet::RemoveMessagesForAddress(uint32_t address)
 {
     uint32_t removed = 0;
     if (resendList.count != 0) {
-        uint8_t *const sentinel = static_cast<uint8_t *>(resendList.sentinel);
-        uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel);
+        ResendNode *const sentinel = static_cast<ResendNode *>(resendList.sentinel);
+        ResendNode *node = static_cast<ResendNode *>(sentinel->next);
         while (node != sentinel) {
-            if (*reinterpret_cast<const uint32_t *>(node + 0x10) == address) {
+            if (node->block.arg == address) {
                 EraseNode(&resendList, node);
                 ++removed;
                 if (resendList.count == 0)
                     break;
                 /* after a removal the scan starts again from the first node */
-                node = *reinterpret_cast<uint8_t *const *>(sentinel);
+                node = static_cast<ResendNode *>(sentinel->next);
             } else {
-                node = *reinterpret_cast<uint8_t *const *>(node);
+                node = static_cast<ResendNode *>(node->next);
             }
         }
     }
@@ -847,12 +846,12 @@ void CC_THISCALL S4R_CSimpleNet_ClearResendList(game::net::CSimpleNet *self)
 bool CSimpleNet::IsListedOrCurrent(uint32_t key)
 {
     if (addressList.count != 0) {
-        uint8_t *const sentinel = static_cast<uint8_t *>(addressList.sentinel);
-        uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel);
+        AddressNode *const sentinel = static_cast<AddressNode *>(addressList.sentinel);
+        AddressNode *node = static_cast<AddressNode *>(sentinel->next);
         while (node != sentinel) {
-            if (*reinterpret_cast<const uint32_t *>(node + 0x8) == key)
+            if (node->record.address == key)
                 return true;
-            node = *reinterpret_cast<uint8_t *const *>(node);
+            node = static_cast<AddressNode *>(node->next);
         }
     }
     return currentKey != 0 && key == currentKey;
@@ -872,14 +871,15 @@ bool CSimpleNet::SendRecordTo(const uint8_t *record)
 {
     /* the sockaddr at 0xA32458: family 2, the port word of the record (stored as it is), the address dword of the record */
     SendSockaddrFamily() = 2;
-    SendSockaddrPort() = *reinterpret_cast<const uint16_t *>(record + 0xC);
-    SendSockaddrAddress() = *reinterpret_cast<const uint32_t *>(record + 8);
+    const SendBlock *const block = reinterpret_cast<const SendBlock *>(record);
+    SendSockaddrPort() = block->port;
+    SendSockaddrAddress() = block->arg;
 
-    const uint32_t header = *reinterpret_cast<const uint32_t *>(record + 0xE);
+    const uint32_t header = block->header;
     const uint32_t len = (header >> 22) + 4u;
-    const int sent = S4R_WINSOCK_sendto(senderSocket, record + 0xE, static_cast<int>(len), 0,
+    const int sent = S4R_WINSOCK_sendto(senderSocket, reinterpret_cast<const uint8_t *>(&block->header), static_cast<int>(len), 0,
                                         static_cast<const void *>(&SendSockaddrFamily()), 0x10);
-    NetLog::Wire(*reinterpret_cast<const uint32_t *>(record + 8), header, len, sent);
+    NetLog::Wire(block->arg, header, len, sent);
     if (sent == -1) {
         char *const buf = textBuffer;
         crt_sprintf(buf, "::sendto() failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
@@ -921,18 +921,18 @@ bool CSimpleNet::SendBroadcastOverNodes(const uint8_t *record)
 {
     senderAddr.family = 2;
     senderAddr.port = 0;
-    if (*reinterpret_cast<const uint32_t *>(record + 8) != 0xFFFFFFFFu)
+    if (reinterpret_cast<const SendBlock *>(record)->arg != 0xFFFFFFFFu)
         return S4R_SN_SLOT19_CALL(this, record);
 
     bool ok = true;
-    uint8_t *const sentinel = static_cast<uint8_t *>(addressList.sentinel);
-    uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel);
+    AddressNode *const sentinel = static_cast<AddressNode *>(addressList.sentinel);
+    AddressNode *node = static_cast<AddressNode *>(sentinel->next);
     if (node == sentinel)
         return ok;
     char *const buf = textBuffer;
     for (;;) {
-        const uint32_t nodeAddr = *reinterpret_cast<const uint32_t *>(node + 0x8);
-        const char *const nodeText = reinterpret_cast<const char *>(node + 0xC);
+        const uint32_t nodeAddr = node->record.address;
+        const char *const nodeText = node->record.text;
         senderAddr.address = nodeAddr;
         if (S4R_WINSOCK_bind(senderSocket, &senderAddr, 0x10) == -1) {
             crt_sprintf(buf, "Broadcast ::bind() to %s failed: LastWSAError: %d!", nodeText, S4R_SIMPLENET_WSAGetLastError());
@@ -979,7 +979,7 @@ bool CSimpleNet::SendBroadcastOverNodes(const uint8_t *record)
             return false;
         }
 
-        node = *reinterpret_cast<uint8_t *const *>(node);
+        node = static_cast<AddressNode *>(node->next);
         if (node == sentinel)
             return ok;
     }
@@ -1031,38 +1031,38 @@ bool CSimpleNet::CollectLocalAddresses()
     for (; i < 0x20; ++i) {
         if (addrList[i] == nullptr)
             break;
-        uint8_t record[0xA4] = {};
+        AddressRecord record = {};
         const uint32_t ip = *reinterpret_cast<const uint32_t *>(addrList[i]);
-        *reinterpret_cast<uint32_t *>(record) = ip;
-        *reinterpret_cast<void **>(record + 0x18) = nullptr;
-        *reinterpret_cast<uint32_t *>(record + 0x1C) = 0xFFFFFFFFu;
-        record[0x20] = 0;
-        record[0xA0] = 1;
+        record.address = ip;
+        record.pointer18 = nullptr;
+        record.field1C = 0xFFFFFFFFu;
+        record.byte20 = 0;
+        record.listed = 1;
 
         /* the text is copied with its terminator into record+4 */
         const char *const text = StoreAddressAndConvert(ip);
         uint32_t n = 0;
         while (text[n] != 0)
             ++n;
-        __builtin_memcpy(record + 4, text, n + 1);
+        __builtin_memcpy(record.text, text, n + 1);
 
         /* the original converts the address a second time for the trace */
         BBSupportTracePrintF(1, "Simplenet.cpp: Found local IP %s!", StoreAddressAndConvert(ip)); /* Found local IP %s! */
-        if (record[0xA0] == 0 || ip == 0 ||
-            crt_mbscmp(reinterpret_cast<const char *>(record + 4), "127.0.0.1") == 0)
+        if (record.listed == 0 || ip == 0 ||
+            crt_mbscmp(record.text, "127.0.0.1") == 0)
             continue; /* "127.0.0.1" is not listed */
 
-        uint8_t *const sentinel = static_cast<uint8_t *>(addressList.sentinel);
-        uint8_t *const tail = *reinterpret_cast<uint8_t **>(sentinel + 4);
-        uint8_t *const node = static_cast<uint8_t *>(S4R_SIMPLENET_NEW(0xAC));
-        uint8_t *const first = sentinel != nullptr ? sentinel : node;
-        uint8_t *const last = tail != nullptr ? tail : node;
-        *reinterpret_cast<uint8_t **>(node) = first;
-        *reinterpret_cast<uint8_t **>(node + 4) = last;
-        *reinterpret_cast<uint8_t **>(sentinel + 4) = node;
-        uint8_t *const prev = *reinterpret_cast<uint8_t **>(node + 4);
-        *reinterpret_cast<uint8_t **>(prev) = node;
-        __builtin_memcpy(node + 8, record, 0xA4);
+        AddressNode *const sentinel = static_cast<AddressNode *>(addressList.sentinel);
+        NodeLinks *const tail = sentinel->prev;
+        AddressNode *const node = reinterpret_cast<AddressNode *>(S4R_SIMPLENET_NEW(0xAC));
+        NodeLinks *const first = sentinel != nullptr ? sentinel : node;
+        NodeLinks *const last = tail != nullptr ? tail : node;
+        node->next = first;
+        node->prev = last;
+        sentinel->prev = node;
+        NodeLinks *const prev = node->prev;
+        prev->next = node;
+        __builtin_memcpy(&node->record, &record, sizeof(AddressRecord));
         addressList.count += 1;
         localAddressCount += 1; /* overwritten with i below */
 
@@ -1071,7 +1071,7 @@ bool CSimpleNet::CollectLocalAddresses()
             senderAddr.address = ip;
             const uint16_t port = S4R_WINSOCK_htons(0xC21);
             senderAddr.port = port;
-            __builtin_memcpy(&localAddress, record, 0xA4);
+            __builtin_memcpy(&localAddress, &record, sizeof(AddressRecord));
         }
     }
     S4R_WINSOCK_closesocket(tempSocket);
@@ -1096,14 +1096,14 @@ bool CC_THISCALL S4R_CSimpleNet_CollectLocalAddresses(game::net::CSimpleNet *sel
 bool CSimpleNet::OpenSockets()
 {
     receiverCount = 0;
-    uint8_t *const sentinel = static_cast<uint8_t *>(addressList.sentinel);
-    for (uint8_t *node = *reinterpret_cast<uint8_t **>(sentinel); node != sentinel; node = *reinterpret_cast<uint8_t **>(node)) {
+    AddressNode *const sentinel = static_cast<AddressNode *>(addressList.sentinel);
+    for (AddressNode *node = static_cast<AddressNode *>(sentinel->next); node != sentinel; node = static_cast<AddressNode *>(node->next)) {
         const uint32_t count = receiverCount;
         if (count == 0x20) {
             node = sentinel;
             continue;
         }
-        if (node[0xA8] == 0)
+        if (node->record.listed == 0)
             continue;
 
         const uint32_t receiver = S4R_WINSOCK_socket(2, 2, 0);
@@ -1116,11 +1116,11 @@ bool CSimpleNet::OpenSockets()
 
         senderAddr.family = 2;
         senderAddr.port = S4R_WINSOCK_htons(0xC21);
-        senderAddr.address = *reinterpret_cast<uint32_t *>(node + 8);
+        senderAddr.address = node->record.address;
         if (S4R_WINSOCK_bind(receiver, &senderAddr, 0x10) == -1) {
             char *const failText = textBuffer;
             crt_sprintf(failText, "SimpleNet: ::bind() to %s failed: LastWSAError: %d!",
-                               reinterpret_cast<const char *>(node + 0xC), S4R_SIMPLENET_WSAGetLastError());
+                               node->record.text, S4R_SIMPLENET_WSAGetLastError());
             SimpleNetSetMessageSlot21(this, failText, true);
             BBSupportTracePrintF(3, failText); /* the buffer is the format of the original's trace */
             continue;

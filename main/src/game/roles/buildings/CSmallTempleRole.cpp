@@ -144,18 +144,6 @@ void CSmallTempleRole::NoOp23(int a, int b)
     (void)b;
 }
 
-namespace {
-
-/* a dword of a building type record at any alignment */
-uint32_t ReadDwordAt(const uint8_t *p)
-{
-    uint32_t v;
-    __builtin_memcpy(&v, p, 4);
-    return v;
-}
-
-}
-
 /* 0x439970 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5 (see the header) */
 void game::roles::buildings::CSmallTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {

@@ -18,6 +18,7 @@
 /*
  * ScriptLuaSearchCommands.cpp - the Lua commands listed above (ScriptLuaSearchCommands.hpp).
  */
+#include "game/objects/CBuilding.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
@@ -38,11 +39,6 @@
 #include "game/script/SLuaHolder.hpp"
 
 /* the globals and fields these commands read (guesses by use; see the file comment) */
-#define OBJECT_FLAGS_DWORD       0x14u       /* the object's dword: bit 25 is a flag of the mode test */
-#define OBJECT_POSITION          0x18u       /* the object's position: x low word, y high word */
-#define OBJECT_ALT_POSITION      0x50u       /* the second position, read by 0x483280 */
-#define OBJECT_NEXT_WORD         0x2Au       /* the next object of the list (0 ends the chain) */
-#define FOOTPRINT_RADIUS_DWORD   0x1ECu      /* the radius dword of a BuildingFootprint record (not named yet) */
 #define PATH_BUFFER_BYTES        0x58u       /* the result buffer of 0x483A10: the 88 bytes left in its frame */
 
 namespace game::script {
@@ -82,19 +78,10 @@ bool PlayerHasTeam(int player)
 }
 
 /* the object of an id from the shared object table */
-void *ObjectById(int id)
+/* the objects of the building lists */
+game::simulation::CBuilding *ObjectById(int id)
 {
-    return game::simulation::CObjectList::Instance()[id];
-}
-
-uint16_t WordAt(const void *obj, uint32_t offset)
-{
-    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
-}
-
-uint32_t DWordAt(const void *obj, uint32_t offset)
-{
-    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
+    return static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
 }
 
 /* the owner (player) of a cell: the low nibble of the tile record that its cell word selects */
@@ -158,19 +145,19 @@ int CC_CDECL S4R_LuaCommand_483070(void)
     if ((uint32_t)x < size && (uint32_t)y < size && BelowScriptCount(player)) {
         int id = game::buildings::CBuildingLists::Instance().FirstObject(player, kind);
         while (id != 0) {
-            void *obj = ObjectById(id);
-            const int32_t position = (int32_t)DWordAt(obj, OBJECT_POSITION);
+            const game::simulation::CBuilding *obj = ObjectById(id);
+            const int32_t position = static_cast<int>(obj->pos);
             const int dx = (int)(position & 0xFFFF) - x;
             const int dy = (int)(position >> 16) - y;
             const int distance = game::map::HexDistance(dx, dy);
             if (distance <= radius) {
-                const uint32_t bit = (DWordAt(obj, OBJECT_FLAGS_DWORD) >> 25) & 1u;
+                const uint32_t bit = (static_cast<uint32_t>(obj->flags) >> 25) & 1u;
                 if (mode == 2 || bit == (mode == 1 ? 1u : 0u)) {
                     found = true;
                     break;
                 }
             }
-            id = WordAt(obj, OBJECT_NEXT_WORD);
+            id = obj->nextInList;
         }
     }
     return PushNumberResult(found ? 1.0 : 0.0);
@@ -192,19 +179,19 @@ int CC_CDECL S4R_LuaCommand_483280(void)
         const uint32_t race = (uint32_t)game::CPlayerManager::Info(player).race;
         const uint32_t entry = (uint32_t)kind + 83u * race;
         const game::buildings::BuildingFootprint &record = game::buildings::BuildingFootprint::At(entry);
-        const int32_t radius = (int32_t)DWordAt(&record, FOOTPRINT_RADIUS_DWORD);
+        const int32_t radius = record.workingAreaRadius;
 
         int id = game::buildings::CBuildingLists::Instance().FirstObject(player, kind);
         while (id != 0) {
-            void *obj = ObjectById(id);
-            const int32_t position = (int32_t)DWordAt(obj, OBJECT_ALT_POSITION);
+            const game::simulation::CBuilding *obj = ObjectById(id);
+            const int32_t position = obj->point50;
             const int dx = (int)(position & 0xFFFF) - x;
             const int dy = (int)(position >> 16) - y;
             if (game::map::HexDistance(dx, dy) < radius) {
                 found = true;
                 break;
             }
-            id = WordAt(obj, OBJECT_NEXT_WORD);
+            id = obj->nextInList;
         }
     }
     return PushNumberResult(found ? 1.0 : 0.0);

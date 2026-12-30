@@ -100,34 +100,35 @@ inline int32_t GoalTableNameValue(void *map, const char *text)
 
 /* a new list object (0xC bytes): the allocator byte (uninitialised in the original; written as 0), the head from 0x4474D0 at +4 and
    size 0 at +8. Null when the allocation fails (the original then stores 0). */
-inline void *GoalTableNewList()
+inline game::tasks::EntityTaskList *GoalTableNewList()
 {
-    uint8_t *list = static_cast<uint8_t *>(game_new(0x0Cu));
+    auto *const list = static_cast<game::tasks::EntityTaskList *>(game_new(sizeof(game::tasks::EntityTaskList)));
     if (list == nullptr) {
         return nullptr;
     }
-    list[0] = 0;
-    *reinterpret_cast<void **>(list + 4) = reinterpret_cast<goal_table_raw::ListNewFn>(reinterpret_cast<void *>(&msvc6::S4R_MsvcListNode_Construct))(0u, 0u);
-    *reinterpret_cast<uint32_t *>(list + 8) = 0;
+    list->allocator = 0;
+    list->sentinel = static_cast<game::tasks::EntityTaskNode *>(
+        reinterpret_cast<goal_table_raw::ListNewFn>(reinterpret_cast<void *>(&msvc6::S4R_MsvcListNode_Construct))(0u, 0u));
+    list->size = 0;
     return list;
 }
 
 /* the original's erase of a list's whole range (0x474340 gives the first node, the head is the dword at +4; 0x4598A0 erases
    first..head). A new list
    has its head as the only node, so this is a no-op there, as in the original. */
-inline void GoalTableEraseAll(void *list)
+inline void GoalTableEraseAll(game::tasks::EntityTaskList *list)
 {
     uint32_t firstNode = 0;
     reinterpret_cast<goal_table_raw::ListBeginFn>(&S4R_CopyWordThroughFieldPointer_474340)(list, &firstNode);
-    const uint32_t head = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(list) + 4);
+    const uint32_t head = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(list->sentinel));
     uint32_t out[2] = {0, 0};
     reinterpret_cast<goal_table_raw::ListEraseFn>(reinterpret_cast<void *>(&S4R_EntityTaskList_EraseRange))(list, out, firstNode, head);
 }
 
 /* inserts a copy of the record at the end of the list (0x447470 with the list's head as the position) */
-inline void GoalTableInsertRecord(void *list, const game::tasks::CEntityTask *record)
+inline void GoalTableInsertRecord(game::tasks::EntityTaskList *list, const game::tasks::CEntityTask *record)
 {
-    const uint32_t head = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(list) + 4);
+    const uint32_t head = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(list->sentinel));
     uint32_t out[2] = {0, 0};
     reinterpret_cast<goal_table_raw::ListInsertFn>(reinterpret_cast<void *>(&S4R_EntityTaskList_Insert))(list, out, head, record);
 }

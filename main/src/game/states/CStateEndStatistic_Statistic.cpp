@@ -49,22 +49,9 @@ static const float &ThousandthFactor() { static const float value = 0x1.0624de00
 
 static uint32_t SecondsOfTicks(uint32_t ticks)
 {
-    const uint64_t milliseconds = (uint32_t)(ticks * 71u);
-    uint32_t low, high;
-    void *ftol = kFtol;
-    __asm__ __volatile__("fildq %3\n\t"
-                         "fmuls %4\n\t"
-                         "call *%2"
-                         : "=a"(low), "=d"(high), "+c"(ftol)
-                         : "m"(milliseconds), "m"(ThousandthFactor())
-                         : "cc", "memory");
-    return low;
-}
-
-/* the two ratios in a player's block (scaled by 256): CEndStatistic +0x219C for player 1, 0x1128 bytes per player */
-static const int *RatioRecord(const CEndStatistic &stats, int player)
-{
-    return reinterpret_cast<const int *>(reinterpret_cast<const char *>(&stats) + 0x219C + 0x1128 * (player - 1));
+    /* fild qword [milliseconds]; fmul dword [0.001]; call _ftol (eax) */
+    const uint32_t milliseconds = ticks * 71u;
+    return static_cast<uint32_t>(util::TruncateToInt(static_cast<float>(static_cast<double>(milliseconds) * ThousandthFactor())));
 }
 
 namespace game::states::menus {
@@ -115,10 +102,10 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
             const int row = player - 1;
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column0()[row], Number((int)stats.PlayerSumSlotWord114Classes1To6(player), buffer));
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column1()[row], Number((int)stats.PlayerKind1ByAttackerTotal(player), buffer));
-            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column2()[row], Percent(RatioRecord(stats, player)[1], buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column2()[row], Percent(static_cast<int>(stats.players[player].maxStrength), buffer));
             Gui()->SetFontTemplate(ES_DIALOG, CStateEndStatistic::Score()[row], scores[row] != best ? 1 : 0);
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Score()[row], Number(scores[row], buffer));
-            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column3()[row], Percent(RatioRecord(stats, player)[0], buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column3()[row], Percent(static_cast<int>(stats.players[player].maxDisplayStrength), buffer));
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column4()[row], Number((int)stats.PlayerSumAt6CC(player), buffer));
         }
     } else {

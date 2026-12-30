@@ -17,9 +17,8 @@ namespace game::map {
 TileWalkQueue *TileWalkQueue::Reset()
 {
     count_ = 0;
-    uint32_t *slots = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xD);
     for (uint32_t i = 0; i < 0x90; ++i)
-        slots[i] = 0xFFFFFFFFu;
+        slots_[i] = 0xFFFFFFFFu;
     return this;
 }
 
@@ -40,8 +39,7 @@ void TileWalkQueue::Push(uint32_t a, uint32_t b)
     local_ = (b - blockB) * 32u - blockA + a;
     /* the slot at +0xD + 4 * count gets -1; the count moves on, and goes back to zero after 0x90 entries */
     const uint32_t count = count_;
-    uint32_t *slots = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xD);
-    slots[count] = 0xFFFFFFFFu;
+    slots_[count] = 0xFFFFFFFFu;
     count_ = count >= 0x8Fu ? 0 : static_cast<uint8_t>(count + 1);
 }
 

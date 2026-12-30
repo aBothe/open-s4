@@ -18,6 +18,11 @@
 /*
  * ScriptLuaCommands.cpp - the Lua commands listed above (ScriptLuaCommands.hpp).
  */
+#include "game/objects/ObjectBase.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/roles/IBuildingRole.hpp"
+#include "game/CEffects.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -50,31 +55,15 @@
 
 /* the globals and tables these commands read: the player count, the event manager (CLogic), the gfx engine and the
    building lists are named by their owners */
-#define SENDER_OFFSET           0x24u
 
 /* the object fields these commands read (guesses by use; see the file comment) */
-#define OBJECT_KIND_BYTE   0x0Au
-#define OBJECT_TYPE_WORD   0x0Cu
-#define OBJECT_NEXT_WORD   0x2Au
-#define OBJECT_POSITION    0x18u
-#define OBJECT_DATA_PTR    0x58u
-#define DATA_FLAG_BYTE     0x1Du
 
 namespace game::script {
 
 namespace {
 
 /* the virtual slots called here (slot byte offsets, as the original's [edx + offset]) */
-#define SLOT_4  0x10u
-#define SLOT_6  0x18u
-#define SLOT_8  0x20u
-#define SLOT_13 0x34u
 
-typedef void (CC_THISCALL *SenderSlot4Fn)(void *, int, int, int, int, int, int, int);
-typedef void (CC_THISCALL *SenderSlot6Fn)(void *, int, int, int, int, int, int);
-typedef void (CC_THISCALL *SenderSlot8Fn)(void *, int, int, int, int, int, int);
-typedef void (CC_THISCALL *ObjectSlot8Fn)(void *, int);
-typedef void (CC_THISCALL *ObjectSlot13Fn)(void *, int);
 typedef int (CC_THISCALL *Callee43CD00Fn)(void *);
 
 SLuaHolder *CurrentLuaHolder()
@@ -103,39 +92,16 @@ bool PlayerHasTeam(int player)
     return (uint32_t)(player - 1) <= 7u && game::CPlayerManager::Team(player) > 0;
 }
 
-/* the event manager's sender: the object at +0x24 of the global at 0xA32A28 */
-void *EventSender()
+/* the event manager's sender: its effects */
+game::CEffects *EventSender()
 {
-    void *manager = game::simulation::CLogic::Current();
-    return *reinterpret_cast<void *const *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(manager) + SENDER_OFFSET));
-}
-
-/* the function at byte offset `slot` of the object's vtable */
-void *VirtualAt(void *obj, uint32_t slot)
-{
-    void *const *vtable = *reinterpret_cast<void *const *const *>(obj);
-    return vtable[slot / 4u];
+    return game::simulation::CLogic::Current()->effects;
 }
 
 /* the object of an id from the shared object table */
-void *ObjectById(int id)
+game::simulation::ObjectBase *ObjectById(int id)
 {
     return game::simulation::CObjectList::Instance()[id];
-}
-
-uint8_t ByteAt(const void *obj, uint32_t offset)
-{
-    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
-}
-
-uint16_t WordAt(const void *obj, uint32_t offset)
-{
-    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
-}
-
-void *PtrAt(const void *obj, uint32_t offset)
-{
-    return *reinterpret_cast<void *const *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
 }
 
 /* 0x424940 (thiscall on the building lists, six stack arguments): NearbySiteSearch */
@@ -187,9 +153,9 @@ void CC_CDECL S4R_LuaCommand_482810(void)
 
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if (eventKind >= 0 && eventKind < 0x56 && (uint32_t)y < size && (uint32_t)x < size) {
-        void *sender = EventSender();
+        game::CEffects *sender = EventSender();
         /* the arguments as pushed by the original: the first is eventKind, the seventh 0 */
-        ((SenderSlot4Fn)VirtualAt(sender, SLOT_4))(sender, eventKind, 0, x, y, 0, 0x2710, 0);
+        sender->PlaceResourceEntry(eventKind, 0, x, y, 0, 0x2710, 0);
     }
 }
 
@@ -207,8 +173,8 @@ void CC_CDECL S4R_LuaCommand_4828E0(void)
         (uint32_t)(y2 - 1) < bound && (uint32_t)(x2 - 1) < bound) {
         const uint32_t first  = (static_cast<uint32_t>(y1) << 16) + static_cast<uint32_t>(x1);
         const uint32_t second = (static_cast<uint32_t>(y2) << 16) + static_cast<uint32_t>(x2);
-        void *sender = EventSender();
-        ((SenderSlot6Fn)VirtualAt(sender, SLOT_6))(sender, 0, (int)first, (int)second, 0, 0, 0);
+        game::CEffects *sender = EventSender();
+        sender->FillFreeHeadSpan(0u, first, second, 0u, 0u, 0u);
     }
 }
 
@@ -221,8 +187,8 @@ void CC_CDECL S4R_LuaCommand_4829E0(void)
     const int y = ArgInt(holder, 3);
     const int parameter = ArgInt(holder, 4);
 
-    void *sender = EventSender();
-    ((SenderSlot8Fn)VirtualAt(sender, SLOT_8))(sender, kind, 0, x, y, parameter, 0);
+    game::CEffects *sender = EventSender();
+    sender->PlaceEntry(kind, 0, x, y, parameter, 0);
 }
 
 /* 0x482AB0 (cdecl; ret 0) */
@@ -297,11 +263,10 @@ int CC_CDECL S4R_LuaCommand_483560(void)
     if (id == 0)
         return PushNumberResult(0.0);
     for (;;) {
-        void *obj = ObjectById(id);
-        void *data = PtrAt(obj, OBJECT_DATA_PTR);
-        if (ByteAt(data, DATA_FLAG_BYTE) == 0)
+        const auto *obj = static_cast<const game::simulation::CBuilding *>(ObjectById(id));
+        if (obj->role->hasTarget == 0)
             return PushNumberResult(0.0);
-        const uint16_t next = WordAt(obj, OBJECT_NEXT_WORD);
+        const uint16_t next = obj->nextInList;
         if (next == 0)
             return PushNumberResult(1.0);
         id = next;
@@ -323,11 +288,11 @@ int CC_CDECL S4R_LuaCommand_4837B0(void)
     SLuaHolder *holder = CurrentLuaHolder();
     const int id = ArgInt(holder, 1);
 
-    void *obj = ObjectById(id);
-    if (obj != nullptr && ByteAt(obj, OBJECT_KIND_BYTE) == 8) {
-        const uint16_t type = WordAt(obj, OBJECT_TYPE_WORD);
+    game::simulation::ObjectBase *obj = ObjectById(id);
+    if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 8) {
+        const uint16_t type = obj->type;
         if (type == 0x21 || type == 0x20)
-            return PushNumberResult((double)Callee43CD00(PtrAt(obj, OBJECT_DATA_PTR)));
+            return PushNumberResult((double)Callee43CD00(static_cast<game::simulation::CBuilding *>(obj)->role));
     }
     return PushNumberResult(0.0);
 }
@@ -387,8 +352,8 @@ void CC_CDECL S4R_LuaCommand_4838D0(void)
 
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if ((uint32_t)y < size && (uint32_t)x < size) {
-        void *sender = EventSender();
-        ((SenderSlot4Fn)VirtualAt(sender, SLOT_4))(sender, effect, variant, x, y, parameter, 0, 0);
+        game::CEffects *sender = EventSender();
+        sender->PlaceResourceEntry(effect, variant, x, y, parameter, 0, 0);
     }
 }
 
@@ -402,11 +367,11 @@ bool BelowScriptCount(int id)
     return id >= 1 && id < game::CPlayerManager::NumPlayers() + 1;
 }
 
-/* the word at +0x00 of the 20-byte record of the tile under `object` (+0x18: x in the low word, y in the high word).
+/* the word at +0x00 of the 20-byte record of the tile under `object` (at its position).
    The record table 0x9040FC is indexed by the cell's tile id. */
-int TileTypeUnder(const uint8_t *object)
+int TileTypeUnder(const game::simulation::ObjectBase *object)
 {
-    const int32_t position = *reinterpret_cast<const int32_t *>(object + OBJECT_POSITION);
+    const int32_t position = static_cast<int>(object->pos);
     const int32_t cell = (position >> 16) * (int32_t)static_cast<uint32_t>(game::map::Landscape::SizeGlobal()) + (position & 0xFFFF);
     const uint32_t tile = game::map::Landscape::Get().TileIds()[cell];
     return (int)game::map::TileRecord::At(tile).SectorKey();
@@ -424,10 +389,10 @@ bool PlayerHasObjects(bool (*kind)(uint8_t), int player, int needed)
         return false;
     const uint32_t size = (uint32_t)(last - first);
     for (uint32_t i = 0; i < size; ++i) {
-        const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[first[i]]);
-        if (object == nullptr || !kind(object[OBJECT_KIND_BYTE]))
+        const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[first[i]];
+        if (object == nullptr || !kind(static_cast<uint8_t>(object->kind)))
             continue;
-        if (*reinterpret_cast<const uint16_t *>(object + OBJECT_TYPE_WORD) == (uint32_t)player)
+        if (object->type == (uint32_t)player)
             --needed;
         if (needed == 0)
             return true;
@@ -452,12 +417,12 @@ int CC_CDECL S4R_LuaCommand_4800C0(void)
         /* the CSettlers object (CSettlers::Instance); 0x455720 */
         uint32_t next = S4R_CSettlers_Lookup(&game::simulation::CSettlers::Instance(), id, kind);
         while (next != 0) {
-            const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[next]);
-            if (object != nullptr && object[OBJECT_KIND_BYTE] != 1)
+            const auto *object = static_cast<const game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[next]);
+            if (object != nullptr && static_cast<uint8_t>(object->kind) != 1)
                 object = nullptr;
             if (TileTypeUnder(object) == type)
                 ++count;
-            next = *reinterpret_cast<const uint16_t *>(object + OBJECT_NEXT_WORD);
+            next = object->nextListId;
         }
     }
     const int result = PushNumberResult((double)count);
@@ -478,12 +443,12 @@ int CC_CDECL S4R_LuaCommand_480EB0(void)
     if (BelowScriptCount(id)) {
         uint32_t next = game::simulation::KindHeadTable::Head(kind, id);
         while (next != 0) {
-            const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[next]);
-            if (object != nullptr && object[OBJECT_KIND_BYTE] != 4 && object[OBJECT_KIND_BYTE] != 2)
+            const auto *object = static_cast<const game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[next]);
+            if (object != nullptr && static_cast<uint8_t>(object->kind) != 4 && static_cast<uint8_t>(object->kind) != 2)
                 object = nullptr;
             if (TileTypeUnder(object) == type)
                 ++count;
-            next = *reinterpret_cast<const uint16_t *>(object + OBJECT_NEXT_WORD);
+            next = object->nextListId;
         }
     }
     const int result = PushNumberResult((double)count);
@@ -537,10 +502,10 @@ int CC_CDECL S4R_LuaCommand_483F00(void)
             if (cx >= size || cy >= size)
                 continue;
             const uint32_t id = game::map::Landscape::Get().ObjectStore()[size * cy + cx];
-            const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-            if (object == nullptr || object[OBJECT_KIND_BYTE] != 0x20)
+            const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+            if (object == nullptr || static_cast<uint8_t>(object->kind) != 0x20)
                 continue;
-            const int type = *reinterpret_cast<const uint16_t *>(object + OBJECT_TYPE_WORD);
+            const int type = object->type;
             if (type >= 1 && type <= 0x16)
                 ++count;
         }

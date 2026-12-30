@@ -45,7 +45,7 @@ public:
     /* the vtable slots, in the order of IAIMain; the S4R_ hook entries below are thunks to them */
     void CC_STDCALL Load(io::stream::CMemStream &stream) override; /* slot 0 (0x50B240, ret 8; CAIMain_Save.cpp) */
     void CC_STDCALL Save(io::stream::CMemStream &stream) override; /* slot 1 (0x50B320, ret 8; CAIMain_Save.cpp) */
-    __attribute__((naked)) void Slot2() override;    /* slot 2 (0x50AEC0): a tail jump to the scripting object's slot 0 */
+    void Slot2() override;                           /* slot 2 (0x50AEC0): the scripting object's slot 0 */
     void Start() override;                           /* slot 3 (0x50AED0): stops, clears the players, starts the parts, sets +4 and +0x80 */
     __attribute__((noinline)) bool IsActive() override; /* slot 4 (0x50AF30): the active flag at +4 */
     void Stop() override;                            /* slot 5 (0x50AF40): when active: removes the players, stops the parts, clears +4 */
@@ -191,7 +191,7 @@ void CC_THISCALL S4R_CAIMain_Event(game::ai::CAIMain *self, int type, int a, int
 void CC_THISCALL S4R_CAIMain_ForwardPlayerRecordField(game::ai::CAIMain *self, int player); /* 0x50B3C0 (slot 12) */
 void *CC_THISCALL S4R_CAIMain_GlobalForKind(game::ai::CAIMain *self, int kind);           /* 0x50B3F0 (slot 13) */
 void CC_THISCALL S4R_CAIMain_NoOpSlot14(game::ai::CAIMain *self, int arg);                /* 0x50B470 (slot 14) */
-void CC_THISCALL S4R_CAIMain_Slot2(void);                                                 /* 0x50AEC0 (slot 2; naked, ends in the same tail jump; CAIMain.cpp) */
+void CC_THISCALL S4R_CAIMain_Slot2(void);                                                 /* 0x50AEC0 (slot 2; calls the scripting object's slot 0; CAIMain.cpp) */
 void CC_CDECL S4R_CAIMain_AddToPlayerCounter(uint32_t player, uint32_t value);            /* 0x5096A0 (ret 0) */
 void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t value);     /* 0x5096C0 (ret 0) */
 uint32_t CC_CDECL S4R_CAIMain_PlayerKindCount(uint32_t player, uint32_t kind);  /* 0x508EE0 (ret 0) */

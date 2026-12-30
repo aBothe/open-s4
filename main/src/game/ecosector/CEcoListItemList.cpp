@@ -90,10 +90,10 @@ void CEcoListItemList::Insert(CEcoListItem *pos, uint32_t count, const CEcoListI
    storageEnd are zeroed. The function has no SEH frame. It is the element destructor of the entry headers of CEcoManager. */
 void CEcoListItemList::ReleaseStorage()
 {
-    constexpr uintptr_t kItemSize = 0x24;
-    const uintptr_t last = reinterpret_cast<uintptr_t>(end);
-    for (uintptr_t item = reinterpret_cast<uintptr_t>(begin); item != last; item += kItemSize)
-        reinterpret_cast<CEcoListItem *>(item)->ReleaseVectors();
+    static_assert(sizeof(CEcoListItem) == 0x24, "the stride of the original's loop");
+    CEcoListItem *const last = end;
+    for (CEcoListItem *item = begin; item != last; ++item)
+        item->ReleaseVectors();
     msvc6::OperatorDelete(begin);
     begin = nullptr;
     end = nullptr;

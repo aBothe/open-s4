@@ -22,13 +22,12 @@ public:
     /* The layout fields are public so the offset checks below can name them. */
     uint32_t count_;
     uint32_t value_;
-
-private:
-    uint32_t *Ids();
+    uint32_t ids_[];
 };
 
 static_assert(offsetof(TileIdSet, count_) == 0, "TileIdSet::count_ must sit at +0");
 static_assert(offsetof(TileIdSet, value_) == 4, "TileIdSet::value_ must sit at +4");
+static_assert(offsetof(TileIdSet, ids_) == 8, "TileIdSet::ids_ must sit at +8");
 
 }
 

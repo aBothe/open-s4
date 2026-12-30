@@ -1,135 +1,141 @@
-/* util/FloatPairFunctions.cpp - the two naked float helpers of FloatPairFunctions.hpp. Each body is the listing as GNU inline asm
- * (Intel syntax); the comment after an instruction is its address in S4_Main.exe. The stack offsets are those at entry: no
- * push comes before the first use of an argument.
+/* util/FloatPairFunctions.cpp - the two float helpers of FloatPairFunctions.hpp. Both round toward zero to single precision,
+ * as the original's x87 code under the game's control word. The listing above each is that of S4_Main.exe.
  */
-#include "crt/Msvcrt.hpp"
 #include "util/FloatPairFunctions.hpp"
+#include "util/Ftol.hpp"
 
-/* 0.0f (0x5C5168 of the original), read by the inline asm below */
-extern "C" __attribute__((used)) const uint32_t S4R_kFloatPairZero = 0x00000000u;
-
-/* 0x51BB20 (cdecl, two stack arguments; plain ret; returns eax). */
-__attribute__((naked)) int32_t S4R_FloatPairSignCode(float, float)
+/* 0x51BB20 (cdecl, two stack arguments; plain ret; returns eax).
+ *   0051bb20  fld dword ptr [esp + 4]
+ *   0051bb24  fsub dword ptr [esp + 8]
+ *   0051bb28  fld dword ptr [esp + 4]
+ *   0051bb2c  fadd dword ptr [esp + 8]
+ *   0051bb30  fst dword ptr [esp + 4]
+ *   0051bb34  fcomp dword ptr [0.0f]
+ *   0051bb3a  fnstsw ax
+ *   0051bb3c  test ah, 1
+ *   0051bb3f  je .L_51bb48
+ *   0051bb41  mov edx, 1
+ *   0051bb46  jmp .L_51bb4a
+ *   .L_51bb48:
+ *   0051bb48  xor edx, edx
+ *   .L_51bb4a:
+ *   0051bb4a  fld dword ptr [esp + 4]
+ *   0051bb4e  fcomp dword ptr [0.0f]
+ *   0051bb54  fnstsw ax
+ *   0051bb56  test ah, 0x40
+ *   0051bb59  je .L_51bb62
+ *   0051bb5b  mov ecx, 1
+ *   0051bb60  jmp .L_51bb64
+ *   .L_51bb62:
+ *   0051bb62  xor ecx, ecx
+ *   .L_51bb64:
+ *   0051bb64  fcom dword ptr [0.0f]
+ *   0051bb6a  fnstsw ax
+ *   0051bb6c  test ah, 1
+ *   0051bb6f  je .L_51bb78
+ *   0051bb71  mov eax, 1
+ *   0051bb76  jmp .L_51bb7a
+ *   .L_51bb78:
+ *   0051bb78  xor eax, eax
+ *   .L_51bb7a:
+ *   0051bb7a  and eax, ecx
+ *   0051bb7c  or eax, edx
+ *   0051bb7e  mov ecx, eax
+ *   0051bb80  je .L_51bb8e
+ *   0051bb82  fchs
+ *   0051bb84  fld dword ptr [esp + 4]
+ *   0051bb88  fchs
+ *   0051bb8a  fstp dword ptr [esp + 4]
+ *   .L_51bb8e:
+ *   0051bb8e  fadd st(0), st(0)
+ *   0051bb90  fcom dword ptr [esp + 4]
+ *   0051bb94  fnstsw ax
+ *   0051bb96  test ah, 0x41
+ *   0051bb99  je .L_51bba2
+ *   0051bb9b  mov edx, 1
+ *   0051bba0  jmp .L_51bba4
+ *   .L_51bba2:
+ *   0051bba2  xor edx, edx
+ *   .L_51bba4:
+ *   0051bba4  fld dword ptr [esp + 4]
+ *   0051bba8  fchs
+ *   0051bbaa  fxch st(1)
+ *   0051bbac  fcompp
+ *   0051bbae  fnstsw ax
+ *   0051bbb0  test ah, 0x41
+ *   0051bbb3  je .L_51bbc6
+ *   0051bbb5  mov eax, 1
+ *   0051bbba  push esi
+ *   0051bbbb  lea esi, [eax + ecx*2]
+ *   0051bbbe  mov eax, ecx
+ *   0051bbc0  add eax, esi
+ *   0051bbc2  pop esi
+ *   0051bbc3  add eax, edx
+ *   0051bbc5  ret
+ *   .L_51bbc6:
+ *   0051bbc6  xor eax, eax
+ *   0051bbc8  push esi
+ *   0051bbc9  lea esi, [eax + ecx*2]
+ *   0051bbcc  mov eax, ecx
+ *   0051bbce  add eax, esi
+ *   0051bbd0  pop esi
+ *   0051bbd1  add eax, edx
+ *   0051bbd3  ret */
+int32_t S4R_FloatPairSignCode(float a, float b)
 {
-    __asm__(
-        ".intel_syntax noprefix\n\t"
-        "fld dword ptr [esp + 4]\n\t"            /* 0051bb20 */
-        "fsub dword ptr [esp + 8]\n\t"           /* 0051bb24 */
-        "fld dword ptr [esp + 4]\n\t"            /* 0051bb28 */
-        "fadd dword ptr [esp + 8]\n\t"           /* 0051bb2c */
-        "fst dword ptr [esp + 4]\n\t"            /* 0051bb30 */
-        "fcomp dword ptr [_S4R_kFloatPairZero]\n\t"         /* 0051bb34 */
-        "fnstsw ax\n\t"                          /* 0051bb3a */
-        "test ah, 1\n\t"                         /* 0051bb3c */
-        "je .L_51bb48\n\t"                       /* 0051bb3f */
-        "mov edx, 1\n\t"                         /* 0051bb41 */
-        "jmp .L_51bb4a\n\t"                      /* 0051bb46 */
-        ".L_51bb48:\n\t"
-        "xor edx, edx\n\t"                       /* 0051bb48 */
-        ".L_51bb4a:\n\t"
-        "fld dword ptr [esp + 4]\n\t"            /* 0051bb4a */
-        "fcomp dword ptr [_S4R_kFloatPairZero]\n\t"         /* 0051bb4e */
-        "fnstsw ax\n\t"                          /* 0051bb54 */
-        "test ah, 0x40\n\t"                      /* 0051bb56 */
-        "je .L_51bb62\n\t"                       /* 0051bb59 */
-        "mov ecx, 1\n\t"                         /* 0051bb5b */
-        "jmp .L_51bb64\n\t"                      /* 0051bb60 */
-        ".L_51bb62:\n\t"
-        "xor ecx, ecx\n\t"                       /* 0051bb62 */
-        ".L_51bb64:\n\t"
-        "fcom dword ptr [_S4R_kFloatPairZero]\n\t"          /* 0051bb64 */
-        "fnstsw ax\n\t"                          /* 0051bb6a */
-        "test ah, 1\n\t"                         /* 0051bb6c */
-        "je .L_51bb78\n\t"                       /* 0051bb6f */
-        "mov eax, 1\n\t"                         /* 0051bb71 */
-        "jmp .L_51bb7a\n\t"                      /* 0051bb76 */
-        ".L_51bb78:\n\t"
-        "xor eax, eax\n\t"                       /* 0051bb78 */
-        ".L_51bb7a:\n\t"
-        "and eax, ecx\n\t"                       /* 0051bb7a */
-        "or eax, edx\n\t"                        /* 0051bb7c */
-        "mov ecx, eax\n\t"                       /* 0051bb7e */
-        "je .L_51bb8e\n\t"                       /* 0051bb80 */
-        "fchs\n\t"                               /* 0051bb82 */
-        "fld dword ptr [esp + 4]\n\t"            /* 0051bb84 */
-        "fchs\n\t"                               /* 0051bb88 */
-        "fstp dword ptr [esp + 4]\n\t"           /* 0051bb8a */
-        ".L_51bb8e:\n\t"
-        "fadd st(0), st(0)\n\t"                  /* 0051bb8e */
-        "fcom dword ptr [esp + 4]\n\t"           /* 0051bb90 */
-        "fnstsw ax\n\t"                          /* 0051bb94 */
-        "test ah, 0x41\n\t"                      /* 0051bb96 */
-        "je .L_51bba2\n\t"                       /* 0051bb99 */
-        "mov edx, 1\n\t"                         /* 0051bb9b */
-        "jmp .L_51bba4\n\t"                      /* 0051bba0 */
-        ".L_51bba2:\n\t"
-        "xor edx, edx\n\t"                       /* 0051bba2 */
-        ".L_51bba4:\n\t"
-        "fld dword ptr [esp + 4]\n\t"            /* 0051bba4 */
-        "fchs\n\t"                               /* 0051bba8 */
-        "fxch st(1)\n\t"                         /* 0051bbaa */
-        "fcompp\n\t"                             /* 0051bbac */
-        "fnstsw ax\n\t"                          /* 0051bbae */
-        "test ah, 0x41\n\t"                      /* 0051bbb0 */
-        "je .L_51bbc6\n\t"                       /* 0051bbb3 */
-        "mov eax, 1\n\t"                         /* 0051bbb5 */
-        "push esi\n\t"                           /* 0051bbba */
-        "lea esi, [eax + ecx*2]\n\t"             /* 0051bbbb */
-        "mov eax, ecx\n\t"                       /* 0051bbbe */
-        "add eax, esi\n\t"                       /* 0051bbc0 */
-        "pop esi\n\t"                            /* 0051bbc2 */
-        "add eax, edx\n\t"                       /* 0051bbc3 */
-        "ret\n\t"                                /* 0051bbc5 */
-        ".L_51bbc6:\n\t"
-        "xor eax, eax\n\t"                       /* 0051bbc6 */
-        "push esi\n\t"                           /* 0051bbc8 */
-        "lea esi, [eax + ecx*2]\n\t"             /* 0051bbc9 */
-        "mov eax, ecx\n\t"                       /* 0051bbcc */
-        "add eax, esi\n\t"                       /* 0051bbce */
-        "pop esi\n\t"                            /* 0051bbd0 */
-        "add eax, edx\n\t"                       /* 0051bbd1 */
-        "ret\n\t"                                /* 0051bbd3 */
-        ".att_syntax prefix\n\t"
-    );
+    float sum = a + b;
+    float difference = a - b;
+    const int32_t sumNegative = !(sum >= 0.0f);
+    const int32_t sumZero = !(sum < 0.0f || sum > 0.0f);
+    const int32_t differenceNegative = !(difference >= 0.0f);
+    const int32_t mirrored = (differenceNegative & sumZero) | sumNegative;
+    if (mirrored) {
+        difference = -difference;
+        sum = -sum;
+    }
+    const double doubled = static_cast<double>(difference) + difference;
+    const int32_t notAboveSum = !(doubled > sum);
+    const int32_t notAboveNegatedSum = !(doubled > -static_cast<double>(sum));
+    return notAboveNegatedSum + 3 * mirrored + notAboveSum;
 }
 
-/* 0x51BCD0 (cdecl, two stack arguments; plain ret; returns st0): the float twin of game::map::HexDistance (0x51BCA0). */
-__attribute__((naked)) float S4R_HexDistanceFloat(float, float)
+/* 0x51BCD0 (cdecl, two stack arguments; plain ret; returns st0): the float twin of game::map::HexDistance (0x51BCA0).
+ *   0051bcd0  push ecx
+ *   0051bcd1  fld dword ptr [esp + 8]
+ *   0051bcd5  push esi
+ *   mov eax, offset _ftol
+ *   0051bcd6  call eax
+ *   0051bcdb  fld dword ptr [esp + 0x10]
+ *   0051bcdf  mov esi, eax
+ *   0051bce1  mov eax, offset _ftol
+ *   0051bce1  call eax
+ *   0051bce6  fld dword ptr [esp + 0xc]
+ *   0051bcea  fabs
+ *   0051bcec  fld dword ptr [esp + 0x10]
+ *   0051bcf0  xor esi, eax
+ *   0051bcf2  fabs
+ *   0051bcf4  fstp dword ptr [esp + 0x10]
+ *   0051bcf8  mov dword ptr [esp + 4], esi
+ *   0051bcfc  pop esi
+ *   0051bcfd  jl .L_51bd12
+ *   0051bcff  fcom dword ptr [esp + 0xc]
+ *   0051bd03  fnstsw ax
+ *   0051bd05  test ah, 1
+ *   0051bd08  je .L_51bd16
+ *   0051bd0a  fstp st(0)
+ *   0051bd0c  fld dword ptr [esp + 0xc]
+ *   0051bd10  pop ecx
+ *   0051bd11  ret
+ *   .L_51bd12:
+ *   0051bd12  fadd dword ptr [esp + 0xc]
+ *   .L_51bd16:
+ *   0051bd16  pop ecx
+ *   0051bd17  ret */
+float S4R_HexDistanceFloat(float dx, float dy)
 {
-    __asm__(
-        ".intel_syntax noprefix\n\t"
-        "push ecx\n\t"                           /* 0051bcd0 */
-        "fld dword ptr [esp + 8]\n\t"            /* 0051bcd1 */
-        "push esi\n\t"                           /* 0051bcd5 */
-        "mov eax, offset _S4R_Ftol\n\t"                  /* 0051bcd6 (call of the stub 0x5b043e = _ftol; the stub is loaded into eax first, as the
-                                                    direct absolute call crashes the assembler here; _ftol reads st0 only) */
-        "call eax\n\t"                           /* 0051bcd6 (_ftol: the truncated first argument, in eax) */
-        "fld dword ptr [esp + 0x10]\n\t"         /* 0051bcdb */
-        "mov esi, eax\n\t"                       /* 0051bcdf */
-        "mov eax, offset _S4R_Ftol\n\t"                  /* 0051bce1 (the stub 0x5b043e = _ftol, as above) */
-        "call eax\n\t"                           /* 0051bce1 (_ftol: the truncated second argument, in eax) */
-        "fld dword ptr [esp + 0xc]\n\t"          /* 0051bce6 */
-        "fabs\n\t"                               /* 0051bcea */
-        "fld dword ptr [esp + 0x10]\n\t"         /* 0051bcec */
-        "xor esi, eax\n\t"                       /* 0051bcf0 (sets the sign flag for jl below) */
-        "fabs\n\t"                               /* 0051bcf2 */
-        "fstp dword ptr [esp + 0x10]\n\t"        /* 0051bcf4 */
-        "mov dword ptr [esp + 4], esi\n\t"       /* 0051bcf8 */
-        "pop esi\n\t"                            /* 0051bcfc */
-        "jl .L_51bd12\n\t"                       /* 0051bcfd */
-        "fcom dword ptr [esp + 0xc]\n\t"         /* 0051bcff */
-        "fnstsw ax\n\t"                          /* 0051bd03 */
-        "test ah, 1\n\t"                         /* 0051bd05 */
-        "je .L_51bd16\n\t"                       /* 0051bd08 */
-        "fstp st(0)\n\t"                         /* 0051bd0a */
-        "fld dword ptr [esp + 0xc]\n\t"          /* 0051bd0c */
-        "pop ecx\n\t"                            /* 0051bd10 */
-        "ret\n\t"                                /* 0051bd11 */
-        ".L_51bd12:\n\t"
-        "fadd dword ptr [esp + 0xc]\n\t"         /* 0051bd12 */
-        ".L_51bd16:\n\t"
-        "pop ecx\n\t"                            /* 0051bd16 */
-        "ret\n\t"                                /* 0051bd17 */
-        ".att_syntax prefix\n\t"
-    );
+    const int32_t wholeX = util::TruncateToInt(dx), wholeY = util::TruncateToInt(dy);
+    const float absoluteX = __builtin_fabsf(dx), absoluteY = __builtin_fabsf(dy);
+    if ((wholeX ^ wholeY) < 0)
+        return absoluteX + absoluteY;
+    return !(absoluteX >= absoluteY) ? absoluteY : absoluteX;
 }

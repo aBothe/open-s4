@@ -158,10 +158,9 @@ void CStateMDRandomMapParameters::Open()
     engine::IGuiEngine::Current()->OpenDialog(::game::states::menus::CStateMainMenu::CurrentDialog(), (GuiDialogProc)&S4R_CStateMDRandomMapParameters_DialogProcedure);
 }
 
-/* 0x4DBC90 and 0x4DBD20: the map preview. The x87 operations are the original's, in the same order: fild, fmul and fdivr
- * with the game's constants (1/160 at 0x5D9478, 160.0 at 0x5D9474), the truncation through the game's _ftol (0x5B043E,
- * kFtol). A product of an integer and a float is exact in the x87 extended precision, so each scaled index is computed
- * from the integer product (n * f) with the same fild / fmul / ftol sequence. */
+/* 0x4DBC90 and 0x4DBD20: the map preview. The original's x87 steps are fild, fmul and fdivr with
+ * the game's constants (1/160 at 0x5D9478, 160.0 at 0x5D9474) and _ftol (0x5B043E); the helpers below round as they do
+ * (util/Ftol.hpp). */
 #define PREVIEW_SIZE         0xA0       /* 0x4DBC90 / 0x4DBD20: the preview is 160 x 160 (the scale's base and the size of the image) */
 #define PREVIEW_CTRL         0x7E6      /* 0x4DBC90: the control of the owner image (LockOwnerImage / UnlockOwnerImage) */
 #define PREVIEW_ICON_BASE    0x34       /* 0x4DBD20: the player icons are the accessory icons 0x34 + player (GetIconImage n) */
@@ -169,37 +168,21 @@ void CStateMDRandomMapParameters::Open()
 constexpr float kPreviewIndexStep = 0.00625f;
 /* 160.0 (the float 0x43200000 at 0x5D9474 in .rdata): the numerator of the map scale (0x4DBE23) */
 constexpr float kPreviewScaleNumerator = 160.0f;
-#define PREVIEW_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
 // Origin (inferred): compiler-generated from ordinary C++: fild, fmul, _ftol in RenderPreview (0x4DBD20)
 // Float to int: _ftol truncation
-/* int(n * f): fild n, fmul f, call _ftol (the original's sequence for each scaled index) */
+/* int(n * f) for each scaled index: fild [n]; fmul dword [f]; call _ftol */
 static int PreviewScaledIndex(int n, float f)
 {
-    int r;
-    __asm__ volatile("fildl  %[n]\n\t"
-                     "fmuls  %[f]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[r]\n\t"
-                     : [r] "=m"(r)
-                     : [n] "m"(n), [f] "m"(f), [ftol] "m"(kFtol)
-                     : PREVIEW_X87_CLOBBERS);
-    return r;
+    return util::TruncateToInt(static_cast<float>(static_cast<double>(n) * f));
 }
 
 // Origin (inferred): compiler-generated from ordinary C++: fild, fdivr, fst in RenderPreview (0x4DBD20)
 // Float to int: none
-/* 160 / size rounded to a float: fild size, fdivr 160.0 (the scale of the map at 0x4DBE11), fst */
+/* 160 / size as a float (the scale of the map at 0x4DBE11): fild [size]; fdivr dword [160.0]; fst */
 static float PreviewScaleFor(int size)
 {
-    float s;
-    __asm__ volatile("fildl  %[size]\n\t"
-                     "fdivrs %[c]\n\t"
-                     "fstps  %[s]\n\t"
-                     : [s] "=m"(s)
-                     : [size] "m"(size), [c] "m"(kPreviewScaleNumerator)
-                     : PREVIEW_X87_CLOBBERS);
-    return s;
+    return static_cast<float>(static_cast<double>(kPreviewScaleNumerator) / static_cast<double>(size));
 }
 
 /* 0x4DBD20 (and 0x4CF690, the same instructions; both hooked here): the map (w x h cells of the 16 bit source image, scaled to 160 x 160) into dst, then the player icons. The

@@ -639,7 +639,7 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *obj = nullptr;
         if (objectId != 0)
             obj = game::simulation::CObjectList::Instance()[objectId];
-        if (obj == nullptr || reinterpret_cast<const uint8_t *>(obj)[0x44] == 0) {
+        if (obj == nullptr || static_cast<uint8_t>(static_cast<game::simulation::IDecoObject *>(obj)->buildOver) == 0) {
             FunghiTail(this, settler);
             return;
         }

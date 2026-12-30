@@ -1,6 +1,6 @@
 /* util/FloatPairFunctions.hpp - two float helpers of S4_Main.exe that no class owns (a scan of the exe for direct calls and stored
-   pointers finds no caller). Both are naked: the body is the listing copied instruction by instruction, because the x87 values
-   (80-bit intermediates, the result left in st0) must match the original. The definitions are in FloatPairFunctions.cpp. */
+   pointers finds no caller). The C++ bodies give the original's results under the game's control word (the listings are in
+   FloatPairFunctions.cpp). */
 #ifndef S4R_UTIL_FLOATPAIRFUNCTIONS_HPP
 #define S4R_UTIL_FLOATPAIRFUNCTIONS_HPP
 

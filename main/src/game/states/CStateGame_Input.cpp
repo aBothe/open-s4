@@ -195,36 +195,22 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
 
 // Origin (inferred): compiler-generated from ordinary C++: fild qword, fmul/fidiv, _ftol in CStateGame::HandleEvent (0x4C75F0)
 // Float to int: _ftol truncation
-/* 0x12: zoom; lParam = new zoom step. The view position is scaled with the zoom. Written with the
-   original's x87 instructions and its _ftol (0x5B043E), so the rounding is the same */
+/* 0x12: zoom; lParam = new zoom step. The view position is scaled with the zoom. The original's x87 code (the steps below
+   round as it does):
+     fild qword [lParam]; fmul qword [-38010.88]; call _ftol
+     fild qword [zoom]; fidiv [zoom step]; fild [x]; fmul st, st(1); call _ftol; the same for y */
 static void OnZoom(CStateGame *self, const CEvn_Event *ev)
 {
-    long long v  = (unsigned)ev->lParam;
-    int       step;
     static const double kZoomFactor = -0x1.28f5c28f5c28fp+15; /* -38010.88 */
-    __asm__ volatile("fildll %[v]\n\t"
-                     "fmull  %[k]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     : "=a"(step)
-                     : [v] "m"(v), [k] "m"(kZoomFactor), [ftol] "m"(kFtol)
-                     : "edx", "ecx", "st", "memory");
-    int       zoom = 0xE0000 - step;
-    long long z    = (unsigned)zoom;
+    const uint32_t v    = static_cast<uint32_t>(ev->lParam);
+    const int      step = util::TruncateToInt(static_cast<float>(static_cast<double>(v) * kZoomFactor));
+    const int      zoom = 0xE0000 - step;
     /* ratio = zoom / old zoom; the view position x and y *= ratio */
-    __asm__ volatile("fildll %[z]\n\t"
-                     "fidivl %[zoomStep]\n\t"
-                     "fildl  %[x]\n\t"
-                     "fmul   %%st(1), %%st\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[x]\n\t"
-                     "fildl  %[y]\n\t"
-                     "fmul   %%st(1), %%st\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[y]\n\t"
-                     "fstp   %%st(0)\n\t"
-                     :
-                     : [z] "m"(z), [zoomStep] "m"(self->Zoom()), [x] "m"(self->ViewX()), [y] "m"(self->ViewY()), [ftol] "m"(kFtol)
-                     : "eax", "edx", "ecx", "st", "st(1)", "memory");
+    const float ratio = static_cast<float>(static_cast<double>(static_cast<uint32_t>(zoom)) / static_cast<double>(self->Zoom()));
+    const int   x     = util::TruncateToInt(static_cast<float>(static_cast<double>(self->ViewX()) * ratio));
+    const int   y     = util::TruncateToInt(static_cast<float>(static_cast<double>(self->ViewY()) * ratio));
+    self->ViewX() = x;
+    self->ViewY() = y;
     self->Zoom() = zoom;
     self->UpdateView();
 }
@@ -914,17 +900,10 @@ static void OnPlayerAddress(const CEvn_Event *ev)
    map, single player ones "QuickSave.exe"; other saves use the name in 0x7b65fc */
 static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
 {
-    {
-        long long t = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
-        int       v;
-        __asm__ volatile("fildll %[t]\n\t"
-                         "fmuls  %[k]\n\t"
-                         "calll  *%[ftol]\n\t"
-                         : "=a"(v)
-                         : [t] "m"(t), [k] "m"(::game::script::SecondsPerTick()), [ftol] "m"(kFtol)
-                         : "edx", "ecx", "st", "memory");
-        ::game::CPlayTimeReminder::LastReminder() = v;
-    }
+    /* fild qword [tick]; fmul dword [0.071]; call _ftol */
+    const uint32_t tick = static_cast<uint32_t>(::game::CGameClock::Instance().GetTick());
+    ::game::CPlayTimeReminder::LastReminder() =
+        ::util::TruncateToInt(static_cast<float>(static_cast<double>(tick) * ::game::script::SecondsPerTick()));
     engine::CursorShape shape = engine::IGfxEngine::Current()->GetCursorShape();
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
     MsvcString name;

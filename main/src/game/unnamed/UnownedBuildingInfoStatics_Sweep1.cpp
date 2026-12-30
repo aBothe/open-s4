@@ -46,7 +46,7 @@ void EmptyStaticBuildingInfoOnceDestructor()
 void *ReadNameValueMapHolderMapPointer()
 {
     game::names::NameValueMapHolder *const holder = S4R_NameValueMapHolder_Instance();
-    return *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(holder) + 4);
+    return holder->map;
 }
 
 } /* namespace game::unnamed */

@@ -143,97 +143,20 @@ int32_t InterpolateStep(int32_t from, int32_t to, int32_t delta, int32_t thresho
 }
 
 /* ---- the x87 steps of the fill at 0x4A22C0 ----
-   The original runs each step as one x87 instruction under the control word 0x0C7F (single precision, round toward zero),
-   so SSE arithmetic would round differently. Each helper below is that instruction; its result is stored as a float, which
-   is exact because the precision is single. */
-
-/* fadd: a + b */
-float X87Add(float a, float b)
-{
-    float result;
-    __asm__ __volatile__("flds %1\n\tfadds %2\n\tfstps %0"
-                         : "=m"(result)
-                         : "m"(a), "m"(b)
-                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
-}
-
-/* fsub: a - b */
-float X87Sub(float a, float b)
-{
-    float result;
-    __asm__ __volatile__("flds %1\n\tfsubs %2\n\tfstps %0"
-                         : "=m"(result)
-                         : "m"(a), "m"(b)
-                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
-}
-
-/* fmul: a * b */
-float X87Mul(float a, float b)
-{
-    float result;
-    __asm__ __volatile__("flds %1\n\tfmuls %2\n\tfstps %0"
-                         : "=m"(result)
-                         : "m"(a), "m"(b)
-                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
-}
-
-/* fdiv: a / b */
-float X87Div(float a, float b)
-{
-    float result;
-    __asm__ __volatile__("flds %1\n\tfdivs %2\n\tfstps %0"
-                         : "=m"(result)
-                         : "m"(a), "m"(b)
-                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
-}
-
-/* fsqrt */
-float X87Sqrt(float a)
-{
-    float result;
-    __asm__ __volatile__("flds %1\n\tfsqrt\n\tfstps %0"
-                         : "=m"(result)
-                         : "m"(a)
-                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
-}
+   The original runs each step as one x87 instruction under the control word 0x0C7F (single precision, round toward zero).
+   The SSE rounding of the program is toward zero as well, so a float operator is that instruction; an int operand enters
+   unrounded, which the two helpers below keep. */
 
 /* fild offset, fadd value: offset + value (the offset is an integer, as the original's argument) */
-float X87OffsetPlus(int32_t offset, float value)
+float OffsetPlus(int32_t offset, float value)
 {
-    float result;
-    __asm__ __volatile__("fildl %1\n\tfadds %2\n\tfstps %0"
-                         : "=m"(result)
-                         : "m"(offset), "m"(value)
-                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
+    return static_cast<float>(static_cast<double>(offset) + value);
 }
 
 /* fild denominator, fdivr numerator: numerator / denominator */
-float X87NumeratorDividedByInt(float numerator, int32_t denominator)
+float NumeratorDividedByInt(float numerator, int32_t denominator)
 {
-    float result;
-    __asm__ __volatile__("fildl %2\n\tfdivrs %1\n\tfstps %0"
-                         : "=m"(result)
-                         : "m"(numerator), "m"(denominator)
-                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
-}
-
-/* the value on the x87 stack goes through the CRT's _ftol (0x5B043E, truncation); the result is its low dword in eax */
-int32_t X87TruncateToInt(float value)
-{
-    void *ftolAddress = kFtol;
-    int32_t result;
-    __asm__ __volatile__("flds %1\n\tcall *%2"
-                         : "=a"(result)
-                         : "m"(value), "m"(ftolAddress)
-                         : "ecx", "edx", "memory", "cc", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return result;
+    return static_cast<float>(static_cast<double>(numerator) / static_cast<double>(denominator));
 }
 
 } /* namespace */
@@ -286,12 +209,12 @@ void CEffects::Entry::CopyFrom(const Entry *src)
    drawn into the output. The output's byte +0x2C8 becomes 0x80 and its dwords +0x2B8 and +0x2BC take targetX and targetY. */
 void CEffects::Entry::FillImageFrame(void *out, uint32_t arg) const
 {
-    uint8_t *const o = reinterpret_cast<uint8_t *>(out);
+    CEffects::PopOutput *const o = static_cast<CEffects::PopOutput *>(out);
     const uint32_t frame = arg % frameCount;
     S4R_GfxGetResourceImage(GraphicsManager(), reinterpret_cast<uintptr_t *>(out), id, 0, frame);
-    o[0x2C8] = 0x80;
-    *reinterpret_cast<int32_t *>(o + 0x2B8) = targetX;
-    *reinterpret_cast<int32_t *>(o + 0x2BC) = targetY;
+    o->unknown2C8 = 0x80;
+    o->screenX = targetX;
+    o->screenY = targetY;
 }
 
 /* 0x4A2DF0 (thiscall, four stack arguments, ret 0x10): kind 0xB. The entry takes the resource id, its frame count (at least 1),
@@ -775,17 +698,17 @@ uint32_t CEffects::Entry::FillFromRecord(uint32_t recordIndex, uint32_t fromPoin
     float fromScreenX = 0.0f;
     float fromScreenY = 0.0f;
     engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, fromScreenX, fromScreenY);
-    const float originX = X87OffsetPlus(offsetX, fromScreenX);
-    const float originY = X87OffsetPlus(offsetY, fromScreenY);
+    const float originX = OffsetPlus(offsetX, fromScreenX);
+    const float originY = OffsetPlus(offsetY, fromScreenY);
 
     /* the screen position of the to point, and the vector from the origin to it; distance is its length */
     float toScreenX = 0.0f;
     float toScreenY = 0.0f;
     engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(static_cast<int32_t>(toPoint & 0xFFFFu),
                                                                           static_cast<int32_t>(toPoint) >> 16, toScreenX, toScreenY);
-    const float deltaX = X87Sub(toScreenX, originX);
-    const float deltaY = X87Sub(toScreenY, originY);
-    const float distance = X87Sqrt(X87Add(X87Mul(deltaY, deltaY), X87Mul(deltaX, deltaX)));
+    const float deltaX = toScreenX - originX;
+    const float deltaY = toScreenY - originY;
+    const float distance = __builtin_sqrtf(deltaY * deltaY + deltaX * deltaX);
 
     frameCount = static_cast<uint8_t>(ResourceFrameCount(record.resourceId));
     const uint32_t directionCode = record.directionFunction(deltaX, deltaY);
@@ -798,29 +721,29 @@ uint32_t CEffects::Entry::FillFromRecord(uint32_t recordIndex, uint32_t fromPoin
     bool moves = distance > 0.0f;
     float reachLevel = 0.0f;
     if (moves) {
-        reachLevel = X87Sub(distance, X87Add(record.reach, record.reach));
+        reachLevel = distance - (record.reach + record.reach);
         moves = reachLevel > 0.0f;
     }
     if (moves) {
-        const float stepShare = X87Mul(X87Div(1.0f, distance), record.reach);
-        const float stepDeltaX = X87Mul(stepShare, deltaX);
-        const float stepDeltaY = X87Mul(stepShare, deltaY);
-        targetScreenX = X87Add(stepDeltaX, originX);
-        targetScreenY = X87Add(stepDeltaY, originY);
-        const float remainingDeltaX = X87Sub(deltaX, X87Add(stepDeltaX, stepDeltaX));
-        const float remainingDeltaY = X87Sub(deltaY, X87Add(stepDeltaY, stepDeltaY));
+        const float stepShare = 1.0f / distance * record.reach;
+        const float stepDeltaX = stepShare * deltaX;
+        const float stepDeltaY = stepShare * deltaY;
+        targetScreenX = stepDeltaX + originX;
+        targetScreenY = stepDeltaY + originY;
+        const float remainingDeltaX = deltaX - (stepDeltaX + stepDeltaX);
+        const float remainingDeltaY = deltaY - (stepDeltaY + stepDeltaY);
 
-        int32_t steps = X87TruncateToInt(X87Mul(reachLevel, record.stepScale));
+        int32_t steps = util::TruncateToInt(reachLevel * record.stepScale);
         if (steps < 1) {
             steps = 1;
         }
         lifetime = AddTicks(steps, 1);
-        const float fractionPerStep = X87NumeratorDividedByInt(1.0f, steps);
-        const float speed = X87Mul(X87Mul(X87Mul(reachLevel, record.speedScale), fractionPerStep), 4.0f);
+        const float fractionPerStep = NumeratorDividedByInt(1.0f, steps);
+        const float speed = reachLevel * record.speedScale * fractionPerStep * 4.0f;
 
-        AsFloat(screenX) = X87Mul(fractionPerStep, remainingDeltaX);
-        AsFloat(screenY) = X87Sub(X87Mul(fractionPerStep, remainingDeltaY), speed);
-        AsFloat(partnerOrScale) = X87Mul(speed, fractionPerStep);
+        AsFloat(screenX) = fractionPerStep * remainingDeltaX;
+        AsFloat(screenY) = fractionPerStep * remainingDeltaY - speed;
+        AsFloat(partnerOrScale) = speed * fractionPerStep;
     } else {
         lifetime = 1;
         screenX = 0;
@@ -828,7 +751,7 @@ uint32_t CEffects::Entry::FillFromRecord(uint32_t recordIndex, uint32_t fromPoin
         partnerOrScale = 0;
     }
     AsFloat(targetX) = targetScreenX;
-    AsFloat(targetY) = X87Add(targetScreenY, record.targetYOffset);
+    AsFloat(targetY) = targetScreenY + record.targetYOffset;
 
     int32_t kindValue = static_cast<int32_t>(record.kind);
     if (kindValue > 0xB) {

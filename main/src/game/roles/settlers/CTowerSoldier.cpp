@@ -39,6 +39,7 @@
  *   not logged in a test run: `WalkOrNotify` is not exercised by the test saves; the rest is verified by reading and the gates.
 */
 
+#include "game/tasks/CEntityEvent.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "config/ConfigVariables.hpp"
@@ -384,7 +385,8 @@ static void SendGoalToSettler(game::simulation::ObjectBase *settler, game::RaceK
    first and the third case. */
 void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, const uint8_t *event)
 {
-    const uint32_t id = *reinterpret_cast<const uint32_t *>(event + 4);
+    const game::tasks::CEntityEvent *entityEvent = reinterpret_cast<const game::tasks::CEntityEvent *>(event);
+    const uint32_t id = static_cast<uint32_t>(entityEvent->event);
     const uint32_t index = id - 7;
     const uint8_t kind = index <= 0x12 ? kEventCase[index] : 3;
 
@@ -398,7 +400,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         SendGoalToSettler(settler, MovingOf(settler).Race(), wordC);
     } else if (kind == 1) {
         /* event 15: a walker cell for the event's position; the settler walks there */
-        const game::map::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
+        const game::map::MapPosition pos(entityEvent->data1);
         if (!FindWalkerTarget(settler, pos))
             return;
         game::simulation::CSettlers::Instance().Report(settler->id, pos.X(), pos.Y());
@@ -420,7 +422,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         return;
     } else if (kind == 2) {
         /* event 25: the walker report for the event's position */
-        const game::map::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
+        const game::map::MapPosition pos(entityEvent->data1);
         game::simulation::CSettlers::Instance().Report(settler->id, pos.X(), pos.Y());
         S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
         MovingOf(settler).RemoveFlag(ObjectFlags::Held);

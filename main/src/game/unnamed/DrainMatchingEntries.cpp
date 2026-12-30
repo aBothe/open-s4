@@ -2,6 +2,7 @@
  * @file DrainMatchingEntries.cpp
  * @brief game::unnamed::DrainMatchingEntries (DrainMatchingEntries.hpp): table-driven loop of helper calls on one object.
  */
+#include "game/unowned/UnownedObject49B720.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
@@ -19,11 +20,7 @@ const auto kFirstIndexMethodAddress = &S4R_CBuildingLists_FirstObject; /* 0x4260
 const auto kEntryProbeAddress = &S4R_CBuilding_CellRecordHighWord; /* 0x4202D0 */
 const auto kEntryActionAddress = &S4R_CStorageBuildingRole_RefreshSectorEntries; /* 0x43AED0 */
 
-constexpr uintptr_t kKindOffset = 0x0A;
 constexpr uint8_t kRequiredKind = 8;
-constexpr uintptr_t kTargetOffset = 0x58;
-constexpr uintptr_t kKeyOffset = 0x10;
-constexpr uintptr_t kByteOffset = 0x12;
 
 } /* namespace */
 
@@ -31,24 +28,25 @@ namespace game::unnamed {
 
 uint32_t DrainMatchingEntries(void *self)
 {
-    const uint32_t byteValue = *(static_cast<uint8_t *>(self) + kByteOffset);
+    const ::game::unowned::UnownedObject49B720 *object = static_cast<const ::game::unowned::UnownedObject49B720 *>(self);
+    const uint32_t byteValue = object->byteValue;
     const uint32_t index = reinterpret_cast<FirstIndexMethod>(kFirstIndexMethodAddress)(&game::buildings::CBuildingLists::Instance(), byteValue, 0x22u);
     if (index == 0) {
         return 0;
     }
     /* the listing has no exit after this point except through the callees' state changes (kept as is) */
     for (;;) {
-        const uint8_t *entry = reinterpret_cast<const uint8_t *>(reinterpret_cast<const uint32_t *>(game::simulation::CObjectList::Instance().entries)[index]);
-        uint8_t *candidate = nullptr;
-        if (entry != nullptr && entry[kKindOffset] == kRequiredKind) {
-            candidate = const_cast<uint8_t *>(entry);
+        game::simulation::ObjectBase *entry = game::simulation::CObjectList::Instance().entries[index];
+        game::simulation::CBuilding *candidate = nullptr;
+        if (entry != nullptr && static_cast<uint8_t>(entry->kind) == kRequiredKind) {
+            candidate = static_cast<game::simulation::CBuilding *>(entry);
         }
-        const uint32_t key = *reinterpret_cast<const uint16_t *>(static_cast<uint8_t *>(self) + kKeyOffset);
+        const uint32_t key = object->key;
         if (reinterpret_cast<EntryProbe>(kEntryProbeAddress)(candidate) != key) {
             continue;
         }
         /* a null candidate dereferences here, as the original does */
-        void *target = *reinterpret_cast<void *const *>(candidate + kTargetOffset);
+        void *target = candidate->role;
         reinterpret_cast<EntryAction>(kEntryActionAddress)(target, key);
     }
 }

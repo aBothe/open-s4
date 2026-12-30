@@ -10,21 +10,23 @@
 #include "game/ecosector/CEcoFlaggedPairList.hpp"
 #include "game/ecosector/CEcoListItemList.hpp"
 #include "game/ecosector/CEcoBlockQueue.hpp"
+#include "game/ecosector/CEcoManager.hpp"
 
 /* 0x4F75F0 (thiscall, no arguments; ret 0; ecx = the block plus 4): destroys 0x53 elements of each array, the 16-byte entries
  * (dtor 0x4FBFC0) first, then the 16-byte entry headers (dtor 0x4FC1B0), then the 0xA10-byte elements (dtor 0x4F6BF0, a bare ret). */
+void game::ecosector::CEcoManager::DestroyElementArrays()
+{
+    msvc6::EhVectorDestructorIterator(candidateLists_, sizeof(candidateLists_[0]), kPlayerCount,
+                                      reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
+    msvc6::EhVectorDestructorIterator(entryLists_, sizeof(entryLists_[0]), kPlayerCount,
+                                      reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoListItemList_ReleaseStorage));
+    msvc6::EhVectorDestructorIterator(queues_, sizeof(queues_[0]), kPlayerCount,
+                                      reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
+}
+
 void CC_THISCALL S4R_CEcoManager_DestroyElementArrays(void *fieldsAfterVptr)
 {
-    uint8_t *base = static_cast<uint8_t *>(fieldsAfterVptr);
-    const uint32_t kPlayerCount = 0x53;
-    const uint32_t kEntrySize = 0x10;
-    const uint32_t kSubArrayCSize = 0xA10;
-
-    msvc6::EhVectorDestructorIterator(base + 0x34B58, kEntrySize, kPlayerCount,
-                                      reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
-    msvc6::EhVectorDestructorIterator(base + 0x34628, kEntrySize, kPlayerCount,
-                                      reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoListItemList_ReleaseStorage));
-    msvc6::EhVectorDestructorIterator(base + 0x2F8, kSubArrayCSize, kPlayerCount,
-                                      reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
+    /* the hook's ecx is the object past its vptr */
+    reinterpret_cast<game::ecosector::CEcoManager *>(static_cast<void **>(fieldsAfterVptr) - 1)->DestroyElementArrays();
     S4R_NO_TAIL_JUMP();
 }

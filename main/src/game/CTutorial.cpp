@@ -35,77 +35,75 @@ static int8_t ActiveMenuByte()
     return static_cast<int8_t>(::game::info::SBuildingMenu::Instance().tab);
 }
 
-int32_t CTutorial::ManagerInt(uint32_t offset)
-{
-    return GAME_VAR(int32_t, reinterpret_cast<uintptr_t>(CGameScriptManager::OfGameRun()) + offset);
-}
-
-/* 0x004BC040 (thiscall, two stack arguments: out, msg; ret 8; returns eax = 0): virtual slot 0.
-   The dispatch key is msg->kind (+0x04). Every kind not listed here leaves the slot at once (0x004BC408).
-   The script manager is read again at every test, as the original does (its fields are the ints of ManagerInt).
+/* 0x004BC040 (stdcall: the handler and the event; ret 8; returns eax = 0): virtual slot 0.
+   The dispatch key is the event's type. Every kind not listed here leaves the slot at once (0x004BC408).
+   The script manager is read again at every test, as the original does (the handler counts per script event).
    Each handler ends with "return 0"; there is no other exit value. The unnamed script-manager fields are
    written by their offset in the comments. Not reproduced: nothing (no EH frame in this slot). */
-int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
+uint8_t CC_STDCALL CTutorial::HandleEvent(engine::CEvn_Event &event)
 {
-    switch (msg->kind) {
+    const int32_t kind = static_cast<int32_t>(event.type);
+    const int32_t a = static_cast<int32_t>(event.wParam);
+    const int32_t b = static_cast<int32_t>(event.lParam);
+    switch (kind) {
     case 0x09: /* 0x004BC0DB: a selected object with flag 1 and the manager's int +0x280 > 0: FireEvent(9) */
         if (game::CInputProcessor::AnySelectedFlag1() == 0) break;
-        if (ManagerInt(0x280) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x09);
+        if (CGameScriptManager::OfGameRun()->handlers[0x09].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x09);
         break;
 
     case 0x0B: /* 0x004BC085: only for a == 0x20 and while the global byte 0x007B42A8 is 0 */
-        if (msg->a != 0x20) break;
+        if (a != 0x20) break;
         if (TestRunning() != 0) break;
         TestRunning() = 1; /* set before the next test, so it stays 1 when the test fails */
-        if (ManagerInt(0x1F8) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x07);
+        if (CGameScriptManager::OfGameRun()->handlers[0x07].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x07);
         break;
 
-    case 0x12: /* 0x004BC32B: out[1] = b; and +0x418 > 0: FireEvent(0x0F, b). Also reached by kind 0x25D */
+    case 0x12: /* 0x004BC32B: unknown04 = static_cast<uint32_t>(b); and +0x418 > 0: FireEvent(0x0F, b). Also reached by kind 0x25D */
     case engine::EvnEventType::kZoom:
-        out[1] = msg->b;
-        if (ManagerInt(0x418) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0F, msg->b);
+        unknown04 = static_cast<uint32_t>(b);
+        if (CGameScriptManager::OfGameRun()->handlers[0x0F].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0F, b);
         break;
 
     case 0x14: /* 0x004BC0C4: only for a == 0x20, clears the global byte 0x007B42A8 */
-        if (msg->a != 0x20) break;
+        if (a != 0x20) break;
         TestRunning() = 0;
         break;
 
     case 0x6A: /* 0x004BC10D: +0x45C > 0: FireEvent(0x10, a); then, again, FireEvent(0x10, 0x425) (the 0x199 case) */
-        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, msg->a);
-        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x425);
+        if (CGameScriptManager::OfGameRun()->handlers[0x10].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, a);
+        if (CGameScriptManager::OfGameRun()->handlers[0x10].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x425);
         break;
 
     case 0x192: /* 0x004BC2DF: +0x45C > 0: FireEvent(0x10, 0). Also reached by kind 0x25A */
     case engine::EvnEventType::kInfoPanelOpen:
-        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0);
+        if (CGameScriptManager::OfGameRun()->handlers[0x10].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0);
         break;
 
     case 0x193: { /* 0x004BC1D0: sel = the 0x4BC620 word; +0x3D4 > 0: FireEvent(0x0E, sel) */
         const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
-        if (ManagerInt(0x3D4) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0E, sel);
+        if (CGameScriptManager::OfGameRun()->handlers[0x0E].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0E, sel);
         break;
     }
 
     case 0x195: { /* 0x004BC19A: only when a != 0; sel; +0x2C4 > 0: FireEvent(0x0A, sel) */
-        if (msg->a == 0) break;
+        if (a == 0) break;
         const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
-        if (ManagerInt(0x2C4) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0A, sel);
+        if (CGameScriptManager::OfGameRun()->handlers[0x0A].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0A, sel);
         break;
     }
 
     case 0x197: { /* 0x004BC16F: sel; +0x308 > 0: FireEvent(0x0B, sel) */
         const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
-        if (ManagerInt(0x308) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0B, sel);
+        if (CGameScriptManager::OfGameRun()->handlers[0x0B].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0B, sel);
         break;
     }
 
     case 0x199: /* 0x004BC12C (the second half of 0x4BC10D): +0x45C > 0: FireEvent(0x10, 0x425) */
-        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x425);
+        if (CGameScriptManager::OfGameRun()->handlers[0x10].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x425);
         break;
 
     case 0x1A3: /* 0x004BC1FB: +0x56C > 0: FireEvent(0x14) */
-        if (ManagerInt(0x56C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x14);
+        if (CGameScriptManager::OfGameRun()->handlers[0x14].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x14);
         break;
 
     case 0x1AC: /* 0x004BC21C: SetGlobalNumber("gActiveMenu", (signed byte at 0x00793FB0) + 0xD60); no test */
@@ -116,37 +114,37 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
     case 0x1AD: case 0x1AE: case 0x1AF: case 0x1B0: case 0x1B1: case 0x1B2:
     case 0x1C1: case 0x1C2: case 0x1C3: case 0x1C4: case 0x1C5: case 0x1C6:
     case 0x1C7: case 0x1C8: case 0x1C9: case 0x1CA: case 0x1CB: {
-        const int32_t scaled = msg->kind * 8;
+        const int32_t scaled = kind * 8;
         CGameScriptManager::OfGameRun()->SetGlobalNumber("gActiveMenu", scaled);
-        if (ManagerInt(0x528) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x13, scaled, msg->a, msg->b);
+        if (CGameScriptManager::OfGameRun()->handlers[0x13].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x13, scaled, a, b);
         break;
     }
 
     case 0x1B5: /* 0x004BC272: +0x23C > 0: FireEvent(8, b) */
-        if (ManagerInt(0x23C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x08, msg->b);
+        if (CGameScriptManager::OfGameRun()->handlers[0x08].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x08, b);
         break;
 
     case 0x1CE: /* 0x004BC302: +0x5B0 > 0: FireEvent(0x15, a, b) */
-        if (ManagerInt(0x5B0) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x15, msg->a, msg->b);
+        if (CGameScriptManager::OfGameRun()->handlers[0x15].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x15, a, b);
         break;
 
     case 0x275: /* 0x004BC397: +0x45C > 0: FireEvent(0x10, 0x6B0) */
-        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x6B0);
+        if (CGameScriptManager::OfGameRun()->handlers[0x10].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x6B0);
         break;
 
     case 0x276: /* 0x004BC371: +0x45C > 0: FireEvent(0x10, 0x6AF) */
-        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x6AF);
+        if (CGameScriptManager::OfGameRun()->handlers[0x10].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x6AF);
         break;
 
     case engine::EvnEventType::kChangeWorkingArea: { /* 0x004BC3B9: sel; +0x390 > 0: FireEvent(0x0D, sel) */
         const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
-        if (ManagerInt(0x390) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0D, sel);
+        if (CGameScriptManager::OfGameRun()->handlers[0x0D].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0D, sel);
         break;
     }
 
     case engine::EvnEventType::kSwitchBuildingStatus: { /* 0x004BC3E7: sel; +0x34C > 0: FireEvent(0x0C, sel) */
         const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
-        if (ManagerInt(0x34C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0C, sel);
+        if (CGameScriptManager::OfGameRun()->handlers[0x0C].count > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0C, sel);
         break;
     }
 
@@ -156,9 +154,9 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
     return 0;
 }
 
-int32_t CC_THISCALL S4R_CTutorial_HandleEvent(CTutorial *self, int32_t *out, const CTutorial::Message *msg)
+int32_t CC_THISCALL S4R_CTutorial_HandleEvent(void *, CTutorial *handler, engine::CEvn_Event *event)
 {
-    const int32_t result = self->HandleEvent(out, msg);
+    const int32_t result = handler->CTutorial::HandleEvent(*event);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -208,7 +206,7 @@ void CTutorial::Teardown()
     ResetGuiSize();
     engine::IGuiEngine::Current()->SetDlgToIgnore(0x24, false);
     engine::IGuiEngine::Current()->SetCtrlStatusCallback(nullptr);
-    engine::IEventEngine::Current()->UnRegisterHandle(CTutorial::State().object);
+    engine::IEventEngine::Current()->UnRegisterHandle(&CTutorial::Instance());
 }
 
 void CC_THISCALL S4R_CTutorial_Teardown(CTutorial *self)
@@ -291,7 +289,7 @@ int32_t CTutorial::Init()
     engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
     engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_CtrlStatusA));
     ResetGuiSize();
-    engine::IEventEngine::Current()->RegisterHandle(CTutorial::State().object);
+    engine::IEventEngine::Current()->RegisterHandle(&CTutorial::Instance());
     engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
     engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_CtrlStatusB));
     ClearStateTables();

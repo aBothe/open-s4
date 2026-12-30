@@ -37,11 +37,7 @@ int32_t ScaleRound(int32_t value, const float &scale)
 /* fild of an integer, fstp dword: the float bits that the listing passes on */
 uint32_t FloatBitsOf(int32_t value)
 {
-    float asFloat;
-    __asm__ __volatile__("fildl %1\n\tfstps %0" : "=m"(asFloat) : "m"(value) : "st", "memory");
-    uint32_t bits;
-    __builtin_memcpy(&bits, &asFloat, sizeof bits);
-    return bits;
+    return __builtin_bit_cast(uint32_t, static_cast<float>(value));
 }
 
 } /* namespace */

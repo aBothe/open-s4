@@ -31,13 +31,12 @@
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/RaceKind.hpp"
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6_deque.h"
 #include "game/ecosector/CEcoSector.hpp"
 
-/* the global byte table at 0x79483C (stride 12), read by the constructor's copy */
-inline uint8_t *GlobalByteTable() { return reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::Instance()) + 0x14u)); }
-/* entry 0 is at 0x79483C, entry 1 at 0x794848, entry 2 at 0x794854, entry 3 at 0x794860: the first byte of each */
-inline uint8_t &GlobalByteTableEntry(uint32_t entry) { return GlobalByteTable()[12u * entry]; }
+/* the percent bytes of CWeaponSideBarInfo's records (0x79483C, stride 12), written and read by the constructor */
+inline uint8_t &GlobalByteTableEntry(uint32_t entry) { return (::game::info::CWeaponSideBarInfo::Instance().records + entry)->percent; }
 
 namespace game::ecosector {
 namespace {
@@ -78,13 +77,6 @@ static_assert(offsetof(S4R_EcoCtorElem48, d2C) == 0x2C, "S4R_EcoCtorElem48 layou
 uint32_t KindOf(uint8_t kindByte)
 {
     return static_cast<uint32_t>(::game::CPlayerManager::Info(kindByte).race);
-}
-
-/* a row of the 70384-byte-stride tables at 0x691890 and 0x691540: base + kind * 4399 * 16 (0x112F0). The row holds
- * the signed count at +0x39 and 16-byte entries from +0x3E: the value byte at +0 and a flag byte at +1. */
-uint8_t *TableRow(uint32_t base, uint32_t kind)
-{
-    return (uint8_t *)(uintptr_t)(base + kind * 0x112F0u);
 }
 
 /* rep stosd (dwords, eax = 0), then stosw when word is set: the zero fills of 0x49778D..0x497822 */
@@ -233,14 +225,14 @@ CEcoSector::CEcoSector(uint8_t kindByte, uint32_t index)
     for (int i = 0; i < 10; ++i)                             /* 0x4978FF..0x497904: two dwords and a word */
         bytes358[i] = 0;
 
-    /* row of the table at 0x691890 for the owner's kind: its entries go to the vectors at +0x398, +0x388, +0x3A8 */
+    /* the piles of the building record 22 of the owner's race (the table at 0x691890): its entries go to the vectors at +0x398, +0x388, +0x3A8 */
     {
-        uint8_t *row = TableRow((::game::buildings::BuildingInfoAddress() + 0x48E0u), KindOf(owner));
-        const int32_t n = (int8_t)row[0x39];                 /* 0x497932: signed count */
+        const ::game::buildings::BuildingFootprint &row = ::game::buildings::BuildingFootprint::At(83u * KindOf(owner) + 22u);
+        const int32_t n = row.tradePileCount;                /* 0x497932: signed count */
         for (int32_t i = 0; i < n; ++i) {
-            const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x49793B: [esp+0x10] */
-            if (entry[1] == 0) {                             /* 0x497942 */
-                uint8_t value = entry[0];                    /* 0x49794D: the value byte */
+            const ::game::buildings::BuildingPileRecord &entry = row.Pile(i);     /* 0x49793B: [esp+0x10] */
+            if (entry.type == 0) {                           /* 0x497942 */
+                uint8_t value = entry.good;                  /* 0x49794D: the value byte */
                 roundRobinKeysType16.InsertBytes(roundRobinKeysType16.end, 1, &value);      /* 0x497961 */
                 uint8_t zeroByte = 0;
                 roundRobinAmountsType16.InsertBytes(roundRobinAmountsType16.end, 1, &zeroByte);   /* 0x49797E */
@@ -269,22 +261,21 @@ CEcoSector::CEcoSector(uint8_t kindByte, uint32_t index)
         const uint32_t begin3 = storedDwordBytes.begin;
         if (begin3 != 0) {
             const uint32_t n = storedDwordBytes.end - begin3;
-            const uint8_t *src = GlobalByteTable();
             uint8_t *dst = (uint8_t *)(uintptr_t)begin3;
-            for (uint32_t k = 0; k < n; ++k, src += 12)
-                dst[k] = *src;
+            for (uint32_t k = 0; k < n; ++k)
+                dst[k] = GlobalByteTableEntry(k);
         }
     }
 
-    /* 0x497A27..0x497D5B: the row of the table at 0x691540 for the owner's kind. An entry with flag 0 appends its
+    /* 0x497A27..0x497D5B: the piles of the building record 21 of the owner's race (the table at 0x691540). An entry with flag 0 appends its
      * value to the vector at +0x374 and a zero byte to the vector at +0x364 (ebp) */
     {
-        uint8_t *row = TableRow((::game::buildings::BuildingInfoAddress() + 0x4590u), KindOf(owner));
-        const int32_t n = (int8_t)row[0x39];                 /* 0x497A5A: signed count */
+        const ::game::buildings::BuildingFootprint &row = ::game::buildings::BuildingFootprint::At(83u * KindOf(owner) + 21u);
+        const int32_t n = row.tradePileCount;                /* 0x497A5A: signed count */
         for (int32_t i = 0; i < n; ++i) {
-            const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x497A63: [esp+0x1C] */
-            if (entry[1] == 0) {                             /* 0x497A6A */
-                ByteAppend1(&roundRobinKeysType15, entry[0]);       /* 0x497A73..0x497BE5 */
+            const ::game::buildings::BuildingPileRecord &entry = row.Pile(i);     /* 0x497A63: [esp+0x1C] */
+            if (entry.type == 0) {                           /* 0x497A6A */
+                ByteAppend1(&roundRobinKeysType15, entry.good);     /* 0x497A73..0x497BE5 */
                 ByteAppend1(&roundRobinAmountsType15, 0);              /* 0x497BEB..0x497D3A (ebp = +0x364) */
             }
         }

@@ -8,6 +8,8 @@
 #include "game/map/CTilingState.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/NeighbourStrides.hpp"
+#include "game/map/CTilingBlock.hpp"
+#include "game/map/TileRecord.hpp"
 
 bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask); /* 0x523020 */
 
@@ -168,7 +170,7 @@ public:
     static uint32_t &LastFreeTile() { return CTilingState::Instance().lastFreeTile; } /* 0x9A40E8 */
     static uint32_t &TileCount() { return CTilingState::Instance().tileCount; } /* 0x869D3C */
     static int32_t &UsedTileCount() { return CTilingState::Instance().usedTileCount; } /* 0x904060 */
-    static uint32_t &NextFreeTile() { return *reinterpret_cast<uint32_t *>(CTilingState::Instance().records + 0xBC); } /* 0x9041B4 */
+    static uint32_t &NextFreeTile() { return TileRecord::At(9).FreeNextIdReference(); } /* 0x9041B4 */
     static int32_t &RecordCount() { return CTilingState::Instance().recordCount; } /* 0x904068 */
     static uint32_t &CurrentRecord() { return CTilingState::Instance().currentRecord; } /* 0x90406C */
     static uint32_t &ProbeIndex() { return CTilingState::Instance().probeIndex; } /* 0x904064 */
@@ -218,17 +220,17 @@ public:
     /* the position delta i (0x5F7FC8 + 4i, see kDeltaTable) (read only) */
     static uint32_t DeltaAt(uint32_t i) { return kDeltaTable[i]; }
     /* the entry count left by Publish for the last block (0x8348C8); BuildBlocks adds it to the block total */
-    static int32_t &LastBlockEntries() { return *reinterpret_cast<int32_t *>(CTilingState::Instance().blockObject + 8); }
+    static int32_t &LastBlockEntries() { return CTilingBlock::Instance()->ownerlessCells; }
     /* the tag InitRecords stores (0x9A40F4) */
     static uint32_t &InitTag() { return CTilingState::Instance().initTag; }
     /* the words InitRecords clears (0x8F3E04, 0x83DB28; names by use) */
     static uint32_t &InitWordA() { return CTilingState::Instance().initWordA; }
     static uint32_t &InitWordB() { return CTilingState::Instance().initWordB; }
     /* the head index 9 (0x9041C4) and the end sentinel 0x7FFF (0x9A40D8) that InitRecords stores */
-    static uint32_t &InitHeadIndex() { return *reinterpret_cast<uint32_t *>(CTilingState::Instance().records + 0xCC); }
-    static uint32_t &InitEndSentinel() { return *reinterpret_cast<uint32_t *>(CTilingState::Instance().records + 0x9FFE0); }
+    static uint32_t &InitHeadIndex() { return TileRecord::At(10).FreePrevIdReference(); }
+    static uint32_t &InitEndSentinel() { return TileRecord::At(0x7FFE).FreeNextIdReference(); }
     /* the two words RebuildFreeList clears (0x9041B0, 0x9A40EC; names by use) */
-    static uint32_t &FreeListSpareA() { return *reinterpret_cast<uint32_t *>(CTilingState::Instance().records + 0xB8); }
+    static uint32_t &FreeListSpareA() { return TileRecord::At(9).FreePrevIdReference(); }
     static uint32_t &FreeListSpareB() { return CTilingState::Instance().freeListSpareB; }
     /* the sector cell count of sector i (0x849D34 + 4i; CountSectors, RelabelSector users; name by use) */
     static int32_t &SectorCells(uintptr_t sector) { return CTilingState::Instance().sectorCells[sector]; }
@@ -246,7 +248,7 @@ public:
     static void *&CellExtra() { return CTilingState::Instance().cellExtra; }
     /* the offset-table entry at byte offset k (0x83DADC + k, k = 0, 4, .., 0x48; Setup writes it, BuildFlagged reads it through
        kNeighbourOffsets19; the name is by use) */
-    static int32_t &NeighbourOffset19(uintptr_t byteOffset) { return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(CTilingState::Instance().neighbourOffsets19) + byteOffset); }
+    static int32_t &NeighbourOffset19(uintptr_t byteOffset) { return CTilingState::Instance().neighbourOffsets19[byteOffset / 4]; }
     /* five dwords at 0x5F91A0 (below kWalkDeltas): each one is an index k, and the 19-entry offset table is read at 4k
        (CTilingBlock::BuildFlagged walks them; the name is by use) */
     static uint32_t NeighbourSlotIndex(uintptr_t byteOffset) { return kNeighbourSlotIndices[byteOffset / 4]; }

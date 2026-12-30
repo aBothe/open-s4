@@ -145,7 +145,7 @@ CStateLobbyConnect::CStateLobbyConnect(int)
         ::game::CGameSettings::Current() = (mem != nullptr) ? new (mem) game::CGameSettings() : nullptr;
     }
 
-    ::game::states::lobby::CStateLobbyConnect::Sessions() = (char **)((char *)this + 4 + SESSION_COUNT * sizeof(CLobbySession));
+    ::game::states::lobby::CStateLobbyConnect::Sessions() = reinterpret_cast<char **>(tail);
     CStateLobbyConnect::NameLimit() = 0xB;
     ::game::states::lobby::CStateLobbyConnect::SessionCount() = 0;
 

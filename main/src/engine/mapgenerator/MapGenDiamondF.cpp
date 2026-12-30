@@ -31,16 +31,10 @@ MapGenDiamondF *MapGenDiamondF::Construct(int32_t left, int32_t top, int32_t rig
     const int32_t height = Y1 - Y0;
     HalfSum = (width + height) / 2;
 
-    float ratio = 0.0f;
-    const int32_t half = HalfSum;
-    __asm__ volatile(
-        "fildl   %[half]\n\t"
-        "fdivrs  %[twenty]\n\t"
-        "fstps   %[out]\n\t"
-        : [out] "=m"(ratio)
-        : [half] "m"(half), [twenty] "m"(kTwenty)
-        : "memory");
-    Ratio = ratio;
+    /* fild half; fdivr dword [kTwenty]; fstp dword: the quotient in a double and then rounded to a float has the same bits
+     * for every half under 24 bit chopping (the generator's control word) and 53 bit; under 24 bit to nearest only
+     * |half| >= 1326685303 differs, which no map reaches */
+    Ratio = static_cast<float>(static_cast<double>(kTwenty) / static_cast<double>(HalfSum));
 
     MidX = X0 + width / 2;
     MidY = Y0 + height / 2;

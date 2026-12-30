@@ -11,12 +11,12 @@ namespace game::map {
 void CTilingBlock::Build(int32_t blockX, int32_t blockY)
 {
     const uint32_t argFlags = ((((uint32_t)blockY & 0x10u) << 1) | ((uint32_t)blockX & 0x10u)) << 18;
-    words[0] = (uint32_t)blockX;
-    words[1] = (uint32_t)blockY;
-    words[2] = 0;
-    words[3] = 0;
-    words[4] = 0;
-    words[5] = 0;
+    this->blockX = blockX;
+    this->blockY = blockY;
+    ownerlessCells = 0;
+    blockedCells = 0;
+    entryCount = 0;
+    recordCount = 0;
 
     const uint32_t width = static_cast<uint32_t>(game::map::CTiling::GridWidth());
     const uint16_t *const ids = game::map::Landscape::Get().TerritoryIndex();
@@ -32,13 +32,13 @@ void CTilingBlock::Build(int32_t blockX, int32_t blockY)
             const uint8_t kind = cellRecords[4u * tile + 1u];
             const uint32_t kindBits = (uint32_t)Landscape::KindFlags((uint32_t)kind) << 28;
             uint32_t cell = kindBits | (0x10u << owner) | owner | argFlags;
-            const uint32_t slot = 6u + 16u * row + column;
+            const uint32_t slot = 16u * row + column;
 
             bool minus = false;
             if ((cell & 0x10000000u) != 0) {
                 minus = (flagsOfTile[tile] & 1u) != 0;
             } else {
-                words[2] += 1;
+                ownerlessCells += 1;
                 const uint32_t high = bits[tile] >> 8;
                 if ((high & 4u) != 0) {
                     cell = (cell & 0xDFFFFFFFu) | 0x04000000u;
@@ -47,10 +47,10 @@ void CTilingBlock::Build(int32_t blockX, int32_t blockY)
                 }
             }
             if (minus) {
-                words[3] += 1;
-                words[slot] = 0xFFFFFFFFu;
+                blockedCells += 1;
+                cells[slot] = 0xFFFFFFFFu;
             } else {
-                words[slot] = cell;
+                cells[slot] = cell;
             }
         }
     }
@@ -59,12 +59,12 @@ void CTilingBlock::Build(int32_t blockX, int32_t blockY)
 void CTilingBlock::BuildFlagged(int32_t blockX, int32_t blockY)
 {
     const uint32_t flagBits = (((((uint32_t)blockY & 0x10u) | 0x100u) << 1) | ((uint32_t)blockX & 0x10u)) << 18;
-    words[0] = (uint32_t)blockX;
-    words[1] = (uint32_t)blockY;
-    words[2] = 0;
-    words[3] = 0;
-    words[4] = 0;
-    words[5] = 0;
+    this->blockX = blockX;
+    this->blockY = blockY;
+    ownerlessCells = 0;
+    blockedCells = 0;
+    entryCount = 0;
+    recordCount = 0;
 
     const uint32_t width = static_cast<uint32_t>(game::map::CTiling::GridWidth());
     const uint8_t *const flags = game::map::CTiling::CellFlagTable();
@@ -73,7 +73,7 @@ void CTilingBlock::BuildFlagged(int32_t blockX, int32_t blockY)
         bool previousNeg = true; /* the flag al of the original: set at the start of each row */
         for (uint32_t column = 0; column < 16; ++column) {
             const uint32_t tile = ((uint32_t)blockY + row) * width + (uint32_t)blockX + column;
-            const uint32_t slot = 6u + 16u * row + column;
+            const uint32_t slot = 16u * row + column;
             bool neg = (flags[tile] & 1u) != 0;
             if (!neg) {
                 if (previousNeg) {
@@ -91,7 +91,7 @@ void CTilingBlock::BuildFlagged(int32_t blockX, int32_t blockY)
                     }
                 }
             }
-            words[slot] = neg ? 0xFFFFFFFFu : flagBits;
+            cells[slot] = neg ? 0xFFFFFFFFu : flagBits;
             previousNeg = neg;
         }
     }
@@ -99,79 +99,70 @@ void CTilingBlock::BuildFlagged(int32_t blockX, int32_t blockY)
 
 void CTilingBlock::AssignIndices(uint32_t base)
 {
-    uint8_t *const object = reinterpret_cast<uint8_t *>(this);
-    uint32_t *const counter = reinterpret_cast<uint32_t *>(object + 0x8C18);
-    *counter = 0;
-    const int32_t count = (int32_t)words[5];
+    indexCount = 0;
+    const int32_t count = recordCount;
     for (int32_t i = 0; i < count; ++i) {
-        const int32_t *const entry = reinterpret_cast<const int32_t *>(object + 0xC18 + 0x100 * (uint32_t)i);
-        uint32_t *const out = reinterpret_cast<uint32_t *>(object + 0x8C1C) + i;
-        if (*entry > 0) {
-            *out = base + *counter;
-            *counter += 1;
+        if (records[i].count > 0) {
+            recordIndices[i] = base + static_cast<uint32_t>(indexCount);
+            indexCount = static_cast<int32_t>(static_cast<uint32_t>(indexCount) + 1u);
         } else {
-            *out = 0;
+            recordIndices[i] = 0;
         }
     }
 }
 
-/* The object at 0x8348C0 as dwords, by byte offset: 0x14 is the count (the record counter), 0x18 the cell grid, 0x418
-   the label grid, 0x818 the node table, 0xA18 the entry values, and 0xC18 + 0x100 * k the list or record k. */
 /* 0x51FB50 (cdecl, no arguments, plain ret) */
 void CTilingBlock::ClearLists()
 {
     for (uint32_t i = 0; i < 0x80; ++i)
-        Word(0xC18 + 0x100 * i) = 0;
+        Instance()->records[i].count = 0;
 }
 
-int32_t &CTilingBlock::Word(uint32_t offset)
-{
-    return GAME_VAR(int32_t, reinterpret_cast<uintptr_t>(CTilingBlock::Instance()) + offset);
-}
-
-/* a new entry (the counter at +0x10) with the value and an unset node */
+/* a new entry with the value and no record yet */
 int32_t CTilingBlock::NewEntry(int32_t value)
 {
-    const int32_t entry = Word(0x10);
-    Word(0xA18u + 4u * (uint32_t)entry) = value;
-    Word(0x818u + 4u * (uint32_t)entry) = -1;
-    Word(0x10) = entry + 1;
+    CTilingBlock &block = *Instance();
+    const int32_t entry = block.entryCount;
+    block.entryValues[entry] = value;
+    block.entryRecords[entry] = -1;
+    block.entryCount = entry + 1;
     return entry;
 }
 
 void CTilingBlock::ListPush(int32_t list, int32_t item)
 {
-    const uint32_t head = 0xC18u + 0x100u * (uint32_t)list;
-    const int32_t n = Word(head);
-    Word(head + 4u + 4u * (uint32_t)n) = item;
-    Word(head) = n + 1;
+    RecordList &record = Instance()->records[list];
+    const int32_t n = record.count;
+    record.entries[n] = item;
+    record.count = n + 1;
 }
 
-/* closes a run: the node gets the next record number, and the record holds the node */
+/* closes a run: the entry gets the next record number, and the record holds the entry */
 void CTilingBlock::CloseRun(int32_t node)
 {
-    const int32_t record = Word(0x14);
-    Word(0x818u + 4u * (uint32_t)node) = record;
-    Word(0xC18u + 0x100u * (uint32_t)record) = 1;
-    Word(0xC1Cu + 0x100u * (uint32_t)record) = node;
-    Word(0x14) = record + 1;
+    CTilingBlock &block = *Instance();
+    const int32_t record = block.recordCount;
+    block.entryRecords[node] = record;
+    block.records[record].count = 1;
+    block.records[record].entries[0] = node;
+    block.recordCount = record + 1;
 }
 
 void CTilingBlock::CloseRunIfOpen(int32_t node)
 {
-    if (Word(0x818u + 4u * (uint32_t)node) < 0) {
+    if (Instance()->entryRecords[node] < 0) {
         CloseRun(node);
     }
 }
 
-/* 0x51FD80 (cdecl, no arguments): the runs of equal cells get entries (values at +0xA18, nodes at +0x818). The
-   labels of each cell go to the grid at +0x418; a run that is joined to a label above or to the left merges through
-   Join, and a closed run gets its record through CloseRun. */
+/* 0x51FD80 (cdecl, no arguments): the runs of equal cells get entries. The labels of each cell go to the label grid; a
+   run that is joined to a label above or to the left merges through Join, and a closed run gets its record through
+   CloseRun. */
 void CTilingBlock::LabelComponents()
 {
-    const auto cell = [](uint32_t r, uint32_t c) { return Word(0x18u + 0x40u * r + 4u * c); };
-    const auto label = [](uint32_t r, uint32_t c) { return Word(0x418u + 0x40u * r + 4u * c); };
-    const auto setLabel = [](uint32_t r, uint32_t c, int32_t value) { Word(0x418u + 0x40u * r + 4u * c) = value; };
+    const auto cell = [](uint32_t r, uint32_t c) { return static_cast<int32_t>(Instance()->cells[16u * r + c]); };
+    const auto label = [](uint32_t r, uint32_t c) { return Instance()->labels[16u * r + c]; };
+    const auto setLabel = [](uint32_t r, uint32_t c, int32_t value) { Instance()->labels[16u * r + c] = value; };
 
     /* row 0: a run continues while the cell to the left has the same value */
     int32_t cur = -1;
@@ -255,10 +246,10 @@ void CTilingBlock::LabelComponents()
 
 void CTilingBlock::Join(int32_t joining, int32_t target)
 {
-    const int32_t ra = Word(0x818u + 4u * (uint32_t)target);
-    const int32_t rb = Word(0x818u + 4u * (uint32_t)joining);
+    const int32_t ra = Instance()->entryRecords[target];
+    const int32_t rb = Instance()->entryRecords[joining];
     if (rb < 0) {
-        Word(0x818u + 4u * (uint32_t)joining) = ra;
+        Instance()->entryRecords[joining] = ra;
         ListPush(ra, joining);
         return;
     }
@@ -267,67 +258,67 @@ void CTilingBlock::Join(int32_t joining, int32_t target)
     }
     const int32_t lo = ra < rb ? ra : rb;
     const int32_t hi = ra < rb ? rb : ra;
-    const int32_t n = Word(0xC18u + 0x100u * (uint32_t)lo);
+    const int32_t n = Instance()->records[lo].count;
     for (int32_t i = 0; i < n; ++i) {
-        const int32_t x = Word(0xC1Cu + 0x100u * (uint32_t)lo + 4u * (uint32_t)i);
-        Word(0x818u + 4u * (uint32_t)x) = hi;
+        const int32_t x = Instance()->records[lo].entries[i];
+        Instance()->entryRecords[x] = hi;
         ListPush(hi, x);
     }
-    if (lo < Word(0x14)) {
-        Word(0xC18u + 0x100u * (uint32_t)lo) = 0;
+    if (lo < Instance()->recordCount) {
+        Instance()->records[lo].count = 0;
     } else {
-        Word(0x14) -= 1;
+        Instance()->recordCount -= 1;
     }
 }
 
 /* 0x5200B0 (cdecl, one stack argument, plain ret): the grid is pass (the pointer at 0x9A4124 + 4 * pass). The block origin
-   is words[0] (x) and words[1] (y). The accumulators of an entry are two dwords at 0x8E1C + 8 * entry: the count (bits 20 and
-   up) with the sum of the columns (low 20 bits), and the sum of the rows. */
+   is blockX, blockY. */
 void CTilingBlock::Publish(uint32_t pass)
 {
     CTilingBlock *const block = Instance();
     block->AssignIndices(CTiling::TileCount() + 1u);
-    game::map::CTiling::ReserveTiles(Word(0x8C18u));
+    game::map::CTiling::ReserveTiles(block->indexCount);
 
-    const int32_t blockX = Word(0);
-    const int32_t blockY = Word(4);
+    const int32_t blockX = block->blockX;
+    const int32_t blockY = block->blockY;
     const uint32_t width = static_cast<uint32_t>(CTiling::GridWidth());
     uint16_t *const grid = CTiling::TileIdGrid(pass);
 
-    for (uint32_t i = 0; i < 0x100u; ++i) {
-        Word(0x8E1Cu + 4u * i) = 0;
+    for (uint32_t i = 0; i < 0x80u; ++i) {
+        block->centreSums[i].countAndColumns = 0;
+        block->centreSums[i].rows = 0;
     }
 
     for (uint32_t row = 0; row < 16; ++row) {
         for (uint32_t column = 0; column < 16; ++column) {
             uint16_t *const cell = grid + (static_cast<uint32_t>(blockY) + row) * width + static_cast<uint32_t>(blockX) + column;
-            const int32_t label = Word(0x418u + 0x40u * row + 4u * column);
+            const int32_t label = block->labels[16u * row + column];
             if (label < 0) {
                 continue;
             }
-            const uint32_t entry = static_cast<uint32_t>(Word(0x818u + 4u * static_cast<uint32_t>(label)));
-            *cell = static_cast<uint16_t>(Word(0x8C1Cu + 4u * entry));
-            Word(0x8E1Cu + 8u * entry) = static_cast<int32_t>(static_cast<uint32_t>(Word(0x8E1Cu + 8u * entry)) + column + 0x100000u);
-            Word(0x8E20u + 8u * entry) = static_cast<int32_t>(static_cast<uint32_t>(Word(0x8E20u + 8u * entry)) + row);
+            const int32_t record = block->entryRecords[label];
+            *cell = static_cast<uint16_t>(block->recordIndices[record]);
+            CentreSum &sum = block->centreSums[record];
+            sum.countAndColumns = static_cast<int32_t>(static_cast<uint32_t>(sum.countAndColumns) + column + 0x100000u);
+            sum.rows = static_cast<int32_t>(static_cast<uint32_t>(sum.rows) + row);
         }
     }
 
-    const int32_t entries = Word(0x14);
-    for (int32_t i = 0; i < entries; ++i) {
-        const uint32_t item = static_cast<uint32_t>(i);
-        if (Word(0xC18u + 0x100u * item) <= 0) {
+    const int32_t records = block->recordCount;
+    for (int32_t i = 0; i < records; ++i) {
+        if (block->records[i].count <= 0) {
             continue;
         }
-        const int32_t packed = Word(0x8E1Cu + 8u * item);
+        const int32_t packed = block->centreSums[i].countAndColumns;
         const int32_t count = packed >> 20;
         /* no check for a zero count: the original divides here as well */
-        const int32_t yCentre = Word(0x8E20u + 8u * item) / count + blockY;
+        const int32_t yCentre = block->centreSums[i].rows / count + blockY;
         const int32_t xCentre = (packed & 0xFFFFF) / count;
         const uint32_t pos = static_cast<uint32_t>(xCentre) + static_cast<uint32_t>(blockX) + (static_cast<uint32_t>(yCentre) << 16);
 
-        /* the kind of the entry: the value at +0xA18 + 4 * k, k the first item of its list (+0xC1C + 0x100 * i) */
-        const uint32_t kind = static_cast<uint32_t>(Word(0xA18u + 4u * static_cast<uint32_t>(Word(0xC1Cu + 0x100u * item))));
-        const int32_t value = Word(0x8C1Cu + 4u * item);
+        /* the kind of the record: the value of the first entry of its list */
+        const uint32_t kind = static_cast<uint32_t>(block->entryValues[block->records[i].entries[0]]);
+        const int32_t value = static_cast<int32_t>(block->recordIndices[i]);
         const uint32_t found = game::map::CTiling::FindNeighbour(pos, value, pass);
 
         const uint32_t clamped = count < 0 ? 0u : (count > 0x100 ? 0x100u : static_cast<uint32_t>(count));

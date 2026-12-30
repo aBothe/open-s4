@@ -685,10 +685,10 @@ void game::map::CTiling::RelabelSector(int32_t tile, uint32_t sector)
             continue;
         }
         record.SetSector(static_cast<uint16_t>(sector));
-        const uint8_t *const links = record.Links();
-        const uint32_t linkCount = links[0];
+        const TileLinkList *const links = record.Links();
+        const uint32_t linkCount = links->count;
         for (uint32_t k = 0; k < linkCount; ++k) {
-            const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * k);
+            const uint32_t linked = links->entries[k];
             if (game::map::TileRecord::At(linked).Flags() & mask) {
                 work[count] = static_cast<int32_t>(linked);
                 count += 1;
@@ -720,10 +720,10 @@ void game::map::CTiling::RelabelEcoSector(int32_t tile, uint32_t ecoSector)
             continue;
         }
         record.SetEcoSector(static_cast<uint16_t>(ecoSector));
-        const uint8_t *const links = record.Links();
-        const uint32_t linkCount = links[0];
+        const TileLinkList *const links = record.Links();
+        const uint32_t linkCount = links->count;
         for (uint32_t k = 0; k < linkCount; ++k) {
-            const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * k);
+            const uint32_t linked = links->entries[k];
             if (game::map::TileRecord::At(linked).OwningPlayer() == owner) {
                 work[count] = static_cast<int32_t>(linked);
                 count += 1;
@@ -1010,7 +1010,7 @@ uint32_t game::map::CTiling::CreateTile(uint32_t flags, MapPosition pos)
     TileRecord &record = TileRecord::At(index);
     record.SetFlags(flags);
     record.SetPosition(pos);
-    record.SetLinks(reinterpret_cast<uint8_t *>(TileRecord::WordPool()));
+    record.SetLinks(reinterpret_cast<TileLinkList *>(TileRecord::WordPool()));
     record.ClearSectors();
     LinkTile(static_cast<int32_t>(index));
     const uint32_t owner = flags & 0xFu;
@@ -1033,7 +1033,7 @@ uint32_t game::map::CTiling::CopyTile(uint32_t source)
     const uint32_t index = AllocRecord();
     TileRecord &record = TileRecord::At(index);
     record = TileRecord::At(source);
-    record.SetLinks(reinterpret_cast<uint8_t *>(TileRecord::WordPool()));
+    record.SetLinks(reinterpret_cast<TileLinkList *>(TileRecord::WordPool()));
     record.SetFlags(record.Flags() & 0xFFC01FFFu);
     LinkTile(static_cast<int32_t>(index));
     return index;
@@ -1336,7 +1336,7 @@ void game::map::CTiling::InitRecords(uint32_t tag)
 {
     /* the tag is written into the link pointer slot (+0x10) of the records, as the original does */
     const auto setTag = [tag](uint32_t index) {
-        game::map::TileRecord::At(index).SetLinks(reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(tag)));
+        game::map::TileRecord::At(index).SetLinks(reinterpret_cast<game::map::TileLinkList *>(static_cast<uintptr_t>(tag)));
     };
     game::map::TileRecord::At(0).SetFlags(0x10u);
     game::map::TileRecord::At(0).SetFreePrevId(0);
@@ -1854,7 +1854,7 @@ void CC_CDECL S4R_CTiling_SplitOwnerEcoSectors(uint32_t owner)
    AddWord (0x51F100) runs with (index, replacement). The eax left at the ret is not read by the caller. The EH frame: none. */
 void game::map::CTiling::ReplaceOrAddLinkWord(uint32_t index, uint32_t value, uint32_t replacement)
 {
-    uint8_t *const list = TileRecord::At(index).Links();
+    TileLinkList *const list = TileRecord::At(index).Links();
     if (!TileLinks::ReplaceEntry(list, value, static_cast<uint16_t>(replacement)))
         TileLinks::AddWord(index, replacement);
 }
@@ -2032,10 +2032,10 @@ uint32_t game::map::CTiling::FloodEcoSectorCells(uint32_t seed)
         if ((visitWord & bit) != 0)
             continue;
         visitWord |= bit;
-        const uint8_t *const links = TileRecord::At(tile).Links();
-        const uint32_t count = links[0];
+        const TileLinkList *const links = TileRecord::At(tile).Links();
+        const uint32_t count = links->count;
         for (uint32_t i = 0; i < count; ++i) {
-            const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * i);
+            const uint32_t linked = links->entries[i];
             const TileRecord &record = TileRecord::At(linked);
             if (record.EcoSector() == seedEco) {
                 queue[tail] = linked;
@@ -2067,10 +2067,10 @@ void game::map::CTiling::FloodFlagClass(uint32_t seed)
         if ((visitWord & bit) != 0)
             continue;
         visitWord |= bit;
-        const uint8_t *const links = TileRecord::At(tile).Links();
-        const uint32_t count = links[0];
+        const TileLinkList *const links = TileRecord::At(tile).Links();
+        const uint32_t count = links->count;
         for (uint32_t i = 0; i < count; ++i) {
-            const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * i);
+            const uint32_t linked = links->entries[i];
             if ((TileRecord::At(linked).Flags() & classBits) != 0) {
                 queue[tail] = linked;
                 tail += 1;
@@ -2351,12 +2351,12 @@ void game::map::CTiling::MergePendingRecord()
                         RecordListAt(j) = pending;
                 }
             } else {
-                /* the link list of P: the count byte at +0 and the words from +4 */
-                const uint8_t *const links = TileRecord::At(pending).Links();
-                const uint32_t linkCount = links[0];
+                /* the link list of P */
+                const TileLinkList *const links = TileRecord::At(pending).Links();
+                const uint32_t linkCount = links->count;
                 bool listed = false;
                 for (uint32_t k = 0; k < linkCount && !listed; ++k)
-                    listed = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(links + 4 + 2 * k)) == tile;
+                    listed = static_cast<uint32_t>(links->entries[k]) == tile;
                 if (!listed) {
                     game::map::TileLinks::AddWord(pending, tile);
                     game::map::TileLinks::AddWord(tile, pending);
@@ -2782,17 +2782,17 @@ void CC_CDECL S4R_CTiling_ReassignEcoCells(uint32_t record, uint32_t eco, uint32
  * again for every word. */
 void game::map::CTiling::MergeTileLinks(uint32_t a, uint32_t b)
 {
-    const uint8_t *const listB = TileRecord::At(b).Links();
-    if (listB[0] == 0)
+    const TileLinkList *const listB = TileRecord::At(b).Links();
+    if (listB->count == 0)
         return;
     uint32_t i = 0;
     do {
-        const uint16_t word = *reinterpret_cast<const uint16_t *>(listB + 4 + 2 * i);
-        const uint8_t *const listA = TileRecord::At(a).Links();
-        const uint32_t countA = listA[0];
+        const uint16_t word = listB->entries[i];
+        const TileLinkList *const listA = TileRecord::At(a).Links();
+        const uint32_t countA = listA->count;
         bool found = false;
         for (uint32_t j = 0; j < countA; ++j) {
-            if (*reinterpret_cast<const uint16_t *>(listA + 4 + 2 * j) == word) {
+            if (listA->entries[j] == word) {
                 found = true;
                 break;
             }
@@ -2802,7 +2802,7 @@ void game::map::CTiling::MergeTileLinks(uint32_t a, uint32_t b)
             ReplaceOrAddLinkWord(word, b, a);
         }
         i += 1;
-    } while (i < listB[0]);
+    } while (i < listB->count);
 }
 
 void CC_CDECL S4R_CTiling_MergeTileLinks(uint32_t a, uint32_t b)
@@ -2828,10 +2828,10 @@ void game::map::CTiling::MoveEcoSectorTiles(uint32_t tile, uint32_t survivor)
             continue;
         TileRecord::At(record).SetEcoSector(static_cast<uint16_t>(survivor));
         S4R_CTiling_ReassignEcoCells(record, eco, survivor);
-        const uint8_t *const links = TileRecord::At(record).Links();
-        const uint32_t count = links[0];
+        const TileLinkList *const links = TileRecord::At(record).Links();
+        const uint32_t count = links->count;
         for (uint32_t i = 0; i < count; ++i) {
-            const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * i);
+            const uint32_t linked = links->entries[i];
             if (TileRecord::At(linked).OwningPlayer() == owner) {
                 queue[tail] = linked;
                 tail += 1;
@@ -2859,7 +2859,7 @@ void game::map::CTiling::RebuildTileLinks(uint32_t tile)
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(TileRecord::At(tile).Position()));
     TileWalkQueue::FloodFill(set, pass, pos);
     TileLinks::ReleaseEntries(TileRecord::At(tile).Links());
-    uint8_t *const created = TileLinks::Create(*reinterpret_cast<const TileLinks::Source *>(buffer));
+    TileLinkList *const created = TileLinks::Create(*reinterpret_cast<const TileLinks::Source *>(buffer));
     TileRecord::At(tile).SetLinks(created);
     TileLinks::AddEntries(created);
 }
@@ -2882,7 +2882,7 @@ void game::map::CTiling::CreateTileLinks(uint32_t tile)
     const uint32_t pass = (TileRecord::At(tile).Flags() >> 27) & 1u;
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(TileRecord::At(tile).Position()));
     TileWalkQueue::FloodFill(set, pass, pos);
-    uint8_t *const created = TileLinks::Create(*reinterpret_cast<const TileLinks::Source *>(buffer));
+    TileLinkList *const created = TileLinks::Create(*reinterpret_cast<const TileLinks::Source *>(buffer));
     TileRecord::At(tile).SetLinks(created);
     TileLinks::AddEntries(created);
 }
@@ -3072,8 +3072,8 @@ void game::map::CTiling::BuildTileNeighbourLists()
     for (int32_t id = 10; id <= tiles; ++id) {
         TileIdSet *const set = setOf(static_cast<uint32_t>(id));
         set->value_ = static_cast<uint32_t>(id);
-        const uint32_t list = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(TileLinks::CreateFromSet(set)));
-        *reinterpret_cast<uint32_t *>(::game::map::CTilingState::Instance().records + 0xD8 + static_cast<uint32_t>(id - 10) * 0x14u) = list;
+        TileLinkList *const list = TileLinks::CreateFromSet(set);
+        game::map::TileRecord::At(static_cast<uint32_t>(id)).SetLinks(list);
     }
     S4R_TileLinks_ResetFirstFreeToTop();
     game_delete(sets);

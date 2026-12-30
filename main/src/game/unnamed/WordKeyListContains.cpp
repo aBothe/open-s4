@@ -2,6 +2,7 @@
  * @file WordKeyListContains.cpp
  * @brief game::unnamed::WordKeyListContains (WordKeyListContains.hpp): searches a circular list by a word key.
  */
+#include "game/unowned/UnownedObject47A2C0.hpp"
 #include "s4.h"
 #include "game/unnamed/WordKeyListContains.hpp"
 #include "game/unnamed/WordKeyListNode.hpp"
@@ -12,7 +13,7 @@ namespace game::unnamed {
  * == key return true; node = [node]; until node == sentinel; return false */
 bool WordKeyListContains(void *self, uint32_t key)
 {
-    WordKeyListNode *sentinel = *reinterpret_cast<WordKeyListNode **>(static_cast<uint8_t *>(self) + 4);
+    WordKeyListNode *sentinel = static_cast<::game::unowned::UnownedObject47A2C0 *>(self)->sentinel;
     WordKeyListNode *node = sentinel->next;
     if (node == sentinel) {
         return false;

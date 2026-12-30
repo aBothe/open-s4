@@ -33,19 +33,22 @@
  */
 #include "msvc6/MsvcNodeCursor.hpp"
 #include "s4.h"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 namespace msvc6 {
 
 bool MsvcNodeCursor::SeekNonEmpty()
 {
-    uint8_t *candidate = static_cast<uint8_t *>(next);
+    /* the only lists it walks are the AI player's task force lists (SAIOwnerIterator) */
+    using game::ai::taskforce::CAITaskForce;
+    CAITaskForce *candidate = static_cast<CAITaskForce *>(next);
     while (candidate != nullptr) {
-        if (*reinterpret_cast<const int32_t *>(candidate + 0x0C) > 0) {
+        if (candidate->childCount > 0) {
             node = candidate;
-            next = *reinterpret_cast<void *const *>(candidate + 0x24);
+            next = candidate->listNext;
             return true;
         }
-        candidate = static_cast<uint8_t *>(*reinterpret_cast<void *const *>(candidate + 0x24));
+        candidate = candidate->listNext;
     }
     node = nullptr;
     next = nullptr;

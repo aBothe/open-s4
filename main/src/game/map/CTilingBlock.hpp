@@ -1,9 +1,6 @@
-/* game/map/CTilingBlock.hpp - the object at 0x8348C0 (a plain global, no vtable). Its caller is the block loop that
-   RebuildSectors runs (0x52033E). The object is larger than this class: fields at +0x8C18 and at +0xC18 + 0x100 * i are
-   used by AssignIndices and by the routines around it, and they are not modelled here. This class covers the first 262
-   words. Layout: words[0] and words[1] hold the two arguments of Build, words[2] counts the tiles that took the
-   owner-flag branch, words[3] counts the tiles set to -1, words[4] and words[5] are zero, and words[6 + 16 * row +
-   column] holds one cell word per tile of the block. */
+/* game/map/CTilingBlock.hpp - the object at 0x8348C0 (a plain global, no vtable): the work tables of one 16 x 16 block of
+   cells. Its caller is the block loop that RebuildSectors runs (0x52033E). The indices of its tables are not checked, as in
+   the original (an overrun goes into the next table). */
 #ifndef S4R_GAME_MAP_CTILINGBLOCK_HPP
 #define S4R_GAME_MAP_CTILINGBLOCK_HPP
 
@@ -54,7 +51,6 @@ public:
 
 private:
     /* helpers for the object's tables, shared by the routines of this class */
-    static int32_t &Word(uint32_t offset);
     static int32_t NewEntry(int32_t value);
     static void ListPush(int32_t list, int32_t item);
     static void CloseRun(int32_t node);
@@ -62,10 +58,45 @@ private:
 
 public:
 
-    uint32_t words[262];
+    /* one list per record: the entries joined into it */
+    struct RecordList {
+        int32_t count;
+        int32_t entries[63];
+    };
+    /* the sums Publish takes per record: the cell count (bits 20 and up) with the column sum (low 20 bits), and the row sum */
+    struct CentreSum {
+        int32_t countAndColumns;
+        int32_t rows;
+    };
+
+    int32_t    blockX;
+    int32_t    blockY;
+    int32_t    ownerlessCells;     /* the cells that took the owner-flag branch of Build */
+    int32_t    blockedCells;       /* the cells set to -1 */
+    int32_t    entryCount;
+    int32_t    recordCount;
+    uint32_t   cells[256];         /* 16 * row + column */
+    int32_t    labels[256];        /* 16 * row + column: the entry of the cell, -1 for none */
+    int32_t    entryRecords[128];  /* by entry: its record, -1 while open */
+    int32_t    entryValues[128];   /* by entry: the cell word of its run */
+    RecordList records[128];
+    int32_t    indexCount;
+    uint32_t   recordIndices[128]; /* by record: the tile record index, 0 for none */
+    CentreSum  centreSums[128];
 };
 
-static_assert(sizeof(CTilingBlock) == 262 * 4, "the modelled part: 6 header words and 256 cell words");
+static_assert(offsetof(CTilingBlock, ownerlessCells) == 0x8, "CTilingBlock::ownerlessCells");
+static_assert(offsetof(CTilingBlock, entryCount) == 0x10, "CTilingBlock::entryCount");
+static_assert(offsetof(CTilingBlock, recordCount) == 0x14, "CTilingBlock::recordCount");
+static_assert(offsetof(CTilingBlock, cells) == 0x18, "CTilingBlock::cells");
+static_assert(offsetof(CTilingBlock, labels) == 0x418, "CTilingBlock::labels");
+static_assert(offsetof(CTilingBlock, entryRecords) == 0x818, "CTilingBlock::entryRecords");
+static_assert(offsetof(CTilingBlock, entryValues) == 0xA18, "CTilingBlock::entryValues");
+static_assert(offsetof(CTilingBlock, records) == 0xC18, "CTilingBlock::records");
+static_assert(offsetof(CTilingBlock, indexCount) == 0x8C18, "CTilingBlock::indexCount");
+static_assert(offsetof(CTilingBlock, recordIndices) == 0x8C1C, "CTilingBlock::recordIndices");
+static_assert(offsetof(CTilingBlock, centreSums) == 0x8E1C, "CTilingBlock::centreSums");
+static_assert(sizeof(CTilingBlock) == 0x921C, "CTilingBlock");
 
 } // namespace game::map
 

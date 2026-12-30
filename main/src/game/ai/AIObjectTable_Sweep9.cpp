@@ -50,8 +50,8 @@ uint32_t SectorTableEntryPresent(uint32_t id)
     return TableEntry(kSectorTableAddress, id) != nullptr ? 1u : 0u;
 }
 
-/* 0x509A00 (thiscall, one stack argument; ret 4): the id is compared signed (jle). The word at +0x2A of the object is read through
- * the integer address, so that a missing object faults on address 0x2A as the original does. */
+/* 0x509A00 (thiscall, one stack argument; ret 4): the id is compared signed (jle). The next word of the object is read without a
+ * null test, so that a missing object faults on address 0x2A as the original does. */
 bool ReplaceIdWithBuildingWord2A(int32_t *idPointer, uint32_t *result)
 {
     const int32_t id = *idPointer;
@@ -60,7 +60,7 @@ bool ReplaceIdWithBuildingWord2A(int32_t *idPointer, uint32_t *result)
     game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(id)];
     if (object == nullptr || static_cast<uint8_t>(object->kind) != kBuildingKind)
         object = nullptr;
-    const uint32_t word = *reinterpret_cast<const uint16_t *>(reinterpret_cast<uintptr_t>(object) + 0x2A);
+    const uint32_t word = static_cast<const volatile game::simulation::CBuilding *>(object)->nextInList;
     *idPointer = static_cast<int32_t>(word);
     *result = static_cast<uint32_t>(S4R_CBuilding_CellOfPoint4C(reinterpret_cast<game::simulation::CBuilding *>(object)));
     return true;

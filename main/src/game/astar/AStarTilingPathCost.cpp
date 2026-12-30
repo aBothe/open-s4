@@ -2,6 +2,7 @@
  * @file AStarTilingPathCost.cpp
  * @brief FindPathCost (0x509650, cdecl, three arguments; namespace game::astar): the FindPath wrapper that returns the path value.
  */
+#include "game/astar/PathResult.hpp"
 #include "s4.h"
 #include "game/astar/AStarTiling.hpp"
 
@@ -12,12 +13,12 @@ namespace game::astar {
    0 when FindPath fails. Otherwise it returns the result's dword at +4 when that is positive, and 0 when it is not. */
 int FindPathCost(unsigned mode, unsigned goal, unsigned start)
 {
-    uint8_t result[0x58];
+    PathResult result;
     const int found = AStarTiling::FindPath(static_cast<game::map::MapPosition>(start), static_cast<game::map::MapPosition>(goal),
-                                            result, mode | 0x2C000600u);
+                                            reinterpret_cast<uint8_t *>(&result), mode | 0x2C000600u);
     if (found == 0)
         return 0;
-    const int32_t value = *reinterpret_cast<const int32_t *>(result + 4);
+    const int32_t value = result.cost;
     return value > 0 ? value : 0;
 }
 

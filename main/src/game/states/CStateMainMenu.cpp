@@ -204,7 +204,7 @@ static bool StartNetGame(void)
         ::game::StateList::Instance().PushBack(&back);
         ::game::CGameStateHandler::StateListChanged() = 1;
     } else {
-        uint8_t isHost = *((uint8_t *)net + 4);
+        uint8_t isHost = static_cast<::game::net::CNetGame *>(net)->isHost;
         if (::game::CGameSettings::Current()->m_isSavegame) {
             static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallReleaseOwned();
             CGameStateHandler::PushState(&::game::states::lobby::CStateLobbyLoadMP::Create, isHost);

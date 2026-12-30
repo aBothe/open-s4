@@ -108,19 +108,13 @@ void CStatisticArchive::Save(void *stream)
     STREAM_WRITE(stream, &tail04, 0xC4);
 }
 
-/* The row of a series in each table: 16 dwords (0x40 bytes). A player has 49 series, so one player's part is 784 dwords. */
-static constexpr uint32_t kSeriesBytes = 0x40u;
-static constexpr uint32_t kDwordsPerPlayer = 784u;
-
 /* the three tables of the per-player updates: the value goes to [player][series][sample] in tableA (sample head0C), tableB
-   (head20) and tableC (head34), in that order; the sample is a dword index (the original's [reg*4 + disp] stores) */
+   (head20) and tableC (head34), in that order */
 uint32_t CStatisticArchive::StoreSeries(uint32_t value, uint32_t player, uint32_t series)
 {
-    const uint32_t row = series * kSeriesBytes;
-    const int32_t playerBase = static_cast<int32_t>(player * kDwordsPerPlayer);
-    reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(tableA) + row)[head0C + playerBase] = value;
-    reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(tableB) + row)[head20 + playerBase] = value;
-    reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(tableC) + row)[head34 + playerBase] = value;
+    tableA[player][series][head0C] = value;
+    tableB[player][series][head20] = value;
+    tableC[player][series][head34] = value;
     return value;
 }
 

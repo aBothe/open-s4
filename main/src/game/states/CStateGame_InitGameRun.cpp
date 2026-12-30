@@ -86,7 +86,7 @@ bool CStateGame::InitGameRun()
     guardB.Dismiss();
 
     /* the three setup steps before the objects C and D (they touch only their own globals) */
-    S4R_CSettlers_LoadXml(reinterpret_cast<::game::simulation::CSettlers *>(::game::simulation::CSettlers::ByteAt(0x0))); /* 0x456610 */
+    S4R_CSettlers_LoadXml(&::game::simulation::CSettlers::Instance()); /* 0x456610 */
     S4R_LoadStaticBuildingInfoOnceWithFalse_425D40(); /* 0x425D40 */
     ::game::simulation::CDecoObjects::Instance().EnsureObjectInfoLoaded();
     S4R_Unowned_CallGlobalSlotZeroWithZeros_46C600(nullptr); /* 0x46C600: the object in ecx is not read */

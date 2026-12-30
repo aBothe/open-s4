@@ -1,5 +1,5 @@
 /* game/ecosector/CEcoSector_BuildingNeed.cpp - CEcoSector::CleanUpBuildingNeed (0x49C8A0, thiscall, one stack argument:
- * the building id; ret 4). The sector's 43 records (0x30 bytes each, from the vector at +0x18C) are visited in order. In each
+ * the building id; ret 4). The sector's 43 records (0x30 bytes each, the vector kindQueues) are visited in order. In each
  * record the scan walks the deque from its begin to its end iterator; the first element equal to the id is erased and the scan
  * of that record ends. The erase is the one element [first, first + 1), done by msvc6::DequeRecord::Erase, which keeps the
  * order of the other elements. The original's inline block arithmetic and copies do the same erase: the elements that remain
@@ -13,10 +13,8 @@
 /* 0x49C8A0 (thiscall, one stack argument; ret 4) */
 void game::ecosector::CEcoSector::CleanUpBuildingNeed(uint32_t id)
 {
-    unsigned char *base = reinterpret_cast<unsigned char *>(this);
-    unsigned char *records = *reinterpret_cast<unsigned char **>(base + 0x18C);
     for (int i = 0; i < 43; i++) {
-        msvc6::DequeRecord<uint16_t> *rec = reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(records + i * 0x30);
+        msvc6::DequeRecord<uint16_t> *rec = &KindQueue(static_cast<uint32_t>(i));
         msvc6::DequeIterator<uint16_t> it = rec->begin;
         const msvc6::DequeIterator<uint16_t> end = rec->end;
         while (it.cur != end.cur) {

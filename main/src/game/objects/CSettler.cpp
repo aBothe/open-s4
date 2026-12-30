@@ -658,21 +658,24 @@ uint32_t CC_THISCALL S4R_CSettler_RoleSlot14ForSettler(game::simulation::CSettle
 
 /* the tail-jump thunks (0x4533E0 slot 29, 0x453430 slot 30, 0x4533F0 slot 21): ret 0, the answer of the role's callee in eax */
 /* the original ends in a tail jump into the role's slot, so the callee's ret decides the stack cleanup; kept as it is */
-__attribute__((naked)) uint32_t CC_THISCALL S4R_CSettler_RoleSlot19(game::simulation::CSettler *)
+/* mov ecx, [ecx+64h]; mov eax, [ecx]; jmp dword [eax+4Ch] */
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot19(game::simulation::CSettler *self)
 {
-    __asm__("movl 0x64(%ecx), %ecx\n\tmovl (%ecx), %eax\n\tjmpl *0x4C(%eax)");
+    return self->role->VirtualIsIdle();
 }
 
 /* the original ends in a tail jump into the role's slot, so the callee's ret decides the stack cleanup; kept as it is */
-__attribute__((naked)) uint32_t CC_THISCALL S4R_CSettler_RoleSlot22(game::simulation::CSettler *)
+/* mov ecx, [ecx+64h]; mov eax, [ecx]; jmp dword [eax+58h] */
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot22(game::simulation::CSettler *self)
 {
-    __asm__("movl 0x64(%ecx), %ecx\n\tmovl (%ecx), %eax\n\tjmpl *0x58(%eax)");
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(self->role->VirtualBehavior()));
 }
 
 /* the original ends in a tail jump into the role's slot, so the callee's ret decides the stack cleanup; kept as it is */
-__attribute__((naked)) uint32_t CC_THISCALL S4R_CSettler_RoleSlot23(game::simulation::CSettler *)
+/* mov ecx, [ecx+64h]; mov eax, [ecx]; jmp dword [eax+5Ch] */
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot23(game::simulation::CSettler *self)
 {
-    __asm__("movl 0x64(%ecx), %ecx\n\tmovl (%ecx), %eax\n\tjmpl *0x5C(%eax)");
+    return self->role->VirtualFlags();
 }
 
 void CC_THISCALL S4R_CSettler_SetGoal(game::simulation::CSettler *self, game::tasks::EntityTaskList *goal, unsigned word)

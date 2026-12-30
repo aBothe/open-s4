@@ -14,6 +14,7 @@ struct BuildingMaskList {
 
     const uint8_t *Bytes() const { return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(begin)); }
     const uint32_t *Masks() const { return reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin)); }
+    const uint32_t *MasksEnd() const { return reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(end)); }
 };
 static_assert(sizeof(BuildingMaskList) == 0x10, "BuildingMaskList is 0x10 bytes");
 

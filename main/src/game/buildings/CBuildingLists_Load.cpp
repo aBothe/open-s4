@@ -5,18 +5,11 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "io/CMapFile.hpp"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
-
-namespace {
-
-/* virtual slot 3 of a loaded building object (CBuilding::Refresh, 0x41F270, or the override of the class) */
-constexpr int kRefreshSlot = 3;
-using BuildingRefreshFn = void (CC_THISCALL *)(void *);
-
-}
 
 namespace game::buildings {
 
@@ -65,8 +58,8 @@ void CBuildingLists::Load(io::CMapFile &file)
     for (unsigned i = 0; i < count; ++i) {
         void *const building = S4R_PersistenceRegistry_ReadObject(&in);
         if (building != nullptr) {
-            void *const *const vtable = *static_cast<void *const *const *>(building);
-            reinterpret_cast<BuildingRefreshFn>(vtable[kRefreshSlot])(building);
+            /* virtual slot 3: CBuilding::Refresh (0x41F270), or the override of the class */
+            static_cast<game::simulation::ObjectBase *>(building)->ClearSelectionMarks();
         }
     }
 

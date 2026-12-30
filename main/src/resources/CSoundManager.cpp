@@ -241,17 +241,10 @@ static const unsigned kGuiSounds[6] = {
 
 // Origin (inferred): compiler-generated from ordinary C++: imul chain, fild, fmul by a float, _ftol in 0x4F35B0
 // Float to int: _ftol truncation
-/* (int)(v * k) as the original computes it: fild, fmul with a float constant, _ftol */
+/* (int)(v * k): fild [v]; fmul dword [k]; call _ftol */
 static int MulFtol(int v, const float *k)
 {
-    int r;
-    __asm__ volatile("fildl  %[v]\n\t"
-                     "fmuls  %[k]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     : "=&a"(r)
-                     : [v] "m"(v), [k] "m"(*k), [ftol] "m"(kFtol)
-                     : "edx", "ecx", "st", "memory");
-    return r;
+    return util::TruncateToInt(static_cast<float>(static_cast<double>(v) * *k));
 }
 
 /* the name of each sound id (0x5F23B4 in the exe: name and id pairs, of which only the names are read) */
@@ -544,13 +537,8 @@ void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
     *volume = 100 - (dy * dy + dx * dx) * 100 / ((outputHeight * outputHeight + outputWidth * outputWidth) >> 2);
     /* scaled with the zoom: (int)(zoom + 20) */
     const double zoomScale = game::states::game::CStateGame::Current()->ZoomScale();
-    int zoom;
-    __asm__ volatile("fldl   %[z]\n\t"
-                     "fadds  %[k]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     : "=&a"(zoom)
-                     : [z] "m"(zoomScale), [k] "m"(kZoomBase), [ftol] "m"(kFtol)
-                     : "edx", "ecx", "st", "memory");
+    /* fld qword [zoom]; fadd dword [20.0]; call _ftol */
+    const int zoom = util::TruncateToInt(static_cast<float>(zoomScale + kZoomBase));
     *volume = MulFtol(*volume * zoom, &kPercent);
     *pan    = sx * 127 / outputWidth;
     /* quirk of the original kept: the sound volume is applied twice here (and once more in PlaySoundFX) */

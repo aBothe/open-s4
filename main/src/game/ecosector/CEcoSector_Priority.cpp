@@ -91,8 +91,8 @@ constexpr int32_t kButtonControls[42] = {
     78, 13,
 };
 inline const TransportButtonRecord &ButtonRecord(int32_t index) { return kButtonRecords[index]; }
-inline int32_t &ButtonRecordIndex(int i) { return reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::Instance()) + 0x10u))[i]; }     /* 0x7944D8[i] */
-inline int32_t &ButtonRecordCount() { return *reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::Instance()) + 0xCu)); }           /* 0x7944D4 */
+inline int32_t &ButtonRecordIndex(int i) { return reinterpret_cast<int32_t *>(::game::info::CTransportpriorityInfo::Instance().goods)[i]; }     /* 0x7944D8[i] */
+inline int32_t &ButtonRecordCount() { return ::game::info::CTransportpriorityInfo::Instance().count; }           /* 0x7944D4 */
 inline int32_t ButtonControl(int i) { return kButtonControls[i]; }                                   /* 0x6618F4[i]: control id */
 inline int32_t &ButtonSelectedValue() { return ::game::InGameDialogState::Instance().transportSelection; }        /* 0xA30D98 */
 inline int32_t &ButtonLastIndex(int i) { return ::game::InGameDialogState::Instance().transportSlots[i]; }     /* 0xA30DA0[i] */

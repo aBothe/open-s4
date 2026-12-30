@@ -94,14 +94,10 @@ bool IEventEngine::SendAMessage(CEvn_Event &event)
             return true;
     }
     if (handles != nullptr && handles->count != 0) {
-        /* the handles are objects of different classes: the call is to vtable slot 0, stdcall, the handle first. The next
-         * node is read after the call, as the original does: a handler may change the list. */
-        using HandleEvent = bool(CC_STDCALL *)(void *, CEvn_Event *);
+        /* The next node is read after the call, as the original does: a handler may change the list. */
         EventHandleNode *const end = handles->sentinel;
         for (EventHandleNode *node = end->next; node != end; node = node->next) {
-            void *const handle = node->handle;
-            void *const *const vtable = *static_cast<void *const *const *>(handle);
-            if (reinterpret_cast<HandleEvent>(vtable[0])(handle, &event))
+            if (static_cast<IEngineEventHandler *>(node->handle)->HandleEvent(event))
                 return true;
         }
     }
@@ -126,7 +122,7 @@ bool IEventEngine::SendWindowEvent(void *hwnd, unsigned type, unsigned wParam, u
     return SendAMessage(*event);
 }
 
-bool IEventEngine::RegisterHandle(void *handle)
+bool IEventEngine::RegisterHandle(IEngineEventHandler *handle)
 {
     if (handle == nullptr)
         return false;
@@ -140,7 +136,7 @@ bool IEventEngine::RegisterHandle(void *handle)
     return true;
 }
 
-bool IEventEngine::UnRegisterHandle(void *handle)
+bool IEventEngine::UnRegisterHandle(IEngineEventHandler *handle)
 {
     if (handle == nullptr || handles == nullptr || handles->count == 0 || !handles->Contains(handle))
         return false;

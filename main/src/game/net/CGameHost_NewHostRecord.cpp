@@ -18,6 +18,7 @@
  *     becomes timeGetTime().
  *   The probe is a CGameChunkGeneral (0x858 bytes) whose vtable is set here; the rest is filled by the check.
  */
+#include "game/net/SListBRecord.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_crt.h"
@@ -47,20 +48,6 @@ constexpr uint32_t kHostPacketId = 0xC21;
 /* the name units copied into the message (wcsncpy count; the unit after them is zero) */
 constexpr unsigned kNameUnits = 31;
 
-/* offsets in the list-B record (the record starts at the node's key, +8 of the node) */
-constexpr uint32_t kRecordNameOffset = 0x49;                 /* C string of the map or game name */
-constexpr uint32_t kRecordByteNeedsTestOffset = 0x163;       /* byte: 0 = no record test */
-constexpr uint32_t kRecordValueOffset = 0x15F;               /* int: compared with the probe's result */
-constexpr uint32_t kRecordSessionPlayerCountOffset = 0x152;  /* dword: the game settings' m_sessionPlayerCount (+0x58) */
-constexpr uint32_t kRecordMapFileSizeOffset = 0x14D;         /* dword: the game settings' m_mapFileSize (+0x304) */
-constexpr uint32_t kRecordSettingsValueOffset = 0x164;       /* dword: the game settings' +0x298 (name is a guess) */
-constexpr uint32_t kRecordDword15BOffset = 0x15B;            /* dword: copied into the message (name not known) */
-
-uint32_t ReadRecordDword(const uint8_t *record, uint32_t offset)
-{
-    return *reinterpret_cast<const uint32_t *>(record + offset);
-}
-
 /* the list holds a whole client (0x20 bytes) when it has a first client and its byte size has a bit at 0x20 or above (the
    original's test of the byte size: `test edx, 0xFFFFFFE0`) */
 bool ClientListHoldsWholeClient(const game::net::CClientList *clients)
@@ -88,12 +75,12 @@ bool CGameHost::OnNewHostRecord(uint32_t index)
                 break;
         }
     }
-    const uint8_t *const record = reinterpret_cast<const uint8_t *>(&node->key);
+    const game::net::SListBRecord *const record = reinterpret_cast<const game::net::SListBRecord *>(&node->key);
 
     game::CGameSettings *const settings = game::CGameSettings::Current();
-    settings->m_sessionPlayerCount = static_cast<int32_t>(ReadRecordDword(record, kRecordSessionPlayerCountOffset));
-    settings->m_mapFileSize = static_cast<int32_t>(ReadRecordDword(record, kRecordMapFileSizeOffset));
-    settings->m_298 = static_cast<int32_t>(ReadRecordDword(record, kRecordSettingsValueOffset));
+    settings->m_sessionPlayerCount = static_cast<int32_t>(record->sessionPlayerCount);
+    settings->m_mapFileSize = static_cast<int32_t>(record->mapFileSize);
+    settings->m_298 = static_cast<int32_t>(record->value164);
 
     /* the message: the kind word, then the join-record layout (see SHostAnnounceMessage.hpp) */
     SHostAnnounceMessage message = {};
@@ -112,14 +99,14 @@ bool CGameHost::OnNewHostRecord(uint32_t index)
     message.version2 = static_cast<uint32_t>(util::SAppGlobals::DisplayValue0());
     message.version3 = static_cast<uint32_t>(util::SAppGlobals::DisplayValue1());
     message.version4 = static_cast<uint32_t>(util::SAppGlobals::DisplayValue2());
-    message.recordDword15B = ReadRecordDword(record, kRecordDword15BOffset);
+    message.recordDword15B = static_cast<uint32_t>(record->dbGameId);
     message.settings4A7 = settings->m_4a7;
-    message.recordNeedsTest = record[kRecordByteNeedsTestOffset];
-    message.recordValue = ReadRecordDword(record, kRecordValueOffset);
+    message.recordNeedsTest = record->isSavegame;
+    message.recordValue = static_cast<uint32_t>(record->value15F);
 
     /* the title of the name (the record's C string) with ".exe"; the file manager gets it (slot 13) */
     msvc6::MsvcString name;
-    name.Init(reinterpret_cast<const char *>(record + kRecordNameOffset));
+    name.Init(reinterpret_cast<const char *>(record->mapName));
     msvc6::MsvcString title;
     S4R_FileTitle(&title, &name);
     msvc6::UnwindGuard releaseTitle([&] { title.ReleaseShared(); });

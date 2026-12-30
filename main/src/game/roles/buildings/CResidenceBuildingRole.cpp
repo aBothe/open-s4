@@ -64,10 +64,10 @@ int32_t SettlerCap()
 }
 
 /* the settler count of a group: the kinds 1 to 66 of the group's row in the second table of the settler manager (grids[1] at 0x988,
-   67 dwords a group; this pointer is grids[1][1], the kind 1 of the group 0) */
+   67 dwords a group; the table starts at grids[1][1], the kind 1 of the group 0) */
 int32_t GroupSettlerTotal(int32_t group)
 {
-    const uint32_t *table = reinterpret_cast<const uint32_t *>(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0x98C)));
+    const uint32_t *table = &game::simulation::CSettlers::Instance().grids[1][1];
     int32_t total = 0;
     for (int32_t kind = 0; kind < 66; ++kind)
         total += static_cast<int32_t>(table[67 * group + kind]);

@@ -8,6 +8,7 @@
  *   The meanings of the table at 0x794110 and of the flag at 0x628594 are not known; the names are guesses.
  */
 
+#include "game/objects/ObjectBase.hpp"
 #include "game/info/CSettlerProductionInfo.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
@@ -69,14 +70,14 @@ int CC_CDECL S4R_LuaCellObjectByte21(void)
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t id   = game::map::Landscape::Get().CellWords()[width * y + x];
     if (id != 0) {
-        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
         if (obj != nullptr) {
-            const uint8_t kind = obj[0x0A];
+            const uint8_t kind = static_cast<uint8_t>(obj->kind);
             if (kind == 4 || kind == 2) {
-                const uint32_t packed = *reinterpret_cast<const uint32_t *>(obj + 0x18);
+                const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
                 if (x == (int32_t)(packed & 0xFFFFu) && y == (static_cast<int32_t>(packed) >> 16)) {
                     holder->Select();
-                    return lua::PushNumberResult((double)obj[0x21]);
+                    return lua::PushNumberResult((double)obj->health);
                 }
             }
         }

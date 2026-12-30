@@ -1,4 +1,6 @@
 /* game/unnamed/UnownedCalls_SweepK4.cpp - the free functions of UnownedCalls_SweepK4.hpp */
+#include "msvc6_vector.h"
+#include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateSlideshow.hpp"
@@ -81,11 +83,11 @@ uint32_t *CC_CDECL S4R_UnownedCalls_TableValuePair(uint32_t index, uint32_t *fir
 /* 0x4B7A30 (cdecl, two stack arguments; returns the object or 0) */
 void *CC_CDECL S4R_UnownedCalls_FindIndexedObjectWithWord(uint32_t index, uint32_t word)
 {
-    uint8_t *object = reinterpret_cast<uint8_t *>(reinterpret_cast<void *const *>(game::simulation::CObjectList::Instance().entries)[index]);
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance().entries[index];
     void *result = nullptr;
-    if (object != nullptr && object[0xA] == 1 && (*reinterpret_cast<uint32_t *>(object + 0x14) & 0x2000000u) != 0)
+    if (object != nullptr && static_cast<uint8_t>(object->kind) == 1 && (static_cast<uint32_t>(object->flags) & 0x2000000u) != 0)
     {
-        uint32_t objectWord = *reinterpret_cast<uint16_t *>(object + 0xC);
+        uint32_t objectWord = object->type;
         if (objectWord == word)
             result = object;
     }
@@ -109,11 +111,11 @@ void *CC_CDECL S4R_UnownedCalls_NewVptr5D816C(void)
 void CC_THISCALL S4R_UnownedCalls_ResetRecordByThisHighByte(void *record)
 {
     uint8_t highByteOfRecordAddress = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(record) >> 24);
-    uint8_t *bytes = reinterpret_cast<uint8_t *>(record);
-    bytes[0] = highByteOfRecordAddress;
-    *reinterpret_cast<uint32_t *>(bytes + 4) = 0;
-    *reinterpret_cast<uint32_t *>(bytes + 8) = 0;
-    *reinterpret_cast<uint32_t *>(bytes + 0xC) = 0;
+    msvc6::Vector<uint8_t> *const vector = static_cast<msvc6::Vector<uint8_t> *>(record);
+    vector->alloc = highByteOfRecordAddress;
+    vector->first = nullptr;
+    vector->last = nullptr;
+    vector->end = nullptr;
     S4R_NO_TAIL_JUMP();
 }
 

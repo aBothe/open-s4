@@ -16,7 +16,7 @@ const float kTwelve = 12.0f;
  *   ebp = [+0x18] (X1), ebx = [+0x14] (Y0), ecx = [+0x1C] - ebx (H), edi = [+0x10] (X0);
  *   half = (X1 - X0 + H) / 2 -> [+0x2C] and kept on the x87 stack (fild);
  *   fdivr dword [0x1A8080F4] (12.0f / half); [+0x30] = X0 + (X1 - X0)/2; [+0x34] = Y0 + H/2; fstp dword [+0x38]
- * The x87 divide and the store are inline (the original's rounding of the quotient to single precision). */
+ * The quotient is rounded to single precision, as the original's store does. */
 MapGenDiamondD *MapGenDiamondD::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom,
                                           int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid)
 {
@@ -26,16 +26,10 @@ MapGenDiamondD *MapGenDiamondD::Construct(int32_t left, int32_t top, int32_t rig
     const int32_t height = Y1 - Y0;
     HalfSum = (width + height) / 2;
 
-    float ratio = 0.0f;
-    const int32_t half = HalfSum;
-    __asm__ volatile(
-        "fildl   %[half]\n\t"
-        "fdivrs  %[twelve]\n\t"
-        "fstps   %[out]\n\t"
-        : [out] "=m"(ratio)
-        : [half] "m"(half), [twelve] "m"(kTwelve)
-        : "memory");
-    Ratio = ratio;
+    /* fild half; fdivr dword [kTwelve]; fstp dword: the quotient in a double and then rounded to a float has the same bits
+     * for every half under 24 bit chopping (the generator's control word) and 53 bit; under 24 bit to nearest only
+     * |half| >= 1326685303 differs, which no map reaches */
+    Ratio = static_cast<float>(static_cast<double>(kTwelve) / static_cast<double>(HalfSum));
 
     MidX = X0 + width / 2;
     MidY = Y0 + height / 2;

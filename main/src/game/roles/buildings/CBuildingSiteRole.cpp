@@ -56,7 +56,6 @@ using game::simulation::CObjectList;
 
 
 /* the clobbers of the x87 blocks: the ftol call uses eax, ecx and edx; the stack of the FPU is left empty */
-#define SITE_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
 
 namespace game {
@@ -493,7 +492,7 @@ bool CBuildingSiteRole::CrushBuilding()
         const int32_t slot = gridSlot + static_cast<int32_t>(obj->Player()) * 30;
         for (int32_t yi = 0; yi < 31; yi++) {
             for (int32_t xi = 0; xi < 31; xi++) {
-                if (game::buildings::CBuildingLists::ByteAt(0x2ECE)[slot * 1025 + 32 * xi + yi] == 0)
+                if (game::buildings::CBuildingLists::SiteGrid(slot).targetHeight[xi][yi] == 0)
                     continue;
                 const int32_t cellX = x + xi - 15;
                 const int32_t cellY = y + yi - 15;
@@ -501,7 +500,7 @@ bool CBuildingSiteRole::CrushBuilding()
                 *cellFlags &= 0xEF;
             }
         }
-        game::buildings::CBuildingLists::ByteAt(0x2ECD)[slot * 1025] = 0;
+        game::buildings::CBuildingLists::SiteGrid(slot).used = 0;
         gridSlot = -1;
     }
 
@@ -536,7 +535,7 @@ int32_t MaterialGap(uint16_t pileId, uint8_t need, uint8_t delivered, void *sect
    0 and 1), the site's helper 0x42D460 and the three materials: each with a pile gives the gap (MaterialGap) and the pile's amount
    and slot-15 value. The event is 0x25C when the flag's low byte is not zero, else 0x25A; lParam is the block, wParam 0.
    The original's fs:[0] frame (handler 0x5B2969) is not reproduced: its state word is set to 0 before the event and the normal path
-   destroys nothing, so the frame only unwinds. The helper 0x42D460 is ProgressPercent (x87 code, inline asm).
+   destroys nothing, so the frame only unwinds. The helper 0x42D460 is ProgressPercent.
    Bug of the original kept: the sector ids are read from the record of the owner's cell, but the object's type entry is the site's. */
 void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
@@ -937,43 +936,23 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
    1. when amount1C4 is 0 (fcomp: C3 set, equal or unordered), amount1C4 becomes (workTotal + cellsToLevel) * 0.01 (the product is
       compared unrounded, as the original does); when that compares equal as well, it becomes 1.0;
    2. the result is 100 - (workTotal - workDone + cellsToLevel) / amount1C4, truncated by _ftol (0x5B043E) and clamped to 0..100.
-   The chains are inline asm that repeats the original's instructions. */
+     fld [amount1C4]; fcomp [0.0]; fnstsw ax        (C3 set)
+       fild [workTotal + cellsToLevel]; fmul [0.01]; fst [amount1C4]; fcomp [0.0]; fnstsw ax   (C3 set: amount1C4 = 1.0)
+     fild [workTotal - workDone + cellsToLevel]; fdiv [amount1C4]; fsubr [100.0]; call _ftol */
 int32_t CBuildingSiteRole::ProgressPercent()
 {
-    uint32_t status = 0;
-    __asm__ volatile("flds %[amount]\n\t"
-                     "fcomps %[zero]\n\t"
-                     "fnstsw %%ax\n\t"
-                     "movl %%eax, %[status]\n\t"
-                     : [status] "=m"(status)
-                     : [amount] "m"(amount1C4), [zero] "m"(game::roles::buildings::CBuildingSiteRole::ProgressZero())
-                     : SITE_X87_CLOBBERS);
-    if ((status & 0x4000u) != 0) {
+    const float zero = game::roles::buildings::CBuildingSiteRole::ProgressZero();
+    if (!(amount1C4 < zero || amount1C4 > zero)) {
         const int32_t sum = static_cast<int32_t>(static_cast<uint32_t>(workTotal) + static_cast<uint32_t>(cellsToLevel));
-        __asm__ volatile("fildl %[sum]\n\t"
-                         "fmuls %[k2]\n\t"
-                         "fsts %[amount]\n\t"
-                         "fcomps %[zero]\n\t"
-                         "fnstsw %%ax\n\t"
-                         "movl %%eax, %[status]\n\t"
-                         : [amount] "=m"(amount1C4), [status] "=m"(status)
-                         : [sum] "m"(sum), [k2] "m"(game::roles::buildings::CBuildingSiteRole::ProgressK2()), [zero] "m"(game::roles::buildings::CBuildingSiteRole::ProgressZero())
-                         : SITE_X87_CLOBBERS);
-        if ((status & 0x4000u) != 0)
+        amount1C4 = static_cast<float>(static_cast<double>(sum) * game::roles::buildings::CBuildingSiteRole::ProgressK2());
+        if (!(amount1C4 < zero || amount1C4 > zero))
             amount1C4 = 1.0f;
     }
 
     const int32_t numerator = static_cast<int32_t>(static_cast<uint32_t>(workTotal) - static_cast<uint32_t>(workDone) +
                                                    static_cast<uint32_t>(cellsToLevel));
-    int32_t percent = 0;
-    __asm__ volatile("fildl %[num]\n\t"
-                     "fdivs %[amount]\n\t"
-                     "fsubrs %[k3]\n\t"
-                     "calll *%[ftol]\n\t"
-                     "movl %%eax, %[percent]\n\t"
-                     : [percent] "=m"(percent)
-                     : [num] "m"(numerator), [amount] "m"(amount1C4), [k3] "m"(game::roles::buildings::CBuildingSiteRole::ProgressK3()), [ftol] "m"(kFtol)
-                     : SITE_X87_CLOBBERS);
+    const float remaining = static_cast<float>(static_cast<double>(numerator) / amount1C4);
+    const int32_t percent = util::TruncateToInt(game::roles::buildings::CBuildingSiteRole::ProgressK3() - remaining);
     if (percent > 100)
         return 100;
     if (percent < 0)
@@ -1222,7 +1201,7 @@ void CBuildingSiteRole::ClearGridSlot(int32_t player)
     siteMode = 4;
     if (gridSlot != -1) {
         const int32_t slot = gridSlot + player * 30;
-        game::buildings::CBuildingLists::ByteAt(0x2ECD)[slot * 1025] = 0;
+        game::buildings::CBuildingLists::SiteGrid(slot).used = 0;
         gridSlot = -1;
     }
     const int32_t n = static_cast<int32_t>(OwnerCellRecordWord());

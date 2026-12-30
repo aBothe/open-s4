@@ -38,27 +38,8 @@ void *CC_THISCALL S4R_CGame_InitNetwork_DeletingDestructor(CGame_InitNetwork *se
 
 namespace {
 
-/* a queue entry (0x10 bytes, from the allocator 0x5B0242): two links and a GameState at +8 (the state factory STATE_GAME,
- * 0x4C4850, and the parameter 0 at +0xC) */
-struct Entry {
-    void *link0;
-    void *link4;
-    ::GameState payload;
-};
-static_assert(sizeof(Entry) == 0x10, "a queue entry is 0x10 bytes");
-static_assert(offsetof(Entry, payload) == 8, "the payload state is at +8");
-
-/* 0x7B93CC: the queue object (its +4 is the last entry) */
-struct EntryQueue {
-    uint32_t unknown00;
-    Entry *tail;
-};
-
 /* 0x5B0242 (cdecl, one argument: the byte count): operator new */
 #define QUEUE_ALLOC(bytes) msvc6::OperatorNew(bytes)
-
-/* 0x7B93CC as the entry queue (the same word is the state list's end sentinel, typed StateNode * in game::StateList) */
-EntryQueue *&Queue() { return reinterpret_cast<EntryQueue *&>(::game::StateList::Head()); }
 
 /* 0xA31270: the frame counter of PumpFrame */
 int32_t &FrameCounter() { static int32_t counter; return counter; } /* 0xA31270 */
@@ -98,18 +79,19 @@ bool CGame_InitNetwork::HandleEvent(const engine::CEvn_Event *message)
         return true;
     if (kind != 0x18u)
         return false;
-    EntryQueue *const queue = Queue();
-    Entry *oldTail = queue->tail;
-    Entry *const entry = static_cast<Entry *>(QUEUE_ALLOC(0x10u));
-    entry->link0 = (queue != nullptr) ? static_cast<void *>(queue) : static_cast<void *>(entry);
+    /* the end sentinel of the state list: its prev is the last node */
+    StateNode *const sentinel = ::game::StateList::Head();
+    StateNode *oldTail = sentinel->prev;
+    StateNode *const entry = static_cast<StateNode *>(QUEUE_ALLOC(sizeof(StateNode)));
+    entry->next = (sentinel != nullptr) ? sentinel : entry;
     if (oldTail == nullptr)
         oldTail = entry;
-    entry->link4 = oldTail;
-    queue->tail = entry;
-    static_cast<Entry *>(entry->link4)->link0 = entry;
+    entry->prev = oldTail;
+    sentinel->prev = entry;
+    entry->prev->next = entry;
     if (reinterpret_cast<uintptr_t>(entry) + 8u != 0u) {
-        entry->payload.factory = STATE_GAME;
-        entry->payload.param = 0;
+        entry->value.factory = STATE_GAME;
+        entry->value.param = 0;
     }
     ::game::StateList::Count() += 1;
     ::game::CGameStateHandler::StateListChanged() = 1;

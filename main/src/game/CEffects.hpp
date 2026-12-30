@@ -47,7 +47,14 @@ public:
     /* what PopRing hands to the graphics engine (0x789968 in the original): the record the draw handlers write, then the
        words PopRing sets itself. The clears of the record reach over all of it. */
     struct PopOutput {
-        uint8_t record[0x2C0];
+        union {
+            uint8_t record[0x2C0];
+            struct {
+                uint8_t image[0x2B8]; /* the image words and what the draw record holds before the position */
+                int32_t screenX;      /* +0x2B8: an int for images, a float for the moving kinds */
+                int32_t screenY;      /* +0x2BC */
+            };
+        };
         uint32_t x;
         uint32_t y;
         uint8_t unknown2C8;
@@ -56,6 +63,7 @@ public:
         uint8_t unknown2CB[5];
     };
     static_assert(sizeof(PopOutput) == 0x2D0, "CEffects::PopOutput is 0x2D0 bytes");
+    static_assert(offsetof(PopOutput, screenY) == 0x2BC && offsetof(PopOutput, unknown2C8) == 0x2C8, "CEffects::PopOutput");
     static PopOutput &Output() { static PopOutput output{}; return output; }
     static uint8_t &PopFlag32() { return Output().flag32; }
     static uint8_t &PopFlag31() { return Output().flag31; }

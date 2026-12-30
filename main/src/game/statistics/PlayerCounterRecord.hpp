@@ -31,10 +31,11 @@ struct PlayerCounterRecord {
     }
 
     /* the dword at +0x10 + 4 * slot of the player's record: the row of slot words, 36 dwords a player from 0x7D1B78 (the
-       slot index may be past the 8 slots of the record; it is a byte offset from the record) */
+       slot index may be past the 8 slots of the record) */
     static uint32_t &Slot(uint32_t player, uint32_t slot)
     {
-        return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(&Of(player)) + 0x10u + 4u * slot);
+        uint32_t *const row = Of(player).slot10;
+        return row[slot];
     }
 };
 

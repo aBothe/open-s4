@@ -18,18 +18,6 @@
 
 namespace game::statistics {
 
-namespace {
-
-/* the count of one kind in the player's table at block + table, and the player's total at block + total */
-inline void CountInTable(CStatistic *self, int player, int kind, int table, int total)
-{
-    char *block = (char *)self + player * 0x1128;
-    *(int *)(block + table + kind * 4) += 1;
-    *(int *)(block + total) += 1;
-}
-
-}
-
 /* 0x4B9820 (thiscall, two stack arguments; ret 8): the kind table at +0xC20, total at +0xD2C; nothing for kind >= 0x43 */
 void CStatistic::CountKindTable1(int player, int kind)
 {
@@ -51,13 +39,17 @@ void CStatistic::CountKindTable2(int player, int kind)
 /* 0x4B99A0 (thiscall, two stack arguments; ret 8): the kind table at +0xE44, total at +0xF50; no kind check */
 void CStatistic::CountKindTable3(int player, int kind)
 {
-    CountInTable(this, player, kind, 0xE44, 0xF50); /* table left raw: no kind check, extent not known */
+    /* bug of the original kept: no kind check */
+    players[player].kindTable3[kind] += 1;
+    players[player].kindTable3Total += 1;
 }
 
 /* 0x4B9A40 (thiscall, two stack arguments; ret 8): the kind table at +0xF54, total at +0x1060; no kind check */
 void CStatistic::CountKindTable4(int player, int kind)
 {
-    CountInTable(this, player, kind, 0xF54, 0x1060); /* table left raw: no kind check, extent not known */
+    /* bug of the original kept: no kind check */
+    players[player].kindTable4[kind] += 1;
+    players[player].kindTable4Total += 1;
 }
 
 }
@@ -67,8 +59,7 @@ void CStatistic::CountKindTable4(int player, int kind)
    the dword in turn, so for kind 83 the same dword gets the amount twice (the order of the original). No compare on the kind. */
 uint32_t *game::statistics::CStatistic::AddToKindCounters(uint32_t player, uint32_t kind, int32_t amount)
 {
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint32_t *const kindSlot = reinterpret_cast<uint32_t *>(base + 0x614) + (kind + player * 0x44Au);
+    uint32_t *const kindSlot = &players[player].kindCounters[kind];
     *kindSlot = *kindSlot + static_cast<uint32_t>(amount);
 
     uint32_t *const word760 = &players[player].kindCounterTotal;

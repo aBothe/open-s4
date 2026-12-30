@@ -1,4 +1,5 @@
 /* UnownedFunctions_Sweep7.cpp - the free functions of UnownedFunctions_Sweep7.hpp (no class owns them). Namespace: none (global). */
+#include "game/unowned/UnownedObject4FDB70.hpp"
 #include "game/ecosector/CEcoManager.hpp"
 #include "UnownedFunctions_Sweep7.hpp"
 #include "BBSupportImports.h"
@@ -28,6 +29,5 @@ uint32_t CC_CDECL S4R_NextCounter_Sweep7(void)
  * The index is not checked, as in the original. */
 uint32_t CC_THISCALL S4R_IndexedDwordAt10_Sweep7(void *self, uint32_t index)
 {
-    uint32_t *array = reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x10);
-    return array[index];
+    return static_cast<game::unowned::UnownedObject4FDB70 *>(self)->entries[index];
 }

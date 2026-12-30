@@ -1,5 +1,9 @@
 /* UnownedFunctions_Sweep3.cpp - bodies of the rebuilt functions of UnownedFunctions_Sweep3.hpp (sweep 3). No class owns them. The
  * original code they replace is in the comment above each thunk; the calls to other originals are made by address. */
+#include "game/unowned/UnownedObject474340.hpp"
+#include "game/unowned/UnownedObject48E1D0.hpp"
+#include "game/unowned/UnownedObject49A720.hpp"
+#include "game/unowned/UnownedObject49A950.hpp"
 #include "msvc6.h"
 #include "UnownedFunctions_Sweep3.hpp"
 
@@ -8,8 +12,7 @@ namespace util {
 /* the body of 0x474340, 0x48C9B0, 0x48CE00 and 0x496440: *out = *(*(this + 4)) */
 inline void CopyWordThroughFieldPointer(void *self, uint32_t *out)
 {
-    uint32_t *target = *reinterpret_cast<uint32_t **>(static_cast<uint8_t *>(self) + 4);
-    *out = *target;
+    *out = *static_cast<game::unowned::UnownedObject474340 *>(self)->target;
 }
 
 } /* namespace util */
@@ -80,7 +83,7 @@ void *CC_THISCALL S4R_ClearByteAndReturnSelf_487EB0(void *self)
 /* 0x48E1D0 (thiscall, no arguments; ret 0; returns the dword at this+4 in eax) */
 uint32_t CC_THISCALL S4R_ReadDwordAtOffset4_48E1D0(void *self)
 {
-    return *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 4);
+    return static_cast<game::unowned::UnownedObject48E1D0 *>(self)->field04;
 }
 
 /* 0x48E230 (thiscall, one stack argument; ret 4; returns this in eax) */
@@ -135,14 +138,14 @@ void *CC_THISCALL S4R_ReleaseStringAndDeleteIfFlagged_497500(void *self, uint32_
 /* 0x49A720 (thiscall, one stack argument; ret 4; returns the argument in eax) */
 uint32_t CC_THISCALL S4R_StoreArgumentAtOffset8_49A720(void *self, uint32_t value)
 {
-    *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 8) = value;
+    static_cast<game::unowned::UnownedObject49A720 *>(self)->field08 = value;
     return value;
 }
 
 /* 0x49A950 (thiscall, no arguments; ret 0; returns bool in al): the word at +0xAC is compared with zero (setne) */
 bool CC_THISCALL S4R_IsWordAtOffsetACNonZero_49A950(void *self)
 {
-    return *reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0xAC) != 0;
+    return static_cast<game::unowned::UnownedObject49A950 *>(self)->fieldAC != 0;
 }
 
 /* 0x496400 (thiscall, two stack arguments; ret 8): nothing */

@@ -14,7 +14,6 @@
  */
 #include "config/MagicConfigTables.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
-#include "game/statistics/StatisticKindBlock.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/statistics/PlayerCounterRecord.hpp"
 #include "game/map/MapVisibility.hpp"
@@ -98,11 +97,8 @@ void CC_STDCALL CStatistic::Load(void *stream)
         recordSize = 0x1124;
     else
         recordSize = STREAM_READ_INDEX(stream, 0, 0x1128);
-    char *block = reinterpret_cast<char *>(this) + 4;
-    for (int p = 0; p < 9; p++) {
-        STREAM_READ(stream, block, recordSize);
-        block += 0x1128;
-    }
+    for (int p = 0; p < 9; p++)
+        STREAM_READ(stream, &players[p], recordSize);
     if (version >= 4)
         STREAM_READ_DWORD_EXPECT(stream, 0x2D6EBBFBu);
 }
@@ -122,7 +118,7 @@ void CC_STDCALL CStatistic::Save(void *stream)
     STREAM_WRITE_TAG(stream, 0x2D6EBB9Bu);
     STREAM_WRITE_DWORD(stream, 4);
     STREAM_WRITE_DWORD(stream, 0x1128);
-    STREAM_WRITE(stream, reinterpret_cast<char *>(this) + 4, 0x9A68);
+    STREAM_WRITE(stream, players, sizeof players);
     STREAM_WRITE_TAG(stream, 0x2D6EBBFBu);
 }
 
@@ -168,16 +164,15 @@ static void CopyAndSumDwords(const uint32_t *src, uint32_t *dst, unsigned count,
      - the 83 dwords at +0x228 to kindCounters (+0x610); the sum goes to kindCounterTotal (+0x75C);
      - the 6 dwords at +0xB64 to +0xB80; the sum goes to slotTotalC (+0xB98);
      - the 43 kind counts (+0xA04) to +0xAB4; the sum goes to slotTotalB (+0xB60).
-   The totals are added to, not reset. The source at +0x228 and the source and destination at +0xB64 and +0xAB4 are record
-   fields that are not declared (padding in StatisticPlayerRecord); they are read as dwords here, as the original does. */
+   The totals are added to, not reset. */
 void CStatistic::CopyPlayerTables()
 {
     for (int p = 1; p <= 8; p++) {
         StatisticPlayerRecord &r = players[p];
-        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.pairCounts), r.slotCount, 67, r.slotTotal);
-        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.pad228), r.kindCounters, 83, r.kindCounterTotal);
-        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.padB64), reinterpret_cast<uint32_t *>(r.padB80), 6, r.slotTotalC);
-        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.kindCount), reinterpret_cast<uint32_t *>(r.padAB4), 43, r.slotTotalB);
+        CopyAndSumDwords(r.pairCounts, r.slotCount, 67, r.slotTotal);
+        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.ofKindCount), r.kindCounters, 83, r.kindCounterTotal);
+        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.tableB68), r.slotTableC, 6, r.slotTotalC);
+        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.kindCount), r.slotTableB, 43, r.slotTotalB);
     }
 }
 void CC_THISCALL S4R_CStatistic_CopyPlayerTables(CStatistic *self) { self->CopyPlayerTables(); }
@@ -263,20 +258,18 @@ void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src) { self
 /* 0x4BA120: CStatistic, per tick                                            */
 /* ------------------------------------------------------------------------ */
 
-/* a record of 0x1128 bytes per player p at this + 4 + 0x1128 * p (player 0 unused) */
-
 /* 0x4BA0B0: land share in percent (the tiling's area of the player * 100 / all land), and its maximum */
 void CC_THISCALL S4R_Statistic_UpdateLand(char *self)
 {
+    CStatistic &statistic = *reinterpret_cast<CStatistic *>(self);
     int n = game::CPlayerManager::NumPlayers();
     for (int p = 1; p <= n; p++) {
-        int *share = (int *)((char *)self + 0x1CC8 + 0x1128 * (p - 1));
-        int *best  = (int *)((char *)self + 0x2198 + 0x1128 * (p - 1));
-        *share     = game::map::CTiling::Current()->PlayerLand(p);
-        int total  = game::map::CTiling::Current()->LandTotal();
-        int v      = *share * 100 / total;
-        *share     = v;
-        *best      = *best > v ? *best : v;
+        StatisticPlayerRecord &rec = statistic.players[p];
+        rec.landShare = game::map::CTiling::Current()->PlayerLand(p);
+        int total = game::map::CTiling::Current()->LandTotal();
+        int v     = rec.landShare * 100 / total;
+        rec.landShare    = v;
+        rec.maxLandShare = rec.maxLandShare > v ? rec.maxLandShare : v;
     }
 }
 
@@ -293,7 +286,7 @@ int CC_CDECL S4R_StatValueB(int player)
 {
     if ((unsigned)(player - 1) >= (unsigned)game::CPlayerManager::NumPlayers())
         return 0;
-    return (int)(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(&::game::CPlayerManager::GameData(static_cast<int>(player)).keyBlock) + 8) ^ 0x17A65B3Cu);
+    return (int)(PlayerCounterRecord::Of(static_cast<uint32_t>(player)).statValueB ^ 0x17A65B3Cu);
 }
 
 /* 0x4B7310 (cdecl, two arguments: the player and the slot; ret 0). The player must be in 1..NumPlayers and the slot in 0..7, else
@@ -556,7 +549,7 @@ uint32_t CC_CDECL S4R_CStatistic_SubtractClampedAmount(uint32_t player)
    CEcoManager slot 71 calls with its result. The name is a guess: the field's meaning is not known. */
 uint32_t game::statistics::CStatistic::PlayerWord8(uint32_t player)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 8u);
+    return players[player].pairCounts[1];
 }
 
 /* 0x4B9610: thunk to CStatistic::PlayerWord8 (thiscall, ret 4) */
@@ -572,7 +565,7 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWord8(game::statistics::CStatistic *se
    the field's meaning is not known. */
 uint32_t game::statistics::CStatistic::PlayerWordBC8(uint32_t player)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xBC8u);
+    return players[player].sumTotal;
 }
 
 /* 0x4B9BB0: thunk to CStatistic::PlayerWordBC8 (thiscall, ret 4) */
@@ -595,8 +588,8 @@ uint32_t game::statistics::CStatistic::PlayerWord220(uint32_t player)
    (dwords from +0x114, index = slot) and its total (+0x220) both go up; the block stride is 0x1128. */
 void game::statistics::CStatistic::CountPlayerSlot(uint32_t player, uint32_t slot)
 {
-    uint8_t *block = reinterpret_cast<uint8_t *>(this) + player * 0x1128u;
-    ++reinterpret_cast<uint32_t *>(block + 0x114u)[slot];
+    /* bug of the original kept: the slot is not checked */
+    ++players[player].slotCount[slot];
     ++players[player].slotTotal;
 }
 
@@ -605,8 +598,7 @@ void game::statistics::CStatistic::CountPlayerSlot(uint32_t player, uint32_t slo
    name is not known (dummy). The only caller, CProductionPileRole::CountStatistics (0x41C270), is void. */
 void game::statistics::CStatistic::AddToSlot(uint32_t player, uint32_t slot, uint32_t amount)
 {
-    uint8_t *block = reinterpret_cast<uint8_t *>(this) + player * 0x1128u;
-    reinterpret_cast<uint32_t *>(block + 0xAB8u)[slot] += amount;
+    players[player].slotTableB[slot] += amount;
     players[player].slotTotalB += amount;
 }
 
@@ -621,8 +613,7 @@ CC_THISCALL void S4R_CStatistic_AddToSlot(game::statistics::CStatistic *self, ui
    from +0xB84, index = slot) and the dword at +0xB9C of the player's block go up by the amount. Both names are not known (dummy). */
 void game::statistics::CStatistic::AddToSlotTable3(uint32_t player, uint32_t slot, uint32_t amount)
 {
-    uint8_t *block = reinterpret_cast<uint8_t *>(this) + player * 0x1128u;
-    reinterpret_cast<uint32_t *>(block + 0xB84u)[slot] += amount;
+    players[player].slotTableC[slot] += amount;
     players[player].slotTotalC += amount;
 }
 
@@ -706,7 +697,7 @@ uint32_t game::statistics::CStatistic::PlayerKind1ByOwnerTotal(uint32_t player)
    the field's meaning is not known. */
 uint32_t game::statistics::CStatistic::PlayerWordE40(uint32_t player)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xE40u);
+    return players[player].wordE3C;
 }
 
 /* 0x4B9960 (thiscall on the statistics object, one stack argument: the player; ret 4). The original computes the counter's address
@@ -714,7 +705,7 @@ uint32_t game::statistics::CStatistic::PlayerWordE40(uint32_t player)
    caller is CMilitaryBuildingRole::Slot29, which writes eax again before reading it), so this is a void member. */
 void game::statistics::CStatistic::IncrementPlayerWordE40(uint32_t player)
 {
-    ++*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + player * 0x1128u + 0xE40u);
+    ++players[player].wordE3C;
 }
 
 /* 0x4BA2A0 (thiscall, three stack arguments: first, second, kind; ret 0xC). The index of each counter is kind + 1098 * player (dwords),
@@ -722,9 +713,8 @@ void game::statistics::CStatistic::IncrementPlayerWordE40(uint32_t player)
    The original leaves the address of the second counter in eax (not reproduced; no caller reads it). */
 void game::statistics::CStatistic::CountPlayerKindPair(uint32_t first, uint32_t second, uint32_t kind)
 {
-    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
-    ++*reinterpret_cast<uint32_t *>(self + 0x378u + 4u * (kind + 1098u * first));
-    ++*reinterpret_cast<uint32_t *>(self + 0x4C4u + 4u * (kind + 1098u * second));
+    ++players[first].pairFirstCount[kind];
+    ++players[second].pairSecondCount[kind];
 }
 
 /* 0x4B9680 (thiscall, three stack arguments: player, kind, amount; ret 0xC): the dword at +0xB68 + 4 * (kind + 1098 * player) gets the
@@ -732,8 +722,7 @@ void game::statistics::CStatistic::CountPlayerKindPair(uint32_t first, uint32_t 
    dword in eax, which is returned. Names are dummies. */
 uint32_t *game::statistics::CStatistic::AddToTableB68AndB80(uint32_t player, uint32_t kind, uint32_t amount)
 {
-    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<uint32_t *>(self + 0xB68u + 4u * (kind + 1098u * player)) += amount;
+    players[player].tableB68[kind] += amount;
     uint32_t *const total = &players[player].tableB68Total;
     *total += amount;
     return total;
@@ -742,17 +731,15 @@ uint32_t *game::statistics::CStatistic::AddToTableB68AndB80(uint32_t player, uin
 /* 0x4BA300 (thiscall, one stack argument: the player; ret 4): the dwords +0x430, +0x434 and +0x438 of the player's block, summed */
 uint32_t game::statistics::CStatistic::PlayerSumAt430(uint32_t player)
 {
-    const uint8_t *const rec = reinterpret_cast<const uint8_t *>(this) + 0x1128u * player;
-    return *reinterpret_cast<const uint32_t *>(rec + 0x430u) + *reinterpret_cast<const uint32_t *>(rec + 0x434u)
-           + *reinterpret_cast<const uint32_t *>(rec + 0x438u);
+    const uint32_t *const counts = players[player].pairFirstCount;
+    return counts[46] + counts[47] + counts[48];
 }
 
 /* 0x4BA330 (thiscall, one stack argument: the player; ret 4): the dwords +0x57C, +0x580 and +0x584 of the player's block, summed */
 uint32_t game::statistics::CStatistic::PlayerSumAt57C(uint32_t player)
 {
-    const uint8_t *const rec = reinterpret_cast<const uint8_t *>(this) + 0x1128u * player;
-    return *reinterpret_cast<const uint32_t *>(rec + 0x57Cu) + *reinterpret_cast<const uint32_t *>(rec + 0x580u)
-           + *reinterpret_cast<const uint32_t *>(rec + 0x584u);
+    const uint32_t *const counts = players[player].pairSecondCount;
+    return counts[46] + counts[47] + counts[48];
 }
 
 /* 0x4B9A20 (thiscall, one stack argument: the player; ret 4): the total of table 3 (+0xF50 of the player's block).
@@ -773,9 +760,8 @@ uint32_t game::statistics::CStatistic::PlayerKind24ByOwnerTotal(uint32_t player)
    SetFightingStrength raises the new strength to this value when it is below it (the name is a guess). */
 uint32_t game::statistics::CStatistic::PlayerStrengthBase(uint32_t player)
 {
-    /* the dword at record +0xB9C (the block's +0xBA0), which UpdateLand writes as the land share; the original reads this one, not
-       strengthBase (+0xBA0 of the record), so it stays as pad_B9C */
-    return players[player].pad_B9C;
+    /* the original reads the block's +0xBA0, which is the land share, not strengthBase (+0xBA0 of the record) */
+    return players[player].landShare;
 }
 
 /* 0x4B9B40 (thiscall, one stack argument: the player; ret 4): the land update (S4R_Statistic_UpdateLand, 0x4BA0B0, thiscall, no
@@ -790,7 +776,7 @@ uint32_t game::statistics::CStatistic::PlayerStrengthBaseAfterLand(uint32_t play
    player's block; the name is a guess). */
 uint32_t game::statistics::CStatistic::PlayerMaxDisplayStrength(uint32_t player)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x1070u);
+    return players[player].maxLandShare;
 }
 
 /* 0x4B9B90 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x1068 of the player's
@@ -798,7 +784,7 @@ uint32_t game::statistics::CStatistic::PlayerMaxDisplayStrength(uint32_t player)
    the field's meaning is not known. */
 uint32_t game::statistics::CStatistic::PlayerWord1068(uint32_t player)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x1068u);
+    return players[player].statValueB;
 }
 
 /* 0x4B9B70 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x1064 of the player's
@@ -806,7 +792,7 @@ uint32_t game::statistics::CStatistic::PlayerWord1068(uint32_t player)
    the field's meaning is not known. */
 uint32_t game::statistics::CStatistic::PlayerWord1064(uint32_t player)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x1064u);
+    return players[player].mana;
 }
 
 /* 0x4B9B70: thunk to CStatistic::PlayerWord1064 (thiscall, ret 4) */
@@ -890,7 +876,7 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAt57C(game::statistics::CStatistic 
 /* 0x4B8FD0 (thiscall, two stack arguments: the player and the slot; ret 8): the dword at +0xAB8 + 4 * slot of the player's block */
 uint32_t game::statistics::CStatistic::PlayerSlotWordAB8(uint32_t player, uint32_t slot)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xAB8u + 4u * slot);
+    return players[player].slotTableB[slot];
 }
 
 /* 0x4B9260 (thiscall, one stack argument: the player; ret 4): the kinds 0..66 whose class byte (0x72E0B4 + kind) is 1 to 6 add their
@@ -917,17 +903,15 @@ uint32_t game::statistics::CStatistic::PlayerSumAt6CC(uint32_t player)
 /* 0x4BA1F0 (thiscall, one stack argument: the player; ret 4): the dwords +0xB0C, +0xB3C, +0xAF4 and +0xAE0 of the player's block, summed */
 uint32_t game::statistics::CStatistic::PlayerSumAtAE0(uint32_t player)
 {
-    const uint8_t *const rec = reinterpret_cast<const uint8_t *>(this) + 0x1128u * player;
-    return *reinterpret_cast<const uint32_t *>(rec + 0xB0Cu) + *reinterpret_cast<const uint32_t *>(rec + 0xB3Cu)
-           + *reinterpret_cast<const uint32_t *>(rec + 0xAF4u) + *reinterpret_cast<const uint32_t *>(rec + 0xAE0u);
+    const uint32_t *const counts = players[player].slotTableB;
+    return counts[21] + counts[33] + counts[15] + counts[10];
 }
 
 /* 0x4BA230 (thiscall, one stack argument: the player; ret 4): the dwords +0xAE4, +0xB18 and +0xADC of the player's block, summed */
 uint32_t game::statistics::CStatistic::PlayerSumAtADC(uint32_t player)
 {
-    const uint8_t *const rec = reinterpret_cast<const uint8_t *>(this) + 0x1128u * player;
-    return *reinterpret_cast<const uint32_t *>(rec + 0xAE4u) + *reinterpret_cast<const uint32_t *>(rec + 0xB18u)
-           + *reinterpret_cast<const uint32_t *>(rec + 0xADCu);
+    const uint32_t *const counts = players[player].slotTableB;
+    return counts[11] + counts[24] + counts[9];
 }
 
 /* 0x4B9F50 (thiscall, no arguments; ret 0): the first pass of ResetAll. See the header for the layout. The count is read once; the
@@ -942,14 +926,9 @@ void game::statistics::CStatistic::SetPlayerShares()
         StatisticPlayerRecord &rec = players[player];
         const int32_t race = game::CPlayerManager::Info(player).race;
         AsInt(rec.strengthBase) = (game::IsRace(race, game::RaceKind::DarkTribe)) ? 0x100 : share;
-        S4R_PlayerStat_Update(reinterpret_cast<char *>(&rec), player);
+        S4R_PlayerStat_Update(&rec, player);
     }
 }
-
-namespace {
-/* the coded dword of a player's slot in the table at 0x7D1B98 (index slot + 36 * player) */
-const uint32_t &CodedSlotWordAt(uint32_t player, uint32_t slot) { return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(&::game::CPlayerManager::GameData(static_cast<int>(player)).keyBlock) + 0x30 + 4u * slot); }
-} /* namespace */
 
 /* 0x4B7360 (cdecl, two arguments: the player and the slot; ret 0; static): see the header. Players outside 1..count and slots of 8 and up
    give 0; the slot's coded dword is XORed with 0xBDBDBE07 - slot * 0x38567497. */
@@ -957,7 +936,8 @@ uint32_t game::statistics::CStatistic::CodedSlotWordTable(uint32_t player, uint3
 {
     if (player - 1u >= static_cast<uint32_t>(game::CPlayerManager::NumPlayers()) || slot >= 8u)
         return 0;
-    const uint32_t word = CodedSlotWordAt(player, slot);
+    /* the dwords that the record holds as spellCount30 */
+    const uint32_t word = PlayerCounterRecord::Of(player).spellCount30[slot];
     return (0xBDBDBE07u - slot * 0x38567497u) ^ word;
 }
 
@@ -1067,11 +1047,12 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1068(game::statistics::CStatistic 
 /* 0x4BA070: two values per player from S4R_PlayerMana / S4R_StatValueB */
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 {
+    CStatistic &statistic = *reinterpret_cast<CStatistic *>(self);
     int n = game::CPlayerManager::NumPlayers();
     for (int p = 1; p <= n; p++) {
-        int *v = (int *)((char *)self + 0x218C + 0x1128 * (p - 1));
-        v[0]   = S4R_PlayerMana(p);
-        v[1]   = S4R_StatValueB(p);
+        StatisticPlayerRecord &rec = statistic.players[p];
+        rec.mana       = S4R_PlayerMana(p);
+        rec.statValueB = S4R_StatValueB(p);
     }
 }
 
@@ -1079,9 +1060,9 @@ void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
    The value is +0x1124 when that is positive, 0x100 when +0xBA0 is 0x100, otherwise a weighted sum of the record's values
    (over StatDivisor()), the player's +0xBA0, and 30 times the least of 12 building counts, clamped in steps. The value is
    then scaled in the game type 3, and the record keeps the maxima of +0x1070 and +0x1074. */
-void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
+void CC_THISCALL S4R_PlayerStat_Update(StatisticPlayerRecord *rec, int player)
 {
-    StatisticPlayerRecord &r = *reinterpret_cast<StatisticPlayerRecord *>(rec);
+    StatisticPlayerRecord &r = *rec;
     int v;
     if (AsInt(r.forcedStrength) >= 1) {
         v = AsInt(r.forcedStrength);
@@ -1118,8 +1099,8 @@ void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
         }
     }
 
-    char *gt = (char *)CGameType::Current();
-    if (gt && *(int *)(gt + 0x50) == 3)
+    const CGameType *const gameType = CGameType::Current();
+    if (gameType && gameType->modeIndex == 3)
         v = (v < 4) ? 1 : (v + ((v >> 31) & 3)) >> 2;
 
     AsInt(r.fightingStrength) = v;
@@ -1135,7 +1116,7 @@ void CC_THISCALL S4R_Statistic_UpdatePlayers(char *self)
 {
     int n = game::CPlayerManager::NumPlayers();
     for (int p = 1; p <= n; p++)
-        S4R_PlayerStat_Update(reinterpret_cast<char *>(&reinterpret_cast<CStatistic *>(self)->players[p]), p);
+        S4R_PlayerStat_Update(&reinterpret_cast<CStatistic *>(self)->players[p], p);
 }
 
 /* 0x4B9BD0: CStatistic::SetFightingStrength (thiscall, two stack arguments; ret 8). The player is checked (1..8, else
@@ -1146,7 +1127,6 @@ void CStatistic::SetFightingStrength(int player, int value)
 {
     if (player < 1 || player >= 9)
         return;
-    char *rec = reinterpret_cast<char *>(&players[player]);
     int   v   = 0;
     if (value > 0) {
         v = (int)((uint32_t)value << 8) / 100;
@@ -1159,7 +1139,7 @@ void CStatistic::SetFightingStrength(int player, int value)
         }
     }
     AsInt(players[player].forcedStrength) = v;
-    S4R_PlayerStat_Update(rec, player);
+    S4R_PlayerStat_Update(&players[player], player);
 }
 
 /* the fighting strength of a player: the +0xBC0 of the record (players 1..8; the caller checks the player) */
@@ -1185,25 +1165,25 @@ void game::statistics::CStatistic::ResetAll()
 /* 0x4B9560 (thiscall, ret 8): the dword at +0x764 + 4 * kind of the player's block; the index is kind + 0x44A * player */
 uint32_t game::statistics::CStatistic::PlayerKindWord764(uint32_t player, uint32_t kind)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x764u + 4u * kind);
+    return players[player].kindWord764[kind];
 }
 
 /* 0x4B9470 (thiscall, ret 8): the dword at +0x614 + 4 * kind of the player's block */
 uint32_t game::statistics::CStatistic::PlayerKindWord614(uint32_t player, uint32_t kind)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x614u + 4u * kind);
+    return players[player].kindCounters[kind];
 }
 
 /* 0x4B91F0 (thiscall, ret 8): the dword at +0x114 + 4 * slot of the player's block */
 uint32_t game::statistics::CStatistic::PlayerSlotWord114(uint32_t player, uint32_t slot)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x114u + 4u * slot);
+    return players[player].slotCount[slot];
 }
 
 /* 0x4B97D0 (thiscall, ret 8): the dword at +0xB84 + 4 * slot of the player's block */
 uint32_t game::statistics::CStatistic::PlayerSlotWordB84(uint32_t player, uint32_t slot)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xB84u + 4u * slot);
+    return players[player].slotTableC[slot];
 }
 
 /* 0x4B8D40: thunk to CStatistic::ResetAll (thiscall, ret 0) */
@@ -1263,9 +1243,8 @@ void CC_THISCALL S4R_Statistic_Update(char *self)
 /* 0x4B9330: see the header. The counts are the ones S4R_Add4B92C0 (0x4B92C0) adds to. */
 void game::statistics::CStatistic::RemoveOfKind(int player, int kind, int amount)
 {
-    StatisticKindBlock *const blocks = reinterpret_cast<StatisticKindBlock *>(this);
-    blocks[player].total610 -= amount;
-    blocks[player].byKind[kind] -= amount;
+    players[player].ofKindTotal -= amount;
+    players[player].ofKindCount[kind] -= amount;
     const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
     AddWeightedAmount(static_cast<uint32_t>(player), race, static_cast<uint32_t>(kind), -amount);
 }
@@ -1282,11 +1261,10 @@ void CC_THISCALL S4R_CStatistic_RemoveOfKind(game::statistics::CStatistic *self,
    S4R_PlayerStat_Update) runs for the player. Its eax is the eax the original leaves: that function loads the dword at +0x1074
    first and stores the maximum back after it, and nothing before that load writes +0x1074, so the value is read before the
    update and returned. No EH frame. */
-uint32_t game::statistics::CStatistic::AddToPlayerSums(char *rec, uint32_t player, uint32_t w3, uint32_t w2, uint32_t w4,
-                                                       uint32_t flag)
+uint32_t game::statistics::CStatistic::AddToPlayerSums(StatisticPlayerRecord &r, uint32_t player, uint32_t w3, uint32_t w2,
+                                                       uint32_t w4, uint32_t flag)
 {
     const uint32_t total = w3 + w2 + w4;
-    StatisticPlayerRecord &r = *reinterpret_cast<StatisticPlayerRecord *>(rec);
     r.sumW3 += w3;
     r.sumW2 += w2;
     r.sumW4 += w4;
@@ -1297,13 +1275,13 @@ uint32_t game::statistics::CStatistic::AddToPlayerSums(char *rec, uint32_t playe
         r.flaggedSumW4 += w4;
     }
     const uint32_t before = r.maxStrength;
-    S4R_PlayerStat_Update(rec, static_cast<int>(player));
+    S4R_PlayerStat_Update(&r, static_cast<int>(player));
     return before;
 }
 
-uint32_t CC_THISCALL S4R_CStatistic_AddToPlayerSums(char *rec, uint32_t player, uint32_t w3, uint32_t w2, uint32_t w4, uint32_t flag)
+uint32_t CC_THISCALL S4R_CStatistic_AddToPlayerSums(StatisticPlayerRecord *rec, uint32_t player, uint32_t w3, uint32_t w2, uint32_t w4, uint32_t flag)
 {
-    const uint32_t result = game::statistics::CStatistic::AddToPlayerSums(rec, player, w3, w2, w4, flag);
+    const uint32_t result = game::statistics::CStatistic::AddToPlayerSums(*rec, player, w3, w2, w4, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1314,15 +1292,14 @@ uint32_t CC_THISCALL S4R_CStatistic_AddToPlayerSums(char *rec, uint32_t player, 
    otherwise. The call is the last thing 0x4B9FC0 does, so its eax is the eax of 0x4B9C50 (see AddToPlayerSums). */
 uint32_t game::statistics::CStatistic::AddWeightedAmount(uint32_t player, uint32_t race, uint32_t kind, int32_t amount)
 {
-    const uint8_t *entry = game::roles::buildings::BuildingTypeEntry(kind + 83u * race);
+    const game::buildings::BuildingFootprint &entry = game::buildings::BuildingFootprint::At(kind + 83u * race);
     const uint32_t flag = (static_cast<int32_t>(kind) >= 0x40 && static_cast<int32_t>(kind) <= 0x4B) ? 1u : 0u;
     const uint32_t value = static_cast<uint32_t>(amount);
-    const uint32_t weight2 = static_cast<uint32_t>(static_cast<int8_t>(entry[2])) * value;
-    const uint32_t weight3 = static_cast<uint32_t>(static_cast<int8_t>(entry[3])) * value;
-    const uint32_t weight4 = static_cast<uint32_t>(static_cast<int8_t>(entry[4])) * value;
+    const uint32_t weight2 = static_cast<uint32_t>(static_cast<int8_t>(entry.stoneCost)) * value;
+    const uint32_t weight3 = static_cast<uint32_t>(static_cast<int8_t>(entry.boardsCost)) * value;
+    const uint32_t weight4 = static_cast<uint32_t>(static_cast<int8_t>(entry.goldCost)) * value;
 
-    char *block = reinterpret_cast<char *>(this) + 4u + 0x1128u * player;
-    return AddToPlayerSums(block, player, weight3, weight2, weight4, flag);
+    return AddToPlayerSums(players[player], player, weight3, weight2, weight4, flag);
 }
 
 uint32_t CC_THISCALL S4R_CStatistic_AddWeightedAmount(game::statistics::CStatistic *self, uint32_t player, uint32_t race,

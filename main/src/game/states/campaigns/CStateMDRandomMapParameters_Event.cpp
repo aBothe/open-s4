@@ -7,6 +7,7 @@
  * The case bodies keep the original's order of stores and calls. Calls into other subsystems stay as calls through
  * their original addresses (the boundary is listed in README.md).
  */
+#include "game/CMapGeneratorHost.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -496,7 +497,7 @@ static bool HandleSeed()
  * with it, and the settings are restored (the old pointer is put back before the image is set). */
 static bool HandleGenerate(CStateMDRandomMapParameters *self)
 {
-    uint8_t *info = reinterpret_cast<uint8_t *>(static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallReturnDword08Plus0xC4IfFlag04());   /* 0x4DBA11 */
+    auto *info = reinterpret_cast<const ::CMapGeneratorHost::PreviewInfo *>(static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallReturnDword08Plus0xC4IfFlag04());   /* 0x4DBA11 */
     if (info == nullptr)
         return true;
     game::CGameSettings *old = Settings();         /* 0x4DBA21: [esp+0x18] keeps it */
@@ -507,16 +508,16 @@ static bool HandleGenerate(CStateMDRandomMapParameters *self)
     }
     ::game::CGameSettings::Current() = temp;         /* 0x4DBA56 */
 
-    int players = *(int *)(info + 0x10);           /* the map's player count (record +0x10) */
+    int players = info->players;                   /* the map's player count (record +0x10) */
     for (int i = 0; i < players; i++) {            /* 0x4DBA84 */
-        int *src18 = (int *)(info + 0x18);
-        int *src3c = (int *)(info + 0x3c);
+        const int32_t *src18 = &info->tableA[1];
+        const int32_t *src3c = &info->tableB[1];
         int *dst0ec = Settings()->m_startX;   /* m_startX: copied from the record's +0x18 array */
         int *dst110 = Settings()->m_startY;  /* m_startY: copied from the record's +0x3c array */
         dst0ec[i] = src18[i];
         dst110[i] = src3c[i];
     }
-    Settings()->m_mapSize = *(int *)(info + 0xC);  /* 0x4DBAB6: +0x20 */
+    Settings()->m_mapSize = info->mapSize;         /* 0x4DBAB6: +0x20 */
     Settings()->m_sessionPlayerCount = players;                   /* 0x4DBABB: +0x58 */
 
     self->DrawPreview();                            /* 0x4DBACD: the preview (0x4DBC90) */

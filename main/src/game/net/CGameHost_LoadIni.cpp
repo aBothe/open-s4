@@ -11,6 +11,7 @@
  *   - the allocator byte of each std::string is padding; the listing stores flags there, which nothing reads.
  *   - the C++ exception of the file open is caught by type, CBBFileException (the listing's funclet at 0x575A5E).
  */
+#include "game/net/SListBRecord.hpp"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "config/ConfigVariables.hpp"
 #include "s4.h"
@@ -652,24 +653,25 @@ bool CGameHost::LoadIni(const char *iniName)
         /* 0x576B78: Sleep(0x7D0); the game record (0x169 bytes, the listing's ProcCreate struct at [ebp-0x8E4]) is built, queued
          * with QueueListB, and the messages 0x3F0 and 0x400 go to sendTarget with isHost = 0 and b09 = 1 */
         winapi::kernel32::Sleep(0x7D0);
-        uint8_t gameRecord[0x169] = {};
-        StoreAt<uint32_t>(gameRecord, 0x00, static_cast<uint32_t>(settings->m_hostAddress));
-        gameRecord[0x04] = 1;
-        StoreAt<uint32_t>(gameRecord, 0x05, timeGetTime());
+        game::net::SListBRecord gameRecord = {};
+        gameRecord.key = static_cast<uint32_t>(settings->m_hostAddress);
+        gameRecord.byte04 = 1;
+        const uint32_t stamp = timeGetTime();
+        __builtin_memcpy(gameRecord.stamp, &stamp, sizeof(stamp));
         /* the game name as wide characters (0x40 of them) from m_name, and the map file as bytes (0x100) from m_mapFile */
         const uint16_t *gameNameSource = reinterpret_cast<const uint16_t *>(settings->m_name.CStr());
-        util::BoundedCopy::Chars(reinterpret_cast<char *>(gameRecord + 0x49), TextOrEmpty(settings->m_mapFile.ptr), 0x100);
-        util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(gameRecord + 0x09), gameNameSource, 0x40);
-        StoreAt<int32_t>(gameRecord, 0x149, settings->m_mapChecksum);
-        StoreAt<int32_t>(gameRecord, 0x14D, settings->m_mapFileSize);
-        gameRecord[0x151] = 0;
-        StoreAt<int32_t>(gameRecord, 0x152, settings->m_sessionPlayerCount);
-        StoreAt<int32_t>(gameRecord, 0x156, settings->m_sessionPlayerCount);
-        StoreAt<int32_t>(gameRecord, 0x15B, settings->m_dbGameId);
-        StoreAt<uint32_t>(gameRecord, 0x15F, settings->m_4a8);
-        gameRecord[0x163] = settings->m_isSavegame;
-        StoreAt<int32_t>(gameRecord, 0x164, settings->m_298);
-        S4R_CGameHost_QueueListB(this, gameRecord);
+        util::BoundedCopy::Chars(reinterpret_cast<char *>(gameRecord.mapName), TextOrEmpty(settings->m_mapFile.ptr), 0x100);
+        util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(gameRecord.wideName), gameNameSource, 0x40);
+        gameRecord.mapChecksum = settings->m_mapChecksum;
+        gameRecord.mapFileSize = settings->m_mapFileSize;
+        gameRecord.byte151 = 0;
+        gameRecord.sessionPlayerCount = settings->m_sessionPlayerCount;
+        gameRecord.sessionPlayerCountCopy = settings->m_sessionPlayerCount;
+        gameRecord.dbGameId = settings->m_dbGameId;
+        gameRecord.value15F = settings->m_4a8;
+        gameRecord.isSavegame = settings->m_isSavegame;
+        gameRecord.value164 = settings->m_298;
+        S4R_CGameHost_QueueListB(this, reinterpret_cast<uint8_t *>(&gameRecord));
 
         void *target = this->sendTarget;
         this->b09 = 1;

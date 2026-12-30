@@ -190,11 +190,12 @@ bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
         const uint32_t slot = static_cast<uint32_t>(site->gridSlot) + 30u * static_cast<uint32_t>(settler->Player());
         const int32_t targetCellX = target->pos.X();
         const int32_t targetCellY = target->pos.Y();
-        uint32_t offset = slot * 1025u;
-        offset += static_cast<uint32_t>(x - targetCellX) << 5;
+        uint32_t offset = static_cast<uint32_t>(x - targetCellX) << 5;
         offset -= static_cast<uint32_t>(targetCellY);
         offset += static_cast<uint32_t>(y);
-        *game::buildings::CBuildingLists::ByteAt(0x30BD + offset) = 0;
+        /* relative to the site's cell of the grid, targetHeight[15][15]; not range checked */
+        uint8_t *const centre = &game::buildings::CBuildingLists::SiteGrid(static_cast<int32_t>(slot)).targetHeight[15][15];
+        centre[static_cast<int32_t>(offset)] = 0;
         *flag = static_cast<uint8_t>(*flag & 0xEF);
         *flag = static_cast<uint8_t>(*flag & 0xDF);
     }
@@ -237,7 +238,6 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
     const int32_t width = game::map::Landscape::Get().Size();
     uint8_t *const cells = game::map::Landscape::Get().Bytes();
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
-    uint8_t *const grid = game::buildings::CBuildingLists::ByteAt(0x2ECE);
 
     uint32_t counter = 0;
     for (;;) {
@@ -249,7 +249,7 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
             if (row >= 31)
                 row = 0;
         }
-        const uint8_t wantedHeight = grid[slot * 1025u + (col << 5) + row];
+        const uint8_t wantedHeight = game::buildings::CBuildingLists::SiteGrid(static_cast<int32_t>(slot)).targetHeight[col][row];
         bool hit = false;
         int32_t hitX = 0;
         int32_t hitY = 0;
@@ -277,7 +277,7 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
             flags[width * hitY + hitX] = static_cast<uint8_t>(flags[width * hitY + hitX] | 0x20);
             SetTargetPos(settler, hitX, hitY);
             const uint32_t slotNow = static_cast<uint32_t>(site->gridSlot) + 30u * static_cast<uint32_t>(settler->Player());
-            TargetHeight() = static_cast<uint16_t>(grid[slotNow * 1025u + (col << 5) + row]);
+            TargetHeight() = static_cast<uint16_t>(game::buildings::CBuildingLists::SiteGrid(static_cast<int32_t>(slotNow)).targetHeight[col][row]);
             ReleaseStep(settler);
             return;
         }
@@ -353,11 +353,12 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int settlerX = settlerCellIndex % width;
         int settlerY = settlerCellIndex / width;
         int kind = (uint8_t)settler->Player();
-        /* the manager's int at +0x180 is the base of the table rows: 30 per kind; the index is 1025 per row, then
-           32 per column of the walk and the two cell rows (the arithmetic of the original, kept as it is) */
+        /* the site's grid is its gridSlot + 30 per player; the cell is taken relative to the grid's targetHeight[15][15]
+           (32 per column), not range checked */
         int walkTableSlot = static_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->gridSlot + kind * 30;
-        int walkTableIndex = walkTableSlot * 1025 + (settlerX - targetX) * 32 + settlerY - targetY;
-        TargetHeight() = CDiggerRole::CellTable()[walkTableIndex];
+        int cellFromCentre = (settlerX - targetX) * 32 + settlerY - targetY;
+        const uint8_t *const centre = &game::buildings::CBuildingLists::SiteGrid(walkTableSlot).targetHeight[15][15];
+        TargetHeight() = centre[cellFromCentre];
         if (LevelSiteCell(settler)) {
             MovingOf(settler).action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate(duration);

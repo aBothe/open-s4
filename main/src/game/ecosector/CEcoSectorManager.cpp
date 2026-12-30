@@ -191,12 +191,12 @@ uint8_t CC_CDECL S4R_CEcoSectorManager_SerialMatches(uint32_t id, uint32_t seria
 }
 
 /* the event as the original builds it: no target handle (extra 0) */
-static void SendEvent(char *obj, unsigned lParam)
+static void SendEvent(game::simulation::ObjectBase *obj, unsigned lParam)
 {
     CEvn_Event ev(0x1B, 0, lParam);
     ev.extra   = 0;
     ev.handled = 0;
-    reinterpret_cast<game::simulation::ObjectBase *>(obj)->CallPostEvent(&ev); /* slot 20, as the original's virtual call */
+    obj->CallPostEvent(&ev); /* slot 20, as the original's virtual call */
 }
 
 /* ------------------------------------------------------------------------ */
@@ -240,10 +240,10 @@ void CEcoSectorManager::Step()
                     if (n == 0)
                         break;
                     unsigned id  = vec->last[-1];
-                    char    *obj = (char *)game::simulation::CMapObject::Valid(id);
+                    game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *>(game::simulation::CMapObject::Valid(id));
                     if (obj) {
                         SendEvent(obj, 0);
-                        unsigned cell   = ((game::simulation::ObjectBase *)obj)->CellIndex();
+                        unsigned cell   = obj->CellIndex();
                         CEcoSector *sec = game::ecosector::CEcoSectorManager::Instance().slots[::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).EcoSector()];
                         if (sec)
                             sec->Push(1, id);
@@ -269,9 +269,9 @@ void CEcoSectorManager::Step()
                         if (id) {
                             /* bug of the original kept: an object that is not valid (type != 1) gives a
                                null pointer which is used right away */
-                            char *obj = (char *)game::simulation::CMapObject::Valid(id);
+                            game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *>(game::simulation::CMapObject::Valid(id));
                             SendEvent(obj, 1);
-                            uint16_t oid = reinterpret_cast<game::simulation::ObjectBase *>(obj)->id;
+                            uint16_t oid = obj->id;
                             sec->Remove(oid);
                             vec->PushBack(oid);
                             taken = true;

@@ -5,13 +5,13 @@
 #include "s4.h"
 #include "game/unnamed/IndexedElementCall.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/CellObjectList.hpp"
 
 namespace {
 
 using ElementMethod = uint32_t(CC_THISCALL *)(void *element, uint32_t secondArgument, uint32_t thirdArgument);
 
-constexpr uintptr_t kElementTableOffset = 0x14;
 
 } /* namespace */
 
@@ -21,12 +21,12 @@ namespace game::unnamed {
  * and calls the method with ecx = element */
 uint32_t CallIndexedElement(void *self, uint32_t index, uint32_t secondArgument, uint32_t thirdArgument, uintptr_t calleeAddress)
 {
-    const uintptr_t entryAddress = reinterpret_cast<uintptr_t>(self) + kElementTableOffset + static_cast<uintptr_t>(index) * 4u;
-    const uint32_t element = *reinterpret_cast<const uint32_t *>(entryAddress);
-    if (element == 0) {
+    /* self is the eco sector manager, the elements are its sector slots */
+    game::ecosector::CEcoSector *const element = static_cast<game::ecosector::CEcoSectorManager *>(self)->slots[index];
+    if (element == nullptr) {
         return index;
     }
-    return reinterpret_cast<ElementMethod>(calleeAddress)(reinterpret_cast<void *>(element), secondArgument, thirdArgument);
+    return reinterpret_cast<ElementMethod>(calleeAddress)(element, secondArgument, thirdArgument);
 }
 
 } /* namespace game::unnamed */

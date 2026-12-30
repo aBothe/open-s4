@@ -188,9 +188,8 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 
 ### 1.8 Infrastructure and other classes
 
-- Statistics: `StatisticPlayerRecord` (0x1128 bytes) names each player's block where type and extent are known. Raw: the slot tables,
-  the kind tables without a bounds check (3 and 4, the unchecked counters), the event pair-count table and a few single words.
-  `StatisticKindBlock.hpp` overlaps the record. To verify: `PlayerStrengthBase` (0x4B9B00) and `PlayerMaxDisplayStrength` (0x4B9B20)
+- Statistics: `StatisticPlayerRecord` (0x1128 bytes) names each player's block where type and extent are known. Without a bounds
+  check: the kind tables 3 and 4 (the unchecked counters). To verify: `PlayerStrengthBase` (0x4B9B00) and `PlayerMaxDisplayStrength` (0x4B9B20)
   appear to read the dword 4 bytes before the field the update writes; the rebuild keeps what the original reads.
 - `CStatistic::PlayerWord106C` (fifth wave) and the `CTransportShip` destructor body have no dedicated test.
 - The trace printer 0x4F6970 is hooked; its twin 0x4F69F0 (log stream writer) is not ported.
@@ -365,19 +364,48 @@ Other unknown slots with pairs: 5 (BigTemple, DarkTemple, Residence; FarmBuildin
 - `engine\economyai\sector\EcoSectorParent.hpp` includes a `game` header (`IAIEcoManager`), against the layering rule that
   engine code does not include game code.
 
-## Slot calls that stay (2026-12-30)
+## Slot calls and offsets that stay (2026-12-30)
 
-No engine DLL is loaded and the `S4REBUILD_SKIP` routes of the wrappers are gone, so calls on the game's objects are
-ordinary virtual calls. These still go through a slot number or a raw vtable:
+No engine DLL is loaded and the `S4REBUILD_SKIP` routes of the wrappers are gone, so calls on the program's objects are
+ordinary virtual calls and their fields are members. What is left, and why:
 
-- `engine\economyai`: `EcoSectorPlanner_Actions.cpp` (slot 2 of the object at `EcoSectorParent` +0x1C) and
-  `EcoStorageUpdate.cpp` (slot 2 of the queue that the eco manager's slot 84 gives): the class of the receiver is not known.
+**Slot calls and raw vtables**
 - `CConfigManager` keeps its hand-made vtable member (`BaseVtable` / `Vtable` are stored in it); only the calls through
   it are direct.
-- `engine\gfxengine` and `engine\guiengine`: COM calls (DirectDraw, Direct3D) and the engines' own hand-made tables.
-  These are not converted.
+- `UnownedFunctions_Wave11.cpp` calls slot 2 of `SortedEntry` through its vtable pointer: nothing creates these entries, so
+  the class cannot be told.
+- `engine\gfxengine` and `engine\guiengine`: COM calls (DirectDraw, Direct3D) and the GUI engine's own dialog blobs and
+  function tables.
+
+**Offsets on memory that is no object of the program**
+- Pixel, byte-grid and word-pool buffers: the tiling state's block arrays, `TileLinks`' word pools, the walk lists, the
+  random map preview, `RowMaskConflict523020`.
+- File, mapped-view, chunk and output buffers: `CFileEx`, `CMapFile*`, `PackedSort`, `CGfxManager`, `CTextManager`, the
+  load records of piles, building lists, settlers and sparse maps, `SaveLoader`, `SaveGameWriter_Objects`.
+- Structures of Windows, sockets and Lua; network packets (`CGameHost_Mid`, `CGameHost_Small`).
+- Static tables read by address or stride (ring steps, cell offsets, walking cells, AI object tables), the stack frames of
+  `AStarTilingFindPath`, `RangeTally` and the candidate records of `AStarTilingPaths`.
+
+**Compiler and layout mechanics**
+- The reference count of `msvc6` strings (`ptr - 1`, `ptr - 2`), the array cookie in `CRingBuffer_CEvn_Logic`, the
+  virtual-base adjustments in `CFileEx`, `TreeColor` in `msvc6_map.h`, pool free lists.
+- Owner from member (`CCatapultMixin`, `CWarShipMixin`), hook `this` adjustments (`CAIDarkTribe`,
+  `CEcoManager_DestroyElementArrays`).
+- Views the original's bugs need: the read of address 0x58 in `CEcoManager::RoleSumForKey`, the unbounded index into the
+  42-byte record of slot 51, the sector constructor's clear loop that runs across several members.
 
 The one-line `Call*` forwarders that the wrappers became (`CDarkTribe`, `CRandomMaps` and others) can be inlined.
+
+## Assembly that stays (2026-12-30)
+
+Short blocks are C++ now; float ones were compared side by side under the game's control word (24 bit, truncating). Left:
+- SEH and `fs:0` code, `int3` sites, `cpuid` and `rdtsc` probes, the deliberate null read of the debug command, the
+  `.drectve` export, empty compiler barriers, control word and MXCSR switches.
+- The runtime stubs `_ftol`, `_CIpow`, `__chkstk`, `type_info`.
+- Pixel loops and naked blitters (`Lists.cpp`, `GuiBlitA`, the grey blitters of `GuiBlitB`), long transcribed listings
+  (0x57D810, the event dispatch of `CEntityEventDequeRecord`, `PerfTimer_Sweep7`, `CConfigManager_Wave11`).
+- Float code whose result depends on 80 bit values or on the precision in force: `fistp` products and multi step chains of
+  the map generator, the economy AI's scoring and `ScoreKeyedNode`, the engine's scale and compare helpers.
 
 ## Return values in eax: what is not covered (2026-12-28)
 

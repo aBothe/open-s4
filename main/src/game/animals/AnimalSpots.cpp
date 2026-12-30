@@ -12,6 +12,7 @@
  * AnimalSpots.cpp - the map tests of the animal manager (AnimalSpots.hpp): 0x416110, 0x4160A0 and 0x40EA80.
  * The map: the cells at 0x6829A0 (a pointer, four bytes per cell; the flag byte at +1), the width at 0x6829A8.
  */
+#include "game/movement/WalkCellList.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/movement/WalkTablesMemory.hpp"
 #include "s4.h"
@@ -182,15 +183,16 @@ bool CellIsFree(int idx)
 int CountCellGroups(int x, int y)
 {
     int count = 0;
-    const int16_t *rec = (const int16_t *)(::game::movement::WalkTablesMemory::Instance().FirstCell() - 0xC + (y * 0x40 + x) * 0x14);
+    /* five entries per cell; 320 entries are one row of cells */
+    const ::game::movement::WalkCellList *rec = ::game::movement::WalkTables::CellLists() + (y * 0x40 + x) * 5 - 3;
     for (int k = 0; k < 3; k++) {
-        if (rec[-0x280] != 0)
+        if (rec[-320].head != 0)
             count++;
-        if (rec[0] != 0)
+        if (rec[0].head != 0)
             count++;
-        if (rec[0x280] != 0)
+        if (rec[320].head != 0)
             count++;
-        rec += 10;
+        rec += 5;
     }
     return count;
 }

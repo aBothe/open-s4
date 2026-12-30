@@ -410,14 +410,13 @@ void CEcoSector::ReleaseV198Entries(EcoVector &entries)
 {
     typedef void (CC_CDECL *FreeFn)(void *);
     const FreeFn freeBlock = msvc6::OperatorDelete;
-    uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(entries.begin));
-    uint8_t *recordsEnd = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(entries.end));
-    for (; record != recordsEnd; record += 0x10) {
-        uint32_t *words = reinterpret_cast<uint32_t *>(record);
-        freeBlock(reinterpret_cast<void *>(static_cast<uintptr_t>(words[1])));
-        words[1] = 0;
-        words[2] = 0;
-        words[3] = 0;
+    EcoVector *record = reinterpret_cast<EcoVector *>(static_cast<uintptr_t>(entries.begin));
+    EcoVector *const recordsEnd = reinterpret_cast<EcoVector *>(static_cast<uintptr_t>(entries.end));
+    for (; record != recordsEnd; ++record) {
+        freeBlock(reinterpret_cast<void *>(static_cast<uintptr_t>(record->begin)));
+        record->begin = 0;
+        record->end = 0;
+        record->capacity = 0;
     }
     freeBlock(reinterpret_cast<void *>(static_cast<uintptr_t>(entries.begin)));
     entries.begin = 0;
@@ -435,7 +434,7 @@ void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::EcoVector *e
 /* 0x49AAA0 (thiscall, ret 4): PopV198Word, the last word of the index-th record of wordArrayRecords (see CEcoSector.hpp) */
 uint32_t CEcoSector::PopV198Word(uint32_t index)
 {
-    EcoVector *const record = reinterpret_cast<EcoVector *>(static_cast<uintptr_t>(wordArrayRecords.begin) + static_cast<uintptr_t>(index) * 0x10);
+    EcoVector *const record = reinterpret_cast<EcoVector *>(static_cast<uintptr_t>(wordArrayRecords.begin)) + index;
     if (record->begin == 0)
         return 0;
     if (((record->end - record->begin) & ~1u) == 0)

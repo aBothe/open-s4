@@ -29,8 +29,8 @@ uint32_t TileRecord::CopyWordBlock(uint32_t dstIndex, uint32_t srcIndex)
         memcpy(src + 4 * i, &mark, 4);
     }
 
-    const uint16_t *dstWords = reinterpret_cast<const uint16_t *>(dst);
-    TileRecord::At(dstWords[1]).SetLinks(dst);
+    TileLinkList *const list = reinterpret_cast<TileLinkList *>(dst);
+    TileRecord::At(list->head).SetLinks(list);
     return length;
 }
 

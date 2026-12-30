@@ -2,6 +2,7 @@
  * @file WeightPolynomials.cpp
  * @brief WeightPolynomials (WeightPolynomials.hpp): the weighted quadratic sum at 0x50DE60.
  */
+#include "game/astar/WeightRecord.hpp"
 #include "s4.h"
 #include "game/astar/WeightPolynomials.hpp"
 
@@ -25,7 +26,7 @@ int32_t WeightPolynomials::Sum(const uint16_t *weights) const
 
 int32_t CC_THISCALL S4R_WeightPolynomials_Sum(game::astar::WeightPolynomials *self, const void *record)
 {
-    const auto *weights = reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(record) + 0x10);
+    const auto *weights = static_cast<const game::astar::WeightRecord *>(record)->weights;
     const int32_t result = self->Sum(weights);
     S4R_NO_TAIL_JUMP();
     return result;

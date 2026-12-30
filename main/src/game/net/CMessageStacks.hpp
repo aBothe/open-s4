@@ -24,12 +24,12 @@ struct CMessageStacks {
     int             reserved08;     /* +0x08: the second argument of Construct (CGameHost passes timeDelayMs / 71; its use is not known) */
     int             channels;       /* +0x0C: the rows (the outer count of the destructor body) */
     int             players;        /* +0x10: the entries of a row (the inner count of the destructor body) */
-    char            stacks14[0x654 - 0x14]; /* +0x14: the stacks, [channel][player], 0x20 bytes per channel; see At() */
+    CMessageStack  *stacks[(0x654 - 0x14) / 4]; /* +0x14: the stacks, [channel][player], eight entries per channel */
     int             tick654;        /* +0x654: the counter Tick() returns (Construct sets it to the tick argument + 1) */
     int             tick658;        /* +0x658: the counter Tick2() returns (Construct sets it to the tick argument) */
 
     /* +0x14: the stacks, [channel][player], 0x20 bytes per channel (up to the counters at +0x654) */
-    CMessageStack **At(int channel, int player) { return (CMessageStack **)((char *)this + 0x14 + 0x20 * channel + 4 * player); }
+    CMessageStack **At(int channel, int player) { return &stacks[8 * channel + player]; }
 
     /* 0x57DCF0 (thiscall, three stack arguments: the players, reserved, tick; ret 0xC; returns this): the rows are the x87
      * value of ChannelCount (1 becomes 2), the stacks are made by 0x57DDE0 (its result goes to ready04), the counters are set. */
@@ -93,6 +93,7 @@ struct CMessageStacks {
 static_assert(sizeof(CMessageStacks) == 0x65C, "CMessageStacks: game_new(0x65C) in CNetGame");
 static_assert(offsetof(CMessageStacks, channels) == 0x0C, "CMessageStacks::channels");
 static_assert(offsetof(CMessageStacks, players) == 0x10, "CMessageStacks::players");
+static_assert(offsetof(CMessageStacks, stacks) == 0x14, "CMessageStacks::stacks");
 static_assert(offsetof(CMessageStacks, tick654) == 0x654, "CMessageStacks::tick654");
 static_assert(offsetof(CMessageStacks, tick658) == 0x658, "CMessageStacks::tick658");
 }

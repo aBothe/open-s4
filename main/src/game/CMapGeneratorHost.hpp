@@ -1,6 +1,6 @@
 /* game/CMapGeneratorHost.hpp - the CMapGeneratorHost class (RTTI CMapGeneratorHost, exe vtable 0x5E8DF8). It implements the
    engine interface IMapGeneratorHost, whose virtuals are the exe's slots 0 to 9 in the same order. The fields that the
-   methods use are named; their meaning is partly guessed. The rest of the object (0xD8, 0xFC, 0xC4..0x11F) is not named yet.
+   methods use are named; their meaning is partly guessed. 0x0C..0xC3 is the parameter block of the constructor.
    The class name comes from the RTTI name. */
 #ifndef S4R_CMAPGENERATORHOST_HPP
 #define S4R_CMAPGENERATORHOST_HPP
@@ -90,17 +90,38 @@ public:
     /* the fields used by the methods above, named after their use (the vptr of the interface is the dword at +0x00) */
     uint8_t  isInitialized; /* +0x04: set by Init, cleared by the cleanup at 0x4F17D0 */
     int32_t  cellCount;     /* +0x08: the cell count (mapSideCells * mapSideCells) */
-    uint8_t  pad0C[0x14 - 0x0C];
-    int32_t  mapSideCells;  /* +0x14: the side of the map in cells (a guess) */
-    uint8_t  pad18[0x2C - 0x18];
-    int32_t  field2C;     /* +0x2C: copied to +0xD4 and +0x124 by Init */
-    uint8_t  pad30[0xC4 - 0x30];
-    int32_t  subBlockSize; /* +0xC4: 0x5C, the size of the sub-block (set by ResetSubBlock; WriteBlocks saves it) */
-    int32_t  subBlockC8;   /* +0xC8: 1, set by ResetSubBlock */
-    int32_t  subBlockCC;   /* +0xCC: 9, set by ResetSubBlock */
-    int32_t  widthCells;  /* +0xD0: copied from mapSideCells by Init; the width of the cell grid */
-    int32_t  field0D4;    /* +0xD4: copied from field2C by Init */
-    uint8_t  padD8[0x120 - 0xD8];   /* +0xD8 and +0xFC: the table pairs of SetTablePair; the rest is not named */
+    union {
+        int32_t parameters[0x2E]; /* +0x0C: the constructor's parameter block */
+        struct {
+            uint8_t pad0C[0x14 - 0x0C];
+            int32_t mapSideCells;  /* +0x14: the side of the map in cells (a guess) */
+            uint8_t pad18[0x2C - 0x18];
+            int32_t field2C;       /* +0x2C: copied to +0xD4 and +0x124 by Init */
+        };
+    };
+    /* the sub-block at +0xC4 as the preview reads it (CRandomMaps slot 14 returns its address) */
+    struct PreviewInfo {
+        int32_t size;       /* +0x00 */
+        int32_t unknown04;  /* +0x04 */
+        int32_t unknown08;  /* +0x08 */
+        int32_t mapSize;    /* +0x0C: widthCells */
+        int32_t players;    /* +0x10: field0D4 */
+        int32_t tableA[9];  /* +0x14: [1..8] are the start x of the players */
+        int32_t tableB[9];  /* +0x38: [1..8] are the start y */
+    };
+
+    union {
+        int32_t subBlock[0x17]; /* +0xC4: the 0x5C bytes that ResetSubBlock clears and WriteBlocks saves */
+        struct {
+            int32_t subBlockSize; /* +0xC4: 0x5C, the size of the sub-block (set by ResetSubBlock) */
+            int32_t subBlockC8;   /* +0xC8: 1, set by ResetSubBlock */
+            int32_t subBlockCC;   /* +0xCC: 9, set by ResetSubBlock */
+            int32_t widthCells;   /* +0xD0: copied from mapSideCells by Init; the width of the cell grid */
+            int32_t field0D4;     /* +0xD4: copied from field2C by Init */
+            int32_t tableA[9];    /* +0xD8: the values A of SetTablePair (index 1 to 8) */
+            int32_t tableB[9];    /* +0xFC: the values B of SetTablePair (index 1 to 8) */
+        };
+    };
     int32_t  field120;    /* +0x120: zeroed by Init */
     int32_t  field124;    /* +0x124: copied from field2C by Init */
     int32_t  field128;    /* +0x128: zeroed by Init */
@@ -116,6 +137,12 @@ static_assert(offsetof(CMapGeneratorHost, isInitialized) == 0x04, "isInitialized
 static_assert(offsetof(CMapGeneratorHost, cellCount) == 0x08, "cellCount");
 static_assert(offsetof(CMapGeneratorHost, mapSideCells) == 0x14, "mapSideCells");
 static_assert(offsetof(CMapGeneratorHost, field2C) == 0x2C, "field2C");
+static_assert(offsetof(CMapGeneratorHost, parameters) == 0x0C, "parameters");
+static_assert(offsetof(CMapGeneratorHost, subBlock) == 0xC4, "subBlock");
+static_assert(sizeof(CMapGeneratorHost::PreviewInfo) == 0x5C, "PreviewInfo");
+static_assert(offsetof(CMapGeneratorHost::PreviewInfo, tableB) == 0x38, "PreviewInfo::tableB");
+static_assert(offsetof(CMapGeneratorHost, tableA) == 0xD8, "tableA");
+static_assert(offsetof(CMapGeneratorHost, tableB) == 0xFC, "tableB");
 static_assert(offsetof(CMapGeneratorHost, subBlockSize) == 0xC4, "subBlockSize");
 static_assert(offsetof(CMapGeneratorHost, subBlockC8) == 0xC8, "subBlockC8");
 static_assert(offsetof(CMapGeneratorHost, subBlockCC) == 0xCC, "subBlockCC");

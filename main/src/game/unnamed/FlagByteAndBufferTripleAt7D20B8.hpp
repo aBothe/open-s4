@@ -17,11 +17,11 @@ public:
     static uint8_t &Flags() { static uint8_t flags{}; return flags; }
 
     /* 0x7D20D4: the buffer, freed with operator delete (also when it is null) */
-    static void *&Buffer() { return reinterpret_cast<void **>(&::game::SMessageVector::Instance())[1]; }
+    static void *&Buffer() { return reinterpret_cast<void *&>(::game::SMessageVector::Instance().first); }
 
     /* 0x7D20D8 and 0x7D20DC: the two dwords after the buffer pointer (cleared by ReleaseOnce; meaning not known) */
-    static uint32_t &BufferSecondDword() { return reinterpret_cast<uint32_t *>(&::game::SMessageVector::Instance())[2]; }
-    static uint32_t &BufferThirdDword() { return reinterpret_cast<uint32_t *>(&::game::SMessageVector::Instance())[3]; }
+    static uint32_t &BufferSecondDword() { return reinterpret_cast<uint32_t &>(::game::SMessageVector::Instance().last); }
+    static uint32_t &BufferThirdDword() { return reinterpret_cast<uint32_t &>(::game::SMessageVector::Instance().end); }
 
     /* 0x4F57C0 (cdecl, no arguments; ret 0): when bit 0x01 of the flags is already set it returns at once. Otherwise it sets the bit,
        frees the buffer (operator delete 0x5AFEF6, called even when it is null) and clears the pointer and the two dwords after it.

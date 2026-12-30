@@ -405,11 +405,11 @@ game::net::CGameHost::QueueNode **CC_THISCALL S4R_CGameHost_EraseQueueNode(CGame
  * count at +0x114 (listBCount). The node is unlinked and deleted (no payload call); the count goes down; *out = the old next. */
 void **CGameHost::EraseListBNode(void **out, void *node)
 {
-    void **const n    = static_cast<void **>(node);
-    void *const  next = n[0];
-    void *const  prev = n[1];
-    static_cast<void **>(prev)[0] = next;
-    static_cast<void **>(next)[1] = prev;
+    ListBNode *const n    = static_cast<ListBNode *>(node);
+    ListBNode *const next = n->next;
+    ListBNode *const prev = n->prev;
+    prev->next = next;
+    next->prev = prev;
     game_delete(node);
     listBCount--;
     *out = next;
@@ -580,10 +580,10 @@ CGameHost::~CGameHost()
     queueCount    = 0;
     /* the second list: the object is at +0x10C; every node is erased by 0x57BFD0 (the same argument order) */
     void *const sentinelB = listBHead;
-    void        *nodeB    = *static_cast<void **>(sentinelB);
+    void        *nodeB    = static_cast<ListBNode *>(sentinelB)->next;
     while (nodeB != sentinelB) {
         void *const victimB = nodeB;
-        nodeB               = *static_cast<void **>(victimB);
+        nodeB               = static_cast<ListBNode *>(victimB)->next;
         void       *iterB   = NULL;
         EraseListBNode(&iterB, victimB);
     }

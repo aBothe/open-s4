@@ -1,4 +1,4 @@
-# usage: python -I tools\test\emu\dump_diff.py [S4_Main.exe] [build\S4Rebuild.exe] [-j workers]
+# usage: python -I tools\test\emu\dump_diff.py [S4_Main.exe] [build\S4Rebuild-checks.exe] [-j workers]
 # Differential test of the rebuilt debug dumps (vtable slot 1) in a CPU emulator (no game is started; needs pefile and unicorn).
 # Each dump runs on a fake object with random field values, once as the original and once with its kHooks entry patched in.
 # The MSVCP60 stream operators of the import table are recorders, so the two runs are compared as lists of written values.
@@ -19,7 +19,7 @@ repo = os.path.dirname(os.path.dirname(os.path.dirname(here)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parallel                             # takes -j out of sys.argv
 EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, '..', '..', 'S4_Main.exe')
-DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.exe')
+DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild-checks.exe')
 
 exe, dll = pefile.PE(EXE), pefile.PE(DLL)
 eimg, dimg = bytes(exe.get_memory_mapped_image()), bytes(dll.get_memory_mapped_image())

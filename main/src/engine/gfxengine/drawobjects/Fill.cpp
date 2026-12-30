@@ -4,7 +4,7 @@
  *
  * This is a first, mechanical port: each listing instruction is one statement with its address in a comment, the
  * registers are locals (eax..edi, the pushal / popal block is written to an emulated stack), the flags are a Flags
- * struct set by the same instructions, and the x87 int-to-float stores are inline asm. The three software groups and the
+ * struct set by the same instructions, and the x87 int-to-float stores are float conversions. The three software groups and the
  * three CachedPicture groups are NOT yet merged into one body (see "Open" in the gfxengine README).
  */
 #include <stddef.h>
@@ -118,13 +118,7 @@ inline uint32_t Neg(Flags &fl, uint32_t a, int width)
 /* fild dword / fstp dword: the int to float32 conversion, round to nearest as the FPU does it */
 inline uint32_t FloatBitsOf(int32_t value)
 {
-    uint32_t bits = 0;
-    __asm__ volatile("fildl %1\n\t"
-                     "fstps %0"
-                     : "=m"(bits)
-                     : "m"(value)
-                     : "st");
-    return bits;
+    return __builtin_bit_cast(uint32_t, static_cast<float>(value));
 }
 
 /* call 0x18C0BCB0 (cdecl, 12 dwords on the stack at esp, the first at the lowest address) */

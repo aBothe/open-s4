@@ -1,5 +1,5 @@
 /* UnownedFunctions_Wave11.cpp - original functions of S4_Main.exe that no class owns (sweep 11); see
-   UnownedFunctions_Wave11.hpp. The naked bodies are the original listing as inline asm: jump targets are local labels, direct
+   UnownedFunctions_Wave11.hpp. The naked body is the original listing as inline asm: jump targets are local labels, direct
    calls and jumps go through the table of original addresses below, absolute memory operands and IAT calls stay as in the
    listing. */
 #include "crt/Msvcrt.hpp"
@@ -48,10 +48,6 @@ void CC_THISCALL SortedListSplice(SortedList *, SortedNode *where, SortedList *,
 }
 
 /* the callees, by the address of their original */
-extern "C" __attribute__((used)) const void *const s4r_w11u_target_5795D0 __asm__("s4r_w11u_target_5795D0") =
-    reinterpret_cast<const void *>(&game::unowned::S4R_ClearField1C_5795D0);
-extern "C" __attribute__((used)) const void *const s4r_w11u_target_57D810 __asm__("s4r_w11u_target_57D810") =
-    reinterpret_cast<const void *>(&game::unowned::S4R_ProcessBlocks_57D810);
 extern "C" __attribute__((used)) const void *const s4r_w11u_target_57C010 __asm__("s4r_w11u_target_57C010") =
     reinterpret_cast<const void *>(&SortedListDestroy);
 extern "C" __attribute__((used)) const void *const s4r_w11u_target_57DB00 __asm__("s4r_w11u_target_57DB00") =
@@ -73,35 +69,21 @@ namespace game {
 namespace unowned {
 
 /* 0x57CC50 (thiscall, no argument; ret 0): loads this = dword at this + 8, then tail-jumps to 0x5795D0 with it; eax passes through. Owner not known. */
-__attribute__((naked)) void CC_THISCALL S4R_ClearPointeeField1C_57CC50(void *self)
+void CC_THISCALL S4R_ClearPointeeField1C_57CC50(void *self)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "mov ecx, dword ptr [ecx + 8]\n"
-        "call dword ptr [s4r_w11u_target_5795D0]\n" /* the original tail-jumps; a call and ret, so checkrets can read the ret */
-        "ret\n"
-        ".att_syntax\n");
+    S4R_ClearField1C_5795D0(*reinterpret_cast<void **>(static_cast<uint8_t *>(self) + 8));
 }
 
 /* 0x5795D0 (thiscall, no argument; ret 0): dword at this + 0x1C = 0; eax passes through (the caller keeps it). Owner not known. */
-__attribute__((naked)) void CC_THISCALL S4R_ClearField1C_5795D0(void *self)
+void CC_THISCALL S4R_ClearField1C_5795D0(void *self)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "mov dword ptr [ecx + 0x1c], 0\n"
-        "ret\n"
-        ".att_syntax\n");
+    *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x1C) = 0;
 }
 
 /* 0x57D7D0 (thiscall, no argument): this-adjusting thunk, this + 4, tail-jumps to 0x57D810; the target keeps the arguments and eax of the caller. */
-__attribute__((naked)) void CC_THISCALL S4R_ForwardPlus4_57D7D0(void *self)
+void CC_THISCALL S4R_ForwardPlus4_57D7D0(void *self)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "add ecx, 4\n"
-        "call dword ptr [s4r_w11u_target_57D810]\n" /* the original tail-jumps; a call and ret, so checkrets can read the ret */
-        "ret\n"
-        ".att_syntax\n");
+    S4R_ProcessBlocks_57D810(static_cast<uint8_t *>(self) + 4);
 }
 
 /* 0x57D810 (thiscall, no argument; ret 0; exception frame with handler 0x57C010 and scope table 0x57DB00): transcribed from the listing; the frame is the original one (fs:[0] record pushed by the body). */
@@ -365,39 +347,23 @@ __attribute__((naked)) void CC_THISCALL S4R_ProcessBlocks_57D810(void *self)
 }
 
 /* 0x5943C0 (thiscall, two stack arguments; ret 8): empty method; eax passes through to the caller. */
-__attribute__((naked)) void CC_THISCALL S4R_NoOpTwoArguments_5943C0(void *self, uint32_t first, uint32_t second)
+void CC_THISCALL S4R_NoOpTwoArguments_5943C0(void *, uint32_t, uint32_t)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "ret 8\n"
-        ".att_syntax\n");
 }
 
 /* 0x563580 (no argument; ret 0): empty method, one ret; eax passes through to the caller (0x5635FB reads it). Convention not known from the body, declared thiscall as the object is passed in ecx at the call sites. */
-__attribute__((naked)) void CC_THISCALL S4R_NoOp_563580(void *self)
+void CC_THISCALL S4R_NoOp_563580(void *)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "ret\n"
-        ".att_syntax\n");
 }
 
 /* 0x572540 (thiscall, no argument; ret 0): empty method; ecx is the object at global 0xA30E54 at its call from 0x572500; eax passes through. */
-__attribute__((naked)) void CC_THISCALL S4R_NoOp_572540(void *self)
+void CC_THISCALL S4R_NoOp_572540(void *)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "ret\n"
-        ".att_syntax\n");
 }
 
 /* 0x50FE10 (no argument; ret 0): empty handler, one ret; its address is in the name/handler table at 0x5F6EC0 (slot 0x5F6EC4); eax passes through to the dispatcher. */
-__attribute__((naked)) void CC_CDECL S4R_NoOp_50FE10()
+void CC_CDECL S4R_NoOp_50FE10()
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "ret\n"
-        ".att_syntax\n");
 }
 
 namespace {
@@ -443,19 +409,11 @@ int32_t *CC_THISCALL S4R_StringAssignAt1C_599D30(void *self, const void *source)
     return value;
 }
 
-/* 0x50F710 (arguments not known; ret 0 when the object is null): if CAIMain::Current() (0x65F01C) is set, tail-jumps to its vtable slot 9 (+0x24) keeping the caller arguments. */
-__attribute__((naked)) void CC_CDECL S4R_ForwardToAiSlot9_50F710()
+/* 0x50F710 (cdecl, no arguments; ret 0; the script function DeactivateAllPlayerAIs): mov ecx, [0x65F01C] (the AI manager);
+   test ecx, ecx; je L; mov eax, [ecx]; jmp [eax+24h] (slot 9); L: ret. The rebuilt manager always exists. */
+void CC_CDECL S4R_ForwardToAiSlot9_50F710()
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "lea ecx, [_S4R_AIMainStorage]\n"
-        "test ecx, ecx\n"
-        "je L50F710_50F71F\n"
-        "mov eax, dword ptr [ecx]\n"
-        "jmp dword ptr [eax + 0x24]\n"
-        "L50F710_50F71F:\n"
-        "ret\n"
-        ".att_syntax\n");
+    game::ai::CAIMain::Instance().RemoveAllPlayers();
 }
 
 /* 0x5951D0 (cdecl, two arguments; ret 0; returns the out pointer): the original keeps eax = out and copies one dword when

@@ -3,7 +3,7 @@
  * @brief game::ecosector::FindSectorIdByKey (0x5098F0, cdecl; see EcoSectorKeyScan.hpp). The name is a guess.
  */
 
-#include "game/map/CTilingState.hpp"
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/ecosector/EcoSectorKeyScan.hpp"
 #include "game/map/CTiling.hpp"
@@ -13,14 +13,8 @@
 namespace game::ecosector {
 
 namespace {
-/* the sector pointers at 0x7798A4 (one per id; the registry's count is CEcoSectorManager::count, at 0x779898) */
-const uint32_t kSectorTableAddr = reinterpret_cast<uintptr_t>(game::ecosector::CEcoSectorManager::Instance().slots);
 /* the sector ids are below this (the table's bound: 4 * id + 0x14 below 0x10014) */
 constexpr uint32_t kSectorIdLimit = 0x4000u;
-/* the 20-byte records at 0x9040FC; table A (the tile id grid of pass 0, at 0x9A4124) is CTiling::TileIdGrid(0) */
-uint8_t *const kRecordBase = ::game::map::CTilingState::Instance().records + 4; /* 0x9040FC */
-constexpr uint32_t kRecordSize = 20u;
-
 } // namespace
 
 int FindSectorIdByKey(unsigned key, int prev)
@@ -38,7 +32,8 @@ int FindSectorIdByKey(unsigned key, int prev)
         if (static_cast<uint32_t>(id) >= kSectorIdLimit) {
             continue;
         }
-        const void *const sector = reinterpret_cast<void *const *>(static_cast<uintptr_t>(kSectorTableAddr))[id];
+        /* the sector pointers at 0x7798A4 */
+        const CEcoSector *const sector = CEcoSectorManager::Instance().slots[id];
         if (sector == nullptr) {
             continue;
         }
@@ -50,7 +45,7 @@ int FindSectorIdByKey(unsigned key, int prev)
         const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * stride +
                               (packed & 0xFFFFu);
         const uint16_t word = game::map::CTiling::TileIdGrid(0)[cell];
-        const uint32_t recordLow = *reinterpret_cast<const uint32_t *>(kRecordBase + kRecordSize * word) & 0xFFFFu;
+        const uint32_t recordLow = game::map::TileRecord::At(word).SectorDword() & 0xFFFFu; /* 0x9040FC + 20 * word */
         if (recordLow == static_cast<uint32_t>(key)) {
             return id;
         }

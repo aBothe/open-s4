@@ -21,6 +21,8 @@
  *   and CellProperty::SetRowTagByName (the rebuilt functions; the tag keeps its low byte).
  */
 
+#include "game/objects/ObjectBase.hpp"
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/CDarkTribe.hpp"
@@ -52,14 +54,8 @@ namespace {
 #define CELL_FLAG_MARK   0x80u
 
 /* the object fields of 0x4825E0 (guesses by use) */
-#define OBJECT_KIND_BYTE     0x0Au
-#define OBJECT_TYPE_WORD     0x0Cu
-#define OBJECT_POSITION      0x18u
-#define OBJECT_FLAGS_BYTE    0x20u
 
 /* the tables read by address (see the file comment) */
-#define SPIRAL_RECORD_SIZE    0x350u
-#define SPIRAL_RADIUS_OFFSET  0x38u
 
 
 /* the Lua state of the script manager (the global at 0x7792A0) */
@@ -101,12 +97,6 @@ uint8_t &CellFlags(game::map::MapCell &cell)
     return reinterpret_cast<uint8_t *>(&cell)[CELL_FLAGS_BYTE];
 }
 
-/* the byte and the signed byte at an address (the tables and the object fields) */
-uint8_t ByteAt(uintptr_t address)
-{
-    return *reinterpret_cast<const uint8_t *>(address);
-}
-
 /* the word at an address (the ring tables are read as words) */
 uint16_t WordAt(uintptr_t address)
 {
@@ -131,9 +121,9 @@ int CellIndex(int x, int y, int size)
 }
 
 /* the object of an id from the object table (CObjectList, one pointer per id) */
-uint8_t *ObjectOfId(int id)
+game::simulation::ObjectBase *ObjectOfId(int id)
 {
-    return reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[(unsigned)id]);
+    return game::simulation::CObjectList::Instance()[(unsigned)id];
 }
 
 /* the owner (a word a cell) of the cell index: the table at the pointer 0x9A4124 */
@@ -304,16 +294,16 @@ void CC_CDECL S4R_LuaCommand_4825E0(void)
     const int id = ArgInt(holder, 1);
     if (id <= 0 || id >= 0x10000)
         return;
-    uint8_t *obj = ObjectOfId(id);
-    if (obj == nullptr || obj[OBJECT_KIND_BYTE] != 8)
+    const game::simulation::ObjectBase *obj = ObjectOfId(id);
+    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8)
         return;
 
-    const uint32_t owner = obj[OBJECT_FLAGS_BYTE] & 0x0Fu;
-    const uint32_t e = 83u * owner + (uint32_t)*reinterpret_cast<const uint16_t *>(obj + OBJECT_TYPE_WORD);
-    const uint32_t radius = ByteAt(::game::buildings::BuildingInfoAddress() + SPIRAL_RECORD_SIZE * (uintptr_t)e + SPIRAL_RADIUS_OFFSET);
+    const uint32_t owner = obj->playerAndRace & 0x0Fu; /* the race */
+    const uint32_t e = 83u * owner + (uint32_t)obj->type;
+    const uint32_t radius = game::buildings::BuildingFootprint::At(e).maxReach;
     const int count = (int)(3u * radius * (radius + 1u) + 1u);
 
-    const uint32_t position = *reinterpret_cast<const uint32_t *>(obj + OBJECT_POSITION);
+    const uint32_t position = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const int x = (int)(position & 0xFFFFu);
     const int y = (int)(int16_t)(position >> 16);
 

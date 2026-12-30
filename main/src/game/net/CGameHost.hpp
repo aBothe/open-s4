@@ -67,6 +67,8 @@ public:
         QueueNode *next;     /* +0x00 */
         QueueNode *prev;     /* +0x04 */
         unsigned char event[0x20]; /* +0x08: a copy of the whole CEvn_Logic (0x57C0B0), with the logic event vtable */
+
+        engine::CEvn_Logic *Event() { return reinterpret_cast<engine::CEvn_Logic *>(event); }
     };
     QueueNode      *queueSentinel; /* +0x11C */
     uint32_t        queueCount;    /* +0x120 */

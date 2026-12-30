@@ -17,12 +17,9 @@ namespace game::statistics {
 /* 0x4B9020 (thiscall, two stack arguments; ret 8) */
 void CStatistic::CountEvent(int player, int kind)
 {
-    /* the count of the pair (player, kind): index = kind + player * 0x44A, the table at +4 */
-    int index = kind + player * 0x44A;
-    *(int *)((char *)this + 4 + index * 4) += 1;
-
-    /* the player's record: its total at +0x110 of the block (eventTotal), and the class counters (+0x224 and +0x228 of the block) */
+    /* the count of the pair (player, kind), the player's total and the class counters */
     StatisticPlayerRecord &rec = players[player];
+    rec.pairCounts[kind] += 1;
     rec.eventTotal += 1;
 
     switch (game::simulation::TypeByteTable::Entries()[kind]) {
@@ -46,10 +43,10 @@ void CStatistic::CountEvent(int player, int kind)
    not kept: its only caller, UncountSettler (0x4558A0), reads no value. Same index and class switch as CountEvent. */
 void game::statistics::CStatistic::UncountEvent(int player, int kind)
 {
-    /* the pair's count, index kind + player * 0x44A, goes down when above zero */
-    int32_t *pair = reinterpret_cast<int32_t *>(reinterpret_cast<char *>(this) + 4 + 4 * (kind + player * 0x44A));
-    if (*pair > 0)
-        *pair -= 1;
+    /* the pair's count goes down when above zero (signed) */
+    uint32_t &pair = players[player].pairCounts[kind];
+    if (static_cast<int32_t>(pair) > 0)
+        pair -= 1;
 
     /* the player's record: the total (+0x110 of the block) and the class counters go down when above zero; the compares are
        signed, as the original's, so the members (unsigned) are read through int32_t */

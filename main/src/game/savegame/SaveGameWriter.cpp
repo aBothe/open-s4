@@ -4,6 +4,8 @@
  * the free functions below are the hook entry points of the original's section and object writers and of the
  * CURRENT and WORLD parts.
  */
+#include "game/net/CGameHost.hpp"
+#include "game/net/CMessageStacks.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
@@ -129,7 +131,6 @@ bool SaveGameWriter::SaveWorld()
 }
 
 
-#define GF(T, off) (*(T *)(G + (off)))
 
 static void CopyNarrow(char *dst, unsigned cap, const char *src)
 {
@@ -163,8 +164,8 @@ void SaveGameWriter::SaveGeneral()
 {
     CGameChunkGeneral obj;
     obj.ClearFields();
-    char *G = reinterpret_cast<char *>(game::CGameSettings::Current());
-    const char *A = reinterpret_cast<const char *>(game::CGameType::Current());
+    const game::CGameSettings *settings = game::CGameSettings::Current();
+    const game::CGameType *gameType = game::CGameType::Current();
 
     /* the date, taken into the object's date field (26 bytes) */
     MsvcString date;
@@ -174,8 +175,8 @@ void SaveGameWriter::SaveGeneral()
 
     /* the flags: the game kind, the players and the add-ons */
     uint32_t flags = 8;
-    if (GF(uint8_t, 0x361)) {
-        int32_t v = GF(int32_t, 0x2B4);
+    if (settings->m_campaignMap) {
+        int32_t v = settings->m_campaign;
         if (v >= 5) {
             if (v < 0x0B)
                 flags = 0x10008;
@@ -198,55 +199,53 @@ void SaveGameWriter::SaveGeneral()
             i++;
         } while (i < n);
     }
-    if (GF(uint8_t, 0x4AF))
+    if (settings->m_4af)
         flags |= 0x80000;
-    if (GF(uint8_t, 0x4B0))
+    if (settings->m_4b0)
         flags |= 0x100000;
-    if (GF(uint8_t, 0x4B1))
+    if (settings->m_4b1)
         flags |= 0x200000;
     obj.flags = flags;
 
-    obj.campaign = GF(uint32_t, 0x2B4);
-    obj.mission = GF(uint32_t, 0x2B8);
-    obj.kind = GF(uint32_t, 0x290);
+    obj.campaign = settings->m_campaign;
+    obj.mission = settings->m_mission;
+    obj.kind = settings->m_gameMode;
     obj.f14 = util::SAppGlobals::VersionMajor();
     obj.f18 = util::SAppGlobals::VersionMinor();
     obj.f1c = util::SAppGlobals::VersionBuild();
-    obj.f20 = *(const uint32_t *)(A + 8);
+    obj.f20 = gameType->mapSize;
 
-    CopyWide(obj.name, 32, GF(const wchar_t *, 0x04));
-    CopyNarrow(obj.text, sizeof obj.text, GF(const char *, 0x14));
-    obj.f180 = GF(uint32_t, 0x58);
+    CopyWide(obj.name, 32, reinterpret_cast<const wchar_t *>(settings->m_name.ptr));
+    CopyNarrow(obj.text, sizeof obj.text, settings->m_mapFile.ptr);
+    obj.f180 = settings->m_sessionPlayerCount;
     obj.count = (uint32_t)n;
 
     for (int k = 0; k < 8; k++) {
         GeneralEntry *e = &obj.entries[k];
-        e->tag = *(const uint32_t *)(G + 0x5C + 4 * k);
-        CopyWide(e->text, 32, *(const wchar_t *const *)(G + 0x384 + 0x10 * k));
-        e->d44 = *(const uint32_t *)(G + 0x134 + 4 * k);
-        e->d48 = *(const uint32_t *)(G + 0xEC + 4 * k);
-        e->d4c = *(const uint32_t *)(G + 0x110 + 4 * k);
-        e->b50 = *(const uint8_t *)(G + 0x80 + 4 * k);
+        e->tag = settings->m_playerType[k];
+        CopyWide(e->text, 32, reinterpret_cast<const wchar_t *>(settings->m_playerName[k].ptr));
+        e->d44 = settings->m_slot[k];
+        e->d48 = settings->m_startX[k];
+        e->d4c = settings->m_startY[k];
+        e->b50 = static_cast<uint8_t>(settings->m_team[k]);
     }
 
-    obj.f428 = GF(uint32_t, 0x4A0);
-    obj.f84c = GF(uint32_t, 0x27C);
+    obj.f428 = settings->m_dbGameId;
+    obj.f84c = settings->timeDelayMs;
     /* 0x4E6FD8-0x4E6FF9: the getter 0x57A2E0 (mov eax,[ecx+0x14]; mov eax,[eax+0x654]) is called with ECX =
      * [g_pNetGame+8] (the CGameHost), not with the game type object */
-    const char *netGame = reinterpret_cast<const char *>(game::net::CNetGame::Current());
-    const char *host = *(const char *const *)(netGame + 8);
-    obj.f848 = *(const uint32_t *)(*(const char *const *)(host + 0x14) + 0x654);
-    obj.f838 = A[0x34] == 0 ? 0xFFFFFFFFu : *(const uint32_t *)(A + 0x38);
-    obj.b83c = GF(uint8_t, 0x4A5);
-    obj.b83d = GF(uint8_t, 0x4A6);
-    obj.b844 = GF(uint8_t, 0x4AC);
-    *(uint32_t *)&obj.misc82d[0] = GF(uint32_t, 0x2D4);
-    *(uint16_t *)&obj.misc82d[4] = GF(uint16_t, 0x2D8);
-    obj.misc82d[6] = GF(uint8_t, 0x2DA);
-    obj.b834 = GF(uint8_t, 0x30C);
+    obj.f848 = game::net::CNetGame::Current()->host->stacks->tick654;
+    obj.f838 = gameType->settingsFlag34 == 0 ? 0xFFFFFFFFu : static_cast<uint32_t>(gameType->settingsInt38);
+    obj.b83c = settings->m_localPlayerIndex;
+    obj.b83d = settings->isHost;
+    obj.b844 = settings->m_usePlayerName2;
+    *(uint32_t *)&obj.misc82d[0] = settings->m_2d4;
+    *(uint16_t *)&obj.misc82d[4] = settings->m_2d8;
+    obj.misc82d[6] = settings->m_2da;
+    obj.b834 = settings->m_30c;
     obj.b82c = 7;
-    obj.f850 = *(const uint32_t *)(A + 0x2C);
-    obj.f854 = *(const uint32_t *)(A + 0x30);
+    obj.f850 = gameType->random.seed;
+    obj.f854 = gameType->random.counter;
     CopyNarrow(obj.dir, sizeof obj.dir, ::game::savegame::SaveGameWriter::Dialog23ExtraText());
 
     S4R_CGameChunkGeneral_Crc(&obj);

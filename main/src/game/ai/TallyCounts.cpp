@@ -11,21 +11,10 @@ namespace game::ai {
 
 namespace {
 
-/* the x87 instructions of 0x50DEB0 (fild; fsqrt), then _ftol truncates st(0) to eax and pops it */
-#define TALLY_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory"
-
-/* 0x50DEB0: fild dword [value]; fsqrt; call _ftol (the original's sequence; the square root of an int is truncated) */
+/* 0x50DEB0: fild dword [value]; fsqrt; call _ftol (the square root of an int, rounded toward zero and truncated) */
 int32_t SquareRootTruncated(int32_t value)
 {
-    int32_t result;
-    __asm__ volatile("fildl  %[value]\n\t"
-                     "fsqrt\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[result]\n\t"
-                     : [result] "=m"(result)
-                     : [value] "m"(value), [ftol] "m"(kFtol)
-                     : TALLY_X87_CLOBBERS);
-    return result;
+    return util::TruncateToInt(static_cast<float>(__builtin_sqrt(static_cast<double>(value))));
 }
 
 }

@@ -35,7 +35,8 @@ struct VehicleTypeData {
     uint32_t delay4C;        /* +0x4C: added to the tick by SetField70 */
     uint32_t ownerRef50;     /* +0x50: the reference FindOwnedNeighbour matches */
     uint32_t ammoCapacity54; /* +0x54: the cap of CVehicle::ammoCount */
-    uint8_t  pad58[0x5C - 0x58];
+    uint8_t  present58;      /* +0x58: set to 1 by CVehicleInfoMgr::Init for each record it fills (the name is a guess) */
+    uint8_t  pad59[0x5C - 0x59];
 
     /* the type table at 0x7320C8 (92-byte records; index = word0C + 6 * race). Guess: the table is filled by CVehicleInfoMgr::Init. */
     static VehicleTypeData &At(uint32_t index) { alignas(4) static uint8_t storage[0xAC8]; return reinterpret_cast<VehicleTypeData *>(storage)[index]; }

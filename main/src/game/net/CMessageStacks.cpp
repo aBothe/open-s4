@@ -15,31 +15,20 @@ using engine::CEvn_Logic;
 using game::net::CMessageStack;
 using game::net::CMessageStacks;
 
-/* the x87 helpers of the original: _CIpow (0x5B060A, no C++ equivalent is used: the chain is repeated instruction by
- * instruction) and _ftol (util/Ftol.hpp). The global 0x66480C is the int that static_cast<unsigned>(::game::net::CMessageStacks::SyncPlayerMask()) names (CStateGame.hpp). */
-/* 0x6042F0: the double that the channel count is raised with (the name is a guess from the use) */
-static const double &ChannelPowBase() { static const double value = 0x1p+1; /* 2 */ return value; }
-#define X87_FADDP_ST1 ".byte 0xDE, 0xC1\n\t" /* faddp st(1), st: st(1) = st(1) + st(0), pop */
-#define X87_CLOBBERS  "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
+/* the global 0x66480C is the int that static_cast<unsigned>(::game::net::CMessageStacks::SyncPlayerMask()) names
+ * (CStateGame.hpp). */
 
 // Origin (inferred): compiler-generated from ordinary C++: CRT _CIpow call, fild/faddp, _ftol in Construct (0x57DCF0)
 // Float to int: _ftol truncation
-/* the rows of Construct: (int)(_CIpow(the int at 0x66480C, 2.0) + (2 * reserved + 1)), truncated by _ftol; 1 becomes 2.
- * The x87 order is the original's: fild, fld, call _CIpow, fild of the integer, faddp, call _ftol (it pops). */
+/* the rows of Construct: (int)(_CIpow(the int at 0x66480C, 2.0) + (2 * reserved + 1)); 1 becomes 2.
+ *   fild [0x66480C]; fld qword [2.0]; call _CIpow; fild [2 * reserved + 1]; faddp st(1), st; call _ftol
+ * The square is a multiplication here: the same as _CIpow up to a mask of 4096 (the mask holds a few player bits). */
 static int ChannelCount(int reserved)
 {
-    const int32_t scratch = static_cast<int32_t>(static_cast<uint32_t>(reserved) * 2u + 1u);
-    int32_t       rows;
-    __asm__ volatile("fildl  %[g]\n\t"
-                     "fldl   %[two]\n\t"
-                     "calll  *%[pow]\n\t"
-                     "fildl  %[t]\n\t" X87_FADDP_ST1
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[rows]\n\t"
-                     : [rows] "=m"(rows)
-                     : [g] "m"(::game::net::CMessageStacks::SyncPlayerMask()), [two] "m"(ChannelPowBase()),
-                       [t] "m"(scratch), [pow] "m"(kCIpow), [ftol] "m"(kFtol)
-                     : X87_CLOBBERS);
+    const int32_t odd    = static_cast<int32_t>(static_cast<uint32_t>(reserved) * 2u + 1u);
+    const double  mask   = ::game::net::CMessageStacks::SyncPlayerMask();
+    const float   square = static_cast<float>(mask * mask);
+    const int32_t rows   = util::TruncateToInt(static_cast<float>(static_cast<double>(odd) + square));
     return rows == 1 ? 2 : rows;
 }
 
@@ -71,7 +60,7 @@ bool CMessageStacks::MakeStacks()
             *At(channel, player) = made;
         }
     }
-    return reinterpret_cast<uintptr_t>(this) + 0x14 != 0;
+    return reinterpret_cast<uintptr_t>(stacks) != 0;
 }
 
 /* 0x57DF40 (thiscall, one stack argument: the event; ret 4). The event's tick is its extra word (+0x10) and its message number is the

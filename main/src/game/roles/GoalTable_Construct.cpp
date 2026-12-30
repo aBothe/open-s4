@@ -100,7 +100,7 @@ GoalTable *ConstructGoalTable(GoalTable *self)
             uint32_t *row0 = GoalTableCell(self, 0, index);
             uint32_t *target = GoalTableCell(self, kind, index);
             if (lookup != 0 && *row0 == 0) {
-                void *list = GoalTableNewList();
+                game::tasks::EntityTaskList *list = GoalTableNewList();
                 *target = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(list));
                 if (list != nullptr) {
                     GoalTableEraseAll(list);
@@ -121,7 +121,7 @@ GoalTable *ConstructGoalTable(GoalTable *self)
             uint32_t *row0 = GoalTableCell(self, 0, kTableBWordBase + index);
             uint32_t *target = GoalTableCell(self, kind, kTableBWordBase + index);
             if (lookup != 0 && *row0 == 0) {
-                void *list = GoalTableNewList();
+                game::tasks::EntityTaskList *list = GoalTableNewList();
                 *target = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(list));
                 if (list != nullptr) {
                     GoalTableEraseAll(list);

@@ -21,6 +21,7 @@
  *   0x4ED430  ShowHtml: open a file or URL with the shell (in the same source file)
  *   0x4EE380  ReadMapFileChecksum: LoadMap's map part without the settings (no caller)
  */
+#include "game/CMapGeneratorHost.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "util/GameHeap.hpp"
@@ -557,7 +558,9 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         }
         m_campaignMap = 0;
         m_editorMap   = 0;
-        m_mapSize     = *(int *)(hdr + 0xC);
+        /* chunk 0xDC: the generator's sub-block (CMapGeneratorHost::WriteBlocks saves it) */
+        const ::CMapGeneratorHost::PreviewInfo *const info = reinterpret_cast<const ::CMapGeneratorHost::PreviewInfo *>(hdr);
+        m_mapSize     = info->mapSize;
         m_startResourceLevel = ::game::StartResourceLevel::Few;
         m_mapData24   = 1;
         m_30c         = 1;
@@ -568,13 +571,13 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         m_tipsText.Assign("");
         m_title.Assign("");
         m_setupCount  = 1;
-        m_playerCount = *(int *)(hdr + 0x10);
+        m_playerCount = info->players;
         m_316 = m_317 = m_318 = m_315 = 1;
         for (int i = 0; i < m_playerCount; i++) {
             m_isComputerSlot[i] = 0;
             m_race[i]           = 5;
-            m_startX[i]            = *(int *)(hdr + 0x18 + 4 * i);
-            m_startY[i]            = *(int *)(hdr + 0x3C + 4 * i);
+            m_startX[i]            = info->tableA[1 + i];
+            m_startY[i]            = info->tableB[1 + i];
             m_team[i]           = i;
             m_isFreeSlot[i]            = 1;
             m_isRandomRace[i]            = 1;
@@ -961,7 +964,7 @@ bool CC_STDCALL S4R_CGameSettings_ByteRepeatsBefore(int n)
  */
 void CC_THISCALL S4R_RandomizeRaces(void *self)
 {
-    if (!*((char *)self + 0x41C4))
+    if (!static_cast<game::states::lobby::CStateLobbyGameSettings *>(self)->m_41c4)
         return;
     CGameSettings::ResolveRandomRaces();
 }

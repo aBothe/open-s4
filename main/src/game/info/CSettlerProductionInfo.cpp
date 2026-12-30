@@ -34,63 +34,54 @@ void CSettlerProductionInfo::ConstructInstance() {
 }
 
 
-namespace {
-
-uint32_t &DwordAt(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
-
-} /* namespace */
-
 /* 0x457620 (see the header). The getters are the rebuilt S4R_CEcoSector_Word24 (0x49A900), S4R_EntryLookup49BEB0 (0x49BEB0) and
    S4R_EntryChainSum49A960 (0x49A960). */
 uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_t flag)
 {
     static const uint32_t kKeys[5] = {0x30u, 0x32u, 0x31u, 0x2Eu, 0x2Fu};
-    uint8_t *const r = reinterpret_cast<uint8_t *>(record);
-    void *const vtable = *reinterpret_cast<void *const *>(r);
-    ((void (CC_THISCALL *)(void *))reinterpret_cast<void *const *>(vtable)[0])(r);
+    record->Reset();
 
     const uint32_t index = S4R_FindOwnedObjectAtCursor458000();
     bool owned = false;
-    uint8_t *object = nullptr;
+    game::ecosector::CEcoSector *object = nullptr;
     if (index != 0) {
-        object = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[index]);
-        owned = static_cast<uint32_t>(object[0x12]) == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
+        object = reinterpret_cast<game::ecosector::CEcoSector *>(game::ecosector::CEcoSectorManager::Instance().slots[index]);
+        owned = static_cast<uint32_t>(object->owner) == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     }
 
     if (owned) {
         const uint32_t player = game::CPlayerManager::LocalPlayer();
-        const uint32_t word20 = *reinterpret_cast<const uint16_t *>(object + 0x20);
+        const uint32_t word20 = object->word20;
         const int32_t diff = static_cast<int32_t>(
-            static_cast<uint32_t>(S4R_CEcoSector_Word24(reinterpret_cast<game::ecosector::CEcoSector *>(object), 1)) - word20);
-        DwordAt(r, 0x98) = diff > 0 ? static_cast<uint32_t>(diff) : 0u;
+            static_cast<uint32_t>(S4R_CEcoSector_Word24(object, 1)) - word20);
+        record->total = diff > 0 ? diff : 0;
 
-        const uint32_t a = 67u * player + 0x262u;
         const uint32_t c = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
         for (uint32_t i = 0; i < 5; ++i) {
-            uint8_t *const block = r + 8u + 0x18u * i;
+            CSettlerProductionInfo::Record &row = record->records[i];
             const uint32_t key = kKeys[i];
-            DwordAt(block, 0x00) = key;
-            DwordAt(block, 0x04) = *reinterpret_cast<const uint32_t *>(reinterpret_cast<uintptr_t>(&game::simulation::CSettlers::Instance()) + 4u * (a + key));
-            DwordAt(block, 0x08) = static_cast<uint32_t>(S4R_EntryLookup49BEB0(object, key));
+            row.kind = static_cast<int32_t>(key);
+            row.value1 = static_cast<int32_t>(game::simulation::CSettlers::Instance().grids[1][67u * player + key]);
+            row.value2 = static_cast<int32_t>(S4R_EntryLookup49BEB0(reinterpret_cast<uint8_t *>(object), key));
             const uint32_t kind = game::roles::SettlerTypeEntry::At(key + 70u * c).sectorGoal;
-            const int32_t sum = static_cast<int32_t>(S4R_EntryChainSum49A960(object, kind));
-            block[0x0C] = sum > 0 ? 1 : 0;
-            DwordAt(block, 0x10) = static_cast<uint32_t>(sum);
+            const int32_t sum = static_cast<int32_t>(S4R_EntryChainSum49A960(reinterpret_cast<uint8_t *>(object), kind));
+            row.flag = sum > 0 ? 1 : 0;
+            row.value3 = sum;
         }
-        r[0x9C] = 1;
+        record->buttonsEnabled = 1;
     } else {
-        DwordAt(r, 0x98) = 0;
+        record->total = 0;
         for (uint32_t i = 0; i < 5; ++i) {
-            r[0x14u + 0x18u * i] = 0;
-            r[0x15u + 0x18u * i] = 0;
+            record->records[i].flag = 0;
+            record->records[i].pad0D[0] = 0;
         }
-        r[0x9C] = 0;
+        record->buttonsEnabled = 0;
     }
-    DwordAt(r, 0x04) = 0x1E;
+    record->firstDword = 0x1E;
 
     const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
-    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     uint32_t result = 0;
     if (events != nullptr) {
         result = events->SendAMessage(ev) ? 1u : 0u;

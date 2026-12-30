@@ -56,7 +56,7 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/CGameClock.hpp"
 #include "game/map/CellObjectRecord.hpp"
-#include "game/ecosector/CEcoManager.hpp"
+#include "game/ecosector/EcoBuildingTable.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/BlockList.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -168,7 +168,7 @@ uint32_t CAIDarkTribe::FindBuildCell()
 
     const int32_t x0 = static_cast<int32_t>((v & 0xFFFFu) << 4);
     const int32_t y0 = (static_cast<int32_t>(v) >> 12) & ~0xF;
-    const uint8_t *const step = game::ecosector::CEcoManager::Singleton()->TableEntry(3, 0x31);
+    const game::ecosector::EcoBuildingTable::Entry *const step = game::ecosector::EcoBuildingTable::Singleton()->TableEntry(3, 0x31);
 
     for (int32_t y = y0; y < y0 + 16; ++y) {
         int32_t x = x0;
@@ -176,7 +176,7 @@ uint32_t CAIDarkTribe::FindBuildCell()
             const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
             const uint32_t b = game::map::Landscape::Get().LevelBytes()[width * y + x];
             if (((b & 0xF0) == 0x70 && (b & 0xF) != 0) || ((b & 0xF0) == 0x60 && (b & 0xF) != 0)) {
-                x -= static_cast<int8_t>(*step);
+                x -= step->minDx;
             } else if (game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector() == sector) {
                 if (game::buildings::CBuildingLists::Instance().FindSite427610(
                         x, y, *reinterpret_cast<const int32_t *>(&player), 0x31, 0) > game::buildings::LevellingRating::None) {

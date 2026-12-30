@@ -3,6 +3,7 @@
  * Not ported: the other cases and the switch itself. The listener at 0x7B93D4 has no class yet; its vtable slot 2 takes
  * the event. The flags 0x7B8D58 and 0x6556E0 have no owner yet (names from their use, see below). */
 
+#include "engine/CEvn_Window.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "s4.h"
@@ -76,15 +77,14 @@ void AssignQuestionMarks(msvc6::MsvcString &text)
     text.Assign(kQuestionMarks, 3);
 }
 
-/* the wParam of the event (+0x08) and the window handle (+0x18; the event record is longer than CEvn_Event, its class is
- * not named yet) */
+/* the wParam of the event and the window handle of a window event */
 uint32_t EventWParam(const uint8_t *event)
 {
     return reinterpret_cast<const ::engine::CEvn_Event *>(event)->wParam;
 }
 HWND EventWindow(const uint8_t *event)
 {
-    return *reinterpret_cast<const HWND *>(event + 0x18);
+    return static_cast<HWND>(static_cast<const ::engine::CEvn_Window *>(reinterpret_cast<const ::engine::CEvn_Event *>(event))->hwnd);
 }
 
 /* a RECT of GetClientRect / GetWindowRect with all four edges zero */

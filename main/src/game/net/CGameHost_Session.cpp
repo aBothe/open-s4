@@ -91,34 +91,15 @@ static_assert(sizeof(kSendHandlers) / sizeof(kSendHandlers[0]) == 68, "68 insert
 
 // Origin (inferred): compiler-generated from ordinary C++: fild/fidiv and fcom with fnstsw in CGameHost::Poll (0x574970)
 // Float to int: none
-/* the ratio test of Poll in x87, as the original: 0 when sum / samples < 3.0, else 1 when the ratio is at most `limit`,
- * else 2 */
+/* the ratio test of Poll: 0 when sum / samples < 3.0 (or unordered), else 1 when the ratio is at most `limit`, else 2.
+ *   fild [sum]; fidiv [samples]; fcom [3.0]; fnstsw ax; test ah,1; je L1; fstp st(0); result 0
+ *   L1: fild [limit]; fxch st(1); fcompp; fnstsw ax; test ah,0x41; result 2 when zero, else 1 */
 int JudgeRatio(const int32_t *sum, int32_t samples, int32_t limit)
 {
-    int32_t result;
-    __asm__ volatile("fildl  %[sum]\n\t"
-                     "fidivl %[samples]\n\t"
-                     "fcoms  %[three]\n\t"
-                     "fnstsw %%ax\n\t"
-                     "testb  $1, %%ah\n\t"
-                     "je     1f\n\t"
-                     "fstp   %%st(0)\n\t"
-                     "movl   $0, %[result]\n\t"
-                     "jmp    3f\n"
-                     "1:\n\t"
-                     "fildl  %[limit]\n\t"
-                     "fxch   %%st(1)\n\t"
-                     "fcompp\n\t"
-                     "fnstsw %%ax\n\t"
-                     "movl   $2, %[result]\n\t"
-                     "testb  $0x41, %%ah\n\t"
-                     "je     3f\n\t"
-                     "movl   $1, %[result]\n"
-                     "3:\n\t"
-                     : [result] "=m"(result)
-                     : [sum] "m"(*sum), [samples] "m"(samples), [limit] "m"(limit), [three] "m"(CGameHost::RatioThreshold())
-                     : "eax", "st", "st(1)", "memory", "cc");
-    return result;
+    const float ratio = static_cast<float>(static_cast<double>(*sum) / static_cast<double>(samples));
+    if (!(ratio >= CGameHost::RatioThreshold()))
+        return 0;
+    return static_cast<double>(ratio) > static_cast<double>(limit) ? 2 : 1;
 }
 
 } // namespace
@@ -352,21 +333,21 @@ bool CGameHost::FlushEventQueue()
     uint8_t *dest = packet.events;
     while (queueCount != 0) {
         QueueNode *const node = queueSentinel->next;
-        CEvn_Logic *const ev  = reinterpret_cast<CEvn_Logic *>(node->event);
+        CEvn_Logic *const ev  = node->Event();
         if (ev->logic18) {
-            if (reinterpret_cast<uintptr_t>(dest) + ev->logic1c >= reinterpret_cast<uintptr_t>(this) + 0x4E4)
+            if (reinterpret_cast<uintptr_t>(dest) + ev->logic1c >= reinterpret_cast<uintptr_t>(packet.events) + (0x4E4 - 0x12F))
                 break;
             if (n == 0xF)
                 break;
         }
         ev->extra = packet.tick;
         stacks->AddEvent(ev);
-        node->event[0x1E] = 0;
-        node->event[0x1F] = 0;
-        node->event[0x14] = 0;
-        node->event[0x15] = 0;
-        node->event[0x16] = 0;
-        node->event[0x17] = 0;
+        ev->player = 0;
+        ev->pad1f = 0;
+        ev->handled = 0;
+        ev->pad15[0] = 0;
+        ev->pad15[1] = 0;
+        ev->pad15[2] = 0;
         __builtin_memcpy(dest, node->event, 0x20);
         dest += 0x20;
         const void *const data = reinterpret_cast<const void *>(static_cast<uintptr_t>(ev->logic18));

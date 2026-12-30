@@ -33,19 +33,11 @@ void CSpecialistsInfo::ConstructInstance() {
 }
 
 
-namespace {
-
-uint32_t &DwordAtSp(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
-
-} /* namespace */
-
-/* 0x457BC0 (see the header). The block offset per type (the jump table at 0x457D30): 0x2E: +0x20, 0x2F: +0x2C, 0x30: +0x38,
-   0x31: +0x14, 0x32: +8; other types add nothing. */
+/* 0x457BC0 (see the header). The row of rows[] per type (the jump table at 0x457D30): 0x2E: 2, 0x2F: 3, 0x30: 4,
+   0x31: 1, 0x32: 0; other types add nothing. */
 uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
 {
-    uint8_t *const r = reinterpret_cast<uint8_t *>(record);
-    void *const vtable = *reinterpret_cast<void *const *>(r);
-    ((void (CC_THISCALL *)(void *))reinterpret_cast<void *const *>(vtable)[0])(r);
+    record->Reset();
 
     const msvc6::Vector<uint16_t> &selection = game::CInputProcessor::Instance().selectedIds;
     const uint16_t *const ids = selection.first;
@@ -60,33 +52,33 @@ uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
             continue;
         }
         const uint32_t type = object->type;
-        uint32_t offset = 0;
+        uint32_t index = 0;
         switch (object->settlerKind) {
-        case SettlerKind::Saboteur: offset = 0x20u; break;
-        case SettlerKind::Pioneer: offset = 0x2Cu; break;
-        case SettlerKind::Thief: offset = 0x38u; break;
-        case SettlerKind::Geologist: offset = 0x14u; break;
-        case SettlerKind::Gardener: offset = 0x08u; break;
+        case SettlerKind::Saboteur: index = 2; break;
+        case SettlerKind::Pioneer: index = 3; break;
+        case SettlerKind::Thief: index = 4; break;
+        case SettlerKind::Geologist: index = 1; break;
+        case SettlerKind::Gardener: index = 0; break;
         default: continue;
         }
-        uint8_t *const block = r + offset;
+        game::GuiPercentRow &row = record->rows[index];
         const game::RaceKind edi = object->Race();
         const uint32_t cap = game::roles::SettlerTypeEntry::At(type + 70u * static_cast<unsigned>(edi)).maxHealth;
         uint32_t amount = object->health;
         if (amount > cap) {
             amount = cap;
         }
-        DwordAtSp(block, 0x00) += amount;
-        DwordAtSp(block, 0x04) += cap - amount;
-        DwordAtSp(block, 0x08) += 1u;
+        row.part = static_cast<int32_t>(static_cast<uint32_t>(row.part) + amount);
+        row.rest = static_cast<int32_t>(static_cast<uint32_t>(row.rest) + (cap - amount));
+        row.count = static_cast<int32_t>(static_cast<uint32_t>(row.count) + 1u);
     }
 
-    DwordAtSp(r, 0x04) = 0x13;
+    record->firstDword = 0x13;
 
     /* the flag is 0 when the input processor opens the panel and 1 in the periodic refresh of CLogic::Update */
     const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
-    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     uint32_t result = 0;
     if (events != nullptr) {
         result = events->SendAMessage(ev) ? 1u : 0u;

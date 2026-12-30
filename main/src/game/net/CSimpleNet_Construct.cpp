@@ -31,8 +31,9 @@ constexpr uint32_t kResendListSentinelBytes = 0x81C;
 void *NewSelfLinkedNode(uint32_t bytes)
 {
     void *node = msvc6::OperatorNew(bytes);
-    *static_cast<void **>(node) = node;
-    *reinterpret_cast<void **>(static_cast<uint8_t *>(node) + 4) = node;
+    game::net::CSimpleNet::NodeLinks *const links = static_cast<game::net::CSimpleNet::NodeLinks *>(node);
+    links->next = links;
+    links->prev = links;
     return node;
 }
 

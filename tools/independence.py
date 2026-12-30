@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Counts what S4Rebuild.exe and its sources still take from S4_Main.exe (docs/independence.md).
 
-usage: independence.py <S4_Main.exe 2.50.1516> [--dll build/S4Rebuild.exe] [--list category] [--check] [--update]
+usage: independence.py <S4_Main.exe 2.50.1516> [--dll build/S4Rebuild-checks.exe] [--list category] [--check] [--update]
 
 The DLL is the measure. A fixed address of the exe is a dword inside the exe's image that has no base relocation: the
 DLL's own addresses have one. Instruction immediates and displacements of the DLL's code and the aligned dwords of its
@@ -73,7 +73,7 @@ EXCLUDED = {
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("exe")
-parser.add_argument("--dll", default=os.path.join(ROOT, "build", "S4Rebuild.exe"))
+parser.add_argument("--dll", default=os.path.join(ROOT, "build", "S4Rebuild-checks.exe"))
 parser.add_argument("--list", choices=CATEGORIES + ("unhooked",))
 parser.add_argument("--runs", action="store_true", help="show the tables of the DLL's data that hold many exe addresses")
 parser.add_argument("--check", action="store_true")

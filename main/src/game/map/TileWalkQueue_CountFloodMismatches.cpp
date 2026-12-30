@@ -57,10 +57,9 @@ void ClassMasks(uint32_t recordClass, uint32_t &maskA, uint32_t &maskB)
     }
 }
 
-/* the link at index j of the list: a word from +4 on, after the count byte at +0 */
-uint32_t LinkWord(const uint8_t *links, uint32_t j)
+uint32_t LinkWord(const TileLinkList *links, uint32_t j)
 {
-    return *reinterpret_cast<const uint16_t *>(links + 4 + 2 * j);
+    return links->entries[j];
 }
 
 } // namespace
@@ -86,11 +85,11 @@ int32_t TileWalkQueue::CountFloodMismatches(uint32_t recordIndex, uint32_t value
     set->Reset(0);
     TileWalkQueue::FloodFill(set, (flags >> 27) & 1u, record.RawPosition());
 
-    const uint8_t *const links = record.Links();
-    const uint32_t linkCount = links[0];
+    const TileLinkList *const links = record.Links();
+    const uint32_t linkCount = links->count;
 
     /* the ids of the flood against the links of the record */
-    const uint32_t *const ids = reinterpret_cast<const uint32_t *>(setStorage + 8);
+    const uint32_t *const ids = set->ids_;
     for (int32_t i = 0; i < static_cast<int32_t>(set->count_); ++i)
     {
         const uint32_t id = ids[i];

@@ -1,4 +1,4 @@
-# usage: python -I tools\test\emu\panel_diff.py [S4_Main.exe] [build\S4Rebuild.exe] [-j workers]
+# usage: python -I tools\test\emu\panel_diff.py [S4_Main.exe] [build\S4Rebuild-checks.exe] [-j workers]
 # Differential test of the building roles' slot 22 (they fill the selection panel's info record and send its event) in a CPU
 # emulator (no game is started; needs pefile and unicorn). Each runs on a fake building and role with random fields, once as
 # the original and once with its kHooks entry patched in. The runs are compared by the virtual calls, the sent event and

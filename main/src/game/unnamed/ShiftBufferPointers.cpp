@@ -2,17 +2,9 @@
  * @file ShiftBufferPointers.cpp
  * @brief game::unnamed::ShiftBufferPointers (ShiftBufferPointers.hpp): moves three buffer end pointers of an object.
  */
+#include "game/unowned/UnownedObject49B660.hpp"
 #include "s4.h"
 #include "game/unnamed/ShiftBufferPointers.hpp"
-
-namespace {
-
-uint32_t &DwordAt(void *self, uintptr_t offset)
-{
-    return *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + offset);
-}
-
-} /* namespace */
 
 namespace game::unnamed {
 
@@ -20,10 +12,11 @@ namespace game::unnamed {
  * comparisons are with it), so it never runs; the blocks then only move the end pointers. */
 uint32_t ShiftBufferPointers(void *self)
 {
-    DwordAt(self, 0x1B0) = DwordAt(self, 0x1AC);
-    DwordAt(self, 0x1C0) = DwordAt(self, 0x1BC);
-    const uint32_t oldBlockEnd = DwordAt(self, 0x1D0);
-    DwordAt(self, 0x1D0) = DwordAt(self, 0x1CC);
+    ::game::unowned::UnownedObject49B660 *object = static_cast<::game::unowned::UnownedObject49B660 *>(self);
+    object->target0 = object->end0;
+    object->target1 = object->end1;
+    const uint32_t oldBlockEnd = object->target2;
+    object->target2 = object->end2;
     return oldBlockEnd;
 }
 

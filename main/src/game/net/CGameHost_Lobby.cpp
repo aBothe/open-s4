@@ -26,7 +26,7 @@
 bool game::net::CGameHost::OnClearListBAndPushState(const void *)
 {
     void *const sentinel = listBHead;
-    void       *node = static_cast<void **>(sentinel)[0];
+    void       *node = static_cast<ListBNode *>(sentinel)->next;
     while (node != sentinel) {
         void *next = nullptr;
         EraseListBNode(&next, node);

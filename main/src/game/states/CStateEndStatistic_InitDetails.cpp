@@ -64,16 +64,9 @@ const float &ThousandthFactor() { static const float factor = 0.001f; return fac
  * SecondsOfTicks (CStateEndStatistic_Statistic.cpp) */
 uint32_t SecondsOfTicks(uint32_t ticks)
 {
-    const uint64_t milliseconds = (uint32_t)(ticks * 71u);
-    uint32_t low, high;
-    void *ftol = kFtol;
-    __asm__ __volatile__("fildq %3\n\t"
-                         "fmuls %4\n\t"
-                         "call *%2"
-                         : "=a"(low), "=d"(high), "+c"(ftol)
-                         : "m"(milliseconds), "m"(ThousandthFactor())
-                         : "cc", "memory");
-    return low;
+    /* fild qword [milliseconds]; fmul dword [0.001]; call _ftol (eax) */
+    const uint32_t milliseconds = ticks * 71u;
+    return static_cast<uint32_t>(util::TruncateToInt(static_cast<float>(static_cast<double>(milliseconds) * ThousandthFactor())));
 }
 
 /* the writer of the rows: the next row index (the original's ebp) and the number as text */

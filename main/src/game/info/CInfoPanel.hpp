@@ -12,14 +12,13 @@ namespace game::info {
 
 class CInfoPanel {
 public:
-    /* 0x007943A0: the count of the entries (signed), read on every pass of the info panel */
-    static int32_t &EntryCount() { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::Instance()) + 0x8u)); }
-    /* 0x007943A8 + 8i: the kind of entry i (the first dword of its pair; the low word goes into the event 0x13A4) */
-    static int32_t &EntryKind(uint32_t index) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::Instance()) + 0x10u) + 8u * index); }
+    /* 0x007943A0 (CGoodDistributionInfo::count): the count of the entries (signed), read on every pass of the info panel */
+    static int32_t &EntryCount() { return ::game::info::CGoodDistributionInfo::Instance().count; }
+    /* 0x007943A8 + 8i: the kind of entry i (the first dword of its pair, the upper word included; the low word goes into the event
+       0x13A4). Not range checked. */
+    static int32_t &EntryKind(uint32_t index) { return reinterpret_cast<int32_t &>((::game::info::CGoodDistributionInfo::Instance().entries + 0)[index].building); }
     /* 0x007943AC + 8i: the value of entry i (the second dword of its pair; the slider of the entry shows it) */
-    static int32_t &EntryValue(uint32_t index) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::Instance()) + 0x14u) + 8u * index); }
-    /* +0x793FC0 (guess): a table of 16-byte records; bytes +0, +1 and +2 of a record are read as signed values. */
-    static inline const uint32_t kRecordTable = (reinterpret_cast<uintptr_t>(::game::info::SBuildingMenu::s_storage) + 0x18u);
+    static int32_t &EntryValue(uint32_t index) { return (::game::info::CGoodDistributionInfo::Instance().entries + 0)[index].priority; }
 
     /* 0x554A50, 0x555E70, 0x557D70, 0x559270, 0x55A5C0 all call this (cdecl, index and blank as the arguments of their thunks):
        three signed bytes of record 'index' (all zero when blank is set) are written as "%u" into the controls
@@ -39,8 +38,8 @@ public:
        of the text table, and controls 0x29E and 0x29F get the fixed buffers 0x661720 and 0x66171C. */
     static void RefreshTexts();
 
-    /* 0x55CBC0 (cdecl, no arguments; ret): seven rows of dialog 0x4D. Row k: the record at 0x7949B8 + 12k holds (stat index, firstValue,
-       secondValue); the record at 0x6019F4 + 12k holds (ctrlA, ctrlB, image control). ctrlA gets font 1 when A > B, else 2; ctrlB gets font 1
+    /* 0x55CBC0 (cdecl, no arguments; ret): seven rows of dialog 0x4D. Row k: CEconomyGameInfo::rows[k] holds (stat index, value A,
+       value B); the record at 0x6019F4 + 12k holds (ctrlA, ctrlB, image control). ctrlA gets font 1 when A > B, else 2; ctrlB gets font 1
        when A < B, else 2. Both get their value as "%u"; the image control gets the image of 0x572190(index)
        with image2 0, and the tooltip ids of the index (the first two dwords of its 20-byte record at 0x6016A4) on it. */
     static void RefreshCountRows();
@@ -62,15 +61,6 @@ public:
         };
         static const CountRowControls &At(int32_t k) { return reinterpret_cast<const CountRowControls *>(kRecords)[k]; }
     };
-    /* the value row k of the seven count rows at 0x7949B8 + 12k: the stat index, value A and value B (the names are guesses from the reads) */
-    struct CountRow {
-        int32_t index;  /* +0: the stat index (the first word) */
-        int32_t firstValue; /* +4 */
-        int32_t secondValue; /* +8 */
-        static CountRow &At(int32_t k) { return reinterpret_cast<CountRow *>((reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0x8u))[k]; }
-    };
-    static_assert(sizeof(CountRow) == 12, "CountRow is a 12-byte row");
-    static_assert(offsetof(CountRow, secondValue) == 8, "CountRow::secondValue");
     static_assert(sizeof(CountRowControls) == 12, "CountRowControls is a 12-byte row");
     static_assert(offsetof(CountRowControls, imageCtrl) == 8, "CountRowControls::imageCtrl");
 

@@ -54,6 +54,34 @@ public:
         uint8_t  payload[0x800]; /* +0x12 */
     } __attribute__((packed));
 
+    /* the links every node of the two lists starts with */
+    struct NodeLinks {
+        NodeLinks *next; /* +0 */
+        NodeLinks *prev; /* +4 */
+    };
+
+    /* a node of resendList (0x81C bytes): the queued packet. block.zero counts the resends and block.arg is the address. */
+    struct ResendNode : NodeLinks {
+        SendBlock block; /* +8 */
+    };
+
+    /* the record of one local address (0xA4 bytes; the members +0x10..+0xB3 of the class are a copy of one) */
+    struct AddressRecord {
+        uint32_t address;         /* +0x00 */
+        char     text[0x14];      /* +0x04: the dotted address */
+        void    *pointer18;       /* +0x18: set to null */
+        uint32_t field1C;         /* +0x1C: set to -1 */
+        uint8_t  byte20;          /* +0x20 */
+        uint8_t  unknown21[0x7F];
+        uint8_t  listed;          /* +0xA0: set to 1; OpenSockets opens a receiver only when set */
+        uint8_t  unknownA1[3];
+    };
+
+    /* a node of addressList (0xAC bytes) */
+    struct AddressNode : NodeLinks {
+        AddressRecord record; /* +8 */
+    };
+
     /* 0x57EA30 (thiscall, no stack argument; returns this): the constructor. It builds the two list sentinels, the message
      * (from the empty literal at 0x6829C4), the zeroed fields and then runs StartWinsock, CollectLocalAddresses and
      * OpenSockets in turn while each returns true. See CSimpleNet_Construct.cpp. */
@@ -277,6 +305,10 @@ bool CC_THISCALL S4R_CSimpleNet_OpenSockets(game::net::CSimpleNet *self); /* 0x5
 void *CC_THISCALL S4R_CSimpleNet_Construct(game::net::CSimpleNet *self); /* 0x57EA30: placement new of the constructor, returns this */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
+static_assert(offsetof(game::net::CSimpleNet::ResendNode, block) == 8, "ResendNode::block at +8");
+static_assert(sizeof(game::net::CSimpleNet::AddressRecord) == 0xA4, "CSimpleNet::AddressRecord is 0xA4 bytes");
+static_assert(offsetof(game::net::CSimpleNet::AddressRecord, listed) == 0xA0, "AddressRecord::listed at +0xA0");
+static_assert(sizeof(game::net::CSimpleNet::AddressNode) == 0xAC, "CSimpleNet::AddressNode is 0xAC bytes");
 static_assert(sizeof(game::net::CSimpleNet::NodeList) == 0xC, "CSimpleNet::NodeList is 0xC bytes");
 static_assert(sizeof(game::net::CSimpleNet::SockAddrIn) == 0x10, "CSimpleNet::SockAddrIn is 0x10 bytes");
 static_assert(sizeof(msvc6::MsvcString) == 0x10, "msvc6::MsvcString is 0x10 bytes");

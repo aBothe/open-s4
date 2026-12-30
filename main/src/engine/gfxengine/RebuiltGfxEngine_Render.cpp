@@ -129,12 +129,8 @@ int32_t LowDwordOfFloatTimesFloat(float value, float factor)
 // Original 0x18C15EF0-0x18C160A0, 136 instructions: range only, listing not repeated here.
 void ScaleFloatByInt(float &target, int32_t factor)
 {
-    __asm__ volatile("fildl  %[k]\n\t"
-                     "fmuls  %[t]\n\t"
-                     "fstps  %[t]\n\t"
-                     : [t] "+m"(target)
-                     : [k] "m"(factor)
-                     : "st", "memory");
+    /* fild factor; fmul target; fstp target: the product is exact in a double (|factor| < 2^29), so it is rounded once */
+    target = static_cast<float>(static_cast<double>(factor) * static_cast<double>(target));
 }
 
 /* target = target * factor, stored as a float: fld, fmul, fstp */
@@ -148,12 +144,7 @@ void ScaleFloatByInt(float &target, int32_t factor)
 // Original 0x18C15EF0-0x18C160A0, 136 instructions: range only, listing not repeated here.
 void ScaleFloatByFloat(float &target, float factor)
 {
-    __asm__ volatile("flds   %[t]\n\t"
-                     "fmuls  %[k]\n\t"
-                     "fstps  %[t]\n\t"
-                     : [t] "+m"(target)
-                     : [k] "m"(factor)
-                     : "st", "memory");
+    target *= factor;
 }
 
 

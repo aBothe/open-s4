@@ -78,7 +78,7 @@ void OverrideMapGenSeed(void *params)
     uint32_t seed = 0;
     for (uint32_t i = 0; i < length && value[i] >= '0' && value[i] <= '9'; ++i)
         seed = seed * 10 + static_cast<uint32_t>(value[i] - '0');
-    static_cast<uint32_t *>(params)[1] = seed;
+    static_cast<engine::mapgenerator::RandomMapParams *>(params)->Seed = seed;
 }
 
 } // namespace

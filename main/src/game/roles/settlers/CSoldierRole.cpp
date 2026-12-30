@@ -191,7 +191,7 @@ void CSoldierRole::Dump(io::stream::TextWriter &stream)
     if (queue.size != 0 && sentinel->next != sentinel) {
         const game::simulation::ObjectBase *goal = game::simulation::CObjectList::Instance()[settlerId];
         game::tasks::EntityTaskNode *const stop =
-            *reinterpret_cast<game::tasks::EntityTaskNode *const *>(reinterpret_cast<const uint8_t *>(goal) + 0x5C);
+            static_cast<const game::simulation::MovingEntity *>(goal)->task;
         game::tasks::EntityTaskNode *node = sentinel->next;
         while (node != stop) {
             ++count;
@@ -786,7 +786,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                                                               settler->Race(), word);
             settler->CallSetGoal(lookup, word);
             if (static_cast<int32_t>(settler->Player()) == game::CPlayerManager::LocalPlayer())
-                reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x0))))->RemoveId(static_cast<int>(settlerId));
+                game::CInputProcessor::Instance().RemoveId(static_cast<int>(settlerId));
             static_cast<game::simulation::CVehicle *>(obj)->VirtualAppendOwnIdNode(settlerId);
             settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
             ::CGroupMgr::Current()->CallProcessTable(settlerId);

@@ -1,6 +1,6 @@
 /* game/net/SLobbyRecord.hpp - the 0x77-byte player record of the lobby: 0x578F90 unpacks it into the game settings,
  * 0x577ED0 builds it from them (and sends it with SendToEachClient, kind 0x402 or 0x408).
- * Offsets are the record's own. The two wide names are not members: name 1 is a wide string at +5, name 2 at +0x45
+ * Offsets are the record's own. The two wide names are kept as bytes (unaligned): name 1 at +5, name 2 at +0x45
  * (both read with wcslen, so their length is not fixed by the record). */
 #ifndef S4R_SLOBBYRECORD_HPP
 #define S4R_SLOBBYRECORD_HPP
@@ -17,11 +17,12 @@ struct __attribute__((packed)) SLobbyRecord {
     uint8_t  unused04;        /* +0x04 */
 
     /* +0x05: wide name 1 (wcslen), stored as m_playerName[playerIndex] */
-    const wchar_t *Name() const { return reinterpret_cast<const wchar_t *>(reinterpret_cast<const uint8_t *>(this) + 0x05); }
+    const wchar_t *Name() const { return reinterpret_cast<const wchar_t *>(nameBytes); }
     /* +0x45: wide name 2 (wcslen), stored through CGameSettings::SetPlayerName2 */
-    const wchar_t *Name2() const { return reinterpret_cast<const wchar_t *>(reinterpret_cast<const uint8_t *>(this) + 0x45); }
+    const wchar_t *Name2() const { return reinterpret_cast<const wchar_t *>(name2Bytes); }
 
-    uint8_t  pad05[0x51 - 0x05]; /* +0x05..+0x50: the two names (see Name, Name2), not members */
+    uint8_t  nameBytes[0x45 - 0x05];  /* +0x05: wide name 1 */
+    uint8_t  name2Bytes[0x51 - 0x45]; /* +0x45: wide name 2 */
     uint32_t address;         /* +0x51: settings m_address[playerIndex] */
     uint32_t dbPlayerId;      /* +0x55: settings m_dbPlayerId[playerIndex] */
     uint8_t  race;            /* +0x59: settings m_race[playerIndex] */

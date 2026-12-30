@@ -17,7 +17,7 @@ extern "C" uint32_t S4R_AIScriptingObject;
 namespace game::ai {
 class CAIScripting final {
 public:
-    /* the virtual slots, in the original's slot order (the naked jump of CAIMain slot 2 calls slot 0 of the global object) */
+    /* the virtual slots, in the original's slot order (CAIMain slot 2 calls slot 0 of the global object) */
     /* 0x50FEC0 (slot 0, thiscall, no arguments; ret 0): registers the Lua library "AI" (see the header comment). No `this` use. */
     virtual void Slot0();
     virtual void Slot1(uint32_t arg); /* 0x50FFB0 (slot 1, ret 4): no body */

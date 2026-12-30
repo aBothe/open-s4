@@ -139,6 +139,11 @@ public:
     /* 0x49E210 (thiscall on the wordArrayRecords vector itself, ecx = sector + 0x198, hence static; no arguments; ret 0): every 16-byte record of wordArrayRecords frees the pointer at its +4 (the free is called even
        for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of wordArrayRecords are zeroed. */
     static void ReleaseV198Entries(EcoVector &entries);
+    /* the queue record of a kind in kindQueues (0x30 bytes each; no check) */
+    msvc6::DequeRecord<uint16_t> &KindQueue(uint32_t kind)
+    {
+        return reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(static_cast<uintptr_t>(kindQueues.begin))[kind];
+    }
     /* 0x49AAA0 (thiscall, one stack argument: the record index; ret 4): the record of wordArrayRecords at index holds a word array (begin, end at +4 and
        +8, 2-byte words). Returns 0 when its begin is null or it holds fewer than two bytes; otherwise removes the last word from the array
        and returns it (zero-extended). The original's loop that shifts the words down never runs (its start equals its end), so it is not

@@ -2,6 +2,7 @@
 #ifndef S4R_CSYSTEMEVENTHANDLER_HPP
 #define S4R_CSYSTEMEVENTHANDLER_HPP
 
+#include "engine/IEngineEventHandler.hpp"
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
 
@@ -9,7 +10,7 @@
  * with the event engine. Its class name is a guess: no RTTI of its own was found, the vtable 0x5DC640 is
  * not in the RTTI list. The object has no fields of its own. */
 namespace game {
-class CSystemEventHandler final {
+class CSystemEventHandler final : public engine::IEngineEventHandler {
 public:
     /* g_pSystemEventHandler (0x7B8EC8): the object made by CGameStateHandler::Init, or NULL */
     static CSystemEventHandler *&Current() { static CSystemEventHandler *value{}; return value; } /* 0x7B8EC8 */
@@ -17,7 +18,7 @@ public:
     /* The constructor (0x4E9F00) only stores the vtable.
        slot 0, 0x4E9F30 (CSystemEventHandler_OnEvent.cpp): the switch on the event's type. Stdcall: the handler and the event
        are stack arguments, ret 8 (the event engine pushes them). */
-    virtual uint32_t CC_STDCALL OnEvent(const engine::CEvn_Event *event);
+    uint8_t CC_STDCALL HandleEvent(engine::CEvn_Event &event) override;
     /* slot 1: 0x4E9F10 (thiscall, the flags, bit 0 = delete; ret 4) is the deleting form, 0x4EAA00 (ret 0) the body */
     virtual ~CSystemEventHandler() = default;
 };

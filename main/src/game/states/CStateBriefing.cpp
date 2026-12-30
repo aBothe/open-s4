@@ -232,8 +232,8 @@ void CStateBriefing::ShowPreview(bool show)
         engine::IGuiEngine::Current()->EraseOwnerImage(DLG_BRIEFING, 0x81B);
         return;
     }
-    char *gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
-    if (!gs || !*(void **)(gs + 0x374))
+    ::game::CGameSettings *gs = ::game::CGameSettings::Current();
+    if (!gs || !gs->m_preview)
         return;
     char      rect[16]; /* SGuiRect, not used */
     uint16_t *pixels = NULL;
@@ -241,9 +241,9 @@ void CStateBriefing::ShowPreview(bool show)
     engine::IGuiEngine::Current()->LockOwnerImage(DLG_BRIEFING, 0x81B, rect, &pixels, &pitch);
     if (!pixels)
         return;
-    gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
+    gs = ::game::CGameSettings::Current();
     /* 0x4CF690: a second copy of 0x4DBD20 */
-    ::game::states::addons::CStateMDRandomMapParameters::RenderPreview(*(const uint16_t **)(gs + 0x374), pixels, pitch, *(int *)(gs + 0x378), *(int *)(gs + 0x37C));
+    ::game::states::addons::CStateMDRandomMapParameters::RenderPreview(gs->m_preview, pixels, pitch, gs->m_previewW, gs->m_previewH);
     engine::IGuiEngine::Current()->UnlockOwnerImage(DLG_BRIEFING, 0x81B);
 }
 
@@ -386,11 +386,11 @@ static bool StartMapFile(const char *path, int campaign, int mission, bool fromC
         return false;
     }
 
-    char *gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
+    ::game::CGameSettings *gs = ::game::CGameSettings::Current();
     /* not part of the original: a map named on the command line needs no campaign or release flag (editor maps) */
-    if (fromCommandLine && (!gs[0x361] || gs[0x360] == 1))
+    if (fromCommandLine && (!gs->m_campaignMap || gs->m_editorMap == 1))
         S4R_Log("map argument: the campaign and release flags of %s are not set, started anyway", path);
-    else if (!gs[0x361] || gs[0x360] == 1) {
+    else if (!gs->m_campaignMap || gs->m_editorMap == 1) {
         /* bug of the original kept: an English text in the dialog, not one of the text table */
         ShowError(DLG_BRIEFING, "Error reading Campaign Map File!");
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
@@ -401,11 +401,11 @@ static bool StartMapFile(const char *path, int campaign, int mission, bool fromC
     }
 
     engine::IGuiEngine::Current()->EnableEventInput(false);
-    char *net = (char *)NewNetGame();
-    gs        = reinterpret_cast<char *>(::game::CGameSettings::Current());
-    *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
-    net = (char *)::game::net::CNetGame::Current();
-    ::game::CGameSettings::Current()->m_address[0] = net[0xC] ? S4R_CGameHost_LocalAddress(reinterpret_cast<game::net::CGameHost *>(*(void **)(net + 8))) : 0x0100007F;
+    ::game::net::CNetGame *net = static_cast<::game::net::CNetGame *>(NewNetGame());
+    gs        = ::game::CGameSettings::Current();
+    gs->m_sessionPlayerCount = gs->m_playerCount;
+    net = ::game::net::CNetGame::Current();
+    ::game::CGameSettings::Current()->m_address[0] = net->usesNetwork ? S4R_CGameHost_LocalAddress(static_cast<::game::net::CGameHost *>(net->host)) : 0x0100007F;
 
     MsvcWString name;
     ::config::CConfigManager::CopyPlayerName(&name);

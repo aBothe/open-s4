@@ -6,6 +6,7 @@
  * from +0x14. The callback is stdcall (ret 8) with the x part (the low word) and the y part (the high word) of each position.
  * Until FindPath (0x518730) is rebuilt it is called at its address.
  */
+#include "game/astar/PathResult.hpp"
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
@@ -23,23 +24,23 @@ typedef void(CC_STDCALL *PositionProc)(int x, int y);
 /* 0x519F80 (cdecl, four arguments: the start, the goal, the callback and the flags; ret 0) */
 int EnumeratePath(game::map::MapPosition start, game::map::MapPosition goal, void *callback, unsigned flags)
 {
-    uint8_t buffer[0x58];
+    PathResult result;
     FindPathProc findPath = S4R_AStarTiling_FindPath;
-    int found = findPath(start, goal, buffer, flags);
+    int found = findPath(start, goal, reinterpret_cast<uint8_t *>(&result), flags);
     if (found <= 0)
         return 0;
 
     PositionProc position = reinterpret_cast<PositionProc>(callback);
     const game::map::MapPosition startAt = start;
     position(startAt.X(), startAt.Y());
-    int count = *reinterpret_cast<int *>(buffer + 0xC);
-    int ring = *reinterpret_cast<int *>(buffer + 0x10);
+    int count = result.count;
+    int ring = result.ring;
     while (count > 0) {
-        uint32_t entry = *reinterpret_cast<uint32_t *>(buffer + 0x14 + ring * 4);
+        uint32_t entry = result.entries[ring];
         count--;
         ring = (ring - 1) & 0xF;
-        *reinterpret_cast<int *>(buffer + 0xC) = count;
-        *reinterpret_cast<int *>(buffer + 0x10) = ring;
+        result.count = count;
+        result.ring = ring;
         const game::map::MapPosition entryAt(static_cast<int>(entry));
         position(entryAt.X(), entryAt.Y());
     }

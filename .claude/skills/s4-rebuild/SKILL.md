@@ -96,7 +96,8 @@ Use Haiku agents for porting and conversion, Sonnet when a task is too big for H
 `build.cmd` does nothing from Bash. Bash is for `git` and edit scripts.
 ```powershell
 cmd /c ".\build.cmd > build\build.log 2>&1"; Select-String build\build.log -Pattern 'error[: ]|undefined|compilation failed|^Built '
-python -I tools\checkrets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" build\S4Rebuild.exe      # 0 mismatches
+cmd /c ".\build.cmd checks > build\build.log 2>&1"      # S4Rebuild-checks.exe: the table kHooks and the symbols
+python -I tools\checkrets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" build\S4Rebuild-checks.exe      # 0 mismatches
 python -I tools\checkcalls.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe"                         # after adding a call of an original address
 ```
 If Python lacks `pefile`, `capstone` or `ziglang`, set `$env:PYTHON` to a venv that has them.
@@ -116,7 +117,7 @@ Running, driving and judging tests: the `s4-test` skill. Switches, test maps and
 ## Landmarks
 - How it works: `S4Rebuild.exe` is the game's process, built from `main\src` alone. `WinMain` (`EntryPoint.cpp`) checks
   the files and the engine DLLs; `S4R_RunGame` (`GameStart.cpp`) reads `S4_Main.exe` as data (`engine::ExeFile`; never
-  mapped as a program), hooks the engine DLLs that are not rebuilt and calls `S4R_EntryPoint`, the rebuilt C runtime
+  mapped as a program) and calls `S4R_EntryPoint`, the rebuilt C runtime
   start-up, which calls the rebuilt `WinMain`. `kHooks[]` in `GameStart.cpp` patches nothing: it lists every rebuilt
   function with its original address, for `checkrets.py` and `independence.py`. The exe is linked at 0x10000000 and
   `tools\patch_pe.ps1` sets the header fields of S4_Main.exe (no DEP, no dynamic base, 1 MB stack).

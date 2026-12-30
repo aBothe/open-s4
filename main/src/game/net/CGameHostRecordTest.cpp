@@ -12,6 +12,7 @@
  *   object is at esp+0x0C; its data pointer [esp+0x10] is the buffer released after the test.
  */
 
+#include "game/net/SListBRecord.hpp"
 #include "s4.h"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/net/CGameHostRecordTest.hpp"
@@ -20,23 +21,16 @@
 #include "CRandomMaps.hpp"
 #include "game/savegame/SaveFileAddOnsCheck.hpp"
 
-namespace {
-
-const uint32_t kRecordNeedsTestOffset = 0x163; /* byte: 0 = no test */
-const uint32_t kRecordNameOffset = 0x49;       /* C string of the map or game name */
-const uint32_t kRecordValueOffset = 0x15F;     /* int compared with the probe's result */
-
-} // namespace
-
 /* 0x57BD70 (thiscall, one stack argument: the record; ret 4; returns al). The ecx argument is not read. */
 extern "C" bool CC_THISCALL S4R_CGameHost_RecordTest(void *self, const uint8_t *record)
 {
     (void)self;
-    if (record[kRecordNeedsTestOffset] == 0)
+    const game::net::SListBRecord *listRecord = reinterpret_cast<const game::net::SListBRecord *>(record);
+    if (listRecord->isSavegame == 0)
         return true;
 
     msvc6::MsvcString name;
-    name.Init(reinterpret_cast<const char *>(record + kRecordNameOffset));
+    name.Init(reinterpret_cast<const char *>(listRecord->mapName));
 
     msvc6::MsvcString title;
     title.InitEmpty();
@@ -56,6 +50,6 @@ extern "C" bool CC_THISCALL S4R_CGameHost_RecordTest(void *self, const uint8_t *
         return false;
 
     const int32_t result = static_cast<int32_t>(probe.f840);
-    const int32_t value = *reinterpret_cast<const int32_t *>(record + kRecordValueOffset);
+    const int32_t value = listRecord->value15F;
     return result == value;
 }

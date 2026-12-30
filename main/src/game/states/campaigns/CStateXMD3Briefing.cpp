@@ -128,8 +128,8 @@ static void PreloadMissionMap3(int campaign, int mission)
         return;
     }
 
-    char *gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
-    if (!gs[0x361] || gs[0x360] == 1) {
+    ::game::CGameSettings *gs = ::game::CGameSettings::Current();
+    if (!gs->m_campaignMap || gs->m_editorMap == 1) {
         /* bug of the original kept: the English text of the error, not one of the text table */
         ShowMissionCd3Error("Error reading Campaign Map File!");
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
@@ -161,10 +161,10 @@ static void StartPreloadedMission3(int campaign, int mission)
     }
     engine::IGuiEngine::Current()->EnableEventInput(false);
     NewNetGame();
-    char *gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
-    *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
-    char *net           = (char *)::game::net::CNetGame::Current();
-    ::game::CGameSettings::Current()->m_address[0] = net[0xC] ? S4R_CGameHost_LocalAddress(reinterpret_cast<game::net::CGameHost *>(*(void **)(net + 8))) : 0x0100007F;
+    ::game::CGameSettings *gs = ::game::CGameSettings::Current();
+    gs->m_sessionPlayerCount = gs->m_playerCount;
+    ::game::net::CNetGame *net           = ::game::net::CNetGame::Current();
+    ::game::CGameSettings::Current()->m_address[0] = net->usesNetwork ? S4R_CGameHost_LocalAddress(static_cast<::game::net::CGameHost *>(net->host)) : 0x0100007F;
 
     MsvcWString name;
     ::config::CConfigManager::CopyPlayerName(&name);

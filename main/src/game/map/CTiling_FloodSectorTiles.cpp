@@ -29,10 +29,10 @@ void game::map::CTiling::FloodSectorTiles(uint32_t seed)
         if ((visitWord & bit) != 0)
             continue;
         visitWord |= bit;
-        const uint8_t *const links = TileRecord::At(tile).Links();
-        const uint32_t count = links[0];
+        const TileLinkList *const links = TileRecord::At(tile).Links();
+        const uint32_t count = links->count;
         for (uint32_t i = 0; i < count; ++i) {
-            const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * i);
+            const uint32_t linked = links->entries[i];
             if (TileRecord::At(linked).Sector() == seedSector) {
                 queue[tail] = linked;
                 tail += 1;

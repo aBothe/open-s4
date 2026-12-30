@@ -1,5 +1,7 @@
 /* game/unowned/UnownedSweep13.cpp - the functions of sweep 13 with no identified owner (see UnownedSweep13.hpp). Every function
  * here keeps the original's argument order, its ret size and its eax result, where a caller could read it. */
+#include "game/unowned/UnownedObject443580.hpp"
+#include "game/unowned/UnownedRecord443580.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/unowned/UnownedSweep13.hpp"
@@ -80,19 +82,19 @@ uint32_t DumpGridRowsIntoBuffer(const uint8_t *grid, uint32_t unusedArgument)
 bool ScanIndexedRecordsWithinLimits(void *self, uint32_t unusedArgument)
 {
     (void)unusedArgument;
-    uint8_t *bytes = static_cast<uint8_t *>(self);
-    uint16_t *begin = *reinterpret_cast<uint16_t **>(bytes + 0x188);
+    const UnownedObject443580 *object = static_cast<const UnownedObject443580 *>(self);
+    uint16_t *begin = object->begin;
     if (begin == nullptr) {
         return true;
     }
-    const int32_t byteCount = static_cast<int32_t>(*reinterpret_cast<uintptr_t *>(bytes + 0x18C) -
+    const int32_t byteCount = static_cast<int32_t>(reinterpret_cast<uintptr_t>(object->end) -
                                                    reinterpret_cast<uintptr_t>(begin));
     const uint32_t wordCount = static_cast<uint32_t>(byteCount >> 1);
     void *const *recordTable = reinterpret_cast<void *const *>(game::simulation::CObjectList::Instance().entries);
     for (uint32_t index = 0; index < wordCount; ++index) {
         const uint32_t recordId = begin[index];
-        const uint8_t *record = static_cast<const uint8_t *>(recordTable[recordId]);
-        if (record[0x45] <= record[0x46]) {
+        const UnownedRecord443580 *record = static_cast<const UnownedRecord443580 *>(recordTable[recordId]);
+        if (record->byte45 <= record->byte46) {
             return false;
         }
     }

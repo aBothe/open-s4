@@ -49,7 +49,7 @@ uint32_t CMessageStack::Append(engine::CEvn_Logic *ev)
     headNode->prev           = node;
     node->prev->next         = node;
     /* 0x57C0B0 (cdecl, dst then src): the whole event goes to the node's payload at +8 */
-    engine::CEvn_Logic::CopyTo(reinterpret_cast<uint8_t *>(node) + 8, ev);
+    engine::CEvn_Logic::CopyTo(node->payload, ev);
     count++;
     const uint32_t now = winapi::winmm::timeGetTime();
     stamp18            = now;
@@ -75,7 +75,7 @@ bool CMessageStack::HasHandled(uint8_t handled)
 {
     SMsgNode *const sentinel = head;
     for (SMsgNode *node = sentinel->next; node != sentinel; node = node->next) {
-        const engine::CEvn_Logic *ev = reinterpret_cast<const engine::CEvn_Logic *>(reinterpret_cast<const uint8_t *>(node) + 8);
+        const engine::CEvn_Logic *ev = &node->Event();
         if (ev->handled == handled)
             return true;
     }
@@ -91,7 +91,7 @@ void CMessageStack::Clear()
         SMsgNode *node = head->next;
         node->prev->next = node->next;
         node->next->prev = node->prev;
-        reinterpret_cast<engine::CEvn_Logic *>(&node->object)->VectorDeletingDestructor(0);
+        node->Event().VectorDeletingDestructor(0);
         operator delete(node);
         count--;
     } while (count != 0);
@@ -109,7 +109,7 @@ CMessageStack::~CMessageStack()
         SMsgNode *next = node->next;
         node->prev->next = node->next;
         node->next->prev = node->prev;
-        reinterpret_cast<engine::CEvn_Logic *>(&node->object)->VectorDeletingDestructor(0);
+        node->Event().VectorDeletingDestructor(0);
         game_delete(node);
         count--;
         node = next;
@@ -166,7 +166,7 @@ void CC_THISCALL S4R_CMessageStack_DestructBody(CMessageStack *self) { self->CMe
 engine::CEvn_Logic *CMessageStack::PopFront(engine::CEvn_Logic *out)
 {
     SMsgNode *const           node    = head->next;
-    engine::CEvn_Logic *const payload = reinterpret_cast<engine::CEvn_Logic *>(&node->object);
+    engine::CEvn_Logic *const payload = &node->Event();
     const engine::CEvn_Logic  local(*payload);
 
     node->prev->next = node->next;

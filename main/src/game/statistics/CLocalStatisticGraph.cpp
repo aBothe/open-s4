@@ -97,14 +97,8 @@ void CLocalStatisticGraph::PlotPoint(int32_t x, int32_t y, uint16_t colour)
  * 0x65D96C (wsprintfA), and the graph is drawn again (0x5691E0 jumps to Draw). */
 void CLocalStatisticGraph::RedrawRescaled()
 {
-    __asm__ __volatile__("flds %1\n\t"
-                         "fsubs %2\n\t"
-                         "fdivs %3\n\t"
-                         "fstps %0"
-                         : "=m"(Instance().yScale)
-                         : "m"(Height()), "m"(ConstantOne()),
-                           "m"(Instance().largest)
-                         : "cc", "memory");
+    /* fld [height]; fsub [1.0]; fdiv [largest]; fstp [yScale] */
+    Instance().yScale = (Height() - ConstantOne()) / Instance().largest;
     char buf[0x40];
     /* ftol (truncation toward zero) of the largest value, which is at least 10 */
     const int32_t value = static_cast<int32_t>(Instance().largest);
@@ -129,13 +123,13 @@ void CLocalStatisticGraph::Draw()
         const uint32_t white = engine::IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF);
 
         CStatisticArchive &archive = CStatisticArchive::Instance();
-        const uint8_t *table = nullptr;
+        const int32_t *table = nullptr;
         const int32_t *newest = nullptr;
         const int32_t *samples = nullptr;
         switch (mode) {
-        case 0: table = archive.tableA; newest = &archive.head0C; samples = &archive.head10; break;
-        case 1: table = archive.tableB; newest = &archive.head20; samples = &archive.head24; break;
-        case 2: table = archive.tableC; newest = &archive.head34; samples = &archive.head38; break;
+        case 0: table = &archive.tableA[0][0][0]; newest = &archive.head0C; samples = &archive.head10; break;
+        case 1: table = &archive.tableB[0][0][0]; newest = &archive.head20; samples = &archive.head24; break;
+        case 2: table = &archive.tableC[0][0][0]; newest = &archive.head34; samples = &archive.head38; break;
         }
         if (table != nullptr && *newest >= 0) {
             const int32_t player = ::game::CPlayerManager::LocalPlayer();
@@ -144,7 +138,7 @@ void CLocalStatisticGraph::Draw()
             CStatisticCurve curve;
             curve.color = engine::IGfxEngine::ConvertRgbToHicol(rgb[0], rgb[1], rgb[2]);
             curve.white = white;
-            curve.table = reinterpret_cast<const int32_t *>(table);
+            curve.table = table;
             curve.newest = newest;
             curve.samples = samples;
             curve.series = &series;

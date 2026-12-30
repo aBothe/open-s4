@@ -25,7 +25,7 @@ CMapGeneratorHost::CMapGeneratorHost(const void *params)
     isInitialized = 0;
     cellCount = 0;
     ResetSubBlock();
-    __builtin_memcpy(reinterpret_cast<uint8_t *>(this) + 0x0C, params, 0x2E * 4);
+    __builtin_memcpy(parameters, params, sizeof(parameters));
     cells138 = nullptr;
     cells13C = nullptr;
 
@@ -165,10 +165,7 @@ int32_t CC_THISCALL S4R_CMapGeneratorHost_Slot0(CMapGeneratorHost *self, int32_t
 }
 
 /* slot 7, 0x4F1C30 (thiscall, three arguments: the index, the value A, the value B; ret 0xC). The two tables are the dwords at
-   +0xD8 and +0xFC (indexed by index * 4, the valid indexes are 1 to 8). The layout of the object is not decoded beyond these two
-   tables, so the offsets are named here and not in the body. */
-static const int32_t kTableAOffset = 0xD8;
-static const int32_t kTableBOffset = 0xFC;
+   +0xD8 and +0xFC (tableA and tableB; the valid indexes are 1 to 8). */
 static const int32_t kTablePairFirstIndex = 1;
 static const int32_t kTablePairLastIndex = 8;
 
@@ -176,9 +173,8 @@ void CMapGeneratorHost::SetTablePair(int32_t index, int32_t valueA, int32_t valu
 {
     if (index < kTablePairFirstIndex || index > kTablePairLastIndex)
         return;
-    char *self = reinterpret_cast<char *>(this);
-    *reinterpret_cast<int32_t *>(self + kTableAOffset + index * 4) = valueA;
-    *reinterpret_cast<int32_t *>(self + kTableBOffset + index * 4) = valueB;
+    tableA[index] = valueA;
+    tableB[index] = valueB;
 }
 
 void CC_THISCALL S4R_CMapGeneratorHost_SetTablePair(CMapGeneratorHost *self, int32_t index, int32_t valueA, int32_t valueB)
@@ -323,7 +319,7 @@ CMapGeneratorHost *CC_THISCALL S4R_CMapGeneratorHost_Construct(void *self, const
    9 are stored at +0xC4, +0xC8 and +0xCC. eax is 0 at the exit (the original's callers do not read it). */
 void CMapGeneratorHost::ResetSubBlock()
 {
-    __builtin_memset(reinterpret_cast<uint8_t *>(this) + 0xC4, 0, 0x17 * 4);
+    __builtin_memset(subBlock, 0, sizeof(subBlock));
     subBlockSize = 0x5C;
     subBlockC8 = 1;
     subBlockCC = 9;
@@ -393,13 +389,12 @@ void CC_THISCALL S4R_CMapGeneratorHost_SetVerticalNibble(CMapGeneratorHost *self
    (cellCount * 4 bytes), kind 6 with cells13C (cellCount * 4 bytes) and kind 0xDC with the 0x5C bytes at +0xC4. Sub-kind 0 for all. */
 void CMapGeneratorHost::WriteBlocks(io::CMapFile *file)
 {
-    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
     const uint32_t cellBytes = static_cast<uint32_t>(cellCount) << 2;
 
-    file->WriteBlock(1u, 0u, base + 0x120, 0x18u, 0u);
+    file->WriteBlock(1u, 0u, &field120, 0x18u, 0u);
     file->WriteBlock(0xDu, 0u, cells138, cellBytes, 0u);
     file->WriteBlock(6u, 0u, cells13C, cellBytes, 0u);
-    file->WriteBlock(0xDCu, 0u, base + 0xC4, 0x5Cu, 0u);
+    file->WriteBlock(0xDCu, 0u, subBlock, sizeof(subBlock), 0u);
 }
 
 void CC_THISCALL S4R_CMapGeneratorHost_WriteBlocks(CMapGeneratorHost *self, io::CMapFile *file)

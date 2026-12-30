@@ -6,6 +6,8 @@
  *   game tables or globals, has no callee, and keeps the original's return value in eax.
  */
 
+#include "game/unowned/UnownedObject573470.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/ai/taskforce/CAITaskForceGlobals.hpp"
 #include "game/map/MapSector.hpp"
 #include "resources/CTextManager.hpp"
@@ -17,7 +19,6 @@
 namespace {
 
 /* the pointer table of the entries by index (0x738A4C, the object table) */
-const uint8_t *const &ObjectTableEntryAt(uint32_t index) { return reinterpret_cast<const uint8_t *const *>(game::simulation::CObjectList::Instance().entries)[index]; }
 /* the dword table (0x807080) indexed by player and kind: the caller computes b + 14 * a (names by use, not known) */
 const uint32_t &PlayerKindDwordTableAt(uint32_t index) { return game::ai::taskforce::CAITaskForceGlobals::Instance().table[index]; }
 /* the counter of S4R_CounterIncrementCapped_572BF0 (0xA31260; the name is not known) */
@@ -75,8 +76,8 @@ uint32_t CC_THISCALL S4R_ElementCountOfPointerRange_4F6770(uint32_t *self)
    at offset 0x0A, zero-extended. No null check, as in the original. */
 uint32_t CC_CDECL S4R_EntryByteAtOffset0A_5082A0(uint32_t index)
 {
-    const uint8_t *entry = ObjectTableEntryAt(index);
-    return entry[0x0A];
+    const game::simulation::ObjectBase *entry = game::simulation::CObjectList::Instance().entries[index];
+    return static_cast<uint8_t>(entry->kind);
 }
 
 /* 0x5154C0 (cdecl, two arguments: a, b; ret; returns eax): dword table at 0x00807080 indexed by b + 14 * a
@@ -90,8 +91,7 @@ uint32_t CC_CDECL S4R_DwordTableAtBPlus14A_5154C0(uint32_t a, uint32_t b)
    base + index * 32, where base is the dword at this + 8. */
 uint32_t CC_THISCALL S4R_DwordAtRecordOffset10_573470(uint8_t *self, uint32_t index)
 {
-    uint32_t base = *reinterpret_cast<const uint32_t *>(self + 8);
-    return *reinterpret_cast<const uint32_t *>(base + (index << 5) + 0x10);
+    return reinterpret_cast<const game::unowned::UnownedObject573470 *>(self)->records[index].field10;
 }
 
 /* 0x572BF0 (cdecl, no argument; ret; returns eax): a counter at 0x00A31260 incremented on each call. The stored value

@@ -11,8 +11,7 @@ namespace game::statistics {
    offset (the game's names are unknown). RemoveOfKind takes its amounts from this table. */
 uint32_t CStatistic::KindCountAt22C(uint32_t player, uint32_t kind)
 {
-    const uint8_t *const self = reinterpret_cast<const uint8_t *>(this);
-    return *reinterpret_cast<const uint32_t *>(self + 0x22Cu + 4u * (kind + 1098u * player));
+    return players[player].ofKindCount[kind];
 }
 
 }

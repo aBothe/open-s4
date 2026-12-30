@@ -59,14 +59,14 @@ void game::net::CGameHost::SendLobbyPlayerRecords(uint32_t deliverAsync)
         const wchar_t *firstName = settings->m_playerName[playerIndex].ptr != nullptr
                                        ? settings->m_playerName[playerIndex].ptr
                                        : msvc6::MsvcWString::Nullstr();
-        util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(record->pad05),
+        util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(record->nameBytes),
                                  reinterpret_cast<const uint16_t *>(firstName), kNameOneUnits);
 
         /* name 2 at +0x45 (pad05 + 0x40): CopyPlayerName2 returns a temporary that is released after the copy */
         msvc6::MsvcWString secondName;
         settings->CopyPlayerName2(&secondName, playerIndex);
         const wchar_t *secondText = secondName.CStr();
-        util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(record->pad05 + 0x40),
+        util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(record->name2Bytes),
                                  reinterpret_cast<const uint16_t *>(secondText), kNameTwoUnits);
         secondName.ReleaseShared();
 

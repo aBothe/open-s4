@@ -7,6 +7,7 @@
  *   5. word = the word at (*0x9A4124)[cellIndex] (the owner table); the high word of the dword at 0x9040FC + 20 * word.
  */
 #include "game/map/CTilingState.hpp"
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/ecosector/ObjectCellTileRecordHighWord.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -18,13 +19,6 @@ namespace game::ecosector {
 namespace {
 
 const auto kCellIndexFunction = &S4R_ObjectBase_CellIndex; /* 0x472930 */
-constexpr uint32_t kTileRecordBytes = 20u;
-
-/* reads a dword at a byte offset of an object whose layout is not proven (the offsets are the original's) */
-uint32_t DwordAt(const void *base, uintptr_t offset)
-{
-    return *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(base) + offset);
-}
 
 } // namespace
 
@@ -33,7 +27,7 @@ uint32_t CC_CDECL S4R_ObjectCellTileRecordHighWord_49DE20(game::simulation::Obje
 {
     if (object == nullptr)
         return 0;
-    if ((static_cast<const uint8_t *>(static_cast<const void *>(object))[0x14] & 0x0F) != 0)
+    if ((static_cast<uint32_t>(object->flags) & 0x0F) != 0)
         return 0;
 
     using CellIndexFn = uint32_t(CC_THISCALL *)(void *);
@@ -41,7 +35,7 @@ uint32_t CC_CDECL S4R_ObjectCellTileRecordHighWord_49DE20(game::simulation::Obje
 
     /* the role at +0x64 and the flags at +0x14, read after the cell index call as the original does */
     game::roles::ISettlerRole *const subObject = static_cast<game::simulation::CSettler *>(object)->role;
-    const uint32_t flags = DwordAt(object, 0x14);
+    const uint32_t flags = static_cast<uint32_t>(object->flags);
     const uint32_t kind = static_cast<uint32_t>(subObject->VirtualRoleId()); /* slot 18 */
 
     if ((flags & 0x2000080u) != 0x2000000u)
@@ -54,7 +48,7 @@ uint32_t CC_CDECL S4R_ObjectCellTileRecordHighWord_49DE20(game::simulation::Obje
     /* the cell index is not checked against the table size, as in the original */
     const uint16_t *const ownerWords = ::game::map::CTilingState::Instance().tileIdGrids[0]; /* 0x9A4124 */
     const uint32_t tileWord = ownerWords[cellIndex];
-    const uint32_t record = DwordAt(::game::map::CTilingState::Instance().records + 4 /* 0x9040FC */, tileWord * kTileRecordBytes);
+    const uint32_t record = ::game::map::TileRecord::At(tileWord).SectorDword(); /* 0x9040FC + 20 * word */
     return record >> 16;
 }
 

@@ -5,7 +5,7 @@
      0x7D2080  the current player (index 1..count)
      0x7D207C  the number of players
      0x8076DC  the team of each player, index 1..count (4 bytes each)
-     0x7D19E0  the player records, 0x30 bytes each, record 0 is player 1; the player index is at +0x14, the name is copied by 0x56ACF0
+     0x7D19E0  the CPlayerInfo records from player 1; the images are picked by the colour, the name is copied by 0x56ACF0
      0x79F3A4  a count set by a script command (0x485190); in a single player game the last (count - this) players get no row
      0x6617B4 / 0x661854  the control table of the rows, 12 bytes each: label, image, third control
      0x661814 / 0x6618B4  the image pair of each player, 8 bytes each (the values at +0 and +4) */
@@ -53,28 +53,15 @@ constexpr int32_t kImagePairs1C[16] = {
 };
 // END GENERATED FROM S4_Main.exe
 
-const auto kNameCopy = &S4R_CPlayerInfo_CopyNameTo; /* 0x56ACF0 */
-
-constexpr uintptr_t kRecordPlayer = 0x14;
 constexpr int kRowCount = 8;
 constexpr int kTextSize = 0x100;
 
-/* 0x56ACF0 (thiscall: the record in ecx, the out pointer on the stack, ret 4; returns the out pointer): copies the record's name, a
- * std::wstring at +0x18 of the record, into the wstring at the out pointer */
-typedef uint8_t *(CC_THISCALL *CopyRecordNameFn)(const void *record, uint8_t *out);
-
-int32_t ReadInt(uintptr_t address)
-{
-    return *reinterpret_cast<const int32_t *>(address);
-}
-
 /* the name of a record as the text of its row: the copy of the name, converted with wcstombs (256 bytes), then the copy is released
  * (the buffer's count byte: operator delete at 0 or 0xFF, else decremented) */
-void ConvertName(uintptr_t record, char (&text)[kTextSize])
+void ConvertName(const ::game::info::CPlayerInfo &record, char (&text)[kTextSize])
 {
     alignas(4) uint8_t copy[sizeof(msvc6::MsvcWString)];
-    reinterpret_cast<CopyRecordNameFn>(kNameCopy)(reinterpret_cast<const void *>(record), copy);
-    msvc6::MsvcWString &name = *reinterpret_cast<msvc6::MsvcWString *>(copy);
+    msvc6::MsvcWString &name = *record.CopyNameTo(reinterpret_cast<msvc6::MsvcWString *>(copy)); /* 0x56ACF0 */
     crt_wcstombs(text, name.CStr(), kTextSize);
     name.ReleaseShared();
 }
@@ -97,14 +84,14 @@ void RefreshRows(CPlayerStatisticGraph &graph, int dialog, const int32_t *labelR
     const int32_t count = ::game::CPlayerManager::NumPlayers();
 
     for (int32_t i = 1; i <= count; ++i) {
-        const uintptr_t recordAddr = reinterpret_cast<uintptr_t>(&::game::CPlayerManager::Info(i));
+        const ::game::info::CPlayerInfo &record = ::game::CPlayerManager::Info(i);
         char text[kTextSize];
         if (CGameType::Current()->notSinglePlayer != 0) {
             /* only the players of the current player's team get a row */
             if (::game::PlayerTeams::State().team[i] != currentTeam)
                 continue;
-            const uintptr_t player = static_cast<uintptr_t>(ReadInt(recordAddr + kRecordPlayer));
-            ConvertName(recordAddr, text);
+            const uint32_t player = record.colour;
+            ConvertName(record, text);
             const int32_t row = graph.playerCount;
             graph.players[row] = i;
             const int32_t *const rowAddr = labelRows + 3 * row;
@@ -120,8 +107,8 @@ void RefreshRows(CPlayerStatisticGraph &graph, int dialog, const int32_t *labelR
                 continue;
             graph.players[graph.playerCount] = i;
             ++graph.playerCount;
-            const uintptr_t player = static_cast<uintptr_t>(ReadInt(recordAddr + kRecordPlayer));
-            ConvertName(recordAddr, text);
+            const uint32_t player = record.colour;
+            ConvertName(record, text);
             const int32_t *const rowAddr = labelRows + 3 * (i - 1);
             gui->SetText(dialog, rowAddr[0], text);
             gui->SetImages(dialog, rowAddr[1], pairs[2 * player + 1], pairs[2 * player]);

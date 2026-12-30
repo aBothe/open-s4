@@ -228,7 +228,7 @@ public:
     void SkipConstruction();
 
     /* 0x42D460 (thiscall, no arguments; ret 0; not virtual; returns the value in eax): the site's progress in percent, 0 to 100.
-       The x87 chain is inline asm in the .cpp. The name is a guess. */
+       Rounds as the original's x87 chain. The name is a guess. */
     int32_t ProgressPercent();
 
     /* the fields (the base IBuildingRole ends at 0x178; the fields of the site start at 0x17C) */
