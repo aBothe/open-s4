@@ -75,7 +75,7 @@ using TraceFunction = void(CC_CDECL *)(const char *format, uint32_t value);
 int32_t AtoiOf(const char *text)
 {
     using AtoiFunction = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFunction)IAT_PTR(0x005C176Cu))(text);
+    return ((AtoiFunction)s4r_slot_crt_atoi)(text);
 }
 
 /* the text of a child named by the name (0x4238B0 / 0x590170: the first child; the empty token when missing) */

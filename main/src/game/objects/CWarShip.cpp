@@ -11,7 +11,6 @@
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/CWarShip.hpp"

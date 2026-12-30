@@ -92,7 +92,7 @@ void __attribute__((noinline)) S4R_ThrowCBBException()
 {
     CS4InvalidMapException::Throw();
     for (;;) {
-    } /* not reached: _CxxThrowException does not return */
+    } /* not reached: Throw() does not return */
 }
 
 /* the buffer of a std::string shared with other copies: its count is the byte before it */

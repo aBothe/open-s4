@@ -18,6 +18,7 @@
 #include "msvc6_crt.h"
 #include "BBSupportImports.h"
 #include "Win32Imports.h"
+#include "GameDllImports.h"
 #include "io/CFile.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/net/CGameHost.hpp"
@@ -113,7 +114,7 @@ const char *TextOrEmpty(const char *text)
 {
     if (text != nullptr)
         return text;
-    const char *nullStr = static_cast<const char *>(IAT_PTR(0x005C1478u));
+    const char *nullStr = static_cast<const char *>(s4r_slot_cp_string_nullstr);
     return nullStr != nullptr ? nullStr : "";
 }
 
@@ -165,9 +166,9 @@ bool CGameHost::LoadIni(const char *iniName)
     bool isSaveGame = false;      /* [ebp+0xB]: "SaveGame=" == 1 */
 
     /* the module's path is split (the results are not used), then the path is the current directory + "\" + iniName */
-    ((uint32_t(CC_STDCALL *)(void *, char *, uint32_t))IAT_PTR(0x005C1328u))(nullptr, path, 0x104); /* GetModuleFileNameA */
+    winapi::kernel32::GetModuleFileNameA(nullptr, path, 0x104);
     crt_splitpath(path, drive, directory, fileNameOnly, extension);
-    ((uint32_t(CC_STDCALL *)(uint32_t, char *))IAT_PTR(0x005C1360u))(0x100, directory); /* GetCurrentDirectoryA */
+    winapi::kernel32::GetCurrentDirectoryA(0x100, directory);
     util::BoundedCopy::Chars(path, directory, 0x104);
     AppendText(path, "\\"); /* "\" */
     AppendText(path, iniName);
@@ -655,7 +656,7 @@ bool CGameHost::LoadIni(const char *iniName)
     } else {
         /* 0x576B78: Sleep(0x7D0); the game record (0x169 bytes, the listing's ProcCreate struct at [ebp-0x8E4]) is built, queued
          * with QueueListB, and the messages 0x3F0 and 0x400 go to sendTarget with isHost = 0 and b09 = 1 */
-        ((void(CC_STDCALL *)(uint32_t))IAT_PTR(0x005C137Cu))(0x7D0); /* Sleep */
+        winapi::kernel32::Sleep(0x7D0);
         uint8_t gameRecord[0x169] = {};
         StoreAt<uint32_t>(gameRecord, 0x00, static_cast<uint32_t>(settings->m_hostAddress));
         gameRecord[0x04] = 1;
@@ -663,7 +664,7 @@ bool CGameHost::LoadIni(const char *iniName)
         /* the game name as wide characters (0x40 of them) from m_name, and the map file as bytes (0x100) from m_mapFile */
         const uint16_t *gameNameSource = reinterpret_cast<const uint16_t *>(settings->m_name.ptr != nullptr
                                                                           ? settings->m_name.ptr
-                                                                          : IAT_PTR(0x005C14D8u));
+                                                                          : s4r_slot_cp_wstring_nullstr);
         util::BoundedCopy::Chars(reinterpret_cast<char *>(gameRecord + 0x49), TextOrEmpty(settings->m_mapFile.ptr), 0x100);
         util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(gameRecord + 0x09), gameNameSource, 0x40);
         StoreAt<int32_t>(gameRecord, 0x149, settings->m_mapChecksum);
@@ -690,7 +691,7 @@ bool CGameHost::LoadIni(const char *iniName)
         msvc6::OperatorDelete(DatabaseConnection());
         DatabaseConnection() = nullptr;
     }
-    DatabaseConnection() = ((void *(CC_STDCALL *)(void))IAT_PTR(0x005C17ECu))(); /* CreateBBGCClient */
+    DatabaseConnection() = bbgc_CreateBBGCClient();
 
     /* the exit of 0x576F77: m_dbGameId = the game id of proc_create_game (the listing's [ebp+8]) when it is above 0, else 0 */
     const auto storeProcedureGameId = [&]() {

@@ -23,7 +23,6 @@
 #include "game/tasks/EntityTaskNode.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -192,7 +191,7 @@ ObjectFlags ObjectField14(uint32_t id)
    destructor call. */
 void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 {
-    void *entity = game::simulation::CastEntity(CObjectList::Instance()[id], game::RttiTypes::IMovingEntity());
+    void *entity = game::simulation::CastEntity(CObjectList::Instance()[id], game::simulation::CastTarget::MovingEntity);
     if (entity == nullptr) {
         return;
     }

@@ -15,7 +15,7 @@ __attribute__((noinline)) inline void ThrowInvalidEntityVersion()
 {
     CS4InvalidMapException::Throw();
     for (;;) {
-    } /* not reached: _CxxThrowException does not return */
+    } /* not reached: Throw() does not return */
 }
 
 }

@@ -12,16 +12,13 @@ class CBBException {
 public:
     CBBException() = default;
     CBBException(const CBBException &) = default;
-    virtual ~CBBException() = default;
+    virtual ~CBBException(); /* out of line: the derived destructors tail-jump here, as the original */
 
     /* slot 1. 0x1800169F: writes nothing and returns false */
     virtual bool GetErrorMessage(char *buffer, uint32_t size);
 
     /* objects the game deletes are on MSVCRT's heap, not on the heap of this DLL's C runtime */
     static void operator delete(void *block) { msvc6::OperatorDelete(block); }
-
-    /* 0x60C650: the throw info of CBBException in S4_Main.exe (the throws of the map, entity and stream loaders) */
-    static const void *ThrowInfo() { return reinterpret_cast<const void *>(0x0060C650u); }
 };
 
 static_assert(sizeof(CBBException) == 4, "CBBException is its vtable pointer");

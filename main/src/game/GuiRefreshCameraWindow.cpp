@@ -48,9 +48,9 @@ void CC_CDECL S4R_SetupCameraWindow(void)
 
     /* the original stores the triangle size before it calls EnableCameraWindow (the store sits between the pushes and the call) */
     CameraTriangleSizeGlobal() = kCameraTriangleSize;
-    ((bool (CC_STDCALL *)(engine::IGfxEngine *, bool, int32_t, int32_t, int32_t, int32_t))IAT_PTR(0x005C11B4u))(
+    ((bool (CC_STDCALL *)(engine::IGfxEngine *, bool, int32_t, int32_t, int32_t, int32_t))s4r_slot_gfx_EnableCameraWindow)(
         engine::IGfxEngine::Current(), kCameraEnabled, kCameraArg1, kCameraArg2, kCameraArg3, kCameraArg4);
 
-    ((void (CC_STDCALL *)(engine::IGfxEngine *, int32_t))IAT_PTR(0x005C11B8u))(
+    ((void (CC_STDCALL *)(engine::IGfxEngine *, int32_t))s4r_slot_gfx_SetCameraTriangleSize)(
         engine::IGfxEngine::Current(), CameraTriangleSizeGlobal() << kCameraTriangleShift);
 }

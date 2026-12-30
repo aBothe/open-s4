@@ -233,7 +233,7 @@ void ConfigSection::SetVariableIfMissing(const MsvcString *key, CConfigVar *vari
 {
     ValueNode *lower = LowerBoundKeyNode(this, key);
     /* operator< of std::string (cdecl, the import the lookup of CConfigManager uses) */
-    const auto less = reinterpret_cast<bool (CC_CDECL *)(const MsvcString *, const MsvcString *)>(IAT_PTR(0x005C1518u));
+    const auto less = reinterpret_cast<bool (CC_CDECL *)(const MsvcString *, const MsvcString *)>(s4r_slot_cp_string_less);
     ValueNode *const head = KeyMapHead(this);
     ValueNode *found = (lower != head && !less(key, &lower->element.key)) ? lower : head;
     if (found != head && ElementOf(found) != nullptr)

@@ -77,14 +77,55 @@ bool CC_STDCALL ChangePan(void *, unsigned id, int pan) { return Sound().ChangeP
 int CC_STDCALL GetVolume(void *, unsigned id) { return Sound().GetVolume(id); }
 
 const uintptr_t kFirstSlot = 0x005C17FCu;
-constexpr unsigned kSlotCount = 28;
+constexpr unsigned kSlotCount = static_cast<unsigned>(SoundExport::Count);
+
+/* the decorated names of the exports, in SoundExport order */
+const char *const kExportNames[] = {
+    "?VCSetMicVolume@ISoundEngine@@QAGXH@Z",
+    "?SetTimerInterval@ISoundEngine@@QAGXH@Z",
+    "?VCStart@ISoundEngine@@QAG_NPAVIEventEngine@@H@Z",
+    "?VCSetVolume@ISoundEngine@@QAGXH@Z",
+    "?GetDigitalDriver@ISoundEngine@@QAGIXZ",
+    "?GetSoundInterfaceVersion@@YGIXZ",
+    "??1ISoundEngine@@UAE@XZ",
+    "?StopPlayback@ISoundEngine@@QAGXXZ",
+    "?PlaySoundFromMemory@ISoundEngine@@QAGIPAIPADIHHH_N@Z",
+    "?Init@ISoundEngine@@QAG_NPADH_NHHH@Z",
+    "??0ISoundEngine@@QAE@XZ",
+    "?AddTitleToPlaylist@ISoundEngine@@QAG_NHPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z",
+    "?InitPlaylist@ISoundEngine@@QAGXHH@Z",
+    "?CreatePlaylists@ISoundEngine@@QAGXH@Z",
+    "?StartPlaylist@ISoundEngine@@QAGIHH@Z",
+    "?StopStreams@ISoundEngine@@QAGXXZ",
+    "?IsRunning@ISoundEngine@@QAG_NI@Z",
+    "?StopSample@ISoundEngine@@QAGXI@Z",
+    "?ChangePlaylist@ISoundEngine@@QAGIHH@Z",
+    "?Fade@ISoundEngine@@QAG_NIHH@Z",
+    "?PausePlayback@ISoundEngine@@QAGX_N@Z",
+    "?ChangeVolume@ISoundEngine@@QAG_NIH@Z",
+    "?ChangePan@ISoundEngine@@QAG_NIH@Z",
+    "?GetVolume@ISoundEngine@@QAGHI@Z",
+    "?PlaySoundFile@ISoundEngine@@QAGIPBDHH@Z",
+    "?ChangeStreamVolume@ISoundEngine@@QAGXH@Z",
+    "?Perform@ISoundEngine@@QAGXXZ",
+    "?ChangeSoundVolume@ISoundEngine@@QAGXH@Z",
+};
+static_assert(sizeof kExportNames / sizeof kExportNames[0] == kSlotCount, "one name per export");
 
 } // namespace
 
+void *SoundImports::s_addresses[static_cast<unsigned>(SoundExport::Count)];
+
 void SoundImports::InstallIfRequested(void *module)
 {
-    if (GetModuleHandleA("SoundEngine.dll"))
+    if (const HMODULE original = GetModuleHandleA("SoundEngine.dll")) {
+        for (unsigned i = 0; i < kSlotCount; i++) {
+            s_addresses[i] = reinterpret_cast<void *>(GetProcAddress(original, kExportNames[i]));
+            if (s_addresses[i] == nullptr)
+                S4R_Log("sound: SoundEngine.dll has no %s", kExportNames[i]);
+        }
         return;
+    }
     /* in the order of the exe's import table */
     const void *const imports[] = {
         (const void *)VCSetMicVolume,     (const void *)SetTimerInterval,   (const void *)VCStart,
@@ -99,6 +140,8 @@ void SoundImports::InstallIfRequested(void *module)
         (const void *)ChangeSoundVolume,
     };
     static_assert(sizeof imports / sizeof imports[0] == kSlotCount, "one function per import slot");
+    for (unsigned i = 0; i < kSlotCount; i++)
+        s_addresses[i] = const_cast<void *>(imports[i]);
 
     void **slots = reinterpret_cast<void **>(kFirstSlot);
     DWORD old = 0;

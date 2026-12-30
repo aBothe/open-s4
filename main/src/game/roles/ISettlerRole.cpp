@@ -30,7 +30,6 @@
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "thrown/CBBException.hpp"
 #include "game/CGameClock.hpp"
 #include "game/CPlayerManager.hpp"

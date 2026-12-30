@@ -11,8 +11,7 @@ namespace game::persistence {
 
 void SerialError::Throw()
 {
-    SerialError error;
-    msvc6::CxxThrowException(&error, reinterpret_cast<const void *>(0x0060C8F8u));
+    throw SerialError();
 }
 
 const char *SerialError::What()

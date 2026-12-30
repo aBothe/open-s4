@@ -5,7 +5,7 @@
    The original checks with __RTDynamicCast (0x5B03B0, a failure throws); the rebuilt classes have no runtime type data, so the
    role's type id is compared, and a wrong one throws the same object as a kind above 5.
    A kind above 5 throws the invalid-map exception through _CxxThrowException (0x5B0280, stdcall,
-   throw info 0x60C650) and does not return. The throw is the original's runtime import; the reader is the rebuilt 0x4088D0.
+   throw info 0x60C650) and does not return. The throw is CS4InvalidMapException::Throw; the reader is the rebuilt 0x4088D0.
    Checked: checkrets 0 mismatches (checkrets stops its sweep at a call to 0x5B0280, which never returns); romans1 identical with the
    hook skipped and on (6 of 6); random-map runs through; 0 access violations. Not confirmed by a test: the load runs only on a save
    load, which the seed runs do not exercise. */
@@ -45,7 +45,7 @@ void *LoadObjectByKind(void *stream, uint32_t kind)
 {
     if (kind > 5) {
         CS4InvalidMapException::Throw(); /* the original's default */
-        return nullptr;   /* not reached: _CxxThrowException does not return */
+        return nullptr;   /* not reached: Throw() does not return */
     }
     void *obj = S4R_PersistenceRegistry_ReadObject(stream);
     if (obj != nullptr && static_cast<game::roles::IPileRole *>(obj)->TypeId() != TypeIdOfKind(kind))

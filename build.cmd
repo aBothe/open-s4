@@ -22,19 +22,7 @@ call :compileDependencies || exit /b 1
 call :linkDll || exit /b 1
 call :buildLauncher || exit /b 1
 del /q build\*.lib 2>nul
-if "%TESTS%"=="0" call :keepSymbols
 if "%TESTS%"=="1" (echo Built build\S4Rebuild.dll with the tests and build\S4Rebuild.exe) else (echo Built build\S4Rebuild.dll and build\S4Rebuild.exe)
-exit /b 0
-
-rem ---------------------------------------------------------------------------------------------------------------------
-rem The DLL and its PDB of each commit are kept in build\symbols\<commit>, to resolve the addresses of a crash log later
-rem (the log names the commit). A later build of the same commit replaces them.
-:keepSymbols
-for /f "tokens=3" %%H in ('findstr /c:"define S4R_COMMIT_HASH" build\generated\BuildInfo.generated.hpp') do set HASH=%%~H
-if "%HASH%"=="" exit /b 0
-if not exist build\symbols\%HASH% mkdir build\symbols\%HASH%
-copy /y build\S4Rebuild.dll build\symbols\%HASH% >nul
-copy /y build\*.pdb build\symbols\%HASH% >nul
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
@@ -103,9 +91,16 @@ rem its version resource (launcher\dll.rc) holds the commit; build\generated is 
 rem the DLL's own imports from MSVCRT and MSVCP60 (main\imports\*.def, src\msvc6_imports.h)
 %ZIG% dlltool -m i386 -d main\imports\msvcrt.def -l build\obj\msvcrt_game.lib || exit /b 1
 %ZIG% dlltool -m i386 -d main\imports\msvcp60.def -l build\obj\msvcp60_game.lib || exit /b 1
+rem and from the game's DLLs (SoundEngine.dll is not one: it must not be loaded, engine\audio\SoundImports)
+%ZIG% dlltool -m i386 -d main\imports\gfxengine.def -l build\obj\gfxengine_game.lib || exit /b 1
+%ZIG% dlltool -m i386 -d main\imports\economyai.def -l build\obj\economyai_game.lib || exit /b 1
+%ZIG% dlltool -m i386 -d main\imports\s4_bbgcclient.def -l build\obj\s4_bbgcclient_game.lib || exit /b 1
+rem LineDDA is not in Zig's gdi32 import library
+%ZIG% dlltool -m i386 -d main\imports\gdi32.def -l build\obj\gdi32_game.lib || exit /b 1
 %ZIG% rc /:auto-includes none /i build\generated /fo build\obj\dll.res launcher\dll.rc || exit /b 1
 %ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\dll.res build\obj\msvcrt_game.lib build\obj\msvcp60_game.lib ^
-    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32 || exit /b 1
+    build\obj\gfxengine_game.lib build\obj\economyai_game.lib build\obj\s4_bbgcclient_game.lib build\obj\gdi32_game.lib ^
+    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32 -lshell32 || exit /b 1
 exit /b %ERRORLEVEL%
 
 rem ---------------------------------------------------------------------------------------------------------------------

@@ -49,7 +49,7 @@ constexpr const char kWalkStepsName[] = "WalkSteps";
 int32_t Atoi(const char *text)
 {
     using AtoiFn = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFn)IAT_PTR(0x005C176Cu))(text);
+    return ((AtoiFn)s4r_slot_crt_atoi)(text);
 }
 
 /* one integer field of a record: when the child's text is not empty, atoi of it is stored at target (halved, signed, when

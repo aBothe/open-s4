@@ -35,7 +35,6 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/CEffects.hpp"
-#include "game/RttiTypes.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"

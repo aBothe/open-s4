@@ -11,8 +11,7 @@ namespace game::persistence {
 
 void BadClassID::Throw()
 {
-    BadClassID error;
-    msvc6::CxxThrowException(&error, reinterpret_cast<const void *>(0x0060C8E8u));
+    throw BadClassID();
 }
 
 const char *BadClassID::What()

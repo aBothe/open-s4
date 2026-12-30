@@ -25,3 +25,89 @@ s4r_cp_ios_init == ??0Init@ios_base@std@@QAE@XZ
 s4r_cp_ios_init_dtor == ??1Init@ios_base@std@@QAE@XZ
 s4r_cp_winit == ??0_Winit@std@@QAE@XZ
 s4r_cp_winit_dtor == ??1_Winit@std@@QAE@XZ
+s4r_cp_istringstream_vftable == ??_7?$basic_istringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@6B@ DATA
+s4r_cp_stringbuf_ctor == ??0?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z
+s4r_cp_wstring_ctor == ??_F?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEXXZ
+s4r_cp_string_find == ?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z
+s4r_cp_string_copy_ctor == ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z
+s4r_cp_string_append == ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
+s4r_cp_istrstream_dtor == ??1istrstream@std@@UAE@XZ
+s4r_cp_wstring_dtor == ??1?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAE@XZ
+s4r_cp_wstring_grow == ?_Grow@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAE_NI_N@Z
+s4r_cp_ostream_put_float == ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@M@Z
+s4r_cp_string_c_str == ?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ
+s4r_cp_string_compare == ?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHIIPBDI@Z
+s4r_cp_string_equals_cstr == ??8std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBD@Z
+s4r_cp_istringstream_vbtable == ??_8?$basic_istringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@7B@ DATA
+s4r_cp_string_freeze == ?_Freeze@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ
+s4r_cp_string_substr_ctor == ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@IIABV?$allocator@D@1@@Z
+s4r_cp_wstring_append_chars == ?append@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV12@IG@Z
+s4r_cp_string_nullstr == ?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB DATA
+s4r_cp_setw == ?setw@std@@YA?AU?$_Smanip@H@1@H@Z
+s4r_cp_ostream_put_text == ??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z
+s4r_cp_ofstream_dtor == ??1?$basic_ofstream@DU?$char_traits@D@std@@@std@@UAE@XZ
+s4r_cp_ofstream_ctor == ??0?$basic_ofstream@DU?$char_traits@D@std@@@std@@QAE@XZ
+s4r_cp_string_differs_cstr == ??9std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBD@Z
+s4r_cp_string_substr == ?substr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV12@II@Z
+s4r_cp_wstring_equals_cstr == ??8std@@YA_NABV?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@0@PBG@Z
+s4r_cp_wstring_assign == ?assign@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV12@PBGI@Z
+s4r_cp_xran == ?_Xran@std@@YAXXZ
+s4r_cp_string_append_substr == ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
+s4r_cp_wstring_copy == ?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z
+s4r_cp_string_differs == ??9std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+s4r_cp_string_equals == ??8std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+s4r_cp_wstring_erase == ?erase@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV12@II@Z
+s4r_cp_string_default_ctor == ??_F?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
+s4r_cp_wstring_nullstr == ?_C@?1??_Nullstr@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@CAPBGXZ@4GB DATA
+s4r_cp_wstring_tidy == ?_Tidy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEX_N@Z
+s4r_cp_ostream_put_char == ??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@D@Z
+s4r_cp_ostream_put_ulong == ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@K@Z
+s4r_cp_istream_ctor == ??0?$basic_istream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z
+s4r_cp_streambuf_pubseekoff == ?pubseekoff@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAE?AV?$fpos@H@2@JW4seekdir@ios_base@2@H@Z
+s4r_cp_fpz == ?_Fpz@std@@3_JB DATA
+s4r_cp_istream_seekg == ?seekg@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV12@V?$fpos@H@2@@Z
+s4r_cp_stringbuf_vftable == ??_7?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@6B@ DATA
+s4r_cp_stringbuf_tidy == ?_Tidy@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXXZ
+s4r_cp_streambuf_dtor == ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAE@XZ
+s4r_cp_wstring_npos == ?npos@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@2IB DATA
+s4r_cp_wstring_assign_substr == ?assign@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@QAEAAV12@ABV12@II@Z
+s4r_cp_string_less == ??Mstd@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+s4r_cp_istream_get_short == ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAF@Z
+s4r_cp_ios_base_ctor == ??0ios_base@std@@IAE@XZ
+s4r_cp_string_dtor == ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+s4r_cp_lockit_dtor == ??1_Lockit@std@@QAE@XZ
+s4r_cp_lockit_ctor == ??0_Lockit@std@@QAE@XZ
+s4r_cp_string_tidy == ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z
+s4r_cp_istream_get_double == ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAN@Z
+s4r_cp_string_erase == ?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z
+s4r_cp_string_eos == ?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z
+s4r_cp_string_grow == ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z
+s4r_cp_string_split == ?_Split@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ
+s4r_cp_istream_get_bool == ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AA_N@Z
+s4r_cp_string_npos == ?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB DATA
+s4r_cp_string_copy_buffer == ?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z
+s4r_cp_xlen == ?_Xlen@std@@YAXXZ
+s4r_cp_string_max_size == ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
+s4r_cp_string_ctor == ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z
+s4r_cp_string_assign == ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
+s4r_cp_istream_vftable == ??_7?$basic_istream@DU?$char_traits@D@std@@@std@@6B@ DATA
+s4r_cp_ostream_put_bool == ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@_N@Z
+s4r_cp_istream_get_ulong == ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAK@Z
+s4r_cp_ostream_put_uint == ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@I@Z
+s4r_cp_istream_get_ushort == ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAG@Z
+s4r_cp_istream_get_uint == ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAI@Z
+s4r_cp_istream_get_int == ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAH@Z
+s4r_cp_ostream_put_int == ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z
+s4r_cp_istream_read == ?read@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV12@PADH@Z
+s4r_cp_string_assign_substr == ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
+s4r_cp_ios_base_dtor == ??1ios_base@std@@UAE@XZ
+s4r_cp_ostream_put_short == ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@F@Z
+s4r_cp_ios_base_clear == ?clear@ios_base@std@@QAEXH_N@Z
+s4r_cp_istream_get_char == ??5std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@0@AAV10@AAD@Z
+s4r_cp_ostrstream_dtor == ??1ostrstream@std@@UAE@XZ
+s4r_cp_strstreambuf_freeze == ?freeze@strstreambuf@std@@QAEX_N@Z
+s4r_cp_ostream_put_ushort == ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@G@Z
+s4r_cp_ostream_put == ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
+s4r_cp_basic_ios_vftable == ??_7?$basic_ios@DU?$char_traits@D@std@@@std@@6B@ DATA
+s4r_cp_basic_ios_dtor == ??1?$basic_ios@DU?$char_traits@D@std@@@std@@UAE@XZ
+s4r_cp_ostrstream_ctor == ??0ostrstream@std@@QAE@PADHH@Z

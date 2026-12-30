@@ -36,8 +36,8 @@ struct BlockPool {
     int Mark(void **local);
 
     /* The alloc of the pools (the settlers' 0x453640, the animals' 0x4184C0, the piles' 0x41A080, the buildings' 0x41EF40, the deco
-       objects' 0x40DCD0 are this code on their own pool): a nonzero size larger than blockSize throws the const char *
-       "Sizes mismatch." (throw info 0x60C4C8); an empty free list is refilled; the head block is taken; with the debug flag it is
+       objects' 0x40DCD0 are this code on their own pool): a nonzero size larger than blockSize throws the char *
+       "Sizes mismatch."; an empty free list is refilled; the head block is taken; with the debug flag it is
        marked (Mark) and the pointer after the mark is returned. */
     void *AllocBlock(int size);
 
@@ -53,12 +53,9 @@ struct BlockPool {
 
     /* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check of a block being freed. The
        pointer is moved back by 4 to the block's header; the dword at the old pointer + tailOffset must be 0x55555555 (else the
-       game throws the const char * "Block tail has been overrun.", throw info 0x60C4C8) and the header dword 0xBBBBBBBB (else
+       game throws the char * "Block tail has been overrun.") and the header dword 0xBBBBBBBB (else
        "Block header has been overrun."). The twin of Mark. */
     void Unmark(void **local) __attribute__((noinline));
-
-    /* 0x60C4C8: the throw info of a const char * exception (the "Sizes mismatch." and the block overrun messages) */
-    static const void *ConstCharThrowInfo() { return reinterpret_cast<const void *>(0x0060C4C8u); }
 };
 
 static_assert(sizeof(BlockPool) == 0x18, "pool size");

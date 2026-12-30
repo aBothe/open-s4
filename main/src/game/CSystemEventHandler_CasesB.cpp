@@ -6,6 +6,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "s4.h"
+#include "Win32Imports.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -234,10 +235,10 @@ uint32_t Case11(const uint8_t *event)
     return 1;
 }
 
-/* 0x4EA947: PostQuitMessage(0) (USER32, stdcall, through the import slot 0x5C1904) */
+/* 0x4EA947: PostQuitMessage(0) (USER32, stdcall, an import) */
 uint32_t Case04(const uint8_t *)
 {
-    ((void(CC_STDCALL *)(int))IAT_PTR(0x005C1904u))(0);
+    winapi::user32::PostQuitMessage(0);
     return 1;
 }
 

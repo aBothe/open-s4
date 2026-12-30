@@ -1,0 +1,4 @@
+; The export of EconomyAI.dll the DLL calls (GameDllImports.h).
+LIBRARY EconomyAI.dll
+EXPORTS
+s4r_economyai_CreateEcoSectorAI == ?CreateEcoSectorAI@IAIEcoSectorAI@@SGPAV1@PAVIAIEcoManager@@@Z

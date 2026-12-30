@@ -20,7 +20,6 @@
 #include "s4.h"
 #include "msvc6_runtime.hpp"
 #include "game/CPlayerManager.hpp"
-#include "game/RttiTypes.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/jobs/CJobGate.hpp"
 #include "game/map/HexDistance.hpp"
@@ -131,7 +130,7 @@ void CC_CDECL S4R_LuaAddWheelerToFerry(void)
     const int32_t kind = ReadIntArgument(holder, 2);
 
     const int32_t placementKind = kind == 0x406 ? 5 : kind;
-    const void *ferry = game::simulation::CastEntity(VehicleOfId(static_cast<uint32_t>(objectId)), game::RttiTypes::CFerryShip());
+    const void *ferry = game::simulation::CastEntity(VehicleOfId(static_cast<uint32_t>(objectId)), game::simulation::CastTarget::FerryShip);
     if (ferry == nullptr) {
         return;
     }

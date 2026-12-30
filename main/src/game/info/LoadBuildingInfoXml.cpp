@@ -62,7 +62,7 @@ const char *RunTimeName()
 int32_t Atoi(const char *text)
 {
     using AtoiFn = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFn)IAT_PTR(0x005C176Cu))(text);
+    return ((AtoiFn)s4r_slot_crt_atoi)(text);
 }
 
 /* the config manager's virtual slot 8 (0x5994E0 gives the object; slot 8 is vtable +0x20) for a name: the config value */

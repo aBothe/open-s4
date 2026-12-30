@@ -51,7 +51,7 @@ using ::game::states::lobby::RunFrame;
 /* boundary: the element constructor of a player record (SLobbyPlayerSlot, 0x4D0550, thiscall, ret 0) */
 #define GS_RECORD_CTOR          (reinterpret_cast<void(CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_SLobbyPlayerSlot_Construct)))
 /* the MSVCP60 default constructor of std::string (0x5C14CC, the element constructor of the listing's vector construction) */
-#define GS_STRING_DEFAULT_CTOR  ((void(CC_THISCALL *)(void *))IAT_PTR(0x005C14CCu))
+#define GS_STRING_DEFAULT_CTOR  ((void(CC_THISCALL *)(void *))s4r_slot_cp_string_default_ctor)
 
 namespace game::states::lobby {
 

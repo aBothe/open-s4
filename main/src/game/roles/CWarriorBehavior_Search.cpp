@@ -19,7 +19,6 @@
 #include "util/CRandom.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/RaceKind.hpp"
-#include "game/RttiTypes.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/map/HexDistance.hpp"

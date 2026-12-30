@@ -10,7 +10,6 @@
 #include "game/simulation/CSettlers.hpp"
 #include "game/info/CGoodsStatisticInfo.hpp"
 #include "engine/IEventEngine.hpp"
-#include "game/RttiTypes.hpp"
 #include "game/CGameType.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"

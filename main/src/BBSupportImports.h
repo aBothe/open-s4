@@ -6,6 +6,7 @@
 
 #include "msvc6.h"
 #include "engine/BBSupport.hpp"
+#include "thrown/CBBException.hpp"
 #include "thrown/CBBFileException.hpp"
 
 inline void BBSupportSmartOpenTraceFile(const char *, const char *) { engine::BBSupport::CreateLogDirectory(); }
@@ -22,9 +23,8 @@ inline void BBSupportFileExceptionConstruct(void *object, int cause, const char 
 {
     ::new (object) CBBFileException(static_cast<io::FileExceptionCause>(cause), name);
 }
-/* CBBException's destructor, which the destructors of the game's exception classes call: through the game's import slot, as
-   the original does (a tail jump there) */
-#define BBSupportExceptionDestruct               ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C1068u))
+/* CBBException's destructor, which the destructors of the game's exception classes call (a tail jump there) */
+inline void BBSupportExceptionDestruct(void *object) { static_cast<CBBException *>(object)->CBBException::~CBBException(); }
 
 /* Diagnostics, not rebuilt: the rebuild has its own log and crash logger (dllmain.cpp). The arguments are still evaluated. A
    report answers 0: go on, as after "ignore". */

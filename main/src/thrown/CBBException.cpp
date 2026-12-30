@@ -5,3 +5,5 @@ bool CBBException::GetErrorMessage(char *buffer, uint32_t size)
 {
     return false;
 }
+
+CBBException::~CBBException() = default;

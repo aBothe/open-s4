@@ -2,7 +2,6 @@
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "io/stream/CMemStream.hpp"

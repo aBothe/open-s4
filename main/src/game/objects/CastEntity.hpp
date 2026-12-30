@@ -7,7 +7,7 @@
 #ifndef S4R_GAME_OBJECTS_CASTENTITY_HPP
 #define S4R_GAME_OBJECTS_CASTENTITY_HPP
 
-#include "game/RttiTypes.hpp"
+#include "game/objects/CastTarget.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 
@@ -23,52 +23,48 @@ inline bool IsVehicleClassId(int classId)
            || classId == Ids::trojanWarShip;
 }
 
-/* whether two type descriptors are the same one. Not inlined: a chain of comparisons with descriptor addresses is otherwise
-   compiled into range checks against neighbouring values, which tools/independence.py counts as further exe constants */
-__attribute__((noinline)) inline bool IsSameType(const void *type, const void *other) { return type == other; }
-
-/* the vehicle of the class id as the class of the type descriptor toType; null when it is not one */
-inline void *CastVehicle(void *object, int classId, const void *toType)
+/* the vehicle of the class id as the class toType; null when it is not one */
+inline void *CastVehicle(void *object, int classId, CastTarget toType)
 {
     using Ids = game::persistence::PersistentClassIds;
     const bool cart = classId == Ids::cart;
     const bool catapult = classId == Ids::romanCatapult || classId == Ids::vikingCatapult || classId == Ids::mayaCatapult
                           || classId == Ids::trojanCatapult;
-    if (IsSameType(toType, game::RttiTypes::IAnimatedEntity()) || IsSameType(toType, game::RttiTypes::IMovingEntity())
-        || IsSameType(toType, game::RttiTypes::CVehicle()))
+    if (toType == CastTarget::AnimatedEntity || toType == CastTarget::MovingEntity
+        || toType == CastTarget::Vehicle)
         return object;
-    if (IsSameType(toType, game::RttiTypes::CWheeler()))
+    if (toType == CastTarget::Wheeler)
         return (cart || catapult) ? object : nullptr;
-    if (IsSameType(toType, game::RttiTypes::CCart()))
+    if (toType == CastTarget::Cart)
         return cart ? object : nullptr;
-    if (IsSameType(toType, game::RttiTypes::CCatapult()))
+    if (toType == CastTarget::Catapult)
         return catapult ? object : nullptr;
-    if (IsSameType(toType, game::RttiTypes::CFerryShip()))
+    if (toType == CastTarget::FerryShip)
         return classId == Ids::ferryShip ? object : nullptr;
     return nullptr;
 }
 
-/* object cast from IEntity to the class of the type descriptor toType; null when it is not one or object is null */
-inline void *CastEntity(void *object, const void *toType)
+/* object cast from IEntity to the class toType; null when it is not one or object is null */
+inline void *CastEntity(void *object, CastTarget toType)
 {
     ObjectBase *const base = static_cast<ObjectBase *>(object);
     if (base == nullptr)
         return nullptr;
     if (base->kind == ObjectKind::DecoObject) {
-        if (IsSameType(toType, game::RttiTypes::IAnimatedEntity()))
+        if (toType == CastTarget::AnimatedEntity)
             return object;
-        if (IsSameType(toType, game::RttiTypes::CPlant()) && base->SaveClassId() == game::persistence::PersistentClassIds::plant)
+        if (toType == CastTarget::Plant && base->SaveClassId() == game::persistence::PersistentClassIds::plant)
             return object;
         return nullptr;
     }
     const int classId = base->SaveClassId();
-    const bool animated = IsSameType(toType, game::RttiTypes::IAnimatedEntity());
+    const bool animated = toType == CastTarget::AnimatedEntity;
     if (classId == game::persistence::PersistentClassIds::settler) {
-        const bool settler = animated || IsSameType(toType, game::RttiTypes::IMovingEntity()) || IsSameType(toType, game::RttiTypes::CSettler());
+        const bool settler = animated || toType == CastTarget::MovingEntity || toType == CastTarget::Settler;
         return settler ? object : nullptr;
     }
     if (classId == game::persistence::PersistentClassIds::landAnimal) {
-        const bool moving = animated || IsSameType(toType, game::RttiTypes::IMovingEntity());
+        const bool moving = animated || toType == CastTarget::MovingEntity;
         return moving ? object : nullptr;
     }
     if (IsVehicleClassId(classId))

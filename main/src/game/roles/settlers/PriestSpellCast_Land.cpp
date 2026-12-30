@@ -16,7 +16,6 @@
 #include "config/TStaticConfigIntArray.hpp"
 #include "game/CEffects.hpp"
 #include "game/CGameType.hpp"
-#include "game/RttiTypes.hpp"
 #include "msvc6_runtime.hpp"
 
 using game::simulation::CObjectList;
@@ -155,7 +154,7 @@ int32_t PriestSpellCast::MarkPlants()
         const uint32_t objectId = land.ObjectStore()[cell];
         if (objectId == 0)
             return true;
-        void *plant = game::simulation::CastEntity(CObjectList::Instance()[objectId], game::RttiTypes::CPlant());
+        void *plant = game::simulation::CastEntity(CObjectList::Instance()[objectId], game::simulation::CastTarget::Plant);
         if (plant != nullptr) {
             static_cast<game::simulation::ObjectBase *>(plant)->AddFlag(ObjectFlags::SettlerTask);
             ++marked;

@@ -19,7 +19,6 @@
 #include "s4.h"
 #include "msvc6_runtime.hpp"
 #include "game/CPlayerManager.hpp"
-#include "game/RttiTypes.hpp"
 #include "game/jobs/CJobGate.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -71,7 +70,7 @@ void CC_CDECL S4R_LuaAddSettlersToFerry(void)
     const int32_t total = count < 1 ? 1 : count;
 
     game::simulation::ObjectBase *vehicle = VehicleOfId(static_cast<uint32_t>(objectId));
-    const void *ferry = game::simulation::CastEntity(vehicle, game::RttiTypes::CFerryShip());
+    const void *ferry = game::simulation::CastEntity(vehicle, game::simulation::CastTarget::FerryShip);
     if (ferry == nullptr) {
         return;
     }

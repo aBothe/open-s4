@@ -8,8 +8,6 @@
 #include "msvc6.h"
 #include "thrown/CBBException.hpp"
 
-/* 0x5B0280 (stdcall, the exception object and the throw info; does not return): _CxxThrowException */
-#define CXX_THROW_CALL(object, info)  msvc6::CxxThrowException((object), (info))
 /* 0x5AFEF6 (cdecl, one argument: the block; ret 0): operator delete */
 #define CALL_OPERATOR_DELETE(block)   msvc6::OperatorDelete((block))
 /* the signed hex step table (0x66E70C, 6 entries of 4 bytes: dx, dy, then two bytes unused): index (heading + 3) % 6 */

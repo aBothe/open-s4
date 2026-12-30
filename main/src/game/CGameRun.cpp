@@ -27,7 +27,6 @@
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/Landscape.hpp"
@@ -285,7 +284,7 @@ void CC_CDECL S4R_UpdateCamera()
         return;
     }
     game::simulation::MovingEntity *moving =
-        static_cast<game::simulation::MovingEntity *>(game::simulation::CastEntity(obj, game::RttiTypes::IMovingEntity()));
+        static_cast<game::simulation::MovingEntity *>(game::simulation::CastEntity(obj, game::simulation::CastTarget::MovingEntity));
     int   h      = RenderHeightAt(pos.X(), pos.Y());
     game::CCameraFollow::ViewCellX() = obj->pos.X();
     game::CCameraFollow::ViewCellY() = obj->pos.Y();

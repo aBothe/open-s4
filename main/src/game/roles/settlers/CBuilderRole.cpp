@@ -4,7 +4,6 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"

@@ -12,7 +12,6 @@
 #include "game/simulation/CSettlers.hpp"
 #include "game/info/CSettlerStatisticInfo.hpp"
 #include "game/info/CSettlerStatisticInfo.hpp"
-#include "game/RttiTypes.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"

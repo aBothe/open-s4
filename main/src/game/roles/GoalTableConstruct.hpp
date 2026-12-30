@@ -72,7 +72,7 @@ inline void *GoalTableGfxManager()
 inline int32_t GoalTableAtoi(const char *text)
 {
     using AtoiFn = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFn)IAT_PTR(0x005C176Cu))(text);
+    return ((AtoiFn)s4r_slot_crt_atoi)(text);
 }
 
 /* the text of a child (its first child of the name), "" when the child is missing */

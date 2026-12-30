@@ -1,0 +1,4 @@
+; The export of S4_BBGCClient.dll the DLL calls (GameDllImports.h).
+LIBRARY S4_BBGCClient.dll
+EXPORTS
+s4r_bbgc_CreateBBGCClient == ?CreateBBGCClient@IS4BBGCClient@@SGPAV1@XZ

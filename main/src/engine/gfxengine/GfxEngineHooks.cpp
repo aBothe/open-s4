@@ -1178,6 +1178,13 @@ bool S4R_GfxInstallHooks(unsigned char *base)
     }
     GfxStaticInit::Run();
     RedirectImports(nullptr, skip, wipe ? base : nullptr);
+    /* and the imports of this DLL, which IGfxEngine calls through (engine/IGfxEngineImports.h) */
+    HMODULE self = nullptr;
+    char selfName[MAX_PATH] = "";
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           reinterpret_cast<LPCSTR>(&S4R_GfxInstallHooks), &self) &&
+        GetModuleFileNameA(self, selfName, sizeof selfName) != 0)
+        RedirectImports(selfName, skip, wipe ? base : nullptr);
 
     ok = true;
     S4R_Log("GfxEngine hooks: %u of %u installed%s", installed, kHookCount,

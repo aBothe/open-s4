@@ -1,0 +1,4 @@
+; GDI32 functions Zig's import library does not have (build.cmd, src/Win32Imports.h)
+LIBRARY GDI32.dll
+EXPORTS
+s4r_gdi_LineDDA == LineDDA

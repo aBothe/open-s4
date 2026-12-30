@@ -64,7 +64,6 @@
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/objects/CCart.hpp"
@@ -2053,7 +2052,6 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CCart_StepAndDraw(game::simulation
 }
 
 /* the original casts with __RTDynamicCast (0x5B03B0); CastEntity does it for the rebuilt classes */
-static inline const void * CartTdNearestTo() { return reinterpret_cast<const void *>(0x0062A048u); } /* the target type of the first cast (not named yet) */
 
 /* 0x4B7B10 (cdecl, one id; plain ret; static): the vehicle or animal of the id (0x4B7AD0, CObjectList::VehicleWithField14Bit2000000),
    cast with __RTDynamicCast from CVehicle to CCart; null when the object is null or the cast fails */
@@ -2062,7 +2060,7 @@ game::simulation::CCart *game::simulation::CCart::CartOfVehicleId(uint32_t id)
     ObjectBase *const object = CObjectList::VehicleWithField14Bit2000000(id);
     if (object == nullptr)
         return nullptr;
-    return static_cast<CCart *>(game::simulation::CastEntity(object, game::RttiTypes::CCart()));
+    return static_cast<CCart *>(game::simulation::CastEntity(object, game::simulation::CastTarget::Cart));
 }
 
 /* 0x4629D0 (thiscall, no arguments; ret 0; CCart vtable slot 40): see the header. The name is a guess. */
@@ -2075,7 +2073,7 @@ void game::simulation::CCart::Slot40()
 
     bool linked = false;
     if (nearest != nullptr) {
-        void *first = game::simulation::CastEntity(nearest, CartTdNearestTo());
+        void *first = game::simulation::CastEntity(nearest, game::simulation::CastTarget::Settler);
         if (first != nullptr) {
             void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(first) + 0x64);
             /* the original casts to CDonkeyRole at run time; the classes have no runtime type data, so the role id is compared */

@@ -93,12 +93,12 @@ uint8_t &ReferenceCount(const void *buffer)
 /* the operations of the wide name that the original inlines or calls through the import table */
 void WStringCopy(MsvcWString *string, unsigned count) /* _Copy(count) (0x5C14B4) */
 {
-    ((void (CC_THISCALL *)(MsvcWString *, unsigned))IAT_PTR(0x005C14B4u))(string, count);
+    ((void (CC_THISCALL *)(MsvcWString *, unsigned))s4r_slot_cp_wstring_copy)(string, count);
 }
 
 void WStringAppendFill(MsvcWString *string, unsigned count, wchar_t character) /* append(count, character) (0x5C1474) */
 {
-    ((MsvcWString * (CC_THISCALL *)(MsvcWString *, unsigned, wchar_t))IAT_PTR(0x005C1474u))(string, count, character);
+    ((MsvcWString * (CC_THISCALL *)(MsvcWString *, unsigned, wchar_t))s4r_slot_cp_wstring_append_chars)(string, count, character);
 }
 
 /* the map code of the screen (0x548F1F and 0x549240): CRandomMaps::ParseSettings (slot 5, static) reads the code and fills the
@@ -276,7 +276,7 @@ bool SeedTextChangedCommand()
     S4R_GuiSound(2);
     const char *text = Gui()->GetText(CurrentDialog(), kControlSeedText);
     CStateMDRandomMapParameters::Block().seed =
-        text != nullptr ? static_cast<uint32_t>(((int (CC_CDECL *)(const char *))IAT_PTR(0x005C176Cu))(text)) : 0;
+        text != nullptr ? static_cast<uint32_t>(((int (CC_CDECL *)(const char *))s4r_slot_crt_atoi)(text)) : 0;
     ::GuiRefreshRandomMapParameters::Byte171D0() = 1;
     S4R_RefreshRandomMapParameterValues();
     S4R_GuiSound(2);

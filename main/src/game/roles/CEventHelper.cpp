@@ -10,7 +10,6 @@
 #include "game/objects/CastEntity.hpp"
 #include "game/objects/CFerryShip.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -26,7 +25,6 @@ namespace roles {
 namespace {
 
 /* the original's __RTDynamicCast import and the ferry ship type descriptors (the same cast as CFerrySearch::Find) */
-static inline const void * HelperDstType() { return reinterpret_cast<const void *>(0x0062A028u); }
 
 }
 
@@ -51,7 +49,7 @@ bool CEventHelper::Take(ISettlerRole *self, game::simulation::ObjectBase *settle
     if (self->targetId == 0) {
         return false;
     }
-    void *target = game::simulation::CastEntity(CObjectList::Instance()[self->targetId], HelperDstType());
+    void *target = game::simulation::CastEntity(CObjectList::Instance()[self->targetId], game::simulation::CastTarget::FerryShip);
     if (target != nullptr) {
         reinterpret_cast<game::simulation::CFerryShip *>(target)->EraseEntry(static_cast<uint32_t>(settler->id));
         ((void(CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);

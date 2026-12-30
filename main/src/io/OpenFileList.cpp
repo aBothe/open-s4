@@ -229,17 +229,13 @@ void ParseOpenMode(uint32_t fnIndex, int32_t line, const char *srcFile, const ch
 
 /* 0x59F000 (cdecl, seven arguments; ret 0; the caller pops them; eax = the new entry): records a newly opened file in the list.
  * The second argument is the mode index (0 on the fopen path). A full list (0x80 entries) throws a CBBFileException (cause 1, no
- * name) with _CxxThrowException and the throw info 0x60D930. */
+ * name). */
 OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, const char *srcFile, const char *name, const char *mode,
                               uint32_t flags)
 {
     int32_t &count = OpenFileList::Count();
     if (count >= OpenFileList::kMaximumEntries) {
-        /* the exception object lives in a plain buffer: the original keeps no destructor call on this path */
-        alignas(8) unsigned char storage[sizeof(::CBBFileException)];
-        /* CBBFileException's constructor (an import of BB_Support.dll in the original) */
-        BBSupportFileExceptionConstruct(storage, static_cast<int>(io::FileExceptionCause::TooManyOpenFiles), nullptr);
-        msvc6::CxxThrowException(storage, reinterpret_cast<const void *>(0x0060D930u));
+        throw ::CBBFileException(io::FileExceptionCause::TooManyOpenFiles, nullptr);
     }
 
     OpenFileEntry *entry = &OpenFileList::Table()[count];

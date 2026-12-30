@@ -23,7 +23,6 @@
 #include "game/CEffects.hpp"
 #include "game/CGameType.hpp"
 #include "game/RaceKind.hpp"
-#include "game/RttiTypes.hpp"
 #include "msvc6_runtime.hpp"
 #include "game/roles/buildings/CMineRole.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"

@@ -15,7 +15,6 @@
 #include "game/cheats/ChatCheats.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
-#include "game/RttiTypes.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/GoodKind.hpp"
 #include "game/roles/TypedBuildingRole.hpp"

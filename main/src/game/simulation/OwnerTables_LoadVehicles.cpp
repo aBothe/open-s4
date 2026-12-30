@@ -44,7 +44,7 @@ __attribute__((noinline)) void ThrowInvalidMapException()
 {
     CS4InvalidMapException::Throw();
     for (;;) {
-    } /* not reached: _CxxThrowException does not return */
+    } /* not reached: Throw() does not return */
 }
 
 /* one object of the chunk (the loop body of the original) */

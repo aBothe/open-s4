@@ -546,12 +546,12 @@ static void CC_CDECL Destroy_004BA950()
 
 static void CC_CDECL Destroy_004BCD70()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::addons::CStateAOBriefing::MapFormat()), 16, 6, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::addons::CStateAOBriefing::MapFormat()), 16, 6, s4r_slot_cp_string_dtor);
 }
 
 static void CC_CDECL Destroy_004BCFD0()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::addons::CStateAOBriefing::SpeechFormat()), 16, 6, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::addons::CStateAOBriefing::SpeechFormat()), 16, 6, s4r_slot_cp_string_dtor);
 }
 
 static void CC_CDECL Destroy_004C0D80()
@@ -561,12 +561,12 @@ static void CC_CDECL Destroy_004C0D80()
 
 static void CC_CDECL Destroy_004C10F0()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::campaigns::CStateBriefing::CampaignMapFormats()), 16, 6, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::campaigns::CStateBriefing::CampaignMapFormats()), 16, 6, s4r_slot_cp_string_dtor);
 }
 
 static void CC_CDECL Destroy_004C12F0()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::campaigns::CStateBriefing::CampaignSpeechFormats()), 16, 6, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::campaigns::CStateBriefing::CampaignSpeechFormats()), 16, 6, s4r_slot_cp_string_dtor);
 }
 
 static void CC_CDECL Destroy_004CAC00()
@@ -591,12 +591,12 @@ static void CC_CDECL Destroy_004D1790()
 
 static void CC_CDECL Destroy_004D63E0()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(util::MapFileNameFormats::missionCd2), 16, 4, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(util::MapFileNameFormats::missionCd2), 16, 4, s4r_slot_cp_string_dtor);
 }
 
 static void CC_CDECL Destroy_004DE570()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(util::MapFileNameFormats::missionCd3), 16, 4, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(util::MapFileNameFormats::missionCd3), 16, 4, s4r_slot_cp_string_dtor);
 }
 
 static void CC_CDECL Destroy_004EAB80()
@@ -1471,7 +1471,7 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_004CCF10);
     startup::CallThis(S4R_StaticStringsAt7B76E8_Construct, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().mapScreenObject));
     msvc6::AtExit(Destroy_004D1790);
-    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().singleText), 16, 3, IAT_PTR(0x005C14CCu), IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().singleText), 16, 3, s4r_slot_cp_string_default_ctor, s4r_slot_cp_string_dtor);
     msvc6::AtExit(Destroy_004D18C0);
     S4R_StaticStringInit_4D6280();
     msvc6::AtExit(Destroy_004D63E0);
@@ -1521,7 +1521,7 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_196();
     S4R_StaticStringInit_4E7F70(0);
     msvc6::AtExit(S4R_StaticString_4E7FA0);
-    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(config::CConfigManager::AiNames()), 16, 9, IAT_PTR(0x005C139Cu), IAT_PTR(0x005C1410u));
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(config::CConfigManager::AiNames()), 16, 9, s4r_slot_cp_wstring_ctor, s4r_slot_cp_wstring_dtor);
     msvc6::AtExit(Destroy_004E8040);
     S4R_StaticStringInit_4E8080(0);
     msvc6::AtExit(S4R_StaticString_4E80B0);

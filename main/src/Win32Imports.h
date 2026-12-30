@@ -1,4 +1,5 @@
-/* Windows API functions, through the game's import slots: winapi::<dll>::Name is the slot S4_Main.exe calls through. */
+/* Windows API functions, through the DLL's own import slots: winapi::<dll>::Name is the slot itself, so a call is the indirect
+ * call the game makes. */
 #ifndef S4R_WIN32_IMPORTS_H
 #define S4R_WIN32_IMPORTS_H
 
@@ -6,67 +7,76 @@
 
 namespace winapi {
 
-/* the function pointer the loader stored in an import slot */
-template <class Fn> inline Fn const &ImportSlot(uintptr_t address) { return *reinterpret_cast<Fn const *>(address); }
+/* name: the import slot the loader fills, under the symbol of the import library (__imp__name@bytes of the arguments). The
+   type is the one the callers use */
+#define S4R_WIN32_IMPORT(name, symbol, ...)                     \
+    using name##Function = __VA_ARGS__;                         \
+    extern "C" name##Function const s4r_win_##name __asm__(symbol); \
+    inline name##Function const &name = s4r_win_##name
 
 namespace gdi32 {
-inline auto const &SelectObject = ImportSlot<HGDIOBJ(CC_STDCALL*)(HDC, HGDIOBJ)>(0x005C10DCu);
-inline auto const &BitBlt = ImportSlot<BOOL(CC_STDCALL*)(HDC, int, int, int, int, HDC, int, int, DWORD)>(0x005C10E0u);
-inline auto const &DeleteObject = ImportSlot<BOOL(CC_STDCALL*)(HGDIOBJ)>(0x005C10E4u);
-inline auto const &DeleteDC = ImportSlot<BOOL(CC_STDCALL*)(HDC)>(0x005C10E8u);
-inline auto const &CreateCompatibleDC = ImportSlot<HDC(CC_STDCALL*)(HDC)>(0x005C10F0u);
-inline auto const &LineDDA = ImportSlot<int(CC_STDCALL*)(int, int, int, int, const void*, uint32_t)>(0x005C10F4u);
+S4R_WIN32_IMPORT(SelectObject, "__imp__SelectObject@8", HGDIOBJ(CC_STDCALL*)(HDC, HGDIOBJ));
+S4R_WIN32_IMPORT(BitBlt, "__imp__BitBlt@36", BOOL(CC_STDCALL*)(HDC, int, int, int, int, HDC, int, int, DWORD));
+S4R_WIN32_IMPORT(DeleteObject, "__imp__DeleteObject@4", BOOL(CC_STDCALL*)(HGDIOBJ));
+S4R_WIN32_IMPORT(DeleteDC, "__imp__DeleteDC@4", BOOL(CC_STDCALL*)(HDC));
+S4R_WIN32_IMPORT(CreateCompatibleDC, "__imp__CreateCompatibleDC@4", HDC(CC_STDCALL*)(HDC));
+S4R_WIN32_IMPORT(LineDDA, "__imp__s4r_gdi_LineDDA", int(CC_STDCALL*)(int, int, int, int, const void*, uint32_t));
 } /* namespace gdi32 */
 
 namespace kernel32 {
-inline auto const &GetLastError = ImportSlot<uint32_t(CC_STDCALL*)(void)>(0x005C12E0u);
-inline auto const &SetFilePointer = ImportSlot<uint32_t(CC_STDCALL*)(void*, int32_t, int32_t*, uint32_t)>(0x005C12E4u);
-inline auto const &ReadFile = ImportSlot<int(CC_STDCALL*)(void*, void*, uint32_t, uint32_t*, void*)>(0x005C12E8u);
-inline auto const &WriteFile = ImportSlot<int(CC_STDCALL*)(void*, const void*, uint32_t, uint32_t*, void*)>(0x005C12C8u);
-inline auto const &GetFileSize = ImportSlot<uint32_t(CC_STDCALL*)(void*, uint32_t*)>(0x005C12ECu);
-inline auto const &GlobalUnlock = ImportSlot<int32_t(CC_STDCALL*)(void*)>(0x005C12F0u);
-inline auto const &GlobalLock = ImportSlot<void*(CC_STDCALL*)(void*)>(0x005C12F4u);
-inline auto const &GlobalAlloc = ImportSlot<void*(CC_STDCALL*)(uint32_t, uint32_t)>(0x005C12F8u);
-inline auto const &CloseHandle = ImportSlot<int(CC_STDCALL*)(void*)>(0x005C1310u);
-inline auto const &CreateFileA = ImportSlot<void*(CC_STDCALL*)(const char*, uint32_t, uint32_t, void*, uint32_t, uint32_t, void*)>(0x005C1314u);
-inline auto const &UnmapViewOfFile = ImportSlot<int(CC_STDCALL*)(void*)>(0x005C132Cu);
-inline auto const &MapViewOfFile = ImportSlot<void*(CC_STDCALL*)(void*, uint32_t, uint32_t, uint32_t, uint32_t)>(0x005C1330u);
-inline auto const &CreateFileMappingA = ImportSlot<void*(CC_STDCALL*)(void*, void*, uint32_t, uint32_t, uint32_t, const char*)>(0x005C1334u);
-inline auto const &IsBadReadPtr = ImportSlot<int32_t(CC_STDCALL*)(const void*, uint32_t)>(0x005C135Cu);
-inline auto const &OutputDebugStringA = ImportSlot<int(CC_STDCALL*)(const char*)>(0x005C138Cu);
-inline auto const &FindFirstFileA = ImportSlot<void*(CC_STDCALL*)(const char*, void*)>(0x005C1368u);
-inline auto const &FindNextFileA = ImportSlot<int(CC_STDCALL*)(void*, void*)>(0x005C1324u);
-inline auto const &FindClose = ImportSlot<int(CC_STDCALL*)(void*)>(0x005C1384u);
-inline auto const &GetEnvironmentVariableA = ImportSlot<uint32_t(CC_STDCALL*)(const char*, char*, uint32_t)>(0x005C1388u);
-inline auto const &GetModuleFileNameA = ImportSlot<uint32_t(CC_STDCALL*)(void*, char*, uint32_t)>(0x005C1328u);
+S4R_WIN32_IMPORT(GetLastError, "__imp__GetLastError@0", uint32_t(CC_STDCALL*)(void));
+S4R_WIN32_IMPORT(SetFilePointer, "__imp__SetFilePointer@16", uint32_t(CC_STDCALL*)(void*, int32_t, int32_t*, uint32_t));
+S4R_WIN32_IMPORT(ReadFile, "__imp__ReadFile@20", int(CC_STDCALL*)(void*, void*, uint32_t, uint32_t*, void*));
+S4R_WIN32_IMPORT(WriteFile, "__imp__WriteFile@20", int(CC_STDCALL*)(void*, const void*, uint32_t, uint32_t*, void*));
+S4R_WIN32_IMPORT(GetFileSize, "__imp__GetFileSize@8", uint32_t(CC_STDCALL*)(void*, uint32_t*));
+S4R_WIN32_IMPORT(GlobalUnlock, "__imp__GlobalUnlock@4", int32_t(CC_STDCALL*)(void*));
+S4R_WIN32_IMPORT(GlobalLock, "__imp__GlobalLock@4", void*(CC_STDCALL*)(void*));
+S4R_WIN32_IMPORT(GlobalAlloc, "__imp__GlobalAlloc@8", void*(CC_STDCALL*)(uint32_t, uint32_t));
+S4R_WIN32_IMPORT(CloseHandle, "__imp__CloseHandle@4", int(CC_STDCALL*)(void*));
+S4R_WIN32_IMPORT(CreateFileA, "__imp__CreateFileA@28", void*(CC_STDCALL*)(const char*, uint32_t, uint32_t, void*, uint32_t, uint32_t, void*));
+S4R_WIN32_IMPORT(UnmapViewOfFile, "__imp__UnmapViewOfFile@4", int(CC_STDCALL*)(void*));
+S4R_WIN32_IMPORT(MapViewOfFile, "__imp__MapViewOfFile@20", void*(CC_STDCALL*)(void*, uint32_t, uint32_t, uint32_t, uint32_t));
+S4R_WIN32_IMPORT(CreateFileMappingA, "__imp__CreateFileMappingA@24", void*(CC_STDCALL*)(void*, void*, uint32_t, uint32_t, uint32_t, const char*));
+S4R_WIN32_IMPORT(IsBadReadPtr, "__imp__IsBadReadPtr@8", int32_t(CC_STDCALL*)(const void*, uint32_t));
+S4R_WIN32_IMPORT(OutputDebugStringA, "__imp__OutputDebugStringA@4", int(CC_STDCALL*)(const char*));
+S4R_WIN32_IMPORT(FindFirstFileA, "__imp__FindFirstFileA@8", void*(CC_STDCALL*)(const char*, void*));
+S4R_WIN32_IMPORT(FindNextFileA, "__imp__FindNextFileA@8", int(CC_STDCALL*)(void*, void*));
+S4R_WIN32_IMPORT(FindClose, "__imp__FindClose@4", int(CC_STDCALL*)(void*));
+S4R_WIN32_IMPORT(GetEnvironmentVariableA, "__imp__GetEnvironmentVariableA@12", uint32_t(CC_STDCALL*)(const char*, char*, uint32_t));
+S4R_WIN32_IMPORT(GetModuleFileNameA, "__imp__GetModuleFileNameA@12", uint32_t(CC_STDCALL*)(void*, char*, uint32_t));
+S4R_WIN32_IMPORT(GetCurrentDirectoryA, "__imp__GetCurrentDirectoryA@8", uint32_t(CC_STDCALL*)(uint32_t, char*));
+S4R_WIN32_IMPORT(Sleep, "__imp__Sleep@4", void(CC_STDCALL*)(uint32_t));
 } /* namespace kernel32 */
 
 namespace oleaut32 {
-inline auto const &SysStringLen = ImportSlot<UINT(WINAPI*)(BSTR)>(0x005C17E0u);
-inline auto const &SysFreeString = ImportSlot<void(WINAPI*)(BSTR)>(0x005C17E4u);
+S4R_WIN32_IMPORT(SysStringLen, "__imp__SysStringLen@4", UINT(WINAPI*)(BSTR));
+S4R_WIN32_IMPORT(SysFreeString, "__imp__SysFreeString@4", void(WINAPI*)(BSTR));
 } /* namespace oleaut32 */
 
 namespace shell32 {
-inline auto const &ShellExecuteA = ImportSlot<HINSTANCE(WINAPI*)(HWND, const char*, const char*, const char*, const char*, int)>(0x005C17F4u);
+S4R_WIN32_IMPORT(ShellExecuteA, "__imp__ShellExecuteA@24", HINSTANCE(WINAPI*)(HWND, const char*, const char*, const char*, const char*, int));
 } /* namespace shell32 */
 
 namespace user32 {
-inline auto const &GetClipboardData = ImportSlot<void*(CC_STDCALL*)(uint32_t)>(0x005C1870u);
-inline auto const &OpenClipboard = ImportSlot<int32_t(CC_STDCALL*)(void*)>(0x005C1874u);
-inline auto const &SetDlgItemTextA = ImportSlot<int32_t(CC_STDCALL*)(void*, int, const char*)>(0x005C1880u);
-inline auto const &IsDlgButtonChecked = ImportSlot<uint32_t(CC_STDCALL*)(void*, int)>(0x005C1884u);
-inline auto const &GetDlgItemTextA = ImportSlot<uint32_t(CC_STDCALL*)(void*, int, char*, int)>(0x005C1888u);
-inline auto const &EndDialog = ImportSlot<int32_t(CC_STDCALL*)(void*, intptr_t)>(0x005C188Cu);
-inline auto const &EmptyClipboard = ImportSlot<int32_t(CC_STDCALL*)()>(0x005C18E4u);
-inline auto const &SetClipboardData = ImportSlot<void*(CC_STDCALL*)(uint32_t, void*)>(0x005C18E8u);
-inline auto const &CloseClipboard = ImportSlot<int32_t(CC_STDCALL*)()>(0x005C18ECu);
-inline auto const &LoadImageA = ImportSlot<HANDLE(CC_STDCALL*)(HINSTANCE, const char*, UINT, int, int, UINT)>(0x005C18F0u);
-inline auto const &wsprintfA = ImportSlot<int(CC_CDECL*)(char*, const char*, ...)>(0x005C1900u);
-inline auto const &MessageBoxA = ImportSlot<int32_t(CC_STDCALL*)(void*, const char*, const char*, uint32_t)>(0x005C1898u);
+S4R_WIN32_IMPORT(GetClipboardData, "__imp__GetClipboardData@4", void*(CC_STDCALL*)(uint32_t));
+S4R_WIN32_IMPORT(OpenClipboard, "__imp__OpenClipboard@4", int32_t(CC_STDCALL*)(void*));
+S4R_WIN32_IMPORT(SetDlgItemTextA, "__imp__SetDlgItemTextA@12", int32_t(CC_STDCALL*)(void*, int, const char*));
+S4R_WIN32_IMPORT(IsDlgButtonChecked, "__imp__IsDlgButtonChecked@8", uint32_t(CC_STDCALL*)(void*, int));
+S4R_WIN32_IMPORT(GetDlgItemTextA, "__imp__GetDlgItemTextA@16", uint32_t(CC_STDCALL*)(void*, int, char*, int));
+S4R_WIN32_IMPORT(EndDialog, "__imp__EndDialog@8", int32_t(CC_STDCALL*)(void*, intptr_t));
+S4R_WIN32_IMPORT(EmptyClipboard, "__imp__EmptyClipboard@0", int32_t(CC_STDCALL*)());
+S4R_WIN32_IMPORT(SetClipboardData, "__imp__SetClipboardData@8", void*(CC_STDCALL*)(uint32_t, void*));
+S4R_WIN32_IMPORT(CloseClipboard, "__imp__CloseClipboard@0", int32_t(CC_STDCALL*)());
+S4R_WIN32_IMPORT(LoadImageA, "__imp__LoadImageA@24", HANDLE(CC_STDCALL*)(HINSTANCE, const char*, UINT, int, int, UINT));
+S4R_WIN32_IMPORT(wsprintfA, "__imp__wsprintfA", int(CC_CDECL*)(char*, const char*, ...));
+S4R_WIN32_IMPORT(MessageBoxA, "__imp__MessageBoxA@16", int32_t(CC_STDCALL*)(void*, const char*, const char*, uint32_t));
+S4R_WIN32_IMPORT(ClientToScreen, "__imp__ClientToScreen@8", int32_t(CC_STDCALL*)(void*, int32_t*));
+S4R_WIN32_IMPORT(PostQuitMessage, "__imp__PostQuitMessage@4", void(CC_STDCALL*)(int));
+S4R_WIN32_IMPORT(GetAsyncKeyState, "__imp__GetAsyncKeyState@4", int16_t(CC_STDCALL*)(int));
 } /* namespace user32 */
 
 namespace winmm {
-inline auto const &timeGetTime = ImportSlot<uint32_t(CC_STDCALL*)(void)>(0x005C194Cu);
+S4R_WIN32_IMPORT(timeGetTime, "__imp__timeGetTime@0", uint32_t(CC_STDCALL*)(void));
 } /* namespace winmm */
 
 } /* namespace winapi */

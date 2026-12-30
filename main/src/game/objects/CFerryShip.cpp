@@ -14,7 +14,6 @@
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/CGameClock.hpp"
-#include "game/RttiTypes.hpp"
 #include "game/objects/CFerryShip.hpp"
 #include "util/BlockPool.hpp"
 #include "game/objects/CShip.hpp"
@@ -531,7 +530,7 @@ bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32
     ObjectBase *const vehicleIn = CObjectList::Instance()[id];
     ObjectBase *const vehicleCandidate =
         (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
-    void *const wheeler = game::simulation::CastEntity(vehicleCandidate, game::RttiTypes::CWheeler());
+    void *const wheeler = game::simulation::CastEntity(vehicleCandidate, game::simulation::CastTarget::Wheeler);
     if (wheeler != nullptr) {
         game::tasks::CEntityEvent ev;
         ev.event = 0x19;
@@ -545,7 +544,7 @@ bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32
 
     ObjectBase *const settlerIn = CObjectList::Instance()[id];
     ObjectBase *const settlerCandidate = (settlerIn != nullptr && settlerIn->kind == ObjectKind::Settler) ? settlerIn : nullptr;
-    void *const settler = game::simulation::CastEntity(settlerCandidate, game::RttiTypes::CSettler());
+    void *const settler = game::simulation::CastEntity(settlerCandidate, game::simulation::CastTarget::Settler);
     if (settler == nullptr)
         return false;
     game::tasks::CEntityEvent ev;
@@ -594,12 +593,12 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
         ObjectBase *const vehicleIn = CObjectList::Instance()[entry->objectId];
         ObjectBase *const vehicleCandidate =
             (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
-        void *const wheeler = game::simulation::CastEntity(vehicleCandidate, game::RttiTypes::CWheeler());
+        void *const wheeler = game::simulation::CastEntity(vehicleCandidate, game::simulation::CastTarget::Wheeler);
 
         ObjectBase *const settlerIn = CObjectList::Instance()[entry->objectId];
         ObjectBase *const settlerCandidate =
             (settlerIn != nullptr && settlerIn->kind == ObjectKind::Settler) ? settlerIn : nullptr;
-        void *const settler = game::simulation::CastEntity(settlerCandidate, game::RttiTypes::CSettler());
+        void *const settler = game::simulation::CastEntity(settlerCandidate, game::simulation::CastTarget::Settler);
 
         if (wheeler == nullptr && settler == nullptr)
             return false;
@@ -722,7 +721,7 @@ void game::simulation::CFerryShip::ApplyEntries()
         const uint32_t handle = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[entry->objectId]));
         if (handle == 0)
             continue;
-        void *const object = game::simulation::CastEntity(reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), game::RttiTypes::IMovingEntity());
+        void *const object = game::simulation::CastEntity(reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), game::simulation::CastTarget::MovingEntity);
         if (object == nullptr)
             continue;
 
@@ -924,7 +923,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         const uint32_t handle = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[entry->objectId]));
         if (handle == 0)
             return;
-        void *const object = game::simulation::CastEntity(reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), game::RttiTypes::IMovingEntity());
+        void *const object = game::simulation::CastEntity(reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), game::simulation::CastTarget::MovingEntity);
         if (object == nullptr) {
             CallNotifyObjectReleased(entry->objectId);
         } else {
@@ -970,9 +969,9 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     ObjectBase *const listed = CObjectList::Instance()[id];
     ObjectBase *const vehicleCandidate =
         (listed != nullptr && (listed->kind == ObjectKind::Vehicle || listed->kind == ObjectKind::VehicleAlt)) ? listed : nullptr;
-    void *const vehicle = game::simulation::CastEntity(vehicleCandidate, game::RttiTypes::CWheeler());
+    void *const vehicle = game::simulation::CastEntity(vehicleCandidate, game::simulation::CastTarget::Wheeler);
     ObjectBase *const settlerCandidate = (listed != nullptr && listed->kind == ObjectKind::Settler) ? listed : nullptr;
-    void *const settler = game::simulation::CastEntity(settlerCandidate, game::RttiTypes::CSettler());
+    void *const settler = game::simulation::CastEntity(settlerCandidate, game::simulation::CastTarget::Settler);
 
     /* a settler is preferred over a vehicle; neither gives the refusal code 2 */
     void *target = nullptr;

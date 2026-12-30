@@ -17,7 +17,6 @@
  */
 #include "game/objects/CastEntity.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceShamans.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -40,7 +39,6 @@ namespace game::ai::taskforce {
 
 /* the original's __RTDynamicCast import (0x5B03B0) and its type descriptors: the object table entry is cast from IEntity to
    IAnimatedEntity */
-static inline const void * ShamansTdIanimatedentity() { return reinterpret_cast<const void *>(0x00626AF0u); }
 /* the vtable slot that takes a CEntityEvent (IAnimatedEntity, the slot 0x50 of the original) */
 #define SHAMANS_ENTITY_EVENT_SLOT 20
 /* the word at +0x0C of the animated-entity part, the kind word of the object (the same offset as ObjectBase::word0C) */
@@ -61,7 +59,7 @@ static inline const void * ShamansTdIanimatedentity() { return reinterpret_cast<
    null, the event 0x1C with type 0 and data0 goes to its vtable slot 20. The other data words are 0. */
 void CAITaskForceShamans::SendEvent1C(uint32_t id, int32_t data0) {
     void *obj = game::simulation::CObjectList::Instance()[id];
-    void *animated = game::simulation::CastEntity(obj, ShamansTdIanimatedentity());
+    void *animated = game::simulation::CastEntity(obj, game::simulation::CastTarget::AnimatedEntity);
     if (animated == nullptr) {
         return;
     }
@@ -74,7 +72,7 @@ void CAITaskForceShamans::SendEvent1C(uint32_t id, int32_t data0) {
    kind word (+0x0C) is 0x36, the event 3 with data0 goes to its slot 20 and the result is true, else false. */
 bool CAITaskForceShamans::SendEvent3IfKind36(uint32_t id, int32_t data0) {
     void *obj = game::simulation::CObjectList::Instance()[id];
-    void *animated = game::simulation::CastEntity(obj, ShamansTdIanimatedentity());
+    void *animated = game::simulation::CastEntity(obj, game::simulation::CastTarget::AnimatedEntity);
     if (animated == nullptr) {
         return false;
     }

@@ -67,25 +67,19 @@ namespace {
 const char *TailOverrunText() { return "Block tail has been overrun."; } /* "Block tail has been overrun." */
 const char *HeadOverrunText() { return "Block header has been overrun."; } /* "Block header has been overrun." */
 
-/* the exception is a const char * (throw info 0x60C4C8), thrown through the game's _CxxThrowException (stdcall, no return) */
+/* the exception is a char * (the original's type, which WinMain catches) */
 void __attribute__((noinline)) ThrowOverrun(const char *text)
 {
-    const char *message = text;
-    msvc6::CxxThrowException(&message, util::BlockPool::ConstCharThrowInfo());
-    for (;;) {
-    } /* not reached */
+    throw const_cast<char *>(text);
 }
 
 }
 
-/* the exception of a size larger than the block: a const char * ("Sizes mismatch.", throw info 0x60C4C8, as the original) */
+/* the exception of a size larger than the block: a char * ("Sizes mismatch.") */
 namespace {
 void __attribute__((noinline)) ThrowSizesMismatch()
 {
-    const char *message = "Sizes mismatch.";
-    msvc6::CxxThrowException(&message, util::BlockPool::ConstCharThrowInfo());
-    for (;;) {
-    } /* not reached: _CxxThrowException does not return */
+    throw const_cast<char *>("Sizes mismatch.");
 }
 }
 

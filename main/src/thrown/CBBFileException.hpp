@@ -1,8 +1,7 @@
 /*
  * CBBFileException.hpp - the exception of a failed file operation (BB_Support.dll in the original, vtable 0x180051E8). A catch
  * clause matches a thrown object by its decorated name, ".?AVCBBFileException@@", so this declaration stays in the global
- * namespace. The game throws it with its own throw info (0x60D930), which reaches the constructor, the copy constructor and the
- * destructor through import slots.
+ * namespace.
  */
 #ifndef S4R_THROWN_CBBFILEEXCEPTION_HPP
 #define S4R_THROWN_CBBFILEEXCEPTION_HPP

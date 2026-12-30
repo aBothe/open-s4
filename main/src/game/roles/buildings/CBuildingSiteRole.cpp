@@ -108,7 +108,7 @@ void __attribute__((noinline)) ThrowSiteVersion()
 {
     CS4InvalidMapException::Throw();
     for (;;) {
-    } /* not reached: _CxxThrowException does not return */
+    } /* not reached: Throw() does not return */
 }
 
 /* one byte field of the stream: read as a short and stored as its low byte (the original reads into a two byte local) */

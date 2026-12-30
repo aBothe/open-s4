@@ -14,7 +14,6 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "StoreVtable.hpp"
 #include "game/CNetInputProcessor.hpp"
 #include "game/CGroupMgr.hpp"
@@ -185,7 +184,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::VehicleWithField14Bit2000000(wParam);
         if (obj == nullptr)
             break;
-        void *cast = game::simulation::CastEntity(obj, game::RttiTypes::CCatapult());
+        void *cast = game::simulation::CastEntity(obj, game::simulation::CastTarget::Catapult);
         if (cast != nullptr)
             reinterpret_cast<game::simulation::CCatapult *>(cast)->AcquireTarget();
         break;
@@ -421,7 +420,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             break;
         if (obj->HasFlag(game::simulation::ObjectFlags::OutOfAction) || obj->Player() != sender)
             break;
-        if (game::simulation::CastEntity(obj, game::RttiTypes::CWheeler()) == nullptr)
+        if (game::simulation::CastEntity(obj, game::simulation::CastTarget::Wheeler) == nullptr)
             break;
         const uint32_t pos = PackedPosOf(obj);
         const uint32_t x = pos & 0xFFFFu;

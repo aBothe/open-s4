@@ -18,6 +18,7 @@
 #include "game/simulation/OwnerTables.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "s4.h"
+#include "Win32Imports.h"
 #include "game/map/Landscape.hpp"
 #include "msvc6_vector.h"
 #include "engine/IGfxEngine.hpp"
@@ -315,8 +316,8 @@ void CLogic::Update()
  * (the low word of the flags). */
 namespace {
 using GetAsyncKeyStateFn = int16_t (CC_STDCALL *)(int vKey);
-/* 0x5C187C: the import slot of GetAsyncKeyState, read at each call */
-GetAsyncKeyStateFn ImportGetAsyncKeyState() { return GAME_VAR(GetAsyncKeyStateFn, 0x005C187Cu); }
+/* GetAsyncKeyState (the game's import 0x5C187C) */
+GetAsyncKeyStateFn ImportGetAsyncKeyState() { return winapi::user32::GetAsyncKeyState; }
 } /* namespace */
 
 uint32_t CLogic::ModifierKeys()

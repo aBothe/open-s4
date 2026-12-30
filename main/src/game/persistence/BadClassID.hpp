@@ -14,7 +14,7 @@ public:
      * 'persistence bad class ID' at 0x626858). The object is not read. */
     const char *What() override;
 
-    /* throws a new object with the game's throw info 0x60C8E8 (on an unknown class id); does not return (not declared so: the callers
+    /* throws a new object (on an unknown class id); does not return (not declared so: the callers
      * keep their ret) */
     static void Throw();
 };

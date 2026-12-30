@@ -14,7 +14,7 @@ public:
      * 'persistence (de)-serialisation error' at 0x626830). The object is not read. */
     const char *What() override;
 
-    /* throws a new object with the game's throw info 0x60C8F8 (on a failed stream); does not return (not declared so: the callers
+    /* throws a new object (on a failed stream); does not return (not declared so: the callers
      * keep their ret) */
     static void Throw();
 };

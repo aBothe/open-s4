@@ -14,7 +14,6 @@
    and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
 #include "game/persistence/SerialError.hpp"
 #include "msvc6.h"
-#include "game/RttiTypes.hpp"
 #include "msvc6_runtime.hpp"
 #include "UnwindGuard.hpp"
 #include "game/map/TileRecord.hpp"

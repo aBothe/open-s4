@@ -7,7 +7,6 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/map/CTilingState.hpp"
 #include "game/animals/CAnimalManager.hpp"
-#include "game/RttiTypes.hpp"
 #include "msvc6.h"
 #include "game/map/CellProperty.hpp"
 #include "game/map/CFogging.hpp"
@@ -57,7 +56,7 @@ const uint32_t kCastByte67Offset = 0x67;
    (descriptor 0x626AD8); null when it is not one */
 void *AsAnimatedEntity(void *object)
 {
-    return game::simulation::CastEntity(object, game::RttiTypes::IAnimatedEntity());
+    return game::simulation::CastEntity(object, game::simulation::CastTarget::AnimatedEntity);
 }
 
 /* the cell index y * Size() + x, in 32-bit unsigned arithmetic like the original's imul and add */
@@ -177,10 +176,10 @@ SecondaryPropertyRow *SecondaryPropertyRows() { return secondaryPropertyTable; }
 /* the 4-byte entries of the table at 0x9A4692, indexed by a byte distance of 4 * index (the original's form) */
 const uint16_t &WarMapEntityWordAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(::game::movement::WalkTablesMemory::Instance().FirstCell() + 2 + index * 4u); }
 
-/* _strnicmp of the game's C runtime import (the slot at 0x5C1614, cdecl) */
+/* _strnicmp of the game's C runtime import (cdecl) */
 int StrNiCmp(const char *a, const char *b, size_t count)
 {
-    return ((int(CC_CDECL *)(const char *, const char *, size_t))IAT_PTR(0x005C1614u))(a, b, count);
+    return ((int(CC_CDECL *)(const char *, const char *, size_t))s4r_slot_crt_strnicmp)(a, b, count);
 }
 
 /* 0x581450 (thiscall on the global string at 0x7B8E90, one argument: the text; ret 4): the original's string store, called */
@@ -607,7 +606,7 @@ uint32_t CellProperty::CastByte67(int32_t x, int32_t y)
     if (id == 0) {
         return 0;
     }
-    void *cast = game::simulation::CastEntity(ObjectOfId(id), game::RttiTypes::CVehicle());
+    void *cast = game::simulation::CastEntity(ObjectOfId(id), game::simulation::CastTarget::Vehicle);
     if (cast == nullptr) {
         return 0;
     }
@@ -668,7 +667,7 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
                 if (static_cast<int32_t>(row->cycleLength) > 0) {
                     char buffer[0x400];
                     __builtin_memset(buffer, 0, sizeof buffer);
-                    ((int(CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x005C1770u))(
+                    ((int(CC_CDECL *)(char *, size_t, const char *, ...))s4r_slot_crt_snprintf)(
                         buffer, 0x3FFu, "%s (%i)", row->name, counter);
                     LogLine(buffer);
                 } else {

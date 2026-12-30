@@ -28,7 +28,7 @@ void RequireGoodStream(msvc6::IStream &stream)
 /* MSVCP60 operator>>(istream &, double &) (0x5C1540, thiscall, one argument; returns the stream) */
 void ReadDoubleFromImport(msvc6::IStream &stream, double *value)
 {
-    ((void *(CC_THISCALL *)(void *, double *))IAT_PTR(0x005C1540u))(&stream, value);
+    ((void *(CC_THISCALL *)(void *, double *))s4r_slot_cp_istream_get_double)(&stream, value);
 }
 
 }

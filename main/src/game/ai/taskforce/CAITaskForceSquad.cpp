@@ -17,7 +17,6 @@
 #include "game/objects/CastEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
-#include "game/RttiTypes.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -116,7 +115,7 @@ void CAITaskForceSquad::ClearChildren()
 uint32_t CAITaskForceEx::MemberValue(uint32_t memberId)
 {
     void *const object = game::simulation::CObjectList::Instance()[memberId];
-    void *const cast = game::simulation::CastEntity(object, game::RttiTypes::IMovingEntity());
+    void *const cast = game::simulation::CastEntity(object, game::simulation::CastTarget::MovingEntity);
     if (cast == nullptr)
         return 0;
     void *const sub = *reinterpret_cast<void *const *>(static_cast<uint8_t *>(cast) + 0x54);

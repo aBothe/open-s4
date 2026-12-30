@@ -32,12 +32,12 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 | data addresses written | 4294 | 3784 | 3776 | 0 |
 | data addresses only read | 445 | 442 | 440 | 0 |
 | data addresses only passed around | 1165 | 1162 | 1152 | 29 |
-| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 15 |
-| import slots | 410 | 410 | 408 | 343 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 602 |
+| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1 |
+| import slots | 410 | 410 | 408 | 63 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 254 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
-| msvcrt.dll imports (step 7) | not counted | not counted | not counted | 74 |
-| msvcp60.dll imports (step 7) | not counted | not counted | not counted | 112 |
+| msvcrt.dll imports (step 7) | not counted | not counted | not counted | 70 |
+| msvcp60.dll imports (step 7) | not counted | not counted | not counted | 109 |
 | wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) | 140 functions |
 
 The first move of step 3 raised `written` by 7, `read` by 5 and `constant` by 1 (after the second move: 2, 3 and 1; after the third only `constant` is up, by 1). The sources name no new address: with
@@ -59,9 +59,9 @@ The wipe test only shows what a route runs. Step 2 ended with 29 calls into unre
 took (`selection.ps1` later reached two). All are replaced: VC6 container instances by the `msvc6` templates, the rest
 by ports. `independence.py` counts the function entries the sources name that have no hook (`--list unhooked`).
 
-What is left of the constants: the type descriptors that `RttiTypes.hpp` compares as tags and the throw descriptors of
-five exception types (runtime type data, never copied; our own class ids and C++ exceptions replace them), and the CD
-subdirectory string at 0x5DA928, which is empty in the GOG exe and "S4" in Gold+.
+What is left of the constants: the CD subdirectory string at 0x5DA928, which is empty in the GOG exe and "S4" in Gold+.
+The cast targets are `game::simulation::CastTarget` (no type descriptor of the exe), and the five exception types are
+thrown with `throw` (no throw descriptor of the exe).
 
 ## Steps
 

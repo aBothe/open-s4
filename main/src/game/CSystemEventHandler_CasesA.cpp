@@ -12,6 +12,7 @@
 
 #include "s4.h"
 #include "msvc6.h"
+#include "Win32Imports.h"
 #include "msvc6_string.h"
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
@@ -44,11 +45,11 @@ int32_t Case02(const engine::CEvn_Event *event)
     int32_t clientOrigin[2] = {0, 0};
     /* the window handle is at +0x18, past the game's CEvn_Event: the CEvn_Window layout of the same record */
     void *window = reinterpret_cast<const engine::CEvn_Window *>(event)->hwnd;
-    ((int32_t(CC_STDCALL *)(void *, int32_t *))IAT_PTR(0x005C18A4u))(window, clientOrigin);
+    winapi::user32::ClientToScreen(window, clientOrigin);
 
     engine::IGfxEngine *graphics = engine::IGfxEngine::Current();
     if (graphics != nullptr)
-        ((void(CC_STDCALL *)(engine::IGfxEngine *, int32_t, int32_t))IAT_PTR(0x005C1188u))(graphics, clientOrigin[0], clientOrigin[1]);
+        graphics->SetWindowPosition(clientOrigin[0], clientOrigin[1]);
     return kJumpToDefaultBlock;
 }
 
