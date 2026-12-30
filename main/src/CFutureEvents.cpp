@@ -21,11 +21,32 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/roles/settlers/PriestSpellEvent_4B7850.hpp"
 #include "io/stream/CMemStream.hpp"
+#include "UnownedFunctions_Sweep3.hpp"
+#include "game/unnamed/Request4A5400.hpp"
+#include "game/simulation/KindEntryUpdate.hpp"
 
 /* the tick is game::CGameClock::Instance().GetTick(), which reads the dword at +0x20
  * of the object whose pointer is at 0xA32A04 */
 /* the kinds below this have an expiry handler (FutureEventKind) */
 #define FUTURE_HANDLED_KINDS 10
+
+namespace {
+
+/* the expiry handlers by kind (the table at 0x6501BC): thiscall, the record */
+void *const kExpireHandlers[FUTURE_HANDLED_KINDS] = {
+    reinterpret_cast<void *>(&S4R_CFutureEventsExpireKind0_4A4D80),
+    reinterpret_cast<void *>(&S4R_CFutureEvents_Record_ApplyFlagsToObject),
+    reinterpret_cast<void *>(&S4R_CFutureEvents_Record_NotifyObjectIfFlagged),
+    reinterpret_cast<void *>(&S4R_CFutureEvents_Record_ForwardToGlobal4B7850),
+    reinterpret_cast<void *>(&S4R_CFutureEvents_Record_ApplyToRing),
+    reinterpret_cast<void *>(&S4R_CFutureEvents_Record_DemolishBuildingObject),
+    reinterpret_cast<void *>(&S4R_CFutureEvents_Record_CallVehicleFlagged469EA0),
+    reinterpret_cast<void *>(&S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints),
+    reinterpret_cast<void *>(&S4R_Request4A5400_Run),
+    reinterpret_cast<void *>(&S4R_KindEntryUpdate_4A5590),
+};
+
+} /* namespace */
 
 void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(util::CBBObject *base, uint8_t flags)
 {
@@ -108,7 +129,7 @@ void CFutureEvents::Sweep()
         } else {
             const uint8_t kind = rec.kind;
             if (kind < FUTURE_HANDLED_KINDS)
-                reinterpret_cast<void(CC_THISCALL *)(void *)>(ExpireHandlers()[kind])(&rec);
+                reinterpret_cast<void(CC_THISCALL *)(void *)>(kExpireHandlers[kind])(&rec);
             expire = true;
         }
         const uint16_t next = rec.next;

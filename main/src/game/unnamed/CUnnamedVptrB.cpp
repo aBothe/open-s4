@@ -9,19 +9,25 @@
 
 using game::unnamed::CUnnamedVptrB;
 
+const void *CUnnamedVptrB::Vtable()
+{
+    static void *const table[] = {reinterpret_cast<void *>(&S4R_CUnnamedVptrB_ScalarDeletingDtor)};
+    return table;
+}
+
 /* operator delete of the game (0x5AFEF6, cdecl, one argument: the block) */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* 0x00594070 (thiscall, no arguments; ret 0): stores the vptr 0x00604CDC at +0x00 and nothing else */
 void CUnnamedVptrB::SetVtableOnly()
 {
-    StoreVtable(this, reinterpret_cast<const void *>(0x00604cdcu));
+    StoreVtable(this, Vtable());
 }
 
 /* 0x594060 (thiscall, no arguments; ret 0): mov eax, ecx; mov [eax], 0x604CDC; ret */
 void *CUnnamedVptrB::SetVtableOnlyReturnThis()
 {
-    StoreVtable(this, reinterpret_cast<const void *>(0x00604CDCu));
+    StoreVtable(this, Vtable());
     return this;
 }
 

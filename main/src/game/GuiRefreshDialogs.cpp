@@ -329,7 +329,7 @@ void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32
 namespace {
 
 /* the ten records of 16 bytes at 0x793FB4 read by the row refreshes below: key, value1, value2 and one unused dword */
-const uint32_t kRowRecordBase = (reinterpret_cast<uintptr_t>(&::game::info::SBuildingMenu::s_instance) + 0xCu);
+const uint32_t kRowRecordBase = (reinterpret_cast<uintptr_t>(::game::info::SBuildingMenu::s_storage) + 0xCu);
 constexpr uint32_t kRowRecordStride = 0x10;
 constexpr uint32_t kRowRecordCount = 10;
 

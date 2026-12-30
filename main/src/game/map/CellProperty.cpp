@@ -18,6 +18,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/trace/TraceText.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "game/ai/darktribe/DarkTribeModeDispatch.hpp"
 
 namespace game::map {
 
@@ -104,14 +105,75 @@ static_assert(offsetof(PropertyRow, cycleLength) == 0x0C, "PropertyRow::cycleLen
 struct SecondaryPropertyRow {
     uint8_t  tag;      /* +0x00 */
     uint8_t  pad01[3];
-    uint32_t value;    /* +0x04 */
+    const char *value; /* +0x04: a script chunk */
 };
 static_assert(sizeof(SecondaryPropertyRow) == 0x08, "SecondaryPropertyRow size");
 static_assert(offsetof(SecondaryPropertyRow, value) == 0x04, "SecondaryPropertyRow::value");
 
-/* the first row of the property table (0x665500) and of the second table (0x6657D0) */
-PropertyRow *PropertyRows() { return reinterpret_cast<PropertyRow *>(0x00665500u); }
-SecondaryPropertyRow *SecondaryPropertyRows() { return reinterpret_cast<SecondaryPropertyRow *>(0x006657D0u); }
+/* 0x5811F0 and 0x581200 (stdcall; ret 8): the getters of the rows "X" and "Y", the argument itself */
+uint32_t CC_STDCALL CellXGetter(int32_t x, int32_t) { return static_cast<uint32_t>(x); }
+uint32_t CC_STDCALL CellYGetter(int32_t, int32_t y) { return static_cast<uint32_t>(y); }
+
+/* the property table (0x665500 in the exe); SetRowTagByName writes the tags, so it is not const. The original has no end row: its
+   walk runs on into the second table and the texts behind it (an unknown name or tag reads garbage there, and the tag '+' gets the
+   address of the script text as a getter). This table ends after 'Z', so '+' reaches the second table. */
+PropertyRow propertyTable[] = {
+    {'a', {}, reinterpret_cast<void *>(&S4R_CellProperty_EntityDir), "Entity Dir", 0},
+    {'A', {}, reinterpret_cast<void *>(&S4R_CellProperty_EntityFrame), "Entity Frame", 0},
+    {'b', {}, reinterpret_cast<void *>(&S4R_CellProperty_BuildingId), "Building Id", 0},
+    {'B', {}, reinterpret_cast<void *>(&S4R_CellProperty_SquareBorders), "Square Borders", 0},
+    {'c', {}, reinterpret_cast<void *>(&S4R_CellProperty_CatapultTileId), "Catapult-Tile Id", 0},
+    {'C', {}, reinterpret_cast<void *>(&S4R_CellProperty_CatapultSectorId), "Catapult-Sector Id", 0},
+    {'d', {}, reinterpret_cast<void *>(&S4R_CellProperty_DecoObjectId), "Deco-Object Id", 0},
+    {'D', {}, reinterpret_cast<void *>(&S4R_CellProperty_Distance), "Distance", 0},
+    {'e', {}, reinterpret_cast<void *>(&S4R_CellProperty_EntityTask), "Entity Task", 0},
+    {'E', {}, reinterpret_cast<void *>(&S4R_CellProperty_EcoSectorId), "Eco-Sector Id", 0},
+    {'f', {}, reinterpret_cast<void *>(&S4R_CellProperty_FlagBlockedLand), "Flag: Blocked Land", 0},
+    {'F', {}, reinterpret_cast<void *>(&S4R_CellProperty_FlagTower), "Flag: Tower", 0},
+    {'g', {}, reinterpret_cast<void *>(&S4R_CellProperty_FlagBuilding), "Flag: Building", 0},
+    {'G', {}, reinterpret_cast<void *>(&S4R_CellProperty_GroundType), "Ground Type", 0},
+    {'h', {}, reinterpret_cast<void *>(&S4R_CellProperty_FlagDig), "Flag: Dig", 0},
+    {'H', {}, reinterpret_cast<void *>(&S4R_CellProperty_Height), "Height", 0},
+    {'j', {}, reinterpret_cast<void *>(&S4R_CellProperty_FlagWork), "Flag: Work", 0},
+    {'J', {}, reinterpret_cast<void *>(&S4R_CellProperty_DecoObjectFrame), "Deco Object Frame", 0},
+    {'k', {}, reinterpret_cast<void *>(&S4R_CellProperty_FlagRepelling), "Flag: Repelling", 0},
+    {'K', {}, reinterpret_cast<void *>(&S4R_CellProperty_FlagDecoObject), "Flag: Deco Object", 0},
+    {'l', {}, reinterpret_cast<void *>(&S4R_CellProperty_FlagBit2), "DarkLand", 0},
+    {'L', {}, reinterpret_cast<void *>(&S4R_CellProperty_LogicUpdate), "Logic Update", 0},
+    {'m', {}, reinterpret_cast<void *>(&S4R_CellProperty_MoveCount), "Move Count", 0},
+    {'M', {}, reinterpret_cast<void *>(&S4R_CellProperty_MoveCosts), "Move Costs", 0},
+    {'n', {}, reinterpret_cast<void *>(&S4R_CellProperty_NormalTileId), "Normal-Tile Id", 0},
+    {'N', {}, reinterpret_cast<void *>(&S4R_CellProperty_NormalTileCenter), "Normal-Tile Center", 0},
+    {'o', {}, reinterpret_cast<void *>(&S4R_CellProperty_OwnerId), "Owner Id", 0},
+    {'O', {}, reinterpret_cast<void *>(&S4R_CellProperty_OwnerBits1), "Owner Bits 1", 0},
+    {'p', {}, reinterpret_cast<void *>(&S4R_CellProperty_RecordWordForMode), "Resource map resource info", 8},
+    {'P', {}, reinterpret_cast<void *>(&S4R_CellProperty_RecordByteForMode), "Resource map ground info", 8},
+    {'r', {}, reinterpret_cast<void *>(&S4R_CellProperty_ResourceAmount), "Resource Amount", 0},
+    {'R', {}, reinterpret_cast<void *>(&S4R_CellProperty_ResourceType), "Resource Type", 0},
+    {'t', {}, reinterpret_cast<void *>(&S4R_CellProperty_MapObjectId), "Map-Object Id", 0},
+    {'T', {}, reinterpret_cast<void *>(&S4R_CellProperty_SectorId), "Sector Id", 0},
+    {'u', {}, reinterpret_cast<void *>(&S4R_CellProperty_WarMapEntityWord), "War Map: Number of entities", 5},
+    {'U', {}, reinterpret_cast<void *>(&S4R_CellProperty_WaterCount), "Water Count", 0},
+    {'v', {}, reinterpret_cast<void *>(&S4R_CellProperty_CastByte67), "Vehicle Task", 0},
+    {'V', {}, reinterpret_cast<void *>(&S4R_CellProperty_Fogging), "Fogging", 5},
+    {'w', {}, reinterpret_cast<void *>(&S4R_CellProperty_WalkingState), "Walking State", 0},
+    {'W', {}, reinterpret_cast<void *>(&S4R_CellProperty_WaterFlags), "Water Flags", 0},
+    {'x', {}, reinterpret_cast<void *>(&CellXGetter), "X", 0},
+    {'X', {}, reinterpret_cast<void *>(&S4R_CellProperty_XOrY), "X / Y", 0},
+    {'y', {}, reinterpret_cast<void *>(&CellYGetter), "Y", 0},
+    {'Y', {}, reinterpret_cast<void *>(&S4R_DarkTribeDispatchByMode_581260), "DarkTribe Debug", 6},
+    {'Z', {}, reinterpret_cast<void *>(&S4R_CellProperty_SectorSize), "Sector Size", 0},
+    {0, {}, nullptr, nullptr, 0},
+};
+/* the second table (0x6657D0 in the exe) */
+SecondaryPropertyRow secondaryPropertyTable[] = {
+    {'+', {}, "Magic.IncreaseMana(1, 10)"},
+    {0, {}, nullptr},
+};
+
+/* the first row of the property table and of the second table */
+PropertyRow *PropertyRows() { return propertyTable; }
+SecondaryPropertyRow *SecondaryPropertyRows() { return secondaryPropertyTable; }
 /* the 4-byte entries of the table at 0x9A4692, indexed by a byte distance of 4 * index (the original's form) */
 const uint16_t &WarMapEntityWordAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(::game::movement::WalkTablesMemory::Instance().FirstCell() + 2 + index * 4u); }
 
@@ -626,17 +688,17 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
         return 0;
     }
     SecondaryPropertyRow *second = SecondaryPropertyRows();
-    if (second->value == 0) {
+    if (second->value == nullptr) {
         return 0;
     }
     for (;;) {
         if (second->tag == tag) {
             uint8_t *manager = GameScriptManagerPointer();
             void *receiver = *reinterpret_cast<void **>(manager + 0x0C);
-            reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(reinterpret_cast<void *>(&game::script::S4R_SLuaHolder_DoString))(receiver, second->value); /* 0x47F3A0 */
+            reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(reinterpret_cast<void *>(&game::script::S4R_SLuaHolder_DoString))(receiver, reinterpret_cast<uint32_t>(second->value)); /* 0x47F3A0 */
             return 0;
         }
-        if (second[1].value == 0) {
+        if (second[1].value == nullptr) {
             break;
         }
         ++second;

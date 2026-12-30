@@ -43,8 +43,10 @@ bool CAINormalSectorAI::CellTally(uint32_t id, uint32_t *out)
 
     const uint32_t block = (static_cast<uint32_t>(row >> 4) << 6) + static_cast<uint32_t>(col >> 4);
     const game::map::MapSector &sector = game::map::MapSector::Record(block);
-    out[2] = S4R_WeightPolynomials_Sum(reinterpret_cast<game::astar::WeightPolynomials *>(0x0065F7D0u),
-                                       reinterpret_cast<const uint8_t *>(&sector));
+    /* the weights of this sum (0x65F7D0 in the exe), {a, b, c, threshold} per term; nothing writes them */
+    static game::astar::WeightPolynomials weights = {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0},
+                                                     {1, 0, 0, 0}, {0, 2, 0, 0}, {0, 0, 3, 0}, {0, 0, 0, 4}}};
+    out[2] = S4R_WeightPolynomials_Sum(&weights, reinterpret_cast<const uint8_t *>(&sector));
     return true;
 }
 

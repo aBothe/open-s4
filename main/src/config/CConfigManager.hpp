@@ -50,8 +50,8 @@ public:
     /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
     static CConfigManager *&Manager() { static CConfigManager *manager; return manager; } /* 0xA32B6C */
     /* the vtables of the manager: the base part while it is built (0x604EAC), the class after (0x604EF0) */
-    static const void *BaseVtable() { return reinterpret_cast<const void *>(0x00604EACu); }
-    static const void *Vtable() { return reinterpret_cast<const void *>(0x00604EF0u); }
+    static const void *BaseVtable();
+    static const void *Vtable();
     /* GAMESETTINGS values: the config variables (globals at 0x7B8xxx), read and written by ReadSettings and the option screens */
     static int &Language() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MISCDATA1_Language); } /* 1 = German */
     static int &WindowHeight() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_WindowHeight); }

@@ -84,8 +84,8 @@ public:
     static int32_t &ThresholdValue() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_DefaultSpellRange); }
     /* the dword table at 0x005D78EC: the row pointer of each race (the row holds the spell values; dword 2 + spell) */
     static const uint32_t *RowPointerTable() { return reinterpret_cast<const uint32_t *>(::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellRadii)); }
-    /* the thiscall spell handlers, indexed by spell + 8 * race (dword table at 0x005D79C8) */
-    static void *const *SpellHandlerTable() { return reinterpret_cast<void *const *>(0x005D79C8u); }
+    /* the thiscall spell handlers, indexed by spell + 8 * race (dword table at 0x005D79C8 in the exe; CPriestRole.cpp) */
+    static void *const *SpellHandlerTable();
     /* 0x451E80 (slot 18, thiscall, no arguments; ret 0): the role id of the priest (9) */
     int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::PRIEST); }
 

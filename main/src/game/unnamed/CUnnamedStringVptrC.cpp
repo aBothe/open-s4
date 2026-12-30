@@ -1,6 +1,7 @@
 /* game/unnamed/CUnnamedStringVptrC.cpp - 0x590BE0, the body of the destructor of CUnnamedStringVptrC */
 #include "game/unnamed/CUnnamedStringVptrC.hpp"
 #include "StoreVtable.hpp"
+#include "game/unnamed/CUnnamedVptrB.hpp"
 
 namespace game::unnamed {
 
@@ -8,7 +9,7 @@ namespace game::unnamed {
 void CUnnamedStringVptrC::Body()
 {
     textAt04.ReleaseShared();
-    StoreVtable(this, reinterpret_cast<const void *>(0x00604cdcu));
+    StoreVtable(this, CUnnamedVptrB::Vtable());
 }
 
 } /* namespace game::unnamed */

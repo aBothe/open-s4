@@ -8,6 +8,9 @@
 namespace game::unnamed {
 class CUnnamedVptrB {
 public:
+    /* our copy of the one-slot vtable: slot 0 is ScalarDeletingDtor */
+    static const void *Vtable();
+
     /* 0x00594070 (thiscall, no arguments; ret 0): stores the vptr 0x00604CDC at +0x00 and nothing else */
     void SetVtableOnly();
 

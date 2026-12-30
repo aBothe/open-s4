@@ -19,7 +19,7 @@
 namespace game::map {
 
 struct CFogging final : IFogging {
-    static CFogging *&Current() { return GAME_VAR(CFogging *, 0x0066063Cu); } /* the pointer at 0x66063C */
+    static CFogging *Current() { return reinterpret_cast<CFogging *>(0x0081FE48u); } /* the pointer at 0x66063C */
     /* the base dword of the heap block key (HeapBlockKeyOk, SetLifted); the name is a guess from those uses */
     static uint32_t &HeapBlockBase() { return reinterpret_cast<uint32_t &>(::game::PlayerTeams::State().setPlayerCount); }
     /* the count of the spread entries at 0x66E5D6 (Spread, ClearSectorLevels); the name is a guess */

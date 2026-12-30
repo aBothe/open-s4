@@ -10,19 +10,23 @@
 /* game/info/SBuildingMenu.cpp - the slot 1 size function of SBuildingMenu (0x4A9100); the vtable and the struct are in the header. */
 #include "game/info/SBuildingMenu.hpp"
 
-game::info::SBuildingMenu game::info::SBuildingMenu::s_instance;
+alignas(4) uint8_t game::info::SBuildingMenu::s_storage[game::info::SBuildingMenu::kSize];
 
 namespace game::info {
 
-/* 0x004A90E0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void SBuildingMenu::Construct()
+/* 0x004A90E0 (no arguments; ret): the constructor. */
+SBuildingMenu::SBuildingMenu()
 {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
+}
+
+void SBuildingMenu::ConstructInstance()
+{
+    new (&Instance()) SBuildingMenu();
 }
 
 /* 0x004a9100 (virtual slot 1 of SBuildingMenu, thiscall, ret 0): mov eax, 0xAC; ret. */
-uint32_t SBuildingMenu::GetSize() const
+uint32_t SBuildingMenu::GetSize()
 {
     return kSize;
 }
@@ -32,7 +36,7 @@ uint32_t SBuildingMenu::GetSize() const
 /* Hook entry of the constructor 0x004A90E0: the CRT's static initializer calls it without arguments. */
 void CC_CDECL S4R_SBuildingMenu_Construct()
 {
-    game::info::SBuildingMenu::Instance().Construct();
+    game::info::SBuildingMenu::ConstructInstance();
 }
 
 uint32_t CC_THISCALL S4R_SBuildingMenu_GetSize(game::info::SBuildingMenu *self)

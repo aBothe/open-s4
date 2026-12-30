@@ -22,6 +22,8 @@
 #include "game/script/SScriptRegEntry.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "util/Adler32.hpp"
+#include "game/script/ScriptNamedRangeNatives.hpp"
+#include "game/UnownedFunctions_Wave11.hpp"
 
 using game::ai::CAIScripting;
 using game::ai::CAIPlayerSlotTable;
@@ -33,8 +35,27 @@ extern "C" uint32_t S4R_AIScriptingObject = 0;
 namespace {
 
 /* the C functions of the library, {name, function}: two tables (SScriptRegEntry), each ends with a null name */
-const uintptr_t kFunctionTableA = 0x005F6EC0u;
-const uintptr_t kFunctionTableB = 0x005F6EE8u;
+const SScriptRegEntry kFunctionTableA[] = { /* 0x5F6EC0 */
+    {"DbgTst",                 reinterpret_cast<void *>(&game::unowned::S4R_NoOp_50FE10)},
+    {"DbgSaveCfgVars",         reinterpret_cast<void *>(&S4R_CAIScripting_DbgSaveCfgVars)},
+    {"DefineRegion",           reinterpret_cast<void *>(&S4R_CAIScripting_DefineRegion)},
+    {"DeactivateAllPlayerAIs", reinterpret_cast<void *>(&game::unowned::S4R_ForwardToAiSlot9_50F710)},
+    {nullptr, nullptr},
+};
+const SScriptRegEntry kFunctionTableB[] = { /* 0x5F6EE8 */
+    {"SetPlayerVar",               reinterpret_cast<void *>(&game::script::S4R_LuaSetNamedRangeRow)},
+    {"AttackNow",                  reinterpret_cast<void *>(&S4R_CAIScripting_AttackNow)},
+    {"DarkTribeUseShamans",        reinterpret_cast<void *>(&S4R_CAIScripting_DarkTribeUseShamans)},
+    {"DarkTribeUseDarkGardeners",  reinterpret_cast<void *>(&S4R_CAIScripting_DarkTribeUseDarkGardeners)},
+    {"DarkTribeDbgIgnoreFighters", reinterpret_cast<void *>(&S4R_CAIScripting_DarkTribeDbgIgnoreFighters)},
+    {"GuardRegion",                reinterpret_cast<void *>(&S4R_CAIScripting_GuardRegion)},
+    {"DbgPrt",                     reinterpret_cast<void *>(&S4R_CAIScripting_DbgPrt)},
+    {"CastGratisSpell",            reinterpret_cast<void *>(&S4R_CAIScripting_CastGratisSpell)},
+    {"SetFlagBits",                reinterpret_cast<void *>(&S4R_CAIScripting_SetFlagBits)},
+    {"ClearFlagBits",              reinterpret_cast<void *>(&S4R_CAIScripting_ClearFlagBits)},
+    {"NewSquad",                   reinterpret_cast<void *>(&S4R_CAIScripting_NewSquad)},
+    {nullptr, nullptr},
+};
 
 struct ConstantEntry {
     const char *name;
@@ -81,13 +102,13 @@ void CAIScripting::Slot0()
         LuaPushNumber(static_cast<double>(e->value));
         LuaSetTable();
     }
-    for (const SScriptRegEntry *e = reinterpret_cast<const SScriptRegEntry *>(kFunctionTableA); e->name; e++) {
+    for (const SScriptRegEntry *e = kFunctionTableA; e->name; e++) {
         LuaPushValue(library);
         LuaPushString(e->name);
         LuaPushCClosure(e->fn, 0);
         LuaSetTable();
     }
-    for (const SScriptRegEntry *e = reinterpret_cast<const SScriptRegEntry *>(kFunctionTableB); e->name; e++) {
+    for (const SScriptRegEntry *e = kFunctionTableB; e->name; e++) {
         LuaPushValue(library);
         LuaPushString(e->name);
         LuaPushCClosure(e->fn, 0);

@@ -24,14 +24,14 @@ public:
     /* 0x51BA10 (thiscall, one stack argument: the width; ret 4; eax = the last value): for the six (dx, dy) int32 pairs at 0x5F7F68,
        this[i] = dx + dy * width and this[i + 6] the same value. */
     int32_t FillSixStrides(int32_t width);
-    /* 0x51BD20 (thiscall, one stack argument: the width; ret 4; eax = 0x5F8C74): for each entry of the spiral table
-       (two signed bytes dx and dy), the dword of the same index in this = dy * width + dx. The value returned is the original's
-       end address of the table. */
-    uint32_t FillRingStrides(int32_t width);
+    /* 0x51BD20 (thiscall, one stack argument: the width; ret 4): for each entry of the spiral table (two signed bytes dx and dy),
+       the dword of the same index in this = dy * width + dx. The original leaves the end address of its table in eax; its one
+       caller (0x401623) does not read it. */
+    void FillRingStrides(int32_t width);
 };
 }
 
 int32_t CC_THISCALL S4R_NeighbourStrides_FillSixStrides(game::map::NeighbourStrides *self, int32_t width);  /* 0x51BA10 (ret 4) */
-uint32_t CC_THISCALL S4R_NeighbourStrides_FillRingStrides(game::map::NeighbourStrides *self, int32_t width); /* 0x51BD20 (ret 4) */
+void CC_THISCALL S4R_NeighbourStrides_FillRingStrides(game::map::NeighbourStrides *self, int32_t width); /* 0x51BD20 (ret 4) */
 
 #endif

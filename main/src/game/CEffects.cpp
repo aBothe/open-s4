@@ -10,6 +10,8 @@
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CEffects.hpp"
+#include "game/CEffectsDrawInterp.hpp"
+#include "UnownedFunctions_Sweep3.hpp"
 #include "game/CGameClock.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/map/Landscape.hpp"
@@ -61,10 +63,25 @@ uint32_t ResourceFrameCount(uint32_t resource)
     return count != 0 ? count : 1;
 }
 
-/* the draw handler of a kind: the dword in the table at 0x650070 */
+/* the draw handlers by kind (the table at 0x650070); kinds 0 and 1 have the handler that does nothing */
+void *const kDrawHandlers[] = {
+    reinterpret_cast<void *>(&S4R_CEffectsUnfilledKindHandler_4A2150),
+    reinterpret_cast<void *>(&S4R_CEffectsUnfilledKindHandler_4A2150),
+    reinterpret_cast<void *>(&S4R_CEffects_Entry_FillImageFrame),
+    reinterpret_cast<void *>(&S4R_CEffects_Draw_Settler),
+    reinterpret_cast<void *>(&S4R_CEffects_Draw_ArcTicks),
+    reinterpret_cast<void *>(&S4R_CEffects_Draw_ArcCopy),
+    reinterpret_cast<void *>(&S4R_CEffects_Draw_Move),
+    reinterpret_cast<void *>(&S4R_CEffects_Draw_Animal),
+    reinterpret_cast<void *>(&S4R_CEffects_Draw_Interp_4A2A90),
+    reinterpret_cast<void *>(&S4R_CEffects_Draw_FlaggedImage),
+    reinterpret_cast<void *>(&S4R_CEffects_Draw_Arc),
+    reinterpret_cast<void *>(&S4R_CEffects_Draw_Partnered),
+};
+
 uint32_t DrawHandlerOfKind(uint32_t kind)
 {
-    return CEffects::DrawHandlerAt(kind);
+    return reinterpret_cast<uint32_t>(kDrawHandlers[kind]);
 }
 
 /* the cell of a map position: 16 x 16 units per cell, 64 cells per row (see LinkEntry) */

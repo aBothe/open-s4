@@ -65,7 +65,7 @@ bool CC_THISCALL S4R_IsWordAtOffsetACNonZero_49A950(void *self);
 /* 0x496400 (thiscall, two stack arguments; ret 8): no code and no effect. Called by game code at 0x495F27 (the caller reads no eax). */
 void CC_THISCALL S4R_NoOpTwoArguments_496400(void *self, uint32_t first, uint32_t second);
 
-/* 0x4A4D80 (thiscall, no arguments; ret 0): the expiry handler of CFutureEvents kind 0 (ExpireHandlers()[0] at 0x6501BC): no code. */
+/* 0x4A4D80 (thiscall, no arguments; ret 0): the expiry handler of CFutureEvents kind 0 (kExpireHandlers[0]; 0x6501BC in the exe): no code. */
 void CC_THISCALL S4R_CFutureEventsExpireKind0_4A4D80(void *record);
 
 /* 0x4A2060 (stdcall, two stack arguments; ret 8; returns 0 in eax): the direction function stub of CEffects::Record (+0x14). */

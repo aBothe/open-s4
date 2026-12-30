@@ -47,15 +47,15 @@ public:
         /* 0x4A4E10 (thiscall, no stack argument, ret; returns the eax of the call; the name is a guess): calls 0x4B7850 (cdecl,
          * three arguments: objectId, arg4, arg5; the caller pops them) and returns what it leaves in eax. */
         int32_t ForwardToGlobal4B7850();
-        /* 0x4A5350 (expiry handler of kind 5, ExpireHandlers()[5]; thiscall, no stack argument, ret; the name is a guess): when
+        /* 0x4A5350 (expiry handler of kind 5, kExpireHandlers[5]; thiscall, no stack argument, ret; the name is a guess): when
          * objectId is not 0 and the object of that id is a building (kind 8), CBuilding::Demolish runs on it. The original jumps to
          * Demolish, so its eax (the slot 11 result) is returned by the original only; the only caller, Sweep, discards it. */
         void DemolishBuildingObject();
-        /* 0x4A5380 (expiry handler of kind 6, ExpireHandlers()[6]; thiscall, no stack argument, ret; the name is a guess): when
+        /* 0x4A5380 (expiry handler of kind 6, kExpireHandlers[6]; thiscall, no stack argument, ret; the name is a guess): when
          * objectId is not 0, the object of that id has kind 2 or 4 and the flag bit 0x2000000, the function 0x469EA0 (thiscall, two
          * stack arguments arg4 and arg5, ret 8; not named yet) runs on that object. */
         void CallVehicleFlagged469EA0();
-        /* 0x4A53D0 (expiry handler of kind 7, ExpireHandlers()[7]; thiscall, no stack argument, ret; the name is a guess):
+        /* 0x4A53D0 (expiry handler of kind 7, kExpireHandlers[7]; thiscall, no stack argument, ret; the name is a guess):
          * CAnimalManager::Instance().CountQuota4 with the two 16-bit halves of arg4 (x, then y) and of arg5 (x, then y). The result
          * is discarded, as the only caller, Sweep, does. */
         void CountAnimalQuotaAtPoints();
@@ -99,7 +99,7 @@ public:
     /* 0x4A4A90 (slot 4 of 0x5D71A8; thiscall, no stack argument, ret): the expiry sweep. It walks the bucket chain of the
      * current clock slot (tick & 0x1F, tick = game::CGameClock::Instance().GetTick()). A record expires when its object (CObjectList
      * at objectId) has an object stamp that differs from objectStamp, or when its dueTick is not after the tick; an expired
-     * record of kind below 10 first runs the handler at ExpireHandlers()[kind] (its name is not known). Expired records are unlinked
+     * record of kind below 10 first runs the handler at kExpireHandlers[kind] (its name is not known). Expired records are unlinked
      * and moved behind the free sentinel. isSweeping is 1 while the sweep runs. */
     void Sweep() override;
 
@@ -130,10 +130,6 @@ public:
     /* 0x4A47F0 (cdecl, no argument, ret 0): allocates a block of sizeof(CFutureEvents) (operator new 0x5B0242) and constructs it;
      * returns the object, or 0 when the allocation fails. Defined in CFutureEvents_Create.cpp. */
     static CFutureEvents *Create();
-
-    /* 0x6501BC: the expiry handlers of the kinds below 10 (FutureEventKind), one thiscall function per kind on a Record (no
-     * stack argument, ret; the names are not known yet). Sweep runs the handler of a record's kind before it expires the record. */
-    static void *const *ExpireHandlers() { return reinterpret_cast<void *const *>(0x006501BCu); }
 
     /* 0x4A48F0 (thiscall, no stack argument, ret; the name is a guess): clears the 0x60000 bytes of the record table, sets
      * isSweeping to 0 and usedCount to -1, and chains the event records: the free head is FirstEventRecord, record

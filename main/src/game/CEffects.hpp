@@ -22,8 +22,6 @@ namespace game {
 
 class CEffects final : public IEffects, public io::ISaveChunkObject, public util::CBBObject {
 public:
-    /* the draw handler of a kind: the dword at 0x650070 + 4 * kind */
-    static uint32_t &DrawHandlerAt(uint32_t kind) { return GAME_VAR(uint32_t, 0x00650070u + 4u * kind); }
     /* the resource id of a job (0x5D6E04 of the original) */
     static constexpr uint32_t kJobIds[5] = {0, 333, 334, 335, 0};
     static uint32_t JobIdAt(uint32_t job) { return kJobIds[job]; }

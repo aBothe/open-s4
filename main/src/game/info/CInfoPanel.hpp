@@ -19,7 +19,7 @@ public:
     /* 0x007943AC + 8i: the value of entry i (the second dword of its pair; the slider of the entry shows it) */
     static int32_t &EntryValue(uint32_t index) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::Instance()) + 0x14u) + 8u * index); }
     /* +0x793FC0 (guess): a table of 16-byte records; bytes +0, +1 and +2 of a record are read as signed values. */
-    static inline const uint32_t kRecordTable = (reinterpret_cast<uintptr_t>(&::game::info::SBuildingMenu::s_instance) + 0x18u);
+    static inline const uint32_t kRecordTable = (reinterpret_cast<uintptr_t>(::game::info::SBuildingMenu::s_storage) + 0x18u);
 
     /* 0x554A50, 0x555E70, 0x557D70, 0x559270, 0x55A5C0 all call this (cdecl, index and blank as the arguments of their thunks):
        three signed bytes of record 'index' (all zero when blank is set) are written as "%u" into the controls

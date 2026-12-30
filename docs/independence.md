@@ -32,9 +32,9 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 | data addresses written | 4294 | 3784 | 3776 | 0 |
 | data addresses only read | 445 | 442 | 440 | 0 |
 | data addresses only passed around | 1165 | 1162 | 1152 | 29 |
-| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 50 |
+| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 15 |
 | import slots | 410 | 410 | 408 | 343 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 621 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 602 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
 | msvcrt.dll imports (step 7) | not counted | not counted | not counted | 74 |
 | msvcp60.dll imports (step 7) | not counted | not counted | not counted | 112 |
@@ -58,6 +58,10 @@ They are gone. The "C runtime" row rose by 3 in step 1: four stubs behind the `_
 The wipe test only shows what a route runs. Step 2 ended with 29 calls into unrebuilt exe code on paths that no route
 took (`selection.ps1` later reached two). All are replaced: VC6 container instances by the `msvc6` templates, the rest
 by ports. `independence.py` counts the function entries the sources name that have no hook (`--list unhooked`).
+
+What is left of the constants: the type descriptors that `RttiTypes.hpp` compares as tags and the throw descriptors of
+five exception types (runtime type data, never copied; our own class ids and C++ exceptions replace them), and the CD
+subdirectory string at 0x5DA928, which is empty in the GOG exe and "S4" in Gold+.
 
 ## Steps
 

@@ -28,6 +28,7 @@
  * section. The tokenizer, the map and the file writer are BaseLib library code
  * and are still the original (manager vtable 0x604EF0).
  */
+#include "config/ConfigSectionLookup.hpp"
 #include "config/CEncodedTextFile.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -434,3 +435,48 @@ int32_t CC_THISCALL S4R_CConfigManager_LookupValue(config::CConfigManager *self,
     S4R_NO_TAIL_JUMP();
     return value;
 }
+
+/* our copies of the two vtables of the manager (0x604EAC and 0x604EF0 in the exe); CConfigManager_Wave11.cpp names them from its
+   inline assembler */
+extern "C" int CC_CDECL _purecall(); /* runtime.cpp */
+extern "C" void *const S4R_CConfigManagerBaseVtable[17] = {
+    reinterpret_cast<void *>(&S4R_CConfigManager_ScalarDeleting),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+};
+extern "C" void *const S4R_CConfigManagerVtable[17] = {
+    reinterpret_cast<void *>(&S4R_CConfigManager_DeletingDtor),
+    reinterpret_cast<void *>(&S4R_CConfigManager_Slot1),
+    reinterpret_cast<void *>(&S4R_CConfigManager_SetCommandLine),
+    reinterpret_cast<void *>(&S4R_CConfigManager_GetInt),
+    reinterpret_cast<void *>(&S4R_CConfigManager_GetFloat),
+    reinterpret_cast<void *>(&S4R_CConfigManager_GetString),
+    reinterpret_cast<void *>(&S4R_CConfigManager_FindVar),
+    reinterpret_cast<void *>(&S4R_CConfigManager_RegisterTable),
+    reinterpret_cast<void *>(&S4R_CConfigManager_LookupValue),
+    reinterpret_cast<void *>(&S4R_CConfigManager_Save),
+    reinterpret_cast<void *>(&S4R_CConfigManager_SectionKeyCount),
+    reinterpret_cast<void *>(&S4R_CConfigManager_HasKey),
+    reinterpret_cast<void *>(&S4R_CConfigManager_Register),
+    reinterpret_cast<void *>(&S4R_CConfigManager_GetIntIfPresent),
+    reinterpret_cast<void *>(&S4R_CConfigManager_GetFloatIfPresent),
+    reinterpret_cast<void *>(&S4R_CConfigManager_GetStringIfPresent),
+    reinterpret_cast<void *>(&S4R_CConfigManager_LoadFile),
+};
+
+const void *config::CConfigManager::BaseVtable() { return S4R_CConfigManagerBaseVtable; }
+const void *config::CConfigManager::Vtable() { return S4R_CConfigManagerVtable; }

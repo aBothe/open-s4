@@ -1,34 +1,38 @@
-/* game/info/SBuildingMenu.hpp - the record SBuildingMenu (RTTI struct, vtable 0x005d7444; the COL is 0x608590; object at 0x00793FA8,
+/* game/info/SBuildingMenu.hpp - the record SBuildingMenu (a CInfoExchange record; RTTI struct, vtable 0x005d7444 in the exe; the COL is 0x608590; object at 0x00793FA8,
    size 0xAC). The constructor 0x004A90E0 (Construct, hooked; the CRT's static initializer calls it through the thunk 0x004A90D0) and
-   the size function, vtable slot 1 GetSize 0x004A9100 (mov eax, 0xAC; ret), are rebuilt. Slot 0 is the Reset 0x004A95A0 that the
-   info records share (not rebuilt here). Only the vtable pointer, +0x04 and the rest of the record are named; the rest is not decoded. The name follows
+   the size function, vtable slot 1 GetSize 0x004A9100 (mov eax, 0xAC; ret), are rebuilt. Slot 0 is CInfoExchange::Reset (0x4A95A0).
+   Only the vtable pointer, +0x04 and the rest of the record are named; the rest is not decoded. The name follows
    CExtendedMenuInfo::GetSize, the same role in the same table of info records. */
 #ifndef S4R_GAME_INFO_SBUILDINGMENU_HPP
 #define S4R_GAME_INFO_SBUILDINGMENU_HPP
 
 #include "msvc6.h"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-struct SBuildingMenu {
-    /* The RTTI vtable of the struct (game data): slot 0 is Reset, slot 1 GetSize. The constructor stores it at +0x00. */
-    static inline const uint32_t kVtable = 0x005d7444u;
+class SBuildingMenu final : public CInfoExchange {
+public:
     /* The size of the record: slot 1 returns it (0x004a9100: mov eax, 0xac). */
     static constexpr uint32_t kSize = 0xAC;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 36;
+    /* the DLL storage of the object: Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The object of the original: the global at 0x00793FA8. */
-    static SBuildingMenu &Instance() { return s_instance; }
-    static SBuildingMenu s_instance; /* 0x793FA8 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static SBuildingMenu &Instance() { return *reinterpret_cast<SBuildingMenu *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
 
-    /* 0x004a90E0 (no arguments; ret): the constructor, clear +0x04, then the vtable store at +0x00 (named method, not a C++
-       constructor: the object is at a fixed address). Its CRT static-initializer thunk is 0x004A90D0. */
-    void Construct();
+    /* 0x004a90E0 (no arguments; ret): the constructor, clear +0x04 (the original then stores its vtable). Its CRT
+       static-initializer thunk is 0x004A90D0. */
+    SBuildingMenu();
 
-    /* 0x004a9100 (virtual slot 1 of SBuildingMenu, thiscall, no arguments; ret 0): the size; it does not read the object. */
-    uint32_t GetSize() const;
+    /* 0x004a9100 (virtual slot 1, thiscall, no arguments; ret 0): the size; it does not read the object. */
+    uint32_t GetSize() override;
+    uint32_t TypeId() const override { return kTypeId; }
 
-    /* The vtable pointer at +0x00, stored by the constructor. */
-    const void *vtable;
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the tab byte of the menu record (gActiveMenu minus 0xD60 in CTutorial): 0 to 4 for the in-game dialogs 3..7 */

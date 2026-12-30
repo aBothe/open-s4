@@ -6,10 +6,19 @@
 #include "game/COwnedObjectList.hpp"
 #include "msvc6_string.h"
 
+extern "C" int CC_CDECL _purecall(); /* runtime.cpp */
+
 namespace {
 
-/* the vtable this base writes (the derived classes overwrite it after their constructor) */
-const uintptr_t kListVtable = 0x00604D18u;
+/* the vtable this base writes (0x604D18 in the exe; the derived classes overwrite it after their constructor) */
+void *const kListVtable[] = {
+    reinterpret_cast<void *>(&S4R_COwnedObjectList_DeletingDestructor),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&_purecall),
+    reinterpret_cast<void *>(&S4R_COwnedObjectList_CallElementsSlot5),
+};
 /* the element protocol (see the header): slot 0 is the deleting destructor, called with flag 1 */
 constexpr unsigned kElementSlotDelete = 0;
 constexpr uint32_t kDeleteFlag = 1u;
@@ -33,7 +42,7 @@ COwnedObjectList *COwnedObjectList::Construct(COwnedObjectList *owner, const msv
     end = nullptr;
     capacityEnd = nullptr;
     reserved28 = 0;
-    vtable = reinterpret_cast<void *>(kListVtable);
+    vtable = const_cast<void **>(kListVtable);
     return this;
 }
 
@@ -42,7 +51,7 @@ COwnedObjectList *COwnedObjectList::Construct(COwnedObjectList *owner, const msv
  * three pointers are cleared, and the name part 0x58F0B0 runs last. */
 void COwnedObjectList::DestroyBody()
 {
-    vtable = reinterpret_cast<void *>(kListVtable);
+    vtable = const_cast<void **>(kListVtable);
     for (void **slot = begin; slot < end; ++slot) {
         void *const element = *slot;
         if (element != nullptr) {

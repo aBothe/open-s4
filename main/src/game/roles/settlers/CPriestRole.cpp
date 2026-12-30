@@ -258,7 +258,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
         cast.flags = flags;
         cast.id = id;
         typedef int (CC_THISCALL *SpellFn)(PriestSpellCast *);
-        if (reinterpret_cast<SpellFn const *>(0x005D79C8u)[spell + race * 8](&cast) == 0)
+        if (reinterpret_cast<SpellFn const *>(SpellHandlerTable())[spell + race * 8](&cast) == 0)
             return 0;
     }
 
@@ -827,4 +827,56 @@ CC_CDECL int32_t S4R_CPriestRole_SpellAmount(int32_t race, int32_t spell)
     const int32_t result = game::roles::settlers::CPriestRole::SpellAmount(race, spell);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void *const *game::roles::settlers::CPriestRole::SpellHandlerTable()
+{
+    static void *const table[] = {
+        /* race 0 */
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_CreatePresents),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ConvertGoods),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_AddFish),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ConvertTerrain),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_MarkOwnUnitsBit21),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_StrikeWithLightning),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ConvertEnemySoldiers),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_AddOre),
+        /* race 1 */
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_CreatePresents),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ConvertGoods),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_SummonAnimals),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ConvertTerrain),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_StunEnemies),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_MarkOwnUnitsBit20),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_MarkEnemiesBit22),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_StrikeBuilding),
+        /* race 2 */
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_CreatePresents),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ConvertGoods),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_MarkPlants),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ConvertTerrain),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_TeleportEnemies),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_TurnEnemiesIntoAnimals),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_UpgradeSoldiers),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_PlantDecorations),
+        /* race 3 */
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_NoSpell),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_NoSpell),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_UpdateDecoArea),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_NoSpell),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_NoSpell),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_NoSpell),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_NoSpell),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_TeleportPile),
+        /* race 4 */
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_CreatePresents),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ConvertGoods),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_FillMinePiles),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ConvertTerrain),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_ShieldMilitaryBuildings),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_MarkOwnPlayerUnitsBit27),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_DisarmEnemies),
+        reinterpret_cast<void *>(&S4R_PriestSpellCast_RevealArea),
+    };
+    return table;
 }

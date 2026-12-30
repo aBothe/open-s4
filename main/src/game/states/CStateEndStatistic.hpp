@@ -69,7 +69,7 @@ public:
     static const int *RaceImage() { return kValueImages + 16; }
 
 
-    static void *&Obj65D6D0() { return GAME_VAR(void *, 0x0065D6D0u); }
+    static void *Obj65D6D0() { return reinterpret_cast<void *>(0x007D2088u); } /* the pointer at 0x65D6D0: the CRandomMaps object */
     static int &FirstHidden() { return ::game::CEndStatistic::Instance().tail; } /* subtracted from the player count: the rows shown */
     static uint8_t &StrengthPage() { static uint8_t page; return page; } /* set by the 0xA18 / 0xA19 buttons */
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* 0x7B4580 */

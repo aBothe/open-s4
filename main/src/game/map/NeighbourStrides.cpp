@@ -21,8 +21,8 @@ int32_t NeighbourStrides::FillSixStrides(int32_t width)
     return static_cast<int32_t>(value);
 }
 
-/* 0x51BD20 (thiscall, one stack argument: the width; ret 4; eax = 0x5F8C74) */
-uint32_t NeighbourStrides::FillRingStrides(int32_t width)
+/* 0x51BD20 (thiscall, one stack argument: the width; ret 4) */
+void NeighbourStrides::FillRingStrides(int32_t width)
 {
     int32_t *const out = reinterpret_cast<int32_t *>(this);
     for (int i = 0; i < kSpiralStepCount; ++i) {
@@ -31,7 +31,6 @@ uint32_t NeighbourStrides::FillRingStrides(int32_t width)
         const uint32_t value = static_cast<uint32_t>(dy) * static_cast<uint32_t>(width) + static_cast<uint32_t>(dx);
         out[i] = static_cast<int32_t>(value);
     }
-    return 0x005F8C74u; /* what the original leaves in eax: the address behind its table */
 }
 
 }
@@ -43,9 +42,8 @@ int32_t CC_THISCALL S4R_NeighbourStrides_FillSixStrides(game::map::NeighbourStri
     return result;
 }
 
-uint32_t CC_THISCALL S4R_NeighbourStrides_FillRingStrides(game::map::NeighbourStrides *self, int32_t width)
+void CC_THISCALL S4R_NeighbourStrides_FillRingStrides(game::map::NeighbourStrides *self, int32_t width)
 {
-    const uint32_t result = self->FillRingStrides(width);
+    self->FillRingStrides(width);
     S4R_NO_TAIL_JUMP();
-    return result;
 }

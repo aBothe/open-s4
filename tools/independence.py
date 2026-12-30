@@ -51,6 +51,11 @@ EXCLUDED = {
     0x0040E040: "green",
     0x00480000: "zoom limit",
     0x00500000: "bit flags",
+    0x005C3A43: "the text \"C:\\\" as an immediate (CCDDrive::DriveType)",
+    0x00600000: "bit flags (CWarShip, CWarriorBehavior, data tables)",
+    0x00600018: "bit mask: clang's bt test of a switch in CGuiEventHandler::MenuMessage",
+    0x00642574: "the text \"t%d\", the tail of a format string (CTextManager::Construct)",
+    0x0064640B: "a number of the Lua sources (lobject.c, table sizes)",
 }
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

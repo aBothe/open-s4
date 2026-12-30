@@ -6186,7 +6186,7 @@ static const hooks::Hook kHooks[] = {
     {0x005183A0, {0x57, 0xB9, 0xC2, 0x00, 0x00}, (void *)S4R_PlayerTeams_Reset, "game::PlayerTeams::Reset (0x5183A0; cdecl; ret 0; eax = 0)"},
     {0x005183E0, {0xA1, 0xD0, 0x79, 0x80, 0x00}, (void *)S4R_PlayerTeams_SetPlayerTeam, "game::PlayerTeams::SetPlayerTeam (0x5183E0; cdecl; two stack arguments; ret 0)"},
     {0x0051BA10, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_NeighbourStrides_FillSixStrides, "game::map::NeighbourStrides::FillSixStrides (0x51BA10; thiscall; ret 4; eax = last value)"},
-    {0x0051BD20, {0x8B, 0x54, 0x24, 0x04, 0xB8}, (void *)S4R_NeighbourStrides_FillRingStrides, "game::map::NeighbourStrides::FillRingStrides (0x51BD20; thiscall; ret 4; eax = 0x5F8C74)"},
+    {0x0051BD20, {0x8B, 0x54, 0x24, 0x04, 0xB8}, (void *)S4R_NeighbourStrides_FillRingStrides, "game::map::NeighbourStrides::FillRingStrides (0x51BD20; thiscall; ret 4)"},
     {0x0051BDD0, {0x57, 0xB9, 0x40, 0x4A, 0x00}, (void *)S4R_CWalkingCells_Reset, "game::movement::CWalkingCells::Reset (0x51BDD0; cdecl; ret 0; eax = 0)"},
     {0x0051C890, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_FilteredObjectIterator_Start, "game::simulation::FilteredObjectIterator::Start (0x51C890; thiscall; ret 0x14; eax = this)"},
     {0x0051C900, {0x51, 0x53, 0x55, 0x8B, 0xE9}, (void *)S4R_FilteredObjectIterator_Next, "game::simulation::FilteredObjectIterator::Next (0x51C900; thiscall; ret 0)"},
