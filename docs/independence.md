@@ -31,8 +31,8 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 | vtable addresses | 351 | 351 | 351 | 0 |
 | data addresses written | 4294 | 3784 | 3776 | 0 |
 | data addresses only read | 445 | 442 | 440 | 0 |
-| data addresses only passed around | 1165 | 1162 | 1152 | 29 |
-| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1 |
+| data addresses only passed around | 1165 | 1162 | 1152 | 0 |
+| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 0 |
 | import slots | 410 | 410 | 408 | 63 |
 | addresses the sources write as literals | 5413 | 5413 | 5359 | 238 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
@@ -59,7 +59,9 @@ The wipe test only shows what a route runs. Step 2 ended with 29 calls into unre
 took (`selection.ps1` later reached two). All are replaced: VC6 container instances by the `msvc6` templates, the rest
 by ports. `independence.py` counts the function entries the sources name that have no hook (`--list unhooked`).
 
-What is left of the constants: the CD subdirectory string at 0x5DA928, which is empty in the GOG exe and "S4" in Gold+.
+No address or constant of the exe is left in the DLL. The CD subdirectory string (empty in the GOG exe, "S4" in Gold+)
+and the build time stamp are read from the exe file (`engine::ExeFile`). The import slots are exe slots the DLL writes so
+that exe code reaches the replacements; they go with the own executable.
 The cast targets are `game::simulation::CastTarget` (no type descriptor of the exe), and the five exception types are
 thrown with `throw` (no throw descriptor of the exe).
 
