@@ -29,16 +29,6 @@ public:
     EcoModeTask *Construct(int32_t firstArgument, int32_t secondArgument, int32_t mode, int32_t fourthArgument,
                            int32_t fifthArgument);
 
-    /* 0x19805F70 (thiscall, no arguments; ret 0; returns this): the constructor without arguments. Calls the base constructor
-     * 0x19802C90 and then sets the vtable 0x198161C4; the other fields are left as the base constructor set them. */
-    EcoModeTask *ConstructWithoutArguments();
-
-    /* 0x19805EC0 (thiscall, five arguments; ret 0x14; returns this): the base constructor and the vtable 0x198161C4 are set on
-     * this (as ConstructWithoutArguments does); a temporary EcoModeTask is built from the five arguments (Construct), its body
-     * 0x19806050 runs, and the temporary is dropped. The exception frame of the listing is not reproduced. */
-    EcoModeTask *ConstructAndRunTemporary(int32_t firstArgument, int32_t secondArgument, int32_t mode, int32_t fourthArgument,
-                                          int32_t fifthArgument);
-
     /* 0x19805F50 (thiscall, one argument: flags; ret 4; returns this): scalar deleting destructor. Calls the body 0x19806050,
      * then frees the object when bit 0 of flags is set. */
     void *DeletingDestructor(uint32_t flags);
@@ -123,10 +113,6 @@ bool CC_THISCALL S4R_EcoModeTask_CheckSupply(EcoModeTask *self);
 bool CC_THISCALL S4R_EcoModeTask_CheckEvaluator(EcoModeTask *self);
 bool CC_THISCALL S4R_EcoModeTask_CountDown(EcoModeTask *self);
 bool CC_THISCALL S4R_EcoModeTask_CheckModeThreshold(EcoModeTask *self);
-EcoModeTask *CC_THISCALL S4R_EcoModeTask_ConstructWithoutArguments(EcoModeTask *self);
-EcoModeTask *CC_THISCALL S4R_EcoModeTask_ConstructAndRunTemporary(EcoModeTask *self, int32_t firstArgument,
-                                                                  int32_t secondArgument, int32_t mode,
-                                                                  int32_t fourthArgument, int32_t fifthArgument);
 
 } /* namespace engine::economyai */
 

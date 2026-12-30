@@ -60,11 +60,7 @@ public:
     /* 0x19801D80 (thiscall, one stack argument: keyed node; ret 4): ApplySlotToKeyedTree(node, 7) */
     void ApplySlot7ToKeyedTree(EcoKeyedListNode *node);
 
-    /* 0x19801D10 (thiscall, one stack argument: keyed node; ret 4): ApplySlotToKeyedTree(node, 8). The original has no direct caller
-     * in its DLL: it is reached through a table or from outside. */
-    void ApplySlot8ToKeyedTree(EcoKeyedListNode *node);
-
-    /* the common body of 0x19801D80 and 0x19801D10 (both are the same code except the vtable slot): the children are walked in
+    /* the body of 0x19801D80 with the vtable slot as a parameter (7 is the only one used): the children are walked in
      * order (each one with nodeCount + 1 while it is walked), then vtable slot slotIndex is called with (this, node.storedValue,
      * node.keyNode). The list of the children is read again at each step. */
     void ApplySlotToKeyedTree(EcoKeyedListNode *node, uint32_t slotIndex);
@@ -94,7 +90,6 @@ int32_t CC_THISCALL S4R_EcoActionQueue_ProbeAndApply(EcoActionQueue *self, int32
 int32_t CC_THISCALL S4R_EcoActionQueue_AppendAction(EcoActionQueue *self, int32_t actionId, int32_t prNr);
 void CC_THISCALL S4R_EcoActionQueue_ApplySlot7ToKeyedTreeIfPresent(EcoActionQueue *self, EcoKeyedListNode *node);
 void CC_THISCALL S4R_EcoActionQueue_ApplySlot7ToKeyedTree(EcoActionQueue *self, EcoKeyedListNode *node);
-void CC_THISCALL S4R_EcoActionQueue_ApplySlot8ToKeyedTree(EcoActionQueue *self, EcoKeyedListNode *node);
 
 EcoActionQueue *CC_THISCALL S4R_EcoActionQueue_Construct(EcoActionQueue *self);
 EcoKeyedListNode *CC_THISCALL S4R_EcoActionQueue_InsertIntoList(EcoActionQueue *self, int32_t prNr, EcoListNode *part, EcoCandidateEntry *entry);

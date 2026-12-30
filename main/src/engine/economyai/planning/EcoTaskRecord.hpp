@@ -16,8 +16,6 @@ class EcoSectorStorage;
 
 class EcoTaskRecord {
 public:
-    /* 0x19806D70 (thiscall, ret 0; returns this): base constructor, then the vtable */
-    EcoTaskRecord *Construct();
     /* 0x19806DB0 (thiscall, one argument, ret 4; returns this): the defaults of the record; the argument goes to +0x2C and
      * +0x30 is 0x28 when the argument is 0x60, else 0 */
     EcoTaskRecord *ConstructWithArgument(int32_t argument);
@@ -82,7 +80,6 @@ static_assert(offsetof(EcoTaskRecord, storage) == 0x28, "EcoTaskRecord::storage"
 static_assert(offsetof(EcoTaskRecord, fieldKeyAt50) == 0x50, "EcoTaskRecord::fieldKeyAt50");
 
 /* hook thunks: keep the calling convention and the ret N of each original entry */
-EcoTaskRecord *CC_THISCALL S4R_EcoTaskRecord_Construct(EcoTaskRecord *self);
 EcoTaskRecord *CC_THISCALL S4R_EcoTaskRecord_ConstructWithArgument(EcoTaskRecord *self, int32_t argument);
 EcoTaskRecord *CC_THISCALL S4R_EcoTaskRecord_DeletingDestructor(EcoTaskRecord *self, int32_t deleteFlags);
 void CC_THISCALL S4R_EcoTaskRecord_ReleaseOwnedObjects(EcoTaskRecord *self);

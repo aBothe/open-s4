@@ -18,12 +18,6 @@ EcoNode *NodeOfWord(int32_t word)
     return reinterpret_cast<EcoNode *>(static_cast<uintptr_t>(static_cast<uint32_t>(word)));
 }
 
-/* +0x1C of a node is four bytes the node does not name; the original reads and writes it as one dword */
-int32_t &Unknown1COf(EcoNode *node)
-{
-    return *reinterpret_cast<int32_t *>(node->unknown1C);
-}
-
 } /* namespace */
 
 /* 0x1980A560 (thiscall, one argument: id; ret 4; returns eax). The position is id - idBase; when it is past the end of the list
@@ -63,38 +57,11 @@ bool EcoNodeIndexView::FindNodeWords(int32_t id, int32_t *firstOut, int32_t *sec
     return false;
 }
 
-/* 0x1980A3E0 (thiscall, two arguments: id, value; ret 8). */
-void EcoNodeIndexView::SetNodeUnknown1C(int32_t id, int32_t value) const
-{
-    EcoNode *node = LinkedNodeOfId(id);
-    if (node != nullptr)
-        Unknown1COf(node) = value;
-}
-
-/* 0x1980A400 (thiscall, three arguments: id, lowOut, highOut; ret 0xC; returns eax). */
-int32_t EcoNodeIndexView::FindNodePackedLinkedId(int32_t id, int32_t *lowOut, int32_t *highOut) const
-{
-    EcoNode *node = LinkedNodeOfId(id);
-    if (node == nullptr)
-        return 0;
-    const int32_t linked = node->linkedId;
-    *lowOut = static_cast<int32_t>(static_cast<uint32_t>(linked) & 0xFFFFu);
-    *highOut = linked >> 16;
-    return linked;
-}
-
 /* 0x1980A440 (thiscall, one argument: id; ret 4; returns eax). */
 int32_t EcoNodeIndexView::LinkedIdOfNode(int32_t id) const
 {
     EcoNode *node = LinkedNodeOfId(id);
     return node != nullptr ? node->linkedId : 0;
-}
-
-/* 0x1980A460 (thiscall, one argument: id; ret 4; returns eax). */
-int32_t EcoNodeIndexView::Unknown1COfNode(int32_t id) const
-{
-    EcoNode *node = LinkedNodeOfId(id);
-    return node != nullptr ? Unknown1COf(node) : 0;
 }
 
 /* 0x1980A480 (thiscall, one argument: id; ret 4; returns eax). */
@@ -127,30 +94,9 @@ bool CC_THISCALL S4R_EcoNodeIndexView_FindNodeWords(EcoNodeIndexView *self, int3
     return found;
 }
 
-void CC_THISCALL S4R_EcoNodeIndexView_SetNodeUnknown1C(EcoNodeIndexView *self, int32_t id, int32_t value)
-{
-    self->SetNodeUnknown1C(id, value);
-    S4R_NO_TAIL_JUMP();
-}
-
-int32_t CC_THISCALL S4R_EcoNodeIndexView_FindNodePackedLinkedId(EcoNodeIndexView *self, int32_t id, int32_t *lowOut,
-                                                                 int32_t *highOut)
-{
-    const int32_t result = self->FindNodePackedLinkedId(id, lowOut, highOut);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 int32_t CC_THISCALL S4R_EcoNodeIndexView_LinkedIdOfNode(EcoNodeIndexView *self, int32_t id)
 {
     const int32_t result = self->LinkedIdOfNode(id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoNodeIndexView_Unknown1COfNode(EcoNodeIndexView *self, int32_t id)
-{
-    const int32_t result = self->Unknown1COfNode(id);
     S4R_NO_TAIL_JUMP();
     return result;
 }

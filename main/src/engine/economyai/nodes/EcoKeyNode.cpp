@@ -64,20 +64,6 @@ void EcoKeyNode::ResetToBaseVtable()
     vtable = reinterpret_cast<void *>(kVtableAddress);
 }
 
-/* 0x19802A40 (thiscall, one argument; ret 4): eax = 1 when the four words of this and other match in order, else 0. */
-uint32_t EcoKeyNode::HasSameKey(const EcoKeyNode *other) const
-{
-    if (keyWordA != other->keyWordA)
-        return 0;
-    if (keyWordB != other->keyWordB)
-        return 0;
-    if (keyWordC != other->keyWordC)
-        return 0;
-    if (keyWordD != other->keyWordD)
-        return 0;
-    return 1;
-}
-
 /* ---- thunks: original calling convention and ret N ---- */
 
 /* 0x19802970 thunk: ConstructWithKey (thiscall, four stack arguments; ret 0x10; eax = this) */
@@ -117,14 +103,6 @@ void CC_THISCALL S4R_EcoKeyNode_ResetToBaseVtable(EcoKeyNode *self)
 {
     self->ResetToBaseVtable();
     S4R_NO_TAIL_JUMP();
-}
-
-/* 0x19802A40 thunk: HasSameKey (thiscall, one stack argument; ret 4; eax = 0 or 1) */
-uint32_t CC_THISCALL S4R_EcoKeyNode_HasSameKey(const EcoKeyNode *self, const EcoKeyNode *other)
-{
-    uint32_t result = self->HasSameKey(other);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

@@ -24,9 +24,6 @@ public:
 
     /* 0x198020E0 (thiscall, three stack arguments; ret 0xC; returns this) */
     EcoOwnerNode *Construct(int32_t value, EcoListNode *ownedNode, EcoCandidateEntry *entry);
-    /* 0x19802020 (thiscall, no arguments; ret 0; returns this): base construction and the vptr 0x198160D8; the three fields
-     * after the links are not set. */
-    EcoOwnerNode *ConstructNodeOnly();
     /* 0x19802040 (thiscall, one stack argument: flags; ret 4; returns this) */
     EcoOwnerNode *DeletingDestructor(uint32_t flags);
     /* 0x19802060 (thiscall, no arguments; ret 0): deletes the owned node, then the entry; the vptr ends as EcoListNode's table */
@@ -44,7 +41,6 @@ static_assert(offsetof(EcoOwnerNode, ownedNode) == 0x10, "EcoOwnerNode::ownedNod
 static_assert(offsetof(EcoOwnerNode, entry) == 0x14, "EcoOwnerNode::entry");
 static_assert(sizeof(EcoOwnerNode) == 0x18, "EcoOwnerNode size");
 
-EcoOwnerNode *CC_THISCALL S4R_EcoOwnerNode_ConstructNodeOnly(EcoOwnerNode *self);
 EcoOwnerNode *CC_THISCALL S4R_EcoOwnerNode_Construct(EcoOwnerNode *self, int32_t value, EcoListNode *ownedNode, EcoCandidateEntry *entry);
 EcoOwnerNode *CC_THISCALL S4R_EcoOwnerNode_DeletingDestructor(EcoOwnerNode *self, uint32_t flags);
 void CC_THISCALL S4R_EcoOwnerNode_DestructorBody(EcoOwnerNode *self);

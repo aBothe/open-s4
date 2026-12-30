@@ -29,10 +29,6 @@ public:
     static uint32_t AppendEntry(int32_t firstValue, int32_t row, int32_t column, int32_t fourthValue, int32_t fifthValue,
                                 int32_t sixthValue, int32_t seventhValue, int32_t eighthValue);
 
-    /* 0x198092A0 (stdcall, two arguments: column, then row; ret 8; returns the entry number plus one, or 0). The index table
-     * gives the number n at (row, column); the entry n + 1 is returned when its row and column are the arguments. */
-    static int32_t FindEntryNumber(int32_t column, int32_t row);
-
     /* 0x198092F0 (thiscall, no arguments; ret 0; returns self). When the fixed row counter is not zero, it returns at once.
      * Otherwise it zeroes 0x19F dwords of the count table, sets the counter to 1 and calls the row helper 0x19809AC0 for each of
      * the 46 fixed rows. */
@@ -69,7 +65,6 @@ public:
 /* hook thunks: the original calling convention and ret N of each entry (EcoRecordTable.cpp) */
 uint32_t CC_STDCALL S4R_EcoRecordTable_AppendEntry(int32_t firstValue, int32_t row, int32_t column, int32_t fourthValue,
                                                    int32_t fifthValue, int32_t sixthValue, int32_t seventhValue, int32_t eighthValue);
-int32_t CC_STDCALL S4R_EcoRecordTable_FindEntryNumber(int32_t column, int32_t row);
 void *CC_THISCALL S4R_EcoRecordTable_InitializeFixedRows(void *self);
 void *CC_THISCALL S4R_EcoRecordTable_InitializeEntries(void *self);
 void CC_THISCALL S4R_EcoRecordTable_DestructEntries(void *self);

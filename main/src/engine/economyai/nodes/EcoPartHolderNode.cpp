@@ -11,7 +11,7 @@
 namespace engine {
 namespace economyai {
 
-/* 0x19802140 / 0x19802240 (thiscall, ret 8; returns this):
+/* 0x19802140 (thiscall, ret 8; returns this):
  *   push esi; mov esi,ecx; call 0x19802C90; mov [esi],vtable; mov [esi+0xC],arg1; push 0x1C; call operator new;
  *   if (block) { edx = arg2; call 0x19802970 (block, [edx+0xC], [edx+0x10], [edx+0x14], [edx+0x18]) } else eax = 0;
  *   mov [esi+0x10],eax; mov eax,esi; ret 8 */
@@ -28,7 +28,7 @@ EcoPartHolderNode *EcoPartHolderNode::Construct(uintptr_t vtableAddress, int32_t
     return this;
 }
 
-/* 0x198021D0 / 0x198022D0 (thiscall, ret 4; returns this):
+/* 0x198021D0 (thiscall, ret 4; returns this):
  *   push esi; mov esi,ecx; call the body; test byte [esp+8],1; je skip; push esi; call operator delete; skip: mov eax,esi; ret 4 */
 EcoPartHolderNode *EcoPartHolderNode::DeletingDestructor(uintptr_t vtableAddress, uint32_t flags)
 {
@@ -38,7 +38,7 @@ EcoPartHolderNode *EcoPartHolderNode::DeletingDestructor(uintptr_t vtableAddress
     return this;
 }
 
-/* 0x198021F0 / 0x198022F0 (thiscall, ret 0):
+/* 0x198021F0 (thiscall, ret 0):
  *   vptr = vtable; if (+0x10) { call [vptr of +0x10](flag 1) }; vptr = 0x198160D0 */
 void EcoPartHolderNode::DestructorBody(uintptr_t vtableAddress)
 {
@@ -69,26 +69,6 @@ EcoPartHolderNode *CC_THISCALL S4R_EcoPartHolderNode_DeletingDestructorFirst(Eco
 void CC_THISCALL S4R_EcoPartHolderNode_DestructorBodyFirst(EcoPartHolderNode *self)
 {
     self->DestructorBody(EcoPartHolderNode::kVtableAddressFirst);
-    S4R_NO_TAIL_JUMP();
-}
-
-EcoPartHolderNode *CC_THISCALL S4R_EcoPartHolderNode_ConstructSecond(EcoPartHolderNode *self, int32_t value, const int32_t *partWords)
-{
-    EcoPartHolderNode *result = self->Construct(EcoPartHolderNode::kVtableAddressSecond, value, partWords);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoPartHolderNode *CC_THISCALL S4R_EcoPartHolderNode_DeletingDestructorSecond(EcoPartHolderNode *self, uint32_t flags)
-{
-    EcoPartHolderNode *result = self->DeletingDestructor(EcoPartHolderNode::kVtableAddressSecond, flags);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_EcoPartHolderNode_DestructorBodySecond(EcoPartHolderNode *self)
-{
-    self->DestructorBody(EcoPartHolderNode::kVtableAddressSecond);
     S4R_NO_TAIL_JUMP();
 }
 

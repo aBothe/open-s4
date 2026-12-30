@@ -11,7 +11,7 @@ namespace economyai {
 
 namespace {
 
-/* the vtable of this class (0x198162DC, stored by 0x19814010) and the base class table it falls back to (0x198160D0) */
+/* the vtable of this class (0x198162DC) and the base class table it falls back to (0x198160D0) */
 constexpr uint32_t kLinkedRecordVtable = 0x198162DCu;
 constexpr uint32_t kBaseRecordVtable = 0x198160D0u;
 
@@ -19,15 +19,6 @@ constexpr uint32_t kBaseRecordVtable = 0x198160D0u;
 using BaseRecordConstructorFn = void *(CC_THISCALL *)(void *);
 
 } /* namespace */
-
-/* 0x19814010 (thiscall, ret 0):
- *   push esi; mov esi, ecx; call 0x19802C90; mov [esi], 0x198162DC; mov eax, esi; pop esi; ret */
-EcoLinkedRecord *EcoLinkedRecord::Construct()
-{
-    reinterpret_cast<BaseRecordConstructorFn>(static_cast<uintptr_t>(0x19802C90u))(this);
-    vtable = kLinkedRecordVtable;
-    return this;
-}
 
 /* 0x198140B0 (thiscall, ret 0): mov [ecx], 0x198160D0; ret */
 void EcoLinkedRecord::ResetToBaseVtable()
@@ -75,14 +66,6 @@ EcoLinkedRecord *EcoLinkedRecord::ConstructFromSource(int32_t firstArgumentValue
 double EcoLinkedRecord::StoredDouble() const
 {
     return doubleValue;
-}
-
-/* 0x19814010 thunk: Construct (thiscall, no arguments; ret 0; eax = this) */
-EcoLinkedRecord *CC_THISCALL S4R_EcoLinkedRecord_Construct(EcoLinkedRecord *self)
-{
-    EcoLinkedRecord *result = self->Construct();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 /* 0x198140B0 thunk: ResetToBaseVtable (thiscall, no arguments; ret 0) */

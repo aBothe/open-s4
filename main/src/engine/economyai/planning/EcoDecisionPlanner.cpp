@@ -9,41 +9,6 @@
 namespace engine {
 namespace economyai {
 
-namespace {
-
-/* size of one item record that BestItemScore walks (0x19813A20: add ebx, 0x4C) */
-constexpr uintptr_t kItemStride = 0x4C;
-
-/* the score FixedItemScore returns (0x19813A70: mov eax, 0x1F4) */
-constexpr int32_t kFixedItemScoreValue = 0x1F4;
-
-} /* namespace */
-
-/* 0x19813A70 (thiscall, ret 4): mov eax, 0x1F4; ret 4 */
-int32_t EcoDecisionPlanner::FixedItemScore(const void *item) const
-{
-    (void)item;
-    return kFixedItemScoreValue;
-}
-
-/* 0x19813A20 (thiscall, ret 0xC):
- *   if count <= 0 return 0; best = 0; for i in 0..count-1: score = FixedItemScore(items + i * 0x4C);
- *   if score > best { best = score; *bestIndex = i; } return best.
- * The compare is signed (jle). bestIndex is written only on an improvement, as in the original. */
-int32_t EcoDecisionPlanner::BestItemScore(const void *items, int32_t count, int32_t *bestIndex) const
-{
-    int32_t best = 0;
-    for (int32_t index = 0; index < count; ++index) {
-        const void *item = reinterpret_cast<const uint8_t *>(items) + static_cast<uintptr_t>(index) * kItemStride;
-        const int32_t score = FixedItemScore(item);
-        if (score > best) {
-            best = score;
-            *bestIndex = index;
-        }
-    }
-    return best;
-}
-
 /* 0x19813A80 (slot 9; thiscall, ret 8):
  *   eax = 0; if kind < 4 (signed) return 0; if kind <= 5 return 2; if kind == 8 return 2; return 0. */
 int32_t EcoDecisionPlanner::ClassifyKindFourFiveEight(int32_t kind, int32_t unused) const
@@ -75,22 +40,6 @@ void EcoDecisionPlanner::ResetState()
     counterA = 0;
     counterB = 0;
     counterC = 0;
-}
-
-/* 0x19813A70 thunk: FixedItemScore (thiscall, one stack argument; ret 4; eax = the score) */
-int32_t CC_THISCALL S4R_EcoDecisionPlanner_FixedItemScore(EcoDecisionPlanner *self, const void *item)
-{
-    const int32_t score = self->FixedItemScore(item);
-    S4R_NO_TAIL_JUMP();
-    return score;
-}
-
-/* 0x19813A20 thunk: BestItemScore (thiscall, three stack arguments; ret 0xC; eax = the best score) */
-int32_t CC_THISCALL S4R_EcoDecisionPlanner_BestItemScore(EcoDecisionPlanner *self, const void *items, int32_t count, int32_t *bestIndex)
-{
-    const int32_t best = self->BestItemScore(items, count, bestIndex);
-    S4R_NO_TAIL_JUMP();
-    return best;
 }
 
 /* 0x19813A80 thunk: ClassifyKindFourFiveEight (thiscall, two stack arguments; ret 8; eax = the class) */

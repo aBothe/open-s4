@@ -21,14 +21,6 @@ void ReleaseBufferContents(void *buffer)
 
 } /* namespace */
 
-/* 0x19806D70 (thiscall, ret 0; returns this): push esi; mov esi,ecx; call 0x19802C90; mov [esi],0x198161F4; mov eax,esi; ret */
-EcoTaskRecord *EcoTaskRecord::Construct()
-{
-    ConstructBaseRecord(this);
-    vtable = kVtable;
-    return this;
-}
-
 /* 0x19806DB0 (thiscall, ret 4; returns this): base constructor; +0x2C = argument; +0x30 = (argument == 0x60 ? 0x28 : 0);
  * [esi]=0x198161F4; +0x10 = 5; +0x14 = 2; +0x38, +0x54, +0x4C, +0x20 = 0; byte +0x58 = 0; +0x5C = 0; +0x60 = 0xC8.
  * The sbb/and/add sequence on the flags of "argument - 0x60" gives 0x28 for 0x60 and 0 for every other argument. */
@@ -100,13 +92,6 @@ bool EcoTaskRecord::CheckFieldKey()
 }
 
 /* ---- hook thunks ---- */
-
-EcoTaskRecord *CC_THISCALL S4R_EcoTaskRecord_Construct(EcoTaskRecord *self)
-{
-    EcoTaskRecord *result = self->Construct();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
 
 EcoTaskRecord *CC_THISCALL S4R_EcoTaskRecord_ConstructWithArgument(EcoTaskRecord *self, int32_t argument)
 {

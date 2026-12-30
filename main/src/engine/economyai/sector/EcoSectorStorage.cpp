@@ -83,7 +83,6 @@ using KindThreeRecordTestFn = uint8_t(CC_THISCALL *)(void *record, int32_t key);
 
 /* The kinds the scans compare (the number is the value of EcoSectorRecord::kind). */
 constexpr int32_t kKindTwo = 2;
-constexpr int32_t kKindFour = 4;
 constexpr int32_t kKindFive = 5;
 constexpr int32_t kKindSix = 6;
 constexpr int32_t kKindSeven = 7;
@@ -137,19 +136,6 @@ EcoSectorRecord *EcoSectorStorage::FindRecordByKind(int32_t kind)
     EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
     while (record != nullptr) {
         if (record->kind == kind)
-            return record;
-        record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);
-    }
-    return nullptr;
-}
-
-/* 0x1980B8D0 (thiscall, one argument; ret 4): a record of kind 4 whose key34 is the argument; the kind is tested first,
- * then the key34 (+0x34). */
-EcoSectorRecord *EcoSectorStorage::FindKind4ByKey34(int32_t key34)
-{
-    EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
-    while (record != nullptr) {
-        if (record->kind == kKindFour && record->key34 == key34)
             return record;
         record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);
     }
@@ -269,24 +255,6 @@ EcoSectorRecord *EcoSectorStorage::FindKind9ByPackedPoint(int32_t x, int32_t y)
         record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);
     }
     return nullptr;
-}
-
-/* 0x1980C4B0 (thiscall, one argument: key54; ret 4): a record that is not excluded, of kind 2, with key54 equal to the
- * argument and isCollected equal to 0. The operator delete of 0 is called before the result is returned, as the original does. */
-EcoSectorRecord *EcoSectorStorage::FindKind2ClearedByKey54(int32_t key54)
-{
-    EcoSectorRecord *found = nullptr;
-    EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
-    while (record != nullptr) {
-        if (record->subKind != EcoSectorRecord::kExcludedSubKind && record->kind == kKindTwo && record->key54 == key54 &&
-            record->isCollected == 0) {
-            found = record;
-            break;
-        }
-        record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);
-    }
-    EconomyDelete(nullptr);
-    return found;
 }
 
 /* 0x1980C480 (thiscall, ret 0): every record of kind 2 that is not excluded gets isCollected = 0; then operator delete of 0. */
@@ -619,54 +587,6 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
     return keptAny;
 }
 
-/* Appends one (key2C, key30) pair. The listing's in-place path writes at the end when the capacity allows one more element;
- * otherwise the vector moves to a new block of size + max(size, 1) elements, copies the old elements and appends. */
-void EcoSectorStorage::AppendRecordPair(EcoPackedCellVector *pairs, int32_t key2C, int32_t key30)
-{
-    if (pairs->capacityEnd - pairs->end >= 2) {
-        pairs->end[0] = key2C;
-        pairs->end[1] = key30;
-        pairs->end += 2;
-        return;
-    }
-    const int32_t size = static_cast<int32_t>(pairs->end - pairs->begin) / 2;
-    const int32_t newSize = size + (size > 1 ? size : 1);
-    int32_t *newBegin = static_cast<int32_t *>(EconomyNew(static_cast<uint32_t>(newSize) * 8u));
-    int32_t *newEnd = newBegin;
-    for (int32_t *source = pairs->begin; source != pairs->end; source += 1)
-        *newEnd++ = *source;
-    newEnd[0] = key2C;
-    newEnd[1] = key30;
-    newEnd += 2;
-    EconomyDelete(pairs->begin);
-    pairs->begin = newBegin;
-    pairs->end = newEnd;
-    pairs->capacityEnd = newBegin + newSize * 2;
-}
-
-/* 0x1980CCB0 (thiscall, five arguments; ret 0x14; returns the count): see the header. */
-int32_t EcoSectorStorage::CollectRecordPairsWithinLimit(int32_t key, int32_t x, int32_t y, int32_t limit, EcoPackedCellVector *pairs)
-{
-    int32_t count = 0;
-    pairs->end = pairs->begin;
-    int32_t buffer[40] = {};
-    if (CollectKind2PairsByKey54(key, buffer) == 0 || buffer[0] == 0)
-        return 0;
-    for (const int32_t *pair = buffer; pair[0] != 0; pair += 2) {
-        EcoSectorRecord *record = FindKind2ByKeys2CAnd30(pair[0], pair[1]);
-        if (record == nullptr)
-            continue;
-        const uint32_t packed = record->packedPoint44;
-        const int32_t recordX = static_cast<int32_t>(packed & 0xFFFFu);
-        const int32_t recordY = static_cast<int32_t>(packed) >> 16;
-        if (PackedPointDistance(recordX - x, recordY - y) > limit)
-            continue;
-        AppendRecordPair(pairs, record->key2C, record->key30);
-        ++count;
-    }
-    return count;
-}
-
 /* 0x1980B6C0 (thiscall, no arguments; ret 0; bool): see the header. */
 bool EcoSectorStorage::ScanRecordsFromCursor()
 {
@@ -729,30 +649,6 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
 
     EconomyDelete(temporary);
     return result;
-}
-
-/* 0x1980C590 (thiscall, four arguments; ret 0x10; returns the count): see the header. The listing's copy of the low byte of
- * the key is dead (it is stored to a local that is never read); the key is compared as a full dword. The count is the local
- * at the frame base, incremented after each recursion. */
-int32_t EcoSectorStorage::CollectRecordsWithinLimit(uint32_t key, uint32_t packedPoint, int32_t limit, EcoPackedCellVector *cells)
-{
-    int32_t count = 0;
-    const int32_t pointX = static_cast<int32_t>(packedPoint & 0xFFFFu);
-    const int32_t pointY = static_cast<int32_t>(packedPoint) >> 16;
-    EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
-    while (record != nullptr) {
-        const bool eligible = record->subKind != EcoSectorRecord::kExcludedSubKind && record->kind == kKindTwo &&
-                              static_cast<uint32_t>(record->key54) == key && record->isCollected == 0;
-        if (eligible && NearestDistanceToPackedPoint(*record, pointX, pointY) < limit) {
-            reinterpret_cast<VectorInsertFillFn>(0x198106A0u)(cells, cells->end, 1, reinterpret_cast<const int32_t *>(&record->key2C));
-            record->isCollected = 1;
-            CollectRecordsWithinLimit(key, record->packedPoint44, limit, cells);
-            ++count;
-        }
-        record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);
-    }
-    EconomyDelete(nullptr);
-    return count;
 }
 
 /* 0x1980C2E0 (thiscall, five arguments, the last three unused; ret 0x14; bool in al). See the header. */
@@ -883,30 +779,6 @@ void EcoSectorStorage::ReleaseOwnedObjects()
     }
 }
 
-/* 0x1980C510 (thiscall, ret 0; bool in al):
- *   The loop walks the records from the head. A record of kind 2 is passed on when its key30 is not 1: the evaluator's
- *   slot 13 gets (the record's key2C, then the out values). A record of kind 9 is passed on when its key34 is not 1: slot
- *   13 gets (key30). The subKind 3 records are skipped first. The evaluator is read from parent->evaluatorObject before each
- *   call (the original loads [parent + 0x18] each time). The result is always true (bl = 1 in the listing). */
-bool EcoSectorStorage::EvaluateRecords()
-{
-    uint32_t unusedX = 0;
-    int32_t unusedY = 0;
-    EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
-    while (record != nullptr) {
-        if (record->subKind != EcoSectorRecord::kExcludedSubKind) {
-            if (record->kind == kKindTwo && record->key30 != 1) {
-                parent->evaluatorObject->Slot13(record->key2C, &unusedX, &unusedY);
-            }
-            if (record->kind == kKindNine && record->key34 != 1) {
-                parent->evaluatorObject->Slot13(record->key30, &unusedX, &unusedY);
-            }
-        }
-        record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);
-    }
-    return true;
-}
-
 /* ---- thunks: original calling convention and ret N ---- */
 
 int32_t CC_THISCALL S4R_EcoSectorStorage_NextRecordId(EcoSectorStorage *self)
@@ -940,13 +812,6 @@ EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindRecordById(EcoSectorStorag
 EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindRecordByKind(EcoSectorStorage *self, int32_t kind)
 {
     EcoSectorRecord *result = self->FindRecordByKind(kind);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind4ByKey34(EcoSectorStorage *self, int32_t key34)
-{
-    EcoSectorRecord *result = self->FindKind4ByKey34(key34);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1000,13 +865,6 @@ EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind9ByPackedPoint(EcoSect
     return result;
 }
 
-EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind2ClearedByKey54(EcoSectorStorage *self, int32_t key54)
-{
-    EcoSectorRecord *result = self->FindKind2ClearedByKey54(key54);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 void CC_THISCALL S4R_EcoSectorStorage_ClearKind2Flags(EcoSectorStorage *self)
 {
     self->ClearKind2Flags();
@@ -1017,13 +875,6 @@ void CC_THISCALL S4R_EcoSectorStorage_ReleaseOwnedObjects(EcoSectorStorage *self
 {
     self->ReleaseOwnedObjects();
     S4R_NO_TAIL_JUMP();
-}
-
-bool CC_THISCALL S4R_EcoSectorStorage_EvaluateRecords(EcoSectorStorage *self)
-{
-    const bool result = self->EvaluateRecords();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 int32_t CC_THISCALL S4R_EcoSectorStorage_CountForCode(EcoSectorStorage *self, int32_t code)
@@ -1103,22 +954,6 @@ bool CC_THISCALL S4R_EcoSectorStorage_UpdateBestCell(EcoSectorStorage *self, int
 bool CC_THISCALL S4R_EcoSectorStorage_ScanRecordsFromCursor(EcoSectorStorage *self)
 {
     const bool result = self->ScanRecordsFromCursor();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_CollectRecordPairsWithinLimit(EcoSectorStorage *self, int32_t key, int32_t x, int32_t y,
-                                                                     int32_t limit, EcoPackedCellVector *pairs)
-{
-    const int32_t result = self->CollectRecordPairsWithinLimit(key, x, y, limit, pairs);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoSectorStorage_CollectRecordsWithinLimit(EcoSectorStorage *self, uint32_t key, uint32_t packedPoint,
-                                                                   int32_t limit, EcoPackedCellVector *cells)
-{
-    const int32_t result = self->CollectRecordsWithinLimit(key, packedPoint, limit, cells);
     S4R_NO_TAIL_JUMP();
     return result;
 }

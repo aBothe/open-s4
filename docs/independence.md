@@ -282,7 +282,7 @@ sources still take from the DLL: fixed addresses, the exe's import slots and man
 | MapAccess | no (replaced) | 12 | 150 | 0 | 0 | 5392 | 0 | 262 | 0 | 0 |
 | GuiEngine2 | no (replaced) | 34 | 135 | 0 | 0 | 28304 | 0 | 210 | 1 | 0 |
 | MapGenerator | no (replaced) | 3 | 89 | 0 | 0 | 32180 | 0 | 103 | 0 | 0 |
-| EconomyAI | yes | 1 | 839 | 401 | 493 | 9624 | 0 | 1560 | 1 | 0 |
+| EconomyAI | yes | 1 | 839 | 342 | 542 | 9624 | 0 | 1479 | 1 | 0 |
 | GfxEngine | yes | 86 | 323 | 286 | 64 | 531634 | 16976 | 326 | 81 | 0 |
 | S4_BBGCClient | yes | 1 | 427 | 0 | 427 | 36684 | 0 | 0 | 1 | 0 |
 | RTComp | yes | 0 | 359 | 0 | 359 | 11344 | 0 | 19 | 0 | 0 |

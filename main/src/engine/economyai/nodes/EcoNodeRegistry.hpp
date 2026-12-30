@@ -8,14 +8,12 @@
  *   0x1980F760 ReadNodeReference            thiscall, ret 4
  *   0x1980F7A0 ContainsIdInIdLists          thiscall, ret 4
  *   0x1980F820 FollowKindBChainId           thiscall, ret 4
- *   0x1980F540 ClassifyNodeReference        thiscall, ret 4
  *   0x1980F8D0 ContainsKindSevenNode        thiscall, ret 0
  *   0x1980F900 SetFieldsOfKindSevenChild    thiscall, ret 0x10
  *   0x1980FC30 NoUnclaimedKindBNodeWith     thiscall, ret 4
  *   0x1980FC80 MarkKindBNodesWithLinkedId   thiscall, ret 4
  *   0x1980FCD0 FindKindCNodeByField2C       thiscall, ret 4
  *   0x1980A020 FindNodeByField2CAndId       thiscall, ret 0xC (EcoNodeRegistry_FieldSearch.cpp)
- *   0x1980A5C0 FindNodeByField18            thiscall, ret 8 (EcoNodeRegistry_Field18Search.cpp)
  * Calls into original code outside this range go through the aliases in EcoNodeRegistry.cpp (0x1980B890, 0x19802CC0).
  */
 #ifndef S4R_ECONOMYAI_ECONODEREGISTRY_HPP
@@ -44,9 +42,6 @@ public:
     /* 0x1980F820 (thiscall, ret 4): follows linkedId from a kind-B node while the next node is kind B; returns the id of the
      * last node reached. 0 when the first node is missing, the argument itself when it is not kind B. */
     int32_t FollowKindBChainId(int32_t id);
-    /* 0x1980F540 (thiscall, ret 4): 1 when the node is missing, 2 when state44 is set (kinds A, B), 1 when the group's mode24 is 3,
-     * else 0. A kind-A node's group is group64, a kind-B node's group is group48 (dereferenced without a check, as the original). */
-    int32_t ClassifyNodeReference(int32_t id);
     /* 0x1980F8D0 (thiscall, ret 0): true when a node of kind 7 is in the list. */
     bool ContainsKindSevenNode();
     /* 0x1980F900 (thiscall, ret 0x10): for the node with the given id of kind A, sets field5C and field60 of its linkedId node when that
@@ -72,10 +67,6 @@ public:
      * child list of parent that match key (any node when key is 0), after removing their own matching children recursively.
      * See EcoNodeRegistry_Remove.cpp. */
     void RemoveMatchingNodes(int32_t key, EcoNode *parent);
-    /* 0x1980A5C0 (thiscall, two arguments: key, node; ret 8; returns the node or null): the first node whose field18 is the key,
-     * searched depth first in the children (field30 list) of node; with node null, over the registry list. See
-     * EcoNodeRegistry_Field18Search.cpp. */
-    EcoNode *FindNodeByField18(int32_t key, EcoNode *node);
 
     int32_t unknown00; /* +0x00: not read by the ported functions */
     /* +0x04: the list of nodes the functions walk */
@@ -93,7 +84,6 @@ int32_t CC_THISCALL S4R_EcoNodeRegistry_FindIdOfKindBNode(EcoNodeRegistry *self,
 int32_t CC_THISCALL S4R_EcoNodeRegistry_ReadNodeReference(EcoNodeRegistry *self, int32_t id);
 bool CC_THISCALL S4R_EcoNodeRegistry_ContainsIdInIdLists(EcoNodeRegistry *self, int32_t id);
 int32_t CC_THISCALL S4R_EcoNodeRegistry_FollowKindBChainId(EcoNodeRegistry *self, int32_t id);
-int32_t CC_THISCALL S4R_EcoNodeRegistry_ClassifyNodeReference(EcoNodeRegistry *self, int32_t id);
 bool CC_THISCALL S4R_EcoNodeRegistry_ContainsKindSevenNode(EcoNodeRegistry *self);
 bool CC_THISCALL S4R_EcoNodeRegistry_SetFieldsOfKindSevenChild(EcoNodeRegistry *self, int32_t nodeId, int32_t unusedArgument, int32_t value5C, int32_t value60);
 bool CC_THISCALL S4R_EcoNodeRegistry_NoUnclaimedKindBNodeWith(EcoNodeRegistry *self, int32_t linkedId);
@@ -103,7 +93,6 @@ bool CC_THISCALL S4R_EcoNodeRegistry_FindNodeByField2CAndId(EcoNodeRegistry *sel
 int32_t CC_THISCALL S4R_EcoNodeRegistry_FindField18ByKeyAndId(EcoNodeRegistry *self, int32_t key, int32_t id);
 bool CC_THISCALL S4R_EcoNodeRegistry_AppendNodeUnlessKeyFound(EcoNodeRegistry *self, EcoListNode *node, int32_t key);
 void CC_THISCALL S4R_EcoNodeRegistry_RemoveMatchingNodes(EcoNodeRegistry *self, int32_t key, EcoNode *parent);
-EcoNode *CC_THISCALL S4R_EcoNodeRegistry_FindNodeByField18(EcoNodeRegistry *self, int32_t key, EcoNode *node);
 } /* namespace engine::economyai */
 
 #endif

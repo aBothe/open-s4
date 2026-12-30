@@ -16,10 +16,6 @@ namespace economyai {
 
 class EcoLinkedRecord {
 public:
-    /* 0x19814010 (thiscall, no arguments; ret 0; returns this): calls the base constructor 0x19802C90, then sets the
-     * vtable to 0x198162DC. */
-    EcoLinkedRecord *Construct();
-
     /* 0x198140B0 (thiscall, no arguments; ret 0): sets the vtable back to the base class table 0x198160D0. */
     void ResetToBaseVtable();
 
@@ -64,7 +60,6 @@ static_assert(offsetof(EcoLinkedRecord, tableFlag) == 0x30, "EcoLinkedRecord::ta
 static_assert(offsetof(EcoLinkedRecord, fourthArgument) == 0x34, "EcoLinkedRecord::fourthArgument");
 
 /* thunks: the original calling convention and ret N, defined in EcoLinkedRecord.cpp */
-EcoLinkedRecord *CC_THISCALL S4R_EcoLinkedRecord_Construct(EcoLinkedRecord *self);
 void CC_THISCALL S4R_EcoLinkedRecord_ResetToBaseVtable(EcoLinkedRecord *self);
 EcoLinkedRecord *CC_THISCALL S4R_EcoLinkedRecord_DeletingDestructor(EcoLinkedRecord *self, uint32_t flags);
 EcoLinkedRecord *CC_THISCALL S4R_EcoLinkedRecord_ConstructFromSource(EcoLinkedRecord *self, int32_t firstArgument,

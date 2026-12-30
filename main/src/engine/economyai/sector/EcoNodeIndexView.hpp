@@ -29,19 +29,8 @@ public:
      * kind (+0x10) and stateFlag (+0x14) through the out pointers and returns true; else stores 0 in both and returns false. */
     bool FindNodeWords(int32_t id, int32_t *firstOut, int32_t *secondOut) const;
 
-    /* 0x1980A3E0 (thiscall, two arguments: id, value; ret 8). Stores value at +0x1C of the found node, if there is one. */
-    void SetNodeUnknown1C(int32_t id, int32_t value) const;
-
-    /* 0x1980A400 (thiscall, three arguments: id, lowOut, highOut; ret 0xC; returns eax). When a node is found, stores the low
-     * 16 bits of its linkedId (+0x20, zero-extended) through lowOut and linkedId >> 16 (arithmetic) through highOut, and
-     * returns linkedId. Returns 0 when no node is found (the out pointers are not written then). */
-    int32_t FindNodePackedLinkedId(int32_t id, int32_t *lowOut, int32_t *highOut) const;
-
     /* 0x1980A440 (thiscall, one argument: id; ret 4; returns eax): linkedId (+0x20) of the found node, else 0. */
     int32_t LinkedIdOfNode(int32_t id) const;
-
-    /* 0x1980A460 (thiscall, one argument: id; ret 4; returns eax): +0x1C of the found node, else 0. */
-    int32_t Unknown1COfNode(int32_t id) const;
 
     /* 0x1980A480 (thiscall, one argument: id; ret 4; returns eax): +0x2C of the found node, else 0. */
     int32_t Field2COfNode(int32_t id) const;
@@ -61,11 +50,7 @@ static_assert(offsetof(EcoNodeIndexView, idBase) == 0x10, "EcoNodeIndexView::idB
 /* hook thunks (defined in EcoNodeIndexView.cpp) */
 EcoNode *CC_THISCALL S4R_EcoNodeIndexView_LinkedNodeOfId(EcoNodeIndexView *self, int32_t id);
 bool CC_THISCALL S4R_EcoNodeIndexView_FindNodeWords(EcoNodeIndexView *self, int32_t id, int32_t *firstOut, int32_t *secondOut);
-void CC_THISCALL S4R_EcoNodeIndexView_SetNodeUnknown1C(EcoNodeIndexView *self, int32_t id, int32_t value);
-int32_t CC_THISCALL S4R_EcoNodeIndexView_FindNodePackedLinkedId(EcoNodeIndexView *self, int32_t id, int32_t *lowOut,
-                                                                 int32_t *highOut);
 int32_t CC_THISCALL S4R_EcoNodeIndexView_LinkedIdOfNode(EcoNodeIndexView *self, int32_t id);
-int32_t CC_THISCALL S4R_EcoNodeIndexView_Unknown1COfNode(EcoNodeIndexView *self, int32_t id);
 int32_t CC_THISCALL S4R_EcoNodeIndexView_Field2COfNode(EcoNodeIndexView *self, int32_t id);
 int32_t CC_THISCALL S4R_EcoNodeIndexView_IdOfLinkedNode(EcoNodeIndexView *self, int32_t id);
 

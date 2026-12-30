@@ -59,7 +59,6 @@ private:
     void Release();
 
     void DecideKind3();
-    void DecideKind3NewNodes(int32_t product);
     void DecideKind4();
     void DecideKind5();
     void DecideKind6();

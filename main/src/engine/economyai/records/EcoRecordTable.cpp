@@ -1,5 +1,5 @@
 /*
- * EcoRecordTable.cpp - the static tables of EconomyAI.dll (0x198091F0, 0x198092A0 and 0x198092F0 of the listing). The fixed rows
+ * EcoRecordTable.cpp - the static tables of EconomyAI.dll (0x198091F0 and 0x198092F0 of the listing). The fixed rows
  * are the 46 argument lists of the first call of InitializeFixedRows, in call order and in parameter order (the listing pushes
  * them backwards). The row helper 0x19809AC0 is in another port and is called by address. The thunks at the bottom keep the
  * original calling convention and ret N.
@@ -101,18 +101,6 @@ uint32_t EcoRecordTable::AppendEntry(int32_t firstValue, int32_t row, int32_t co
     return static_cast<uint32_t>(entryNumber) << 5;
 }
 
-/* 0x198092A0 (stdcall, two arguments: column, then row; ret 8): the entry n + 1 when the index table's n at (row, column) names
- * an entry with that row and column; else 0. */
-int32_t EcoRecordTable::FindEntryNumber(int32_t column, int32_t row)
-{
-    const int32_t entryNumber = IndexAt(static_cast<uint32_t>(row), static_cast<uint32_t>(column));
-    const EcoRecordTableEntry *entry = EntryAt(static_cast<uint32_t>(entryNumber) + 1u);
-    if (entry->column == column && entry->row == row) {
-        return entryNumber + 1;
-    }
-    return 0;
-}
-
 /* 0x198092F0 (thiscall, no arguments; ret 0; returns self): the first call fills the count table and the fixed rows. */
 void *EcoRecordTable::InitializeFixedRows(void *self)
 {
@@ -136,13 +124,6 @@ uint32_t CC_STDCALL S4R_EcoRecordTable_AppendEntry(int32_t firstValue, int32_t r
 {
     const uint32_t result = EcoRecordTable::AppendEntry(firstValue, row, column, fourthValue, fifthValue, sixthValue, seventhValue,
                                                         eighthValue);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_STDCALL S4R_EcoRecordTable_FindEntryNumber(int32_t column, int32_t row)
-{
-    const int32_t result = EcoRecordTable::FindEntryNumber(column, row);
     S4R_NO_TAIL_JUMP();
     return result;
 }

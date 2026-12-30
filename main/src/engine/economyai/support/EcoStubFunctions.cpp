@@ -38,13 +38,6 @@ void CC_STDCALL S4R_EcoNoOpStdcallTwo_19813CF0(uint32_t firstArgument, uint32_t 
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x19814120 thunk: mov eax, 2; ret */
-int32_t CC_CDECL S4R_EcoReturnTwo_19814120(void)
-{
-    S4R_NO_TAIL_JUMP();
-    return 2;
-}
-
 /* 0x198142A0 thunk: ret 8, empty body */
 void CC_STDCALL S4R_EcoNoOpStdcallTwo_198142A0(uint32_t firstArgument, uint32_t secondArgument)
 {

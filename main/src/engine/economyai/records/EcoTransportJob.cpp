@@ -26,19 +26,19 @@ EcoTransportJob *EcoTransportJob::Construct(int32_t firstArgument, int32_t secon
                                             int32_t seventhArgument)
 {
     reinterpret_cast<EcoTransportJobBaseConstructFn>(static_cast<uintptr_t>(0x19802C90u))(this);
-    argument1 = firstArgument;
+    productId = firstArgument;
     argument2 = secondArgument;
-    argument3 = thirdArgument;
-    argument4 = fourthArgument;
-    argument5 = fifthArgument;
-    argument6 = sixthArgument;
-    argument7 = seventhArgument;
-    flagFromArgument6 = sixthArgument != 0 ? 1 : 0;
-    fixedFour = 4;
-    initialCode10 = 9;
-    initialCode14 = 2;
-    zeroedWordAt50 = 0;
-    zeroedByteAt55 = 0;
+    cellX = thirdArgument;
+    cellY = fourthArgument;
+    packedPoint = fifthArgument;
+    buildingId = sixthArgument;
+    buildingState = seventhArgument;
+    modeTaskChecked = sixthArgument != 0 ? 1 : 0;
+    step = 4;
+    kind = 9;
+    subKind = 2;
+    countdown = 0;
+    shortfallAsked = 0;
     vtable = reinterpret_cast<void *>(0x19816140u);
     return this;
 }

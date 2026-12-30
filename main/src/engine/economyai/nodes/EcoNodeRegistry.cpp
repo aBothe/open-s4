@@ -137,28 +137,6 @@ int32_t EcoNodeRegistry::FollowKindBChainId(int32_t id)
     }
 }
 
-/* 0x1980F540 (thiscall, ret 4): see the header. */
-int32_t EcoNodeRegistry::ClassifyNodeReference(int32_t id)
-{
-    EcoNode *node = FindNodeById(this, id);
-    if (node == nullptr)
-        return 1;
-    if (node->kind == EcoNodeKindB) {
-        if (node->state44 != 0)
-            return 2;
-        return node->group48->mode24 == 3 ? 1 : 0;
-    }
-    if (node->kind == EcoNodeKindA) {
-        if (node->state44 != 0)
-            return 2;
-        EcoNodeGroup *group = node->group64;
-        if (group == nullptr)
-            return 0;
-        return group->mode24 == 3 ? 1 : 0;
-    }
-    return 0;
-}
-
 /* 0x1980F8D0 (thiscall, ret 0): walks the list from its head by next; true on the first node of kind 7. */
 bool EcoNodeRegistry::ContainsKindSevenNode()
 {
@@ -254,13 +232,6 @@ bool CC_THISCALL S4R_EcoNodeRegistry_ContainsIdInIdLists(EcoNodeRegistry *self, 
 int32_t CC_THISCALL S4R_EcoNodeRegistry_FollowKindBChainId(EcoNodeRegistry *self, int32_t id)
 {
     const int32_t result = self->FollowKindBChainId(id);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoNodeRegistry_ClassifyNodeReference(EcoNodeRegistry *self, int32_t id)
-{
-    const int32_t result = self->ClassifyNodeReference(id);
     S4R_NO_TAIL_JUMP();
     return result;
 }

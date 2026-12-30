@@ -24,9 +24,6 @@ void CC_STDCALL S4R_EcoNoOpStdcallOne_19813CD0(uint32_t argument);
 /* 0x19813CF0 (stdcall, two arguments; ret 8): does nothing (EcoDecisionPlanner vtable slot 8) */
 void CC_STDCALL S4R_EcoNoOpStdcallTwo_19813CF0(uint32_t firstArgument, uint32_t secondArgument);
 
-/* 0x19814120 (no stack arguments; ret 0): returns 2 in eax */
-int32_t CC_CDECL S4R_EcoReturnTwo_19814120(void);
-
 /* 0x198142A0 (stdcall, two arguments; ret 8): does nothing */
 void CC_STDCALL S4R_EcoNoOpStdcallTwo_198142A0(uint32_t firstArgument, uint32_t secondArgument);
 

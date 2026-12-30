@@ -1,6 +1,6 @@
 /*
  * EcoDecisionPlanner.hpp - the main class of EconomyAI.dll with the 11-slot vtable 0x19816298. The class name is a guess (it
- * scores items and classifies kinds for the planner). It is not called EcoSectorAi because another port of this DLL already
+ * classifies kinds for the planner). It is not called EcoSectorAi because another port of this DLL already
  * uses that name for a different object. Its constructor 0x19811490 and slot 3 (0x198115A0) are not in this port and stay
  * original. Only the layout the ported functions touch is mapped: the vptr at +0x00 and the four fields at +0x3C..+0x48.
  */
@@ -16,14 +16,6 @@ namespace economyai {
 
 class EcoDecisionPlanner {
 public:
-    /* 0x19813A70 (thiscall, one argument: an item pointer; ret 4; returns 500 in eax). Guess: a fixed score per item. */
-    int32_t FixedItemScore(const void *item) const;
-
-    /* 0x19813A20 (thiscall, three arguments: items, count, out index; ret 0xC; returns the best score).
-     * Items are 0x4C bytes apart. Each item's score comes from FixedItemScore; the first item with the highest score
-     * (strictly greater than the running best, starting at 0) writes its index to *bestIndex. */
-    int32_t BestItemScore(const void *items, int32_t count, int32_t *bestIndex) const;
-
     /* 0x19813A80 (slot 9; thiscall, two arguments, the second unused; ret 8; returns 2 for kinds 4, 5 and 8, else 0). */
     int32_t ClassifyKindFourFiveEight(int32_t kind, int32_t unused) const;
 
@@ -51,9 +43,7 @@ static_assert(offsetof(EcoDecisionPlanner, counterA) == 0x40, "EcoDecisionPlanne
 static_assert(offsetof(EcoDecisionPlanner, counterB) == 0x44, "EcoDecisionPlanner::counterB");
 static_assert(offsetof(EcoDecisionPlanner, counterC) == 0x48, "EcoDecisionPlanner::counterC");
 
-/* thunks: the original calling convention and ret N of each entry, defined in EcoDecisionPlanner.cpp */
-int32_t CC_THISCALL S4R_EcoDecisionPlanner_FixedItemScore(EcoDecisionPlanner *self, const void *item);
-int32_t CC_THISCALL S4R_EcoDecisionPlanner_BestItemScore(EcoDecisionPlanner *self, const void *items, int32_t count, int32_t *bestIndex);
+/* hook thunks: keep the calling convention and the ret N of each original entry */
 int32_t CC_THISCALL S4R_EcoDecisionPlanner_ClassifyKindFourFiveEight(EcoDecisionPlanner *self, int32_t kind, int32_t unused);
 int32_t CC_THISCALL S4R_EcoDecisionPlanner_ClassifyKindTwoOrOne(EcoDecisionPlanner *self, int32_t kind, int32_t unused);
 void CC_THISCALL S4R_EcoDecisionPlanner_ResetState(EcoDecisionPlanner *self);

@@ -126,9 +126,9 @@ int32_t PackedDifferenceDistance(int32_t dx, int32_t dy)
 } /* namespace */
 
 /* 0x19806930 (thiscall, no arguments; ret 0; returns eax). The row of the production table for (kind, state54) (index
- * kind * 83 + state54 into RowIndexTable) gives a record with two dwords read here as kind and productId. For state54 1 and
- * 4..6 the result is kind + 2 * (distance * productId), where distance is the distance of the packed points at +0x44 and +0x48
- * (x low, y high); for other states the result is kind. Both dwords are named after the table's record fields. The name is a
+ * kind * 83 + state54 into RowIndexTable) gives a record with the two dwords unknown30 and unknown34. For state54 1 and
+ * 4..6 the result is unknown30 + 2 * (distance * unknown34), where distance is the distance of the packed points at +0x44 and +0x48
+ * (x low, y high); for other states the result is unknown30. The name is a
  * guess. */
 int32_t EcoSectorAgent::StateProductionValue()
 {
@@ -137,7 +137,7 @@ int32_t EcoSectorAgent::StateProductionValue()
     const EcoProductionRecord &record = EcoProductionTable::Record(row);
     const bool distanceStates = state == 1 || (state > 3 && state <= 6);
     if (!distanceStates)
-        return record.kind;
+        return record.unknown30;
 
     const int32_t from = static_cast<int32_t>(reinterpret_cast<uintptr_t>(vectorABegin44));
     const int32_t to = static_cast<int32_t>(reinterpret_cast<uintptr_t>(vectorAEnd48));
@@ -146,8 +146,8 @@ int32_t EcoSectorAgent::StateProductionValue()
     const int32_t toX = static_cast<int32_t>(static_cast<uint32_t>(to) & 0xFFFFu);
     const int32_t toY = to >> 16;
     const int32_t distance = PackedDifferenceDistance(toX - fromX, toY - fromY);
-    return static_cast<int32_t>(static_cast<uint32_t>(record.kind)
-                                + 2u * static_cast<uint32_t>(distance) * static_cast<uint32_t>(record.productId));
+    return static_cast<int32_t>(static_cast<uint32_t>(record.unknown30)
+                                + 2u * static_cast<uint32_t>(distance) * static_cast<uint32_t>(record.unknown34));
 }
 
 /* ---- thunks: original calling convention and ret N ---- */

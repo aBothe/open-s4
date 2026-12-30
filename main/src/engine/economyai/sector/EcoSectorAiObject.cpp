@@ -1,5 +1,5 @@
 /*
- * EcoSectorAiObject.cpp - EcoSectorAiObject of EconomyAI.dll (vtable 0x19816284): constructors (0x19811210, 0x19811220), destructor body
+ * EcoSectorAiObject.cpp - EcoSectorAiObject of EconomyAI.dll (vtable 0x19816284): constructor (0x19811220), destructor body
  * (0x19811330), the deleting destructor of interface slot 0 (0x198113A0) and interface slots 1 to 4 (0x19811470, 0x198113C0,
  * 0x19811450, 0x19811460). Calls out of this range are made through their original addresses (aliases below).
  */
@@ -38,14 +38,6 @@ using EcoSectorAiObjectGoalConstructFn = void *(CC_THISCALL *)(void *self, int32
 using EcoSectorAiObjectStorageAddFn = void(CC_THISCALL *)(void *self, void *item);
 
 } /* namespace */
-
-/* 0x19811210 (thiscall, no arguments; ret 0; returns this). */
-EcoSectorAiObject *EcoSectorAiObject::DefaultConstruct()
-{
-    value = 0;
-    vtable = reinterpret_cast<void *>(kVtableAddress);
-    return this;
-}
 
 /* 0x19811220 (thiscall, four arguments; ret 0x10; returns this). The sizes of the allocations are the original's: part A
  * 0x1C bytes, parts B and C one byte each, the storage 0x7C bytes. */
@@ -117,14 +109,6 @@ uint32_t EcoSectorAiObject::AppendObject(int32_t secondArgumentValue, int32_t th
     }
     reinterpret_cast<EcoSectorAiObjectStorageAddFn>(0x1980B840u)(storage, goal);
     return 1u;
-}
-
-/* Hook entry points: the original calling conventions, the members above do the work. */
-EcoSectorAiObject *CC_THISCALL S4R_EcoSectorAiObject_DefaultConstruct(EcoSectorAiObject *self)
-{
-    EcoSectorAiObject *result = self->DefaultConstruct();
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 EcoSectorAiObject *CC_THISCALL S4R_EcoSectorAiObject_Initialize(EcoSectorAiObject *self, int32_t firstArgument, int32_t secondArgument,

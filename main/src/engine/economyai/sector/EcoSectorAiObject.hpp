@@ -43,9 +43,6 @@ public:
     /* 0x19811460 (interface slot 4, stdcall, two arguments; ret 8): stores the value at +0x20. */
     void SetValue(int32_t newValue) { value = newValue; }
 
-    /* 0x19811210 (thiscall, no arguments; ret 0; returns this): default constructor, sets the vtable and the value. */
-    EcoSectorAiObject *DefaultConstruct();
-
     void *vtable;             /* +0x00: vtable kVtableAddress (not a C++ vtable: the class has no virtual functions) */
     void *storage;            /* +0x04: 0x7C-byte object (built by 0x1980B5E0, finished by 0x1980B370, deleted in ReleaseMembers) */
     uint8_t unknownAt08[4];   /* +0x08: not named */
@@ -68,7 +65,6 @@ static_assert(offsetof(EcoSectorAiObject, value) == 0x20, "EcoSectorAiObject::va
 static_assert(sizeof(EcoSectorAiObject) == 0x24, "EcoSectorAiObject size");
 
 /* Hook entry points (the original calling conventions). */
-EcoSectorAiObject *CC_THISCALL S4R_EcoSectorAiObject_DefaultConstruct(EcoSectorAiObject *self);
 EcoSectorAiObject *CC_THISCALL S4R_EcoSectorAiObject_Initialize(EcoSectorAiObject *self, int32_t firstArgument, int32_t secondArgument,
                                                     int32_t thirdArgument, int32_t fourthArgument);
 void CC_THISCALL S4R_EcoSectorAiObject_ReleaseMembers(EcoSectorAiObject *self);

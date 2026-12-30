@@ -23,26 +23,13 @@ public:
     /* 0x19807EF0 (thiscall, ret 0): destructor body. Deletes the pending object through its slot 0 with flag 1, resets
      * the block at +0x64 through 0x19811590 and frees it, then sets the base vtable 0x198160D0. */
     void DestructBody();
-    /* 0x19807620 (thiscall, ret 0; no result kept): removes every node of the path list (pathList, an EcoNodeList) from index 0,
-     * then clears sixthValue (+0x38) and mode (+0x40). The eax left by the last removal is not reproduced: no caller is known. */
-    void ClearPathList();
-    /* 0x19807830 (thiscall, ret 0; returns the new mode in eax): looks up every node of the path list by index (the results are
-     * dropped), then increments mode (+0x40) and returns it. */
-    int32_t AdvanceModeAfterPathScan();
-    /* 0x19807650 (thiscall, three arguments; ret 0xC; the eax of the listing is not kept: no caller is known): when the path list
-     * has nodes, each node gets the three values (the node is read as an EcoCounterRecord); otherwise a new EcoCounterRecord
-     * of 0x18 bytes is built from them, and it is appended to the path list (a null node when the allocation fails). */
-    void AddPathEntry(int32_t firstValue, int32_t secondValue, int32_t thirdValue);
-    /* 0x19807770 (thiscall, two arguments: output, firstOutputIndex; ret 8; returns the node count in eax): for each node of the
-     * path list (index i) the 0x2C-byte element at output + 0x2C * (firstOutputIndex + i) gets the node's third value at +0x1C,
-     * first value at +0x20 and second value at +0x24. The element type of the output is not known; the bytes are the listing's. */
-    int32_t CopyPathEntriesTo(uint8_t *output, int32_t firstOutputIndex);
     /* 0x19807F60 (thiscall, ret 0; returns al): slot 2 */
     bool VerifyOwnerIdentifier();
     /* 0x19807FC0 (thiscall, ret 0; returns al, always 0): slot 3. See EcoDemandRecord_Plan.cpp. */
     bool PlanDemand();
     /* the six code slots at +0x4C..+0x63 that PlanDemand and EcoSectorPlanner::FillRequiredCodes use. The same bytes are named
-     * pathList and pathListSlotsRest for the path-list functions: the two readings conflict and are not resolved. */
+     * pathList and pathListSlotsRest after the DLL's path-list functions (reached by nothing, not rebuilt): the two readings
+     * conflict and are not resolved. */
     int32_t *RequiredCodes() { return reinterpret_cast<int32_t *>(&pathList); }
     /* 0x19808230 (thiscall, ret 0; returns al): slot 4 */
     bool AdvanceState();
@@ -69,7 +56,7 @@ public:
     void *pendingObject;       /* +0x44: nonzero makes the checks fail */
     uint8_t flagByte;          /* +0x48: 0 after construction */
     uint8_t unknownAfterFlagByte[3]; /* +0x49..+0x4B: padding of the record */
-    void *pathList;            /* +0x4C: list object (its first word is read by 0x19807620) */
+    void *pathList;            /* +0x4C: list object */
     int32_t pathListSlotsRest[5]; /* +0x50..+0x63: zeroed by the constructor */
     void *auxiliaryBlock;      /* +0x64: freed by the destructor */
     uint8_t auxiliaryFlag;     /* +0x68 */
@@ -107,11 +94,6 @@ bool CC_THISCALL S4R_EcoDemandRecord_VerifyOwnerIdentifier(EcoDemandRecord *self
 bool CC_THISCALL S4R_EcoDemandRecord_PlanDemand(EcoDemandRecord *self);
 bool CC_THISCALL S4R_EcoDemandRecord_AdvanceState(EcoDemandRecord *self);
 bool CC_THISCALL S4R_EcoDemandRecord_IsOwnerAcceptingIdentifier(EcoDemandRecord *self);
-void CC_THISCALL S4R_EcoDemandRecord_ClearPathList(EcoDemandRecord *self);
-int32_t CC_THISCALL S4R_EcoDemandRecord_AdvanceModeAfterPathScan(EcoDemandRecord *self);
-void CC_THISCALL S4R_EcoDemandRecord_AddPathEntry(EcoDemandRecord *self, int32_t firstValue, int32_t secondValue,
-                                                  int32_t thirdValue);
-int32_t CC_THISCALL S4R_EcoDemandRecord_CopyPathEntriesTo(EcoDemandRecord *self, uint8_t *output, int32_t firstOutputIndex);
 
 } /* namespace engine::economyai */
 

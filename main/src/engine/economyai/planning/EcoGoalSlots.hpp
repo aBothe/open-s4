@@ -16,6 +16,7 @@
 namespace engine::economyai {
 
 class EcoSectorStorage;
+class EcoTransportJob;
 
 class EcoGoalSlots {
 public:
@@ -56,6 +57,12 @@ public:
     bool ReturnsFalse();
     /* 0x19803C90 (thiscall, one argument, ret 4; returns the index 0..10 of the first record whose key equals the argument, else 11) */
     int32_t FindRecordIndex(int32_t key);
+    /* 0x19803CB0 (thiscall, one argument: the job; ret 4; returns al): runs Update(0), then decides whether the job goes on,
+     * and may ask the target building for what is short. The name is a guess. */
+    bool AcceptTransportJob(EcoTransportJob &job);
+    /* 0x19803EC0 (thiscall, one argument: the job; ret 4; returns al): true when the owner has the buildings that the job's
+     * product needs (guess); true for a product without a case */
+    bool HasRequiredBuildings(const EcoTransportJob &job);
 
     EcoListNode listNode;                            /* +0x00: vptr 0x19816110 */
     int32_t id;                                      /* +0x0C */
@@ -106,6 +113,8 @@ bool CC_THISCALL S4R_EcoGoalSlots_ContainsInTenSlots(EcoGoalSlots *self, int32_t
 bool CC_THISCALL S4R_EcoGoalSlots_RemoveFromTenSlots(EcoGoalSlots *self, int32_t value);
 bool CC_THISCALL S4R_EcoGoalSlots_ReturnsFalse(EcoGoalSlots *self);
 int32_t CC_THISCALL S4R_EcoGoalSlots_FindRecordIndex(EcoGoalSlots *self, int32_t key);
+bool CC_THISCALL S4R_EcoGoalSlots_AcceptTransportJob(EcoGoalSlots *self, EcoTransportJob *job);
+bool CC_THISCALL S4R_EcoGoalSlots_HasRequiredBuildings(EcoGoalSlots *self, EcoTransportJob *job);
 
 } /* namespace engine::economyai */
 
