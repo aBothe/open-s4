@@ -7960,7 +7960,7 @@ static void DumpWrapperCounts()
  * with "entry point not found". Loading the system dbghelp.dll first makes every
  * LoadLibrary("DbgHelp.dll") by name return the system copy instead.
  */
-static void PreloadSystemDbgHelp()
+void S4R_PreloadSystemDbgHelp()
 {
     char path[MAX_PATH];
     UINT n = GetSystemDirectoryA(path, MAX_PATH - 16); /* SysWOW64 for this 32-bit process */
@@ -8064,7 +8064,6 @@ int S4R_RunGame(const char *gameExePath)
         S4R_Log("%s is not V2.50.1516", gameExePath);
         return 1;
     }
-    PreloadSystemDbgHelp();
     /* first of MSVCRT's list, so it runs last, after the game's destructors */
     game_atexit(&RunOwnAtExit);
     game::movement::WalkKinds::RegisterBuiltin();

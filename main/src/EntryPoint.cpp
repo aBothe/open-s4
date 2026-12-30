@@ -106,6 +106,8 @@ extern "C" int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
     if (!IsAtBase("GfxEngine.dll", kGfxEngineBase) || !IsAtBase("EconomyAI.dll", kEconomyAIBase))
         return 1;
+    /* before the sound probe: an audio component may load DbgHelp.dll */
+    S4R_PreloadSystemDbgHelp();
     /* before the game starts: it takes the sound functions from SoundEngine.dll when that is loaded */
     if (!WantsOwnSound()) {
         static char soundEngine[MAX_PATH + 32];
@@ -119,7 +121,7 @@ extern "C" int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     const int result = S4R_RunGame(gameExe); /* returns only when the game cannot run */
     if (result != 0) {
         char text[MAX_PATH + 128];
-        wsprintfA(text, "%s is not version 2.50.1516 of the game.", gameExe);
+        wsprintfA(text, "%s is not version 2.50.1516 of the game, or could not be read.", gameExe);
         Fail(text, 0);
     }
     return result;

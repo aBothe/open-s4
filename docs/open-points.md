@@ -526,6 +526,10 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
 - `engine\economyai\sector\EcoSectorParent.hpp` includes a `game` header (`IAIEcoManager`), against the layering rule that
   engine code does not include game code.
 
+- The CMake build does not link: it has no `dlltool` step for `main\imports\*.def` and does not link the runtime and
+  engine import libraries that `build.cmd` links (found by review 2026-12-30, not tried). The nightly build uses
+  `build.cmd`.
+
 ## 6. Re-measuring
 
 1. Build (`build.cmd`), then list the Ghidra functions: `tools\ghidra.ps1 Funcs.java <log> <funcs.txt> 0x401000 0x5C0000`.

@@ -25,6 +25,11 @@ concurrency:
 jobs:
   nightly:
     runs-on: windows-latest   # build.cmd is a Windows batch file and uses PowerShell
+    env:
+      ZIG_VERSION: '0.17.1'   # part of the cache keys: cached objects must not outlive their compiler
+      # zig's own cache (the C++ and C runtime libraries it builds for the link)
+      ZIG_GLOBAL_CACHE_DIR: ${{ github.workspace }}/build/zig-cache/global
+      ZIG_LOCAL_CACHE_DIR: ${{ github.workspace }}/build/zig-cache/local
     steps:
       - name: Make new repositories SHA-256 (this repo uses SHA-256 object names)
         # actions/checkout runs "git init" and fetches; the runner's git defaults to SHA-1,
@@ -63,17 +68,49 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/workflows/nightly.yml
 
       - name: Install zig (ziglang)
         if: steps.check.outputs.new == 'true'
-        run: python -m pip install ziglang
+        run: python -m pip install "ziglang==$env:ZIG_VERSION"
+
+      # zig's cache and the objects of the vendored libraries (both are keyed by content themselves)
+      - name: Cache zig and the dependency objects
+        if: steps.check.outputs.new == 'true'
+        uses: actions/cache@v6
+        with:
+          path: |
+            build/zig-cache
+            ~/AppData/Local/S4Rebuild/objects
+          key: zig-${{ env.ZIG_VERSION }}-${{ hashFiles('build.cmd', 'tools/compile_dependencies.ps1', 'dependencies/**', 'main/src/engine/audio/Mixer*', 'main/src/io/xml/AdvXmlBridge.h', 'main/imports/**') }}
+          restore-keys: zig-${{ env.ZIG_VERSION }}-
+
+      # the game's objects, from the previous build; only what changed since then is compiled again
+      - name: Cache the game objects
+        if: steps.check.outputs.new == 'true'
+        uses: actions/cache@v6
+        with:
+          path: build/main/obj
+          key: objects-${{ env.ZIG_VERSION }}-${{ hashFiles('build.cmd', 'tools/compile.ps1') }}-${{ github.sha }}
+          restore-keys: objects-${{ env.ZIG_VERSION }}-${{ hashFiles('build.cmd', 'tools/compile.ps1') }}-
+
+      - name: Make the cached objects current
+        if: steps.check.outputs.new == 'true'
+        shell: pwsh
+        run: |
+          $zigLib = python -c "import ziglang,os;print(os.path.join(os.path.dirname(ziglang.__file__),'lib'))"
+          ./tools/restore_object_times.ps1 -ZigLib $zigLib
 
       - name: Build S4Rebuild.exe
         if: steps.check.outputs.new == 'true'
         shell: pwsh
         env:
           PYTHON: python   # build.cmd uses "python -m ziglang" when zig is not on PATH
-        run: cmd /c build.cmd
+        run: |
+          cmd /c build.cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse HEAD | Set-Content -Encoding ascii build/main/obj/commit.txt
 
       - name: Publish the nightly pre-release
         if: steps.check.outputs.new == 'true'

@@ -89,7 +89,7 @@ LONG CALLBACK RestoreOnHit(EXCEPTION_POINTERS *pointers)
         DWORD           protection;
         /* at a function's entry the dword on the stack is the return address */
         const unsigned returnAddress = at == from ? *reinterpret_cast<const unsigned *>(pointers->ContextRecord->Esp) : 0;
-        S4R_Log("WIPE reached %08X in %08X, return address %08X (the DLL is at %08X)", static_cast<unsigned>(at),
+        S4R_Log("WIPE reached %08X in %08X, return address %08X (the rebuild is at %08X)", static_cast<unsigned>(at),
                 static_cast<unsigned>(from), returnAddress, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&__ImageBase)));
         VirtualProtect(reinterpret_cast<void *>(from), end - from, PAGE_EXECUTE_READWRITE, &protection);
         memcpy(reinterpret_cast<void *>(from), region->original + (from - region->starts[0]), end - from);
