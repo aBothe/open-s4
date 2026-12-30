@@ -22,7 +22,6 @@
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/support/EcoGridArithmetic.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -69,10 +68,10 @@ void EcoPlannerDecision::DecideKind4()
     int32_t number = 1;
     for (;;) {
         /* begin and end are read again on every pass */
-        const EcoCellEntry *const first = reinterpret_cast<const EcoCellEntry *>(cells.begin);
+        const EcoCellEntry *const first = cells.first;
         if (first == nullptr)
             break;
-        const int32_t count = static_cast<int32_t>(cells.end - cells.begin) >> 4;
+        const int32_t count = cells.last - cells.first;
         if (static_cast<uint32_t>(number - 1) >= static_cast<uint32_t>(count))
             break;
         const int32_t offset = number - 1;
@@ -80,17 +79,17 @@ void EcoPlannerDecision::DecideKind4()
         if (ValueTwoRegistry()->FindField18ByKeyAndId(1, 0) == 0)
             numberNewNodes = true;
         if (numberNewNodes) {
-            const EcoCellEntry &entry = reinterpret_cast<const EcoCellEntry *>(cells.begin)[offset];
+            const EcoCellEntry &entry = cells.first[offset];
             const uint32_t point = entry.packedPoint;
             const int32_t x = static_cast<int32_t>(point & 0xFFFFu);
             const int32_t y = static_cast<int32_t>(point) >> 16;
             const int32_t added = ValueTwoNumberedRegistry()->AddNumberedNode(
                 static_cast<int32_t>(entry.slotKey), x, y, static_cast<int32_t>(point), 0, 0, number);
             /* the entry is read again after the calls */
-            void *const block = EconomyNew(sizeof(EcoKeyNode));
+            void *const block = operator new(sizeof(EcoKeyNode));
             EcoKeyNode *node = nullptr;
             if (block != nullptr) {
-                const EcoCellEntry &current = reinterpret_cast<const EcoCellEntry *>(cells.begin)[offset];
+                const EcoCellEntry &current = cells.first[offset];
                 node = ::new (block) EcoKeyNode(current.slotKey, static_cast<uint32_t>(added), 0, current.key2C);
             }
             list->AppendListNode(node);
@@ -98,10 +97,10 @@ void EcoPlannerDecision::DecideKind4()
         } else {
             const int32_t found = ValueTwoRegistry()->FindField18ByKeyAndId(number, 0);
             if (found != 0) {
-                void *const block = EconomyNew(sizeof(EcoKeyNode));
+                void *const block = operator new(sizeof(EcoKeyNode));
                 EcoKeyNode *node = nullptr;
                 if (block != nullptr) {
-                    const EcoCellEntry &current = reinterpret_cast<const EcoCellEntry *>(cells.begin)[offset];
+                    const EcoCellEntry &current = cells.first[offset];
                     node = ::new (block) EcoKeyNode(static_cast<uint32_t>(product), static_cast<uint32_t>(found), 0, current.key2C);
                 }
                 list->AppendListNode(node);
@@ -111,7 +110,7 @@ void EcoPlannerDecision::DecideKind4()
         ++number;
     }
     /* end = begin (null when there is no block) */
-    cells.end = cells.begin;
+    cells.last = cells.first;
     if (nothingAdded)
         planner.status = 3;
 }
@@ -236,7 +235,7 @@ void EcoPlannerDecision::DecideKind9()
     if (static_cast<int32_t>(scores->zeroedFieldA) > 0) {
         do {
             const EcoLinkedRecord *const entry = reinterpret_cast<const EcoLinkedRecord *>(scores->NodeAtPosition(index));
-            void *const block = EconomyNew(sizeof(EcoKeyNode));
+            void *const block = operator new(sizeof(EcoKeyNode));
             EcoKeyNode *node = nullptr;
             if (block != nullptr)
                 node = ::new (block) EcoKeyNode(static_cast<uint32_t>(product), static_cast<uint32_t>(entry->tableWord), 0,
@@ -292,7 +291,7 @@ void EcoPlannerDecision::DecideKind10()
             x = linked & 0xFFFF;
             y = linked >> 16;
         } else {
-            const int32_t cell = windowCells.begin[pointIndex];
+            const int32_t cell = windowCells.first[pointIndex];
             x = cell & 0xFFFF;
             y = cell >> 16;
             point = MiddleOfCell(x, y);
@@ -329,7 +328,7 @@ void EcoPlannerDecision::DecideKind10()
     if (static_cast<int32_t>(scores->zeroedFieldA) > 0) {
         do {
             const EcoLinkedRecord *const entry = reinterpret_cast<const EcoLinkedRecord *>(scores->NodeAtPosition(index));
-            void *const block = EconomyNew(sizeof(EcoKeyNode));
+            void *const block = operator new(sizeof(EcoKeyNode));
             EcoKeyNode *node = nullptr;
             if (block != nullptr)
                 node = ::new (block) EcoKeyNode(0x2E, static_cast<uint32_t>(entry->tableWord),

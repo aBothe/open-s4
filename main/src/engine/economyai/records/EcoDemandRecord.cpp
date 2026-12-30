@@ -7,7 +7,6 @@
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -49,10 +48,7 @@ EcoDemandRecord::~EcoDemandRecord()
 {
     if (pendingObject != nullptr)
         delete pendingObject;
-    if (auxiliaryBlock != nullptr) {
-        auxiliaryBlock->DestroyBody();
-        EconomyDelete(auxiliaryBlock);
-    }
+    delete auxiliaryBlock;
 }
 
 /* 0x19807F60 (thiscall, ret 0; returns al): owner query, identifier check, pending object and owner acceptance */

@@ -1,15 +1,13 @@
 /*
  * EcoSectorStorage_CollectKindSlotCells.cpp - 0x1980CF90 of EconomyAI.dll (EcoSectorStorage::CollectKindSlotCells, a name
  * guess). It follows the listing: the seven 0x204-byte slots are EcoKindSlot objects, the output list and the appended
- * entries are EcoCellEntry. Calls outside this function are made to their original addresses through the aliases below. The
- * exception frame of the listing is not reproduced; the slot array is constructed and destroyed by the runtime helpers
- * 0x19814934 and 0x19814840 as in the listing.
+ * entries are EcoCellEntry. The
+ * exception frame of the listing is not reproduced; the slot array is a C++ array (constructed forward, destroyed in
+ * reverse, as the runtime helpers 0x19814934 and 0x19814840 do).
  */
 #include <stdint.h>
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/sector/EcoCellEntry.hpp"
-#include "engine/economyai/sector/EcoCellEntryVector.hpp"
 #include "engine/economyai/sector/EcoKindSlot.hpp"
 #include "engine/economyai/records/EcoKindSlotTable.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
@@ -23,28 +21,8 @@ namespace engine::economyai {
 
 namespace {
 
-/* 0x19814934 (stdcall, five arguments: the first slot, its size, the count, the constructor, the destructor; ret 0x14): the
- * exception-safe constructor of an array; each constructor is called with the element as its this */
-using SlotArrayConstructFn = void(CC_STDCALL *)(void *first, uint32_t size, int32_t count, void(CC_THISCALL *constructor)(void *),
-                                                void(CC_THISCALL *destructor)(void *));
-
-/* 0x19814840 (stdcall, four arguments: the first slot, its size, the count, the destructor; ret 0x10): destroys the array in
- * reverse order */
-using SlotArrayDestroyFn = void(CC_STDCALL *)(void *first, uint32_t size, int32_t count, void(CC_THISCALL *destructor)(void *));
-
-/* 0x19810CD0 (cdecl, three arguments: first, last, destination; returns the destination; copies 16-byte entries) */
-using CopyEntriesFn = uint8_t *(CC_CDECL *)(uint8_t *first, uint8_t *last, uint8_t *destination);
-
-/* 0x19810170 (thiscall on a vector, two arguments: first, last; ret 8): does nothing (a stub) */
-using VectorNoOpFn = void(CC_THISCALL *)(void *vector, uint8_t *first, uint8_t *last);
-
-/* 0x19810390 (thiscall on a vector of 16-byte entries, three arguments: position, count, value; ret 0xC): inserts count copies
- * of the value at the position */
-using VectorInsertEntriesFn = void(CC_THISCALL *)(void *vector, uint8_t *position, uint32_t count, const void *value);
-
 constexpr uint32_t kSlotCount = 7;
 constexpr uint32_t kNoPairIndex = 7;
-constexpr uint32_t kEntrySize = 0x10;
 
 /* The weighted sums of a list of 16-byte entries: the packed points (low 16 bits x, high 16 bits y) of the entries. */
 struct PointSums {
@@ -57,22 +35,17 @@ struct PointSums {
 
 /* 0x1980CF90 (thiscall, four arguments: key, cells (the output vector of 16-byte entries), arg3, arg4 (a pointer that is set to
  * 0); ret 0x10; bool in al). The first argument is the key of the first slot; arg3 and arg4 are passed to EcoStorageScoring::ChooseSlot (0x1980D700). */
-bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cells, uint32_t arg3, uint32_t *arg4)
+bool EcoSectorStorage::CollectKindSlotCells(int32_t key, msvc6::Vector<EcoCellEntry> *cells, uint32_t arg3, uint32_t *arg4)
 {
     /* the locals of the listing: the slot array at [esp + 0x54] and the output list at [esp + 0x24] */
-    alignas(EcoKindSlot) uint8_t slotStorage[kSlotCount * sizeof(EcoKindSlot)];
-    EcoKindSlot *const slots = reinterpret_cast<EcoKindSlot *>(slotStorage);
-    EcoCellEntryVector output;
-
-    /* the slot array is constructed first (listing 0x1980CFA5..0x1980CFCB) */
-    reinterpret_cast<SlotArrayConstructFn>(0x19814934u)(slots, sizeof(EcoKindSlot), static_cast<int32_t>(kSlotCount),
-                                                        reinterpret_cast<void(CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_EcoKindSlot_Construct)),
-                                                        reinterpret_cast<void(CC_THISCALL *)(void *)>(&S4R_EcoKindSlot_Destruct));
+    EcoKindSlot slots[kSlotCount];
+    msvc6::Vector<EcoCellEntry> output;
+    output.alloc = 0; /* the listing takes this byte from the stack; nothing reads it */
 
     *arg4 = 0;
-    output.begin = nullptr;
+    output.first = nullptr;
+    output.last = nullptr;
     output.end = nullptr;
-    output.capacityEnd = nullptr;
     ClearKind2Flags();
 
     /* slot 0: its key is the argument; its weights are zero and its pair index is 7 */
@@ -82,11 +55,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
     slots[0].pairIndex = kNoPairIndex;
 
     /* cells: its end becomes its begin (listing 0x1980D01A..0x1980D052) */
-    uint8_t *cellsBegin = cells->begin;
-    uint8_t *cellsEnd = cells->end;
-    uint8_t *copyDestination = reinterpret_cast<CopyEntriesFn>(0x19810CD0u)(cellsEnd, cellsEnd, cellsBegin);
-    reinterpret_cast<VectorNoOpFn>(0x19810170u)(cells, copyDestination, cellsEnd);
-    cells->end = copyDestination;
+    cells->last = cells->first;
 
     /* slots 1 to 6 (listing 0x1980D063..0x1980D137) */
     for (uint32_t slotIndex = 1; slotIndex < kSlotCount; ++slotIndex) {
@@ -104,7 +73,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
             classified = 0;
         slot.key = static_cast<uint32_t>(classified);
 
-        const uint32_t foundIndex = EcoKindSlotTable::FindSlotIndex(slotStorage, static_cast<uint32_t>(classified));
+        const uint32_t foundIndex = EcoKindSlotTable::FindSlotIndex(slots, static_cast<uint32_t>(classified));
         slot.pairIndex = kNoPairIndex;
         if (slotIndex != foundIndex) {
             slot.pairIndex = foundIndex;
@@ -114,11 +83,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
         slot.weightX = 0;
 
         /* the slot's vector is cleared the same way as cells */
-        uint8_t *slotBegin = static_cast<uint8_t *>(slot.vectorBegin);
-        uint8_t *slotEnd = static_cast<uint8_t *>(slot.vectorEnd);
-        uint8_t *slotDestination = reinterpret_cast<CopyEntriesFn>(0x19810CD0u)(slotEnd, slotEnd, slotBegin);
-        reinterpret_cast<VectorNoOpFn>(0x19810170u)(slot.Vector(), slotDestination, slotEnd);
-        slot.vectorEnd = slotDestination;
+        slot.entries.last = slot.entries.first;
     }
 
     /* listing 0x1980D353..0x1980D621: an empty output ends the call with al = 0 (false), whatever the argument vector holds */
@@ -141,7 +106,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
                 if (task->isCollected != 0)
                     continue;
 
-                const uint32_t recordSlot = EcoKindSlotTable::FindSlotIndex(slotStorage,
+                const uint32_t recordSlot = EcoKindSlotTable::FindSlotIndex(slots,
                                                                             static_cast<uint32_t>(task->mode));
                 if (recordSlot == kNoPairIndex)
                     continue;
@@ -150,7 +115,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
                  * is within the limit, or when the output is empty; otherwise the record is skipped */
                 bool addRecord = false;
                 {
-                    uint8_t *outBegin = output.begin;
+                    const EcoCellEntry *outBegin = output.first;
                     uint32_t entryIndex = 0;
                     bool exhausted = true;
                     for (;;) {
@@ -159,7 +124,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
                             addRecord = true;
                             break;
                         }
-                        const uint32_t entryCount = static_cast<uint32_t>(static_cast<int32_t>(output.end - outBegin) >> 4);
+                        const uint32_t entryCount = static_cast<uint32_t>(output.last - outBegin);
                         if (entryIndex >= entryCount)
                             break;
 
@@ -168,7 +133,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
                         const int32_t limit =
                             EcoProductionTable::Record(EcoProductionTable::RowIndexTable()[tableIndex]).unknown08;
 
-                        const uint32_t entryPacked = reinterpret_cast<const EcoCellEntry *>(outBegin)[entryIndex].packedPoint;
+                        const uint32_t entryPacked = outBegin[entryIndex].packedPoint;
                         const int32_t entryX = static_cast<int32_t>(entryPacked & 0xFFFFu);
                         const int32_t entryY = static_cast<int32_t>(entryPacked) >> 16;
                         const uint32_t recordPacked = static_cast<uint32_t>(task->fourthArgument);
@@ -193,7 +158,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
                         /* the scan ran out: a non-empty output sets the restart flag and skips the record */
                         if (outBegin == nullptr) {
                             addRecord = true;
-                        } else if (static_cast<uint32_t>(output.end - outBegin) < kEntrySize) {
+                        } else if (output.last - outBegin < 1) {
                             addRecord = true;
                         } else {
                             restart = true;
@@ -210,7 +175,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
                 recordEntry.key30 = static_cast<uint32_t>(task->secondArgument);
                 recordEntry.slotKey = static_cast<uint32_t>(task->mode);
                 recordEntry.packedPoint = static_cast<uint32_t>(task->fourthArgument);
-                reinterpret_cast<VectorInsertEntriesFn>(0x19810390u)(&output, output.end, 1u, &recordEntry);
+                output.PushBack(recordEntry);
 
                 task->isCollected = 1;
                 EcoKindSlot &slotA = slots[recordSlot];
@@ -221,18 +186,16 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
                     EcoKindSlot &slotM = slots[pairM];
                     const uint32_t weightM = static_cast<uint32_t>(task->StateProductionValue());
                     slotM.weightX += weightM;
-                    reinterpret_cast<VectorInsertEntriesFn>(0x19810390u)(
-                        slotM.Vector(), static_cast<uint8_t *>(slotM.vectorEnd), 1u, &recordEntry);
+                    slotM.entries.PushBack(recordEntry);
                 }
-                reinterpret_cast<VectorInsertEntriesFn>(0x19810390u)(
-                    slotA.Vector(), static_cast<uint8_t *>(slotA.vectorEnd), 1u, &recordEntry);
+                slotA.entries.PushBack(recordEntry);
                 changed = true;
             }
         } while (changed);
 
         /* listing 0x1980D353: nothing to do when the output is empty or holds less than one entry */
-        uint8_t *outBegin = output.begin;
-        if (outBegin == nullptr || (static_cast<uint32_t>(output.end - outBegin) & 0xFFFFFFF0u) == 0) {
+        const EcoCellEntry *outBegin = output.first;
+        if (outBegin == nullptr || output.last - outBegin == 0) {
             emptyOutput = true;
             break;
         }
@@ -243,12 +206,10 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
 
         PointSums sums{0, 0, 0};
         const auto accumulate = [&](const EcoKindSlot &slot) {
-            const EcoCellEntry *begin = static_cast<const EcoCellEntry *>(slot.vectorBegin);
+            const EcoCellEntry *begin = slot.entries.first;
             if (begin == nullptr)
                 return;
-            const int32_t entryCount = static_cast<int32_t>(static_cast<const uint8_t *>(slot.vectorEnd) -
-                                                            static_cast<const uint8_t *>(slot.vectorBegin)) >>
-                                       4;
+            const int32_t entryCount = slot.entries.last - begin;
             for (int32_t entry = 0; entry < entryCount; ++entry) {
                 const uint32_t packed = begin[entry].packedPoint;
                 sums.sumX += static_cast<int32_t>(packed & 0xFFFFu);
@@ -278,10 +239,10 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
 
         if (!haveAverage) {
             /* listing 0x1980D4FA: the average of the output entries */
-            outBegin = output.begin;
+            outBegin = output.first;
             if (outBegin != nullptr) {
-                const EcoCellEntry *entries = reinterpret_cast<const EcoCellEntry *>(outBegin);
-                const int32_t outputCount = static_cast<int32_t>(output.end - outBegin) >> 4;
+                const EcoCellEntry *entries = outBegin;
+                const int32_t outputCount = output.last - outBegin;
                 if (outputCount != 0) {
                     PointSums outputSums{0, 0, 0};
                     for (int32_t entry = 0; entry < outputCount; ++entry) {
@@ -304,32 +265,28 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
             /* listing 0x1980D575..0x1980D5A1: the average entry joins the argument vector, with the key of slot slotCount */
             average.slotKey = slots[slotCount].key;
             average.packedPoint = averagePacked;
-            reinterpret_cast<VectorInsertEntriesFn>(0x19810390u)(cells, cells->end, 1u, &average);
+            cells->PushBack(average);
         }
 
         /* listing 0x1980D5A6..0x1980D5E8: every slot's vector is cleared and its weights are zeroed */
         for (uint32_t slotIndex = 0; slotIndex < kSlotCount; ++slotIndex) {
-            slots[slotIndex].vectorEnd = slots[slotIndex].vectorBegin;
+            slots[slotIndex].entries.last = slots[slotIndex].entries.first;
             slots[slotIndex].weightX = 0;
             slots[slotIndex].weightY = 0;
         }
 
         /* listing 0x1980D608..0x1980D61C: the output is cleared; a set restart flag repeats the whole scan */
-        output.end = output.begin;
+        output.last = output.first;
         if (!restart)
             break;
     }
 
-    /* listing 0x1980D65B: the output buffer is freed, the slot array is destroyed (0x19814840, destructor 0x19807AA0), and the
-     * result is whether the argument vector holds entries */
-    uint8_t *outputBuffer = output.begin;
-    if (outputBuffer != nullptr)
-        EconomyDelete(outputBuffer);
-    reinterpret_cast<SlotArrayDestroyFn>(0x19814840u)(slots, sizeof(EcoKindSlot), static_cast<int32_t>(kSlotCount),
-                                                      reinterpret_cast<void(CC_THISCALL *)(void *)>(&S4R_EcoKindSlot_Destruct));
+    /* listing 0x1980D65B: the output buffer is freed, the slot array is destroyed (in reverse order, as this return does),
+     * and the result is whether the argument vector holds entries */
+    if (output.first != nullptr)
+        operator delete(output.first);
 
-    uint8_t *argumentBegin = cells->begin;
-    const int32_t argumentCount = (argumentBegin == nullptr) ? 0 : (static_cast<int32_t>(cells->end - argumentBegin) >> 4);
+    const int32_t argumentCount = (cells->first == nullptr) ? 0 : cells->last - cells->first;
     return !emptyOutput && argumentCount > 0;
 }
 

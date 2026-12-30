@@ -13,7 +13,7 @@ namespace economyai {
  *   new(0x1C): part = (block ? 0x19802970(block, arg2, arg3, arg4, arg5) : 0)
  *   new(0x18): entry = (block ? 0x19802110(block) : 0)
  *   nodeCount = 0; result = 0x19801300(this, arg1, part, entry)
- *   if (part) part->vtable[0](part, 1); if (entry) { 0x19802130(entry); operator delete(entry) }; return result */
+ *   if (part) delete part (slot 0, flag 1); if (entry) { 0x19802130(entry); operator delete(entry) }; return result */
 int32_t EcoActionQueue::InsertNode(int32_t prNr, int32_t partWordFirst, int32_t partWordSecond, int32_t partWordThird, int32_t partWordFourth)
 {
     void *partBlock = operator new(sizeof(EcoKeyNode));
@@ -34,12 +34,11 @@ int32_t EcoActionQueue::InsertNode(int32_t prNr, int32_t partWordFirst, int32_t 
 
 /* 0x19801950 (thiscall, ret 8; eax = the result):
  *   state = [vptr+0x24](this, arg1, arg2); if (state == 1 || state == 2) return [vptr+0x28](this, arg1, arg2); return 0 */
-int32_t EcoActionQueue::ProbeAndApply(int32_t firstArgument, int32_t secondArgument)
+int32_t EcoActionQueue::ProbeAndApply(int32_t actionId, EcoListNode *part)
 {
-    using SlotFn = int32_t(CC_THISCALL *)(void *, int32_t, int32_t);
-    const int32_t state = reinterpret_cast<SlotFn>(VFUNC(this, 9))(this, firstArgument, secondArgument);
+    const int32_t state = ProbeAction(actionId, part);
     if (state == 1 || state == 2)
-        return reinterpret_cast<SlotFn>(VFUNC(this, 10))(this, firstArgument, secondArgument);
+        return ApplyAction(actionId, part);
     return 0;
 }
 

@@ -5,7 +5,6 @@
  * object of parent->evaluatorObject, called through its vtable slots.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
@@ -192,7 +191,7 @@ int32_t EcoSectorStorage::CollectKeyedPairs(int32_t kind, int32_t *pairs)
         ++count;
     }
 
-    EconomyDelete(pointList.begin);
+    operator delete(pointList.begin);
     return count;
 }
 

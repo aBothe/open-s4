@@ -2,7 +2,6 @@
  * EcoWeightedMatches.cpp - the weighted count of EconomyAI.dll (0x1980CBF0, stdcall, ret 0x18), see EcoWeightedMatches.hpp.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/support/EcoWeightedMatches.hpp"
 
 namespace engine::economyai {
@@ -32,7 +31,7 @@ uint32_t EcoWeightedMatches::Sum(int32_t kind, int32_t value, uint32_t unusedThi
                 sum += weight;
         }
     }
-    EconomyDelete(begin);
+    operator delete(begin);
     return sum;
 }
 

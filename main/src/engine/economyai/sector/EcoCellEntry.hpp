@@ -1,5 +1,5 @@
 /*
- * EcoCellEntry.hpp - the 16-byte element of EcoCellEntryVector. The class name is a guess.
+ * EcoCellEntry.hpp - the 16-byte element of the cell vectors of EcoSectorStorage. The class name is a guess.
  */
 #ifndef S4R_ENGINE_ECONOMYAI_ECOCELLENTRY_HPP
 #define S4R_ENGINE_ECONOMYAI_ECOCELLENTRY_HPP

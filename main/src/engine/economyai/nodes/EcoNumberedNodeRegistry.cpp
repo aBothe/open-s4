@@ -8,7 +8,6 @@
 #include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNodeHoldingList.hpp"
 #include "engine/economyai/nodes/EcoValueListNode.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -16,7 +15,7 @@ namespace {
 
 EcoNodeList *NewNodeList()
 {
-    void *block = EconomyNew(0x0Cu);
+    void *block = operator new(0x0Cu);
     if (block == nullptr)
         return nullptr;
     static_cast<EcoNodeList *>(block)->Construct();
@@ -27,7 +26,7 @@ void FreeNodeList(EcoNodeList *list)
 {
     if (list != nullptr) {
         list->Destruct();
-        EconomyDelete(list);
+        operator delete(list);
     }
 }
 
@@ -62,7 +61,7 @@ int32_t EcoNumberedNodeRegistry::AddNumberedNode(int32_t id, int32_t kind, int32
 {
     EcoNode *node = nullptr;
     if (parentId == 0) {
-        void *block = EconomyNew(0x2Cu);
+        void *block = operator new(0x2Cu);
         if (block != nullptr) {
             node = reinterpret_cast<EcoNode *>(::new (block) EcoValueListNode(id, kind, stateFlag));
         }
@@ -73,7 +72,7 @@ int32_t EcoNumberedNodeRegistry::AddNumberedNode(int32_t id, int32_t kind, int32
         StoreFlag28(node, flag28);
         StoreValue1C(node, value1C);
     } else {
-        void *block = EconomyNew(0x34u);
+        void *block = operator new(0x34u);
         if (block != nullptr) {
             node = reinterpret_cast<EcoNode *>(::new (block) EcoNodeHoldingList(id, kind, stateFlag, parentId));
         }
@@ -85,7 +84,7 @@ int32_t EcoNumberedNodeRegistry::AddNumberedNode(int32_t id, int32_t kind, int32
         AppendNodeUnlessKeyFound(reinterpret_cast<EcoListNode *>(node), parentId);
 
         EcoKindNode *numberNode = nullptr;
-        void *numberBlock = EconomyNew(0x14u);
+        void *numberBlock = operator new(0x14u);
         if (numberBlock != nullptr) {
             numberNode = ::new (numberBlock) EcoKindNode(node->field18,
                                                          static_cast<int32_t>(reinterpret_cast<uintptr_t>(node)));

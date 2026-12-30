@@ -8,7 +8,6 @@
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/planning/EcoModeTask.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -39,7 +38,7 @@ int32_t EcoSectorStorage::CollectKind2PairsByKey54(int32_t key54, int32_t *pairs
         pairs[2 * pairCount + 2] = 0;
         ++pairCount;
     }
-    EconomyDelete(nullptr);
+    operator delete(nullptr);
     return pairCount;
 }
 

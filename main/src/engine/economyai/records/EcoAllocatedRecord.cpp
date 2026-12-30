@@ -2,7 +2,6 @@
  * EcoAllocatedRecord.cpp - EcoAllocatedRecord of EconomyAI.dll (see EcoAllocatedRecord.hpp).
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/records/EcoAllocatedRecord.hpp"
 #include "engine/economyai/nodes/EcoListNode.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
@@ -27,7 +26,7 @@ int32_t ScoreOfItem(const EcoScoredNode *item)
  * The exception frame that the original sets up around the allocation is not reproduced (cleanup only). */
 EcoAllocatedRecord::EcoAllocatedRecord(uint32_t value)
 {
-    void *block = EconomyNew(sizeof(EcoNodeList));
+    void *block = operator new(sizeof(EcoNodeList));
     ownedBlock = block != nullptr ? ::new (block) EcoNodeList() : nullptr;
     zeroedFieldA = 0;
     storedValue = value;
@@ -41,7 +40,7 @@ EcoAllocatedRecord::~EcoAllocatedRecord()
     EcoNodeList *block = ownedBlock;
     if (block != nullptr) {
         block->Destruct();
-        EconomyDelete(block);
+        operator delete(block);
     }
 }
 

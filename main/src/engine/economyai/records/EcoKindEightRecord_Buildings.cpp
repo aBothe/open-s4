@@ -5,7 +5,6 @@
  * the empty function 0x19805180 and the copy loops over empty ranges are left out.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/records/EcoKindEightRecord.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
@@ -50,12 +49,12 @@ bool EcoKindEightRecord::OrderFirstEligibleBuilding()
             continue;
         if (static_cast<uint8_t>(owner->parent->evaluatorObject->Slot19(buildings.first[0])) != 0) {
             owner->parent->evaluatorObject->Slot26(buildings.first[0]);
-            EconomyDelete(buildings.first);
+            operator delete(buildings.first);
             return true;
         }
     }
 
-    EconomyDelete(buildings.first);
+    operator delete(buildings.first);
     return false;
 }
 
@@ -79,7 +78,7 @@ bool EcoKindEightRecord::ClearReadyFlagForWeakBuildings()
     }
 
     const uint8_t ready = buildingsReadyFlag;
-    EconomyDelete(buildings.first);
+    operator delete(buildings.first);
     return ready != 0;
 }
 

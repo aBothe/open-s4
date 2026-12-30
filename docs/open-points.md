@@ -175,10 +175,10 @@ what would settle it. "Listing only" means it was compared with the disassembly 
     test set.
   - `tools/checkgfxrets.py` reports 3 mismatches in 286 hooks (2026-12-30); not examined. Those shown end in a jump table,
     which the check may not follow.
-- **EconomyAI.dll.** The list, node, record, table, registry and storage classes are C++; the rest is hooks
-  (`engine/economyai/EconomyAIHooks.cpp`). Not ported: the library routines and helpers it still calls by address
-  (`independence.md`). SEH frames are not reproduced. Class and member names are guesses; `EcoDecisionPlanner` and
-  `EcoSectorPlanner` should be checked for being one class.
+- **EconomyAI** (`engine/economyai`), replaced. Seed traces on three maps matched the last build with the DLL
+  (2026-12-30). Probably not reached: vector growth, AI object slots 2 and 3, scoring branches that only some goals take.
+  SEH frames are not reproduced. Class and member names are guesses; `EcoDecisionPlanner` and `EcoSectorPlanner` may be
+  one class.
 - **RTComp.dll:** nothing rebuilt. **BB_Support.dll:** only GfxEngine uses it.
 - **Replaced DLLs**, what the comparisons did not cover:
   - Sound (`engine/audio`): no test checks the output or the fades, and no run without a sound device was made. Voice

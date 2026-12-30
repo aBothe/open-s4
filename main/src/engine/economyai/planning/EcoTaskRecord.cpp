@@ -12,7 +12,6 @@
 #include "engine/economyai/records/EcoAllocatedRecord.hpp"
 #include "engine/economyai/records/EcoRateRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -40,7 +39,7 @@ EcoTaskRecord::~EcoTaskRecord()
 {
     if (ownedBuffer != nullptr) {
         ownedBuffer->Destruct();
-        EconomyDelete(ownedBuffer);
+        operator delete(ownedBuffer);
     }
     if (ownedObject54 != nullptr)
         delete ownedObject54;

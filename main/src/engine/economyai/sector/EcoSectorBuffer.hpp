@@ -13,7 +13,7 @@ namespace engine::economyai {
 
 class EcoSectorBuffer {
 public:
-    /* 0x1980EA00 (thiscall, no arguments; ret 0): frees the block with EconomyDelete, then zeroes the block pointer
+    /* 0x1980EA00 (thiscall, no arguments; ret 0): frees the block with operator delete, then zeroes the block pointer
      * and both counters. */
     void ReleaseBlock();
 
@@ -26,9 +26,6 @@ public:
 static_assert(offsetof(EcoSectorBuffer, block) == 0x40, "EcoSectorBuffer::block");
 static_assert(offsetof(EcoSectorBuffer, blockCountA) == 0x44, "EcoSectorBuffer::blockCountA");
 static_assert(offsetof(EcoSectorBuffer, blockCountB) == 0x48, "EcoSectorBuffer::blockCountB");
-
-/* hook thunk of EcoSectorBuffer::ReleaseBlock (0x1980EA00) */
-void CC_THISCALL S4R_EcoSectorBuffer_ReleaseBlock(EcoSectorBuffer *self);
 
 } /* namespace engine::economyai */
 

@@ -11,7 +11,6 @@
 #include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/sector/EcoStorageUpdate.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -235,7 +234,7 @@ bool EcoStorageUpdate::GiveAmountsToUnit(EcoSectorStorage &storage, int32_t firs
                 Manager(storage)->Slot67(unit, static_cast<uint32_t>(KindGood(4)), static_cast<uint32_t>(amountOfKind));
         }
     }
-    EconomyDelete(units.first);
+    operator delete(units.first);
     return false;
 }
 

@@ -1,12 +1,10 @@
 /*
- * EcoSectorAiObject.cpp - EcoSectorAiObject of EconomyAI.dll (vtable 0x19816284): constructor (0x19811220), destructor body
- * (0x19811330), the deleting destructor of interface slot 0 (0x198113A0) and interface slots 1 to 4 (0x19811470, 0x198113C0,
- * 0x19811450, 0x19811460). The storage object is an EcoSectorStorage.
+ * EcoSectorAiObject.cpp - EcoSectorAiObject of EconomyAI.dll: constructor (0x19811220), destructor (0x19811330, slot 0
+ * 0x198113A0) and slots 1 to 4 (0x19811470, 0x198113C0, 0x19811450, 0x19811460). The storage object is an EcoSectorStorage.
  */
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/economyai/sector/EcoSectorAiObject.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 #include "engine/economyai/records/EcoRecordTable.hpp"
@@ -19,25 +17,24 @@ namespace economyai {
 
 /* 0x19811220 (thiscall, four arguments; ret 0x10; returns this). The sizes of the allocations are the original's: part A
  * 0x1C bytes, parts B and C one byte each, the storage 0x7C bytes. */
-EcoSectorAiObject *EcoSectorAiObject::Initialize(int32_t firstArgumentValue, int32_t secondArgumentValue, int32_t thirdArgumentValue,
-                                     int32_t fourthArgumentValue)
+EcoSectorAiObject::EcoSectorAiObject(game::ecosector::IAIEcoManager *managerArgument, int32_t secondArgumentValue,
+                                     int32_t thirdArgumentValue, int32_t fourthArgumentValue)
 {
-    vtable = reinterpret_cast<void *>(kVtableAddress);
     value = 0;
 
-    void *memoryPartA = EconomyNew(0x1Cu);
+    void *memoryPartA = operator new(0x1Cu);
     partA = memoryPartA != nullptr ? ::new (memoryPartA) EcoNumberedNodeRegistry() : nullptr;
 
-    void *memoryPartB = EconomyNew(1u);
+    void *memoryPartB = operator new(1u);
     partB = memoryPartB != nullptr ? EcoRecordTable::InitializeEntries(memoryPartB) : nullptr;
 
-    void *memoryPartC = EconomyNew(1u);
+    void *memoryPartC = operator new(1u);
     partC = memoryPartC != nullptr ? EcoProductionTable::InitializeFixedRows(memoryPartC) : nullptr;
 
-    firstArgument = firstArgumentValue;
+    manager = managerArgument;
     secondArgument = secondArgumentValue;
 
-    void *memoryStorage = EconomyNew(0x7Cu);
+    void *memoryStorage = operator new(0x7Cu);
     EcoSectorStorage *sectorStorage =
         memoryStorage != nullptr
             ? static_cast<EcoSectorStorage *>(memoryStorage)
@@ -47,39 +44,37 @@ EcoSectorAiObject *EcoSectorAiObject::Initialize(int32_t firstArgumentValue, int
     /* called even with a null pointer, as the original does: the compiler must not assume it is not null */
     asm volatile("" : "+r"(sectorStorage));
     EcoStorageScoring::AddProductRecords(*sectorStorage);
-    return this;
 }
 
 /* 0x19811330 (thiscall, no arguments; ret 0). */
-void EcoSectorAiObject::ReleaseMembers()
+EcoSectorAiObject::~EcoSectorAiObject()
 {
-    vtable = reinterpret_cast<void *>(kVtableAddress);
     if (partA != nullptr) {
         static_cast<EcoNumberedNodeRegistry *>(partA)->~EcoNumberedNodeRegistry();
-        EconomyDelete(partA);
+        operator delete(partA);
     }
     if (partB != nullptr) {
         EcoRecordTable::DestructEntries(partB);
-        EconomyDelete(partB);
+        operator delete(partB);
     }
     if (partC != nullptr) {
         EcoProductionTable::DestructFixedRows(partC);
-        EconomyDelete(partC);
+        operator delete(partC);
     }
     if (storage != nullptr) {
         static_cast<EcoSectorStorage *>(storage)->ReleaseOwnedObjects();
-        EconomyDelete(storage);
+        operator delete(storage);
     }
 }
 
-/* 0x19811470 (interface slot 1, stdcall, one argument; ret 4). */
+/* 0x19811470 (slot 1) */
 uint32_t EcoSectorAiObject::StorageFinish()
 {
     /* the original passes on eax of 0x1980B6C0, a bool in al; the exe ignores the result (CAIEcoSectorAIEx::Execute) */
     return static_cast<EcoSectorStorage *>(storage)->ScanRecordsFromCursor();
 }
 
-/* 0x198113C0 (interface slot 2, stdcall, five arguments; ret 0x14; returns 1). The second to fourth argument go into the
+/* 0x198113C0 (slot 2; returns 1). The second to fourth argument go into the
  * new object; the object (or null when the allocation failed) is added to the storage object, as the original does. */
 uint32_t EcoSectorAiObject::AppendObject(int32_t secondArgumentValue, int32_t thirdArgumentValue, int32_t fourthArgumentValue)
 {
@@ -92,43 +87,16 @@ uint32_t EcoSectorAiObject::AppendObject(int32_t secondArgumentValue, int32_t th
     return 1u;
 }
 
-/* Interface slot 0: deleting destructor (stdcall, the object is the one stack argument). */
-void CC_STDCALL S4R_EcoSectorAiObject_DestroyAndFree(EcoSectorAiObject *self)
+/* 0x19811450 */
+int32_t EcoSectorAiObject::Value() const
 {
-    if (self != nullptr) {
-        self->ReleaseMembers();
-        EconomyDelete(self);
-    }
-    S4R_NO_TAIL_JUMP();
+    return value;
 }
 
-uint32_t CC_STDCALL S4R_EcoSectorAiObject_StorageFinish(EcoSectorAiObject *self)
+/* 0x19811460 */
+void EcoSectorAiObject::SetValue(int32_t newValue)
 {
-    uint32_t result = self->StorageFinish();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-uint32_t CC_STDCALL S4R_EcoSectorAiObject_AppendObject(EcoSectorAiObject *self, int32_t secondArgument, int32_t thirdArgument,
-                                                 int32_t fourthArgument, int32_t unusedFifthArgument)
-{
-    (void)unusedFifthArgument;
-    uint32_t result = self->AppendObject(secondArgument, thirdArgument, fourthArgument);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_STDCALL S4R_EcoSectorAiObject_GetValue(EcoSectorAiObject *self)
-{
-    int32_t result = self->Value();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_STDCALL S4R_EcoSectorAiObject_SetValue(EcoSectorAiObject *self, int32_t newValue)
-{
-    self->SetValue(newValue);
-    S4R_NO_TAIL_JUMP();
+    value = newValue;
 }
 
 } /* namespace economyai */

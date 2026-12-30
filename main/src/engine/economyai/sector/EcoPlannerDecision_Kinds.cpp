@@ -23,9 +23,6 @@ namespace engine::economyai {
 
 namespace {
 
-/* 0x198108F0 (thiscall on a vector of EcoRecord: position, count, value; ret 0xC): its insert */
-using InsertRecordsFn = void(CC_THISCALL *)(msvc6::Vector<EcoRecord> *vector, EcoRecord *position, uint32_t count,
-                                            const EcoRecord *value);
 
 /* one dword of a kind row (an entry of EcoRecordTable) */
 int32_t KindRowWord(int32_t rowIndex, uint32_t byteOffset)
@@ -100,7 +97,7 @@ void EcoPlannerDecision::DecideKind3()
         } else {
             EraseRecords(scoredRecords);
             for (int32_t index = 0; index < found; ++index)
-                reinterpret_cast<InsertRecordsFn>(0x198108F0u)(&scoredRecords, scoredRecords.last, 1, SlotRecords() + index);
+                EcoRecord::Append(scoredRecords, SlotRecords() + index);
         }
 
         for (int32_t index = 0; index < found; ++index) {

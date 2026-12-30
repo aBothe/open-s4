@@ -3,7 +3,6 @@
  * empty vector of the listing (only freed, with a null block) are not reproduced, except for the operator delete of null.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 
@@ -75,7 +74,7 @@ int32_t EcoSectorStorage::AveragePointForCode(int32_t code)
             }
         }
     }
-    EconomyDelete(nullptr);
+    operator delete(nullptr);
     return result;
 }
 

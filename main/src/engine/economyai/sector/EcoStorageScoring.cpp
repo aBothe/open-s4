@@ -10,12 +10,11 @@
 #include "engine/economyai/records/EcoKindEightRecord.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 #include "engine/economyai/records/EcoTransportJob.hpp"
-#include "engine/economyai/sector/EcoCellEntryVector.hpp"
+#include "engine/economyai/sector/EcoCellEntry.hpp"
 #include "engine/economyai/sector/EcoKindSlot.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/sector/EcoStorageScoring.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -113,7 +112,7 @@ int32_t EcoStorageScoring::AddProductRecords(EcoSectorStorage &storage)
         }
     }
 
-    EconomyDelete(objects.first);
+    operator delete(objects.first);
     return 0;
 }
 
@@ -180,7 +179,7 @@ int32_t EcoStorageScoring::CentrePointForCode(EcoSectorStorage &storage, int32_t
         }
     }
 
-    EconomyDelete(objects.first);
+    operator delete(objects.first);
     return result;
 }
 
@@ -238,14 +237,11 @@ int32_t EcoStorageScoring::ChooseSlot(EcoSectorStorage &storage, EcoKindSlot *sl
 int32_t EcoStorageScoring::TotalForKey(EcoSectorStorage &storage, int32_t key)
 {
     uint32_t total = 0;
-    EcoCellEntryVector cells;
-    cells.begin = nullptr;
-    cells.end = nullptr;
-    cells.capacityEnd = nullptr;
+    msvc6::Vector<EcoCellEntry> cells{};
 
     const int32_t productId = EcoProductionTable::FindNthProductIdByMatchKey(key, 0, storage.kind);
     storage.CollectKindSlotCells(productId, &cells, static_cast<uint32_t>(key), &total);
-    EconomyDelete(cells.begin);
+    operator delete(cells.first);
     return static_cast<int32_t>(total);
 }
 

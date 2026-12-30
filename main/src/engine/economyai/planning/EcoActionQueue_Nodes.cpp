@@ -21,36 +21,27 @@ int32_t EcoActionQueue::AppendAction(int32_t actionId, int32_t prNr)
     return nodes->Append(node);
 }
 
-/* 0x19801CF0 (thiscall, ret 4): if (node != 0) ApplySlot7ToKeyedTree(node) */
-void EcoActionQueue::ApplySlot7ToKeyedTreeIfPresent(EcoKeyedListNode *node)
+/* 0x19801CF0 (thiscall, ret 4): if (node != 0) ApplyStepToKeyedTree(node) */
+void EcoActionQueue::ApplyStepToKeyedTreeIfPresent(EcoKeyedListNode *node)
 {
     if (node != nullptr)
-        ApplySlot7ToKeyedTree(node);
+        ApplyStepToKeyedTree(node);
 }
 
-/* 0x19801D80 (thiscall, ret 4): the slot-7 walk */
-void EcoActionQueue::ApplySlot7ToKeyedTree(EcoKeyedListNode *node)
-{
-    ApplySlotToKeyedTree(node, 7);
-}
-
-/* 0x19801D80 (thiscall, ret 4), with the slot as a parameter:
+/* 0x19801D80 (thiscall, ret 4):
  *   for (i = 0; i < node.list.count; i++) { child = node.list.FindByIndex(i); ++nodeCount; walk(child); --nodeCount; }
- *   vtable[slot](this, node.storedValue, node.keyNode)
- * The original calls the vtable with the stored value as the first argument and the key node pointer as the second. */
-void EcoActionQueue::ApplySlotToKeyedTree(EcoKeyedListNode *node, uint32_t slotIndex)
+ *   vtable[7](this, node.storedValue, node.keyNode) */
+void EcoActionQueue::ApplyStepToKeyedTree(EcoKeyedListNode *node)
 {
-    using SlotFn = void(CC_THISCALL *)(void *, int32_t, int32_t);
-
     if (node->list->count > 0) {
         for (int32_t childIndex = 0; childIndex < node->list->count; ++childIndex) {
             EcoKeyedListNode *child = static_cast<EcoKeyedListNode *>(node->list->FindByIndex(childIndex));
             ++nodeCount;
-            ApplySlotToKeyedTree(child, slotIndex);
+            ApplyStepToKeyedTree(child);
             --nodeCount;
         }
     }
-    reinterpret_cast<SlotFn>(VFUNC(this, slotIndex))(this, node->storedValue, static_cast<int32_t>(reinterpret_cast<uintptr_t>(node->keyNode)));
+    ApplyStep(node->storedValue, node->keyNode);
 }
 
 } /* namespace economyai */

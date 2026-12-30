@@ -7,7 +7,7 @@ Per DLL:
   imports    exports that S4_Main.exe or a game DLL imports (what the game's own binaries use)
   functions  found by dllfuncs.py; hooked: hook rows in main/src; open: functions without one (0 for a replaced DLL)
   data B, rsrc B  writable data and resources
-  addresses  literals in the sources inside the DLL's image; slots: of those, the exe's import slots of its functions
+  addresses  literals in the sources inside the DLL's image, past its header page (0x10000000 is also a flag); slots: of those, the exe's import slots of its functions
   names      mangled names of its exports in the sources (the .def files are counted as "program")
   program    functions of the DLL that the built S4Rebuild.exe imports: the DLL is needed to start
   loads      strings in the sources that name the DLL file (LoadLibrary, GetModuleHandle, GetProcAddress, hooks)
@@ -39,7 +39,7 @@ SOURCES = os.path.join(HERE, "..", "main")
 BASELINE = os.path.join(HERE, "enginedependence_baseline.json")
 # replaced by the rebuild and no longer loaded (launcher/launcher.cpp): no function of theirs is left to port
 # BB_Support is still mapped, because GfxEngine.dll imports one function of it, which is redirected to the rebuild
-REPLACED = ["SoundEngine", "VideoEngine", "EventEngine", "MapGenerator", "MapAccess", "GuiEngine2", "BB_Support", "S4_BBGCClient", "Utility"]
+REPLACED = ["SoundEngine", "VideoEngine", "EventEngine", "MapGenerator", "MapAccess", "GuiEngine2", "BB_Support", "S4_BBGCClient", "Utility", "EconomyAI"]
 # figures that no step may raise ("hooked" only grows)
 FALLING = ["imports", "open", "addresses", "slots", "names", "program", "loads", "calls"]
 
@@ -141,7 +141,7 @@ def main():
             "open": 0 if name in REPLACED else len([a for a in real if a not in hooked_rows | converted]),
             "data": data,
             "resources": resources,
-            "addresses": sum(1 for v in values if base <= v < base + size),
+            "addresses": sum(1 for v in values if base + 0x1000 <= v < base + size),
             "slots": sum(1 for v in values if v in slots[name.lower()]),
             "names": sum(1 for m in mangled if m in exports),
             "program": program.get(name.lower(), 0),

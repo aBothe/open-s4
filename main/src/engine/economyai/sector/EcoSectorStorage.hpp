@@ -10,15 +10,15 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "msvc6_vector.h"
+#include "engine/economyai/sector/EcoCellEntry.hpp"
 #include "msvc6.h"
-#include "engine/economyai/sector/EcoCellEntryVector.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 
 namespace engine::economyai {
 
-class EcoPackedCellVector;
 
 class EcoSectorStorage {
 public:
@@ -128,7 +128,7 @@ public:
                           int32_t arg8, int32_t arg9);
 
     /* 0x1980B5E0 (thiscall, three arguments: parent, the second argument, kind; ret 0xC; returns this). Sets the fields from
-     * the arguments and the parent (+0x0C to +0x00, +0x14 to +0x28), allocates the economy object (0x328 bytes, EconomyNew),
+     * the arguments and the parent (+0x0C to +0x00, +0x14 to +0x28), allocates the economy object (0x328 bytes, operator new),
      * runs 0x19807AE0 on it with this, stores it at +0x08, calls 0x1980AAD0 (thiscall, no arguments; its meaning is not
      * known) and then BuildKindSlots. The exception frame of the listing is not reproduced: its handler (0x1981564B) is not
      * ported. */
@@ -139,13 +139,13 @@ public:
      * subKind 3, is of kind 2 and its key54 is key, the record's cell (x = bits 4..15 of packedPoint44, y = the high 16 bits
      * divided by 16 rounding toward zero) is expanded to the 4 by 4 cells around it: for xi in [x-2, x+2) and yi in
      * [y-2, y+2) the cell (yi << 16) + xi is inserted at end, and the count is increased. */
-    int32_t CollectCellsAroundKind2(int32_t key, EcoPackedCellVector *cells);
+    int32_t CollectCellsAroundKind2(int32_t key, msvc6::Vector<int32_t> *cells);
 
     /* 0x1980EFE0 (thiscall, three arguments: two not read, then the out vector (cells); ret 0xC; returns the count of cells).
      * For each packed point of the kind 6 record, the 4 by 4 window around it gets rate records (x, y, sum of evaluator
      * values; slot 49 excludes cells), and then each rate record's cell (y << 16) + x is appended to cells. The name is a
      * guess; the rates are not read by the function. Defined in EcoSectorStorage_WindowCells.cpp. */
-    int32_t CollectWindowCellsAroundKind6Points(int32_t unusedFirst, int32_t unusedSecond, EcoPackedCellVector *cells);
+    int32_t CollectWindowCellsAroundKind6Points(int32_t unusedFirst, int32_t unusedSecond, msvc6::Vector<int32_t> *cells);
 
     /* 0x1980BC40 (thiscall, two arguments; ret 8; returns the count or the slot's result). Calls the parent's evaluator slot 30
      * with (first, &local, &first) (stdcall, the callee writes both out values), then 0x19809C00 with (second, kind) on
@@ -182,7 +182,7 @@ public:
 
     /* 0x1980CF90 (thiscall, four arguments: key, cells (the output vector of 16-byte entries), arg3, arg4 (an out pointer, set to
      * 0); ret 0x10; bool in al). Name is a guess. Defined in EcoSectorStorage_CollectKindSlotCells.cpp. */
-    bool CollectKindSlotCells(int32_t key, EcoCellEntryVector *cells, uint32_t arg3, uint32_t *arg4);
+    bool CollectKindSlotCells(int32_t key, msvc6::Vector<EcoCellEntry> *cells, uint32_t arg3, uint32_t *arg4);
 
     /* 0x1980BF40 (thiscall, four arguments: first, second, two unused; ret 0x10; bool in al). Calls the evaluator's slot 13
      * (first, &secondOut, &firstOut), 0x19809C00 (second, kind) for r, ClassifyAtCell(first, second) for the start value
@@ -203,11 +203,11 @@ public:
     bool FindBestCellInWindow(int32_t firstArgument, int32_t secondArgument, int32_t unusedThird, int32_t unusedFourth,
                               int32_t unusedFifth);
 
-    /* 0x1980B6C0 (thiscall, no arguments; ret 0; returns bool in al). Increments counter, calls 0x198144B0 on the global
-     * 0x1981A360 and 0x1980FD10 on this (true returns at once). Then it allocates a 0x18-byte temporary (EconomyNew and the
-     * constructor 0x198142D0) and scans records from recordCursor (or the record with id scanStartRecordId when it is not zero). A
-     * record is visited with its vtable slots 4, 5, 2 and 3 and sub kind steps 1 to 2 and 2 to 3; sub kind 3 is removed. The
-     * temporary is deleted on return. The forced-id path dereferences a null record in the original; here it returns true. */
+    /* 0x1980B6C0 (thiscall, no arguments; ret 0; returns bool in al). Increments counter and calls 0x1980FD10 on this
+     * (true returns at once). Then it scans records from recordCursor (or the record with id scanStartRecordId when it is
+     * not zero). A record is visited with its vtable slots 4, 5, 2 and 3 and sub kind steps 1 to 2 and 2 to 3; sub kind 3
+     * is removed. The original's profiling timers are left out. The forced-id path dereferences a null record in the
+     * original; here it returns true. */
     bool ScanRecordsFromCursor();
 
     /* 0x1980CF30 (thiscall, three arguments: the key2C to find, the new key2C, the new key30; ret 0xC): each kind 2 record that
@@ -254,12 +254,12 @@ public:
     /* 0x1980D9B0 (thiscall, two arguments: kind, then the out pairs; ret 8; returns the count): the pairs are (key, flag) dwords: a
      * flag 3 for each point the evaluator's slot 40 gives for the kind (the key is the point), then a flag 1 for each kind 9 record
      * that is not excluded, whose value38 is 1 and key2C is the kind (the key is its key30). Each pair is followed by a 0 key that
-     * ends the list. The list of points is freed with EconomyDelete. The EH frame of the listing is not reproduced. */
+     * ends the list. The list of points is freed with operator delete. The EH frame of the listing is not reproduced. */
     int32_t CollectKeyedPairs(int32_t kind, int32_t *pairs);
 
     /* 0x1980DAD0 (thiscall, two arguments: key54, then the out pairs; ret 8; returns the count of pairs). Guess: the pairs of the
      * kind 2 records that are not excluded and whose key54 is the argument. Each match writes (key2C, key30) and a zero dword after
-     * it, so the list ends with a zero. The original then calls EconomyDelete(0), which is kept. */
+     * it, so the list ends with a zero. The original then calls operator delete(0), which is kept. */
     int32_t CollectKind2PairsByKey54(int32_t key54, int32_t *pairs);
 
     /* 0x1980AAD0 (thiscall, no arguments; ret 0): sets recordCursor and counter to 0, creates the record list (+0x04) and adds

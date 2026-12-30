@@ -14,14 +14,13 @@
  * EcoSectorPlanner::rowIndex). The bodies read them by byte offset (+0x0C, +0x10, and +0x0C/+0x10 plus 4 * key).
  *
  * Conflicts (see EcoSectorPlanner.hpp): +0x2C (valueOne) and +0x3C (valueTwo) are object pointers here, the header types them
- * as int32_t; EcoDecisionPlanner (same vtable) names +0x3C a byte. Both are kept as the original reads them.
+ * as int32_t; Both are kept as the original reads them.
  */
 #include "msvc6.h"
 #include "engine/economyai/records/EcoTransferRecord.hpp"
 #include "engine/economyai/planning/EcoCandidateEntry.hpp"
 #include "engine/economyai/nodes/EcoListOwner.hpp"
 #include "engine/economyai/nodes/EcoKeyNode.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 #include "engine/economyai/planning/EcoPlanRequest.hpp"
@@ -155,7 +154,7 @@ void *EcoSectorPlanner::BuildKindRecords(int32_t kind, EcoPlanRequest *requestAr
 
     /* 0x198130D0..0x19813126: the holder of the result list (a four-byte block with its constructor) */
     {
-        void *holder = EconomyNew(4);
+        void *holder = operator new(4);
         object = nullptr;
         if (holder != nullptr)
             object = ConstructHolder(holder);
@@ -189,11 +188,11 @@ Block_1981312F:
     if (request->secondValue != 0)
         goto Block_19813178;
     status = kStatusThree;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_198137B9;
 
 Block_19813178:
-    fresh = EconomyNew(0x1C);
+    fresh = operator new(0x1C);
     if (fresh != nullptr)
         temp = ConstructKeyNode(fresh, rowKey, idOrNone, 0, 0);
     else
@@ -201,7 +200,7 @@ Block_19813178:
     AppendOwnerNode(object, 1, temp);
     if (KindRowWord(rowIndex, 0x10) == 0)
         goto Exit;
-    fresh = EconomyNew(0x18);
+    fresh = operator new(0x18);
     object = (fresh != nullptr) ? ConstructRecord(fresh) : nullptr;
     SetScoredLimit(object, 5);
     keyPlusOne = key + 1;
@@ -215,11 +214,11 @@ Block_19813178:
         record = ::new (scratch) EcoStockRecord(this, configuredValue, 4, keyPlusOne, 0, 0, idOrNone, object);
     SectorStorageOf(this)->AddRecord(record);
     status = kStatusTwo;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_19813287;
 
 Block_198132AE:
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_19813421;
 
     /* ---- shared tail: the block of the kind is given a value and appended with 0x14 (0x19813287, 0x1981366E) ---- */
@@ -255,7 +254,7 @@ Block_198132C9:
         goto Block_19813450;
     if (node->phase != 0)
         goto Block_19813450;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     if (scratch != nullptr)
         temp = ConstructKeyNode(scratch, rowValue, idOrNone, 0, 0);
     else
@@ -263,7 +262,7 @@ Block_198132C9:
     AppendOwnerNode(list, 1, temp);
     if (KindRowColumnWord(rowIndex, 0x10, key) == 0)
         goto Exit;
-    scratch = EconomyNew(0x18);
+    scratch = operator new(0x18);
     object = (scratch != nullptr) ? ConstructRecord(scratch) : nullptr;
     SetScoredLimit(object, 5);
     keyPlusOne = key + 1;
@@ -277,16 +276,16 @@ Block_198132C9:
         record = ::new (scratch) EcoStockRecord(this, configuredValue, 4, keyPlusOne, 0, 0, idOrNone, object);
     SectorStorageOf(this)->AddRecord(record);
     status = kStatusTwo;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_19813287;
 
 Block_1981340B:
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_19813421;
 
 Block_19813450:
     status = kStatusOne;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_198134BD;
 
     /* the shared tail of the kind 5 and kind 6 failures (0x198134BD): appended with 0x14 */
@@ -314,12 +313,12 @@ Block_1981346F:
     if (valueAt18 != 0)
         goto Block_198134E8;
     status = kStatusThree;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_198134BD;
 
 Block_198134E8:
     valueAt18 = request->thirdValue;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     if (scratch != nullptr)
         temp = ConstructKeyNode(scratch, key, valueAt10, 0, valueAt18);
     else
@@ -329,7 +328,7 @@ Block_198134E8:
 
 Block_19813529:
     status = kStatusOne;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_198137B9;
 
     /* ---- kind 4 (0x1981354B) ---- */
@@ -338,7 +337,7 @@ Block_1981354B:
     valueAt18 = request->thirdValue;
     if (valueAt10 != 0)
         goto Block_19813599;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     if (scratch != nullptr)
         temp = PointerAsWord(ConstructTask(scratch));
     else
@@ -348,7 +347,7 @@ Block_1981354B:
     goto Exit;
 
 Block_19813599:
-    scratch = EconomyNew(0x18);
+    scratch = operator new(0x18);
     if (scratch != nullptr)
         scratch = ConstructRecord(scratch);
     else
@@ -365,11 +364,11 @@ Block_19813599:
         record = ::new (fresh) EcoStockRecord(this, configuredValue, 8, indexedNode->id, valueAt10, 0, valueAt18, scratch);
     SectorStorageOf(this)->AddRecord(record);
     status = kStatusTwo;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_19813287;
 
 Block_19813680:
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     if (scratch != nullptr)
         temp = ConstructKeyNode(scratch, indexedNode->id, valueAt10, 0, valueAt18);
     else
@@ -387,7 +386,7 @@ Block_198136C1:
     if (node->phase != 0)
         goto Block_19813717;
     valueAt10 = request->firstValue;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     if (scratch == nullptr)
         goto Block_1981378D;
     temp = ConstructKeyNode(scratch, key, valueAt10, 0, 0);
@@ -395,7 +394,7 @@ Block_198136C1:
 
 Block_19813717:
     status = kStatusOne;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_198137B9;
 
     /* ---- kind 9 (0x19813739) ---- */
@@ -409,7 +408,7 @@ Block_19813739:
         goto Block_1981379C;
     valueAt10 = request->firstValue;
     valueAt18 = request->thirdValue;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     if (scratch == nullptr)
         goto Block_1981378D;
     temp = ConstructKeyNode(scratch, key, 0, valueAt10, valueAt18);
@@ -417,7 +416,7 @@ Block_19813739:
 
 Block_1981379C:
     status = kStatusOne;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     goto Block_198137B9;
 
     /* the null block of kinds 8 and 9: no value (0x1981378D) */
@@ -443,7 +442,7 @@ Block_198137EB:
     valueAt10 = request->firstValue;
     if (valueAt10 != 0)
         goto Block_1981382B;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     if (scratch != nullptr)
         temp = PointerAsWord(ConstructTask(scratch));
     else
@@ -454,7 +453,7 @@ Block_198137EB:
 
 Block_1981382B:
     valueAt18 = request->thirdValue;
-    scratch = EconomyNew(0x1C);
+    scratch = operator new(0x1C);
     if (scratch != nullptr)
         temp = ConstructKeyNode(scratch, 0x2E, 0, valueAt10, valueAt18);
     else
@@ -467,12 +466,5 @@ Exit:
 }
 
 /* Hook entry point: the original calling convention (thiscall, two arguments, ret 8), the member does the work. */
-void *CC_THISCALL S4R_EcoSectorPlanner_BuildKindRecords(EcoSectorPlanner *self, int32_t kind, EcoPlanRequest *request)
-{
-    void *result = self->BuildKindRecords(kind, request);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace economyai */
 } /* namespace engine */

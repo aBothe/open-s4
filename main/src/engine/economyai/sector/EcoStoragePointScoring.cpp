@@ -11,15 +11,11 @@
 #include "engine/economyai/records/EcoRateRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/sector/EcoStoragePointScoring.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-/* 0x198108F0 (thiscall on the vector: position, count, value; ret 0xC): insert of the vector of EcoRecord */
-using InsertRecordsFn = void(CC_THISCALL *)(msvc6::Vector<EcoRecord> *vector, EcoRecord *position, uint32_t count,
-                                            const EcoRecord *value);
 
 /* a point closer than this to a node adds to the score of the codes 1, 4, 6 and 7 */
 constexpr int32_t kNearDistance = 0x14;
@@ -204,20 +200,20 @@ int32_t EcoStoragePointScoring::CollectScoredRecords(EcoSectorStorage &storage, 
             }
             /* a code outside the list leaves the score at 0 */
             if (score > 0)
-                reinterpret_cast<InsertRecordsFn>(0x198108F0u)(output, output->last, 1, source);
+                EcoRecord::Append(*output, source);
             ++source;
         } while (--remaining != 0);
     }
 
     const int32_t size = output->first != nullptr ? static_cast<int32_t>(output->last - output->first) : 0;
-    EconomyDelete(nullptr);
+    operator delete(nullptr);
     return size;
 }
 
 /* 0x198141B0 (thiscall, no arguments; ret 0; eax 0) */
 int32_t EcoStoragePointScoring::ReleaseEntries(msvc6::Vector<EcoIndexPair> &entries)
 {
-    EconomyDelete(entries.first);
+    operator delete(entries.first);
     entries.first = nullptr;
     entries.last = nullptr;
     entries.end = nullptr;

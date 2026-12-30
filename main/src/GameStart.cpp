@@ -647,7 +647,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptNumberCommands.hpp"
 #include "startup.hpp"
 #include "engine/BBSupportImportSlots.hpp"
-#include "engine/economyai/EconomyAIHooks.hpp"
 #include "game/persistence/LoadFactories.hpp"
 #include "io/OpenFileList.hpp"
 #include "game/KindIdTables.hpp"
@@ -8068,7 +8067,6 @@ int S4R_RunGame(const char *gameExePath)
     engine::audio::MiniaudioSoundEngine::Prepare();
     engine::BBSupportImportSlots::Install();
     /* the engine DLLs that are not rebuilt; this program imports them, or WinMain has loaded them */
-    engine::economyai::S4R_InstallEconomyAIHooks();
     S4R_EntryPoint();
     return 0;
 }

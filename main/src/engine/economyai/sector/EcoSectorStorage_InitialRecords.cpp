@@ -6,7 +6,6 @@
  * passed on. Every record is then added with AddRecord, in the order of the listing.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/records/EcoRecordTable.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
@@ -43,7 +42,7 @@ void EcoSectorStorage::AddInitialRecords()
     recordCursor = 0;
     counter = 0;
 
-    void *listBlock = EconomyNew(0x0C);
+    void *listBlock = operator new(0x0C);
     if (listBlock != nullptr) {
         static_cast<EcoNodeList *>(listBlock)->Construct();
     }

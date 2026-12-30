@@ -15,14 +15,13 @@
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
 /* the size the original passes to operator new */
-constexpr uint32_t kPlannerBytes = 0x48;
+constexpr uint32_t kPlannerBytes = sizeof(EcoSectorPlanner);
 /* the phase of a transfer record that takes target cells */
 constexpr int32_t kTransferPhaseNotifying = 2;
 /* the state values the slot stores in +0x14 of this record and of the transfer record */
@@ -43,10 +42,9 @@ bool EcoDemandRecord::Execute()
 
     if (flagByte == 0) {
         EcoSectorPlanner *created = nullptr;
-        void *const block = EconomyNew(kPlannerBytes);
+        void *const block = operator new(kPlannerBytes);
         if (block != nullptr)
-            created = static_cast<EcoSectorPlanner *>(block)->Construct(reinterpret_cast<EcoSectorContext *>(storage->parent),
-                                                                        id);
+            created = ::new (block) EcoSectorPlanner(reinterpret_cast<EcoSectorContext *>(storage->parent), id);
         auxiliaryBlock = created;
         flagByte = 1;
     } else {
@@ -91,13 +89,11 @@ bool EcoDemandRecord::Execute()
 
     planner = auxiliaryBlock;
     planner->status = 0;
-    EcoActionQueue *const queue = reinterpret_cast<EcoActionQueue *>(planner);
-    const int32_t node = queue->InsertNode(secondValue, thirdValue, fourthValue, fifthValue, sixthValue);
+    const int32_t node = planner->InsertNode(secondValue, thirdValue, fourthValue, fifthValue, sixthValue);
     pendingObject = reinterpret_cast<EcoKeyedListNode *>(static_cast<uintptr_t>(node));
 
     if (node != 0) {
-        reinterpret_cast<EcoActionQueue *>(auxiliaryBlock)
-            ->ApplySlot7ToKeyedTreeIfPresent(pendingObject);
+        auxiliaryBlock->ApplyStepToKeyedTreeIfPresent(pendingObject);
         reinterpret_cast<EcoSectorStorage *>(static_cast<uintptr_t>(storage->keyAtZero))
             ->ResetWhenSecondArgumentIs(static_cast<uint32_t>(id));
         subKind = kStateStarted;

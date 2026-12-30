@@ -5,7 +5,6 @@
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -37,7 +36,7 @@ EcoStockRecord::EcoStockRecord(EcoSectorPlanner *subobjectArgument, int32_t valu
 EcoStockRecord::~EcoStockRecord()
 {
     if (auxiliaryBlock != nullptr)
-        EconomyDelete(auxiliaryBlock);
+        operator delete(auxiliaryBlock);
 }
 
 /* 0x198083F0 (thiscall, ret 0; returns al): owner lookup equals the owner query, no pending object, owner accepts */

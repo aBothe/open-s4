@@ -142,7 +142,7 @@ signature and `ret` size.
   folders use it and it has no owner.
 - For the map grids use `game::map::Landscape::Get()` (`CellFlags()`, `StepFlags()`, `TileIds()`, `CellWords()`,
   `TerritoryIndex()`, ...). Game functions and imports are named once: `src\s4.h` or the owner, `msvc6_crt.h`,
-  `msvc6_msvcp.h`, `BBSupportImports.h`, `Win32Imports.h`, `GameDllImports.h`, the `engine\` classes. No `IAT_PTR` casts
+  `msvc6_msvcp.h`, `BBSupportImports.h`, `Win32Imports.h`, the `engine\` classes. No `IAT_PTR` casts
   elsewhere.
 
 ## Use the known symbol

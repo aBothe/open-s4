@@ -12,7 +12,6 @@
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/support/EcoGridArithmetic.hpp"
 #include "engine/economyai/support/EcoIdPrefixRelation.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -159,10 +158,10 @@ bool EcoCandidateSearch::ReleaseSurplusObject(EcoSectorStorage &storage)
 
     if (chosen != 0) {
         storage.parent->evaluatorObject->Slot26(chosen);
-        EconomyDelete(objects.first);
+        operator delete(objects.first);
         return true;
     }
-    EconomyDelete(objects.first);
+    operator delete(objects.first);
     return false;
 }
 

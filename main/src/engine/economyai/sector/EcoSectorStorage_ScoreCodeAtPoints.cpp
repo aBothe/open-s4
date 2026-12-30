@@ -8,8 +8,6 @@
  */
 #include <stdint.h>
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
-#include "engine/economyai/sector/EcoPackedCellVector.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/sector/EcoStoragePointScoring.hpp"
@@ -54,11 +52,11 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
 {
     int32_t result = 0;
     /* the key vector of the case 4 (the listing's L18 .. L24), a vc6 std::vector of dwords */
-    EcoPackedCellVector keys{};
+    msvc6::Vector<int32_t> keys{};
 
     if (static_cast<uint32_t>(code - 1) > 0x51u) {
         /* the listing's exit with the buffer of the keys (still null): the result stays 0 */
-        EconomyDelete(keys.begin);
+        operator delete(keys.first);
         return result;
     }
 
@@ -148,14 +146,14 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
 
         /* each key: its cell (slot 13 gives the second and first outputs) within 20 / mode of the first point costs 1000 */
         for (uint32_t index = 0;; ++index) {
-            if (keys.begin == nullptr)
+            if (keys.first == nullptr)
                 break;
-            const int32_t count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(keys.end) -
-                                                       reinterpret_cast<uintptr_t>(keys.begin)) >>
+            const int32_t count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(keys.last) -
+                                                       reinterpret_cast<uintptr_t>(keys.first)) >>
                                   2;
             if (index >= static_cast<uint32_t>(count))
                 break;
-            const int32_t key = keys.begin[index];
+            const int32_t key = keys.first[index];
             uint32_t secondOut = 0;
             int32_t firstOut = 0;
             evaluator->Slot13(key, &secondOut, &firstOut);
@@ -174,7 +172,7 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
         break;
     }
 
-    EconomyDelete(keys.begin);
+    operator delete(keys.first);
     return result;
 }
 

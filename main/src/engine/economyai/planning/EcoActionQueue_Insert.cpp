@@ -1,6 +1,6 @@
 /*
- * EcoActionQueue_Insert.cpp - the base constructor (0x19801000) and the recursive insertion of EcoActionQueue (0x19801300,
- * 0x19801670, 0x19801AC0) and its base destructor (0x198010A0). The exception frames are not reproduced.
+ * EcoActionQueue_Insert.cpp - the constructor (0x19801000) and the recursive insertion of EcoActionQueue (0x19801300,
+ * 0x19801670, 0x19801AC0) and its destructor (0x198010A0). The exception frames are not reproduced.
  */
 #include "msvc6.h"
 #include "engine/economyai/planning/EcoActionQueue.hpp"
@@ -15,12 +15,6 @@ namespace engine {
 namespace economyai {
 
 namespace {
-
-/* the slots of the planner's table that the insertion calls (thiscall); slot 1 is called by ScoreKeyedNode */
-constexpr uint32_t kSlotCandidatesOfAction = 0; /* (actionId, part): returns a new EcoListOwner of EcoOwnerNode */
-constexpr uint32_t kSlotCheckAction = 2;        /* (actionId, part): 0 rejects, 2 makes the entry optional */
-constexpr uint32_t kSlotRequirements = 3;       /* (actionId, part): returns a new list node of parts, or 0 */
-constexpr uint32_t kSlotVisitAction = 4;        /* (actionId, part) */
 
 constexpr int32_t kCheckRejected = 0;
 constexpr int32_t kCheckDone = 2;
@@ -48,30 +42,11 @@ EcoKeyedListNode *NewKeyedNode(const EcoPartHolderNode *action)
     return block != nullptr ? ::new (block) EcoKeyedListNode(action->value0C, action->part) : nullptr;
 }
 
-EcoListOwner *CandidatesOf(EcoActionQueue *queue, const EcoPartHolderNode *action)
-{
-    using SlotFn = EcoListOwner *(CC_THISCALL *)(void *, int32_t, EcoListNode *);
-    return reinterpret_cast<SlotFn>(VFUNC(queue, kSlotCandidatesOfAction))(queue, action->value0C, action->part);
-}
-
-int32_t CheckAction(EcoActionQueue *queue, const EcoPartHolderNode *action)
-{
-    using SlotFn = int32_t(CC_THISCALL *)(void *, int32_t, EcoListNode *);
-    return reinterpret_cast<SlotFn>(VFUNC(queue, kSlotCheckAction))(queue, action->value0C, action->part);
-}
-
-void VisitAction(EcoActionQueue *queue, const EcoPartHolderNode *action)
-{
-    using SlotFn = void(CC_THISCALL *)(void *, int32_t, EcoListNode *);
-    reinterpret_cast<SlotFn>(VFUNC(queue, kSlotVisitAction))(queue, action->value0C, action->part);
-}
-
 /* the tail of one candidate: probe it, else insert it, with the node limit of its entry in force. Returns what was inserted.
  * savedLimit is the limit before the last change. */
 int32_t ProbeOrInsert(EcoActionQueue *queue, const EcoOwnerNode *candidate)
 {
-    const int32_t part = static_cast<int32_t>(reinterpret_cast<uintptr_t>(candidate->ownedNode));
-    int32_t inserted = queue->ProbeAndApply(candidate->value0C, part);
+    int32_t inserted = queue->ProbeAndApply(candidate->value0C, candidate->ownedNode);
     if (inserted == 0) {
         inserted = static_cast<int32_t>(reinterpret_cast<uintptr_t>(
             queue->InsertIntoList(candidate->value0C, candidate->ownedNode, candidate->entry)));
@@ -129,21 +104,18 @@ static_assert(offsetof(EcoCandidateEntry, nodes) + offsetof(EcoNodeList, cursor)
 } /* namespace */
 
 /* 0x19801000 (thiscall, ret 0; eax = this) */
-EcoActionQueue *EcoActionQueue::Construct()
+EcoActionQueue::EcoActionQueue()
 {
-    vtable = reinterpret_cast<void *>(kVtableAddress);
     nodes = NewNodeList();
     checkedActions = NewNodeList();
     nodeCount = 0;
     maximumNodeCount = kInitialNodeLimit;
     secondaryLimit = kInitialNodeLimit;
-    return this;
 }
 
 /* 0x198010A0 (thiscall, ret 0) */
-void EcoActionQueue::DestructBody()
+EcoActionQueue::~EcoActionQueue()
 {
-    vtable = reinterpret_cast<void *>(kVtableAddress);
     if (nodes != nullptr) {
         nodes->Clear();
         operator delete(nodes);
@@ -187,8 +159,7 @@ EcoKeyedListNode *EcoActionQueue::InsertIntoList(int32_t prNr, EcoListNode *part
         const EcoActionNode *node = static_cast<const EcoActionNode *>(nodes->FindByIndex(index));
         if (node->prNr != prNr)
             continue;
-        using SlotFn = EcoOwningListNode *(CC_THISCALL *)(void *, int32_t, EcoListNode *);
-        EcoOwningListNode *required = reinterpret_cast<SlotFn>(VFUNC(this, kSlotRequirements))(this, node->actionId, part);
+        EcoOwningListNode *required = RequirementsOfAction(node->actionId, part);
         if (required == nullptr) {
             actions->AppendRecord(static_cast<uint32_t>(node->actionId), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(part)));
         } else {
@@ -217,7 +188,7 @@ EcoKeyedListNode *EcoActionQueue::InsertIntoList(int32_t prNr, EcoListNode *part
 
     const EcoPartHolderNode *action = static_cast<const EcoPartHolderNode *>(actions->list->FindByIndex(0));
     if (IsCheckedAction(action->value0C)) {
-        const int32_t check = CheckAction(this, action);
+        const int32_t check = CheckAction(action->value0C, action->part);
         if (check == kCheckRejected) {
             --nodeCount;
             delete actions;
@@ -232,8 +203,8 @@ EcoKeyedListNode *EcoActionQueue::InsertIntoList(int32_t prNr, EcoListNode *part
     }
 
     EcoKeyedListNode *keyed = NewKeyedNode(action);
-    VisitAction(this, action);
-    EcoListOwner *candidates = CandidatesOf(this, action);
+    VisitAction(action->value0C, action->part);
+    EcoListOwner *candidates = CandidatesOfAction(action->value0C, action->part);
     if (candidates->ListCount() > 0) {
         /* bug of the original kept: every candidate can lower the limit, but only the last one is tried */
         int32_t savedLimit = 0;
@@ -273,7 +244,7 @@ EcoKeyedListNode *EcoActionQueue::ChooseAlternative(EcoOwningListNode *alternati
     for (int32_t index = 0; index < alternatives->ListCount(); ++index) {
         const EcoPartHolderNode *action = static_cast<const EcoPartHolderNode *>(alternatives->list->FindByIndex(index));
         if (IsCheckedAction(action->value0C)) {
-            const int32_t check = CheckAction(this, action);
+            const int32_t check = CheckAction(action->value0C, action->part);
             if (check == kCheckRejected)
                 continue;
             if (check == kCheckDone) {
@@ -284,8 +255,8 @@ EcoKeyedListNode *EcoActionQueue::ChooseAlternative(EcoOwningListNode *alternati
             }
         }
 
-        VisitAction(this, action);
-        EcoListOwner *candidates = CandidatesOf(this, action);
+        VisitAction(action->value0C, action->part);
+        EcoListOwner *candidates = CandidatesOfAction(action->value0C, action->part);
         EcoKeyedListNode *keyed = nullptr;
         if (candidates->ListCount() > 0) {
             keyed = NewKeyedNode(action);

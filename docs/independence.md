@@ -58,6 +58,7 @@ The CD subdirectory string (empty in the GOG exe, "S4" in Gold+) and the build t
 
 - Engine DLLs, steps 0 and 1: the measure counts the program's imports, file names and virtual calls; the original SoundEngine path and the wipe tables of the replaced DLLs are gone.
 - The Game Channel is dropped and screenshots no longer need `Utility.dll`.
+- `EconomyAI.dll` is replaced: its classes are C++ and the program no longer loads it.
 <!-- notes: tools/independence_doc.py adds one line per step above this comment -->
 
 ## Rules for constants and globals
@@ -122,7 +123,7 @@ inside the DLL, "program" functions of the DLL that `S4Rebuild.exe` imports, "lo
 | VideoEngine, EventEngine, SoundEngine, MapAccess, GuiEngine2, MapGenerator | replaced | 0 | 0 | 0 | 0 | 0 |
 | SaveGameAccess | unused | 126 | 0 | 0 | 0 | 0 |
 | BB_Support | mapped for GfxEngine | 0 | 249 | 0 | 1 | 0 |
-| EconomyAI | used | 542 | 876 | 1 | 3 | 0 |
+| EconomyAI | replaced | 0 | 0 | 0 | 0 | 0 |
 | GfxEngine | used | 64 | 327 | 79 | 5 | 0 |
 | S4_BBGCClient | dropped | 0 | 0 | 0 | 0 | 0 |
 | RTComp | used | 359 | 19 | 0 | 1 | 5 |
@@ -133,16 +134,12 @@ references to the exe's import slots (now "program"); BB_Support "open" rose whe
 the game (it now counts as replaced); the one added GfxEngine address is the image base that the program's own `WinMain`
 checks.
 
-- **Replaced** DLLs: their exports are classes of the program (`main/src/engine`; video over `binkw32.dll`, sound over
+- **Replaced** DLLs: their exports are classes of the program (`main/src/engine`, `util`; video over `binkw32.dll`, sound over
   miniaudio). Neither they nor `SaveGameAccess.dll` need to be present: the Romans 1 and dark test seed traces of a copy
   of the game folder without them are identical (2026-12-30).
 - **Voice chat** is stubbed for good (decided 2026-12-30: not used). Only the original sound engine had it; its path (`S4MILES=1`, and the fallback without
   a sound device) was removed, and without a device the game now runs without sound (not tested). The ported code of the
   original is in the git history (`engine/soundengine`).
-- **EconomyAI:** the list and node classes, the record family, the record and production tables, the node registry and the
-  sector storage are C++ (`tools/enginedependence_converted.txt`). Still called by address in the DLL: the library
-  routines `0x19808F00`, `0x19808F30`, `0x19810110`, `0x19810170`, `0x19810180`, `0x19810390`, `0x198108F0`, `0x19810CD0`
-  (and `0x19811010`, called by them), `0x19814822`/`28` (delete, new), `0x19814840` and `0x19814934` (array helpers).
 - The Game Channel is dropped: `S4_BBGCClient.dll`, its client, is not loaded, so a game is recorded in no database and no
   result is reported; the lobby's Game Channel button still starts Blue Byte's program or web page. Screenshots are
   written by `util::JpegWriter` instead of `Utility.dll`.

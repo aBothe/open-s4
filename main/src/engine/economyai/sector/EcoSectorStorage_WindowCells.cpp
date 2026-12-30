@@ -2,14 +2,11 @@
  * EcoSectorStorage_WindowCells.cpp - EcoSectorStorage::CollectWindowCellsAroundKind6Points (0x1980EFE0, EconomyAI.dll), the
  * window scan around the packed points of the kind 6 record. Name is a guess from the listing. The listing's callees are
  * called as follows: FindRecordByKind, the constructors of EcoAllocatedRecord and EcoRateRecord and their methods are
- * rebuilt and called directly; the evaluator's slots are the IAIEcoManager's virtuals; 0x19810110, 0x19808F00 and 0x19808F30 are open and called by address; EconomyNew and
- * EconomyDelete are the DLL's operator new and delete (the records use the global ones). The vector's push_back is inlined here (the listing has no call to
- * an insert helper for it).
+ * rebuilt and called directly; the evaluator's slots are the IAIEcoManager's virtuals. The listing inlines the vector's push_back.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
+#include "msvc6_vector.h"
 #include "engine/economyai/records/EcoAllocatedRecord.hpp"
-#include "engine/economyai/sector/EcoPackedCellVector.hpp"
 #include "engine/economyai/records/EcoRateRecord.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
@@ -28,48 +25,6 @@ constexpr int32_t kWindowHalfSize = 2;
 /* The value the constructor of EcoAllocatedRecord stores for the rate list (meaning not known; the listing passes 5). */
 constexpr uint32_t kRateListStoredValue = 5u;
 
-/* 0x19810110 (thiscall on a vector of dwords, no arguments; ret 0; returns (end - begin) / 4, reading only). */
-using VectorDwordSizeFn = int32_t(CC_THISCALL *)(void *vector);
-
-/* 0x19808F00 (stdcall, three arguments: first, last, out; ret 0xC): copies the dwords of [first, last) to out and returns the
- * position after the last copied dword. */
-using CopyDwordRangeFn = int32_t *(CC_STDCALL *)(int32_t *first, int32_t *last, int32_t *out);
-
-/* 0x19808F30 (stdcall, three arguments: out, count, source; ret 0xC): writes count copies of the dword at source to out. */
-using FillDwordsFn = void(CC_STDCALL *)(int32_t *out, int32_t count, const int32_t *source);
-
-/* The inlined push_back of the listing (0x1980F204..0x1980F35A). With free room the cell is written at end and end moves on.
- * Otherwise the vector is rebuilt: its size is S (0x19810110), the new capacity is S + max(S, 1) dwords, the old elements
- * are copied to the new block with the cell after them (0x19808F00, 0x19808F30), the old block is erased (0x19805180, which
- * does nothing for dwords, so no call here) and freed, and begin, end and capacity end point into the new block. */
-void AppendCellValue(EcoPackedCellVector *cells, int32_t cell)
-{
-    if (cells->capacityEnd - cells->end >= 1) {
-        *cells->end = cell;
-        ++cells->end;
-        return;
-    }
-
-    const int32_t oldSize = reinterpret_cast<VectorDwordSizeFn>(0x19810110u)(cells);
-    /* the listing calls 0x19810110 again for the growth; it reads only, so the same value is used */
-    const int32_t growth = oldSize > 1 ? oldSize : 1;
-    const int32_t newSize = oldSize + growth;
-
-    int32_t *oldFirst = cells->begin;
-    int32_t *oldLast = cells->end;
-    int32_t *newFirst = static_cast<int32_t *>(EconomyNew(static_cast<uint32_t>(newSize < 0 ? 0 : newSize) * 4u));
-
-    int32_t *copiedEnd = reinterpret_cast<CopyDwordRangeFn>(0x19808F00u)(oldFirst, oldLast, newFirst);
-    reinterpret_cast<FillDwordsFn>(0x19808F30u)(copiedEnd, 1, &cell);
-    /* the listing then copies the empty tail [oldLast, end) to copiedEnd + 1: the end has not moved, so nothing is copied */
-    EconomyDelete(oldFirst);
-
-    cells->capacityEnd = newFirst + newSize;
-    /* the size is read before begin changes: it is the old size, so the new end is one dword past the copied elements */
-    cells->end = newFirst + oldSize + 1;
-    cells->begin = newFirst;
-}
-
 } /* namespace */
 
 /* 0x1980EFE0 (thiscall, three arguments: two not read, then the out vector (cells); ret 0xC; returns the count of cells).
@@ -79,14 +34,14 @@ void AppendCellValue(EcoPackedCellVector *cells, int32_t cell)
  *   16 bits. The sum starts at 0 for each point, as the listing's xor esi, esi is outside the cell loops, and it keeps its
  *   value over the cells of the point: the rate of a cell is the sum of all cells before it in that point's window.
  *   Cells x - 2 .. x + 1 (outer) and y - 2 .. y + 1 (inner) that slot 49 does not exclude add slot 59 with the codes 0x10,
- *   0x30, 0x20, 0x60 and 0x50, and 20 times slot 57 (a byte); each then gets a rate record (x, y, sum) from EconomyNew,
+ *   0x30, 0x20, 0x60 and 0x50, and 20 times slot 57 (a byte); each then gets a rate record (x, y, sum) from operator new,
  *   which is appended to rateList even when the allocation failed (then the null is appended).
- *   Then every rate record of rateList, in order, adds its cell (y << 16) + x to cells (AppendCellValue). The rate list is
+ *   Then every rate record of rateList, in order, adds its cell (y << 16) + x to cells (PushBack). The rate list is
  *   freed with its deleting destructor (slot 0, flag 1). The result is the count of cells: 0 when begin is null.
  * The original's exception frame (handler 0x198157F6) is not reproduced: its unwind would free the rate list if a call threw.
  * The record is read before its null test, and the rate list is used without a null test, as in the listing: a null record
  * or list faults in the original too. The rates are not read by this function; the evaluator calls are kept for their order. */
-int32_t EcoSectorStorage::CollectWindowCellsAroundKind6Points(int32_t unusedFirst, int32_t unusedSecond, EcoPackedCellVector *cells)
+int32_t EcoSectorStorage::CollectWindowCellsAroundKind6Points(int32_t unusedFirst, int32_t unusedSecond, msvc6::Vector<int32_t> *cells)
 {
     (void)unusedFirst;
     (void)unusedSecond;
@@ -136,15 +91,15 @@ int32_t EcoSectorStorage::CollectWindowCellsAroundKind6Points(int32_t unusedFirs
     for (int32_t entryIndex = 0; entryIndex < static_cast<int32_t>(rateList->zeroedFieldA); ++entryIndex) {
         const EcoRateRecord *entry = static_cast<const EcoRateRecord *>(rateList->NodeAtPosition(entryIndex));
         const uint32_t cellValue = (static_cast<uint32_t>(entry->secondValue) << 16) + static_cast<uint32_t>(entry->firstValue);
-        AppendCellValue(cells, static_cast<int32_t>(cellValue));
+        cells->PushBack(static_cast<int32_t>(cellValue)); /* 0x1980F204..0x1980F35A, inlined */
     }
 
     if (rateList != nullptr)
         delete rateList;
 
-    if (cells->begin == nullptr)
+    if (cells->first == nullptr)
         return 0;
-    return static_cast<int32_t>(cells->end - cells->begin);
+    return static_cast<int32_t>(cells->last - cells->first);
 }
 
 } /* namespace engine::economyai */

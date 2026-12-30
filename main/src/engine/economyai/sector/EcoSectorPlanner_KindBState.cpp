@@ -31,12 +31,4 @@ int32_t EcoSectorPlanner::ReadKindBNodeState(int32_t count, const EcoPlanRequest
     return registry->ReadNodeReference(nodeId);
 }
 
-/* 0x19813AA0 thunk: thiscall, two arguments, ret 8 */
-int32_t CC_THISCALL S4R_EcoSectorPlanner_ReadKindBNodeState(EcoSectorPlanner *self, int32_t count, const EcoPlanRequest *request)
-{
-    const int32_t result = self->ReadKindBNodeState(count, request);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
 } /* namespace engine::economyai */

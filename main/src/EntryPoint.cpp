@@ -19,9 +19,8 @@ void S4R_Log(const char *fmt, ...); /* GameStart.cpp */
 
 namespace {
 
-/* the bases the engine DLLs need: the rebuild reaches them by address */
+/* the base the engine DLL needs: the rebuild reaches it by address */
 constexpr ULONG_PTR kGfxEngineBase = 0x18C00000u;
-constexpr ULONG_PTR kEconomyAIBase = 0x19800000u;
 
 /* S4REBUILD_QUIET (tools\test): no message box that a test would have to confirm */
 void Fail(const char *what, DWORD error)
@@ -79,7 +78,7 @@ extern "C" int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     }
     SetCurrentDirectoryA(directory);
 
-    if (!IsAtBase("GfxEngine.dll", kGfxEngineBase) || !IsAtBase("EconomyAI.dll", kEconomyAIBase))
+    if (!IsAtBase("GfxEngine.dll", kGfxEngineBase))
         return 1;
     /* before anything opens a sound device: an audio component may load DbgHelp.dll */
     S4R_PreloadSystemDbgHelp();

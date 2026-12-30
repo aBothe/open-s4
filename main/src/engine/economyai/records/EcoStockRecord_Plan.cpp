@@ -12,7 +12,6 @@
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -68,7 +67,7 @@ bool EcoStockRecord::Execute()
     }
 
     subobject->status = 0;
-    const int32_t node = reinterpret_cast<EcoActionQueue *>(subobject)->InsertNode(
+    const int32_t node = subobject->InsertNode(
         thirdArgument, fourthArgument, fifthArgument, sixthArgument, seventhArgument);
     pendingObject = reinterpret_cast<void *>(static_cast<uintptr_t>(node));
 

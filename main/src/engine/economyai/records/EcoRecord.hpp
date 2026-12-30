@@ -10,6 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "msvc6.h"
+#include "msvc6_vector.h"
 #include "engine/economyai/support/EcoIndexPair.hpp"
 
 namespace engine {
@@ -21,9 +22,15 @@ public:
      * source into destination and gives destination its own copy of the vector. Does nothing when destination is null. */
     static void CopyConstructInto(EcoRecord *destination, const EcoRecord *source);
 
-    /* 0x19810E00 (thiscall, one argument: source; ret 4; returns this). Vector assignment with the original's three
-     * branches (fits the size, fits the capacity, reallocates). Assigning an object to itself keeps its vector. */
-    EcoRecord *AssignFrom(const EcoRecord *source);
+    /* 0x198130B0 (thiscall, no arguments; ret 0): the constructor of the planner's slot records: the vector gets the high
+     * byte of this as its allocator byte and becomes empty. The other fields are left as they are.
+     * bug of the original kept: the original pushes ecx and reads that stack slot back instead of storing a value. */
+    void ConstructEmpty();
+
+    /* 0x198108F0 (the insert of the VC6 std::vector<EcoRecord>), as both callers use it: one copy of source at the end.
+     * A full vector gets a block of size + max(size, 1) records; the old records release their entry blocks. */
+    static void Append(msvc6::Vector<EcoRecord> &records, const EcoRecord *source);
+
 
     /* 0x19810FF0 (thiscall, one argument: flags; ret 4; returns this). Releases the vector through the destructor body
      * 0x1980EA00, then deletes the object when bit 0 of flags is set (the scalar deleting destructor shape). */
@@ -47,10 +54,6 @@ static_assert(offsetof(EcoRecord, entriesBegin) == 0x40, "EcoRecord::entriesBegi
 static_assert(offsetof(EcoRecord, entriesEnd) == 0x44, "EcoRecord::entriesEnd");
 static_assert(offsetof(EcoRecord, entriesCapacityEnd) == 0x48, "EcoRecord::entriesCapacityEnd");
 static_assert(sizeof(EcoRecord) == 0x4C, "EcoRecord size");
-
-/* Hook entry points (the original calling conventions). */
-void CC_CDECL S4R_EcoRecord_CopyConstruct(EcoRecord *destination, const EcoRecord *source);
-EcoRecord *CC_THISCALL S4R_EcoRecord_AssignFrom(EcoRecord *self, const EcoRecord *source);
 
 } /* namespace economyai */
 } /* namespace engine */

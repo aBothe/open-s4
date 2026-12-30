@@ -12,7 +12,6 @@
 #include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "util/DwordVector.hpp"
 
 namespace engine::economyai {
@@ -59,7 +58,7 @@ bool EcoGoalSlots::Review()
     Update(1);
 
     if (owner->CountKind2RecordsByKey54(0x15) == 0 && owner->CountKind2RecordsByKey54(0x14) > 0) {
-        EconomyDelete(buildings.first);
+        operator delete(buildings.first);
         return true;
     }
 
@@ -80,7 +79,7 @@ bool EcoGoalSlots::Review()
                                                    static_cast<uint32_t>(record.zeroedWordA - record.zeroedWordB));
     }
 
-    EconomyDelete(buildings.first);
+    operator delete(buildings.first);
     return false;
 }
 

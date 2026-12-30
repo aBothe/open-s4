@@ -6,16 +6,14 @@
  * Notes:
  *  - The listing's EH state writes ([esp + 0x5C] and [esp + 0x60] bytes, fs:[0] handling) are not reproduced.
  *  - 0x19805180 and 0x19807E50 (no-op stubs, ret 8) are called by the listing on a vector; they have no effect.
- *  - 0x198144B0 (start) and 0x198144C0 (sample) are timers on the global object 0x19818220 (EcoPhaseTimer).
+ *  - 0x198144B0 (start) and 0x198144C0 (sample) are profiling timers whose values nothing reads; they are left out.
  *  - The function always returns false (the listing's only return sets al to 0).
  */
 #include <stdint.h>
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/records/EcoAllocatedRecord.hpp"
 #include "engine/economyai/records/EcoDemandRecord.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
-#include "engine/economyai/planning/EcoPhaseTimer.hpp"
 #include "engine/economyai/records/EcoProductionTable.hpp"
 #include "engine/economyai/records/EcoRateRecord.hpp"
 #include "engine/economyai/planning/EcoPointEntryVector.hpp"
@@ -23,7 +21,6 @@
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/support/EcoWeightedMatches.hpp"
-#include "engine/economyai/sector/EcoPackedCellVector.hpp"
 #include "game/ecosector/CEcoTripleList.hpp"
 
 namespace engine::economyai {
@@ -33,23 +30,9 @@ using game::ecosector::IAIEcoManager;
 
 namespace {
 
-/* the global phase timer object of the listing (ecx = 0x19818220) */
-constexpr uintptr_t kPhaseTimerAddress = 0x19818220u;
 constexpr int32_t kOwnedRecordTypeValue = 8;
 constexpr uint32_t kDemandSecondValue = 9;
 constexpr uint32_t kStateReset = 200;
-
-void CallPhaseTimerStart()
-{
-    /* 0x198144B0 on the global timer */
-    reinterpret_cast<EcoPhaseTimer *>(kPhaseTimerAddress)->StampLastCounter();
-}
-
-void CallPhaseTimerSample()
-{
-    /* 0x198144C0: the rebuilt EcoPhaseTimer::Sample (thiscall, no arguments) on the same global */
-    reinterpret_cast<EcoPhaseTimer *>(kPhaseTimerAddress)->Sample();
-}
 
 /* a rate record on the heap; null when the allocation fails */
 EcoRateRecord *NewRateRecord(int32_t x, int32_t y, int32_t value)
@@ -70,7 +53,7 @@ EcoAllocatedRecord *NewRateRecordList()
 bool EcoTaskRecord::Review()
 {
     /* listing 0x19806E95..0x19806ED8: the locals are cleared */
-    EcoPackedCellVector cells{};
+    msvc6::Vector<int32_t> cells{};
     EcoPointEntryVector groundEntries{}; /* [esp + 0x34] */
     EcoPointEntryVector cellEntries{};   /* [esp + 0x44] */
     uint32_t insertedTotal = 0;  /* [esp + 0x18] */
@@ -88,7 +71,7 @@ bool EcoTaskRecord::Review()
 
     /* listing 0x19806F1D..0x19806F3D: the cell list is cleared (0x19805180 is a no-op) and then filled by
      * CollectCellsAroundKind2 with the product id */
-    cells.end = cells.begin;
+    cells.last = cells.first;
     storage->CollectCellsAroundKind2(fieldKey, &cells);
 
     /* demand records for the key2C codes (listing 0x19806F3D..0x19806FBC, 0x19806FBC..0x19807034, 0x19807034..0x19807141) */
@@ -154,16 +137,16 @@ bool EcoTaskRecord::Review()
 
             /* the listing's temporary at [esp - 0x10] is a copy of the cell list; its count is clamped at zero */
             int32_t cellCount = 0;
-            if (cells.begin != nullptr) {
-                cellCount = static_cast<int32_t>(reinterpret_cast<uintptr_t>(cells.end) -
-                                                 reinterpret_cast<uintptr_t>(cells.begin)) >>
+            if (cells.first != nullptr) {
+                cellCount = static_cast<int32_t>(reinterpret_cast<uintptr_t>(cells.last) -
+                                                 reinterpret_cast<uintptr_t>(cells.first)) >>
                             2;
                 if (cellCount < 0)
                     cellCount = 0;
             }
-            int32_t *const copy = static_cast<int32_t *>(EconomyNew(static_cast<uint32_t>(cellCount) * 4u));
+            int32_t *const copy = static_cast<int32_t *>(operator new(static_cast<uint32_t>(cellCount) * 4u));
             int32_t *copyEnd = copy;
-            for (const int32_t *read = cells.begin; read != cells.end; ++read, ++copyEnd) {
+            for (const int32_t *read = cells.first; read != cells.last; ++read, ++copyEnd) {
                 if (copyEnd != nullptr)
                     *copyEnd = *read;
             }
@@ -171,7 +154,7 @@ bool EcoTaskRecord::Review()
             /* the weighted sum over the temporary (the callee frees the copy; the listing passes the four words of the
              * vector, of which the first and the last are not read) */
             const uint32_t sumWeights = EcoWeightedMatches::Sum(
-                argument, static_cast<int32_t>(packedPoint), cells.unknown00[0], copy, copyEnd,
+                argument, static_cast<int32_t>(packedPoint), cells.alloc, copy, copyEnd,
                 static_cast<uint32_t>(reinterpret_cast<uintptr_t>(copyEnd)));
 
             /* listing 0x19807275..0x198072BB: for keys 0x70 and 0x60 the value is forwarded to the kind 6 record */
@@ -205,13 +188,10 @@ bool EcoTaskRecord::Review()
         if (key == -6)
             valueForSlot = 2;
 
-        CallPhaseTimerStart();
         /* as above, the slot returns a count, which the listing keeps in the +0x34 dword */
         slotCount = storage->parent->evaluatorObject->Slot62(valueForSlot, reinterpret_cast<CEcoTripleList *>(&groundEntries));
-        CallPhaseTimerSample();
 
         ownedObject54 = NewRateRecordList();
-        CallPhaseTimerStart();
 
         /* listing 0x198073F4..0x1980747A: the loop over the entries of slot 62 */
         for (uint32_t index = 0;; ++index) {
@@ -230,16 +210,15 @@ bool EcoTaskRecord::Review()
         }
 
         /* listing 0x1980747F..0x198074B2: the copy loop of the vector is skipped (its end is its begin); the no-op stub
-         * 0x19807E50 is not called; the end is written from the begin and the timer is sampled */
+         * 0x19807E50 is not called; the end is written from the begin */
         groundEntries.end = groundEntries.begin;
-        CallPhaseTimerSample();
     }
 
     /* listing 0x198074C0..0x198074C8: the node list of the owned object is renumbered */
     ownedObject54->ownedBlock->RenumberNodes();
 
     /* listing 0x198074C2..0x198074E9: the cell list is cleared (end = begin) */
-    cells.end = cells.begin;
+    cells.last = cells.first;
 
     /* listing 0x198074E9..0x19807510: the flag at +0x5C follows the count of the first set */
     if (storedValue == 0) {
@@ -251,9 +230,9 @@ bool EcoTaskRecord::Review()
     }
 
     /* listing 0x19807510..0x1980754D: the three vector buffers are freed */
-    EconomyDelete(cells.begin);
-    EconomyDelete(groundEntries.begin);
-    EconomyDelete(cellEntries.begin);
+    operator delete(cells.first);
+    operator delete(groundEntries.begin);
+    operator delete(cellEntries.begin);
 
     return false;
 }

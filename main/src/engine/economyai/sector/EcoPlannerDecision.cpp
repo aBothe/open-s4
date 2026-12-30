@@ -11,7 +11,6 @@
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 #include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
 #include "engine/economyai/nodes/EcoOwningListNode.hpp"
-#include "engine/economyai/planning/EcoDecisionPlanner.hpp"
 #include "engine/economyai/records/EcoAllocatedRecord.hpp"
 #include "engine/economyai/records/EcoLinkedRecord.hpp"
 #include "engine/economyai/records/EcoLinkedRecordSource.hpp"
@@ -21,7 +20,6 @@
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/sector/EcoStoragePointScoring.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "game/ecosector/IAIEcoManager.hpp"
 
 namespace engine::economyai {
@@ -29,27 +27,27 @@ namespace engine::economyai {
 EcoPlannerDecision::EcoPlannerDecision(EcoSectorPlanner &plannerObject, const EcoPlanRequest *requestObject)
     : planner(plannerObject), request(requestObject), resultList(nullptr)
 {
-    /* 0x198115C3: the slot records are constructed first (ResetState, 0x198130B0, on each element in order) */
+    /* 0x198115C3: the slot records are constructed first (0x198130B0, on each element in order) */
     for (int32_t index = 0; index < kSlotRecordCount; ++index)
-        reinterpret_cast<EcoDecisionPlanner *>(&SlotRecords()[index])->ResetState();
+        SlotRecords()[index].ConstructEmpty();
 
     /* the allocator bytes are copied from a flag byte that is not set yet; nothing reads them */
     scoredRecords.alloc = 0;
     scoredRecords.first = nullptr;
     scoredRecords.last = nullptr;
     scoredRecords.end = nullptr;
-    cells.unknown00[0] = 0;
-    cells.begin = nullptr;
+    cells.alloc = 0;
+    cells.first = nullptr;
+    cells.last = nullptr;
     cells.end = nullptr;
-    cells.capacityEnd = nullptr;
     candidates.alloc = 0;
     candidates.first = nullptr;
     candidates.last = nullptr;
     candidates.end = nullptr;
-    windowCells.unknown00[0] = 0;
-    windowCells.begin = nullptr;
+    windowCells.alloc = 0;
+    windowCells.first = nullptr;
+    windowCells.last = nullptr;
     windowCells.end = nullptr;
-    windowCells.capacityEnd = nullptr;
 
     __builtin_memset(nodeBufferBytes, 0, sizeof(nodeBufferBytes));
 }
@@ -94,28 +92,28 @@ EcoOwningListNode *EcoPlannerDecision::Decide(EcoSectorPlanner &planner, int32_t
 /* 0x19812ED2..0x19813089 */
 void EcoPlannerDecision::Release()
 {
-    EconomyDelete(windowCells.begin);
-    windowCells.begin = nullptr;
+    operator delete(windowCells.first);
+    windowCells.first = nullptr;
+    windowCells.last = nullptr;
     windowCells.end = nullptr;
-    windowCells.capacityEnd = nullptr;
     /* a vector that no path fills */
-    EconomyDelete(nullptr);
+    operator delete(nullptr);
 
     EraseRecords(candidates);
-    EconomyDelete(candidates.first);
+    operator delete(candidates.first);
     /* a second vector that no path fills */
-    EconomyDelete(nullptr);
+    operator delete(nullptr);
     candidates.first = nullptr;
     candidates.last = nullptr;
     candidates.end = nullptr;
 
-    EconomyDelete(cells.begin);
-    cells.begin = nullptr;
+    operator delete(cells.first);
+    cells.first = nullptr;
+    cells.last = nullptr;
     cells.end = nullptr;
-    cells.capacityEnd = nullptr;
 
     EraseRecords(scoredRecords);
-    EconomyDelete(scoredRecords.first);
+    operator delete(scoredRecords.first);
     scoredRecords.first = nullptr;
     scoredRecords.last = nullptr;
     scoredRecords.end = nullptr;
@@ -176,7 +174,7 @@ int32_t EcoPlannerDecision::CollectCandidates(int32_t product, const SearchCentr
 
 EcoOwningListNode *EcoPlannerDecision::NewList()
 {
-    void *const block = EconomyNew(sizeof(EcoOwningListNode));
+    void *const block = operator new(sizeof(EcoOwningListNode));
     return block != nullptr ? ::new (block) EcoOwningListNode() : nullptr;
 }
 
@@ -189,7 +187,7 @@ EcoAllocatedRecord *EcoPlannerDecision::NewScoreList()
 void EcoPlannerDecision::AppendKeyNode(EcoOwningListNode *list, int32_t keyWordA, int32_t keyWordB, int32_t keyWordC,
                                        int32_t keyWordD)
 {
-    void *const block = EconomyNew(sizeof(EcoKeyNode));
+    void *const block = operator new(sizeof(EcoKeyNode));
     EcoKeyNode *node = nullptr;
     if (block != nullptr)
         node = ::new (block) EcoKeyNode(static_cast<uint32_t>(keyWordA), static_cast<uint32_t>(keyWordB),
@@ -235,13 +233,6 @@ void EcoPlannerDecision::EraseRecords(msvc6::Vector<EcoRecord> &records)
             *reinterpret_cast<msvc6::Vector<EcoIndexPair> *>(&record->vectorAllocator));
     }
     records.last = first;
-}
-
-EcoOwningListNode *CC_THISCALL S4R_EcoPlannerDecision_Decide(EcoSectorPlanner *self, int32_t kind, const EcoPlanRequest *request)
-{
-    EcoOwningListNode *const result = EcoPlannerDecision::Decide(*self, kind, request);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

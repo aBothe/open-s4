@@ -1,13 +1,13 @@
 /*
- * EcoRecord.cpp - EcoRecord of EconomyAI.dll: copy constructor (0x19810D10), operator= (0x19810E00) and the scalar deleting
- * destructor (0x19810FF0). Calls out of this range: operator new / delete (EconomyMemory.hpp) and the destructor body
- * 0x1980EA00 (EcoSectorBuffer::ReleaseBlock). The STL vector copy helpers (0x198111B0, 0x198111F0) are inlined here: same steps, same null checks.
+ * EcoRecord.cpp - EcoRecord of EconomyAI.dll: copy constructor (0x19810D10) and the scalar deleting
+ * destructor (0x19810FF0). Calls out of this range: operator new / delete and the destructor body
+ * 0x1980EA00 (EcoSectorBuffer::ReleaseBlock). The STL vector copy helpers
+ * (0x198111B0, 0x198111F0) are inlined here: same steps, same null checks.
  */
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/economyai/sector/EcoSectorBuffer.hpp"
 #include "engine/economyai/records/EcoRecord.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine {
 namespace economyai {
@@ -38,24 +38,6 @@ void ConstructEntryIfDestination(EcoIndexPair *destination, const EcoIndexPair *
     }
 }
 
-/* One element copy with no null check (the destination is known to be a block of the vector). */
-void CopyEntry(EcoIndexPair *destination, const EcoIndexPair *source)
-{
-    destination->first = source->first;
-    destination->second = source->second;
-}
-
-/* Copies the elements of [first, last) to destination, writing only when the destination exists, and returns the end of the
- * copy (the uninitialized copy step of the original). */
-EcoIndexPair *CopyRangeToIfDestination(const EcoIndexPair *first, const EcoIndexPair *last, EcoIndexPair *destination)
-{
-    EcoIndexPair *out = destination;
-    for (const EcoIndexPair *in = first; in != last; in = AdvanceEntries(const_cast<EcoIndexPair *>(in), 1), out = AdvanceEntries(out, 1)) {
-        ConstructEntryIfDestination(out, in);
-    }
-    return out;
-}
-
 } /* namespace */
 
 /* 0x19810D10 (cdecl, two arguments: destination, source; ret 0). Every field of the source is copied; the vector is copied
@@ -78,7 +60,7 @@ void EcoRecord::CopyConstructInto(EcoRecord *destination, const EcoRecord *sourc
     if (count < 0) {
         count = 0;
     }
-    EcoIndexPair *block = static_cast<EcoIndexPair *>(EconomyNew(static_cast<uint32_t>(count) * 8u));
+    EcoIndexPair *block = static_cast<EcoIndexPair *>(operator new(static_cast<uint32_t>(count) * 8u));
     destination->entriesBegin = block;
 
     EcoIndexPair *out = block;
@@ -90,69 +72,36 @@ void EcoRecord::CopyConstructInto(EcoRecord *destination, const EcoRecord *sourc
     destination->entriesCapacityEnd = out;
 }
 
-/* 0x19810E00 (thiscall, one argument: source; ret 4; returns this). */
-EcoRecord *EcoRecord::AssignFrom(const EcoRecord *source)
+/* 0x198130B0 (thiscall, ret 0): push ecx; mov eax,ecx; mov cl,[esp+3]; mov [eax+0x3C],cl; zero +0x40..+0x48 */
+void EcoRecord::ConstructEmpty()
 {
-    for (int32_t index = 0; index < 4; ++index) {
-        head[index] = source->head[index];
-    }
-    for (int32_t index = 0; index < 7; ++index) {
-        middle[index] = source->middle[index];
-    }
-    __builtin_memcpy(tail, source->tail, sizeof(tail));
-    /* the allocator byte (+0x3C) is not copied: MSVC6 vector assignment does not copy the allocator either. */
+    vectorAllocator = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+    entriesBegin = nullptr;
+    entriesEnd = nullptr;
+    entriesCapacityEnd = nullptr;
+}
 
-    if (this == source) {
-        return this;
+/* 0x198108F0 with one element at the end. Not msvc6::Vector::InsertN: that one does not destroy the old elements. */
+void EcoRecord::Append(msvc6::Vector<EcoRecord> &records, const EcoRecord *source)
+{
+    if (records.end - records.last >= 1) {
+        CopyConstructInto(records.last, source);
+        ++records.last;
+        return;
     }
-
-    const EcoIndexPair *sourceBegin = source->entriesBegin;
-    const EcoIndexPair *sourceEnd = source->entriesEnd;
-    const int32_t sourceCount = EntryCount(sourceBegin, sourceEnd);
-    const int32_t destinationSize = EntryCount(entriesBegin, entriesEnd);
-    const uint32_t sourceCountUnsigned = static_cast<uint32_t>(sourceCount);
-
-    if (sourceCountUnsigned <= static_cast<uint32_t>(destinationSize)) {
-        /* fits the current size: overwrite the first elements, end = begin + source count */
-        EcoIndexPair *out = entriesBegin;
-        for (const EcoIndexPair *in = sourceBegin; in != sourceEnd; in = AdvanceEntries(const_cast<EcoIndexPair *>(in), 1)) {
-            CopyEntry(out, in);
-            out = AdvanceEntries(out, 1);
-        }
-        entriesEnd = AdvanceEntries(entriesBegin, sourceBegin == nullptr ? 0 : sourceCount);
-        return this;
-    }
-
-    const int32_t destinationCapacity = EntryCount(entriesBegin, entriesCapacityEnd);
-    if (sourceCountUnsigned <= static_cast<uint32_t>(destinationCapacity)) {
-        /* fits the capacity: overwrite the current size, construct the rest after the old end */
-        EcoIndexPair *out = entriesBegin;
-        EcoIndexPair *splitPoint = AdvanceEntries(const_cast<EcoIndexPair *>(sourceBegin), destinationSize);
-        for (const EcoIndexPair *in = sourceBegin; in != splitPoint; in = AdvanceEntries(const_cast<EcoIndexPair *>(in), 1)) {
-            CopyEntry(out, in);
-            out = AdvanceEntries(out, 1);
-        }
-        EcoIndexPair *construct = entriesEnd;
-        for (const EcoIndexPair *in = splitPoint; in != sourceEnd; in = AdvanceEntries(const_cast<EcoIndexPair *>(in), 1)) {
-            ConstructEntryIfDestination(construct, in);
-            construct = AdvanceEntries(construct, 1);
-        }
-        entriesEnd = AdvanceEntries(entriesBegin, sourceBegin == nullptr ? 0 : sourceCount);
-        return this;
-    }
-
-    /* does not fit the capacity: release the block, allocate one for the source count (never negative), copy into it */
-    EconomyDelete(entriesBegin);
-    int32_t newCount = (sourceBegin == nullptr) ? 0 : sourceCount;
-    if (newCount < 0) {
-        newCount = 0;
-    }
-    EcoIndexPair *block = static_cast<EcoIndexPair *>(EconomyNew(static_cast<uint32_t>(newCount) * 8u));
-    entriesBegin = block;
-    EcoIndexPair *end = CopyRangeToIfDestination(sourceBegin, sourceEnd, block);
-    entriesEnd = end;
-    entriesCapacityEnd = end;
-    return this;
+    const uint32_t size = records.Size();
+    const uint32_t capacity = size + (size > 1 ? size : 1);
+    EcoRecord *const block = static_cast<EcoRecord *>(operator new(capacity * sizeof(EcoRecord)));
+    EcoRecord *out = block;
+    for (const EcoRecord *record = records.first; record != records.last; ++record)
+        CopyConstructInto(out++, record);
+    CopyConstructInto(out, source);
+    for (EcoRecord *record = records.first; record != records.last; ++record)
+        reinterpret_cast<EcoSectorBuffer *>(record)->ReleaseBlock();
+    operator delete(records.first);
+    records.first = block;
+    records.last = block + size + 1;
+    records.end = block + capacity;
 }
 
 /* 0x19810FF0 (thiscall, one argument: flags; ret 4; returns this). */
@@ -161,23 +110,9 @@ EcoRecord *EcoRecord::ScalarDeletingDestructor(uint8_t flags)
     /* the destructor body is EcoSectorBuffer::ReleaseBlock (0x1980EA00): the vector block at +0x40 and the two words after it */
     reinterpret_cast<EcoSectorBuffer *>(this)->ReleaseBlock();
     if ((flags & 1) != 0) {
-        EconomyDelete(this);
+        operator delete(this);
     }
     return this;
-}
-
-/* Hook entry points: the original calling conventions, the members above do the work. */
-void CC_CDECL S4R_EcoRecord_CopyConstruct(EcoRecord *destination, const EcoRecord *source)
-{
-    EcoRecord::CopyConstructInto(destination, source);
-    S4R_NO_TAIL_JUMP();
-}
-
-EcoRecord *CC_THISCALL S4R_EcoRecord_AssignFrom(EcoRecord *self, const EcoRecord *source)
-{
-    EcoRecord *result = self->AssignFrom(source);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace economyai */

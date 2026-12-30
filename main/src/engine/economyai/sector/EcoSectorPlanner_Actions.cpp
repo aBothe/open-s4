@@ -1,16 +1,14 @@
 /*
- * EcoPlannerActions.cpp - 0x198138A0, 0x198140D0 and 0x19813D00 of EconomyAI.dll (see the header). The exception frame of
- * 0x19813D00 is not reproduced.
+ * EcoSectorPlanner_Actions.cpp - the rating of a request (slot 1, 0x198138A0, with its helper 0x198140D0) and the step that
+ * queues a job (slot 7, 0x19813D00) of EcoSectorPlanner. The exception frame of 0x19813D00 is not reproduced.
  */
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/economyai/planning/EcoPlanRequest.hpp"
 #include "engine/economyai/records/EcoRecordTable.hpp"
 #include "engine/economyai/records/EcoTransportJob.hpp"
-#include "engine/economyai/sector/EcoPlannerActions.hpp"
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
 
 namespace engine::economyai {
@@ -55,9 +53,9 @@ uint32_t FlagWord(const EcoSectorPlanner &planner, bool flag)
 } /* namespace */
 
 /* 0x198140D0 (thiscall, four arguments; ret 0x10; returns st0 = fild of the result). No null test on the node. */
-double EcoPlannerActions::ScoreNode(EcoSectorPlanner &planner, int32_t code, int32_t nodeId, int32_t otherNodeId,
-                                    uint32_t flagWord)
+double EcoSectorPlanner::ScoreNode(int32_t code, int32_t nodeId, int32_t otherNodeId, uint32_t flagWord)
 {
+    EcoSectorPlanner &planner = *this;
     const uint8_t *const node = reinterpret_cast<const uint8_t *>(Registry(planner)->LinkedNodeOfId(nodeId));
     const int32_t value = *reinterpret_cast<const int8_t *>(node + kNodeValueOffset);
     const int32_t thirdPoint = planner.unknownAt44;
@@ -68,11 +66,10 @@ double EcoPlannerActions::ScoreNode(EcoSectorPlanner &planner, int32_t code, int
 }
 
 /* 0x198138A0 (thiscall, four arguments; ret 0x10). The constants are the doubles at 0x198162C8 (0.0) and 0x198162D0 (1.0). */
-double EcoPlannerActions::RateRequest(EcoSectorPlanner &planner, int32_t code, const EcoPlanRequest *request, int32_t unused,
-                                      int32_t unusedLast)
+double EcoSectorPlanner::ScoreAction(int32_t code, const EcoListNode *part, int32_t maximize, int32_t mode)
 {
-    static_cast<void>(unused);
-    static_cast<void>(unusedLast);
+    EcoSectorPlanner &planner = *this;
+    const EcoPlanRequest *const request = reinterpret_cast<const EcoPlanRequest *>(part);
     switch (code) {
     case 1:
         return 0.0;
@@ -81,7 +78,7 @@ double EcoPlannerActions::RateRequest(EcoSectorPlanner &planner, int32_t code, c
         int32_t first;
         int32_t second;
         ReadRowPair(planner, 0, &first, &second);
-        return ScoreNode(planner, first, nodeId, 0, FlagWord(planner, second == 0));
+        return ScoreNode(first, nodeId, 0, FlagWord(planner, second == 0));
     }
     case 5: {
         const int32_t key = request->key;
@@ -90,12 +87,12 @@ double EcoPlannerActions::RateRequest(EcoSectorPlanner &planner, int32_t code, c
         int32_t first;
         int32_t second;
         ReadRowPair(planner, key, &first, &second);
-        return ScoreNode(planner, first, nodeId, otherNodeId, FlagWord(planner, second == 0));
+        return ScoreNode(first, nodeId, otherNodeId, FlagWord(planner, second == 0));
     }
     case 6:
-        return ScoreNode(planner, request->key, request->firstValue, request->thirdValue, 1);
+        return ScoreNode(request->key, request->firstValue, request->thirdValue, 1);
     case 8:
-        return ScoreNode(planner, request->key, request->firstValue, request->firstValue, 1);
+        return ScoreNode(request->key, request->firstValue, request->firstValue, 1);
     case 9:
         return Storage(planner)->ScoreCodeAtPoints(request->key, 1, request->firstValue, request->thirdValue,
                                                    request->thirdValue, 1, request->secondValue);
@@ -108,8 +105,10 @@ double EcoPlannerActions::RateRequest(EcoSectorPlanner &planner, int32_t code, c
 }
 
 /* 0x19813D00 (thiscall, two arguments; ret 8) */
-int32_t EcoPlannerActions::QueueRequestJob(EcoSectorPlanner &planner, int32_t step, EcoPlanRequest *request)
+int32_t EcoSectorPlanner::ApplyStep(int32_t step, EcoListNode *part)
 {
+    EcoSectorPlanner &planner = *this;
+    EcoPlanRequest *const request = reinterpret_cast<EcoPlanRequest *>(part);
     if (step != 1)
         return static_cast<int32_t>(static_cast<uint32_t>(step) - 1u);
 
@@ -142,21 +141,6 @@ int32_t EcoPlannerActions::QueueRequestJob(EcoSectorPlanner &planner, int32_t st
     EcoTransportJob *const job =
         block != nullptr ? ::new (block) EcoTransportJob(request->key, 0, x, y, packedPoint, 0, 1) : nullptr;
     return Storage(planner)->AddRecord(job);
-}
-
-double CC_THISCALL S4R_EcoPlannerActions_RateRequest(EcoSectorPlanner *self, int32_t code, const EcoPlanRequest *request,
-                                                     int32_t unused, int32_t unusedLast)
-{
-    const double result = EcoPlannerActions::RateRequest(*self, code, request, unused, unusedLast);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_EcoPlannerActions_QueueRequestJob(EcoSectorPlanner *self, int32_t step, EcoPlanRequest *request)
-{
-    const int32_t result = EcoPlannerActions::QueueRequestJob(*self, step, request);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 } /* namespace engine::economyai */

@@ -3,7 +3,6 @@
  * EcoKindFourRecord.hpp). The exception frames of the listing are not reproduced.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/records/EcoKindFourRecord.hpp"
 #include "engine/economyai/records/EcoDemandRecord.hpp"
 #include "engine/economyai/records/EcoKindRules.hpp"
@@ -119,7 +118,7 @@ int32_t EcoKindFourRecord::StoreKeyTotal(int32_t unusedArgument)
     EcoProductionTable::FindNthProductIdByMatchKey(firstArgument, 0, owner->kind);
     const int32_t total = EcoStorageScoring::TotalForKey(*owner, firstArgument);
     keyTotal = total;
-    EconomyDelete(nullptr);
+    operator delete(nullptr);
     return total;
 }
 

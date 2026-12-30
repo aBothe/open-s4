@@ -5,7 +5,6 @@
 #include "msvc6.h"
 #include "engine/economyai/planning/EcoGoalPlan.hpp"
 #include "engine/economyai/records/EcoAllocatedRecord.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -17,12 +16,12 @@ EcoGoalPlan::~EcoGoalPlan()
     if (candidates != nullptr)
         delete candidates;
 
-    EconomyDelete(secondVector.begin);
+    operator delete(secondVector.begin);
     secondVector.begin = nullptr;
     secondVector.end = nullptr;
     secondVector.capacityEnd = nullptr;
 
-    EconomyDelete(firstVector.begin);
+    operator delete(firstVector.begin);
     firstVector.begin = nullptr;
     firstVector.end = nullptr;
     firstVector.capacityEnd = nullptr;

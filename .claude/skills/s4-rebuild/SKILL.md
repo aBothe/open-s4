@@ -21,8 +21,8 @@ what is rebuilt, and to port only what the DLLs still run.
 Order:
 1. Exe: classes (no exe vtables), globals and constants in the sources, runtime and imports, own executable.
 2. DLLs, smallest first. Replaced already: `VideoEngine`, `EventEngine`, `SoundEngine`, `MapAccess`, `GuiEngine2`,
-   `MapGenerator`, and `BB_Support` for the game. Left: `EconomyAI`, the rest of `GfxEngine` (which still imports from
-   `BB_Support`), `S4_BBGCClient`, `RTComp`, `Utility`.
+   `MapGenerator`, `Utility`, `EconomyAI`, and `BB_Support` for the game; `S4_BBGCClient` is dropped. Left: the rest of
+   `GfxEngine` (which still imports from `BB_Support`) and `RTComp`.
 
 Rules: saves stay compatible (where a class's new layout differs from its saved form, a load/save adapter reads and
 writes the original format; removing exe vtables matters more than identical objects), seed traces stay identical,
@@ -65,7 +65,7 @@ While editing:
    open functions; `tools\checkdllrets.py` checks the hooks.
 2. Port every function that can be reached; data and resources inside the DLL move into the sources or are read
    from the file as data.
-3. Compare with the original: seed traces (EconomyAI, MapGenerator), identical random maps and saves, screenshots
+3. Compare with the original: seed traces (simulation code), identical random maps and saves, screenshots
    for drawing.
 4. Take the DLL out: remove its `main\imports\*.def` import from the link (`build.cmd`, `CMakeLists.txt`) and call the
    replacement. Check the module list

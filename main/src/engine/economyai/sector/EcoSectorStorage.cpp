@@ -5,9 +5,7 @@
  * in the DLL (the vector insert) is called by address through the alias below.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
-#include "engine/economyai/sector/EcoPackedCellVector.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorRecord.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
@@ -17,7 +15,6 @@
 #include "engine/economyai/planning/EcoGoalPlan.hpp"
 #include "engine/economyai/planning/EcoGoalSlots.hpp"
 #include "engine/economyai/planning/EcoModeTask.hpp"
-#include "engine/economyai/planning/EcoPhaseTimer.hpp"
 #include "engine/economyai/planning/EcoTaskRecord.hpp"
 #include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/support/EcoPackedKeyList.hpp"
@@ -33,9 +30,6 @@ constexpr int32_t kStorageKindZero = 0;
 constexpr int32_t kStorageKindOne = 1;
 constexpr int32_t kStorageKindTwo = 2;
 constexpr int32_t kStorageKindFour = 4;
-
-/* 0x19810180 (thiscall on a vector, three arguments: position, count, value pointer; ret 0xC): insert of count copies */
-using VectorInsertFillFn = void(CC_THISCALL *)(void *vector, int32_t *position, uint32_t count, const int32_t *value);
 
 /* 0x19809C00-style distance of the listing: with dx and dy, the Manhattan sum when their signs differ, else the larger
  * absolute value. */
@@ -237,7 +231,7 @@ void EcoSectorStorage::ClearKind2Flags()
             static_cast<EcoModeTask *>(record)->isCollected = 0;
         record = reinterpret_cast<EcoSectorRecord *>(record->next);
     }
-    EconomyDelete(nullptr);
+    operator delete(nullptr);
 }
 
 /* 0x1980BAD0 (thiscall, one argument: the code; ret 4; returns eax). The listing's switch takes index = code - 2 (unsigned,
@@ -371,12 +365,12 @@ void EcoSectorStorage::BuildEconomySlot(int32_t arg1, int32_t arg2, int32_t arg3
 }
 
 /* 0x1980CA80 (thiscall, two arguments; ret 8; returns the count): see the header. The listing's copy loop before the erase
- * runs over [end, end) and does nothing, so it is not written. The EconomyDelete(0) at the end is the release of a null
- * temporary and is written as EconomyDelete(nullptr). */
-int32_t EcoSectorStorage::CollectCellsAroundKind2(int32_t key, EcoPackedCellVector *cells)
+ * runs over [end, end) and does nothing, so it is not written. The operator delete(0) at the end is the release of a null
+ * temporary and is written as operator delete(nullptr). */
+int32_t EcoSectorStorage::CollectCellsAroundKind2(int32_t key, msvc6::Vector<int32_t> *cells)
 {
     /* the listing erases [begin, end) first with 0x19805180, which does nothing for dword elements */
-    cells->end = cells->begin;
+    cells->last = cells->first;
 
     int32_t count = 0;
     for (int32_t index = 0; index < records->count; ++index) {
@@ -393,12 +387,12 @@ int32_t EcoSectorStorage::CollectCellsAroundKind2(int32_t key, EcoPackedCellVect
         for (int32_t xi = xCell - 2; xi < xCell + 2; ++xi) {
             for (int32_t yi = yCell - 2; yi < yCell + 2; ++yi) {
                 const int32_t cell = static_cast<int32_t>(static_cast<uint32_t>(yi) << 16) + xi;
-                reinterpret_cast<VectorInsertFillFn>(0x19810180u)(cells, cells->end, 1u, &cell);
+                cells->PushBack(cell);
             }
         }
         ++count;
     }
-    EconomyDelete(nullptr);
+    operator delete(nullptr);
     return count;
 }
 
@@ -563,13 +557,16 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
 bool EcoSectorStorage::ScanRecordsFromCursor()
 {
     ++counter;
-    GAME_VAR(EcoPhaseTimer, 0x1981A360u).StampLastCounter(); /* a timer object of the DLL */
+    /* The original stamps a profiling timer here and keeps another one (0x18 bytes, its first 16 bytes zeroed) on the heap
+     * for the time of the scan. Nothing reads them; the block is still allocated so that the heap is used as before. */
+    uint32_t *const timerBlock = static_cast<uint32_t *>(operator new(0x18));
+    if (timerBlock != nullptr) {
+        for (int32_t index = 0; index < 4; ++index)
+            const_cast<volatile uint32_t *>(timerBlock)[index] = 0;
+    }
+
     if (EcoStorageUpdate::ProcessManagerEvents(*this))
         return true;
-
-    void *temporary = EconomyNew(0x18);
-    if (temporary != nullptr)
-        temporary = static_cast<EcoPhaseTimer *>(temporary)->InitializeAndClear();
 
     if (recordCursor + 1 > records->count)
         recordCursor = 0;
@@ -619,7 +616,7 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
         }
     }
 
-    EconomyDelete(temporary);
+    operator delete(timerBlock);
     return result;
 }
 
@@ -690,7 +687,7 @@ EcoSectorStorage *EcoSectorStorage::Initialize(EcoSectorParent *parentObject, in
     parent = parentObject;
     keyAtZero = parentObject->key0C;
     parentSecondDword = parentObject->key14;
-    void *economyObjectMemory = EconomyNew(sizeof(EcoEconomyObject));
+    void *economyObjectMemory = operator new(sizeof(EcoEconomyObject));
     economyObject = economyObjectMemory != nullptr ? ::new (economyObjectMemory) EcoEconomyObject(this) : nullptr;
     AddInitialRecords();
     BuildKindSlots();
@@ -733,17 +730,17 @@ void EcoSectorStorage::BuildKindSlots()
 }
 
 /* 0x1980B680 (thiscall, ret 0):
- *   edi = records; if (edi) { 0x19802C20(edi); EconomyDelete(edi); }
- *   esi = economyObject; if (esi) { 0x19807B00(esi); EconomyDelete(esi); }
+ *   edi = records; if (edi) { 0x19802C20(edi); operator delete(edi); }
+ *   esi = economyObject; if (esi) { 0x19807B00(esi); operator delete(esi); }
  * The fields are not cleared afterwards. */
 void EcoSectorStorage::ReleaseOwnedObjects()
 {
     if (records != nullptr) {
         static_cast<EcoNodeList *>(records)->Destruct();
-        EconomyDelete(records);
+        operator delete(records);
     }
     if (economyObject != nullptr) {
-        EconomyDelete(economyObject);
+        operator delete(economyObject);
     }
 }
 

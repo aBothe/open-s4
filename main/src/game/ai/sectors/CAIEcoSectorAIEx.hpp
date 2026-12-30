@@ -15,6 +15,10 @@
 #include "msvc6.h"
 #include "game/ai/CAIEventQueue.hpp"
 
+namespace engine::economyai {
+class EcoSectorAiObject;
+}
+
 namespace game::ai::sectors {
 class CAINormalSectorAI;
 
@@ -60,7 +64,7 @@ public:
     uint32_t tick;          /* +0x0C: the AI tick (0x7D8950) when the object was made (the constructor stores it) */
     game::ai::CAIEventQueue queue; /* +0x10: the item queue (head at +0x14, items 16 bytes each at +0x1C). The body empties it and frees the block. */
     void    *ownedA;        /* +0x28: released by the body (its vtable slot 1 is called thiscall with flag 1) */
-    void    *ownedB;        /* +0x2C: run by Execute (its vtable slot 1, stdcall with the object) and released by the body (slot 0, stdcall) */
+    engine::economyai::EcoSectorAiObject *ownedB; /* +0x2C: run by Execute (StorageFinish) and deleted by the body */
 };
 }
 

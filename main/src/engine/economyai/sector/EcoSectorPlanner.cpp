@@ -1,70 +1,111 @@
 /*
- * EcoSectorPlanner.cpp - EcoSectorPlanner of EconomyAI.dll (vtable 0x19816298): constructor (0x19811490), ConfigureIndexPairs
- * (0x19811520) and the destructor body (0x19811590). The base class is EcoActionQueue. The
- * child object's interface slot 34 is a call through its table.
+ * EcoSectorPlanner.cpp - EcoSectorPlanner of EconomyAI.dll: constructor (0x19811490), ConfigureIndexPairs (0x19811520) and
+ * the virtual slots that only forward or do nothing.
  */
 #include <stdint.h>
 #include "msvc6.h"
-#include "engine/economyai/planning/EcoActionQueue.hpp"
+#include "engine/economyai/planning/EcoPlanRequest.hpp"
+#include "engine/economyai/sector/EcoPlannerDecision.hpp"
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
+#include "game/ecosector/IAIEcoManager.hpp"
 
 namespace engine {
 namespace economyai {
 
 namespace {
 
-/* Interface slot 34 (offset 0x88) of the child object: stdcall, one argument (the object); its eax is the result. */
-using EcoSectorPlannerChildSlotFn = void *(CC_STDCALL *)(void *self);
-
-/* 0x19801170 with one pair: the base class function, called on the planner. */
-void AddIndexPair(EcoSectorPlanner *self, int32_t first, int32_t second)
+/* the part of a node is read as a request: its four key words are the request's +0x0C..+0x18 */
+EcoPlanRequest *RequestOf(EcoListNode *part)
 {
-    reinterpret_cast<EcoActionQueue *>(self)->AppendAction(first, second);
+    return reinterpret_cast<EcoPlanRequest *>(part);
 }
 
 } /* namespace */
 
 /* 0x19811490 (thiscall, two arguments: context, variant; ret 8; returns this). */
-EcoSectorPlanner *EcoSectorPlanner::Construct(EcoSectorContext *contextArgument, int32_t variant)
+EcoSectorPlanner::EcoSectorPlanner(EcoSectorContext *contextArgument, int32_t variant)
 {
-    reinterpret_cast<EcoActionQueue *>(this)->Construct();
-    vtable = reinterpret_cast<void *>(kVtableAddress);
     context = contextArgument;
     childObject = contextArgument->childObject;
     valueOne = contextArgument->valueOne;
     valueThree = contextArgument->valueThree;
     valueFour = contextArgument->valueFour;
     valueTwo = contextArgument->valueTwo;
-    childResult = reinterpret_cast<EcoSectorPlannerChildSlotFn>(VFUNC(childObject, 34))(childObject);
+    childResult = reinterpret_cast<void *>(static_cast<uintptr_t>(
+        static_cast<uint32_t>(static_cast<game::ecosector::IAIEcoManager *>(childObject)->Slot34())));
     unknownAt44 = 0;
     ConfigureIndexPairs(variant);
-    return this;
 }
 
 /* 0x19811520 (thiscall, one argument: value; ret 4). The nine pairs are the original's calls, in the same order. */
 void EcoSectorPlanner::ConfigureIndexPairs(int32_t value)
 {
     configuredValue = value;
-    AddIndexPair(this, 1, 1);
-    AddIndexPair(this, 2, 2);
-    AddIndexPair(this, 4, 3);
-    AddIndexPair(this, 8, 8);
-    AddIndexPair(this, 3, 10);
-    AddIndexPair(this, 5, 4);
-    AddIndexPair(this, 6, 5);
-    AddIndexPair(this, 9, 9);
-    AddIndexPair(this, 10, 11);
+    AppendAction(1, 1);
+    AppendAction(2, 2);
+    AppendAction(4, 3);
+    AppendAction(8, 8);
+    AppendAction(3, 10);
+    AppendAction(5, 4);
+    AppendAction(6, 5);
+    AppendAction(9, 9);
+    AppendAction(10, 11);
 }
 
-/* 0x19811590 (thiscall, no arguments; ret 0): the vtable store, then the base destructor by a jump. The eax it leaves has
- * no meaning and no caller reads it: 0 here. */
-uint32_t EcoSectorPlanner::DestroyBody()
+EcoListOwner *EcoSectorPlanner::CandidatesOfAction(int32_t actionId, EcoListNode *part)
 {
-    vtable = reinterpret_cast<void *>(kVtableAddress);
-    reinterpret_cast<EcoActionQueue *>(this)->DestructBody();
+    return static_cast<EcoListOwner *>(BuildKindRecords(actionId, RequestOf(part)));
+}
+
+/* 0x19813C90 (slot 2; thiscall, ret 8): mov eax, 1; ecx = kind - 2; if ecx == 0 then eax = 2; ret 8 */
+int32_t EcoSectorPlanner::CheckAction(int32_t kind, EcoListNode *part)
+{
+    return kind == 2 ? 2 : 1;
+}
+
+EcoOwningListNode *EcoSectorPlanner::RequirementsOfAction(int32_t kind, EcoListNode *part)
+{
+    return EcoPlannerDecision::Decide(*this, kind, RequestOf(part));
+}
+
+/* 0x19813CB0 (ret 8): empty */
+void EcoSectorPlanner::VisitAction(int32_t actionId, EcoListNode *part)
+{
+}
+
+/* 0x19813CC0: xor eax, eax; ret */
+int32_t EcoSectorPlanner::UnusedSlot5()
+{
     return 0;
 }
 
-/* Hook entry points: the original calling conventions, the members above do the work. */
+/* 0x19813CD0 (ret 4): empty */
+void EcoSectorPlanner::UnusedSlot6(int32_t argument)
+{
+}
+
+/* 0x19813CF0 (ret 8): empty */
+void EcoSectorPlanner::UnusedSlot8(int32_t firstArgument, int32_t secondArgument)
+{
+}
+
+/* 0x19813A80 (slot 9; thiscall, ret 8):
+ *   eax = 0; if kind < 4 (signed) return 0; if kind <= 5 return 2; if kind == 8 return 2; return 0. */
+int32_t EcoSectorPlanner::ProbeAction(int32_t kind, EcoListNode *part)
+{
+    if (kind < 4)
+        return 0;
+    if (kind <= 5)
+        return 2;
+    if (kind == 8)
+        return 2;
+    return 0;
+}
+
+int32_t EcoSectorPlanner::ApplyAction(int32_t count, EcoListNode *part)
+{
+    return ReadKindBNodeState(count, RequestOf(part));
+}
+
 } /* namespace economyai */
 } /* namespace engine */

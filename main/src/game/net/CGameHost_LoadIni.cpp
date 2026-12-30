@@ -18,7 +18,6 @@
 #include "msvc6_crt.h"
 #include "BBSupportImports.h"
 #include "Win32Imports.h"
-#include "GameDllImports.h"
 #include "io/CFile.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/net/CGameHost.hpp"

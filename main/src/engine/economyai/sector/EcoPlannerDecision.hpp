@@ -18,8 +18,7 @@
 #include "engine/economyai/planning/EcoPlanRequest.hpp"
 #include "engine/economyai/records/EcoAllocatedRecord.hpp"
 #include "engine/economyai/records/EcoRecord.hpp"
-#include "engine/economyai/sector/EcoCellEntryVector.hpp"
-#include "engine/economyai/sector/EcoPackedCellVector.hpp"
+#include "engine/economyai/sector/EcoCellEntry.hpp"
 
 namespace engine::economyai {
 
@@ -101,16 +100,13 @@ private:
     EcoOwningListNode *resultList;
 
     msvc6::Vector<EcoRecord> scoredRecords;    /* the records taken from the slot records (kind 3) */
-    EcoCellEntryVector cells;                  /* 16-byte entries (kind 4) */
+    msvc6::Vector<EcoCellEntry> cells;         /* 16-byte entries (kind 4) */
     msvc6::Vector<EcoRecord> candidates;       /* what the evaluator's slots 7 and 8 fill */
-    EcoPackedCellVector windowCells;           /* dwords (kind 10) */
+    msvc6::Vector<int32_t> windowCells;        /* dwords (kind 10) */
 
     alignas(4) uint8_t nodeBufferBytes[kNodeBufferBytes];
     alignas(4) uint8_t slotRecordBytes[kSlotRecordCount * sizeof(EcoRecord)];
 };
-
-/* hook thunk of 0x198115A0 (thiscall, ret 8) */
-EcoOwningListNode *CC_THISCALL S4R_EcoPlannerDecision_Decide(EcoSectorPlanner *self, int32_t kind, const EcoPlanRequest *request);
 
 } /* namespace engine::economyai */
 

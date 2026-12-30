@@ -3,7 +3,6 @@
  * eco manager of the exe (owner->parent->evaluatorObject). The exception frames of the listing are not reproduced.
  */
 #include "msvc6.h"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/records/EcoKindEightRecord.hpp"
 #include "engine/economyai/records/EcoDemandRecord.hpp"
 #include "engine/economyai/planning/EcoGoalPlan.hpp"

@@ -6,7 +6,6 @@
 #include "engine/economyai/nodes/EcoNodeList.hpp"
 #include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 #include "engine/economyai/support/EcoPackedKeyList.hpp"
 
 namespace engine::economyai {
@@ -28,7 +27,7 @@ constexpr int32_t kBlockingProductSecond = 0x2F;
 EcoPackedKeyList::~EcoPackedKeyList()
 {
     end = begin;
-    EconomyDelete(begin);
+    operator delete(begin);
     begin = nullptr;
     end = nullptr;
     capacityEnd = nullptr;

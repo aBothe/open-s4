@@ -4,7 +4,6 @@
 #include "engine/economyai/records/EcoTransferRecord.hpp"
 #include "engine/economyai/nodes/EcoNodeRegistry.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
-#include "engine/economyai/support/EconomyMemory.hpp"
 
 namespace engine::economyai {
 
@@ -32,7 +31,7 @@ EcoTransferRecord::~EcoTransferRecord()
 {
     owner->parent->evaluatorObject->Slot4(static_cast<uint32_t>(value));
     pendingPoints.last = pendingPoints.first;
-    EconomyDelete(pendingPoints.first);
+    operator delete(pendingPoints.first);
     pendingPoints.first = nullptr;
     pendingPoints.last = nullptr;
     pendingPoints.end = nullptr;

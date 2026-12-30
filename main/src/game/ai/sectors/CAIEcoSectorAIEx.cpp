@@ -20,7 +20,7 @@
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "util/CTraceRing.hpp"
-#include "GameDllImports.h"
+#include "engine/economyai/sector/IAIEcoSectorAI.hpp"
 
 using game::ai::sectors::CAIEcoSectorAIEx;
 
@@ -96,9 +96,7 @@ void CAIEcoSectorAIEx::Execute()
 
     TraceBefore(this, AIRandom().counter);
 
-    void *object = this->ownedB;
-    void **vtable = *reinterpret_cast<void ***>(object);
-    reinterpret_cast<void (CC_STDCALL *)(void *)>(vtable[1])(object);
+    ownedB->StorageFinish();
 
     TraceAfter(AIRandom().counter);
 }
@@ -120,13 +118,11 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_
     tick = game::ai::CAIMain::GameTick();
     /* 0x4F7410: CEcoManager::Create (three stack arguments: the sector id, the parent, the item queue; the callee does not read ecx) */
     ownedA = game::ecosector::CEcoManager::Create(sectorId, static_cast<void *>(parent), &queue);
-    /* IAIEcoSectorAI::CreateEcoSectorAI from EconomyAI.dll (the import slot 0x5C1084, stdcall, one argument) */
-    ownedB = economyai_CreateEcoSectorAI(ownedA);
+    /* the export of EconomyAI.dll (the original's import slot 0x5C1084) */
+    ownedB = engine::economyai::IAIEcoSectorAI::CreateEcoSectorAI(static_cast<game::ecosector::IAIEcoManager *>(ownedA));
 
-    void *object = ownedB;
-    void **vtable = *reinterpret_cast<void ***>(object);
-    /* slot 4 of the object's vtable, stdcall with the object and the dword at 0x7D8940 (the callee is not known) */
-    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(vtable[4])(object, game::ai::CAIMain::SaveValue());
+    /* slot 4 with the dword at 0x7D8940 */
+    ownedB->SetValue(static_cast<int32_t>(game::ai::CAIMain::SaveValue()));
     return this;
 }
 
@@ -171,9 +167,7 @@ void CAIEcoSectorAIEx::InitPool()
 void CAIEcoSectorAIEx::DtorBody()
 {
     if (ownedB != nullptr) {
-        void *object = ownedB;
-        void **vtable = *reinterpret_cast<void ***>(object);
-        reinterpret_cast<void (CC_STDCALL *)(void *)>(vtable[0])(object);
+        delete ownedB;
         ownedB = nullptr;
     }
     if (ownedA != nullptr) {
