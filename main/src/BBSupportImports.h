@@ -1,6 +1,5 @@
 /* BB_Support.dll (Blue Byte support library: tracing, crash handling, exceptions) is not loaded: the calls of the game's code go
- * to engine::BBSupport and the exception classes of thrown/. The functions of the game's own import slots are filled by
- * engine::BBSupportImportSlots. */
+ * to engine::BBSupport and the exception classes of thrown/.*/
 #ifndef S4R_BBSUPPORT_IMPORTS_H
 #define S4R_BBSUPPORT_IMPORTS_H
 

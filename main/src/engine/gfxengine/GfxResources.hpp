@@ -1,6 +1,6 @@
 /*
  * GfxResources.hpp - GfxResources: the cursors and bitmaps of the graphics engine, read at run time from the
- * GfxEngine.dll beside S4Rebuild.exe. The file is mapped as data: none of its code or variables is used.
+ * GfxEngine.dll beside S4Rebuild.exe. The file is read as data (PeResourceFile): it is not loaded.
  */
 #ifndef S4R_ENGINE_GFXENGINE_GFXRESOURCES_HPP
 #define S4R_ENGINE_GFXENGINE_GFXRESOURCES_HPP
@@ -8,6 +8,8 @@
 #include "msvc6.h"
 
 namespace engine::gfxengine {
+
+class PeResourceFile;
 
 class GfxResources {
 public:
@@ -24,8 +26,9 @@ public:
     static HBITMAP Bitmap(uint16_t id);
 
 private:
-    /* loaded on the first use and kept; NULL (and a log line) when the file cannot be read */
-    static HMODULE Module();
+    /* read on the first use and kept; NULL (and a log line) when the file cannot be read */
+    static const PeResourceFile *File();
+    static HCURSOR CreateCursorFromFile(uint16_t id);
 };
 
 } // namespace engine::gfxengine

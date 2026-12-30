@@ -214,7 +214,7 @@ void CC_CDECL CGameStateHandler::Shutdown()
     }
     if (engine::IGfxEngine::Current()) {
         IGfxEngine *gfx = engine::IGfxEngine::Current();
-        IGfxEngine_dtor(gfx);
+        gfx->Destruct();
         game_delete(gfx);
         engine::IGfxEngine::Current() = NULL;
     }

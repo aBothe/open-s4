@@ -1,3 +1,4 @@
+# Needs the kGfxHooks table, which is gone since GfxEngine.dll is not loaded: use a build of commit ea5cc483 or earlier.
 # usage: python -I tools\test\emu\gfx_diff.py [GfxEngine.dll] [build\S4Rebuild.exe] [-n iterations] [-j workers] [-v] [0x18C..... ...]
 # Differential test of the GfxEngine.dll hooks in a CPU emulator (no game is started; needs pefile, capstone, unicorn).
 # Every kGfxHooks entry runs twice per iteration from the same random state: the original code and the rebuilt trampoline.

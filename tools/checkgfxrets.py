@@ -1,3 +1,4 @@
+# Needs the kGfxHooks table, which is gone since GfxEngine.dll is not loaded: use a build of commit ea5cc483 or earlier.
 # usage: python -I tools\checkgfxrets.py [build\S4Rebuild.exe] [GfxEngine.dll]
 # The checkrets.py of the GfxEngine.dll hooks (needs pefile, capstone): every kGfxHooks entry of the built DLL must have
 # the original's "ret N" values and its 5 expected bytes. Run it after changing GfxEngineHooks.cpp.

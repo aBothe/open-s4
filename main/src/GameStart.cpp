@@ -646,7 +646,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptLuaCommands.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
 #include "startup.hpp"
-#include "engine/BBSupportImportSlots.hpp"
 #include "game/persistence/LoadFactories.hpp"
 #include "io/OpenFileList.hpp"
 #include "game/KindIdTables.hpp"
@@ -7976,8 +7975,6 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
     if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
         code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_STACK_OVERFLOW && code != EXCEPTION_INT_DIVIDE_BY_ZERO &&
         code != 0xE06D7363 &&
-        /* an int3 inside GfxEngine's code: the wiped original code ran (S4REBUILD_GFXWIPE) */
-        !(code == EXCEPTION_BREAKPOINT && reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress) - 0x18C01000u < 0x2F03Au) &&
         /* an int3 in code wiped by S4REBUILD_WIPE ran */
         !(code == EXCEPTION_BREAKPOINT &&
           engine::ExeWipe::Contains(reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress))))
@@ -8064,7 +8061,6 @@ int S4R_RunGame(const char *gameExePath)
     game::movement::WalkKinds::RegisterBuiltin();
     game::movement::ship::CWalkingShip::RegisterKind();
     engine::audio::MiniaudioSoundEngine::Prepare();
-    engine::BBSupportImportSlots::Install();
     /* the engine DLLs that are not rebuilt; this program imports them, or WinMain has loaded them */
     S4R_EntryPoint();
     return 0;

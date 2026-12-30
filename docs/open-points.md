@@ -158,7 +158,7 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 
 ### 1.7 Engine DLLs
 
-- **GfxEngine.dll.** Hooks run in the test set; the rest is listing or emulator only
+- **Graphics engine** (`engine/gfxengine`), replaced. The test set runs it; the rest is listing or emulator only
   (`main/src/engine/gfxengine/README.md`, "Open"):
   - `GfxDevice::InitCommon` (0x18C0C5C0) is not exercised on the development machine (the other device path runs). Error
     paths, the `isNT4` surface targets and the "already initialized" return have not run.
@@ -173,14 +173,13 @@ what would settle it. "Listing only" means it was compared with the disassembly 
     a fraction.
   - `CInstallationInfo::CheckGfx34` (0x4E19A0) writes `Gfx\34.gfx` as the original does; the file was unchanged after the
     test set.
-  - `tools/checkgfxrets.py` reports 3 mismatches in 286 hooks (2026-12-30); not examined. Those shown end in a jump table,
-    which the check may not follow.
+  - `tools/checkgfxrets.py` and `tools/test/emu/gfx_diff.py` need the hook table, which is gone; they work only on a
+    build of commit ea5cc483 or earlier.
 - **EconomyAI** (`engine/economyai`), replaced. Seed traces on three maps matched the last build with the DLL
   (2026-12-30). Probably not reached: vector growth, AI object slots 2 and 3, scoring branches that only some goals take.
   SEH frames are not reproduced. Class and member names are guesses; `EcoDecisionPlanner` and `EcoSectorPlanner` may be
   one class.
 - **RTComp.dll**, replaced (`resources/logos`). Its out-of-memory and channel-count errors are not tested.
-- **BB_Support.dll:** only GfxEngine uses it.
 - **Replaced DLLs**, what the comparisons did not cover:
   - Sound (`engine/audio`): no test checks the output or the fades, and no run without a sound device was made. Voice
     chat is not provided.

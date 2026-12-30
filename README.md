@@ -126,9 +126,8 @@ The game also came with its own DLL files. State as of 2026-12-30:
 | Part of the original | State |
 |---|---|
 | `S4_Main.exe` (the game) | rewritten |
-| Events, menus and panels, map reading, random map generator, video, sound | replaced, these DLLs are no longer used |
-| `GfxEngine.dll` (graphics), `EconomyAI.dll` (economy of computer players) | partly rewritten, partly original |
-| Game Channel client, run-time compiler, screenshot writer | original |
+| Events, menus and panels, map reading, random map generator, video, sound, graphics, economy of computer players, run-time compiler, screenshot writer | replaced, these DLLs are no longer used (the cursors are still read from `GfxEngine.dll`) |
+| Game Channel client | dropped |
 
 Third-party libraries, such as the Bink video player, stay. How the figures are measured: [docs/independence.md](docs/independence.md).
 

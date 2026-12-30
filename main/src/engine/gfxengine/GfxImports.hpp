@@ -22,7 +22,8 @@ public:
     static inline void(CC_CDECL *srand)(int32_t seed);
     static inline unsigned(CC_CDECL *controlfp)(unsigned value, unsigned mask);
 
-    /* the DLLs are loaded as imports of GfxEngine.dll; false when one of the functions is missing */
+    /* before the engine object is made (GfxStaticInit::RunOnce): msvcrt.dll is loaded as an import of this program;
+     * false when one of the functions is missing */
     static bool Load();
 };
 

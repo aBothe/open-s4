@@ -33,7 +33,7 @@ public:
     static void ClearTable(GfxDevice *device);
 };
 
-/* hook entries (the original conventions), installed by GfxEngineHooks.cpp */
+/* the functions with the original conventions (entry points of the DLL) */
 void CC_THISCALL S4R_TextureBatch_SelectFirst(GfxDevice *self, int32_t index);
 void CC_THISCALL S4R_TextureBatch_SelectSecond(GfxDevice *self, uint32_t index);
 void CC_THISCALL S4R_TextureBatch_ClearTable(GfxDevice *self);

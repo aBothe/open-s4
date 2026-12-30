@@ -40,7 +40,7 @@
 #include "engine/IGfxEngine.hpp"
 using resources::CGfxManager;
 using engine::IGfxEngine;
-#include "engine/IGfxEngine.hpp"
+#include "engine/gfxengine/GfxStaticInit.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CPlayerManager.hpp"
 #include "config/CConfigManager.hpp"
@@ -133,18 +133,18 @@ static void CorrectScreenSettings()
 /* 0x4EC130 */
 bool CC_CDECL S4R_InitGfxEngine()
 {
-    if (GetGfxInterfaceVersion() != GFX_INTERFACE_VERSION) {
+    if (engine::IGfxEngine::InterfaceVersion() != GFX_INTERFACE_VERSION) {
         util::ShowMessage(util::SAppGlobals::MainWindow(), "Wrong version of gfx engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of gfx engine!");
         /* bug of the original kept: success is returned without an engine */
         return true;
     }
     CorrectScreenSettings();
-    /* the GfxEngine hooks (the constructor too) are in place before the engine object is made */
-    engine::S4R_GfxInstallRenderHooks();
+    /* the engine's imports and static data are set up before the engine object is made */
+    engine::gfxengine::GfxStaticInit::RunOnce();
     memset(&RenderConfig(), 0, sizeof(SGfxRenderConfiguration));
     void *mem      = game_new(0x28);
-    engine::IGfxEngine::Current()   = mem ? IGfxEngine_ctor(mem) : NULL;
+    engine::IGfxEngine::Current()   = mem ? engine::IGfxEngine::Construct(mem) : NULL;
     crt_controlfp(0xA031F, 0x30F031F); /* 24-bit precision, truncating, exceptions masked (as WinMain sets it) */
     engine::IGfxEngine::Current()->SetTriangleSize(0x180000);
     engine::IGfxEngine::Current()->SetCameraMode(1);
@@ -157,7 +157,7 @@ bool CC_CDECL S4R_InitGfxEngine()
     }
     IGfxEngine *engine = engine::IGfxEngine::Current();
     if (engine) {
-        IGfxEngine_dtor(engine);
+        engine->Destruct();
         util::Free(engine);
     }
     engine::IGfxEngine::Current() = NULL;
@@ -223,12 +223,10 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     cfg.flags = (cfg.flags & GraphicsFlags::Unknown40) | ::config::CConfigManager::Graphics();
     int  softwareError = 0, hardwareError = 0, objectHardwareError = 0;
     bool ok;
-    engine::S4R_GfxInstallRenderHooks();
     if (rebuild) {
         ok = engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg);
     } else {
         ok = engine::IGfxEngine::Current()->InitEngine(cfg, util::SSystemInfo::HasMMX() == 1, softwareError, hardwareError, objectHardwareError);
-        engine::S4R_GfxInstallRenderHooks();
         if (objectHardwareError == 0x1B) {
             S4R_Trace("GameStateHandler: HARDWARE OBJECTS IS DISABLED!");
             game::CGameStateHandler::ObjectHardwareUnavailable() = 1;

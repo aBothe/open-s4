@@ -11,8 +11,8 @@ triangles as the original (hardware path).
   block at a time and follows the returned address), `TextureBatch` (0x18C278C0, 0x18C27AE0), `TileTriple`
   (0x18C2BE80), `SoftwareTriangle` (0x18C2E8CB) and `Grid` (0x18C2E89A). The blocks are still transliterations of the
   original: registers as locals, the stack as `BodyState::S`, gotos for the jumps.
-- Hook: `0x18C230F0` in `GfxEngineHooks.cpp` (`HookLandscapeDraw`), 5 bytes `81 EC F0 00 00` from pefile.
-  Skippable with `S4REBUILD_SKIP=LandscapeDraw`.
+- Hook (while the DLL was loaded; the table is gone): `0x18C230F0`, `HookLandscapeDraw`, 5 bytes `81 EC F0 00 00` from pefile.
+  It was skippable with `S4REBUILD_SKIP=LandscapeDraw`.
 - Unported jump targets found and fixed this session: a range-B label at 0x18C241F9; cases for 0x18C23C28 (A),
   0x18C24C2B, 0x18C24D43, 0x18C24FEA, 0x18C24FEE, 0x18C25300, 0x18C2549A (C3); labels for 0x18C24337, 0x18C24603 (C1);
   0x18C24944, 0x18C2494B (C2). Before these fixes the draw returned `false` and the frame was black.

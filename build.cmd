@@ -85,19 +85,17 @@ exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
 rem S4Rebuild.exe, the game's process; linked as C++ so libc++ (for the XML parser) comes along.
-rem Its base 0x10000000 is below the fixed bases of the engine DLLs and above the addresses of S4_Main.exe.
+rem Its base 0x10000000 is above the addresses of S4_Main.exe.
 rem The icon and version resource (launcher\launcher.rc) holds the commit; build\generated is written by tools\compile.ps1
 :linkGame
 rem the program's own imports from MSVCRT and MSVCP60 (main\imports\*.def, src\msvc6_imports.h)
 %ZIG% dlltool -m i386 -d main\imports\msvcrt.def -l build\obj\msvcrt_game.lib || exit /b 1
 %ZIG% dlltool -m i386 -d main\imports\msvcp60.def -l build\obj\msvcp60_game.lib || exit /b 1
-rem and from the game's DLLs that are not replaced
-%ZIG% dlltool -m i386 -d main\imports\gfxengine.def -l build\obj\gfxengine_game.lib || exit /b 1
 rem LineDDA is not in Zig's gdi32 import library
 %ZIG% dlltool -m i386 -d main\imports\gdi32.def -l build\obj\gdi32_game.lib || exit /b 1
 %ZIG% rc /:auto-includes none /i build\generated /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
 %ZIG% c++ %LDFLAGS% -Wl,--subsystem,windows -Wl,--image-base=0x10000000 -o build\S4Rebuild.exe @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\launcher.res build\obj\msvcrt_game.lib build\obj\msvcp60_game.lib ^
-    build\obj\gfxengine_game.lib build\obj\gdi32_game.lib ^
+    build\obj\gdi32_game.lib ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32 -lshell32 || exit /b 1
 rem the header fields of S4_Main.exe that the linker does not set (no DEP, 1 MB stack, not large-address-aware)
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch_pe.ps1 -Path build\S4Rebuild.exe || exit /b 1

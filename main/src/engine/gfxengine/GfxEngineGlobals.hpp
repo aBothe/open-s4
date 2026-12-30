@@ -1,6 +1,6 @@
 /*
- * GfxEngineGlobals.hpp - the globals of GfxEngine.dll (image base 0x18C00000) and the original helpers that the
- * rebuilt functions call at their addresses (the boundary of the rebuild: see README.md in this folder).
+ * GfxEngineGlobals.hpp - the globals of GfxEngine.dll (image base 0x18C00000) and its helpers, as the rebuilt functions
+ * reach them; the addresses name the originals (see README.md in this folder).
  *
  * Conventions (from tools\rets.py and the prologues of the helpers):
  *   cdecl:     0x18C04390 NewSurface(bool), 0x18C0FC80 ReportError(hr, what), 0x18C10520(cfg*), 0x18C119D0(),
@@ -23,9 +23,6 @@
 #include "engine/gfxengine/GfxLayerAccess.hpp"
 
 namespace engine::gfxengine {
-
-/* the image base of GfxEngine.dll the rebuild assumes (its absolute addresses); checked when the hooks are installed */
-constexpr uintptr_t kImageBase = 0x18C00000;
 
 /* the render configuration copy of GfxEngine (InitEngine copies its cfg here; the fields are named in IGfxEngine.hpp) */
 inline engine::SGfxRenderConfiguration &RenderConfig() { return GAME_VAR(engine::SGfxRenderConfiguration, GFX_ADDR(S4R_renderConfig)); }
@@ -55,11 +52,11 @@ inline uint8_t &LayerFullRedraw() { return GfxLayerAccess::FullRedraw(); }
 inline void *s_directDraw = nullptr;   /* 0x18C40958 */
 inline void *&DirectDrawGlobal() { return s_directDraw; }
 
-/* BBSupportTracePrintF of BB_Support.dll, through GfxEngine's import slot */
+/* the trace of the engine: BBSupportTracePrintF (BB_Support.dll's in the original) */
 typedef void(CC_CDECL *GfxTraceFn)(unsigned level, const char *fmt, ...);
 #define GFX_TRACE(...) (engine::gfxengine::GfxImports::trace(1, __VA_ARGS__))
 
-/* the original helpers of GfxEngine.dll (GfxRuntime.hpp has their addresses) */
+/* the helpers of GfxEngine.dll (GfxRuntime.hpp has their addresses) */
 inline uint32_t DirectDrawCreate(void **dd) { return GfxRuntime::DirectDrawCreate(dd); }
 inline void ReportError(uint32_t hr, const char *what) { GfxRuntime::ReportError(hr, what); }
 inline GfxSurface *NewSurface(bool videoMemory) { return GfxRuntime::NewSurface(videoMemory); }
@@ -69,12 +66,6 @@ inline void *DeviceCtor(void *self) { return GfxRuntime::DeviceCtor(self); }
 inline void DeviceDtor(void *self) { GfxRuntime::DeviceDtor(self); }
 inline void DeviceCleanup(void *self) { GfxRuntime::DeviceCleanup(self); }
 inline bool DeviceRenderFrame(void *device) { return GfxRuntime::DeviceRenderFrame(device); }
-
-/* installs the hooks above into GfxEngine.dll mapped at base (GfxEngineHooks.cpp); once per process */
-bool S4R_GfxInstallHooks(unsigned char *base);
-
-/* logs what was written to the original variables that S4REBUILD_GFXWIPE filled (nothing without the wipe) */
-void S4R_GfxCheckMovedState();
 
 } /* namespace engine::gfxengine */
 

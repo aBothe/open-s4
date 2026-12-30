@@ -60,6 +60,7 @@ The CD subdirectory string (empty in the GOG exe, "S4" in Gold+) and the build t
 - The Game Channel is dropped and screenshots no longer need `Utility.dll`.
 - `EconomyAI.dll` is replaced: its classes are C++ and the program no longer loads it.
 - `RTComp.dll` is replaced by the logo compiler of the program; only GfxEngine and BB_Support are left.
+- `GfxEngine.dll` is not loaded any more; its cursors and bitmaps are read from the file, and `BB_Support.dll` is not loaded.
 <!-- notes: tools/independence_doc.py adds one line per step above this comment -->
 
 ## Rules for constants and globals
@@ -100,13 +101,12 @@ containers of the exe's STL instances are the `msvc6` templates (`msvc6::Vector<
 
 The wipe fills code that should no longer run with `int3`. For the exe it has done its job: while the exe still ran, a
 strict run (2026-12-29: `routes.ps1 -Wipe 1`, the saves of `tools/test/savegames` and tutorial 12) hit no trap and no
-function of the exe was on the allow list. It now wipes the hooked engine DLLs only.
+function of the exe was on the allow list. It wipes hooked engine DLLs only, and no DLL is hooked any more.
 
 - `S4REBUILD_WIPE=1` traps every function of the hooked DLLs that is not on the allow list; `=learn` restores a function on
   the first hit and logs it. `routes.ps1` runs in learn mode unless `-Wipe 1`.
 - `tools/dllstarts.py` writes the function starts (`engine/versions/StartsDll.inc`), `tools/wipeallow.py` the allow list
   (`engine/versions/Allow1516.inc`, one reason per function).
-- GfxEngine has its own wipe (`main/src/engine/gfxengine/README.md`).
 
 The wipe only shows what a route runs. The allow list still has rows of DLLs that are replaced by now; its entries marked
 `not rebuilt yet` in DLLs still hooked are candidates to port (the mark is mechanical, so some may be library code).
@@ -123,20 +123,20 @@ inside the DLL, "program" functions of the DLL that `S4Rebuild.exe` imports, "lo
 |---|---|---|---|---|---|---|
 | VideoEngine, EventEngine, SoundEngine, MapAccess, GuiEngine2, MapGenerator | replaced | 0 | 0 | 0 | 0 | 0 |
 | SaveGameAccess | unused | 126 | 0 | 0 | 0 | 0 |
-| BB_Support | mapped for GfxEngine | 0 | 249 | 0 | 1 | 0 |
+| BB_Support | replaced | 0 | 248 | 0 | 1 | 0 |
 | EconomyAI | replaced | 0 | 0 | 0 | 0 | 0 |
-| GfxEngine | used | 64 | 327 | 79 | 5 | 0 |
+| GfxEngine | replaced, file read | 0 | 89 | 0 | 2 | 0 |
 | S4_BBGCClient | dropped | 0 | 0 | 0 | 0 | 0 |
 | RTComp | replaced | 0 | 0 | 0 | 0 | 0 |
 | Utility | replaced | 0 | 0 | 0 | 0 | 0 |
 
 The rises above the first baseline, explained on 2026-12-30: "names" counted the imports by name that had replaced
 references to the exe's import slots (now "program"); BB_Support "open" rose when its hooks went away with its use by
-the game (it now counts as replaced); the one added GfxEngine address is the image base that the program's own `WinMain`
-checks.
+the game (it now counts as replaced); the one added GfxEngine address was the image base that the program's own `WinMain`
+checked (gone with the loading of the DLL).
 
 - **Replaced** DLLs: their exports are classes of the program (`main/src/engine`, `util`; video over `binkw32.dll`, sound over
-  miniaudio). Neither they nor `SaveGameAccess.dll` need to be present: the Romans 1 and dark test seed traces of a copy
+  miniaudio; graphics over the OpenGL backend, with `GfxEngine.dll` still present for its cursors and bitmaps). Neither they (except `GfxEngine.dll`) nor `SaveGameAccess.dll` need to be present: the Romans 1 and dark test seed traces of a copy
   of the game folder without them are identical (2026-12-30).
 - **Voice chat** is stubbed for good (decided 2026-12-30: not used). Only the original sound engine had it; its path (`S4MILES=1`, and the fallback without
   a sound device) was removed, and without a device the game now runs without sound (not tested). The ported code of the

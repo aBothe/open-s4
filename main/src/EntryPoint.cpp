@@ -2,14 +2,14 @@
  * EntryPoint.cpp - WinMain of S4Rebuild.exe, the game's process.
  *
  * Put S4Rebuild.exe next to S4_Main.exe (or next to the exe S4REBUILD_EXE names, in the same folder). The game's exe is only
- * read as data and never runs; it is not modified. WinMain checks the files and the engine DLLs, then starts the game
+ * read as data and never runs; it is not modified. WinMain checks the files, then starts the game
  * (GameStart.cpp), which parses the command line and ends the process when the game ends.
  *
  * The exe is linked like S4_Main.exe (tools\patch_pe.ps1): no DEP, no dynamic base, 1 MB stack, not large-address-aware. Its
- * base is 0x10000000: below the fixed bases of the engine DLLs, and above the addresses of S4_Main.exe, so that a stray one
- * of those does not hit this program.
+ * base is 0x10000000: above the addresses of S4_Main.exe, so that a stray one of those does not hit this program.
  *
- * The sound engine is main/src/engine/audio, on miniaudio: SoundEngine.dll and mss32.dll are not loaded.
+ * The sound engine is main/src/engine/audio, on miniaudio: SoundEngine.dll and mss32.dll are not loaded. The graphics
+ * engine is main/src/engine/gfxengine: GfxEngine.dll is not loaded, but its cursors and bitmaps are read from the file.
  */
 #include <windows.h>
 
@@ -18,9 +18,6 @@
 void S4R_Log(const char *fmt, ...); /* GameStart.cpp */
 
 namespace {
-
-/* the base the engine DLL needs: the rebuild reaches it by address */
-constexpr ULONG_PTR kGfxEngineBase = 0x18C00000u;
 
 /* S4REBUILD_QUIET (tools\test): no message box that a test would have to confirm */
 void Fail(const char *what, DWORD error)
@@ -40,19 +37,6 @@ bool Flag(const char *name, char value)
 {
     char text[4] = "";
     return GetEnvironmentVariableA(name, text, sizeof text) == 1 && text[0] == value;
-}
-
-/* whether the engine DLL, an import of this program, is at the base the rebuild reaches it by */
-bool IsAtBase(const char *name, ULONG_PTR base)
-{
-    const HMODULE module = GetModuleHandleA(name);
-    if (reinterpret_cast<ULONG_PTR>(module) == base)
-        return true;
-    char text[128];
-    wsprintfA(text, "%s was loaded at %p, not at its base %p", name, module, reinterpret_cast<void *>(base));
-    S4R_Log("%s", text);
-    Fail(text, 0);
-    return false;
 }
 
 } // namespace
@@ -78,8 +62,11 @@ extern "C" int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     }
     SetCurrentDirectoryA(directory);
 
-    if (!IsAtBase("GfxEngine.dll", kGfxEngineBase))
+    /* the cursors and bitmaps are read from it (engine/gfxengine/GfxResources) */
+    if (GetFileAttributesA("GfxEngine.dll") == INVALID_FILE_ATTRIBUTES) {
+        Fail("GfxEngine.dll is missing in the game's Exe folder.", 0);
         return 1;
+    }
     /* before anything opens a sound device: an audio component may load DbgHelp.dll */
     S4R_PreloadSystemDbgHelp();
 

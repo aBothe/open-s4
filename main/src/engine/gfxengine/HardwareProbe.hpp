@@ -36,7 +36,7 @@ public:
     static uint32_t Run(GfxDevice *dev, uint8_t *outObjectHardwarePossible, uint32_t dwordAtCfgPlusOne, HWND hwnd);
 };
 
-/* hook entry (0x18C01000, thiscall): installed by GfxEngineHooks.cpp */
+/* hook entry (0x18C01000, thiscall): the entry point of the DLL */
 uint32_t CC_THISCALL S4R_HardwareProbe_Run(GfxDevice *dev, uint8_t *outObjectHardwarePossible, uint32_t dwordAtCfgPlusOne, HWND hwnd);
 
 } /* namespace engine::gfxengine */

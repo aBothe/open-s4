@@ -1,14 +1,13 @@
 /*
  * RebuiltGfxEngine.hpp - the engine object of GfxEngine.dll, rebuilt as a class that implements engine::IGfxEngine.
  *
- * The game allocates the object (game_new(0x28), S4R_InitGfxEngine) and constructs it with IGfxEngine_ctor; the hooks
- * (GfxEngineHooks.cpp) run the rebuilt constructor in place (placement new) and the rebuilt methods below. The object
+ * The game allocates the object (game_new(0x28), S4R_InitGfxEngine) and constructs it with IGfxEngine::Construct, which runs the
+ * rebuilt constructor in place (placement new). The object
  * is the one IGfxEngine::Current() points to (g_pGfxEngine, 0xA32A08).
  *
  * IGfxEngine has no virtual functions and no data members, so the derived class has no vtable pointer and its fields
  * start at +0x00: the layout is the one of the listings (docs\InitEngine-chain.asm.txt). The methods hide the
- * IGfxEngine wrappers of the same name: a call through an IGfxEngine pointer still goes to the GfxEngine export, and
- * the export is hooked to the rebuilt method.
+ * IGfxEngine methods of the same name, which call them (IGfxEngine.cpp).
  *
  * Fields: the constructor writes +0x00, +0x04, +0x0C (-1), +0x08 (0), +0x14..+0x18 (bytes, 0), +0x1C, +0x20 (dwords, 0).
  * InitEngine and the probe write +0x15..+0x18, +0x1C, +0x20 and read +0x24. Nothing in the chain writes +0x24.
@@ -26,7 +25,7 @@ namespace engine::gfxengine {
 class RebuiltGfxEngine : public IGfxEngine {
 public:
     /* 0x18C04F80: IGfxEngine::IGfxEngine (thiscall, ret 0). Sets the fields and clears the DirectDraw global
-     * (0x18C40958) and its flag (0x18C40954). Constructed in place by the hook. */
+     * (0x18C40958) and its flag (0x18C40954). Constructed in place (IGfxEngine::Construct). */
     RebuiltGfxEngine();
 
     /* 0x18C04FD0: IGfxEngine::~IGfxEngine (exported, thiscall, ret 0). Tears the render device down (the helper 0x18C0F400,
@@ -192,7 +191,7 @@ public:
      * object). Returns this. */
     RebuiltGfxEngine &CopyAssign(const RebuiltGfxEngine &source);
 
-    /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
+    /* the object the game's pointer refers to, for IGfxEngine's methods and the other callers */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
 
     /* the fields (the layout of the listings; the size is game_new(0x28)) */

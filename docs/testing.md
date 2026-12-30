@@ -11,8 +11,7 @@ the game in the same folder; `S4REBUILD_GAMEDIR` makes the scripts use another i
 
 | Variable | What it does |
 |---|---|
-| `S4REBUILD_SKIP=name,name` | Leaves out the hooks of the engine DLLs with these names; the DLL's original code runs for them. The `kHooks` entries cannot be left out: the program calls the rebuilt functions directly. |
-| `S4REBUILD_GFXWIPE=0` | Keeps the original code of GfxEngine.dll. By default it is overwritten with `int3` after the hooks are installed (not with `S4REBUILD_SKIP`), so original code that still runs stops the game (`main/src/engine/gfxengine/README.md`). |
+| `S4REBUILD_SKIP=name,name` | Leaves out the hooks of the engine DLLs with these names (no DLL is hooked at present). The `kHooks` entries cannot be left out: the program calls the rebuilt functions directly. |
 | `S4REBUILD_TRACESEED=N` | Logs the random seed, the random counter and checksums of two map layers, of the statistics object and of the player colours every N game ticks. |
 | `S4REBUILD_TICKMS=N` | Milliseconds per game tick (the original uses 71 ms at normal speed). |
 | `S4REBUILD_LOAD=<name>` | Loads the save `Save\<name>.exe` at startup, without the menus (`loadsave.ps1 -Save <name>`). The save is read in place, so it is not copied, changed or removed. |

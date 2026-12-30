@@ -85,7 +85,7 @@ public:
     uint8_t cursor744[0x28]; /* +0x744 the cursor object of the surface 0x14C (initialized by 0x18C10340) */
 };
 
-/* hook entries (0x18C01950 and 0x18C0C5C0, thiscall): installed by GfxEngineHooks.cpp */
+/* hook entries (0x18C01950 and 0x18C0C5C0, thiscall): the entry points of the DLL */
 uint32_t CC_THISCALL S4R_GfxDevice_CreateSoftware(GfxDevice *self, bool fullscreen, void *hwnd);
 bool CC_THISCALL S4R_GfxDevice_InitCommon(GfxDevice *self);
 bool CC_THISCALL S4R_GfxDevice_CreateRenderDevice(GfxDevice *self);

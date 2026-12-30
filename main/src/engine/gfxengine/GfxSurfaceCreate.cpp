@@ -112,12 +112,4 @@ long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned width, u
     void **out = (void **)((unsigned char *)self + 4); /* the engine stores the surface at this+4 */
     return CallCreateSurface(ddObj, out);
 }
-
-/* installs the GfxEngine render path hooks (GfxEngineHooks.cpp) once GfxEngine.dll is loaded, before InitEngine runs */
-void S4R_GfxInstallRenderHooks()
-{
-    HMODULE gfx = GetModuleHandleA("GfxEngine.dll");
-    if (gfx)
-        engine::gfxengine::S4R_GfxInstallHooks((unsigned char *)gfx);
-}
 }

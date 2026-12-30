@@ -45,7 +45,6 @@ namespace game::savegame {}
 namespace game::animals {}
 namespace game::movement {}
 namespace game::roles {}
-namespace engine { void S4R_GfxInstallRenderHooks(); }
 
 #include "msvc6.h"
 #include "msvc6_heap.h"

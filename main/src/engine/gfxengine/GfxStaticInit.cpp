@@ -5,6 +5,7 @@
 #include "engine/gfxengine/DdBltFx.hpp"
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/GfxGlobalSetters.hpp"
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 #include "engine/gfxengine/GfxTable40ED8.hpp"
 #include "engine/gfxengine/LandscapeColourRamps.hpp"
@@ -16,6 +17,17 @@
 #include "engine/gfxengine/TileTransitionTable.hpp"
 
 namespace engine::gfxengine {
+
+void GfxStaticInit::RunOnce()
+{
+    static bool done = false;
+    if (done)
+        return;
+    done = true;
+    if (!GfxImports::Load())
+        S4R_Log("GfxEngine: an import of GfxImports is missing");
+    Run();
+}
 
 void GfxStaticInit::Run()
 {

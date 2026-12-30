@@ -1,6 +1,6 @@
 /*
  * Draw.cpp - the landscape draw function of GfxEngine.dll (original entry 0x18C230F0, cdecl, two stack arguments, returns
- * bool in al), hooked in GfxEngineHooks.cpp. Its parts:
+ * bool in al), called by RenderFrame. Its parts:
  *   Draw::Prologue    0x18C230F0..0x18C231A5   globals copy, float constant, device gate
  *   Draw::SetupView   0x18C231A5..0x18C234EE   view math, dirty rectangles, the self-blit of the landscape surface
  *   Draw::Run         the whole function: the two above, the surface call (0x18C23529..0x18C2354B, non-Direct3D path

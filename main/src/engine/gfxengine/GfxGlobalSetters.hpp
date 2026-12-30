@@ -53,7 +53,7 @@ private:
     static uint32_t ProductLow32(float a, float b);
 };
 
-/* hook entries (the original conventions), installed by GfxEngineHooks.cpp */
+/* the functions with the original conventions (entry points of the DLL) */
 void CC_CDECL S4R_GfxGlobalSetters_Scaled3AF40();
 void CC_CDECL S4R_GfxGlobalSetters_Scaled40B80();
 void CC_CDECL S4R_GfxGlobalSetters_Scaled40EA4();

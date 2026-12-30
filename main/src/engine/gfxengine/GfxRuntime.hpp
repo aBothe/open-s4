@@ -1,7 +1,7 @@
 /*
  * GfxRuntime.hpp - GfxRuntime: the runtime helpers of GfxEngine.dll (its error report, its C++ heap, DirectDrawCreate
- * and the device's lifetime functions). The heap and DirectDrawCreate go through the DLL's import table, as its
- * one-jump stubs do. The free functions of GfxEngineGlobals.hpp forward to these members.
+ * and the device's lifetime functions). The heap is msvcrt's, as the DLL's was, and DirectDrawCreate is the
+ * program's backend (GfxImports). The free functions of GfxEngineGlobals.hpp forward to these members.
  */
 #ifndef S4R_ENGINE_GFXENGINE_GFXRUNTIME_HPP
 #define S4R_ENGINE_GFXENGINE_GFXRUNTIME_HPP

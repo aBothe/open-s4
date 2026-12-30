@@ -23,7 +23,6 @@
  */
 #include "engine/ExeFile.hpp"
 #include "game/info/CInstallationInfo.hpp"
-#include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "s4.h"
 #include "startup.hpp"
 #include "util/SAppGlobals.hpp"
@@ -257,7 +256,6 @@ static int WinMainTryBody(HINSTANCE hInstance)
     DeleteFileA("Crashinfo.txt");
     if (util::SAppGlobals::InstanceMutex())
         CloseHandle(util::SAppGlobals::InstanceMutex());
-    engine::gfxengine::S4R_GfxCheckMovedState();
     S4R_Log("main loop left, normal exit");
     return (int)msg.wParam;
 }

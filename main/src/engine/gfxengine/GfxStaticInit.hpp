@@ -11,6 +11,9 @@ public:
     /* every object the 21 initializers write. The DLL's own initializers write the DLL's copies; the rebuild's objects
      * live in C++ (GfxVariables.hpp), so the hook install calls this. */
     static void Run();
+
+    /* once, before the engine object is made: the imports of GfxImports, then Run (what the loading of the DLL did) */
+    static void RunOnce();
 };
 
 } /* namespace engine::gfxengine */

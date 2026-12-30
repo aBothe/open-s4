@@ -114,15 +114,15 @@
  "GfxEngine": {
   "imports": 86,
   "functions": 323,
-  "hooked": 286,
-  "open": 64,
+  "hooked": 0,
+  "open": 0,
   "data": 531634,
   "resources": 16976,
-  "addresses": 324,
+  "addresses": 89,
   "slots": 0,
   "names": 0,
-  "program": 79,
-  "loads": 5,
+  "program": 0,
+  "loads": 2,
   "calls": 0
  },
  "S4_BBGCClient": {

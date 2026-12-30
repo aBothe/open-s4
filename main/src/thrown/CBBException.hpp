@@ -1,7 +1,7 @@
 /*
  * CBBException.hpp - the base of the exceptions of the game (BB_Support.dll in the original, vtable 0x180051D0): the object is
  * its vtable pointer only. A catch clause matches it by its decorated name, ".?AVCBBException@@", so it stays in the global
- * namespace. Its vtable is also what the game's import of ??_7CBBException holds (engine::BBSupportImportSlots).
+ * namespace.
  */
 #ifndef S4R_THROWN_CBBEXCEPTION_HPP
 #define S4R_THROWN_CBBEXCEPTION_HPP
