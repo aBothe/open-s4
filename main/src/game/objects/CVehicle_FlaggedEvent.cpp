@@ -63,7 +63,7 @@ void CVehicle::FlaggedEvent(uint32_t targetObjectId, uint32_t packedPosition)
         sendResult = static_cast<uint32_t>(logic->effects->CallPlaceResourceEntry(0x17, 0, static_cast<int32_t>(x), static_cast<int32_t>(x), 1, 0, 1));
     } else {
         const uint32_t ownPos = *reinterpret_cast<const uint32_t *>(&pos);
-        sendResult = reinterpret_cast<SendSix>(VFUNC(sender, 6))(sender, info->arg3C, ownPos, packedPosition, 1u, 0u, 0u);
+        sendResult = static_cast<uint32_t>(logic->effects->FillFreeHeadSpan(info->arg3C, ownPos, packedPosition, 1u, 0u, 0u));
     }
     const uint32_t next = sendResult + 1u; /* the original's ebx + 1 */
 

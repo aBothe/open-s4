@@ -15,7 +15,6 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/roles/SettlerRoleId.hpp"
-#include "WrapperTrace.hpp"
 
 /* CSlaveRole.cpp */
 
@@ -193,9 +192,6 @@ public:
        Named Call<Name> because SpiralStep is the rebuilt body of this slot. Not overridden in the vtables of the slave role. */
     uint8_t CallSpiralStep(game::simulation::ObjectBase *settler)
     {
-        S4R_COUNT_WRAPPER(CSlaveRole_SpiralStep);
-        if (S4R_WRAPPER_VIRTUAL(CSlaveRole_SpiralStep))
-            return static_cast<uint8_t>(VirtualSlot33(settler));
         return SpiralStep(settler);
     }
 

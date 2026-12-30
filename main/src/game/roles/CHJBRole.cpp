@@ -112,9 +112,9 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
 {
     if (pendingJob != 0) {
         pendingJob = 0;
-        const uint32_t pendingResult = ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
+        VirtualLogicStep(settler);
         if (state != 0x1B)
-            return pendingResult;
+            return 0; /* the result of slot 7 is discarded by every caller */
     }
 
     const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
@@ -162,7 +162,8 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
         const int32_t position = ChoosePosition(settler);
         settler->CallSetPosAndRegister(position);
         SendHjbPosition(settler);
-        return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(secondBase, 4))(secondBase, settler);
+        secondBase->VirtualSlot4(settler);
+        return 0;
     }
 
     if (settler->HasFlag(game::simulation::ObjectFlags::Bit22 | game::simulation::ObjectFlags::Stunned)) {

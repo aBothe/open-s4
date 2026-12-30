@@ -16,6 +16,9 @@
  */
 
 /* game/objects/ObjectBase_Events.cpp - see ObjectBase.hpp. */
+#include "game/objects/ObjectKind.hpp"
+#include "game/objects/IFlyingEntity.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -29,15 +32,19 @@ namespace game::simulation {
 #define EVENT_VECTOR_OFFSET    0x34                  /* the vector of MovingEntity, CBuilding and CPile (not part of ObjectBase) */
 #define ENTITY_SLOT_HANDLE_EVENT 27                  /* the virtual slot that takes an event (the entity's default is a no-op, 0x40D740) */
 
-/* 0x454700 (thiscall on this, one argument: the object index; ret 4; not virtual). The original reads the object of the index
-   from the table (no null check: a null object is called through its vtable, an access violation), then passes this object's
-   id word (+0x08, zero-extended) to its virtual slot 29 (0x74, thiscall, one argument; the callee cleans it). The result is
-   eax of that call, which the original leaves in eax. */
+/* 0x454700 (thiscall on this, one argument: the object index; ret 4; not virtual). The object of the index (no null check, as
+   the original) gets this object's id word (+0x08, zero-extended) through its virtual slot 29. A building appends the id to its
+   list, a flying entity to its walkers; the callers in the sources pass a building. No other class has a slot 29 that takes
+   an argument (the original would break its stack), so nothing is done for one. The callers discard the result. */
 uint32_t ObjectBase::GiveOwnIdTo(uint32_t objectIndex)
 {
     ObjectBase *target = game::simulation::CObjectList::Instance()[objectIndex];
     const uint32_t ownId = static_cast<uint32_t>(id);
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(ObjectBase *, uint32_t)>(VFUNC(target, 29))(target, ownId);
+    if (target->kind == ObjectKind::FlyingEntity)
+        static_cast<IFlyingEntity *>(target)->NotifyWalkers(ownId);
+    else if (target->kind == ObjectKind::Building)
+        static_cast<CBuilding *>(target)->AppendIdNode(static_cast<int32_t>(ownId));
+    return 0;
 }
 
 /* 0x470CD0: while an event is waiting, the first one is copied and taken off (the others move up), bit 31 of field14 is

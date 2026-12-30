@@ -618,8 +618,7 @@ void CC_STDCALL CFogging::WriteState(void *stream)
             STREAM_WRITE_BYTES(stream, rec, 0x10);
         }
     }
-    /* kept as the raw slot call: the member form schedules the flag load before the vptr load (asmcmp diff) */
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 5))(stream, (uint32_t)unknownFlag4D);
+    STREAM_WRITE_DWORD_5(stream, (uint32_t)unknownFlag4D);
     STREAM_WRITE_DWORD_6(stream, 0x6EABCBFFu);
 }
 

@@ -9,6 +9,7 @@
    Also here: ReleaseBuildingObjects (0x4347D0), TryReservePlace (0x433180), ReleaseIdToSettler (0x4335C0) and ApproachSettler
    (0x432430), the members called by the raw address before.
    Not rebuilt yet (original code): 0x432CA0 (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
+#include "game/roles/ISettlerRole.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
 #include "CFutureEvents.hpp"
 #include "game/map/TileRecord.hpp"
@@ -188,13 +189,13 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     field188 = 0;
 
     /* the vector at +0x198 (begin at +0x19C, end at +0x1A0): emptied */
-    S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(reinterpret_cast<uint8_t *>(this) + 0x198),
+    S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(&ctorFlag),
                                    reinterpret_cast<uint16_t *>(buffer19C),
                                    reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(buffer19CEnd)));
     buffer19CEnd = static_cast<int32_t>(reinterpret_cast<uintptr_t>(buffer19C));
 
     /* the id list at +0x1A8 (begin +0x1AC, end +0x1B0): emptied the same way */
-    uint8_t *const idVector = reinterpret_cast<uint8_t *>(this) + 0x1A8;
+    uint8_t *const idVector = &ctorFlag2;
     S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(idVector), idsBegin, idsEnd);
     idsEnd = idsBegin;
 
@@ -444,8 +445,8 @@ void CMilitaryBuildingRole::Slot29(game::simulation::ObjectBase *obj)
         if (id == 0)
             continue;
         game::simulation::ObjectBase *target = CObjectList::Instance()[id];
-        void *child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
-        ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
+        game::roles::ISettlerRole *child = static_cast<game::simulation::CSettler *>(target)->role;
+        child->VirtualSetWord20(0);
         target->RemoveFlag(ObjectFlags::Visible);
         static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);
         idsBegin[i] = 0;
@@ -1184,8 +1185,8 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField182Target(uintpt
     jobs[9].counter = 0;
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[id];
     target->RemoveFlag(ObjectFlags::Visible);
-    void *const child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
-    ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
+    game::roles::ISettlerRole *const child = static_cast<game::simulation::CSettler *>(target)->role;
+    child->VirtualSetWord20(0);
     /* CMapObjectMgr::Kill (thiscall on the manager at 0xA32A2C; the id and 0) */
     static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);
 }
@@ -1248,8 +1249,8 @@ void game::roles::buildings::CMilitaryBuildingRole::AssignField182Target(game::s
     const uint16_t found = static_cast<uint16_t>(game::simulation::CSettlers::Instance().CreateDoorSettler(x, y, player));
     targetSettlerId = found;
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[found];
-    void *const role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(role, 12))(role, static_cast<uint32_t>(ownerId));
+    game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(target)->role;
+    role->VirtualSetWord20(static_cast<uint32_t>(ownerId));
     /* the flags are read after the virtual call, as the original does */
     if (flag == 0) {
         target->AddFlag(ObjectFlags::Bit16);
@@ -1319,7 +1320,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField184Target(uint8_
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[garrisonSettlerId];
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
     target->CallUnregisterAndHold();
-    ((void (CC_THISCALL *)(void *))VFUNC(target, 26))(target);
+    target->DiscardEvents();
     target->UnregisterFromLogicUpdate();
     game::roles::GoalTable::SendOwnGoal(target);
     target->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
@@ -1544,7 +1545,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
                 break;
             }
         }
-        ((void (CC_THISCALL *)(void *))VFUNC(obj, 26))(obj);
+        obj->DiscardEvents();
         obj->UnregisterFromLogicUpdate();
         obj->RemoveFlag(ObjectFlags::ClassMask | ObjectFlags::Bit17);
         obj->AddFlag(game::simulation::ClassValue(game::simulation::ObjectClass::Garrison) | ObjectFlags::Visible | ObjectFlags::Bit16);
@@ -1648,7 +1649,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseIdToSettler(game::sim
     game::simulation::ObjectBase *const settler = game::simulation::CObjectList::Instance()[id];
     /* the byte table at 0x72E0B4 (no name yet) gives the class of the settler's type; it goes to the low nibble of the flags */
     const uint32_t cls = game::simulation::TypeByteTable::Entries()[settler->type];
-    ((void (CC_THISCALL *)(void *))VFUNC(settler, 26))(settler);
+    settler->DiscardEvents();
     settler->UnregisterFromLogicUpdate();
     settler->RemoveFlag(ObjectFlags::ClassMask);
     settler->AddFlag(static_cast<ObjectFlags>(cls) | ObjectFlags::Bit16 | ObjectFlags::Bit17);

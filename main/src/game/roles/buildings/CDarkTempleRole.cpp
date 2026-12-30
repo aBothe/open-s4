@@ -9,6 +9,7 @@
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
    and the callee 0x42A660 (called by its address).
    Also rebuilt: 0x42EFF0 (CurseEnemies) and 0x42F360 (SpawnCurseSparks). */
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/roles/buildings/DarkTempleTables.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/CDarkTribe.hpp"
@@ -356,13 +357,13 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
             continue;
         }
         game::simulation::ObjectBase *victim = CObjectList::Instance()[id];
-        if (victim == nullptr || (*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(victim) + 4) & 0x20000000u) != 0 ||
+        if (victim == nullptr || (static_cast<uint32_t>(victim->serial) & 0x20000000u) != 0 ||
             (mask & static_cast<uint32_t>(static_cast<int32_t>(1u << victim->Player()) >> 1)) == 0) {
             size = game::map::Landscape::Get().Size();
             continue;
         }
-        const uint8_t kind = *(reinterpret_cast<const uint8_t *>(victim) + 0x0A);
-        if ((kind != 1 && kind != 4) || (*(reinterpret_cast<const uint8_t *>(victim) + 0x14) & 0x0F) == 0) {
+        const uint8_t kind = static_cast<uint8_t>(victim->kind);
+        if ((kind != 1 && kind != 4) || (static_cast<uint32_t>(victim->flags) & 0x0F) == 0) {
             size = game::map::Landscape::Get().Size();
             continue;
         }
@@ -681,7 +682,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::NotifyOwnerSettlers(game::simu
             if (hits >= 3)
                 return eax;
         }
-        id = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(target) + 0x2A);
+        id = static_cast<const game::simulation::IAnimatedEntity *>(target)->nextInList;
     } while (id != 0);
     return eax;
 }

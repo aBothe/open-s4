@@ -9,6 +9,7 @@
  * CAIScripting.cpp - the slots of CAIScripting (vtable 0x5F6F78) that are rebuilt: 0 (registration of the Lua library
  * "AI"), 1 and 2 (no-ops) and 3 (a checksum of a memory stream).
  */
+#include "config/CConfigManager.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/ai/CAIScripting.hpp"
@@ -427,8 +428,7 @@ uint32_t CAIScripting::DarkTribeUseDarkGardeners()
 uint32_t CAIScripting::DbgSaveCfgVars()
 {
     ::config::CConfigManager *config = S4R_GetConfig();
-    return ((uint32_t (CC_THISCALL *)(void *, const char *, const char *))VFUNC(config, 9))(
-        config, "AI", "Log\\AICfgVars.txt");
+    return static_cast<uint32_t>(config->Save("AI", "Log\\AICfgVars.txt"));
 }
 
 /* 0x50F960 (guess name; cdecl, six stack arguments, plain ret): the numbers of the arguments a, a+1 and a+2 come from

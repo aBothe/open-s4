@@ -13,6 +13,8 @@
  */
 
 /* game/ai/taskforce/CAITaskForceSquad.cpp - the squad task force's counters and member removal */
+#include "game/movement/CWalking.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/map/NeighbourStrides.hpp"
 #include "game/objects/CastEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -118,10 +120,10 @@ uint32_t CAITaskForceEx::MemberValue(uint32_t memberId)
     void *const cast = game::simulation::CastEntity(object, game::simulation::CastTarget::MovingEntity);
     if (cast == nullptr)
         return 0;
-    void *const sub = *reinterpret_cast<void *const *>(static_cast<uint8_t *>(cast) + 0x54);
+    game::movement::CWalking *const sub = static_cast<game::simulation::MovingEntity *>(cast)->walker;
     if (sub == nullptr)
         return 0;
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(sub, 13))(sub, 0u);
+    return static_cast<uint32_t>(sub->Priority(0));
 }
 
 /* 0x516650 (thiscall, three stack arguments, ret 0xC): the object flags, the slot 11 call with -1, the state reset and a

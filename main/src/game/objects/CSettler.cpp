@@ -578,9 +578,9 @@ void CSettler::SetGoal(game::tasks::EntityTaskList *goal, unsigned word)
 /* 0x454720 (thiscall, two stack arguments: the kind and the value; ret 8; virtual slot 17). See CSettler.hpp. */
 int32_t CSettler::ReleaseKindFlag(int roleKind, int value)
 {
-    const uint32_t answer = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(role, 20))(role, roleKind, value);
+    role->VirtualSetByKind(roleKind, value);
     if (roleKind != 0)
-        return static_cast<int32_t>(answer);
+        return 0; /* the only caller, the void slot 17, discards the result */
     if (value > 0)
         AddFlag(ObjectFlags::Bit5);
     else

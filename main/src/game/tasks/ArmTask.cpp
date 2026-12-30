@@ -97,8 +97,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     chosen->SetFlag12A(0);
 
     CEntityEvent task(0x11, 0x0D, 0, t->point4C, 0);
-    void **vtbl = *reinterpret_cast<void ***>(chosen);
-    ((void (CC_THISCALL *)(void *, CEntityEvent *))vtbl[20])(chosen, &task);
+    chosen->ReceiveEvent(&task);
 
     SetFlag13D(chosen, flag);
     return true;

@@ -87,8 +87,7 @@ void CEyeCatcherRole::Slot6(game::simulation::ObjectBase *object)
 {
     RoleBaseInit(this, object);                                   /* 0x42A160 */
     if (object->HasFlag(ObjectFlags::Selected)) {
-        void **vt = *reinterpret_cast<void ***>(this);
-        ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, object, 0);
+        VirtualSlot22(object, 0);
     }
 }
 

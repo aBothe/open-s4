@@ -16,7 +16,6 @@
 #include <stddef.h>
 #include "msvc6.h"
 #include "msvc6_string.h"
-#include "WrapperTrace.hpp"
 
 class CRandomMaps final {
 public:
@@ -144,70 +143,57 @@ public:
     /* Body of slot 12 (0x4F26F0): out = "<" + name + ">", where a null or empty name becomes "random map". */
     static void WrapNameInBracketsText(msvc6::MsvcString *out, const char *name);
 
-    /* ---- the callers' wrappers: each one counts the call (WrapperTrace.hpp) and calls the virtual slot of the same number ---- */
+    /* ---- the callers' names of the slots ---- */
     void CallInit(void *params)
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_Init);
         Init(params);
     }
     void CallReleaseOwned()
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_ReleaseOwned);
         ReleaseOwned();
     }
     bool CallRunGenerator()
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_RunGenerator);
         return RunGenerator();
     }
     uint32_t CallReturnDword10()
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_ReturnDword10);
         return ReturnDword10();
     }
     uint8_t CallForwardToSlot5(void *a, const void *s)
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_ForwardToSlot5);
         return static_cast<uint8_t>(ForwardToSlot5(a, s));
     }
     bool CallParseSettings(Settings *out, const char *name)
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_ParseSettings);
         return ParseSettings(out, name);
     }
     void CallEncodeSettings(const Settings *s, char *out)
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_EncodeSettings);
         EncodeSettings(s, out);
     }
     uint8_t CallSlot8(const void *s, uint32_t b)
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_Slot8);
         return static_cast<uint8_t>(Slot8(s, b));
     }
     bool CallParseMapName(const char *s, msvc6::MsvcString *out)
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_ParseMapName);
         return ParseMapName(s, out);
     }
     void CallFormatSettingsName(msvc6::MsvcString *out, const Settings *s)
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_FormatSettingsName);
         FormatSettingsName(out, s);
     }
     void CallResolveMapName(msvc6::MsvcString *s)
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_ResolveMapName);
         ResolveMapName(s);
     }
     uint32_t CallReturnDword0CIfFlag04()
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_ReturnDword0CIfFlag04);
         return ReturnDword0CIfFlag04();
     }
     uint32_t CallReturnDword08Plus0xC4IfFlag04()
     {
-        S4R_COUNT_WRAPPER(CRandomMaps_ReturnDword08Plus0xC4IfFlag04);
         return ReturnDword08Plus0xC4IfFlag04();
     }
 

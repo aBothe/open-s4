@@ -137,7 +137,7 @@ void CPriestRole::DestroyBody()
         if (target != nullptr
             && (target->kind == game::simulation::ObjectKind::Vehicle || target->kind == game::simulation::ObjectKind::VehicleAlt)) {
             /* the target's virtual slot 31 (0x7C) with the settler's id, thiscall; the callee cleans its argument */
-            static_cast<game::simulation::CVehicle *>(target)->CallNoOpSlot31(settler->id);
+            static_cast<game::simulation::CVehicle *>(target)->VirtualSlot31(settler->id);
         }
     }
 
@@ -238,10 +238,8 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
     }
 
     if ((flags & 0x10000000u) != 0) {
-        void *net = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x20);
         const uint32_t packed = (((static_cast<uint32_t>(x) << 8) | static_cast<uint32_t>(spell)) << 8) | static_cast<uint32_t>(player);
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))VFUNC(net, 3))(
-            net, 3, 0xC, id, packed, (flags << 16) | static_cast<uint32_t>(y));
+        game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::Slot3, 0xC, id, packed, (flags << 16) | static_cast<uint32_t>(y));
     } else {
         int32_t tableValue = ::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellRadii)[race][spell + 2];
         if (tableValue < 0)
@@ -535,7 +533,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
     case PRIEST_STATE_OBJECT: {
         /* 0x452436: the object of the role (word at +0x20) is told the settler's id (slot 32); the target is cleared */
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_STATE))(target, (int)settler->id);
+        static_cast<game::simulation::CVehicle *>(target)->VirtualSlot32(settler->id);
         selectedSpell = -1;
         return;
     }
@@ -599,7 +597,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         const game::RaceKind kind = settler->Race();
         uint8_t *entry = GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        int result = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, 1, (int)settler->id);
+        int result = static_cast<int>(static_cast<game::simulation::CVehicle *>(target)->VirtualSlot35(1u, settler->id));
         bool ok = result != 0 && target->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
         if (!ok) {
             settler->AddFlag(ObjectFlags::SettlerGoal);
@@ -611,7 +609,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
         if ((int)(settler->Player()) == game::CPlayerManager::LocalPlayer())
             game::CInputProcessor::Instance().RemoveId((int)settler->id);
-        ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
+        static_cast<game::simulation::CVehicle *>(target)->VirtualAppendOwnIdNode(settler->id);
         settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
         NotifyManagerSlot7((int)settler->id);
         NotifyGui(0x12, settler->Player(), (int)settler->id, (int)targetId);

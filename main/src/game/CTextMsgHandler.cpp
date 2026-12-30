@@ -168,7 +168,7 @@ unsigned CTextMsgHandler::LowestFlag(unsigned v)
 bool CTextMsgHandler::Classify(const char *key, int *cls)
 {
     CConfigManager *cfg = config::CConfigManager::Current();
-    if (!((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(cfg, 11))(cfg, CfgSection(), key))
+    if (!cfg->HasKey(CfgSection(), key))
         return false;
     int v = cfg->GetInt(CfgSection(), key, 0);
     if (cls) {

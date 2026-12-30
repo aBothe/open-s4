@@ -569,7 +569,7 @@ void CTradingBuildingRole::Slot6(game::simulation::CBuilding *building)
         if (rec[5] == 1) {
             pile->RemoveFlag(game::simulation::ObjectFlags::Visible);
         }
-        InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x260, pileEnd, pileIndex);
+        InsertOneWord(&pileIdsAlloc, pileEnd, pileIndex);
     }
 
     /* the building's point: the test offsets of the footprint (+0x2A, +0x2B) from the cell */
@@ -2442,7 +2442,7 @@ void CTradingBuildingRole::AddCounterToTable180(uint32_t pileId, uint32_t index,
     game::simulation::ObjectBase *pile = TradingObjectAt(pileId);
     if (pile == nullptr || TradingKindOf(pile) != 0x10)
         pile = nullptr;                    /* a null pile reads address 0x58, as the original does */
-    auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(*reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(pile) + 0x58));
+    auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
     if (role->Counter() == 0)
         return;
     table180[index] = static_cast<uint8_t>(table180[index] + static_cast<uint8_t>(role->Counter()));
@@ -2503,7 +2503,7 @@ void CTradingBuildingRole::SetPileStatesFive(int32_t count)
             game::simulation::ObjectBase *pile = TradingObjectAt(pileIds[i]);
             if (pile == nullptr || TradingKindOf(pile) != 0x10)
                 pile = nullptr;
-            auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(*reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(pile) + 0x58));
+            auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
             if (role->State() == 0) {
                 role->SetState(5);
                 count -= game::simulation::CPile::kCapacity;
@@ -2520,7 +2520,7 @@ void game::roles::buildings::CTradingBuildingRole::ClearPileCounters(int32_t ind
         game::simulation::ObjectBase *pile = TradingObjectAt(pileIds[i]);
         if (pile == nullptr || TradingKindOf(pile) != 0x10)
             pile = nullptr;
-        auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(*reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(pile) + 0x58));
+        auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
         if (role->Counter() != 0 && table1AB[index] == 0)
             role->SetCounter(0);
     }
@@ -2573,7 +2573,7 @@ void CTradingBuildingRole::TakeFromPiles(uint32_t unused, int32_t index, int32_t
         game::simulation::ObjectBase *pile = TradingObjectAt(pileIds[i]);
         if (pile == nullptr || TradingKindOf(pile) != 0x10)
             pile = nullptr;
-        auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(*reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(pile) + 0x58));
+        auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
         if (role->State() != 3 || count <= 0)
             continue;
         /* virtual slot 10 of the pile (the amount byte) */
@@ -2728,7 +2728,7 @@ int32_t game::roles::buildings::CTradingBuildingRole::ApplyIndexKind(uint32_t in
         game::simulation::ObjectBase *pile = TradingObjectAt(id);
         if (pile == nullptr || TradingKindOf(pile) != 0x10)
             pile = nullptr;                /* a null pile reads address 0x58, as the original does */
-        auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(*reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(pile) + 0x58));
+        auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
         if (kind == 8) {
             if (role->State() == 3) {
                 const uint32_t value = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
@@ -2769,7 +2769,7 @@ int32_t game::roles::buildings::CTradingBuildingRole::SumMatchedPileSlot10(game:
         const uint32_t key = *reinterpret_cast<const uint32_t *>(p + 4);
         /* the building's role is read for each entry; its pileIds are the ones the loop reads (the count is this footprint's) */
         auto *const other = reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(
-            *reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(building) + 0x58));
+            reinterpret_cast<game::simulation::CBuilding *>(building)->role);
         int32_t j = 0;
         while (j < static_cast<int32_t>(footprint->tradePileCount)) {
             const uint32_t id = other->pileIds[j];

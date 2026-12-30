@@ -121,13 +121,13 @@ void CCatapultMixin::Slot4(uint32_t unusedA)
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler) {
             game::roles::ISettlerRole *role = RoleOf(obj);
             if (RoleIdOf(role) == 0x14) {
-                const uint32_t result = owner->CallGetPositionPacked(1u, static_cast<uint32_t>(index));
+                const uint32_t result = owner->VirtualSlot35(1u, static_cast<uint32_t>(index));
                 static_cast<game::roles::settlers::CDonkeyRole *>(role)->SetTargetPos(result);
             }
             role = RoleOf(obj);
             if (RoleIdOf(role) == 1) {
                 const uint16_t word8 = owner->id;
-                const uint32_t result = owner->CallGetPositionPacked(1u, word8);
+                const uint32_t result = owner->VirtualSlot35(1u, word8);
                 static_cast<game::roles::settlers::CCarrierRole *>(role)->SetSettlerTarget(static_cast<int>(result));
             }
         }
@@ -211,8 +211,8 @@ uint32_t game::simulation::CCatapultMixin::Callback7(game::simulation::CVehicle 
         }
     }
     /* no target with the flag: the virtual slot 4 with the owner */
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 4))(
-        static_cast<void *>(this), static_cast<void *>(owner));
+    VirtualSlot4(owner); /* every caller discards the result */
+    return 0;
 }
 
 uint32_t CC_THISCALL S4R_CCatapultMixin_Callback7(game::simulation::CCatapultMixin *self, game::simulation::CVehicle *owner)
@@ -318,7 +318,6 @@ static_assert(offsetof(StepTable, distanceLimit) == 0x20, "distanceLimit");
 static_assert(offsetof(StepTable, table28) == 0x28, "table28");
 
 /* the calls of StepState by address (thiscall: this, then the stack arguments; the result is the eax of the callee) */
-typedef uint32_t (CC_THISCALL *StepOneArgFn)(void *self, void *owner);
 
 /* the object table of the game (0x738A4C, one object pointer per id) */
 ObjectBase *StepObjectAt(uint32_t index)
@@ -477,13 +476,11 @@ void CC_THISCALL S4R_CCatapultMixin_FindBestTarget(game::simulation::CCatapultMi
    (other offset, other slot bodies) to CCatapultMixin and calls StepState. */
 uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t clock, uint32_t flags)
 {
-    void *const self = this;
-    void *const ownerPtr = owner;
     StepTable *const P = reinterpret_cast<StepTable *>(record);
     const uint8_t kind = mode;
 
     /* the mixin's slot 4 with the owner (the default paths; they do not clear the kind) */
-    const auto slot4 = [&]() -> uint32_t { return reinterpret_cast<StepOneArgFn>(VFUNC(self, 4))(self, ownerPtr); };
+    const auto slot4 = [&]() -> uint32_t { VirtualSlot4(owner); return 0; }; /* every caller discards the result */
     /* the mixin's slot 2 with the owner */
     const auto slot2 = [&]() -> uint32_t { return VirtualSlot2(owner); };
 
@@ -553,7 +550,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
     /* 0x47BC34: kinds 0, 1 and 7 pick the callback: 0x47BB20, 0x47BB30 or 0x47BB80 */
     const auto callback = [&]() -> uint32_t {
         if (kind == 0)
-            return CallSlot2(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(ownerPtr)));
+            return CallSlot2(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(owner)));
         if (kind == 1)
             return Callback1(owner);
         return Callback7(owner);

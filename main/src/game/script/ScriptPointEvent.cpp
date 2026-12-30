@@ -7,6 +7,7 @@
  *     width (unsigned compare, width at 0x6829A8; the cell index is y * width + x, the cell words at 0x681E08).
  *   - a cell word above 0 gives the object id; CObjectList::KindOneIdOrZero (0x402D70, rebuilt) gives the index (0 = none), and the
  *     object of that index whose flag byte at +0x14 has a bit of 0x0F gets vtable slot 8 (+0x20) with the argument 0xFA. */
+#include "game/objects/ObjectBase.hpp"
 #include "msvc6.h"
 #include "game/script/ScriptPointEvent.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -54,8 +55,7 @@ void CC_CDECL ScriptPointEvent_481BE0()
             continue;
         }
         /* vtable slot 8 (byte offset 0x20), thiscall with the argument 0xFA */
-        void **vtbl = *reinterpret_cast<void ***>(obj);
-        ((void(CC_THISCALL *)(void *, int32_t))vtbl[8])(obj, 0xFA);
+        reinterpret_cast<game::simulation::ObjectBase *>(obj)->ApplyDamage(0xFA);
     }
 }
 

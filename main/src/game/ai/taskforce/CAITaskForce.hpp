@@ -11,7 +11,6 @@
 #include "game/ai/taskforce/CAITaskForceGlobals.hpp"
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
-#include "WrapperTrace.hpp"
 
 namespace io::stream {
 class CMemStream;

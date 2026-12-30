@@ -189,7 +189,7 @@ bool CC_CDECL CGameStateHandler::Init()
 void CC_CDECL CGameStateHandler::Shutdown()
 {
     if (engine::ISoundEngine::Current()) {
-        CppDeleteObject(engine::ISoundEngine::Current(), 0);
+        delete engine::ISoundEngine::Current();
         engine::ISoundEngine::Current() = NULL;
     }
     if (engine::IEventEngine::Current())
@@ -199,7 +199,7 @@ void CC_CDECL CGameStateHandler::Shutdown()
         ::game::CSystemEventHandler::Current() = NULL;
     }
     if (game::net::CNetGame::Current()) {
-        CppDeleteObject(game::net::CNetGame::Current(), 0);
+        game::net::CNetGame::Current()->DeletingDestructor(1);
         game::net::CNetGame::Current() = NULL;
     }
     if (::game::states::CGameState::Current()) {
@@ -231,7 +231,7 @@ void CC_CDECL CGameStateHandler::Shutdown()
         resources::CSoundManager::Current() = NULL;
     }
     if (resources::CTextManager::Current()) {
-        CppDeleteObject(resources::CTextManager::Current(), 0);
+        delete resources::CTextManager::Current();
         resources::CTextManager::Current() = NULL;
     }
 

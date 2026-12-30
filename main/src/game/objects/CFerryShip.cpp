@@ -463,7 +463,7 @@ void game::simulation::CFerryShip::ProcessEntries()
         }
         CompactEntries();
     }
-    CallNoOpSlot37(1u);
+    VirtualSlot37(1u);
 }
 
 void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *self)
@@ -632,7 +632,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
         entry->flag = 1;
     }
     if (HasFlag(ObjectFlags::Selected))
-        CallNoOpSlot37(1u);
+        VirtualSlot37(1u);
     return true;
 }
 
@@ -685,7 +685,7 @@ bool game::simulation::CFerryShip::AddFlaggedEntry(uint32_t id)
     const bool heavy = obj->kind == ObjectKind::VehicleAlt && (obj->type == 4 || obj->type == 5);
     markedWeight += heavy ? 5u : 1u;
     if (HasFlag(ObjectFlags::Selected))
-        CallNoOpSlot37(1u);
+        VirtualSlot37(1u);
     return true;
 }
 
@@ -882,7 +882,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         timerA4 = clock;
     }
     if (HasFlag(ObjectFlags::SelectedAux))
-        CallNoOpSlot37(1u);
+        VirtualSlot37(1u);
 
     const uint8_t kind = kindByte;
     if (kind == 6) {

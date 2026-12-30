@@ -2,6 +2,8 @@
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
    0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5), 0x42DD70 (slot 6), and the slot 3 helper 0x42E330.
    Not rebuilt: see the header. */
+#include "game/roles/ISettlerRole.hpp"
+#include "game/CEffects.hpp"
 #include "game/simulation/CNotifyExceptMushroomfarmer.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/CDarkTribe.hpp"
@@ -322,8 +324,7 @@ static uint32_t MushroomGfxCount(game::RaceKind kind, uint32_t job)
 void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(ObjectFlags::Selected)) {
-        void **vt = *reinterpret_cast<void ***>(this);
-        ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, obj, 1);
+        VirtualSlot22(obj, 1);
     }
 
     switch (active) {
@@ -357,9 +358,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
             if (send) {
                 const uint16_t tid = targetId;
                 game::simulation::CSettler *table = static_cast<game::simulation::CSettler *>(CObjectList::Instance()[tid]);
-                void *sub = table->role;
-                void **svt = *reinterpret_cast<void ***>(sub);
-                ((void (CC_THISCALL *)(void *, void *, int))svt[16])(sub, table, -1);
+                table->role->VirtualRelease(table, -1);
                 game::GoalFinder::Current()->CallSlot1(tid, flag);
                 active = 1;
                 targetId = 0;
@@ -534,11 +533,8 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simul
                 words180[0] = next > limit ? 0 : next;
                 const uint32_t packed = (static_cast<uint32_t>(yy) << 16) + static_cast<uint32_t>(xx);
                 const uint32_t tick = MushroomTick();
-                void *outer = static_cast<void *>(game::simulation::CLogic::Current());
-                void *mgr = *reinterpret_cast<void **>(static_cast<uint8_t *>(outer) + 0x24);
-                const uint32_t objWord18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
-                void **mvt = *reinterpret_cast<void ***>(mgr);
-                const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))mvt[7])(mgr, packed, objWord18, 0u);
+                const uint32_t objWord18 = static_cast<uint32_t>(static_cast<int>(obj->pos));
+                const uint32_t result = static_cast<uint32_t>(game::simulation::CLogic::Current()->effects->PlaceMoveEntry(packed, objWord18, 0));
                 words180[6] = static_cast<int32_t>(result + tick);
                 return true;
             }
@@ -567,8 +563,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::CounterEventSlot30(game::sim
        the filter */
     game::simulation::CNotifyExceptMushroomfarmer filter;
     game::tasks::CEntityEvent event(5, 0, 0, 0, 0);
-    void **vt = *reinterpret_cast<void ***>(obj);
-    ((void(CC_THISCALL *)(void *, void *, void *))vt[30])(obj, &event, &filter);
+    static_cast<game::simulation::CBuilding *>(obj)->NotifyListWhere(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&event)), &filter);
 }
 
 /* 0x42DB10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CDarkMushroomFarmRole.hpp). The

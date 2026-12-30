@@ -26,6 +26,7 @@
  * The state is set by Init to 0 (the reset). The return value is 0xA000 (IDLE -> CHECK), 0x10000 (WAIT -> INIT_ATTACK,
  * RETURN -> Finished) or 0.
  */
+#include "game/ai/darktribe/CAIShaman.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
@@ -79,7 +80,7 @@ namespace game::ai::darktribe {
 
 /* the attack finder object (0x65FE28) and its slot 0: the player, the kind, the two position fields, the flag */
 #define AI_DT_ATTACK_FINDER_CALL(obj, p, kind, x, y, flag) \
-    ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t *, uint32_t *, uint32_t))VFUNC((obj), 0))((obj), (p), (kind), (x), (y), (flag))
+    (static_cast<game::ai::darktribe::CAIShaman *>(obj)->Search((p), (kind), reinterpret_cast<int32_t *>(x), reinterpret_cast<int32_t *>(y), (flag)))
 
 /* the state's reset (0x502740 and Init 0x501CE0), the end of the failed transitions (private member of the agent) */
 uint32_t CAIAgentDarkTribeAttack::Reset()

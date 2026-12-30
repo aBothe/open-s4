@@ -15,6 +15,7 @@
  *   type word 0x36 (+0x0C); its shaman role (CSettler::role at +0x64, a CShamanRole) must have goalState (+0x6C) at most 0.
  *   The class derives from CAITaskForce, not CAITaskForceDerived (its slot 10 is 0x517AB0).
  */
+#include "game/objects/ObjectBase.hpp"
 #include "game/objects/CastEntity.hpp"
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -40,7 +41,6 @@ namespace game::ai::taskforce {
 /* the original's __RTDynamicCast import (0x5B03B0) and its type descriptors: the object table entry is cast from IEntity to
    IAnimatedEntity */
 /* the vtable slot that takes a CEntityEvent (IAnimatedEntity, the slot 0x50 of the original) */
-#define SHAMANS_ENTITY_EVENT_SLOT 20
 /* the word at +0x0C of the animated-entity part, the kind word of the object (the same offset as ObjectBase::word0C) */
 #define SHAMANS_ANIMATED_KIND_OFF 0x0C
 
@@ -64,8 +64,7 @@ void CAITaskForceShamans::SendEvent1C(uint32_t id, int32_t data0) {
         return;
     }
     game::tasks::CEntityEvent event(0x1C, 0, data0, 0, 0);
-    void **vtbl = *reinterpret_cast<void ***>(animated);
-    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[SHAMANS_ENTITY_EVENT_SLOT])(animated, &event);
+    static_cast<game::simulation::ObjectBase *>(animated)->ReceiveEvent(&event);
 }
 
 /* 0x508800 (cdecl, (id, data0), returns a bool): the same cast as SendEvent1C; when the object is an animated entity whose
@@ -80,8 +79,7 @@ bool CAITaskForceShamans::SendEvent3IfKind36(uint32_t id, int32_t data0) {
         return false;
     }
     game::tasks::CEntityEvent event(3, 0, data0, 0, 0);
-    void **vtbl = *reinterpret_cast<void ***>(animated);
-    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[SHAMANS_ENTITY_EVENT_SLOT])(animated, &event);
+    static_cast<game::simulation::ObjectBase *>(animated)->ReceiveEvent(&event);
     return true;
 }
 

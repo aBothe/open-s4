@@ -68,7 +68,7 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
     ::game::states::menus::CStateMainMenu::CurrentDialog() = (m_flag != 0) ? 6 : 7;
     SetGuiModeIfNeeded();
     if (::game::net::CNetGame::Current() != nullptr) {
-        CppDeleteObject(::game::net::CNetGame::Current(), 0);
+        ::game::net::CNetGame::Current()->DeletingDestructor(1);
         ::game::net::CNetGame::Current() = nullptr;
     }
     DeleteGameSettings();

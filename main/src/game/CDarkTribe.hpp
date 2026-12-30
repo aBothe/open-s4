@@ -5,7 +5,6 @@
 #define S4R_CDARKTRIBE_HPP
 
 #include "msvc6.h"
-#include "WrapperTrace.hpp"
 #include "game/objects/ObjectBase.hpp"
 
 class CDarkTribe final {
@@ -96,55 +95,33 @@ public:
     static void SpreadDarkLand(uint32_t x, uint32_t y, uint32_t flag);
 
     /* The virtual slots that the callers reach through game::GoalFinder::Current() (the static object at 0x0077986C, every
-       slot has one body: vtcmp.py). One wrapper each (WrapperTrace.hpp): a virtual call when S4R_WRAPPER_VIRTUAL is set for
-       the wrapper; otherwise the member above is called directly. */
+       slot has one body: vtcmp.py), under the callers' names; direct calls. */
     int32_t CallSlot0(uint32_t id)
     {
-        S4R_COUNT_WRAPPER(CDarkTribe_Slot0);
-        if (S4R_WRAPPER_VIRTUAL(CDarkTribe_Slot0))
-            return Slot0(id);
         return CDarkTribe::Slot0(id);
     }
     int32_t CallSlot1(uint32_t id, uint32_t flag)
     {
-        S4R_COUNT_WRAPPER(CDarkTribe_Slot1);
-        if (S4R_WRAPPER_VIRTUAL(CDarkTribe_Slot1))
-            return Slot1(id, flag);
         return CDarkTribe::Slot1(id, flag);
     }
     uint32_t CallSlot2(uint32_t id)
     {
-        S4R_COUNT_WRAPPER(CDarkTribe_Slot2);
-        if (S4R_WRAPPER_VIRTUAL(CDarkTribe_Slot2))
-            return Slot2(id);
         return CDarkTribe::Slot2(id);
     }
     uint32_t CallSlot3(uint32_t a, uint32_t b, uint32_t flag)
     {
-        S4R_COUNT_WRAPPER(CDarkTribe_Slot3);
-        if (S4R_WRAPPER_VIRTUAL(CDarkTribe_Slot3))
-            return Slot3(a, b, flag);
         return CDarkTribe::Slot3(a, b, flag);
     }
     uint32_t CallSlot4(uint32_t a, uint32_t b, uint32_t c)
     {
-        S4R_COUNT_WRAPPER(CDarkTribe_Slot4);
-        if (S4R_WRAPPER_VIRTUAL(CDarkTribe_Slot4))
-            return Slot4(a, b, c);
         return CDarkTribe::Slot4(a, b, c);
     }
     bool CallSlot5(uint32_t player, uint32_t x, uint32_t y)
     {
-        S4R_COUNT_WRAPPER(CDarkTribe_Slot5);
-        if (S4R_WRAPPER_VIRTUAL(CDarkTribe_Slot5))
-            return Slot5(player, x, y);
         return CDarkTribe::Slot5(player, x, y);
     }
     game::simulation::ObjectBase *CallSlot6(uint32_t id)
     {
-        S4R_COUNT_WRAPPER(CDarkTribe_Slot6);
-        if (S4R_WRAPPER_VIRTUAL(CDarkTribe_Slot6))
-            return Slot6(id);
         return CDarkTribe::Slot6(id);
     }
 };

@@ -41,7 +41,6 @@
 
 #include "io/CFileEx.hpp"
 #include "io/FileLookup.hpp"
-#include "WrapperTrace.hpp"
 #include "resources/CGfxManager.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
@@ -512,8 +511,7 @@ bool CGfxManager::DisableGfxFile(int file)
         if (gfx[n].data) {
             if (gfx[n].mapped == 1) {
                 FileEx_VClose(gfx[n].file);
-                if (gfx[n].file)
-                    CppDeleteObject(gfx[n].file, 6);
+                delete gfx[n].file;
             } else {
                 util::Free(gfx[n].data);
             }
@@ -523,8 +521,7 @@ bool CGfxManager::DisableGfxFile(int file)
         }
         if (palette[n].data) {
             FileEx_VClose(palette[n].file);
-            if (palette[n].file)
-                CppDeleteObject(palette[n].file, 6);
+            delete palette[n].file;
             palette[n].mapped = 0;
             palette[n].file   = NULL;
             palette[n].data   = NULL;
@@ -662,8 +659,7 @@ CFileEx *CGfxManager::MapFile(MsvcString name, int version)
         DWORD err = GetLastError();
         BBSupportTracePrintF(2, "Unable map view of file %s. LastError was: %d", name.CStr(), err);
         FileEx_VClose(f);
-        if (f)
-            CppDeleteObject(f, 6);
+        delete f;
         ShowFileError(this, "Unable to open file \"", name);
         EraseAndFree(&name);
         return NULL;

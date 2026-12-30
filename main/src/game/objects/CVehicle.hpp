@@ -111,26 +111,6 @@ public:
        kinds 6 and 17 depends on the flag 0x40000 of the state dword at +0x14. */
     void AdvanceMotion();
 
-    /* virtual slot dispatch by hook name (see ObjectBase::CallSubHealth): the vehicles' slots 16 NotifyObjectReleased, 31 NoOpSlot31,
-       36 StepWalk, 37 NoOpSlot37, 40 RelinkRoleAndNotify, 41 AppendOwnIdNode, 43 and 44 the 14-bit-2000 flag, 46 DrawSprite,
-       47 ApplyCurrentRecord (the subclasses' override; CVehicle has none), 51 HasByte6B */
-    void CallNotifyObjectReleased(uint32_t id) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 16))(this, id); }
-    void CallNoOpSlot31(uint32_t unusedA) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 31))(this, unusedA); }
-    void CallStepWalk() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 36))(this); }
-    void CallNoOpSlot37(uint32_t unusedA) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 37))(this, unusedA); }
-    void CallRelinkRoleAndNotify() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 40))(this); }
-    void CallSetField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 43))(this); }
-    void CallClearField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 44))(this); }
-    /* vtable slot 35 (thiscall, two stack arguments (a, b); ret 8; returns the dword in eax). Overridden by CCart, CCatapult
-       and CFerryShip, so it is called through the vtable. Named Call<Name> because GetPositionPacked is the base's body. */
-    uint32_t CallGetPositionPacked(uint32_t a, uint32_t b) { return reinterpret_cast<uint32_t (CC_THISCALL *)(CVehicle *, uint32_t, uint32_t)>(VFUNC(this, 35))(this, a, b); }
-    void CallDrawSprite() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 46))(this); }
-    void CallApplyCurrentRecord() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 47))(this); }
-    uint32_t CallHasByte6B() { return reinterpret_cast<uint32_t (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 51))(this); }
-    /* vtable slot 54 (thiscall, one stack argument, the walk result; ret 4): the kinds' bodies apply it as a move (CCart::ApplyDirection,
-       CShip::MoveToNeighbour), the base slot is pure. Overridden, so it is called through the vtable. */
-    void CallMoveByWalkResult(uint32_t walkResult) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 54))(this, walkResult); }
-
     /* 0x469250 (thiscall, no arguments; ret 0): the base destructor body of the vehicles (CVehicle vtable 0x5CA9AC). It
        sets the vtable, erases every node of the list at +0x98 (the erase 0x420500 per node; the sentinel at
        +0x9C, the size at +0xA0), frees the sentinel and the buffer at +0x8C (the free 0x5AFEF6), clears +0x8C..+0x96, and

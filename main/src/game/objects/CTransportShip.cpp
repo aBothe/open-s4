@@ -206,7 +206,7 @@ uint32_t game::simulation::CTransportShip::ConsumeCountForKey(uint32_t key, uint
         remaining -= taken;
     }
     if (this->HasFlag(ObjectFlags::SelectedAux))
-        CallNoOpSlot37(1);
+        VirtualSlot37(1);
     return static_cast<uint32_t>(remaining);
 }
 
@@ -239,7 +239,7 @@ uint32_t game::simulation::CTransportShip::AddCountForKey(uint32_t key, uint32_t
         }
     }
     if (this->HasFlag(ObjectFlags::SelectedAux))
-        CallNoOpSlot37(1);
+        VirtualSlot37(1);
     return static_cast<uint32_t>(remaining);
 }
 
@@ -651,7 +651,7 @@ void game::simulation::CTransportShip::StepTimerAndWalker()
     }
 
     if (this->HasFlag(ObjectFlags::SelectedAux)) {
-        CallNoOpSlot37(1u);
+        VirtualSlot37(1u);
     }
 
     const uint8_t kind = kindByte;

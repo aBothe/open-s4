@@ -308,13 +308,13 @@ game::simulation::ObjectBase *BuildingOf(uint32_t id)
 /* the dword at +0x58 of a building: the object that 0x43D230 and 0x43CFC0 run on. A null building reads address 0x58 (the original's fault) */
 void *Owner58(game::simulation::ObjectBase *building)
 {
-    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(building) + 0x58);
+    return reinterpret_cast<game::simulation::CBuilding *>(building)->role;
 }
 
 /* the dword at +0x4C of a building (a walk position). A null building reads address 0x4C (the original's fault) */
 uint32_t Position4C(game::simulation::ObjectBase *building)
 {
-    return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(building) + 0x4C);
+    return static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(building)->point4C);
 }
 
 /* the settler of an id: the object of the id when it is a settler (kind 1, the original's test of byte +0xA), else null */
@@ -852,7 +852,7 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
             if (obj == NULL || obj->kind != game::simulation::ObjectKind::Building)
                 obj = NULL;
             /* the original reads the word at +0x4C of the object without a test (a null object reads address 0x4C) */
-            int pos = *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+            int pos = static_cast<game::simulation::CBuilding *>(obj)->point4C;
             StartWalk(pos, 0);
             return;
         }
@@ -872,9 +872,9 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
         if (obj != NULL && obj->kind != game::simulation::ObjectKind::Building)
             obj = NULL;
         uint8_t b68 = entries[1].byte08;
-        void *mgr = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(obj) + 0x58);
+        void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
         S4R_KeyPairList_Add(mgr, donkeyId, 2, b68); /* 0x43CFC0 */
-        int pos = *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+        int pos = static_cast<game::simulation::CBuilding *>(obj)->point4C;
         StartWalk(pos, 0);
         if (!HasTableEntry())
             return;

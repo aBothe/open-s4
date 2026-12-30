@@ -351,7 +351,7 @@ void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
        then S4R_SUShortVector_DestroyRange (0x434930) on the vector struct at +0x1AC */
     uint16_t *const end = idsEnd;
     uint16_t *const newEnd = S4R_WordCopyUnchecked(end, end, ids);
-    S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(reinterpret_cast<uint8_t *>(this) + 0x1AC), newEnd, end);
+    S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(&idsAllocator), newEnd, end);
     idsEnd = newEnd;
 
     const auto *const fp = static_cast<const game::buildings::BuildingFootprint *>(footprint);
@@ -372,7 +372,7 @@ void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
         if (rec[5] == 1) {
             pile->RemoveFlag(ObjectFlags::Visible);
         }
-        InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x1AC, idsEnd, pileIndex);
+        InsertOneWord(&idsAllocator, idsEnd, pileIndex);
     }
 
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected)) {

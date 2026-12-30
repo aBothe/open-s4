@@ -217,8 +217,7 @@ uint32_t game::roles::buildings::CBarrackRole::FindIdWhereValue(int key)
     const uint32_t count = static_cast<uint32_t>(idsEnd - ids);
     for (uint32_t i = 0; i < count; ++i) {
         game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
-        void **vt = *reinterpret_cast<void ***>(object);
-        if (((int32_t (CC_THISCALL *)(void *))vt[15])(object) == key)
+        if (static_cast<int32_t>(object->EntitySlot15()) == key)
             return ids[i];
     }
     return 0;
@@ -280,14 +279,15 @@ void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *o
         const uint16_t cellWord = game::map::Landscape::Get().ObjectStore()[y * width + x];
         if (cellWord != 0)
             game::simulation::CPile::IdIfPile(cellWord);                            /* the result is not used */
-        InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x180, idsEnd, static_cast<int>(pile));
+        InsertOneWord(&idsAllocatorByte, idsEnd, static_cast<int>(pile));
     }
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
         CallSlot22(obj, 0);
     if (obj->HasFlag(game::simulation::ObjectFlags::Working)) {
         /* the local object of the original: 8, 0, the owner id, 0, 0 (its first word, the kind, is not known; it is the event number here) */
         game::tasks::CEntityEvent local(8, 0, static_cast<int>(ownerId), 0, 0);
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(obj, 31))(obj, &local);
+        /* bug of the original: the building's slot 31 takes a number; it gets the address of the event */
+        static_cast<game::simulation::CBuilding *>(obj)->NotifyIds(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&local)));
     }
     obj->RegisterForLogicUpdate(0x1F);
 }

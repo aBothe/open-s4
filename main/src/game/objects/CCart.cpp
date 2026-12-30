@@ -183,7 +183,7 @@ int CCart::AddGoods(int kind, int amount)
         }
     }
     if (this->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux)) /* test ah, 6 */
-        CallNoOpSlot37(1);
+        VirtualSlot37(1);
     if (HasWork() && flag13D == 0) {
         this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     } else {
@@ -207,7 +207,7 @@ int CCart::RemoveGoods(int kind, int amount)
         amount -= take;
     }
     if (this->HasFlag(ObjectFlags::Selected)) /* test ah, 2 */
-        CallNoOpSlot37(1);
+        VirtualSlot37(1);
     if (!HasWork())
         this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     return amount;
@@ -324,7 +324,7 @@ void CCart::TakeGarrisonPlanAmount(uint32_t kind, uint32_t amount)
         if (plan->goodsKind == kind) {
             plan->deliveredCount -= amount;
             planByteD6 = static_cast<uint8_t>(planByteD6 - amount);
-            CallNoOpSlot37(1u);
+            VirtualSlot37(1u);
             return;
         }
     }
@@ -350,7 +350,7 @@ void CCart::AddGarrisonPlanRequest(uint32_t kind, uint32_t amount)
                 plan->requestedCount += amount;
                 planByteD6 = static_cast<uint8_t>(planByteD6 + amount);
             }
-            CallNoOpSlot37(1u);
+            VirtualSlot37(1u);
             return;
         }
     }
@@ -464,7 +464,7 @@ void CCart::LockGarrisonSlot(uint32_t id)
             if (obj->HasFlag(ObjectFlags::Selected))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(obj->id));
             idList.RemoveIdAndNotify(id);
-            CallNoOpSlot37(1);
+            VirtualSlot37(1);
         }
     }
     NoOpSlot32(id);
@@ -912,9 +912,9 @@ void CCart::Step()
     }
     sectorMatchD5 = match;
 
-    CallSetField14Bit2000();
+    VirtualSetField14Bit2000();
     if (this->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
-        CallNoOpSlot37(1u);
+        VirtualSlot37(1u);
 
     const uint8_t kind = kindByte;
     if (kind == 0x11) {
@@ -960,7 +960,7 @@ void CCart::ClearStateFlags()
 /* 0x461FF0 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
 void CCart::ReleaseGarrisonSlotAndNotify(uint32_t id)
 {
-    CallNoOpSlot31(id);
+    VirtualSlot31(id);
     NotifyObjectReleased(id);
 }
 
@@ -1028,7 +1028,7 @@ void CCart::ApplyCurrentRecord()
     } else if (kindByte != 0x11) {
         ApplyRecord(nullptr);
     }
-    CallStepWalk();
+    VirtualStepWalk();
 }
 
 /* 0x462B60 (thiscall, no arguments; ret 0): see CCart.hpp. */
@@ -1038,7 +1038,7 @@ void CCart::UpdateStateFlags()
     const bool anyFlag = flag128 != 0 || flag129 != 0 || flag12A != 0;
     if (HasFlag(ObjectFlags::UnderConstruction))
         return;
-    CallClearField14Bit2000();
+    VirtualClearField14Bit2000();
     if (directDamageD4 != 0 && CountersWithinLimits() && !anyFlag
         && objectIdA8 == 0) {
         this->AddFlag(ObjectFlags::Selectable);
@@ -2029,7 +2029,7 @@ game::simulation::DrawRecord *game::simulation::CCart::StepAndDraw()
     const game::RaceKind race = Race();
 
     if (turnDistance != 0) {
-        CallDrawSprite();
+        VirtualDrawSprite();
     } else {
         /* HasWork is read before the job word: the job is the word, plus 1 without work */
         const uint32_t job = gfxJob + (HasWork() ? 0u : 1u);

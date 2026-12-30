@@ -6,7 +6,6 @@
 #include "game/simulation/ObjectProperties.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/CellIndex.hpp"
-#include "WrapperTrace.hpp"
 
 /* CWalking.cpp */
 

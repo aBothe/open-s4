@@ -732,7 +732,7 @@ static game::roles::ISettlerRole *RoleOf(game::simulation::ObjectBase *settler)
 /* the dword at +0x48 of an object (not named yet; the original takes it as the target of the goal) */
 static int ObjectField48(const game::simulation::ObjectBase *obj)
 {
-    return *reinterpret_cast<const int *>(reinterpret_cast<const uint8_t *>(obj) + 0x48);
+    return static_cast<const game::simulation::CBuilding *>(obj)->point48;
 }
 
 /* the tail of the cases that wait for the objects: the object a gets its slot 15 (with 1), the object b its slot 34 (with that value) */

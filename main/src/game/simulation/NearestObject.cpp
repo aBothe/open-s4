@@ -13,6 +13,8 @@
  *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
  *   reading and the gates; the search may not run in romans1.
  */
+#include "game/objects/CVehicle.hpp"
+#include "game/objects/CSettler.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "msvc6.h"
@@ -41,8 +43,10 @@ bool WantedKind(int mode, const ObjectBase *obj)
 
 bool Predicate(ObjectBase *obj)
 {
-    void **vtbl = *reinterpret_cast<void ***>(obj);
-    return ((bool (CC_THISCALL *)(void *))vtbl[29])(obj);
+    /* slot 29 of the two kinds of the chain (see WantedKind); a settler answers in the low byte */
+    if (obj->kind == ObjectKind::Settler)
+        return static_cast<uint8_t>(static_cast<CSettler *>(obj)->RoleSlot19()) != 0;
+    return static_cast<CVehicle *>(obj)->VirtualTestKind();
 }
 
 }

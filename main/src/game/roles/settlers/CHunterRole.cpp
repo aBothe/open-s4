@@ -402,7 +402,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
             return;
         }
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
+        void *role = static_cast<game::simulation::CBuilding *>(target)->role; /* the object's role (+0x58), not named */
         const int pileIndex = static_cast<int>(static_cast<game::roles::IBuildingRole *>(role)->VirtualSlot14(byte2C));
         game::simulation::ObjectBase *pile = CObjectList::Instance()[static_cast<unsigned>(pileIndex)];
         static_cast<game::simulation::CPile *>(pile)->AddAmount(1);
@@ -544,7 +544,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
             return;
         mover.frame = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        const int positionAtTarget = *reinterpret_cast<int *>(reinterpret_cast<char *>(target) + 0x48);
+        const int positionAtTarget = static_cast<game::simulation::CBuilding *>(target)->point48;
         WalkSettler(settler, positionAtTarget, 0);
         state = 6;
         mover.action = game::EntityAction::Walk;
@@ -561,7 +561,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         if (!CheckGoal(settler))
             return;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
+        void *role = static_cast<game::simulation::CBuilding *>(target)->role; /* the object's role (+0x58), not named */
         const int otherObjectId = static_cast<int>(static_cast<game::roles::IBuildingRole *>(role)->VirtualSlot14(byte2C));
         game::simulation::ObjectBase *other = CObjectList::Instance()[static_cast<unsigned>(otherObjectId)];
         WalkSettler(settler, static_cast<int>(other->pos), 0x1000);
@@ -578,7 +578,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         targetPos = game::map::MapPosition(0);
         mover.action = game::EntityAction::InPlace;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
+        void *role = static_cast<game::simulation::CBuilding *>(target)->role; /* the object's role (+0x58), not named */
         static_cast<game::roles::IBuildingRole *>(role)->VirtualSlot19(target, settler->id);
         return;
     }

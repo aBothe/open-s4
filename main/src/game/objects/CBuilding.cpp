@@ -1133,10 +1133,8 @@ void CC_STDCALL S4R_CBuilding_RemoveIdFromObjects_42A660(game::simulation::CBuil
 /* 0x41ED90 (thiscall, no arguments; ret 0; virtual slot 28): the role's base step: virtual slot 4 of the role with this; its result is returned */
 int32_t game::simulation::CBuilding::RoleBaseStep()
 {
-    void *const roleObject = role;
-    void **const vtbl = *reinterpret_cast<void ***>(roleObject);
-    typedef int32_t (CC_THISCALL *Slot4Fn)(void *self, void *building);
-    return reinterpret_cast<Slot4Fn>(reinterpret_cast<uintptr_t>(vtbl[4]))(roleObject, this);
+    role->BaseStep(this);
+    return 0; /* no caller of slot 28 reads a result */
 }
 
 int32_t CC_THISCALL S4R_CBuilding_RoleBaseStep(game::simulation::CBuilding *self)

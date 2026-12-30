@@ -6,6 +6,7 @@
  */
 
 /* CEcoSector.cpp - CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot */
+#include "game/objects/CVehicle.hpp"
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -747,7 +748,7 @@ void game::ecosector::CEcoSector::MoveToSlot(uint32_t id, int32_t kind)
     Remove(id);
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
     game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(obj)->role;
-    ((void (CC_THISCALL *)(void *, int32_t))VFUNC(role, 29))(role, kind);
+    role->VirtualReturnFalse29(kind);
     ++settlerSlotCount;
 }
 
@@ -764,7 +765,7 @@ void game::ecosector::CEcoSector::LeaveSlot(uint32_t id)
 {
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
     game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(obj)->role;
-    ((void (CC_THISCALL *)(void *, int32_t))VFUNC(role, 29))(role, 0);
+    role->VirtualReturnFalse29(0);
     if (settlerSlotCount != 0)
         --settlerSlotCount;
 }
@@ -861,7 +862,7 @@ int32_t game::ecosector::CEcoSector::DeliverNearest(uint32_t objectId, uint32_t 
     const uint32_t nearestId = static_cast<uint32_t>(nearest);
     Remove(nearestId);
     static_cast<game::simulation::CPile *>(candidate)->AddEntry(static_cast<int>(nearestId), 1, 2);
-    ((void(CC_THISCALL *)(void *, int32_t))VFUNC(source, 41))(source, static_cast<int32_t>(nearestId));
+    static_cast<game::simulation::CVehicle *>(source)->VirtualAppendOwnIdNode(nearestId);
 
     game::tasks::CEntityEvent event;
     event.event = 0xB;

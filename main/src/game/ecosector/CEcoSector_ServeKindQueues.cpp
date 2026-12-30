@@ -28,6 +28,8 @@
    The original frame is not zeroed: scores, piles and the building vector are read where the listing reads them before
    they were written in this call. They are zeroed on entry here (the arrays persist across kinds, as in the frame).
    Read to the last ret (0x49D974). */
+#include "game/roles/IBuildingRole.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/supply/BuildingSupplyPriority.hpp"
@@ -48,7 +50,6 @@ void CEcoSector::ServeKindQueues()
     using game::simulation::CObjectList;
     using game::simulation::ObjectBase;
     using game::simulation::ObjectFlags;
-    using SlotIntFn = uint32_t (CC_THISCALL *)(void *, uint32_t);
     using Queue = msvc6::DequeRecord<uint16_t>;
 
     constexpr int kKindCount = 0x2B;        /* the kinds 0 to 0x2A; kind 0 is never served */
@@ -195,8 +196,8 @@ void CEcoSector::ServeKindQueues()
                             continue;
                         }
                         ObjectBase *candidateObject = CObjectList::Instance()[candidate];
-                        void *const role = *reinterpret_cast<void **>(reinterpret_cast<char *>(candidateObject) + 0x58);
-                        const uint32_t targetId = reinterpret_cast<SlotIntFn>(VFUNC(role, 14))(role, static_cast<uint32_t>(kind));
+                        game::roles::IBuildingRole *const role = static_cast<game::simulation::CBuilding *>(candidateObject)->role;
+                        const uint32_t targetId = role->VirtualSlot14(kind);
                         if (targetId == 0)
                             continue; /* the score and the pile of this index keep their values */
 
@@ -230,8 +231,8 @@ void CEcoSector::ServeKindQueues()
                         const uint32_t candidate = candidates[index];
                         const uint32_t pile = piles[index];
                         ObjectBase *candidateObject = CObjectList::Instance()[candidate];
-                        void *const role = *reinterpret_cast<void **>(reinterpret_cast<char *>(candidateObject) + 0x58);
-                        const uint32_t slot16 = reinterpret_cast<SlotIntFn>(VFUNC(role, 16))(role, static_cast<uint32_t>(kind));
+                        game::roles::IBuildingRole *const role = static_cast<game::simulation::CBuilding *>(candidateObject)->role;
+                        const uint32_t slot16 = role->VirtualSlot16(kind);
                         if (slot16 != pile) {
                             bestScore = scores[index];
                             bestCandidate = candidate;
@@ -241,12 +242,12 @@ void CEcoSector::ServeKindQueues()
 
                     if (bestScore != 0) {
                         ObjectBase *bestObject = CObjectList::Instance()[bestCandidate];
-                        void *const role = *reinterpret_cast<void **>(reinterpret_cast<char *>(bestObject) + 0x58);
-                        const uint32_t target = reinterpret_cast<SlotIntFn>(VFUNC(role, 16))(role, static_cast<uint32_t>(kind));
+                        game::roles::IBuildingRole *const role = static_cast<game::simulation::CBuilding *>(bestObject)->role;
+                        const uint32_t target = role->VirtualSlot16(kind);
                         ObjectBase *targetObject = CObjectList::Instance()[target];
                         /* the original reads byte +0x47 before it calls slot 10 */
                         const int32_t pileBytes = static_cast<int32_t>(reinterpret_cast<game::simulation::CPile *>(targetObject)->reservedRoomCount);
-                        const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(static_cast<void *>(targetObject), 10))(targetObject);
+                        const int32_t slot10 = static_cast<int32_t>(targetObject->HitPoints());
                         if (slot10 + pileBytes < 8 && target != 0) {
                             if (ProduceEntry(bestPile, target)) {
                                 /* buildingEntryCounts counts the entries of the building (only the 0x2A first kinds are counted) */

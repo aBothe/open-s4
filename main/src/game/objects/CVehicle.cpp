@@ -10,6 +10,7 @@
  *   (see CVehicle.hpp). Its callers are the ferry and transport step slots (0x466E00, 0x468E20, not rebuilt) and the
  *   ship step 0x467600 (not rebuilt).
  */
+#include "CFutureEvents.hpp"
 #include "game/simulation/OwnerTables.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6_list.h"
@@ -409,9 +410,9 @@ void game::simulation::CVehicle::LogicUpdate()
         game::simulation::CShip::EventFlag() = 0;
         ConvertEventIntoGoal();
         if (game::simulation::CShip::EventFlag() != 0)
-            CallApplyCurrentRecord();
+            VirtualApplyCurrentRecord();
         else
-            CallStepWalk();
+            VirtualStepWalk();
         return;
     }
 
@@ -424,7 +425,7 @@ void game::simulation::CVehicle::LogicUpdate()
 
     /* the vehicle is complete: the debug report, then the virtual slot 40 */
     S4R_Trace("Vehicle %u is complete done", static_cast<uint32_t>(this->id)); /* 0x4F69B0 */
-    CallRelinkRoleAndNotify();
+    VirtualRelinkRoleAndNotify();
 }
 
 /* 0x469AF0 (see CVehicle.hpp): virtual slot 40. The vehicle leaves its bucket of the table at 0x731EF8 and joins the bucket
@@ -457,7 +458,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
 
     ObjectBase::Reregister();
 
-    CallApplyCurrentRecord();
+    VirtualApplyCurrentRecord();
 
     game::statistics::CStatistic::Instance().AddToSlotTable3(owner, static_cast<uint32_t>(this->type), 1u); /* 0x4B9780 */
 
@@ -570,17 +571,13 @@ void game::simulation::CVehicle::TurnTowardObject(int id)
     int dir = S4R_HexDirection(dx, dy);
     int dist = TurnToHeading(dir);
 
-    uintptr_t gfx = (uintptr_t)game::simulation::CLogic::Current();
-    void *sub = *(void **)(gfx + 0x20);
     uint16_t word = id;
     uint32_t value = typeData->turnEventBase + (uint32_t)dist;
-    void **subVt = *(void ***)sub;
-    ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, unsigned))subVt[3])(sub, 6, value, (unsigned)word, id, tpos);
+    game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::Slot6, value, word, id, tpos);
 
     SetField70(static_cast<uint32_t>(game::CGameClock::Instance().GetTick()));
 
-    void **vt = *(void ***)this;
-    ((void (CC_THISCALL *)(void *))vt[53])(this);
+    VirtualSlot53();
 }
 
 /* 0x46A250 (see CVehicle.hpp): the job word, the frame and the byte +0x68 are set; the byte +0x69 is the frame count
@@ -679,7 +676,7 @@ void game::simulation::CVehicle::StepRecordRing()
             tasks.last = first;
         }
     }
-    CallApplyCurrentRecord();
+    VirtualApplyCurrentRecord();
 }
 
 void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self)
@@ -691,7 +688,7 @@ void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self)
 /* 0x46A310 (see CVehicle.hpp): the walker result goes to virtual slot 54 (its ret 4 pops it); the flag is the second argument. */
 void game::simulation::CVehicle::AdvanceWalkResult(uint32_t walkResult, uint32_t flag)
 {
-    CallMoveByWalkResult(walkResult);
+    VirtualMove(walkResult);
 
     /* the flag is read after the call: bit 0 of its low byte, with the bits 0x70 of the byte +0x64 */
     if ((flags64 & 0x70) != 0 && (flag & 1) != 0) {

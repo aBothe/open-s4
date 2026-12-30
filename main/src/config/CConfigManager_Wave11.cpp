@@ -116,7 +116,7 @@ void CC_CDECL S4R_CConfigManager_DeleteManager_599610()
 {
     [[maybe_unused]] static uint8_t deleted; /* 0xA32B70, only written */
     if (config::CConfigManager *const manager = config::CConfigManager::Manager()) {
-        reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(VFUNC(manager, 0))(manager, 1);
+        manager->DeletingDtor(1);
         config::CConfigManager::Manager() = nullptr;
     }
     deleted = 1;

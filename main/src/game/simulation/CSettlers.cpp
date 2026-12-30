@@ -21,6 +21,8 @@
  *   exits normally. Not exercised: `Report`, the settler save and `PlaceOrder`.
  */
 
+#include "game/roles/ISettlerRole.hpp"
+#include "game/objects/CSettler.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
@@ -249,10 +251,7 @@ void CSettlers::ReleaseById(unsigned id)
                     if (obj->HasFlag(ObjectFlags::InCellList))
                         sector->Remove(id);
                     /* the role at +0x64 and its virtual slot 18 (+0x48) */
-                    void *const role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(obj) + 0x64);
-                    void **const roleVtbl = *reinterpret_cast<void ***>(role);
-                    const uint32_t roleAnswer =
-                        reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(roleVtbl[18])(role);
+                    const uint32_t roleAnswer = static_cast<uint32_t>(static_cast<CSettler *>(obj)->role->VirtualRoleId());
                     if (roleAnswer != 0x12u && obj->HasNoFlag(ObjectFlags::RoleFirst) && (obj->HasNoFlag(ObjectFlags::Held) || obj->HasFlag(ObjectFlags::AreaWatchOff))) {
                         sector->AddToWord24(static_cast<int>(type), -1);
                         obj->RemoveFlag(ObjectFlags::AreaWatchOff);

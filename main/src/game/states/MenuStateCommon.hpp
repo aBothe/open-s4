@@ -65,7 +65,7 @@ static inline void DeleteGameSettings()
 static inline void *NewNetGame()
 {
     if (::game::net::CNetGame::Current()) {
-        CppDeleteObject(::game::net::CNetGame::Current(), 0);
+        ::game::net::CNetGame::Current()->DeletingDestructor(1);
         ::game::net::CNetGame::Current() = NULL;
     }
     void *net  = game_new(0x18);

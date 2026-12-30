@@ -65,7 +65,6 @@
 #include "game/names/CNameValueMap.hpp"
 #include "game/persistence/CLoadedObjectMap.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
-#include "WrapperTrace.hpp"
 #include "util/StaticStrings.hpp"
 #include "util/SSystemInfo.hpp"
 #include "msvc6_map.h"
@@ -7928,15 +7927,6 @@ static const hooks::Hook kHooks[] = {
 __asm__(".section .drectve\n\t.ascii \" -export:S4RebuildHooks,data\"\n\t.text");
 extern "C" __attribute__((used)) const hooks::Hook *const S4RebuildHooks = kHooks;
 
-static void DumpWrapperCounts()
-{
-#if S4R_COUNT_WRAPPERS
-    for (int i = 0; i < hooks::kWrapperCount; i++)
-        if (hooks::g_wrapperCounts[i] != 0)
-            S4R_Log("wrapper calls %u %s", (unsigned)hooks::g_wrapperCounts[i], hooks::WrapperName(i));
-#endif
-}
-
 /*
  * Compatibility fix (not part of the original game):
  * the game ships DbgHelp.dll 5.00.2195 (Windows 2000), which its DLLs load with
@@ -8024,12 +8014,6 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-/* at the exit of the game, after its destructors: what a DLL would do at detach */
-static void CC_CDECL RunOwnAtExit()
-{
-    DumpWrapperCounts();
-}
-
 int S4R_RunGame(const char *gameExePath)
 {
     S4R_Log("S4Rebuild.exe runs the game in process %lu, %u rebuilt functions", GetCurrentProcessId(), (unsigned)HOOK_COUNT);
@@ -8040,8 +8024,6 @@ int S4R_RunGame(const char *gameExePath)
         S4R_Log("%s is not V2.50.1516", gameExePath);
         return 1;
     }
-    /* first of the list, so it runs last, after the game's destructors */
-    game_atexit(&RunOwnAtExit);
     game::movement::WalkKinds::RegisterBuiltin();
     game::movement::ship::CWalkingShip::RegisterKind();
     engine::audio::MiniaudioSoundEngine::Prepare();

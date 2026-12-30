@@ -14,7 +14,6 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "game/objects/MovingEntity.hpp"
-#include "WrapperTrace.hpp"
 
 /* ISettlerRole.cpp */
 
@@ -234,11 +233,7 @@ public:
        rebuilt as BaseStep; the wrapper keeps the slot's name. */
     void CallBaseStepBody(game::simulation::ObjectBase *settler)
     {
-        S4R_COUNT_WRAPPER(ISettlerRole_BaseStepBody);
-        if (S4R_WRAPPER_VIRTUAL(ISettlerRole_BaseStepBody))
-            VirtualBaseStep(settler);
-        else
-            BaseStep(settler);
+        BaseStep(settler);
     }
 
     /* virtual slot 20 (SetByKind, ISelectableSettlerRole::SetByKind 0x459410; thiscall, two arguments: the kind, the value;
@@ -256,15 +251,10 @@ public:
     }
 
     /* vtable slot 12 (SetWord20, ISelectableSettlerRole::SetWord20 0x444A90; thiscall, one argument: the word; ret 4). Every
-       role class has the same body in this slot (vtcmp: DIRECT), so the word goes straight to targetId. The vtable route is
-       kept for S4REBUILD_SKIP of the wrapper. */
+       role class has the same body in this slot (vtcmp: DIRECT), so the word goes straight to targetId. */
     void CallSetWord20(uint32_t word)
     {
-        S4R_COUNT_WRAPPER(ISettlerRole_SetWord20);
-        if (S4R_WRAPPER_VIRTUAL(ISettlerRole_SetWord20))
-            VirtualSetWord20(word);
-        else
-            SetTargetWord(word);
+        SetTargetWord(word);
     }
 
     /* the body of slot 12 (0x444A90): the word at +0x20 (targetId) gets the low 16 bits of the argument. Called directly. */
@@ -278,11 +268,7 @@ public:
     void CallStartWalkTasks(game::simulation::ObjectBase *settler, game::tasks::EntityTaskList *walk,
                             unsigned wordA, unsigned wordB, unsigned flags)
     {
-        S4R_COUNT_WRAPPER(ISettlerRole_StartWalkTasks);
-        if (S4R_WRAPPER_VIRTUAL(ISettlerRole_StartWalkTasks))
-            VirtualStartWalkTasks(settler, walk, wordA, wordB, flags);
-        else
-            StartWalkTasks(settler, walk, wordA, wordB, flags);
+        StartWalkTasks(settler, walk, wordA, wordB, flags);
     }
 
     /* vtable slot 2 (the scalar deleting destructor; thiscall, one stack argument (the flags); ret 4). Bit 0 of the flags
@@ -309,12 +295,12 @@ public:
         VirtualAssign(settler);
     }
 
-    /* vtable slot 14 (HandleEvent; thiscall, two stack arguments (the settler, the event value); ret 8; returns eax).
-       The squad leader role names it ConvertEventIntoGoal. A call of the table slot and not of the C++ virtual: the
-       bodies are void and the caller passes the eax they leave on. */
+    /* vtable slot 14 (HandleEvent): the settler and the event value. The one caller (the settler's void slot 27) discards
+       the result. */
     uint32_t CallHandleEvent(game::simulation::ObjectBase *settler, int value)
     {
-        return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 14))(this, settler, value);
+        VirtualHandleEvent(settler, reinterpret_cast<void *>(static_cast<uintptr_t>(value)));
+        return 0;
     }
 
     /* vtable slot 18 (RoleId; thiscall, no arguments; ret 0; returns the role's kind word in eax). Named RoleId in the carrier,

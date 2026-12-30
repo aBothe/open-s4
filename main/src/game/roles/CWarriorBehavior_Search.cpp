@@ -52,7 +52,6 @@ constexpr int kSecondRingEnd = 19;
 /* the cell words 1 to 6 are markers, not object ids (FindNearTarget) */
 constexpr uint32_t kLastCellMarker = 6;
 /* the object slot that returns the health cap */
-constexpr int kHealthCapSlot = 11;
 
 /* the player's bit of the player masks: (1 << p) >> 1 */
 uint32_t PlayerBit(const ObjectBase *obj)
@@ -62,8 +61,7 @@ uint32_t PlayerBit(const ObjectBase *obj)
 
 bool IsBelowHealthCap(ObjectBase *obj)
 {
-    using HealthCapFn = int32_t(CC_THISCALL *)(ObjectBase *);
-    return static_cast<int32_t>(obj->health) < reinterpret_cast<HealthCapFn>(VFUNC(obj, kHealthCapSlot))(obj);
+    return static_cast<int32_t>(obj->health) < static_cast<int32_t>(obj->EntitySlot11()); /* slot 11: the health cap */
 }
 
 /* the settler's role as a soldier role whose byte +0x49 is set (such a soldier also targets wounded allies), or false */

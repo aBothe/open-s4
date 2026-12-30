@@ -80,8 +80,7 @@ void CStateGame::SetupMapLayers()
 /* 0x476D00: what GfxEngine draws for an object: the object's vfunc 5 */
 SGfxObjectInfo *CC_FASTCALL S4R_GfxObjectInfo(unsigned id, int unused)
 {
-    void *obj = CObjectList::Instance()[id];
-    return ((SGfxObjectInfo * (CC_THISCALL *)(void *)) VFUNC(obj, 5))(obj);
+    return reinterpret_cast<SGfxObjectInfo *>(CObjectList::Instance()[id]->UpdateImage());
 }
 
 static SGfxColor *SetMiniMapColor(const ::game::MiniMapColor &c)

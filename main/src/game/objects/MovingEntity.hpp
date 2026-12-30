@@ -103,14 +103,10 @@ public:
        empties the events vector (+0x38 begin, +0x3C end): every element gets the CEntityEvent vtable 0x5C2524 at its first dword,
        then the end is set to the begin. The name is a guess. */
     __attribute__((noinline)) void ClearEvents();
-    /* vtable slot 26 (ClearEvents 0x471340): called directly; the vtable route is kept for S4REBUILD_SKIP of the wrapper */
+    /* vtable slot 26 (ClearEvents 0x471340): the only body, called directly */
     void CallClearEvents()
     {
-        S4R_COUNT_WRAPPER(MovingEntity_ClearEvents);
-        if (S4R_WRAPPER_VIRTUAL(MovingEntity_ClearEvents))
-            DiscardEvents(); /* slot 26 */
-        else
-            ClearEvents();
+        ClearEvents();
     }
 };
 

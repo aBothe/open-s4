@@ -98,7 +98,7 @@ int32_t ValueByNameOf(game::names::CNameValueMap *map, const char *text)
 int32_t ConfigValueOf(const char *text)
 {
     config::CConfigManager *config = S4R_GetConfig();
-    return ((int32_t(CC_THISCALL *)(void *, const char *))VFUNC(config, 8))(config, text);
+    return config->LookupValue(text);
 }
 
 /* the entry's byte at a byte offset (the original's mov byte ptr [entry + offset], al) */

@@ -46,7 +46,6 @@
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "WrapperTrace.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/simulation/CLogic.hpp"
@@ -254,7 +253,6 @@ static void __attribute__((noinline)) TryReadTraderChunk(io::CMapFile *f)
 /* vtable slot 3 of the AI manager (CAIMain::Start, 0x50AED0; the only body of the slot, rebuilt): called directly */
 static void CallAIMainStart(game::ai::CAIMain *ai)
 {
-    S4R_COUNT_WRAPPER(CAIMain_Start);
     ai->Start();
 }
 

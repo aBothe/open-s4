@@ -446,9 +446,9 @@ void CBuildingSiteRole::Slot8()
 
         game::tasks::CEntityEvent rec(7, 0, static_cast<int>(ownerId), 0, 0);
         ReleaseOwnerCellSectors();
-        void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
-        static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec)));
-        static_cast<game::simulation::ObjectIdList *>(list)->RemoveNotPilesAndNotify();
+        game::simulation::ObjectIdList *const list = &static_cast<game::simulation::CBuilding *>(obj)->objects;
+        list->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec)));
+        list->RemoveNotPilesAndNotify();
 
         diggersOnSite = 0;
         buildersOnSite = 0;
@@ -1207,8 +1207,8 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
     }
 
     game::tasks::CEntityEvent rec(9, 0, 0, 0, 0);
-    void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
-    static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec)));
+    game::simulation::ObjectIdList *const list = &static_cast<game::simulation::CBuilding *>(obj)->objects;
+    list->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec)));
     S4R_NotifyObjectIdsAndClear(list);
     obj->RemoveFlag(ObjectFlags::UnderConstruction);
     obj->AddFlag(ObjectFlags::Bit25);

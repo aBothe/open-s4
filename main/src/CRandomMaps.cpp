@@ -46,14 +46,6 @@ int64_t SignExtend32(uint32_t x)
     return static_cast<int64_t>(static_cast<int32_t>(x));
 }
 
-/* The vtable slot `slot` of the object at `obj`, as a code address (the object's first dword is its vtable). Used for the
-   objects that are not converted yet (the CMapFile). */
-void *VirtualSlot(const void *obj, uint32_t slot)
-{
-    const uintptr_t vtableAddress = *reinterpret_cast<const uintptr_t *>(obj);
-    return reinterpret_cast<void *const *>(vtableAddress)[slot];
-}
-
 /* The char pointer at +4 of a string-like object (its +8 dword is the length). */
 const char *StringPointerAt4(const void *s)
 {
@@ -160,9 +152,7 @@ void CRandomMaps::ReleaseOwned()
         previewBuffer = 0;
     }
     if (mapFile != 0) {
-        void *const obj = reinterpret_cast<void *>(static_cast<uintptr_t>(mapFile));
-        /* the object's vtable slot 0 with flag 1: its destructor (CMapFile is not converted yet) */
-        ((void (CC_THISCALL *)(void *, uint32_t))VirtualSlot(obj, 0))(obj, 1);
+        delete reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(mapFile));
         mapFile = 0;
     }
 }

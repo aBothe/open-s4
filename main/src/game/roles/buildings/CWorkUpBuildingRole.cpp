@@ -227,14 +227,12 @@ static_assert(offsetof(WorkUpProductionRecord, target) == 0x1E, "target");
 /* the virtual slot 15 and slot 10 of an object, as the bytes the original stores (al) */
 static uint8_t WorkUpSlot15Of(game::simulation::ObjectBase *obj)
 {
-    void **vt = *reinterpret_cast<void ***>(obj);
-    return static_cast<uint8_t>(((int32_t (CC_THISCALL *)(void *))vt[15])(obj));
+    return static_cast<uint8_t>(obj->EntitySlot15());
 }
 
 static uint8_t WorkUpSlot10Of(game::simulation::ObjectBase *obj)
 {
-    void **vt = *reinterpret_cast<void ***>(obj);
-    return ((uint8_t (CC_THISCALL *)(void *))vt[10])(obj);
+    return static_cast<uint8_t>(obj->HitPoints());
 }
 
 /* 0x444790 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22, the work-up production event. The EH frame is

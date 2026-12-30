@@ -393,7 +393,7 @@ bool CC_CDECL S4R_InitSoundEngine()
             S4R_Trace(engine->VCStart(engine::IEventEngine::Current(), 1) ? "INIT VOICE-CHAT COMPLETE" : "INIT VOICE-CHAT FAILED");
             engine->SetTimerInterval(0x47);
         } else {
-            CppDeleteObject(engine, 0);
+            delete engine;
             engine::ISoundEngine::Current() = NULL;
         }
     }
@@ -442,7 +442,7 @@ CSoundManager::~CSoundManager()
         static_cast<io::IFileEx *>(FileEx_Base(m_sndFile))->Close(FILEEX_H, 0x92);
         util::Free(m_silData);
         m_silData = NULL;
-        CppDeleteObject(m_sndFile, 6);
+        delete m_sndFile;
         m_sndFile = NULL;
     }
     if (m_samples)

@@ -281,7 +281,7 @@ static bool HandleStart(CStateMDRandomMapParameters *self)
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);   /* 0x4DB3D2 */
     game::net::CNetGame *old = ::game::net::CNetGame::Current();
     if (old != nullptr) {                          /* 0x4DB3E2 */
-        CppDeleteObject(old, 0);                   /* vtable slot 0 with flag 1 */
+        old->DeletingDestructor(1);                   /* slot 0 */
         ::game::net::CNetGame::Current() = nullptr;
     }
     void *mem = game_new(0x18);                    /* 0x4DB3FA: the net game object (0x18 bytes) */

@@ -306,8 +306,7 @@ void CFutureEvents::Record::NotifyObjectIfFlagged()
     game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
     if (obj == nullptr || (static_cast<uint32_t>(obj->flags) & 0x3000000u) == 0)
         return;
-    void **vtbl = *reinterpret_cast<void ***>(obj);
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t))vtbl[7])(obj, static_cast<int32_t>(arg4), static_cast<int32_t>(arg5));
+    obj->ApplyAttack(static_cast<int>(arg4), static_cast<int>(arg5));
 }
 
 /* 0x4A4E10 (thiscall, no stack argument, ret; the name is a guess): 0x4B7850 (cdecl; objectId, arg4, arg5) is called and its eax is

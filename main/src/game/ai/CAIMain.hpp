@@ -14,7 +14,6 @@
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
 #include "game/ai/IAIMain.hpp"
 #include "game/map/MapPosition.hpp"
-#include "WrapperTrace.hpp"
 
 /* the AI manager object (0x7D8FE0 in the original); a named symbol for the thunk that loads its address */
 extern "C" uint8_t S4R_AIMainStorage[0x88];
@@ -68,12 +67,10 @@ public:
     /* the slots above under the names the callers outside use; the class is final, so each is a direct call */
     bool CallIsActive()
     {
-        S4R_COUNT_WRAPPER(CAIMain_IsActive);
         return IsActive();
     }
     bool CallHasPlayer(int player)
     {
-        S4R_COUNT_WRAPPER(CAIMain_HasPlayer);
         return HasPlayer(player);
     }
     /* HasPlayer as a full dword (the original's eax is 0 or 1): the Lua callers keep it */
@@ -86,7 +83,6 @@ public:
     }
     void CallForwardPlayerRecordField(uint32_t player)
     {
-        S4R_COUNT_WRAPPER(CAIMain_ForwardPlayerRecordField);
         ForwardPlayerRecordField(static_cast<int>(player));
     }
     /* 0x5096A0 (cdecl, two arguments: the player, the value; ret 0): adds the value to the counter of the player through the

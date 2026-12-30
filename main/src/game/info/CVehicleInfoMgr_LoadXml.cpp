@@ -69,7 +69,7 @@ void LoadRecord(AdvXmlDocument *document, const AdvXmlElement *element, uint32_t
 {
     const char *childName = AdvXml_Attribute(document, element, kIdAttributeName);
     config::CConfigManager *config = S4R_GetConfig();
-    const int32_t configValue = ((int32_t(CC_THISCALL *)(void *, const char *))VFUNC(config, 8))(config, childName);
+    const int32_t configValue = config->LookupValue(childName);
 
     /* 6 * type + k, 32-bit as the original computes it (a k of -1 reaches the record before the table, as the original does) */
     const uint32_t recordIndex = 6u * typeIndex + static_cast<uint32_t>(configValue);

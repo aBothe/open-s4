@@ -121,9 +121,6 @@ public:
     /* vtable slot 35 (PickNearbyCell; thiscall, two stack arguments, ret 8; eax result): the only body of the family, so it is called directly */
     uint32_t CallPickNearbyCell(uint32_t unused, uint32_t id)
     {
-        S4R_COUNT_WRAPPER(CFerryShip_PickNearbyCell);
-        if (S4R_WRAPPER_VIRTUAL(CFerryShip_PickNearbyCell))
-            return VirtualSlot35(unused, id);
         return PickNearbyCell(unused, id);
     }
 

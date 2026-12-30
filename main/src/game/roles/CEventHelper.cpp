@@ -52,7 +52,7 @@ bool CEventHelper::Take(ISettlerRole *self, game::simulation::ObjectBase *settle
     void *target = game::simulation::CastEntity(CObjectList::Instance()[self->targetId], game::simulation::CastTarget::FerryShip);
     if (target != nullptr) {
         reinterpret_cast<game::simulation::CFerryShip *>(target)->EraseEntry(static_cast<uint32_t>(settler->id));
-        ((void(CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);
+        static_cast<game::simulation::CFerryShip *>(target)->EntitySlot16(settler->id);
     }
     return false;
 }

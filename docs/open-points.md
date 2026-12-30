@@ -320,9 +320,8 @@ Other unknown slots with pairs: 5 (BigTemple, DarkTemple, Residence; FarmBuildin
   gave 7 of 7. The trace is limited by wall-clock time, so rerun before judging a seed comparison.
 - **Seed trace length.** The seed-trace runs play about 5 seconds (`s4-test` skill); a longer run is not compared.
 - **Roundtrip load list:** mayans saves load from the campaign list (no `-FreeMaps`, `-Row 1`); check the "loading save" line.
-- Before a virtual call is made direct, run `tools/checkwrappers.py` with the new `WrapperId.hpp` row: siblings under the
-  pointer's interface may override the slot. A wrong one can write a broken savegame without any fault; only loading it shows
-  that ("It was not possible to start the game"), in the original too.
+- Before a virtual call is made direct, check that no sibling under the pointer's interface overrides the slot. A wrong
+  one can write a broken savegame without any fault; only loading it shows that.
 - **Void thunks with a returned eax.** The hooks of 0x41FBA0, 0x476070 (CMapObjectMgr::Kill) and 0x476940 are void, but some original
   callers pass the eax they leave on to their own caller (CPileManager::KillPile and the CBuildingLists and CAnimal ports return it).
   No caller reads it at the call itself; whether a further caller does is not traced. `CStorageBuildingRole::ProduceForNextKey`
@@ -366,17 +365,22 @@ Other unknown slots with pairs: 5 (BigTemple, DarkTemple, Residence; FarmBuildin
 - `engine\economyai\sector\EcoSectorParent.hpp` includes a `game` header (`IAIEcoManager`), against the layering rule that
   engine code does not include game code.
 
-## Virtual calls that stay (2026-12-28)
+## Slot calls that stay (2026-12-30)
 
-Calls on objects whose class is proven are direct, through wrappers that keep the raw call for `S4REBUILD_SKIP`: the static
-objects behind pointers the exe never writes (`CAIMain` excepted, see below), the two add-on objects, the catapult and
-warship mixins (slot 0). Those left stay for one of these reasons: the receiver is a `void *`, `ObjectBase` or an interface
-pointer; the slot has several bodies or is chosen at run time; it is a DLL or engine object, or one whose class is not
-proven (`CLogic` +0x20, the listener, the icon layer, the config manager, where `GetConfig` 0x5994E0 has two construction
-paths); or the call is the `S4REBUILD_SKIP` branch of a wrapper. Unproven or blocked: `CPile` slot 10 in
-`CEcoSector::ServeKindQueues`, `CEcoManager` slots 13 and 66 in `RecordNearObjects`, `CAIMain` slots 2 and 14, slot 10 of
-the soldier roles (the callers pass `eax` on from a function rebuilt as `void`). The test set does not reach the catapult,
-warship and clipboard calls.
+No engine DLL is loaded and the `S4REBUILD_SKIP` routes of the wrappers are gone, so calls on the game's objects are
+ordinary virtual calls. These still go through a slot number or a raw vtable:
+
+- `engine\economyai`: `EcoSectorPlanner_Actions.cpp` (slot 2 of the object at `EcoSectorParent` +0x1C) and
+  `EcoStorageUpdate.cpp` (slot 2 of the queue that the eco manager's slot 84 gives): the class of the receiver is not known.
+- `COwnedObjectList*.cpp`: the element types are mixed and no C++ caller creates such a list.
+- `CountedPointerArray.cpp`, `UnownedSweep13.cpp` (two functions), `UnownedThiscallHelpers_Sweep11.cpp`,
+  `CFile::CallSlot2OfArgument`: the class of the receiver is not known and no C++ caller was found.
+- `CConfigManager` keeps its hand-made vtable member (`BaseVtable` / `Vtable` are stored in it); only the calls through
+  it are direct.
+- `engine\gfxengine` and `engine\guiengine`: COM calls (DirectDraw, Direct3D) and the engines' own hand-made tables.
+  These are not converted.
+
+The one-line `Call*` forwarders that the wrappers became (`CDarkTribe`, `CRandomMaps` and others) can be inlined.
 
 ## Return values in eax: what is not covered (2026-12-28)
 

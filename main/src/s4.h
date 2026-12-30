@@ -81,8 +81,6 @@ typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
 #include "game/simulation/ObjectIds.hpp"
 #include "game/animals/AnimalCreate.hpp"
 
-/* "scalar deleting destructor" virtual call of an object of the original code: obj->~T(); operator delete(obj) */
-#define CppDeleteObject(obj, slot) ((void (CC_THISCALL *)(void *, int))VFUNC(obj, slot))(obj, 1)
 
 /* ===================================================================== */
 /* Global variables                                                       */

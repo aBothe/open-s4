@@ -30,7 +30,6 @@
 #include "game/MiniMapPalette.hpp"
 #include "game/StateList.hpp"
 #include "game/map/CFogging.hpp"
-#include "WrapperTrace.hpp"
 #include "engine/EvnEventType.hpp"
 #include "BBSupportImports.h"
 #include "UnwindGuard.hpp"

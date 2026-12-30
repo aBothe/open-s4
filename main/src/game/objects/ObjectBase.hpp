@@ -16,7 +16,6 @@
 #include "game/BuildingKind.hpp"
 #include "msvc6_vector.h"
 #include "game/tasks/CEntityEvent.hpp"
-#include "WrapperTrace.hpp"
 
 namespace game::ai::taskforce {
 class CAITaskForceMember;
@@ -175,19 +174,11 @@ public:
     void CallAddHealthCapped(int32_t amount) { ApplyHealing(amount); }
     void CallSetPosAndRegister(int32_t value)
     {
-        S4R_COUNT_WRAPPER(ObjectBase_SetPosAndRegister);
-        if (S4R_WRAPPER_VIRTUAL(ObjectBase_SetPosAndRegister))
-            PlaceAt(value);
-        else
-            SetPosAndRegister(value);
+        SetPosAndRegister(value);
     }
     void CallUnregisterAndHold()
     {
-        S4R_COUNT_WRAPPER(ObjectBase_UnregisterAndHold);
-        if (S4R_WRAPPER_VIRTUAL(ObjectBase_UnregisterAndHold))
-            TakeOffMap();
-        else
-            UnregisterAndHold();
+        UnregisterAndHold();
     }
     /* vtable slot 16 (the release notification of an object: NoOp4b in ObjectBase, NotifyObjectReleased in the vehicles;
        thiscall, one argument: the id; ret 4). The roles call it on the objects of the object table with the settler's id. */
@@ -197,20 +188,12 @@ public:
     /* vtable slot 7 (NotifyWithValue, 0x472910; thiscall, two stack arguments; ret 8): one body in the family (vtcmp) */
     void CallNotifyWithValue(uint32_t first, uint32_t value) /* slot 7: the only body */
     {
-        S4R_COUNT_WRAPPER(ObjectBase_NotifyWithValue);
-        if (S4R_WRAPPER_VIRTUAL(ObjectBase_NotifyWithValue))
-            ApplyAttack(static_cast<int>(first), static_cast<int>(value));
-        else
-            NotifyWithValue(static_cast<int>(first), static_cast<int>(value));
+        NotifyWithValue(static_cast<int>(first), static_cast<int>(value));
     }
     /* vtable slot 14 (UnregisterAndHold; thiscall, no arguments; ret 0): one body in the family (vtcmp), so it is called directly */
     void CallUnregisterAndHoldVirtual() /* slot 14: the only body (vtcmp DIRECT) */
     {
-        S4R_COUNT_WRAPPER(ObjectBase_UnregisterAndHoldVirtual);
-        if (S4R_WRAPPER_VIRTUAL(ObjectBase_UnregisterAndHoldVirtual))
-            TakeOffMap();
-        else
-            UnregisterAndHold();
+        UnregisterAndHold();
     }
     /* vtable slot 27 (HandleEvent; thiscall, one stack argument (the event); ret 4): the entity's pending event goes to the handler */
     void CallHandleEvent(game::tasks::CEntityEvent *event) { ReactToEvent(event); }

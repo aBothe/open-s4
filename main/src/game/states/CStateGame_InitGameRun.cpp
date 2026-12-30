@@ -104,9 +104,9 @@ bool CStateGame::InitGameRun()
         *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(objC) + 0x638) = reinterpret_cast<void *>(&S4R_CGameScriptManager_TimeLimitVictory);
     guardC.Dismiss();
 
-    /* the AI manager's slot 2 (the original calls [vtable + 8] with no arguments) */
+    /* the AI manager's slot 2 */
     if (::game::ai::CAIMain *const ai = ::game::ai::CAIMain::Current())
-        reinterpret_cast<ThisCallProc>(VFUNC(ai, 2))(ai);
+        ai->Slot2();
 
     /* D: 0x3C bytes, constructor 0x4B2680; the global at 0xA32A28 (CLogic::Current) */
     void *blockD = game_new(sizeof(::game::simulation::CLogic));

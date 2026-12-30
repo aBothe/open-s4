@@ -16,7 +16,6 @@
 #include <stddef.h>
 #include "msvc6.h"
 #include "msvc6_string.h"
-#include "WrapperTrace.hpp"
 
 namespace io {
 struct PackedEncoder;

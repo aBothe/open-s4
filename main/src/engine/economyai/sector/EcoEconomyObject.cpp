@@ -1,6 +1,7 @@
 /*
  * EcoEconomyObject.cpp - the members of EcoEconomyObject with their thunks (0x19807AE0 is the inline constructor).
  */
+#include "game/ecosector/IAIEcoManager.hpp"
 #include "msvc6.h"
 #include "engine/economyai/sector/EcoEconomyObject.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
@@ -10,9 +11,6 @@ namespace engine::economyai {
 
 namespace {
 
-/* Slot 38 of the evaluator's vtable (VFUNC index 38 = the original offset 0x98): stdcall with the evaluator and one key;
- * returns eax. The name is not known. */
-using EvaluatorStdcallIntOneFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t key);
 
 /* 1 when the count of kind 2 records for the key is at most one; the test the listing makes in case 2 and case 8. */
 bool CountAtMostOne(EcoSectorStorage *storage, int32_t key)
@@ -55,8 +53,7 @@ int32_t EcoEconomyObject::CheckCode(int32_t code)
     case 7:
         return storage->CountKind2RecordsByKey54(0x10) > 0 ? 0 : 1;
     case 8: {
-        void *evaluator = storage->parent->evaluatorObject;
-        if (reinterpret_cast<EvaluatorStdcallIntOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 38)))(evaluator, 0x2D) > 0)
+        if (static_cast<int32_t>(storage->parent->evaluatorObject->Slot38(0x2D)) > 0)
             return 0;
         return storage->CountKind2ByKey54WhenKey30IsThree(0x2C) > 0 ? 0 : 1;
     }

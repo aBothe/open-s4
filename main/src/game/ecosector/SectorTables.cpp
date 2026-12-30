@@ -10,6 +10,7 @@
  * SectorTables.cpp - the loops over the 0x3FFF entries of the table at +0x18 of the object (the owner is not identified
  * yet): every entry that is not NULL is passed (as this) to one helper.
  */
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
@@ -104,10 +105,10 @@ void CEcoSector::ProcessPendingKinds()
             uint32_t id = game::simulation::CSettlers::Instance().Lookup(*reinterpret_cast<const uint8_t *>(reinterpret_cast<const char *>(this) + 0x12), kind);
             while (id != 0 && *flag < 0) {
                 game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-                const uint32_t next = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(obj) + 0x2A);
+                const uint32_t next = static_cast<const game::simulation::IAnimatedEntity *>(obj)->nextInList;
                 const uint32_t cell = obj->CellIndex();
                 const uint32_t record = SectorRecordDword(cell);
-                const uint32_t flags14 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const char *>(obj) + 0x14);
+                const uint32_t flags14 = static_cast<uint32_t>(obj->flags);
                 if ((record >> 16) == *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(this) + 0x10) && !(flags14 & 0x8000u)) {
                     SettlerCallWithFlag(obj, 1, 1, 0);
                     *flag = static_cast<int8_t>(*flag + 1);
@@ -137,19 +138,19 @@ void CEcoSector::ProcessPendingKinds()
                 continue;
 
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[head];
-            const uint32_t low = *reinterpret_cast<const uint8_t *>(reinterpret_cast<const char *>(obj) + 0x20) & 0xFu;
+            const uint32_t low = obj->playerAndRace & 0xFu;
             const uint32_t x = kind + 70u * low;
             const uint8_t goal = game::roles::SettlerTypeEntry::At(x).sectorGoal;
 
             uint32_t pileId = 0;
             if (goal != 0) {
                 const uint16_t link = S4R_AINode_KindLink(this, goal);
-                const uint32_t dw18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const char *>(obj) + 0x18);
+                const uint32_t dw18 = static_cast<uint32_t>(static_cast<int>(obj->pos));
                 pileId = NearestPileInChain(link, static_cast<int32_t>(dw18 & 0xFFFFu), static_cast<int32_t>(dw18) >> 16);
                 if (pileId == 0)
                     break;
                 game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileId];
-                const uint16_t objectId = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(obj) + 0x08);
+                const uint16_t objectId = obj->id;
                 S4R_CPile_AddEntry(reinterpret_cast<game::simulation::CPile *>(pile), objectId, 1, 2);
             }
 
@@ -238,19 +239,19 @@ void CEcoSector::ProcessKindFlags()
         if (head == 0)
             continue;
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[head];
-        const uint32_t low = *reinterpret_cast<const uint8_t *>(reinterpret_cast<const char *>(obj) + 0x20) & 0xFu;
+        const uint32_t low = obj->playerAndRace & 0xFu;
         const uint32_t x = kind + 70u * low;
         const uint8_t goal = game::roles::SettlerTypeEntry::At(x).sectorGoal;
 
         uint32_t pileId = 0;
         if (goal != 0) {
             const uint16_t link = S4R_AINode_KindLink(this, goal);
-            const uint32_t dw18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const char *>(obj) + 0x18);
+            const uint32_t dw18 = static_cast<uint32_t>(static_cast<int>(obj->pos));
             pileId = NearestPileInChain(link, static_cast<int32_t>(dw18 & 0xFFFFu), static_cast<int32_t>(dw18) >> 16);
             if (pileId == 0)
                 continue;
             game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileId];
-            const uint16_t objectId = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(obj) + 0x08);
+            const uint16_t objectId = obj->id;
             S4R_CPile_AddEntry(reinterpret_cast<game::simulation::CPile *>(pile), objectId, 1, 2);
         }
 

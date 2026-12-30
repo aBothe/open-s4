@@ -1,5 +1,6 @@
 /* game/unowned/UnownedSweep13.cpp - the functions of sweep 13 with no identified owner (see UnownedSweep13.hpp). Every function
  * here keeps the original's argument order, its ret size and its eax result, where a caller could read it. */
+#include "game/roles/ISettlerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/unowned/UnownedSweep13.hpp"
 
@@ -126,7 +127,8 @@ uint32_t ForwardToSlot20WhenNonNull(void *self, void *target)
 {
     uint32_t result = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(target));
     if (target != nullptr) {
-        result = ((uint32_t(CC_THISCALL *)(void *, void *, uint32_t))VFUNC(self, 20))(self, target, 0xFFFFu);
+        /* self is a settler's role; slot 20 takes the argument as its kind. It returns nothing and no caller reads a result. */
+        static_cast<game::roles::ISettlerRole *>(self)->VirtualSetByKind(static_cast<int>(result), 0xFFFF);
     }
     return result;
 }

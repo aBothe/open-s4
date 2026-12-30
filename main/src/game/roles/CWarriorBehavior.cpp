@@ -32,8 +32,6 @@ using game::simulation::SettlerKind;
 static inline uintptr_t WarriorRecordTable() { return reinterpret_cast<uintptr_t>(game::roles::CWarriorBehavior::RecordStorage()); }
 #define WARRIOR_RECORD_SIZE     100
 /* the offset of the notify object (its class is not known) in the object: its vtable slot 2 receives the state */
-#define OBJECT_NOTIFY_OFFSET    0x54
-#define NOTIFY_SLOT             2
 
 namespace game {
 namespace roles {
@@ -121,9 +119,8 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
     enemyId = 0;
     searchTick = 0;
 
-    void *notify = *reinterpret_cast<void **>(reinterpret_cast<char *>(obj) + OBJECT_NOTIFY_OFFSET);
     uint32_t value = (combined & 0x1060u) | 0x2000u;
-    ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(notify, NOTIFY_SLOT))(notify, this->target, value);
+    static_cast<game::simulation::MovingEntity *>(obj)->walker->CallSetPosition(this->target, static_cast<int>(value));
 }
 
 /* 0x47D3B0 (thiscall on the mixin, two stack arguments: the settler and the entry object; ret 8; returns al). Steps, as the original:
@@ -261,20 +258,16 @@ CC_THISCALL void S4R_CWarriorBehavior_Init(game::roles::CWarriorBehavior *self, 
 }
 
 /* 0x47B780 (see CWarriorBehavior.hpp). The handlers of the record are called with the mixin as this, the mixin's own slots 1 to 4
-   through its vtable. Every path returns the eax of the last call it made. The settler is a MovingEntity (its walker is at +0x54;
+   through its vtable. A path returns the result of the last call it made (0 after slot 4, which has none). The settler is a MovingEntity (its walker is at +0x54;
    the walker's slot 11 gives its goal, -1 for none, and slot 2 sets it). */
 uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settler, uint32_t tick, uint32_t stepFlags)
 {
-    using ObjectSlotFn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *);
-    using EngageSlotFn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t, uint32_t);
-    using WalkerSetGoalFn = uint32_t(CC_THISCALL *)(game::movement::CWalking *, int, uint32_t);
-
     /* read again at each use, as the original does: a handler or slot may change the record */
     auto rec = [this]() { return reinterpret_cast<const Record *>(record); };
-    auto slot1 = [&]() { return reinterpret_cast<ObjectSlotFn>(VFUNC(this, 1))(this, settler); };
-    auto slot2 = [&]() { return reinterpret_cast<ObjectSlotFn>(VFUNC(this, 2))(this, settler); };
+    auto slot1 = [&]() { return VirtualSlot1(settler); };
+    auto slot2 = [&]() { return VirtualSlot2(settler); };
     auto engage = [&](uint32_t enemy) {
-        return reinterpret_cast<EngageSlotFn>(VFUNC(this, 3))(this, settler, enemy, rec()->engageArg);
+        return VirtualSlot3(settler, enemy, rec()->engageArg);
     };
     auto walker = [&]() { return static_cast<game::simulation::MovingEntity *>(settler)->walker; };
     auto walkerGoal = [&]() {
@@ -283,7 +276,7 @@ uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settl
     };
     auto sendWalker = [&]() {
         game::movement::CWalking *const w = walker();
-        return reinterpret_cast<WalkerSetGoalFn>(VFUNC(w, 2))(w, target, (flags & 0x1060u) | 0x2000u);
+        return static_cast<uint32_t>(w->SetPosition(game::map::MapPosition(target), static_cast<int>((flags & 0x1060u) | 0x2000u)));
     };
     /* the near search: a found enemy (above 0) is engaged and true is returned */
     auto searchNear = [&](uint32_t &result) {
@@ -399,7 +392,8 @@ uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settl
     }
     default:
         mode = 0;
-        return reinterpret_cast<ObjectSlotFn>(VFUNC(this, 4))(this, settler);
+        VirtualSlot4(settler); /* every caller discards the result of the step on this path */
+        return 0;
     }
 }
 

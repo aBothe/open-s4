@@ -4,6 +4,7 @@
  *        2 (0x0048F2D0), 4 (0x0048F640) and 6 (0x0048EE30).
  */
 
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
@@ -69,7 +70,7 @@ static bool BuildingWithBit25OfPlayer(uint32_t player, ObjectBase **building, ui
     ObjectBase *obj = CObjectList::Instance()[static_cast<uint32_t>(FirstObjectOfKind32Or33(player))];
     if (obj != nullptr && obj->kind == ObjectKind::Building && obj->HasFlag(ObjectFlags::Bit25)) {
         *building = obj;
-        *value = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x58);
+        *value = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(static_cast<game::simulation::CBuilding *>(obj)->role));
         return true;
     }
     *building = nullptr;
@@ -139,8 +140,7 @@ int32_t CDarkTribe::Slot0(uint32_t id)
     /* 0x00454700 (thiscall: the object in ecx, one argument: the id; ret 4; rebuilt as ObjectBase::GiveOwnIdTo) */
     target->GiveOwnIdTo(id);
     game::tasks::CEntityEvent event(1, 0, static_cast<int>(id), 0, 0);
-    void **vtbl = *reinterpret_cast<void ***>(target);
-    ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(target, &event);
+    target->ReceiveEvent(&event);
     return found;
 }
 
@@ -155,7 +155,7 @@ int32_t CDarkTribe::Slot0(uint32_t id)
 int32_t CDarkTribe::SearchNearestId(uint32_t id)
 {
     ObjectBase *obj = CObjectList::Instance()[id];
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t x = pos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
@@ -232,7 +232,7 @@ uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *fo
         ObjectBase *obj = CObjectList::Instance()[id];
         if (obj == nullptr || obj->kind != ObjectKind::DecoObject)
             obj = nullptr;
-        const uint16_t type = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(obj) + 0xC);
+        const uint16_t type = obj->type;
         if (type != 0xD8u) {
             *foundX = cx;
             *foundY = cy;
@@ -260,12 +260,11 @@ uint32_t CDarkTribe::SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingI
     if (building != nullptr && building->kind != ObjectKind::Building) {
         building = nullptr;
     }
-    void *role = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(building) + 0x58);
+    void *role = static_cast<game::simulation::CBuilding *>(building)->role;
     /* the role of the building is a CDarkTempleRole (0x42E610, its counter goes up); its eax is not read here */
     reinterpret_cast<game::roles::buildings::CDarkTempleRole *>(role)->CountVisit(building, settlerId);
     game::tasks::CEntityEvent event(1, 0, static_cast<int>(buildingId), 0, 0);
-    void **vtbl = *reinterpret_cast<void ***>(settler);
-    return ((uint32_t(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(settler, &event);
+    return settler->ReceiveEvent(&event);
 }
 
 uint32_t CC_STDCALL S4R_CDarkTribe_SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId)
@@ -295,8 +294,7 @@ int32_t CDarkTribe::Slot1(uint32_t id, uint32_t flag)
     /* 0x00454700 (thiscall: the settler in ecx, the building's id as the argument; ret 4; rebuilt as ObjectBase::GiveOwnIdTo) */
     obj->GiveOwnIdTo(building->id);
     game::tasks::CEntityEvent event(2, 0, static_cast<int>(building->id), static_cast<int>(flag & 0xFF), 0);
-    void **vtbl = *reinterpret_cast<void ***>(obj);
-    ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(obj, &event);
+    obj->ReceiveEvent(&event);
     return 1;
 }
 
@@ -652,7 +650,7 @@ static bool BuildingNearerThan(int player, int kind, uint32_t x, uint32_t y, int
             }
         }
         /* the next id of the chain: the word at +0x2A of the building (no name in ObjectBase yet) */
-        id = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x2A);
+        id = static_cast<const game::simulation::IAnimatedEntity *>(obj)->nextInList;
     }
     return true;
 }

@@ -11,6 +11,7 @@
  *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
  *   reading and the gates; these walks may not run in romans1.
  */
+#include "game/objects/ObjectBase.hpp"
 #include "msvc6.h"
 #include "util/GameHeap.hpp"
 #include "game/simulation/ObjectIdList.hpp"
@@ -55,8 +56,7 @@ void NotifyObjectIdsAndClear(void *list)
         const int32_t id = static_cast<int32_t>(n->id);
         void *obj = (id > 0) ? CObjectList::Instance()[static_cast<uint32_t>(id)] : nullptr;
         if (obj != nullptr) {
-            void **vtbl = *reinterpret_cast<void ***>(obj);
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))vtbl[17])(obj, 0u, 0u);
+            static_cast<ObjectBase *>(obj)->EntitySlot17(0, 0);
         }
     }
 

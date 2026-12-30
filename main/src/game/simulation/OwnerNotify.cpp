@@ -9,6 +9,9 @@
  *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
  *   reading and the gates; the slot-31 path may not run in romans1.
  */
+#include "game/objects/ObjectKind.hpp"
+#include "game/objects/CVehicle.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/simulation/OwnerNotify.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -24,11 +27,14 @@ void NotifyOwnerObject(MovingEntity *self)
     /* objectIdA8 of the cart layout (CCatapult shares it) */
     const int32_t index = static_cast<int32_t>(static_cast<const CCart *>(self)->objectIdA8);
     if (index > 0) {
-        void *obj = CObjectList::Instance()[static_cast<uint32_t>(index)];
+        ObjectBase *obj = CObjectList::Instance()[static_cast<uint32_t>(index)];
         if (obj != nullptr) {
-            void **vtbl = *reinterpret_cast<void ***>(obj);
             const uint32_t id = self->id;
-            ((void (CC_THISCALL *)(void *, uint32_t))vtbl[31])(obj, id);
+            /* slot 31: a building tells its list, a vehicle takes it in its own slot */
+            if (obj->kind == ObjectKind::Building)
+                static_cast<CBuilding *>(obj)->NotifyIds(static_cast<int32_t>(id));
+            else
+                static_cast<CVehicle *>(obj)->VirtualSlot31(id);
         }
     }
     S4R_ReleaseObjectTasks(self);

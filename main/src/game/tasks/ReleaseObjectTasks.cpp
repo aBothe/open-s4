@@ -9,6 +9,7 @@
  *   Verification: checkrets 0 mismatches; romans1 identical (6 of 7 lines, 6 compared, 0 different); random-map runs
  *   through. Verified by reading and the gates; the release may not run in romans1.
  */
+#include "game/objects/CVehicle.hpp"
 #include "msvc6.h"
 #include "util/BlockPool.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -38,8 +39,7 @@ void ReleaseObjectTasks(MovingEntity *self)
 
     const int32_t pending = static_cast<int>(self->pos);
     if (pending > 0) {
-        void **vtbl = *reinterpret_cast<void ***>(self);
-        ((void (CC_THISCALL *)(void *, int32_t))vtbl[50])(self, pending);
+        static_cast<game::simulation::CVehicle *>(self)->VirtualUnregisterCell(static_cast<uint32_t>(pending)); /* every caller is a vehicle */
         *reinterpret_cast<int32_t *>(&self->pos) = 0;
     }
 

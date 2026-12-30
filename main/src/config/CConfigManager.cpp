@@ -319,7 +319,7 @@ void CC_CDECL S4R_ReadSettings()
 /* 0x596780 (virtual slot 1 of VTBL_ConfigManager; thiscall, one stack argument; ret 4): slot 16 with (path, 0), its result returned */
 uint32_t CConfigManager::Slot1(const char *path)
 {
-    return ((uint32_t (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 16))(this, path, nullptr);
+    return static_cast<uint32_t>(LoadFileImpl(path, nullptr));
 }
 
 void CC_THISCALL S4R_CConfigManager_Slot1(CConfigManager *self, const char *path)

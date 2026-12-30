@@ -5,7 +5,6 @@
 #include "msvc6.h"
 #include "addons/CExtraCD.hpp"
 #include "addons/IExtraCD.hpp"
-#include "WrapperTrace.hpp"
 
 /* CMissionCD2.cpp */
 
@@ -18,12 +17,9 @@ public:
     static IExtraCD *Create();
     /* vtable slot 2 (IsAvailable: CExtraCD::IsAvailable, 0x4E43D0, the same body as the other add-on classes). Current() holds
        only the object of the factory S4R_NewCMissionCD2 (0x4E3CF0 resp. 0x4E3D70 in the original stores this class's vtable), so the
-       call is direct. The vtable route stays for S4REBUILD_SKIP. */
+       call is direct. */
     static bool CallIsAvailable()
     {
-        S4R_COUNT_WRAPPER(CMissionCD2_IsAvailable);
-        if (S4R_WRAPPER_VIRTUAL(CMissionCD2_IsAvailable))
-            return Current()->IsAvailable();
         return static_cast<CMissionCD2 *>(Current())->CExtraCD::IsAvailable();
     }
     void ShowStartScreen(int a, int b) override; /* 0x4e45a0 */

@@ -21,6 +21,8 @@
  * (code 0xE06D7363), unwinds the nested C++ frames with RtlUnwind exactly like
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
+#include "thrown/CBBException.hpp"
+#include "CS4ErrorException.hpp"
 #include "engine/ExeFile.hpp"
 #include "game/info/CInstallationInfo.hpp"
 #include "s4.h"
@@ -125,7 +127,10 @@ extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_WinMainCatchHandler(EXCEPTION_RECO
     if (clause == CATCH_S4_ERROR || clause == CATCH_BB_EXCEPTION) {
         /* char buf[0x400] = "Unknown error!"; e.GetErrorMessage(buf, sizeof buf); */
         strcpy(g_caughtText, "Unknown error!");
-        ((bool (CC_THISCALL *)(void *, char *, unsigned))VFUNC(caught, 1))(caught, g_caughtText, sizeof g_caughtText);
+        if (clause == CATCH_S4_ERROR)
+            static_cast<CS4ErrorException *>(caught)->CopyTextTo(g_caughtText, sizeof g_caughtText);
+        else
+            static_cast<CBBException *>(caught)->GetErrorMessage(g_caughtText, sizeof g_caughtText);
         g_caughtText[sizeof g_caughtText - 1] = '\0';
     } else if (clause == CATCH_C_STRING) {
         if (caught)
@@ -202,7 +207,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
         return 0;
     }
     if (resources::CTextManager::Current())
-        CppDeleteObject(resources::CTextManager::Current(), 0);
+        delete resources::CTextManager::Current();
     resources::CTextManager::Current() = NULL;
 
     if (!S4R_RegisterWindowClass(hInstance)) {

@@ -5,6 +5,7 @@
  *   Partial: the members of CWarShip.hpp (slots 0, 2, 5, 27, 36, 47, 55, 63 and the dtor body). The constructor is not rebuilt yet.
  */
 
+#include "game/objects/CBuilding.hpp"
 #include "config/ConfigVariables.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/RingScan.hpp"
@@ -150,7 +151,7 @@ void game::simulation::CWarShip::Slot36()
     uint8_t *counter = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
     const uint32_t clock = *reinterpret_cast<const uint32_t *>(counter + 0x20);
     const bool reached = clock >= readyAtTick;
-    const uint8_t slotResult = static_cast<uint8_t>(CallHasByte6B());
+    const uint8_t slotResult = static_cast<uint8_t>(VirtualHasByte6B());
     const uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     const uint32_t threshold = timerA4
         + ShipTimerInterval();
@@ -262,11 +263,11 @@ uint32_t game::simulation::CWarShip::NearestRival()
     do {
         game::simulation::ObjectBase *const current = iterator.object;
         if (current->type == 0x1F && static_cast<uint8_t>(current->Race()) == race) {
-            void *const raw = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(current) + 0x58);
+            game::roles::IBuildingRole *const raw = static_cast<game::simulation::CBuilding *>(current)->role;
             game::roles::buildings::CWorkshopBuildingRole *const cast =
-                game::roles::RoleCast<game::roles::buildings::CWorkshopBuildingRole>(static_cast<game::roles::IBuildingRole *>(raw));
+                game::roles::RoleCast<game::roles::buildings::CWorkshopBuildingRole>(raw);
             if (cast != nullptr && cast->HasIdWhereValue(static_cast<int>(reference))) {
-                const uint32_t id = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(raw, 14))(raw, reference);
+                const uint32_t id = raw->VirtualSlot14(reference);
                 game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[id];
                 if (other != nullptr && other->kind == game::simulation::ObjectKind::Pile) {
                     game::simulation::CPile *const pile = static_cast<game::simulation::CPile *>(other);
@@ -307,7 +308,7 @@ void game::simulation::CWarShip::LoadFromNearbyPile()
         return;
     }
     game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[id]);
-    const uint32_t slotA = CallClassConstant();
+    const uint32_t slotA = VirtualClassConstant();
     const int32_t diff = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->claimedItemCount);
     const int32_t take = static_cast<int32_t>(slotA * static_cast<uint32_t>(diff));
     const int32_t room = static_cast<int32_t>(typeData->ammoCapacity54) - static_cast<int32_t>(ammoCount);
@@ -315,7 +316,7 @@ void game::simulation::CWarShip::LoadFromNearbyPile()
     if (!(take < room)) {
         smaller = room;
     }
-    const uint32_t slotB = CallClassConstant();
+    const uint32_t slotB = VirtualClassConstant();
     const int32_t count = smaller / static_cast<int32_t>(slotB);
     pile->TakeAmount(count);
     ammoCount = static_cast<uint8_t>(ammoCount + static_cast<uint8_t>(smaller));
@@ -382,7 +383,7 @@ void game::simulation::CWarShip::Slot47()
             break;
         }
     }
-    CallStepWalk();
+    VirtualStepWalk();
 }
 
 void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self)

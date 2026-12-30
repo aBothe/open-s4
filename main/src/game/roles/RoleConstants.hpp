@@ -30,9 +30,6 @@
 /* vtable slots of the other objects */
 #define SETTLER_VT_GOAL          28   /* 0x70: two arguments (the result of the goal lookup, the word) */
 #define GUI_VT_OBJECT            7    /* 0x1C: one argument (the manager's call with the settler's id) */
-#define OBJECT_VT_STATE          32   /* 0x80: one argument (the settler's id) */
-#define OBJECT_VT_CHECK          35   /* 0x8C: two arguments (the settler's type byte, its id); returns the goal position */
-#define OBJECT_VT_GOAL           41   /* 0xA4: one argument (the settler's id) */
 
 /* settler flag bits (ObjectBase::field14) */
 

@@ -162,17 +162,17 @@ void game::simulation::CCatapult::LoadFromNeighbourPile()
     game::simulation::ObjectBase *pileObj = game::simulation::CObjectList::Instance()[id];
     game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(pileObj);
     const int32_t freeCount = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->claimedItemCount);
-    const int32_t constant = CallConstantFour();
+    const int32_t constant = VirtualConstantFour();
     int32_t take = constant * freeCount;
     const int32_t room = static_cast<int32_t>(capacity) - static_cast<int32_t>(ammoCount);
-    const int32_t divisor = CallConstantFour();
+    const int32_t divisor = VirtualConstantFour();
     int32_t count = take / divisor;
     if (take > room) {
-        const int32_t divisor2 = CallConstantFour();
+        const int32_t divisor2 = VirtualConstantFour();
         count = room / divisor2;
     }
     pile->TakeAmount(count);
-    const int32_t scale = CallConstantFour();
+    const int32_t scale = VirtualConstantFour();
     ammoCount = static_cast<uint8_t>(ammoCount + static_cast<uint8_t>(scale * count));
 }
 
@@ -257,10 +257,10 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(found)];
     int32_t limit = static_cast<int32_t>(typeData->ammoCapacity54) - static_cast<int32_t>(ammoCount);
     const uint32_t objTerm = obj->CallGetHealth();
-    const uint32_t classTerm = static_cast<uint32_t>(CallConstantFour());
+    const uint32_t classTerm = static_cast<uint32_t>(VirtualConstantFour());
     if (static_cast<uint32_t>(limit) >= objTerm * classTerm) {
         const uint32_t again = obj->CallGetHealth();
-        const uint32_t classAgain = static_cast<uint32_t>(CallConstantFour());
+        const uint32_t classAgain = static_cast<uint32_t>(VirtualConstantFour());
         limit = static_cast<int32_t>(again * classAgain);
     }
 
@@ -268,7 +268,7 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
     const uint32_t objPos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     game::simulation::ObjectBase *const hit = game::simulation::ClaimNearestFlaggedInCellPair(
         4, player, objPos & 0xFFFFu, static_cast<int32_t>(objPos) >> 16, ownX, static_cast<uint32_t>(ownY), &out);
-    const uint32_t scaleOut = static_cast<uint32_t>(CallConstantFour());
+    const uint32_t scaleOut = static_cast<uint32_t>(VirtualConstantFour());
     const int32_t scaled = static_cast<int32_t>(scaleOut * out);
     if (scaled < limit)
         limit = scaled;
@@ -279,7 +279,7 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
         static_cast<game::simulation::CPile *>(obj)->AddEntry(static_cast<int>(hit->id), 1, 2);
         AppendOwnIdNode(static_cast<uint32_t>(hit->id));
     }
-    const int32_t divisor = CallConstantFour();
+    const int32_t divisor = VirtualConstantFour();
     const int32_t quotient = limit / divisor;
 
     game::tasks::CEntityEvent event;
@@ -352,7 +352,7 @@ void game::simulation::CCatapult::Slot47()
             reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, -1, 0u);
         }
     }
-    CallStepWalk();
+    VirtualStepWalk();
 }
 
 void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self)
@@ -494,7 +494,7 @@ void game::simulation::CCatapult::Slot36()
         lastTickD0 = currentTick;
     }
     const bool reached = currentTick >= readyAtTick;
-    const uint8_t slotResult = static_cast<uint8_t>(CallHasByte6B());
+    const uint8_t slotResult = static_cast<uint8_t>(VirtualHasByte6B());
     uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     if (this->HasNoFlag(ObjectFlags::Held)) {
         mixin.StepState(this, currentTick, flags);
@@ -511,7 +511,7 @@ void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self)
 void game::simulation::CCatapult::Slot33(uint32_t unusedA, uint32_t factor)
 {
     (void)unusedA;
-    const uint32_t constant = static_cast<uint32_t>(CallConstantFour());
+    const uint32_t constant = static_cast<uint32_t>(VirtualConstantFour());
     const uint8_t product = static_cast<uint8_t>(static_cast<uint8_t>(constant) * static_cast<uint8_t>(factor));
     mixin.targetId = 0;
     ammoCount = static_cast<uint8_t>(ammoCount + product);

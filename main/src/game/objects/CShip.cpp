@@ -71,7 +71,7 @@ game::simulation::DrawRecord *CShip::StepAndDraw()
 
     DrawRecord &record = DrawRecord::Instance();
     if (turnDistance != 0) {
-        CallDrawSprite();
+        VirtualDrawSprite();
     } else {
         const game::RaceKind race = Race();
         const uint32_t typeJob18 = typeData->job18;
@@ -128,7 +128,7 @@ void game::simulation::CShip::ApplyCurrentRecord()
     ApplyRecord(rec);
     if (rec == nullptr) {
         /* no record: only the virtual slot 36 of this runs (0x46787D) */
-        CallStepWalk();
+        VirtualStepWalk();
         return;
     }
 
@@ -158,12 +158,12 @@ void game::simulation::CShip::ApplyCurrentRecord()
         kindByte = typeData->kindAfterWalk;
         game::movement::CWalking *w = walker;
         w->CallSetPosition(pos, 0);
-        CallStepWalk();
+        VirtualStepWalk();
         return;
     }
     case 2:
         /* 0x46787D (kind 17): only slot 36 */
-        CallStepWalk();
+        VirtualStepWalk();
         return;
     case 3: {
         /* 0x467857 (kind 36): clears the flag 0x100 of field14, then 0x46C350 with the id, its object at 0x731EF8 (the address) */
@@ -174,7 +174,7 @@ void game::simulation::CShip::ApplyCurrentRecord()
     default:
         /* 0x467874: the record is applied as none, then slot 36 */
         ApplyRecord(nullptr);
-        CallStepWalk();
+        VirtualStepWalk();
         return;
     }
 }

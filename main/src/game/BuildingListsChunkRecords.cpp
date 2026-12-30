@@ -12,6 +12,7 @@
  *       if c: building's virtual slot 3 (+0xC) on building.
  *   map->ReleaseChunk(chunkId, 0) (0x404780, thiscall, ret 8); chunkRecordsLoading = 0.
  * The virtual call on the building is left virtual on purpose: its target is not known to be a direct call. */
+#include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/BuildingListsChunkRecords.hpp"
@@ -36,7 +37,6 @@ const auto kReleaseChunkCallee = &S4R_CMapFile_ReleaseChunk; /* 0x404780: thisca
 
 constexpr uintptr_t kBuildingStateWordOffset = 0x0Cu;        /* word read by 0x4262E0 */
 constexpr uintptr_t kBuildingRoleOffset = 0x58u;             /* dword: the role object of the building */
-constexpr uint32_t kVirtualSlotCallOffset = 3u * 4u;         /* the virtual slot +0xC of the building */
 
 typedef void *(CC_THISCALL *FindChunkFn)(void *map, int32_t chunkId, int32_t zero1, uint32_t *count, int32_t zero2);
 typedef int32_t (CC_THISCALL *PlaceBuildingFn)(void *self, int32_t x, int32_t y, int32_t player, int32_t type, int32_t zero);
@@ -93,8 +93,7 @@ void CC_THISCALL S4R_CBuildingLists_LoadChunkRecords426AD0(game::buildings::CBui
             void *role = *reinterpret_cast<void *const *>(reinterpret_cast<uintptr_t>(building) + kBuildingRoleOffset);
             reinterpret_cast<RoleMarkFn>(kRoleMarkCallee)(role, building);
             if (typeC) {
-                void **vtable = *reinterpret_cast<void ***>(building);
-                reinterpret_cast<void (CC_THISCALL *)(void *)>(vtable[kVirtualSlotCallOffset / 4u])(building);
+                static_cast<game::simulation::ObjectBase *>(building)->ClearSelectionMarks();
             }
         }
     }

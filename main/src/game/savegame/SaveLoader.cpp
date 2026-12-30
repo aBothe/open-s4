@@ -290,7 +290,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(l.header.dir);
 
     if (game::net::CNetGame::Current()) {
-        CppDeleteObject(game::net::CNetGame::Current(), 0);
+        game::net::CNetGame::Current()->DeletingDestructor(1);
         game::net::CNetGame::Current() = NULL;
     }
     void *net = game_new(0x18);
