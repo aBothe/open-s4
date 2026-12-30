@@ -28,7 +28,7 @@ the game in the same folder; `S4REBUILD_GAMEDIR` makes the scripts use another i
 | `S4REBUILD_LUACHECK=1` | A check of the Lua libraries after they are registered (`CGameScriptManager.cpp`). |
 | `S4REBUILD_FORCE_ADDONS=name,name` | Reports the named add-ons as installed (`CExtraCD.cpp`). |
 | `S4REBUILD_ATTACK_GATE_DIV=N`, `S4REBUILD_ATTACK_GATE_OFF=1` | Shorten or skip the time gates of the Dark Tribe attack agent. |
-| `S4REBUILD_ENCTEST=1`, `S4REBUILD_DECTEST=1`, `S4REBUILD_SELFTEST=name` | Self tests of the test build (`build.cmd test`, `main\test`). |
+| `S4REBUILD_ENCTEST=1`, `S4REBUILD_DECTEST=1`, `S4REBUILD_MAPTEST=1`, `S4REBUILD_SELFTEST=name` | Self tests of the test build (`build.cmd test`, `main\test`). |
 
 **Determinism check.** The game is deterministic without input, so two runs of a mission (two builds, or engine DLL hooks off and on) must give the same `S4REBUILD_TRACESEED` lines. The usual missions are the first mission of each race of "The Three Races" (Romans 1, Vikings 1, Mayans 1).
 

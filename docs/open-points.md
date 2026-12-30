@@ -57,6 +57,7 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 - Ported, reviewed, never run in the same review: the placed constructors of CPlant and CShadowHerb, the load constructors
   0x439D00 and 0x43B240, the event sender 0x53D5F0, the vehicle event 0x469EA0, the save check 0x4E6750, the debug profile
   commands 0x481880 and 0x481940.
+- The demo page of `CStateSlideshow` (`ShowHtml`, 0x4ED430, from the destructor 0x4DC9E0) was not run after its fix.
 - Start-up CPU speed loop (0x4E31B0): compare the reported MHz with the original. `CpuProbe::TscSpeed` (0x4E3290) runs at every
   start and gives 2095 to 2097 MHz, as the original. `CpuProbe::CmosSpeed` is not reached (no caller passes the selecting range).
 - `ShowVersionTxt` (0x582300) runs at every start; without a `Version.txt` only its exception path runs.

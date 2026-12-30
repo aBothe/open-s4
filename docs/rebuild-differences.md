@@ -24,6 +24,10 @@ Bugs of the original are in [BUGS.md](../BUGS.md). This file lists where the reb
 
 ## Differences in detail
 
+The EH frames of the creation constructor 0x41EBB0, the load constructor 0x41EFF0 and the destructor body 0x41EE60 (CBuilding) are not reproduced: a bad building version throws out of the load constructor without the cleanup of the list (the list head allocated by 0x47A340 leaks), where the original's frame would have destructed the members built so far.
+
+`CSettlers::PlaceOrder` (0x455370) ends at the end of the spiral offset table; the original's bound lies 700 bytes past it.
+
 `CFreeWorkerRole::LogicStep` (0x44AB80) computes the walk steps of state 0 in double precision where the original keeps them on the x87 stack; the seed traces of three maps were identical, but other inputs were not compared.
 
 `CTiling::RegionTouchesTile` (0x520EC0) keeps its walk list in 0x1000 local entries; the original writes past the list in its 0x914-byte frame without a check (BUGS.md 195).
