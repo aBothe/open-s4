@@ -11,7 +11,7 @@
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/tasks/CEntityTask.hpp"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "game/objects/ObjectBase.hpp"
 

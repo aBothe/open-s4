@@ -16,18 +16,13 @@
  *   delimiters and name are freed on both paths.
  *
  * StartAutoreport (0x4EA2C8 onwards):
- *   tracePath (0x104 bytes) = BBSupport trace file path; _mbsupr(tracePath); strstr(tracePath, "LOG") is kept as a pointer;
- *   the trace path is read again into tracePath; destination = "BugReport\\" + the text after that "LOG" + 4 characters;
- *   CopyFileA(tracePath, destination, FALSE);
+ *   the original copies BB_Support's trace file (import 0x5C107C) into BugReport\ here; there is no trace file
  *   CreateProcessA("Exe\\Autoreport.exe", " Settlers4,\\..\\Bugreport,Message.txt,1,0", ...) with a zeroed STARTUPINFOA (cb 0x44,
  *   wShowWindow 6) and PROCESS_INFORMATION; when it fails, MessageBoxA(MainWindow, "Unable to launch Autoreport.exe!", "S4", 0x30);
  *   destination is freed after the launch.
  *
- * Bugs of the original kept:
- *   - the strstr result is not checked: without "LOG" in the trace path the copy reads from address 4 (access violation);
+ * Bug of the original kept:
  *   - the process and thread handles of CreateProcessA are never closed.
- * The allocator byte of the original's std::string temporaries (copied from the slot's argument byte) is not read by the
- * rebuilt string code and is not reproduced.
  */
 #include "util/StaticStrings.hpp"
 #include <windows.h>
@@ -64,11 +59,6 @@ constexpr int kReportDialogTemplate = 0x79;
 constexpr INT_PTR kDialogResultScreenshot = 2;
 /* the mode bits the original opens the report file with */
 constexpr int kReportFileModeBits = 9;
-/* the trace path buffer of the original's frame (0x104 bytes: the BBSupport call's size argument) */
-constexpr unsigned kTracePathSize = 0x104;
-/* the trace path's "LOG" marker: the copy starts after it and after the 4 characters that follow */
-constexpr const char *kTraceLogMarker = "LOG";
-constexpr unsigned kTraceLogSkip = 4;
 /* the command line and the image of Autoreport */
 constexpr const char *kAutoreportApplication = "Exe\\Autoreport.exe";
 constexpr const char *kAutoreportCommandLine = " Settlers4,\\..\\Bugreport,Message.txt,1,0";
@@ -97,13 +87,6 @@ MsvcString &ReportFileName()
     return ::util::BugreportFileNameString();
 }
 
-/* BBSupportGetTraceFilePath of BB_Support.dll (stdcall; the import slot 0x5C107C) */
-using GetTraceFilePathFn = bool(CC_STDCALL *)(char *, unsigned);
-bool GetTraceFilePath(char *destination, unsigned size)
-{
-    return reinterpret_cast<GetTraceFilePathFn>(IAT_PTR(0x005C107Cu))(destination, size);
-}
-
 /* 0x4EA0C6 (manual page path): params = ""; ShowHtml(GetManualPath(), params); ShowHtml destroys both strings */
 void OpenManualPage()
 {
@@ -129,24 +112,9 @@ void WriteReportFile()
     }
 }
 
-/* 0x4EA2C8 onwards: copy the trace log to Bugreport\..., then start Autoreport.exe */
+/* 0x4EA2C8 onwards: start Autoreport.exe (the original first copies BB_Support's trace file into BugReport\) */
 void StartAutoreport()
 {
-    char tracePath[kTracePathSize];
-    GetTraceFilePath(tracePath, kTracePathSize);
-    crt_mbsupr(reinterpret_cast<unsigned char *>(tracePath));
-    const char *logMarker = crt_strstr(tracePath, kTraceLogMarker);
-    GetTraceFilePath(tracePath, kTracePathSize);
-
-    MsvcString destination;
-    destination.Init("BugReport\\");
-    /* bug of the original kept: logMarker is not checked for NULL, so without "LOG" this reads from address 4 */
-    const char *afterLogMarker = reinterpret_cast<const char *>(reinterpret_cast<uintptr_t>(logMarker) + kTraceLogSkip);
-    unsigned tailLength = static_cast<unsigned>(__builtin_strlen(afterLogMarker));
-    if (tailLength != 0)
-        msvcp_string_append(&destination, afterLogMarker, tailLength);
-    CopyFileA(tracePath, destination.CStr(), FALSE);
-
     STARTUPINFOA startupInfo{};
     startupInfo.cb = sizeof(STARTUPINFOA);
     startupInfo.wShowWindow = kStartupShowWindow;
@@ -155,7 +123,6 @@ void StartAutoreport()
     if (CreateProcessA(kAutoreportApplication, const_cast<char *>(kAutoreportCommandLine), nullptr, nullptr, FALSE, 0, nullptr,
                        nullptr, &startupInfo, &processInformation) == 0)
         MessageBoxA(util::SAppGlobals::MainWindow(), kAutoreportFailureText, kMessageCaption, kMessageIconWarning);
-    destination.Free();
 }
 
 } /* namespace */

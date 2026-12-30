@@ -33,7 +33,7 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
 
 /* the game's archive file system (object at 0xA32D10): handle based */
 
-/* CBBFileException(int cause, const char *name), BB_Support.dll; thrown with the game's _CxxThrowException */
+/* CBBFileException(cause, name) (thrown/CBBFileException.hpp); thrown with the game's _CxxThrowException */
 #define CBBFileException_ctor      BBSupportFileExceptionConstruct
 #define game_CxxThrowException     msvc6::CxxThrowException
 #define TI_CBBFileException        ((const void *)0x0060D930u)

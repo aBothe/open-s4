@@ -34,7 +34,7 @@ using msvc6::MsvcString;
 using msvc6::MsvcWString;
 using resources::CGfxManager;
 
-/* what the catch bodies read of a CBBFileException (BB_Support.dll): +4 the cause, +8 the file name */
+/* what the catch bodies read of a CBBFileException: +4 the cause, +8 the file name */
 namespace game::savegame {
 struct FileExceptionInfo {
     unsigned cause;
@@ -227,7 +227,7 @@ static int __attribute__((noinline)) TryReadFile(LoaderLocals *l, const MsvcStri
         ReadSaveFile(l, path);
         return 0;
     } catch (::CBBFileException &e) {
-        info->cause = e.cause;
+        info->cause = static_cast<unsigned>(e.cause);
         memcpy(info->file, e.fileName, sizeof info->file - 1);
         info->file[sizeof info->file - 1] = 0;
         return 1;

@@ -5,9 +5,9 @@
 #include "s4.h"
 #include "CS4InvalidMapException.hpp"
 #include "BBSupportImports.h"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 
-/* 0x4041D0 (thiscall, no arguments; ret 0): the base destructor in IAT 0x5C1068 (reached by a jump in the original) */
+/* 0x4041D0 (thiscall, no arguments; ret 0): CBBException's destructor (the original jumps to IAT 0x5C1068) */
 CS4InvalidMapException::~CS4InvalidMapException()
 {
     BBSupportExceptionDestruct(this);
@@ -15,14 +15,14 @@ CS4InvalidMapException::~CS4InvalidMapException()
 
 bool CS4InvalidMapException::GetErrorMessage(char *buffer, uint32_t size)
 {
-    return reinterpret_cast<engine::bbsupport::CBBException *>(this)->GetErrorMessage(buffer, size);
+    return CBBException().CBBException::GetErrorMessage(buffer, size);
 }
 
 void CS4InvalidMapException::Throw()
 {
     /* raw storage: the handler destroys the object, a local would be destroyed a second time while unwinding */
     alignas(4) uint8_t storage[sizeof(CS4InvalidMapException)];
-    msvc6::CxxThrowException(::new (storage) CS4InvalidMapException, engine::bbsupport::CBBException::ThrowInfo());
+    msvc6::CxxThrowException(::new (storage) CS4InvalidMapException, CBBException::ThrowInfo());
 }
 
 /* 0x404200 (thiscall, no arguments; ret 0): constructs the object in place (mov eax, ecx; mov [eax], vptr; ret) */

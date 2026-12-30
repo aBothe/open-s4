@@ -11,7 +11,7 @@
    load, which the seed runs do not exercise. */
 #include "CS4InvalidMapException.hpp"
 #include "msvc6.h"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/roles/piles/CAnyWherePileRole.hpp"
 #include "game/roles/piles/CBuildingSitePileRole.hpp"

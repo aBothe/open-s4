@@ -16,7 +16,7 @@ public:
     virtual ~CS4InvalidMapException();
 
     /* virtual slot 1 (thiscall, two stack arguments; ret 8): CBBException's (the original's slot jumps to the import
-     * 0x5C106C; here the rebuilt CBBException::GetErrorMessage is called) */
+     * 0x5C106C; here CBBException::GetErrorMessage is called) */
     virtual bool GetErrorMessage(char *buffer, uint32_t size);
 
     /* throws a new object as the original's throw sites do; does not return (not declared so: the callers keep their ret) */

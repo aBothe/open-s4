@@ -650,10 +650,10 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptLuaCommands.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
 #include "startup.hpp"
+#include "engine/BBSupportImportSlots.hpp"
 #include "engine/EventEngineSoundImports.hpp"
 #include "engine/GuiEngineImports.hpp"
 #include "engine/soundengine/SoundEngineHooks.hpp"
-#include "engine/bbsupport/BBSupportHooks.hpp"
 #include "engine/economyai/EconomyAIHooks.hpp"
 #include "game/persistence/LoadFactories.hpp"
 #include "io/OpenFileList.hpp"
@@ -8251,7 +8251,6 @@ static void InstallHooks()
                 engine::ExeWipe::WipeExe(hooked, ok));
     /* the engine DLLs the game imports are loaded by now */
     S4R_InstallSoundEngineHooks();
-    engine::bbsupport::S4R_InstallBBSupportHooks();
     engine::economyai::S4R_InstallEconomyAIHooks();
     InstallCallerTraps();
     if (g_trapping)
@@ -8262,7 +8261,7 @@ static void InstallHooks()
 
 /*
  * Compatibility fix (not part of the original game):
- * the game ships DbgHelp.dll 5.00.2195 (Windows 2000), which BB_Support loads with
+ * the game ships DbgHelp.dll 5.00.2195 (Windows 2000), which its DLLs load with
  * LoadLibraryA("DbgHelp.dll"). Current graphics drivers (e.g. AMD atiumdag.dll)
  * import MiniDumpWriteDump from dbghelp.dll, get bound to that old copy and fail
  * with "entry point not found". Loading the system dbghelp.dll first makes every
@@ -8385,6 +8384,7 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
     /* before InstallHooks, which does nothing with S4REBUILD=0: the launcher may have removed the sound import anyway */
     engine::audio::SoundImports::InstallIfRequested(hDll);
     engine::GuiEngineImports::InstallIfRequested();
+    engine::BBSupportImportSlots::InstallIfRequested();
     /* with S4REBUILD=0 the game keeps its own import of EventEngine.dll, and so does the sound engine */
     char rebuild[8];
     if (!(GetEnvironmentVariableA("S4REBUILD", rebuild, sizeof rebuild) && rebuild[0] == '0'))

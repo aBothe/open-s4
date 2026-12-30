@@ -1,6 +1,7 @@
 /* GfxImports.cpp - see GfxImports.hpp. */
 #include <windows.h>
 #include "engine/gfxengine/GfxImports.hpp"
+#include "BBSupportImports.h"
 #include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
 
 namespace engine::gfxengine {
@@ -19,8 +20,9 @@ template <class Function> bool Find(Function &function, const char *library, con
 bool GfxImports::Load()
 {
     directDrawCreate = &opengl::DirectDrawBackend::Create;
-    return Find(trace, "BB_Support.dll", "?BBSupportTracePrintF@@YAXIPBDZZ")
-        && Find(operatorNew, "msvcrt.dll", "??2@YAPAXI@Z")
+    /* BB_Support.dll's BBSupportTracePrintF: the lines go to S4Rebuild.log */
+    trace = &BBSupportTracePrintF;
+    return Find(operatorNew, "msvcrt.dll", "??2@YAPAXI@Z")
         && Find(free, "msvcrt.dll", "free")
         && Find(rand, "msvcrt.dll", "rand")
         && Find(srand, "msvcrt.dll", "srand")

@@ -16,7 +16,7 @@
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
 #include "game/EntityConstants.hpp"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "msvc6_stream.h"
 
 namespace game {

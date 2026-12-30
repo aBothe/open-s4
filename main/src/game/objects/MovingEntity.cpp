@@ -14,7 +14,7 @@
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityConstants.hpp"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "util/PointAcceptedForKind.hpp"
 #include "game/EntityAction.hpp"
 #include "game/simulation/CObjectList.hpp"

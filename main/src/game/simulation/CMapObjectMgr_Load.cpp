@@ -47,7 +47,7 @@
 #include "UnwindGuard.hpp"
 #include "io/CMapFile.hpp"
 #include "io/stream/CIStringStream.hpp"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "thrown/ios_base.hpp"

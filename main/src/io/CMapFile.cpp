@@ -21,7 +21,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/CFile.hpp"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "io/CFileEx.hpp"
 #include "io/CMapFile.hpp"
 #include "util/Crc32.hpp"

@@ -129,6 +129,7 @@ extern "C" int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR args, 
         RemoveImport(pi.hProcess, exe, "MapGenerator.dll");
         RemoveImport(pi.hProcess, exe, "MapAccess.dll");
         RemoveImport(pi.hProcess, exe, "GuiEngine2.dll");
+        RemoveImport(pi.hProcess, exe, "BB_Support.dll"); /* still loaded for GfxEngine.dll, which imports its trace print */
     }
 
     if (WantsOwnSound() && !RemoveImport(pi.hProcess, exe, "SoundEngine.dll"))

@@ -20,7 +20,7 @@
 #include "s4.h"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/savegame/GeneralEntry.hpp"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "util/Crc32.hpp"
 #include "BBSupportImports.h"

@@ -6,7 +6,7 @@
 #include "game/CellOffsetTable.hpp"
 
 #include "msvc6.h"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 
 /* 0x5B0280 (stdcall, the exception object and the throw info; does not return): _CxxThrowException */
 #define CXX_THROW_CALL(object, info)  msvc6::CxxThrowException((object), (info))

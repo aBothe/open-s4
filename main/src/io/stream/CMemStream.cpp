@@ -18,7 +18,7 @@
 #include "s4.h"
 #include "io/FileCommon.hpp"
 #include "CS4InvalidMapException.hpp"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "util/Adler32.hpp"
 

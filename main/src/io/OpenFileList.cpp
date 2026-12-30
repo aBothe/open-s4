@@ -18,7 +18,7 @@
 #include "io/FileExceptionCause.hpp"
 #include "io/OpenFileList.hpp"
 #include "BBSupportImports.h"
-#include "engine/bbsupport/CBBFileException.hpp"
+#include "thrown/CBBFileException.hpp"
 #include "util/GameHeap.hpp"
 
 namespace io {
@@ -236,8 +236,8 @@ OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, c
     int32_t &count = OpenFileList::Count();
     if (count >= OpenFileList::kMaximumEntries) {
         /* the exception object lives in a plain buffer: the original keeps no destructor call on this path */
-        alignas(8) unsigned char storage[sizeof(engine::bbsupport::CBBFileException)];
-        /* the original's import of the constructor (BB_Support.dll, thiscall, cause and name) */
+        alignas(8) unsigned char storage[sizeof(::CBBFileException)];
+        /* CBBFileException's constructor (an import of BB_Support.dll in the original) */
         BBSupportFileExceptionConstruct(storage, static_cast<int>(io::FileExceptionCause::TooManyOpenFiles), nullptr);
         msvc6::CxxThrowException(storage, reinterpret_cast<const void *>(0x0060D930u));
     }

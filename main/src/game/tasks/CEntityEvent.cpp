@@ -6,7 +6,7 @@
 #include "s4.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6_stream.h"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "msvc6_vector.h"
 #include "msvc6_deque.h"
 #include "game/tasks/CEntityEvent.hpp"

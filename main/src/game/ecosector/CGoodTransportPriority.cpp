@@ -8,7 +8,7 @@
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "CS4InvalidMapException.hpp"
-#include "engine/bbsupport/CBBException.hpp"
+#include "thrown/CBBException.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ecosector/TransportPriorityVars.hpp"
 #include "msvc6_msvcp.h"
