@@ -10,7 +10,7 @@
  */
 #include "s4.h"
 #include "io/Cipher.hpp"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 
 using io::CBlockCipher;
 using msvc6::MsvcString;
@@ -110,7 +110,7 @@ void CBlockCipher::SetKey(const MsvcString *keyText)
         }
         char c = *s;
         if (msvc6::MsvcString::npos - seed.len <= 1)
-            msvcp_xlen();
+            msvc6::ThrowLengthError();
         unsigned n = seed.len + 1;
         if (seed.Grow(n, false)) {
             seed.ptr[seed.len] = c;

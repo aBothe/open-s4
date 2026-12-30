@@ -5,7 +5,7 @@
 #define S4R_CPERSISTENCE_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextWriter.hpp"
 
 namespace game::persistence {
 
@@ -14,10 +14,10 @@ public:
     /* slot 0 (0x40C510 in the base): the id the persistence registry knows the class by */
     virtual uint32_t StampValue() const = 0;
     /* slot 1 (pure in the base) */
-    virtual void Save(msvc6::OStream &stream) = 0;
+    virtual void Save(io::stream::TextWriter &stream) = 0;
 
     /* the start of a saved record: the class stamp between two spaces (ObjectBase::WriteStamp does the same) */
-    void WriteStamp(msvc6::OStream &stream) const
+    void WriteStamp(io::stream::TextWriter &stream) const
     {
         const uint32_t value = StampValue();
         stream << ' ';

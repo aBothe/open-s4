@@ -17,13 +17,13 @@
 #include "game/movement/CWalking.hpp"
 #include "game/EntityConstants.hpp"
 #include "thrown/CBBException.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 
 namespace game {
 namespace movement {
 
 /* 0x525890 (cdecl, one argument: the stream; the caller pops it): see the file comment. */
-CWalking *CWalking::ReadFromStream(msvc6::IStream &in)
+CWalking *CWalking::ReadFromStream(io::stream::TextReader &in)
 {
     int32_t ignored = 0;
     in >> &ignored;
@@ -86,7 +86,7 @@ CWalking *CWalking::ReadFromStream(msvc6::IStream &in)
 }
 
 /* the hook entry of 0x525890 (cdecl, one argument; the caller pops it) */
-game::movement::CWalking *CC_CDECL S4R_CWalking_ReadFromStream(msvc6::IStream *stream)
+game::movement::CWalking *CC_CDECL S4R_CWalking_ReadFromStream(io::stream::TextReader *stream)
 {
     game::movement::CWalking *const result = game::movement::CWalking::ReadFromStream(*stream);
     S4R_NO_TAIL_JUMP();

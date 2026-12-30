@@ -14,9 +14,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/SequencedDecoObject.hpp"
 
-namespace msvc6 {
-class IStream;
-}
+namespace io::stream { class TextReader; }
 
 namespace game::simulation {
 
@@ -24,7 +22,7 @@ class CShadowHerb final : public SequencedDecoObject {
 public:
     /* the virtual slots that differ from IDecoObject's */
     int SaveClassId() override;                              /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x4122B0 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;   /* 1: 0x4122B0 */
     DrawRecord *UpdateImage() override;                      /* 5: 0x412410 */
     unsigned ApplyHealing(int amount) override;              /* 6: 0x4125F0 */
     void ApplyDamage(int amount) override;                   /* 8: 0x4125E0 */
@@ -60,12 +58,12 @@ public:
     void LogicUpdate();
     /* 0x4122B0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
        first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dword at +0x4C. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
     /* 0x4121F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
        runs first; its unwind action is DestructInterface (0x40D800), run when a throw passes the rest of the body. Then the vptr,
        the version (must be 1; else the invalid-map exception), the bool at +0x48, the bytes at +0x49 and +0x4A (read as shorts)
        and the dword at +0x4C. */
-    explicit CShadowHerb(msvc6::IStream &stream);
+    explicit CShadowHerb(io::stream::TextReader &stream);
     /* 0x412100 (thiscall, five stack arguments: x, y, word0C, id, unused; ret 0x14; returns this): the placed constructor. The base
        constructor gets the flag 0; the fifth argument is not read. The job word at +0x26, playingForward 1, stage 0, the frame count byte
        at +0x4A and the dword at +0x4C = 0; then it registers with the frame count as task. */

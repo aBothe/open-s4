@@ -26,13 +26,13 @@ public:
 
     /* 0x419650 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, run on the object the factory's stream case
        placed. IPileRole::LoadBase (0x41BE40) first, then the version (must be 1). */
-    CBuildingSitePileRole *ConstructForLoad(msvc6::IStream &stream);
+    CBuildingSitePileRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x4196D0 (thiscall, no arguments; ret 0): slot 0, the role's type id (the global at 0x627700) */
     int TypeId() override;
 
     /* 0x419710 (thiscall, one argument: the stream; ret 4; slot 1): the debug dump. IPileRole::Dump, then ' ' 1 ' ' */
-    void Dump(msvc6::OStream &os) override;
+    void Dump(io::stream::TextWriter &os) override;
 
     /* 0x4197A0 (thiscall, one argument: the pile, read from the stack; the second argument is not read; ret 8): slot 2. Takes the object of
        CObjectList at the pile's word at +0x52, and calls its 0x420300 with the pile's slot 15 value (ObjectBase::ReturnZero15, 0x40D6F0) */

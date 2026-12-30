@@ -10,7 +10,7 @@
 #include "game/names/NameValuePair.hpp"
 #include "msvc6.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/OutOfRangeError.hpp"
 #include "msvc6_string.h"
 
 namespace game::names {
@@ -32,7 +32,7 @@ NameValuePair *NameValuePair::CopyInto(const NameValuePair *source)
     if (this == source) {
         /* the source is this pair, cleared above: the count is 0 */
         if (count > 0)
-            msvcp_xran();
+            msvc6::ThrowOutOfRange();
         self->Split();
         unsigned remainingAfterCount = self->len - count;
         unsigned copyCount = remainingAfterCount;

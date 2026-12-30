@@ -8,7 +8,8 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "UnwindGuard.hpp"
@@ -65,10 +66,10 @@ int CBigTempleRole::Kind()
 
 /* 0x41E7D0 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then " 2 " (the constant 2) and
    " <counter> " (the counter at +0x17C as an int). */
-void CBigTempleRole::Dump(msvc6::OStream &stream)
+void CBigTempleRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(2) << (char)(' ');
     s << (char)(' ') << (int)(orders17C) << (char)(' ');
 }
@@ -227,7 +228,7 @@ CC_THISCALL int S4R_CBigTempleRole_Kind(game::roles::buildings::CBigTempleRole *
 /* 0x41E680 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C44F4 and the version: 1 sets
    orders17C to 0, 2 reads it (a short, the low byte kept), any other version throws the invalid-map exception. */
-game::roles::buildings::CBigTempleRole *game::roles::buildings::CBigTempleRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CBigTempleRole *game::roles::buildings::CBigTempleRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -247,14 +248,14 @@ game::roles::buildings::CBigTempleRole *game::roles::buildings::CBigTempleRole::
 
 game::roles::buildings::CBigTempleRole *CC_THISCALL S4R_CBigTempleRole_ConstructForLoad(game::roles::buildings::CBigTempleRole *self, void *stream)
 {
-    game::roles::buildings::CBigTempleRole *const result = (::new (self) game::roles::buildings::CBigTempleRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CBigTempleRole *const result = (::new (self) game::roles::buildings::CBigTempleRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CBigTempleRole_Dump(game::roles::buildings::CBigTempleRole *self, void *stream)
 {
-    self->game::roles::buildings::CBigTempleRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CBigTempleRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

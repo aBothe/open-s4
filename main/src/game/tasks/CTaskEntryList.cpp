@@ -6,7 +6,8 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/persistence/EntityLoad.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 
 namespace game::tasks {
 
@@ -29,7 +30,7 @@ void CTaskEntryList::Add(int32_t flag, uint32_t pileId, uint32_t objectId, int32
 /* 0x41BC40 (thiscall, one stack argument: the stream; ret 4). The version error is the shared ThrowInvalidEntityVersion (the same
    exception info 0x60C650 as CPile's load). The original stores the count (the low byte of the short) at +0x20 before the loop, and
    the loop compares with the count byte again at each step. */
-CTaskEntryList *CTaskEntryList::Load(msvc6::IStream &stream)
+CTaskEntryList *CTaskEntryList::Load(io::stream::TextReader &stream)
 {
     Clear();
 
@@ -95,7 +96,7 @@ int32_t CTaskEntryList::Remove(uint32_t objectId)
 /* 0x41BCF0 (thiscall, one stack argument: the stream; ret 4). The writes are those of the original, in its order: the ' ' char, the
    unsigned 1, ' ', then ' ' and the count (int) and ' '. Each entry: ' ', the id (unsigned short), ' ', then ' ', the amount (int,
    signed) and ' ', then ' ', the flag (int) and ' '. The eax left at the ret is not reproduced (see the header). */
-void CTaskEntryList::Save(msvc6::OStream &stream)
+void CTaskEntryList::Save(io::stream::TextWriter &stream)
 {
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(count) << ' ';
@@ -118,7 +119,7 @@ CC_THISCALL void S4R_CTaskEntryList_Add(game::tasks::CTaskEntryList *self, int32
 
 CC_THISCALL game::tasks::CTaskEntryList *S4R_CTaskEntryList_Load(game::tasks::CTaskEntryList *self, void *stream)
 {
-    game::tasks::CTaskEntryList *result = self->Load(*(msvc6::IStream *)stream);
+    game::tasks::CTaskEntryList *result = self->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -139,6 +140,6 @@ CC_THISCALL int32_t S4R_CTaskEntryList_FindIndex(game::tasks::CTaskEntryList *se
 
 CC_THISCALL void S4R_CTaskEntryList_Save(game::tasks::CTaskEntryList *self, void *stream)
 {
-    self->Save(*(msvc6::OStream *)stream);
+    self->Save(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

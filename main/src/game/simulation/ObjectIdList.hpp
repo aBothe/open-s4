@@ -3,7 +3,7 @@
 #pragma once
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextWriter.hpp"
 
 namespace game::simulation {
 
@@ -18,10 +18,10 @@ void NotifyObjectIdsAndClear(void *list);
 
 /* 0x47A480 (thiscall, one argument: the stream; ret 4): ' ' 1 ' ', then ' ' size ' ' (the list's size, unsigned), then ' ' id ' ' for
    each node in order (the id is the word +8 of the node). */
-void WriteObjectIds(void *list, msvc6::OStream &stream);
+void WriteObjectIds(void *list, io::stream::TextWriter &stream);
 
 }
 
 CC_THISCALL void S4R_NotifyObjectIdsSlot20(void *self, uint32_t arg);
 CC_THISCALL void S4R_NotifyObjectIdsAndClear(void *self);
-CC_THISCALL void S4R_WriteObjectIds(void *self, msvc6::OStream *stream);
+CC_THISCALL void S4R_WriteObjectIds(void *self, io::stream::TextWriter *stream);

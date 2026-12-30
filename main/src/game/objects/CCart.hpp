@@ -19,10 +19,7 @@
 #include "game/garrison/CGarrisonPlan.hpp"
 #include "game/objects/CartGoodsSlot.hpp"
 
-namespace msvc6 {
-class IStream;
-class OStream;
-}
+namespace io::stream { class TextReader; class TextWriter; }
 
 namespace game::simulation {
 
@@ -30,13 +27,13 @@ class CCart final : public CWheeler {
 public:
     /* The constructors, 0x45F860 (a new cart) and 0x45FD40 (the load), and the destructor, 0x45FA90. */
     CCart(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
-    explicit CCart(msvc6::IStream &stream);
+    explicit CCart(io::stream::TextReader &stream);
     ~CCart() override;
     static void operator delete(void *block); /* the ship pool */
 
     /* The virtual table 0x5C9B78: what it changes of CWheeler's, then slot 57. */
     int SaveClassId() override;                                    /* 0: 0x45FA50 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x460280 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1: 0x460280 */
     void EntitySlot4() override;                                   /* 4: 0x462970 */
     DrawRecord *UpdateImage() override;                            /* 5: 0x460C30 */
     void ApplyDamage(int amount) override;                         /* 8: 0x461220 */
@@ -440,7 +437,7 @@ public:
        word0, isLocked as bool, objectId, objectType), the plans (count, then targetCount, goodsKind, requestedCount, deliveredCount as ints), 12u, 6u, the six goods
        slots (kind, count, spare) and the bool +0x13D. The EH frame (handler 0x5B3CE8) is not reproduced: no try block, and its
        only unwind action (0x460270) is a bare ret. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x45FD40 (thiscall, one argument: the stream; ret 4; returns this): the cart from a save. The wheeler loader
        (CWheeler::ConstructForLoad) runs first, then the two garrison lists are made empty and the vtable 0x5C9B78 is set. The
@@ -497,7 +494,7 @@ static_assert(sizeof(CCart) == 0x140, "the cart object is 0x140 bytes");
 }
 
 /* the hook entries (thiscall; ret 4 and ret 0) */
-game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation::CCart *self, msvc6::IStream *stream); /* 0x45FD40 (ret 4) */
+game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation::CCart *self, io::stream::TextReader *stream); /* 0x45FD40 (ret 4) */
 /* 0x45F860 (thiscall, seven stack arguments; ret 0x1C; returns this): the hook thunk of CCart::ConstructCreated */
 game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructCreated(game::simulation::CCart *self, int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
 void CC_THISCALL S4R_CCart_TakeDamage(game::simulation::CCart *self, int amount);
@@ -576,7 +573,7 @@ void CC_THISCALL S4R_CCart_NotifyObjectReleased(game::simulation::CCart *self, u
 void CC_THISCALL S4R_CCart_RemoveIdFromList(game::simulation::CCart *self, uint32_t id);
 bool CC_THISCALL S4R_CCart_RefillGarrisonFromCounters(game::simulation::CCart *self); /* 0x461BE0 */
 void CC_THISCALL S4R_CCart_DrawSprite(game::simulation::CCart *self);
-void CC_THISCALL S4R_CCart_Dump(game::simulation::CCart *self, msvc6::OStream *stream); /* 0x460280 (slot 1) */
+void CC_THISCALL S4R_CCart_Dump(game::simulation::CCart *self, io::stream::TextWriter *stream); /* 0x460280 (slot 1) */
 game::simulation::CCart *CC_CDECL S4R_CCart_CartOfVehicleId(uint32_t id); /* 0x4B7B10 (cdecl, plain ret) */
 
 #endif

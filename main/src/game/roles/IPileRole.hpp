@@ -16,10 +16,7 @@
 
 /* IPileRole.cpp */
 
-namespace msvc6 {
-class IStream;
-class OStream;
-}
+namespace io::stream { class TextReader; class TextWriter; }
 
 namespace game {
 namespace simulation {
@@ -34,7 +31,7 @@ public:
 
     /* slot 1 (0x41BE90, the debug dump): the stamp (the shared 0x408740: ' ', the slot 0 value, ' '), then ' ' 1 ' ', then ' ' and
        the word at +0x04 as an unsigned short and ' '. The derived pile roles call it first. */
-    virtual void Dump(msvc6::OStream &os);
+    virtual void Dump(io::stream::TextWriter &os);
 
     /* slot 2 (0x41BF50, the family base): when the pile is not in a cell list (field14 bit 0x40 clear) and its flag50 is set,
        game::map::AddToCellList(pile, value, 0) runs. The any-where and storage roles use it; the others override it. */
@@ -101,11 +98,11 @@ public:
 
     /* the load of the base part (0x41BE40): reads the version (an unsigned int, must be 1; else the invalid-map exception) and the word at
        +0x04. The pile role's stream constructor calls it first. Returns this. */
-    IPileRole *LoadBase(msvc6::IStream &stream);
+    IPileRole *LoadBase(io::stream::TextReader &stream);
 
     /* The pile's calls. Each goes through the virtual slot, so the derived overrides run. The Call prefix keeps them apart from the
        slots; the argument and result types are those of the call sites (CPile.cpp, CEcoSector.cpp, the priest's goods conversion). */
-    void CallDump(void *stream) { Dump(*static_cast<msvc6::OStream *>(stream)); }
+    void CallDump(void *stream) { Dump(*static_cast<io::stream::TextWriter *>(stream)); }
     void CallFamilyListStep(game::simulation::CPile *pile, int count) { Slot2(pile, static_cast<uint32_t>(count)); }
     void CallRemoveWhenEmpty(game::simulation::CPile *pile, int ignored) { Slot3(pile, static_cast<uint32_t>(ignored)); }
     void CallBaseStep(game::simulation::CPile *pile) { Slot4(pile); }

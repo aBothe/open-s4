@@ -96,7 +96,7 @@ public:
        must be 1 (else the invalid-version throw). Then the bytes +0x17C and +0x17D (shorts), the words +0x17E, +0x180, +0x182 and
        +0x184, the count and the words of the first list (InsertN at its end), the count and the words of the second list, the 15 table
        bytes (0x40BC30 with each), and the counter +0x1B8 = 0. */
-    CMineRole *ConstructForLoad(msvc6::IStream &stream);
+    CMineRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x434B00 (thiscall, no arguments; ret 0): virtual slot 28, a constant (7). Its meaning is not known. */
     int Kind();
@@ -141,7 +141,7 @@ public:
     /* 0x434D80 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        " 1 ", the bytes at +0x17C and +0x17D as ints, the words at +0x17E, +0x180, +0x182 and +0x184, the count and the words of the
        list at +0x18C, the count and the words of the list at +0x19C, then the 15 bytes of the table at +0x1A8 through 0x40BAA0. */
-    void Dump(msvc6::OStream &os) override;
+    void Dump(io::stream::TextWriter &os) override;
 
     /* 0x435430 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;

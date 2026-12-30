@@ -8,9 +8,8 @@
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "io/CMapFile.hpp"
-#include "io/stream/CIStrStream.hpp"
 #include "msvc6_exception.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "UnwindGuard.hpp"
 #include "thrown/ios_base.hpp"
 
@@ -20,7 +19,7 @@ namespace game::simulation {
 namespace {
 
 /* the body of the try block: the version, the settlers and the three grids */
-__attribute__((noinline)) void ReadSettlers(CSettlers &settlers, msvc6::IStream &in)
+__attribute__((noinline)) void ReadSettlers(CSettlers &settlers, io::stream::TextReader &in)
 {
     unsigned version = 0;
     in >> &version;
@@ -40,7 +39,7 @@ __attribute__((noinline)) void ReadSettlers(CSettlers &settlers, msvc6::IStream 
 }
 
 /* false when a stream failure was caught */
-__attribute__((noinline)) bool TryReadSettlers(CSettlers &settlers, msvc6::IStream &in)
+__attribute__((noinline)) bool TryReadSettlers(CSettlers &settlers, io::stream::TextReader &in)
 {
     try {
         ReadSettlers(settlers, in);
@@ -63,12 +62,10 @@ void CSettlers::Load(io::CMapFile &file)
     if (data == nullptr)
         return;
 
-    io::stream::CIStrStream in;
-    const uint32_t oldMask = in.Construct(reinterpret_cast<const char *>(data));
-    msvc6::UnwindGuard destroyStream([&] { in.Destroy(); });
-    if (!TryReadSettlers(*this, in.Stream()))
+    const char *const chunkText = reinterpret_cast<const char *>(data);
+    io::stream::TextReader in(chunkText, __builtin_strlen(chunkText));
+    if (!TryReadSettlers(*this, in))
         S4R_Trace("output defect");
-    in.RestoreMask(oldMask);
 }
 
 }

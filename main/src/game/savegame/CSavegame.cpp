@@ -72,7 +72,6 @@
 #include "CInputProcessor.hpp"
 #include "msvc6_crt.h"
 #include "BBSupportImports.h"
-#include "msvc6_msvcp.h"
 #include "CS4InvalidMapException.hpp"
 #include "thrown/CBBFileException.hpp"
 #include "game/simulation/OwnerTables.hpp"

@@ -17,7 +17,7 @@ class CHive final : public SequencedDecoObject {
 public:
     /* the virtual slots that differ from IDecoObject's */
     int SaveClassId() override;                              /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x410DC0 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;   /* 1: 0x410DC0 */
     DrawRecord *UpdateImage() override;                      /* 5: 0x410F40 */
     unsigned ApplyHealing(int amount) override;              /* 6: 0x411260 */
     void ApplyDamage(int amount) override;                   /* 8: 0x4111B0 */
@@ -62,7 +62,7 @@ public:
        CDecoObject::InterfaceLoad (0x40D910) runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version
        (must be 1; else the invalid-map exception), the bool at +0x48, the shorts at +0x49 and +0x4A, the dword at +0x4C and the dword
        at +0x50. */
-    explicit CHive(msvc6::IStream &stream);
+    explicit CHive(io::stream::TextReader &stream);
     /* 0x410C80 (thiscall, four arguments: the source hive and three words passed on to the base constructor 0x40D770; ret 0x10; returns
        this): the copy constructor. The base constructor runs first with the four arguments in their order; then the dword at +0x4C is 0,
        the vptr is 0x5C27C4, the bytes +0x49 and +0x4A, the word +0x26, the dword +0x50 and the byte +0x24 are copied from the source, and
@@ -70,7 +70,7 @@ public:
     CHive(const CHive *source, uint32_t baseArgument2, uint32_t baseArgument3, uint32_t baseArgument4);
     /* 0x410DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0,
        CDecoObject::SaveInterface) first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dwords at +0x4C and +0x50. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
 
     int32_t growthCounter; /* +0x4C: the tick count towards the next stage */
     int32_t countdown; /* +0x50: stage 3 counts it down */

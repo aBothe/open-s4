@@ -10,7 +10,8 @@
 #include "game/RingStepTable.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -31,7 +32,7 @@ public:
     {
         return static_cast<int>(this->CCarrierRole::ReturnGlobal());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CCarrierRole::Dump(stream);
     } /* 1 */
@@ -106,7 +107,7 @@ public:
        (0x458710) runs first; its unwind action is ISettlerRole::SetVtableOnly. Then the vtable 0x5C6904, the version (1, 2 or 3;
        another value throws the invalid-map exception) and the fields: the bytes +0x2C and +0x2D (each a 16-bit value, low byte kept),
        the words +0x14 and +0x2E; versions 2 and 3 add +0x30 and +0x32; version 3 adds +0x34 and +0x36. */
-    CCarrierRole *ConstructForLoad(msvc6::IStream &stream);
+    CCarrierRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x445DC0 (thiscall, one argument: the settler; ret 4): takes the next entry of the settler's queue (+0x5C); while
        the queue has entries the logic step (slot 10) runs, else the release (slot 16 with -1). Virtual slot 9. */
@@ -196,7 +197,7 @@ public:
     /* 0x445320 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base dump 0x458920 (ISettlerRole,
        not rebuilt, called by address) runs first; then ' ' 3 ' ', ' ' the byte +0x2C (int) ' ', ' ' the byte +0x2D (int) ' ' and
        ' ' the words +0x14, +0x2E, +0x30, +0x32, +0x34 and +0x36 (16 bits) ' ' each. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
     /* 0x445DF0 (thiscall, one argument: the settler; ret 4): the walk back to the previous position (see CCarrierRole.cpp) */
     void ReturnToPrevPos(game::simulation::ObjectBase *settler);
 

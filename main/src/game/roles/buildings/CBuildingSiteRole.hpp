@@ -15,7 +15,7 @@
      17 0x42C8E0 no-op                        19 0x42C3A0 returns true
      20 0x42A8E0 no-op (Init)                 23 0x42A920 no-op
      28 0x42A8F0 returns 0
-   Also rebuilt: slot 1 0x42ACB0 (the debug dump; its float goes through OStream::OutFloatBits), slot 3 0x42B3C0 (the mode
+   Also rebuilt: slot 1 0x42ACB0 (the debug dump; its float goes through TextWriter::PutFloatBits), slot 3 0x42B3C0 (the mode
    state machine; jump table 0x42BB30), slot 8 0x42C3F0 (start or stop the site), slot 11 0x42C560 (CrushBuilding), slot 22
    0x42D4F0 (the statistics writer; its event is 0x25C or 0x25A).
    Not rebuilt (still the original code): none of the slots above. The helpers 0x42BD90 (AssignDiggerToSite),
@@ -36,7 +36,8 @@
 #include "game/info/CBuildingSiteInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
 /* CBuildingSiteRole.cpp */
@@ -110,7 +111,7 @@ public:
     /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor (the save load).
        Calls the base stream constructor 0x428D70 (IBuildingRole::LoadFromStream, hooked), stores the vptr, reads the version (1), the fields and the
        float token at +0x1C4 */
-    CBuildingSiteRole *ConstructFromStream(msvc6::IStream &stream);
+    CBuildingSiteRole *ConstructFromStream(io::stream::TextReader &stream);
 
 
     /* 0x42A930 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting destructor.
@@ -128,8 +129,8 @@ public:
 
     /* 0x42ACB0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (0x429070, IBuildingRole::Dump)
        first, then the fields in the original's order, each as ' ' value ' ' (the bytes as int, the words as unsigned short, the flags
-       as bool). The float at +0x1C4 is written by OStream::OutFloatBits (the NaN and infinity zeroing is there). See the .cpp */
-    void Dump(msvc6::OStream &stream) override;
+       as bool). The float at +0x1C4 is written by TextWriter::PutFloatBits (the NaN and infinity zeroing is there). See the .cpp */
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x42A920 (thiscall, two arguments; ret 8): virtual slot 23, no-op */
     void NoOpSlot23(int a, int b);
@@ -427,7 +428,7 @@ void CC_THISCALL S4R_CBuildingSiteRole_ReleaseOwnerCellSectors(game::roles::buil
 void CC_THISCALL S4R_CBuildingSiteRole_CheckDeactivateUrgentBuilder(game::roles::buildings::CBuildingSiteRole *self, int32_t n); /* 0x42CE40 (ret 4) */
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self); /* 0x42AC60 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot3(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B3C0 (ret 4) */
-void CC_THISCALL S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, msvc6::OStream *stream); /* 0x42ACB0 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, io::stream::TextWriter *stream); /* 0x42ACB0 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_ClearFootprintWords(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42BC70 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_AssignDiggerToSite(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42BD90 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_AssignBuilderToSite(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42BE60 (ret 4) */

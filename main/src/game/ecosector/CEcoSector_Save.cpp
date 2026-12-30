@@ -4,7 +4,7 @@
  * The offsets are those of the original's reads from the sector (CEcoSector.hpp names the owner and the slot heads).
  */
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextWriter.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "msvc6_deque.h"
 #include "game/ecosector/EcoSectorQueue.hpp"
@@ -15,16 +15,16 @@ using game::ecosector::EcoVector;
 /* the stream operators of MSVCP60 (see ObjectBase_Save.cpp) */
 
 /* the deque of one record (CEcoSector_Deque.cpp) */
-void S4R_SaveUShortDeque(msvc6::OStream &stream, msvc6::DequeRecord<uint16_t> *rec);
+void S4R_SaveUShortDeque(io::stream::TextWriter &stream, msvc6::DequeRecord<uint16_t> *rec);
 
 /* one field: a space, the value, a space (the value's operator is the one named in the function) */
-static void FieldInt(msvc6::OStream &stream, int v)            { stream << (char)(' '); stream << (int)(v); stream << (char)(' '); }
-static void FieldUInt(msvc6::OStream &stream, unsigned v)      { stream << (char)(' '); stream << (unsigned)(v); stream << (char)(' '); }
-static void FieldShort(msvc6::OStream &stream, int v)          { stream << (char)(' '); stream << (short)(v); stream << (char)(' '); }
-static void FieldUShort(msvc6::OStream &stream, unsigned v)    { stream << (char)(' '); stream << (uint16_t)(v); stream << (char)(' '); }
+static void FieldInt(io::stream::TextWriter &stream, int v)            { stream << (char)(' '); stream << (int)(v); stream << (char)(' '); }
+static void FieldUInt(io::stream::TextWriter &stream, unsigned v)      { stream << (char)(' '); stream << (unsigned)(v); stream << (char)(' '); }
+static void FieldShort(io::stream::TextWriter &stream, int v)          { stream << (char)(' '); stream << (short)(v); stream << (char)(' '); }
+static void FieldUShort(io::stream::TextWriter &stream, unsigned v)    { stream << (char)(' '); stream << (uint16_t)(v); stream << (char)(' '); }
 
 /* count unsigned short values at p (the original's loops over the tables of the sector) */
-static void SaveUShorts(msvc6::OStream &stream, const uint16_t *p, unsigned count)
+static void SaveUShorts(io::stream::TextWriter &stream, const uint16_t *p, unsigned count)
 {
     for (unsigned i = 0; i < count; i++)
         FieldUShort(stream, p[i]);
@@ -32,7 +32,7 @@ static void SaveUShorts(msvc6::OStream &stream, const uint16_t *p, unsigned coun
 
 /* a byte group: the pointer at x (a dword) and the byte at x+4. The count is the byte at x+4 less the low byte of the
  * pointer (0 for a null pointer); the bytes are at the pointer. The original writes the count and then the bytes. */
-static void SaveByteGroup(msvc6::OStream &stream, unsigned char *x)
+static void SaveByteGroup(io::stream::TextWriter &stream, unsigned char *x)
 {
     unsigned ptr = *(unsigned *)x;
     int n = ptr ? (int)(unsigned char)(x[4] - (unsigned char)ptr) : 0;
@@ -43,7 +43,7 @@ static void SaveByteGroup(msvc6::OStream &stream, unsigned char *x)
 }
 
 /* 0x499C30 (thiscall, one argument: the stream; ret 4): virtual slot 1 */
-void CEcoSector::Save(msvc6::OStream &stream)
+void CEcoSector::Save(io::stream::TextWriter &stream)
 {
     CEcoSector *const self = this;
     WriteStamp(stream);
@@ -141,7 +141,7 @@ void CEcoSector::Save(msvc6::OStream &stream)
     FieldUInt(stream, self->dwords3B8[3]);
 }
 
-void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
+void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, io::stream::TextWriter &stream)
 {
     self->CEcoSector::Save(stream);
     S4R_NO_TAIL_JUMP();

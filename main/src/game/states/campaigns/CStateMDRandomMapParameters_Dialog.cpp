@@ -21,7 +21,7 @@
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 #include "msvc6_string.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -307,7 +307,7 @@ void NameTextChangedCommand()
     crt_mbstowcs(wideText, text, 0x100);
     const unsigned length = static_cast<unsigned>(crt_wcslen(wideText));
     if (length > 0x7FFFFFFDu)
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     SetGameNameWide(wideText, length);
     S4R_GuiSound(2);
 }

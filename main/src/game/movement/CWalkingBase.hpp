@@ -25,7 +25,7 @@ public:
     void *DeletingDestructor(int flags);
 
     /* slot 0 (0x525A00): the debug dump of the walker's fields, see CWalking_Dump.cpp */
-    void Dump(msvc6::OStream &os) override;
+    void Dump(io::stream::TextWriter &os) override;
     /* slot 1 (0x523AA0) */
     void SetFlagsAndAttach(CWalking *target, int flags) override;
     /* slot 2 (0x523A20): the goal and its cell; returns the goal in eax */
@@ -84,7 +84,7 @@ CC_THISCALL int S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos);
 CC_THISCALL void S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags);
 CC_THISCALL void S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags);
 CC_THISCALL int S4R_CWalkingBase_Scan(game::movement::CWalking *self, int pos, int b);
-CC_THISCALL void S4R_CWalkingBase_Dump(game::movement::CWalking *self, msvc6::OStream *os);
+CC_THISCALL void S4R_CWalkingBase_Dump(game::movement::CWalking *self, io::stream::TextWriter *os);
 CC_THISCALL int S4R_CWalkingBase_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
 CC_THISCALL int S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell);
 CC_THISCALL int S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell);

@@ -45,7 +45,8 @@
 #include "game/map/HexDistance.hpp"
 #include "resources/CGfxManager.hpp"
 #include "CInputProcessor.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
@@ -109,7 +110,7 @@ CSoldierRole *CSoldierRole::Construct()
    7. The tail. Version 1: the byte +0x0C and the byte +0x48 (16-bit reads, low byte), the byte +0x49 = the global
       CSoldierRole::InitialAttackCharges(), the dword +0x4C = 0. Version 2: the byte +0x0C, the byte +0x48, the byte +0x49 (16-bit reads),
       the unsigned +0x4C. */
-CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
+CSoldierRole &CSoldierRole::Load(io::stream::TextReader &stream)
 {
     game::roles::ISelectableSettlerRole::Load(stream);
     Mixin().Construct();
@@ -167,7 +168,7 @@ game::roles::SettlerRoleId CSoldierRole::Kind()
       read without a null check, as the original does), only when size != 0 and the list is not empty; the count is shown
       when it is below the size, else 0. Written as an int.
    5. ' ', (pendingJob != 0 ? 1 : 0), ' '; ' ', attackCharges (int), ' '; ' ', lastRechargeTick (unsigned), ' '. */
-void CSoldierRole::Dump(msvc6::OStream &stream)
+void CSoldierRole::Dump(io::stream::TextWriter &stream)
 {
     ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 2u << ' ';
@@ -217,7 +218,7 @@ CC_THISCALL game::roles::settlers::CSoldierRole *S4R_CSoldierRole_Construct(game
 /* hook entry: 0x45B350 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CSoldierRole_Load(game::roles::settlers::CSoldierRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CSoldierRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CSoldierRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -440,7 +441,7 @@ CC_THISCALL void S4R_CSoldierRole_SecondarySlot4(game::roles::CWarriorBehavior *
 
 CC_THISCALL void S4R_CSoldierRole_Dump(game::roles::settlers::CSoldierRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

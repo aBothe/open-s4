@@ -26,7 +26,7 @@
 namespace game::simulation {
 
 int CTree::SaveClassId() { return ClassWord(); }
-void CTree::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CTree::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 DrawRecord *CTree::UpdateImage() { return StepAndDraw(); }
 unsigned CTree::ApplyHealing(int amount) { return static_cast<unsigned>(ReturnOne(amount)); }
 void CTree::ApplyDamage(int amount) { AdvanceStage(amount); }
@@ -303,11 +303,11 @@ void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t un
 
 /* 0x412DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CTree.hpp). The dword at +0x4C is read as
    a dword: the decorative lastTick and the two bytes after it. */
-void game::simulation::CTree::Dump(msvc6::OStream &os)
+void game::simulation::CTree::Dump(io::stream::TextWriter &os)
 {
     this->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(this->playingForward); os << ' ';
+    os << ' '; os.PutBoolByte(this->playingForward); os << ' ';
     os << ' '; os << static_cast<int>(this->stage); os << ' ';
     os << ' '; os << static_cast<int>(this->frameCount); os << ' ';
     os << ' '; os << growthCounter; os << ' ';
@@ -315,13 +315,13 @@ void game::simulation::CTree::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x412D00 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CTree.hpp). The interface's load
    runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1) and the fields. */
-game::simulation::CTree::CTree(msvc6::IStream &stream)
+game::simulation::CTree::CTree(io::stream::TextReader &stream)
     : SequencedDecoObject(stream)
 {
     unsigned version = 0;
@@ -342,7 +342,7 @@ game::simulation::CTree::CTree(msvc6::IStream &stream)
 
 game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructForLoad(game::simulation::CTree *self, void *stream)
 {
-    game::simulation::CTree *result = ::new (static_cast<void *>(self)) game::simulation::CTree(*(msvc6::IStream *)stream);
+    game::simulation::CTree *result = ::new (static_cast<void *>(self)) game::simulation::CTree(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

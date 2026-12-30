@@ -11,7 +11,7 @@
 #include "CClipboard.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 
 /* USER32 / KERNEL32 imports (IAT slots) */
 namespace {
@@ -103,7 +103,7 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
         const uint32_t room = npos - out->len;
         const uint32_t need = count - out->len;
         if (!(room > need))
-            msvcp_xlen();  /* does not return */
+            msvc6::ThrowLengthError();  /* does not return */
         if (need != 0u && out->Grow(count, false)) {
             __builtin_memset(out->ptr + out->len, 0, need);
             out->Eos(count);

@@ -13,12 +13,10 @@ void CC_CDECL Destroy_004E2A40();
 void CC_CDECL Destroy_004E8040();
 void CC_CDECL Destroy_004F0EF0();
 void CC_CDECL Destroy_004F1010();
-void CC_CDECL Destroy_004F68B0();
 void CC_CDECL Initialise_00487E80();
 void CC_CDECL Initialise_004BCB40();
 void CC_CDECL Initialise_004BCDA0();
 void CC_CDECL Initialise_004CABC0();
-void CC_CDECL Initialise_004F6890();
 void CC_CDECL Initialise_0059EBF0();
 
 static void CC_CDECL Destroy_004010B0()
@@ -986,8 +984,6 @@ static void CC_CDECL Destroy_0059BC30()
 
 static void RunStaticInitialisers()
 {
-    startup::ConstructIosInit();
-    startup::ConstructWideInit();
     startup::CallThis(S4R_CWorldManager_Construct, reinterpret_cast<uintptr_t>(&game::map::LandscapeState::Instance().worldManagerVtable));
     msvc6::AtExit(Destroy_004010B0);
     S4R_KindFlagTableAt681CF8_Init();
@@ -1571,8 +1567,7 @@ static void RunStaticInitialisers()
     S4R_StaticStringInit_4F5790(0);
     msvc6::AtExit(S4R_FlagByteAndBufferTripleAt7D20B8_ReleaseOnce);
     S4R_CTextMsgHandler_SetVtableOnly();
-    Initialise_004F6890();
-    msvc6::AtExit(Destroy_004F68B0);
+    /* 004F6890: dropped, the log stream of CTrace, never opened */
     S4R_CAIConfigInt_RegisterDTMaxSoldiersPerTaskForce();
     msvc6::AtExit(S4R_OnceGuard_501AE0);
     S4R_CAIConfigInt_RegisterDTBowmanToSwordsmanRatio256();

@@ -16,7 +16,7 @@
 #include "msvc6_deque.h"
 #include "msvc6_heap.h"
 #include "msvc6_runtime.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "msvc6_vector.h"
 #include "game/ecosector/EcoVector.hpp"
 
@@ -29,14 +29,14 @@ using InsertByteFn            = void *(CC_THISCALL *)(EcoVector *self, uint32_t 
 const auto kInsertByte            = reinterpret_cast<InsertByteFn>(reinterpret_cast<void *>(&S4R_EcoVector_InsertByte));            /* ret 8 */
 
 /* a byte field is stored as a short; value is the one short slot of the original's frame, kept when a read fails */
-uint8_t ReadByteField(msvc6::IStream &stream, int16_t &value)
+uint8_t ReadByteField(io::stream::TextReader &stream, int16_t &value)
 {
     stream >> (&value);
     return static_cast<uint8_t>(value);
 }
 
 /* a byte vector: a short count (its low byte counts), then one short per byte, appended at the end */
-void ReadByteVector(msvc6::IStream &stream, EcoVector &vector, int16_t &count, int16_t &value)
+void ReadByteVector(io::stream::TextReader &stream, EcoVector &vector, int16_t &count, int16_t &value)
 {
     stream >> (&count);
     for (int32_t i = count & 0xFF; i > 0; --i) {
@@ -55,7 +55,7 @@ void InitVector(EcoVector &vector, uint8_t tag)
 
 } // namespace
 
-CEcoSector::CEcoSector(msvc6::IStream &stream)
+CEcoSector::CEcoSector(io::stream::TextReader &stream)
 {
     const uint8_t allocByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
 
@@ -198,7 +198,7 @@ CEcoSector::CEcoSector(msvc6::IStream &stream)
     listsGuard.Dismiss();
 }
 
-msvc6::IStream &CEcoSector::LoadWordTable(msvc6::IStream &stream, uint16_t *table, uint32_t bytes)
+io::stream::TextReader &CEcoSector::LoadWordTable(io::stream::TextReader &stream, uint16_t *table, uint32_t bytes)
 {
     const uint32_t capacity = bytes >> 1;
     uint32_t unused = 0;
@@ -220,7 +220,7 @@ msvc6::IStream &CEcoSector::LoadWordTable(msvc6::IStream &stream, uint16_t *tabl
     return stream;
 }
 
-msvc6::IStream &CEcoSector::LoadByteTable(msvc6::IStream &stream, int8_t *table, uint32_t bytes)
+io::stream::TextReader &CEcoSector::LoadByteTable(io::stream::TextReader &stream, int8_t *table, uint32_t bytes)
 {
     uint32_t unused = 0;
     uint32_t count  = 0;
@@ -248,7 +248,7 @@ msvc6::IStream &CEcoSector::LoadByteTable(msvc6::IStream &stream, int8_t *table,
     return stream;
 }
 
-msvc6::IStream &CEcoSector::LoadWordVector(msvc6::IStream &stream, msvc6::Vector<uint16_t> &words)
+io::stream::TextReader &CEcoSector::LoadWordVector(io::stream::TextReader &stream, msvc6::Vector<uint16_t> &words)
 {
     int32_t count = 0;
     stream >> (&count);
@@ -263,30 +263,30 @@ msvc6::IStream &CEcoSector::LoadWordVector(msvc6::IStream &stream, msvc6::Vector
 
 } // namespace game::ecosector
 
-game::ecosector::CEcoSector *CC_THISCALL S4R_CEcoSector_ConstructForLoad(game::ecosector::CEcoSector *self, msvc6::IStream *stream)
+game::ecosector::CEcoSector *CC_THISCALL S4R_CEcoSector_ConstructForLoad(game::ecosector::CEcoSector *self, io::stream::TextReader *stream)
 {
     game::ecosector::CEcoSector *const result = ::new (static_cast<void *>(self)) game::ecosector::CEcoSector(*stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-msvc6::IStream *CC_CDECL S4R_CEcoSector_LoadWordTable(msvc6::IStream *stream, uint16_t *table, uint32_t bytes)
+io::stream::TextReader *CC_CDECL S4R_CEcoSector_LoadWordTable(io::stream::TextReader *stream, uint16_t *table, uint32_t bytes)
 {
-    msvc6::IStream &result = game::ecosector::CEcoSector::LoadWordTable(*stream, table, bytes);
+    io::stream::TextReader &result = game::ecosector::CEcoSector::LoadWordTable(*stream, table, bytes);
     S4R_NO_TAIL_JUMP();
     return &result;
 }
 
-msvc6::IStream *CC_CDECL S4R_CEcoSector_LoadByteTable(msvc6::IStream *stream, int8_t *table, uint32_t bytes)
+io::stream::TextReader *CC_CDECL S4R_CEcoSector_LoadByteTable(io::stream::TextReader *stream, int8_t *table, uint32_t bytes)
 {
-    msvc6::IStream &result = game::ecosector::CEcoSector::LoadByteTable(*stream, table, bytes);
+    io::stream::TextReader &result = game::ecosector::CEcoSector::LoadByteTable(*stream, table, bytes);
     S4R_NO_TAIL_JUMP();
     return &result;
 }
 
-msvc6::IStream *CC_CDECL S4R_CEcoSector_LoadWordVector(msvc6::IStream *stream, msvc6::Vector<uint16_t> *words)
+io::stream::TextReader *CC_CDECL S4R_CEcoSector_LoadWordVector(io::stream::TextReader *stream, msvc6::Vector<uint16_t> *words)
 {
-    msvc6::IStream &result = game::ecosector::CEcoSector::LoadWordVector(*stream, *words);
+    io::stream::TextReader &result = game::ecosector::CEcoSector::LoadWordVector(*stream, *words);
     S4R_NO_TAIL_JUMP();
     return &result;
 }

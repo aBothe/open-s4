@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class IStream; class OStream; }
+namespace io::stream { class TextReader; class TextWriter; }
 
 #include "game/objects/CWarShip.hpp"
 namespace game::simulation {
@@ -17,14 +17,14 @@ public:
     /* The constructors, 0x46DC80 and 0x46DD10: the base constructor, then the kind's vtable 0x5CB640 (and the mixin's
        0x5CB628); the destructor is the base's. */
     CTrojanWarShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
-    explicit CTrojanWarShip(msvc6::IStream &stream);
+    explicit CTrojanWarShip(io::stream::TextReader &stream);
 
     /* what this kind changes of the base's table */
     int SaveClassId() override;                                   /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1 */
 
     /* 0x46DDA0 (thiscall, one stack argument: the stream; ret 4; virtual slot 1): CWarShip::SaveKindRecord. */
-    void Save(msvc6::OStream &stream);
+    void Save(io::stream::TextWriter &stream);
     /* 0x46DC80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The warship
        constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
        kind's vtable 0x005CB640 goes to +0 and 0x005CB628 to +0xA8. */
@@ -44,7 +44,7 @@ public:
 game::simulation::CTrojanWarShip *CC_THISCALL S4R_CTrojanWarShip_ConstructForLoad(game::simulation::CTrojanWarShip *self, void *stream); /* 0x46DD10 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CTrojanWarShip_ReturnKindWord(game::simulation::CTrojanWarShip *self); /* 0x46DCD0 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CTrojanWarShip_DeletingDestructor(game::simulation::CTrojanWarShip *self, uint32_t flags); /* 0x46DCE0 (thiscall, ret 4) */
-void CC_THISCALL S4R_CTrojanWarShip_Save(game::simulation::CTrojanWarShip *self, msvc6::OStream *stream); /* 0x46DDA0 (thiscall, ret 4) */
+void CC_THISCALL S4R_CTrojanWarShip_Save(game::simulation::CTrojanWarShip *self, io::stream::TextWriter *stream); /* 0x46DDA0 (thiscall, ret 4) */
 game::simulation::CTrojanWarShip *CC_THISCALL S4R_CTrojanWarShip_Construct(game::simulation::CTrojanWarShip *self, int32_t x, uint32_t y,
                                  uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished); /* 0x46DC80 (thiscall, ret 0x1C) */
 

@@ -24,7 +24,8 @@
 #include "game/CPlayerManager.hpp"
 #include "engine/CellKind.hpp"
 #include "UnwindGuard.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -60,7 +61,7 @@ CLandAnimal::CLandAnimal(int x, int y, int kind, int id) : CAnimal(x, y, kind, i
    The base load is 0x413470; its unwind action (state 0) is the animal's destructor. The flag of the kind entry is 0 when the
    version is below 2 (the original leaves that stack byte unset there). The kind entry is &AnimalKind::Kinds()[type] (the word
    at +0xC). */
-CLandAnimal::CLandAnimal(msvc6::IStream &stream) : CAnimal(stream) /* 0x413470 */
+CLandAnimal::CLandAnimal(io::stream::TextReader &stream) : CAnimal(stream) /* 0x413470 */
 {
     unsigned version = 0;
     stream >> (&version);
@@ -213,7 +214,7 @@ game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_Construct(game::animals:
 game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_ConstructForLoad(game::animals::CLandAnimal *self, void *stream)
 {
     game::animals::CLandAnimal *const result =
-        ::new (static_cast<void *>(self)) game::animals::CLandAnimal(*static_cast<msvc6::IStream *>(stream));
+        ::new (static_cast<void *>(self)) game::animals::CLandAnimal(*static_cast<io::stream::TextReader *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -256,7 +257,7 @@ void CC_THISCALL S4R_CLandAnimal_ResetFlagsToState4(game::animals::CLandAnimal *
 /* 0x418230 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CLandAnimal.hpp). The count is the number of
    nodes the original walks from the sentinel's first node: it stops at the task's node (not counted) or at the sentinel, and
    counts one per node it steps over; the count is a byte (cl). */
-void game::animals::CLandAnimal::Dump(msvc6::OStream &os)
+void game::animals::CLandAnimal::Dump(io::stream::TextWriter &os)
 {
     CAnimal::Dump(os);
     os << ' '; os << 3u; os << ' ';
@@ -290,6 +291,6 @@ void game::animals::CLandAnimal::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CLandAnimal_Dump(game::animals::CLandAnimal *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

@@ -10,7 +10,8 @@
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/roles/IPileRole.hpp"
 
 /* CProductionPileRole.cpp */
@@ -28,14 +29,14 @@ public:
 
     /* 0x41C0F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, run on the object the factory's stream case
        placed. IPileRole::LoadBase (0x41BE40) first, then the version (must be 1). */
-    CProductionPileRole *ConstructForLoad(msvc6::IStream &stream);
+    CProductionPileRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x41B450 (thiscall, no arguments; ret 0): slot 0, the role's type id (the global at 0x627AD0) */
     int TypeId() override;
 
     /* 0x41C170 (thiscall, one argument: the stream; ret 4; slot 1): the save. The interface's dump (0x41BE90) runs first, then the text
        " 1 " (a space, the value 1, a space). */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x41C240 (thiscall, two arguments: the pile, the count; ret 8): slot 2. The family base 0x41BF50 runs first; with a positive count the
        pile's cell gives an object id (the table at 0x9A4124), the owning player of its TileRecord and the pile's slot 15 value go to the

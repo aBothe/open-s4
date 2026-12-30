@@ -14,7 +14,7 @@
  *   5. the int 0x66ED0BD9 (a literal of the original, written as a signed int)
  */
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextWriter.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingBase.hpp"
 
@@ -26,7 +26,7 @@ namespace movement {
 #define WALK_DUMP_MARKER_LAST  0x66ED0BD9u
 
 /* 0x525A00 (thiscall, one argument: the stream; ret 4; slot 0 of all five vtables): the dump, see the file's comment */
-void CWalkingBase::Dump(msvc6::OStream &os)
+void CWalkingBase::Dump(io::stream::TextWriter &os)
 {
     /* the dword at +0x08: id (low word), flag (third byte), pad0B (fourth byte) */
     uint32_t stateDword = (uint32_t)id | ((uint32_t)flag << 16) | ((uint32_t)pad0B << 24);
@@ -60,7 +60,7 @@ void CWalkingBase::Dump(msvc6::OStream &os)
 }
 }
 
-CC_THISCALL void S4R_CWalkingBase_Dump(game::movement::CWalking *self, msvc6::OStream *os)
+CC_THISCALL void S4R_CWalkingBase_Dump(game::movement::CWalking *self, io::stream::TextWriter *os)
 {
     static_cast<game::movement::CWalkingBase *>(self)->CWalkingBase::Dump(*os);
 }

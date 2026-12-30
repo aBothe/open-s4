@@ -31,7 +31,6 @@
 #include "game/net/CNetGame.hpp"
 #include "resources/CGfxManager.hpp"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 #include "UnwindGuard.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateBriefing.hpp"

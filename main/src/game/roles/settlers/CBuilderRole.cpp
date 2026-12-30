@@ -17,7 +17,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
 using game::simulation::ObjectFlags;
@@ -260,7 +261,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
 
 /* 0x444C40 (thiscall, one argument: the stream; ret 4). The base dump runs first (ISettlerRole's, 0x458920), then ' ',
    1 (unsigned), ' '; then the byte +0x2C as a signed int (movsx) and the byte +0x2D as a signed int, each as ' ' value ' '. */
-void CBuilderRole::Dump(msvc6::OStream &stream)
+void CBuilderRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
@@ -347,7 +348,7 @@ CC_THISCALL uint8_t S4R_CBuilderRole_Release(game::roles::settlers::CBuilderRole
 /* 0x444B90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C6720, the version (must be 1),
    the byte at +0x2C and the byte at +0x2D (each read as a short, the low byte kept). */
-game::roles::settlers::CBuilderRole *game::roles::settlers::CBuilderRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::settlers::CBuilderRole *game::roles::settlers::CBuilderRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
 
@@ -365,13 +366,13 @@ game::roles::settlers::CBuilderRole *game::roles::settlers::CBuilderRole::Constr
 
 game::roles::settlers::CBuilderRole *CC_THISCALL S4R_CBuilderRole_ConstructForLoad(game::roles::settlers::CBuilderRole *self, void *stream)
 {
-    game::roles::settlers::CBuilderRole *const result = (::new (self) game::roles::settlers::CBuilderRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CBuilderRole *const result = (::new (self) game::roles::settlers::CBuilderRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CBuilderRole_Dump(game::roles::settlers::CBuilderRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

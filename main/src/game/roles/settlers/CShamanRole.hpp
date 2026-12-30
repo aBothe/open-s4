@@ -34,7 +34,7 @@ public:
     {
         return static_cast<int>(this->CShamanRole::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CShamanRole::Dump(stream);
     } /* 1 */
@@ -72,7 +72,7 @@ public:
        0x45B350 (through its original address, the hook takes it over), stores both vtables (0x5C93A8 at +0x00, 0x5C9390 at
        +0x30), then reads the version (unsigned): 1 reads nothing more; 2 reads +0x64 (unsigned), +0x6C and +0x70 (ints);
        3 reads the same and then +0x68 (unsigned); any other version throws the settler exception */
-    CShamanRole &Load(msvc6::IStream &stream);
+    CShamanRole &Load(io::stream::TextReader &stream);
 
     /* 0x459B60 (thiscall; ret 0): the destructor body. Stores both vtables, then the original base destructor 0x45B2D0
        runs (the original jumps to it) */
@@ -84,7 +84,7 @@ public:
 
     /* 0x459C60 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. Calls the base dump 0x45B590 (original),
        then writes the tag 3 and the fields +0x64 (unsigned), +0x6C, +0x70 (ints) and +0x68 (unsigned), each between spaces */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x459D10 (slot 7, thiscall, one argument: the settler; ret 4): the goal step (a state switch over the goal fields
        +0x50, +0x6C, +0x70 and the goal flying entity). See CShamanRole.cpp */

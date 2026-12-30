@@ -16,7 +16,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "UnwindGuard.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
@@ -208,7 +208,7 @@ void AddKindTasks(CAnimal *animal, int kind)
    two unwind actions: after the base load the state is 0 (MovingEntity::Destruct, 0x479CD0); after the ring list is made the state is 1
    (the ring free, 0x413DE0 on the list at +0x64 in the exe; List::Destroy here). The allocator byte of the list is the stream slot's
    low byte in the original: stored as 0 here (uninitialized). */
-CAnimal::CAnimal(msvc6::IStream &stream) : MovingEntity(stream)
+CAnimal::CAnimal(io::stream::TextReader &stream) : MovingEntity(stream)
 {
     msvc6::UnwindGuard onBaseThrow([this] { game::simulation::MovingEntity::Destruct(); }); /* 0x479CD0 */
 
@@ -310,7 +310,7 @@ void CC_THISCALL S4R_CAnimal_DtorBody(game::animals::CAnimal *self)
 game::animals::CAnimal *CC_THISCALL S4R_CAnimal_ConstructForLoad(game::animals::CAnimal *self, void *stream)
 {
     game::animals::CAnimal *const result =
-        ::new (static_cast<void *>(self)) game::animals::CAnimal(*static_cast<msvc6::IStream *>(stream));
+        ::new (static_cast<void *>(self)) game::animals::CAnimal(*static_cast<io::stream::TextReader *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

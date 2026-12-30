@@ -12,7 +12,8 @@
 #include "game/EntityConstants.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 
 namespace game::simulation {
 
@@ -21,7 +22,7 @@ IAnimatedEntity::IAnimatedEntity(int id)
     Construct(id);
 }
 
-IAnimatedEntity::IAnimatedEntity(msvc6::IStream &stream)
+IAnimatedEntity::IAnimatedEntity(io::stream::TextReader &stream)
 {
     LoadBase(&stream);
 }
@@ -36,7 +37,7 @@ void IAnimatedEntity::DiscardEvents()
     reinterpret_cast<MovingEntity *>(this)->ClearEvents(); /* the same body and layout */
 }
 
-void IAnimatedEntity::WriteSaveRecord(msvc6::OStream &stream)
+void IAnimatedEntity::WriteSaveRecord(io::stream::TextWriter &stream)
 {
     reinterpret_cast<MovingEntity *>(this)->WriteBase(stream); /* the same body and layout */
 }
@@ -88,7 +89,7 @@ void IAnimatedEntity::LoadBase(void *stream)
     events.last = nullptr;
     events.end = nullptr;
 
-    msvc6::IStream &in = *static_cast<msvc6::IStream *>(stream);
+    io::stream::TextReader &in = *static_cast<io::stream::TextReader *>(stream);
     uint32_t version = 0;
     in >> &version;
     if (version != 1u) {

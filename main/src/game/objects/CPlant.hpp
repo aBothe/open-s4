@@ -16,9 +16,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/SequencedDecoObject.hpp"
 
-namespace msvc6 {
-class IStream;
-}
+namespace io::stream { class TextReader; }
 
 namespace game::simulation {
 
@@ -28,7 +26,7 @@ class CPlant final : public SequencedDecoObject {
 public:
     /* the virtual slots that differ from IDecoObject's */
     int SaveClassId() override;                              /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x411CA0 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;   /* 1: 0x411CA0 */
     DrawRecord *UpdateImage() override;                      /* 5: 0x411E20 */
     unsigned ApplyHealing(int amount) override;              /* 6: 0x412070 */
     void ApplyDamage(int amount) override;                   /* 8: 0x412060 */
@@ -82,11 +80,11 @@ public:
     void LogicUpdate();
     /* 0x411CA0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
        first, then 1, the bool at +0x48, the bytes at +0x49, +0x4A and +0x4B, the dword at +0x4C. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
     /* 0x411BD0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
        runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1; else the invalid-map
        exception), the bool at +0x48, the bytes at +0x49, +0x4A and +0x4B (read as shorts) and the dword at +0x4C. */
-    explicit CPlant(msvc6::IStream &stream);
+    explicit CPlant(io::stream::TextReader &stream);
 
     int32_t growthCounter; /* +0x4C: the tick count towards the next stage */
 };

@@ -11,7 +11,7 @@
 #include "game/objects/CWheeler.hpp"
 #include "game/objects/CCatapultMixin.hpp"
 
-namespace msvc6 { class OStream; class IStream; }
+namespace io::stream { class TextReader; class TextWriter; }
 
 namespace game::simulation {
 
@@ -19,10 +19,10 @@ class CCatapult : public CWheeler {
 public:
     /* The constructors, 0x463700 and 0x463850; the destructor body (0x463830) is only the vehicle's. */
     CCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
-    explicit CCatapult(msvc6::IStream &stream);
+    explicit CCatapult(io::stream::TextReader &stream);
 
     /* The virtual table 0x5C9D58: what it changes of CWheeler's, then slot 57. */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x463940 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1: 0x463940 */
     void ClearSelectionMarks() override;                           /* 3: 0x463910 */
     DrawRecord *UpdateImage() override;                            /* 5: 0x463B00 */
     void ReactToEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x463E20 */
@@ -170,7 +170,7 @@ public:
     /* 0x463940 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The wheeler record (CWheeler::Write,
        0x46E030, called on this), then ' ' 1 ' ', then the mixin's byte at +0xC8 (bool), the target index at +0xCC and the dword
        at +0xD0 (ints), each as ' ' value ' '. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
 
     /* 0x463850 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the partner of Dump. The base
        load CWheeler::ConstructForLoad (0x46DF80) runs first; then the mixin's constructor 0x47B320, the vtables 0x5C9D58 at +0 and
@@ -212,6 +212,6 @@ void CC_THISCALL S4R_CCatapult_Slot56(game::simulation::CCatapult *self, uint32_
 uint8_t CC_THISCALL S4R_CCatapult_ScanRingCells(game::simulation::CCatapult *self, uint32_t x, int32_t y); /* 0x4642F0 (ret 8) */
 
 void CC_THISCALL S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *stream); /* 0x463940 (thiscall, ret 4) */
-game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_ConstructForLoad(game::simulation::CCatapult *self, msvc6::IStream *stream); /* 0x463850 (ret 4) */
+game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_ConstructForLoad(game::simulation::CCatapult *self, io::stream::TextReader *stream); /* 0x463850 (ret 4) */
 
 #endif

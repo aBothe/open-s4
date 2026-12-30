@@ -8,7 +8,8 @@
 #include "game/objects/SelectionMark.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/tasks/CEntityTask.hpp"
@@ -22,7 +23,7 @@ namespace roles {
 
 /* ISettlerRole.cpp: the float token of the text fields (the walk target and step of the house worker): the spaces are skipped, then
    the characters up to the next space are read and converted with atof. */
-float ReadFloatToken(msvc6::IStream &stream);
+float ReadFloatToken(io::stream::TextReader &stream);
 
 class ISettlerRole {
 public:
@@ -36,7 +37,7 @@ public:
     /* The virtual table (0x5C67A8 in the original), in the original's slot order. The "Virtual" names keep them apart from
        the role classes' members of the same work, which the hook entries call directly. */
     virtual int VirtualTypeId() = 0;                                                        /* 0 */
-    virtual void VirtualDump(msvc6::OStream &stream) { DumpBase(this, stream); }            /* 1 */
+    virtual void VirtualDump(io::stream::TextWriter &stream) { DumpBase(this, stream); }            /* 1 */
     virtual ~ISettlerRole() {}                                                              /* 2 */
     virtual void VirtualReregisterWalk(game::simulation::ObjectBase *settler) = 0;          /* 3 */
     virtual void VirtualBaseStep(game::simulation::ObjectBase *settler) { BaseStep(settler); } /* 4 */
@@ -103,7 +104,7 @@ public:
 
     /* 0x458710 (thiscall, one argument: the stream; ret 4): the base load of a settler role; returns the role (see
        ISettlerRole.cpp for the fields and the version check) */
-    ISettlerRole &Load(msvc6::IStream &stream);
+    ISettlerRole &Load(io::stream::TextReader &stream);
 
     /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC; a third argument is pushed but unused):
        the role remembers the settler's position (+0x1C) and takes the value as its target position (+0x18) */
@@ -419,7 +420,7 @@ public:
     /* 0x458920 (thiscall, one argument: the stream; ret 4; returns eax, the stream): slot 1 of ISettlerRole, the debug dump of
        the base fields, also run first by the derived roles' dumps. Static with the role as void * so that the callers pass their
        this unchanged. */
-    static msvc6::OStream &DumpBase(void *self, msvc6::OStream &stream);
+    static io::stream::TextWriter &DumpBase(void *self, io::stream::TextWriter &stream);
 };
 
 #pragma clang diagnostic push
@@ -454,11 +455,11 @@ static_assert(offsetof(ISettlerRole::WalkRecord, flag) == 5, "flag");
 void ThrowSettlerLoadError();
 
 /* a 16-bit field of a settler stream, stored as its low byte (0x5C151C, the original's short read). ISettlerRole.cpp. */
-uint8_t ReadByteField(msvc6::IStream &stream);
+uint8_t ReadByteField(io::stream::TextReader &stream);
 
 /* one entry of a loaded entity list: the persistence registry reads an object of the stream (0x4088D0, cdecl) and the RTTI
    cast to CEntityTask (0x5B03B0) gives its CEntityTask (the type descriptors 0x626890 and 0x626D38). */
-game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream);
+game::tasks::CEntityTask *ReadEntityObject(io::stream::TextReader &stream);
 
 
 }
@@ -476,7 +477,7 @@ int32_t CC_THISCALL S4R_ISettlerRole_WatchAreaInterval(game::roles::ISettlerRole
 void CC_THISCALL S4R_ISettlerRole_SetTaskObject(game::roles::ISettlerRole *self, int value);
 int CC_THISCALL S4R_ISettlerRole_TaskObjectPos(game::roles::ISettlerRole *self);
 void CC_THISCALL S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self); /* 0x444B60, 0x447620, 0x448100 */
-msvc6::OStream *CC_THISCALL S4R_ISettlerRole_DumpBase(void *self, msvc6::OStream *stream); /* 0x458920: slot 1, the debug dump */
+io::stream::TextWriter *CC_THISCALL S4R_ISettlerRole_DumpBase(void *self, io::stream::TextWriter *stream); /* 0x458920: slot 1, the debug dump */
 uint8_t CC_THISCALL S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);

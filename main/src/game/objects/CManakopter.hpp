@@ -9,7 +9,7 @@
 #include "msvc6.h"
 #include "game/objects/IFlyingEntity.hpp"
 
-namespace msvc6 { class OStream; class IStream; }
+namespace io::stream { class TextReader; class TextWriter; }
 
 namespace game::simulation {
 
@@ -20,7 +20,7 @@ public:
 
     /* the virtual slots that differ from IFlyingEntity's (the exe's vtable 0x5CBBE4) */
     int SaveClassId() override { return static_cast<int>(TypeId()); }         /* 0: 0x46F830 */
-    void WriteSaveRecord(msvc6::OStream &stream) override { Dump(stream); }   /* 1: 0x46FAF0 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override { Dump(stream); }   /* 1: 0x46FAF0 */
     void EntitySlot4() override { Delete(); }                                 /* 4: 0x46FD40 */
     DrawRecord *UpdateImage() override { return nullptr; }                    /* 5: 0x470590 */
     void ApplyDamage(int amount) override { TakeDamage(amount); }             /* 8: 0x46FE90 */
@@ -39,7 +39,7 @@ public:
        this) first, then ' ' 2u ' ', the count of the settler list (unsigned; 12-byte entries from +0x64 to +0x68), each entry
        (serial, id, field08 as int), then +0x70 and +0x74 (unsigned) and the dwords +0x78, +0x7C, +0x80, +0x84, +0x88, +0x8C and
        +0x90 (int). Each item is written as ' ' value ' '. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x46F6C0 (thiscall, four stack arguments: id, lo, hi, owner; ret 0x10): the creation constructor of a manakopter in a
        block from operator new (FlyingEntityBuckets::Spawn, kind 1). The base constructor 0x46E880 with (id, 0x6E, lo, hi);
@@ -52,7 +52,7 @@ public:
        0x46EA50 first. Then the passenger list at +0x60 (its allocator byte is stored as 0) and the version (a dword, must be 2;
        else the invalid-map exception). Then the count of the settler list and one record of three ints per count, then the values
        +0x70 and +0x74 (unsigned) and +0x78 to +0x90 (int), then ObjectBase::RegisterIfFlag25 (0x472A70). */
-    explicit CManakopter(msvc6::IStream &stream);
+    explicit CManakopter(io::stream::TextReader &stream);
 
     /* 0x46F860 (the destructor body; slot 2 is 0x46F840): the passenger list is freed; ~IFlyingEntity empties the list at
        +0x54, ~IAnimatedEntity clears the events and runs ObjectBase::Destruct. */
@@ -91,7 +91,7 @@ static_assert(offsetof(CManakopter, soundHandle90) == 0x90, "soundHandle90");
 /* the hook entries (thiscall; ret 0 and ret 4) */
 CC_THISCALL void S4R_CManakopter_Delete(game::simulation::CManakopter *self); /* 0x46FD40, ret 0 */
 void CC_THISCALL S4R_CManakopter_DestructBody(game::simulation::CManakopter *self); /* 0x46F860, ret 0 */
-void CC_THISCALL S4R_CManakopter_Dump(game::simulation::CManakopter *self, msvc6::OStream *stream); /* 0x46FAF0 (slot 1), ret 4 */
+void CC_THISCALL S4R_CManakopter_Dump(game::simulation::CManakopter *self, io::stream::TextWriter *stream); /* 0x46FAF0 (slot 1), ret 4 */
 CC_THISCALL uint32_t S4R_CManakopter_TypeId(game::simulation::CManakopter *self);
 CC_THISCALL int S4R_CManakopter_ReturnZero(game::simulation::CManakopter *self);
 void CC_THISCALL S4R_CManakopter_Slot16(game::simulation::CManakopter *self, uint32_t arg);

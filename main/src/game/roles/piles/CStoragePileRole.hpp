@@ -9,7 +9,8 @@
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/roles/IPileRole.hpp"
 
 /* CStoragePileRole.cpp */
@@ -27,14 +28,14 @@ public:
 
     /* 0x41C320 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, run on the object the factory's stream case
        placed. IPileRole::LoadBase (0x41BE40) first, then the version (must be 1). */
-    CStoragePileRole *ConstructForLoad(msvc6::IStream &stream);
+    CStoragePileRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x41B490 (thiscall, no arguments; ret 0): slot 0, the role's type id (the global at 0x627AD4) */
     int TypeId() override;
 
     /* 0x41C3A0 (thiscall, one argument: the stream; ret 4; slot 1): the save. The interface's dump (0x41BE90) runs first, then the text
        " 1 " (a space, the value 1, a space). */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x41C3D0 (thiscall, one argument: the pile; ret 4): slot 9, the attach. The pile's role type becomes 2, its flag at +0x50 is set and
        the pile's step 0x41A690 runs with (-1, 0). Returns the pile. */

@@ -20,7 +20,6 @@
  * original; they call the constructor and destructor rebuilt here.
  */
 #include "s4.h"
-#include "msvc6_msvcp.h"
 #include "msvc6_ehvec.h"
 #include "game/CEndStatistic.hpp"
 #include "engine/IGuiEngine.hpp"

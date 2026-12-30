@@ -13,10 +13,10 @@ class CWheeler : public CVehicle {
 public:
     /* The constructors, 0x46DEA0 and 0x46DF80; abstract like CVehicle (slot 47), so only the derived classes run them. */
     CWheeler(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
-    explicit CWheeler(msvc6::IStream &stream);
+    explicit CWheeler(io::stream::TextReader &stream);
 
     /* The virtual table 0x5CB800: what it changes of CVehicle's, then slots 55 and 56. */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x46E030 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1: 0x46E030 */
     void EntitySlot4() override;                                   /* 4: 0x46E0D0 */
     DrawRecord *UpdateImage() override;                            /* 5: 0x46E5E0 */
     void EntitySlot17(int first, int second) override;             /* 17: 0x46E7B0 */
@@ -32,7 +32,7 @@ public:
 
     /* what the constructors do after CVehicle's, without the vptr */
     void InitialiseWheelerCreated(int32_t x);
-    void InitialiseWheelerLoaded(msvc6::IStream &stream);
+    void InitialiseWheelerLoaded(io::stream::TextReader &stream);
 
     /* 0x46DEA0 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor of a new wheeled object, called by the
        catapult's constructor (CCatapult::Construct), which the binary treats as a CWheeler. Not a C++ constructor. The base
@@ -59,7 +59,7 @@ public:
     /* 0x46E030 (thiscall, one argument, the stream; ret 4). Virtual slot 1 of CWheeler 0x5CB800: the save side. The base writer
        0x469610 (CVehicle::Write, called by address) runs first. Then the text ' ' 1u ' ' and, for each of the three dwords at
        +0xA4, +0xA8 and +0xAC, ' ' value ' ' with the value as an int. The same field form as CShip::Write (0x4675A0). */
-    void Write(msvc6::OStream &stream);
+    void Write(io::stream::TextWriter &stream);
 
     /* 0x46DF80 (thiscall, one argument, the stream; ret 4). The load side, the partner of Write; the constructor of the object from a
        save. The base loader 0x469300 (CVehicle::LoadBase) runs first, then the vtable is set to 0x5CB800. The version dword
@@ -86,8 +86,8 @@ static_assert(sizeof(CWheeler) == 0xB0, "the wheeled part ends at 0xB0");
 /* the hook entries (thiscall) */
 game::simulation::DrawRecord *CC_THISCALL S4R_CWheeler_StepAndDraw(game::simulation::CWheeler *self);
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_DeletingDestructor(game::simulation::CWheeler *self, unsigned flags);
-void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OStream *stream);
-game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, msvc6::IStream *stream);
+void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, io::stream::TextWriter *stream);
+game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, io::stream::TextReader *stream);
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simulation::CWheeler *self, int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished); /* 0x46DEA0 (ret 0x1C) */
 void CC_THISCALL S4R_CWheeler_Slot37(game::simulation::CWheeler *self, uint32_t arg);
 void CC_THISCALL S4R_CWheeler_Slot55(game::simulation::CWheeler *self, uint32_t arg);

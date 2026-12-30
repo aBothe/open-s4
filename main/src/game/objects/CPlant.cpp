@@ -27,7 +27,7 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 int CPlant::SaveClassId() { return ClassWord(); }
-void CPlant::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CPlant::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 DrawRecord *CPlant::UpdateImage() { return StepAndDraw(); }
 unsigned CPlant::ApplyHealing(int amount) { return static_cast<unsigned>(ReturnOne(amount)); }
 void CPlant::ApplyDamage(int amount) { NoOpSlot8(amount); }
@@ -259,11 +259,11 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CPlant_StepAndDraw(game::simulatio
 
 /* 0x411CA0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CPlant.hpp). The byte at +0x4B is written
    between the bytes +0x4A and the dword +0x4C. */
-void game::simulation::CPlant::Dump(msvc6::OStream &os)
+void game::simulation::CPlant::Dump(io::stream::TextWriter &os)
 {
     this->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(this->playingForward); os << ' ';
+    os << ' '; os.PutBoolByte(this->playingForward); os << ' ';
     os << ' '; os << static_cast<int>(this->stage); os << ' ';
     os << ' '; os << static_cast<int>(this->frameCount); os << ' ';
     os << ' '; os << static_cast<int>(this->byte4B); os << ' ';
@@ -272,13 +272,13 @@ void game::simulation::CPlant::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CPlant_Dump(game::simulation::CPlant *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x411BD0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CPlant.hpp). The interface's load
    runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1) and the fields. */
-game::simulation::CPlant::CPlant(msvc6::IStream &stream)
+game::simulation::CPlant::CPlant(io::stream::TextReader &stream)
     : SequencedDecoObject(stream)
 {
     unsigned version = 0;
@@ -302,7 +302,7 @@ game::simulation::CPlant::CPlant(msvc6::IStream &stream)
 
 game::simulation::CPlant *CC_THISCALL S4R_CPlant_ConstructForLoad(game::simulation::CPlant *self, void *stream)
 {
-    game::simulation::CPlant *result = ::new (static_cast<void *>(self)) game::simulation::CPlant(*(msvc6::IStream *)stream);
+    game::simulation::CPlant *result = ::new (static_cast<void *>(self)) game::simulation::CPlant(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

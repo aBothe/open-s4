@@ -6,7 +6,7 @@
 
 #include "msvc6.h"
 #include "msvc6_map.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 
 namespace game::persistence {
 
@@ -35,7 +35,7 @@ public:
 
     /* 0x408BD0 (cdecl, one argument: the input stream; plain ret): reads an id (`>>` unsigned long) and returns it. Throws
        the (de)-serialisation error when the stream's fail or bad bits are set. */
-    static uint32_t ReadId(msvc6::IStream &in);
+    static uint32_t ReadId(io::stream::TextReader &in);
 
     /* 0x40C310 (cdecl, one stack argument: the id; plain ret): the object of the id. When no node has the id, the value slot of
        the header node is returned (the original reads it without a test). */
@@ -45,9 +45,9 @@ public:
     static void *Find(uint32_t id);
 
     /* 0x40C2D0 (cdecl, one stack argument: the input stream; plain ret): Get(ReadId(in)) */
-    static void *ReadGetObject(msvc6::IStream &in);
+    static void *ReadGetObject(io::stream::TextReader &in);
     /* 0x40C2F0 (cdecl, one stack argument: the input stream; plain ret): Find(ReadId(in)) */
-    static void *ReadFindObject(msvc6::IStream &in);
+    static void *ReadFindObject(io::stream::TextReader &in);
 };
 
 static_assert(offsetof(CLoadedObjectMap::Node, id) == 0x0C, "key");
@@ -56,11 +56,11 @@ static_assert(offsetof(CLoadedObjectMap::Node, object) == 0x10, "value");
 }
 
 void CC_CDECL S4R_CLoadedObjectMap_Set(uint32_t id, void *object); /* 0x40C090 (plain ret) */
-uint32_t CC_CDECL S4R_CLoadedObjectMap_ReadId(msvc6::IStream *in);   /* 0x408BD0 (plain ret) */
+uint32_t CC_CDECL S4R_CLoadedObjectMap_ReadId(io::stream::TextReader *in);   /* 0x408BD0 (plain ret) */
 void *CC_CDECL S4R_CLoadedObjectMap_Get(uint32_t id);   /* 0x40C310 (plain ret) */
 void *CC_CDECL S4R_CLoadedObjectMap_Find(uint32_t id);  /* 0x40C360 (plain ret) */
-void *CC_CDECL S4R_CLoadedObjectMap_ReadGetObject(msvc6::IStream *in);  /* 0x40C2D0 (cdecl; plain ret) */
-void *CC_CDECL S4R_CLoadedObjectMap_ReadFindObject(msvc6::IStream *in); /* 0x40C2F0 (cdecl; plain ret) */
+void *CC_CDECL S4R_CLoadedObjectMap_ReadGetObject(io::stream::TextReader *in);  /* 0x40C2D0 (cdecl; plain ret) */
+void *CC_CDECL S4R_CLoadedObjectMap_ReadFindObject(io::stream::TextReader *in); /* 0x40C2F0 (cdecl; plain ret) */
 
 /* 0x40C560 (thiscall, two stack arguments: pointers to the alloc byte and the compare byte; ret 8; returns the tree): the
    constructor of the tree at 0x682A08 (CLoadedObjectMap_Construct.cpp) */

@@ -11,7 +11,7 @@
  *   1 is black, 0 is red. The node of the element type V has size 0x14 + sizeof(V) (rounded up to 4).
  *
  * Every tree of one element type shares one nil node (the sentinel of its leaves), which is reference counted under
- * std::_Lockit (MSVCP60_Lockit_ctor / dtor in msvc6.h). The nil node and its count live at fixed addresses per element
+ * msvc6::ContainerLock (std::_Lockit in the original). The nil node and its count live at fixed addresses per element
  * type, so a map names them through a policy type (see TreeNil below).
  *
  * Maps whose element type is not known yet use TreeNode<Opaque<N>>: the element is N bytes of unknown content.
@@ -20,7 +20,7 @@
 #define S4R_MSVC6_MAP_H
 
 #include "msvc6.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/ContainerLock.hpp"
 #include "msvc6_runtime.hpp"
 
 namespace msvc6 {
@@ -98,13 +98,12 @@ template <class Node> void TreeDestroy(Tree<Node> &tree, Node *&nil, int &nilRef
     tree.size = 0;
     Node *unused = nullptr;
     {
-        uint8_t lock[4];
-        msvcp_lockit_ctor(lock);
+        msvc6::ContainerLock::Enter();
         if (--nilReferences == 0) {
             unused = nil;
             nil = nullptr;
         }
-        msvcp_lockit_dtor(lock);
+        msvc6::ContainerLock::Leave();
     }
     if (unused)
         OperatorDelete(unused);

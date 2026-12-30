@@ -24,7 +24,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/map/HexDistance.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/CGameType.hpp"
@@ -52,7 +53,7 @@ CSquadLeaderRole *CSquadLeaderRole::Construct()
 /* 0x45D250 (slot 1, thiscall, one argument: the stream; ret 4). Steps, as the original: 1. the soldier's dump 0x45B590
    (CSoldierRole::Dump, called directly); 2. ' ', 2 (unsigned), ' '; 3. ' ', nextSpreadTick (unsigned), ' '; 4. ' ', field68 (int), ' ';
    5. ' ', spreadDestination (int), ' '. */
-void CSquadLeaderRole::Dump(msvc6::OStream &stream)
+void CSquadLeaderRole::Dump(io::stream::TextWriter &stream)
 {
     CSoldierRole::Dump(stream);
     stream << ' ' << 2u << ' ';
@@ -66,7 +67,7 @@ void CSquadLeaderRole::Dump(msvc6::OStream &stream)
    2. The vtables 0x5C7730 at +0 and 0x5C7718 at +0x30.
    3. The version (unsigned): only 2 is accepted, else the settler exception (ThrowSettlerLoadError).
    4. The unsigned +0x64, the ints +0x68 and +0x6C from the stream, and the dword +0x70 = -1. */
-CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
+CSquadLeaderRole &CSquadLeaderRole::Load(io::stream::TextReader &stream)
 {
     CSoldierRole::Load(stream);
 
@@ -322,14 +323,14 @@ CC_THISCALL uint8_t S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeade
 /* hook entry: 0x45D250 (thiscall, one argument: the stream; ret 4) */
 void CC_THISCALL S4R_CSquadLeaderRole_Dump(game::roles::settlers::CSquadLeaderRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry: 0x45D1A0 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CSquadLeaderRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CSquadLeaderRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -417,21 +418,16 @@ void CC_THISCALL S4R_CSquadLeaderRole_SpreadMembers(game::roles::settlers::CSqua
 }
 
 /* 0x4089C0 (cdecl, the stream; ret 0; returns the new object or null): the object reader of the squad leader. The original
-   reads an unsigned long and drops it; a stream whose fail or bad bits (the byte at the virtual base displacement + 4,
-   bits 2 and 4) are set throws the serial error (as CPersistenceRegistry.cpp).
+   reads an unsigned long and drops it; a reader that has failed throws the serial error (as CPersistenceRegistry.cpp).
    Then a 0x74-byte block is allocated and CSquadLeaderRole::Load (0x45D1A0) reads the object into it. The block is
    released when the load throws, as the original's frame does; a null block gives null. */
-void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream)
+void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(io::stream::TextReader *stream)
 {
-    msvc6::IStream &in = *stream;
+    io::stream::TextReader &in = *stream;
     unsigned long discarded = 0;
     in >> &discarded;
 
-    /* the stream's virtual base displacement: the vtable's second dword */
-    const void *const vtbl = *reinterpret_cast<const void *const *>(stream);
-    const int32_t disp = static_cast<const int32_t *>(vtbl)[1];
-    const uint8_t state = reinterpret_cast<const uint8_t *>(stream)[disp + 4];
-    if (state & 6)
+    if (stream->Failed())
         game::persistence::SerialError::Throw();
 
     void *const block = msvc6::OperatorNew(0x74);
@@ -443,13 +439,13 @@ void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream)
 }
 
 /* 0x45D2E0 */
-game::roles::settlers::CSquadLeaderRole *CC_CDECL game::roles::settlers::CSquadLeaderRole::ReadFromStream(msvc6::IStream &stream)
+game::roles::settlers::CSquadLeaderRole *CC_CDECL game::roles::settlers::CSquadLeaderRole::ReadFromStream(io::stream::TextReader &stream)
 {
     /* the original casts the CPersistence pointer at run time; ReadObject builds this class and no other */
     return static_cast<CSquadLeaderRole *>(S4R_CSquadLeaderRole_ReadObject(&stream));
 }
 
-game::roles::settlers::CSquadLeaderRole *CC_CDECL S4R_CSquadLeaderRole_ReadFromStream(msvc6::IStream *stream)
+game::roles::settlers::CSquadLeaderRole *CC_CDECL S4R_CSquadLeaderRole_ReadFromStream(io::stream::TextReader *stream)
 {
     game::roles::settlers::CSquadLeaderRole *const role = game::roles::settlers::CSquadLeaderRole::ReadFromStream(*stream);
     S4R_NO_TAIL_JUMP();

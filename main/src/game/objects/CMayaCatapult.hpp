@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class IStream; class OStream; }
+namespace io::stream { class TextReader; class TextWriter; }
 
 #include "game/objects/CCatapult.hpp"
 namespace game::simulation {
@@ -17,12 +17,12 @@ public:
     /* The constructors, 0x4649B0 and 0x464A50: the base constructor, then the kind's vtable 0x5CA064 (and the mixin's
        0x5CA04C); the destructor is the base's. */
     CMayaCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
-    explicit CMayaCatapult(msvc6::IStream &stream);
+    explicit CMayaCatapult(io::stream::TextReader &stream);
     static void operator delete(void *block) { FreeBlock(block); }
 
     /* what this kind changes of the base's table */
     int SaveClassId() override;                                   /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1 */
     int VirtualConstantFour() override;                            /* 57 */
 
     /* 0x464A50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CCatapult::ConstructForLoad (0x463850)
@@ -45,7 +45,7 @@ public:
     uint32_t ClassConstant();
     /* 0x464AE0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
        runs on this, then ' ' 1 ' '. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
 };
 
 

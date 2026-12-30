@@ -33,7 +33,7 @@ public:
     {
         return static_cast<int>(this->CSlaveRole::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CSlaveRole::Dump(stream);
     } /* 1 */
@@ -102,12 +102,12 @@ public:
     /* 0x45A2F0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISettlerRole::Load (0x458710)
        first, then the vtable 0x5C9504 at +0x00; the version (unsigned) must be 1, else the settler exception; then the ints
        +0x2C, +0x30 and +0x34 from the stream */
-    CSlaveRole &Load(msvc6::IStream &stream);
+    CSlaveRole &Load(io::stream::TextReader &stream);
 
     /* 0x45A390 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump 0x458920 runs first,
        then the fields are written, each set off by a space: the constant 1 (the version the loader reads), the dword
        +0x2C, the int +0x30 and the int +0x34 */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x45A4A0 (slot 7, thiscall, one argument: the target object; ret 4): the state switch on the role's state (+0x04).
        State 2: when slot 33 of this role accepts the target, the target's +0x5C takes the dword behind its +0x58 record

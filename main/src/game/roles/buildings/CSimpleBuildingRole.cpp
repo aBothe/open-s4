@@ -21,7 +21,8 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
@@ -299,7 +300,7 @@ CSimpleBuildingRole *CSimpleBuildingRole::ScalarDeleting(unsigned flags)
 
 /* 0x438990 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1 and the
    byte at +0x17C as an int, written as " 1 " then " " byte " " (the same pattern as the gather role's dump) */
-void CSimpleBuildingRole::Dump(msvc6::OStream &stream)
+void CSimpleBuildingRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
     stream << (char)(' ');
@@ -399,7 +400,7 @@ CC_THISCALL game::roles::buildings::CSimpleBuildingRole *S4R_CSimpleBuildingRole
 /* 0x438900 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4EB4, the version (must be 1)
    and searchCooldown, which the original reads as a short and keeps the low byte of. */
-game::roles::buildings::CSimpleBuildingRole *game::roles::buildings::CSimpleBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CSimpleBuildingRole *game::roles::buildings::CSimpleBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -415,14 +416,14 @@ game::roles::buildings::CSimpleBuildingRole *game::roles::buildings::CSimpleBuil
 
 game::roles::buildings::CSimpleBuildingRole *CC_THISCALL S4R_CSimpleBuildingRole_ConstructForLoad(game::roles::buildings::CSimpleBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CSimpleBuildingRole *const result = (::new (self) game::roles::buildings::CSimpleBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CSimpleBuildingRole *const result = (::new (self) game::roles::buildings::CSimpleBuildingRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CSimpleBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CSimpleBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

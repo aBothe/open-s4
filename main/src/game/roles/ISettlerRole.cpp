@@ -107,7 +107,7 @@ void ThrowSettlerLoadError()
 
 /* a byte field of the stream: the original reads a 16-bit value (0x5C151C) and stores its low byte. Shared with the
    thief loader (CThiefRole::Load), so it is declared in ISettlerRole.hpp. */
-uint8_t ReadByteField(msvc6::IStream &stream)
+uint8_t ReadByteField(io::stream::TextReader &stream)
 {
     int16_t value = 0;
     stream >> &value;
@@ -116,7 +116,7 @@ uint8_t ReadByteField(msvc6::IStream &stream)
 
 /* one entry of an entity list: the persistence registry's reader (0x4088D0), then the object as a task (the original casts
    with __RTDynamicCast, 0x5B03B0) */
-game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
+game::tasks::CEntityTask *ReadEntityObject(io::stream::TextReader &stream)
 {
     return game::tasks::CEntityTask::FromPersistent(S4R_PersistenceRegistry_ReadObject(&stream));
 }
@@ -124,17 +124,17 @@ game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
 /* a float field (+0x24, +0x28): the original skips the spaces, then reads the characters up to the next space (the space
    is read too) into a 256-byte stack buffer and converts the text with atof. Bug of the original kept: the buffer is not
    bounded (a longer token writes past it), and at the end of the stream the second loop never finds a space. */
-float ReadFloatToken(msvc6::IStream &stream)
+float ReadFloatToken(io::stream::TextReader &stream)
 {
     char buf[0x100];
     for (int i = 0; i < 0x100; ++i)
         buf[i] = 0;
     do {
-        stream.InRead(buf, 1);
+        stream.Read(buf, 1);
     } while (buf[0] == ' ');
     char *cursor = buf + 1;
     for (;;) {
-        stream.InRead(cursor, 1);
+        stream.Read(cursor, 1);
         const bool space = *cursor == ' ';
         ++cursor;
         if (space)
@@ -149,7 +149,7 @@ float ReadFloatToken(msvc6::IStream &stream)
    previous position), the word +0x20 (the target object's id), the word +0x22, the float tokens +0x24 and +0x28. Version 2 adds the
    word +0x14 and the byte +0x0C. A version of 3 or more is read like 2 and then thrown. Returns the role (the original
    returns its this in eax). */
-ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
+ISettlerRole &ISettlerRole::Load(io::stream::TextReader &stream)
 {
     unsigned version = 0;
     stream >> &version;
@@ -618,7 +618,7 @@ CC_THISCALL void S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self)
 /* hook entry: 0x458710 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_ISettlerRole_Load(game::roles::ISettlerRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    self->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -966,7 +966,7 @@ void game::roles::ISettlerRole::SetVtableOnly()
 {
 }
 
-msvc6::OStream &game::roles::ISettlerRole::DumpBase(void *self, msvc6::OStream &stream)
+io::stream::TextWriter &game::roles::ISettlerRole::DumpBase(void *self, io::stream::TextWriter &stream)
 {
     /* 0x458920 (thiscall, one argument: the stream; ret 4; returns eax, the stream). Slot 1 of ISettlerRole, the debug dump of the
        base fields; the derived dumps run it first. Every value is written as ' ' value ' ' with the operator of its listing slot:
@@ -990,16 +990,16 @@ msvc6::OStream &game::roles::ISettlerRole::DumpBase(void *self, msvc6::OStream &
     stream << ' ' << role->prevPos << ' ';                                                   /* +0x1C */
     stream << ' ' << static_cast<uint16_t>(role->targetId) << ' ';                          /* +0x20 */
     stream << ' ' << static_cast<uint16_t>(role->taskObjectId) << ' ';                      /* +0x22 */
-    stream.OutFloatBits(__builtin_bit_cast(uint32_t, role->walkX));                          /* +0x24 */
-    stream.OutFloatBits(__builtin_bit_cast(uint32_t, role->walkY));                          /* +0x28 */
+    stream.PutFloatBits(__builtin_bit_cast(uint32_t, role->walkX));                          /* +0x24 */
+    stream.PutFloatBits(__builtin_bit_cast(uint32_t, role->walkY));                          /* +0x28 */
     stream << ' ' << static_cast<uint16_t>(role->linkedObjectId) << ' ';                            /* +0x14 */
     stream << ' ' << static_cast<int>(role->queueSkipCount) << ' ';                         /* +0x0C */
     return stream;
 }
 
-CC_THISCALL msvc6::OStream *S4R_ISettlerRole_DumpBase(void *self, msvc6::OStream *stream)
+CC_THISCALL io::stream::TextWriter *S4R_ISettlerRole_DumpBase(void *self, io::stream::TextWriter *stream)
 {
-    msvc6::OStream *result = &game::roles::ISettlerRole::DumpBase(self, *stream);
+    io::stream::TextWriter *result = &game::roles::ISettlerRole::DumpBase(self, *stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }

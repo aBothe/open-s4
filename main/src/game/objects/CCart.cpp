@@ -75,7 +75,8 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "UnwindGuard.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -2174,32 +2175,32 @@ namespace {
 /* the items of the dump: each is written as ' ' value ' ' (the original's chain of operator<< calls). The value is passed in
    the type of the import the original calls: int (the H import), unsigned short (G), unsigned (I) or bool (OutBoolByte, the
    dword pushed as it is, its low byte the bool). */
-void DumpInt(msvc6::OStream &os, int value)
+void DumpInt(io::stream::TextWriter &os, int value)
 {
     os << ' ' << value << ' ';
 }
 
-void DumpUnsigned(msvc6::OStream &os, unsigned value)
+void DumpUnsigned(io::stream::TextWriter &os, unsigned value)
 {
     os << ' ' << value << ' ';
 }
 
-void DumpWord(msvc6::OStream &os, uint16_t value)
+void DumpWord(io::stream::TextWriter &os, uint16_t value)
 {
     os << ' ' << value << ' ';
 }
 
-void DumpBool(msvc6::OStream &os, uint32_t value)
+void DumpBool(io::stream::TextWriter &os, uint32_t value)
 {
     os << ' ';
-    os.OutBoolByte(value) << ' ';
+    os.PutBoolByte(value) << ' ';
 }
 
 } /* namespace */
 
 /* 0x460280 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump of a cart (the layout is in CCart.hpp).
    The original's EH frame is not reproduced: no try block, and its one unwind action (0x460270) is a bare ret. */
-void CCart::Dump(msvc6::OStream &os)
+void CCart::Dump(io::stream::TextWriter &os)
 {
     CWheeler::Write(os);
     DumpUnsigned(os, 2u);
@@ -2222,7 +2223,7 @@ void CCart::Dump(msvc6::OStream &os)
     DumpWord(os, word7E);
     DumpWord(os, word80);
     /* the float writes its own separators (' ' float ' '); its bits are the float's, not its value */
-    os.OutFloatBits(*reinterpret_cast<const uint32_t *>(&progressScale));
+    os.PutFloatBits(*reinterpret_cast<const uint32_t *>(&progressScale));
     DumpBool(os, flag128);
     DumpBool(os, flag129);
     DumpBool(os, flag12A);
@@ -2264,7 +2265,7 @@ void CCart::Dump(msvc6::OStream &os)
 } /* namespace game::simulation */
 
 /* the hook entry of CCart::Dump (0x460280, thiscall, one argument; ret 4; virtual slot 1) */
-CC_THISCALL void S4R_CCart_Dump(game::simulation::CCart *self, msvc6::OStream *stream)
+CC_THISCALL void S4R_CCart_Dump(game::simulation::CCart *self, io::stream::TextWriter *stream)
 {
     self->Dump(*stream);
     S4R_NO_TAIL_JUMP();
@@ -2286,7 +2287,7 @@ bool CC_THISCALL S4R_CCart_RefillGarrisonFromCounters(game::simulation::CCart *s
 }
 
 /* 0x45FD40 (thiscall, one argument: the stream; ret 4; returns this): see CCart.hpp. */
-game::simulation::CCart::CCart(msvc6::IStream &stream) : CWheeler(stream) /* 0x46DF80 */
+game::simulation::CCart::CCart(io::stream::TextReader &stream) : CWheeler(stream) /* 0x46DF80 */
 {
 
     /* the two lists are made empty. The original takes the allocator byte of each from the argument slot, which still
@@ -2399,7 +2400,7 @@ game::simulation::CCart::CCart(msvc6::IStream &stream) : CWheeler(stream) /* 0x4
     onThrow.Dismiss();
 }
 
-game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation::CCart *self, msvc6::IStream *stream)
+game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation::CCart *self, io::stream::TextReader *stream)
 {
     game::simulation::CCart *const result = new (self) game::simulation::CCart(*stream);
     S4R_NO_TAIL_JUMP();
@@ -2482,7 +2483,7 @@ void CC_THISCALL S4R_CCart_FillStartingGarrison(game::simulation::CCart *self)
 namespace game::simulation {
 
 int CCart::SaveClassId() { return static_cast<int>(ReadGlobal62C114()); }
-void CCart::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CCart::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 void CCart::EntitySlot4() { ReleaseAndNotifyBuilding(); }
 DrawRecord *CCart::UpdateImage() { return CCart::StepAndDraw(); }
 void CCart::ApplyDamage(int amount) { TakeDamage(amount); }

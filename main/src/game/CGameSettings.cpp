@@ -49,7 +49,6 @@ using io::CFile;
 #include "engine/mapaccess/MapReader.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 #include "game/RaceKind.hpp"
 
 game::CGameSettings game::CGameSettings::s_instance;

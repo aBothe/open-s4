@@ -22,14 +22,14 @@ public:
        +0xA8 and a short whose low byte is the flag of the kind entry; from 3 on the dwords +0x98 and +0x94. Then the ring list is
        emptied, the task list is the ring list object (+0x58), the kind's tasks are added (AddKindTasks) and the kind entry is set
        (0x4183D0, CAnimal::SetKindEntry, rebuilt; called as a member). No throw. */
-    explicit CLandAnimal(msvc6::IStream &stream);
+    explicit CLandAnimal(io::stream::TextReader &stream);
     /* 2: the body is 0x418000 (CAnimal's, inlined), the scalar deleting destructor 0x417FE0 */
     ~CLandAnimal() override = default;
     /* the memory is a block of the animal pool */
     static void operator delete(void *block);
 
     int SaveClassId() override { return GetClassWord(); }                        /* 0: 0x417FD0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override { Dump(stream); }      /* 1: 0x418230 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override { Dump(stream); }      /* 1: 0x418230 */
     void ApplyDamage(int amount) override { ResetFlagsToState4(amount); }        /* 8: 0x419220 */
     void EntitySlot9(int value) override { RemoveFromManager(value); }           /* 9: 0x419240 */
     unsigned EntitySlot15() override { return GetRecordSize(); }                 /* 15: 0x419260 */
@@ -82,7 +82,7 @@ public:
     /* 0x418230 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The animal's record (CAnimal::Dump,
        0x4135C0) first, then 3, the dwords +0x88, +0x8C, +0x90, +0x9C, +0xA0, +0xA4 and +0xA8, the count of the ring list (one
        byte, see CLandAnimal.cpp), the dwords +0x98 and +0x94. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
 };
 
 static_assert(sizeof(CLandAnimal) == 0xAC, "land animal size");

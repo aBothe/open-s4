@@ -28,7 +28,8 @@
 #include "BBSupportImports.h"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
+#include "msvc6/OutOfRangeError.hpp"
 #include "game/net/SWinsockLibrary.hpp"
 
 namespace game::net {
@@ -302,7 +303,7 @@ msvc6::MsvcString *CSimpleNet::CopyBufferTo(msvc6::MsvcString *out)
     if (out == src) {
         /* the source is now empty, so n is 0 and the erase branch below cannot run in practice */
         if (n > 0) {
-            msvcp_xran();
+            msvc6::ThrowOutOfRange();
         }
         out->Split();
         const unsigned rest = out->len - n;
@@ -363,7 +364,7 @@ msvc6::MsvcString *CSimpleNet::CopyEmbeddedTextTo(msvc6::MsvcString *out)
         ++n;
     }
     if (n > 0xFFFFFFFDu) {
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     }
 
     out->Tidy(true);

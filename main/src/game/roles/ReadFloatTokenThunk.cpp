@@ -6,7 +6,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/ReadFloatTokenThunk.hpp"
 
-void CC_CDECL S4R_ReadFloatTokenOut(msvc6::IStream *stream, float *out)
+void CC_CDECL S4R_ReadFloatTokenOut(io::stream::TextReader *stream, float *out)
 {
     *out = game::roles::ReadFloatToken(*stream);
     S4R_NO_TAIL_JUMP();

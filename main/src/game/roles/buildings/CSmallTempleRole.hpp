@@ -10,7 +10,8 @@
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
@@ -84,11 +85,11 @@ public:
 
     /* 0x4394D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump: the base dump, then the
        constant 1 (unsigned), the word at +0x17C and the dword at +0x180 */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
     /* 0x439430 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C4A10, the
        version (must be 1), the word servedPileId and the dword dword180. */
-    CSmallTempleRole *ConstructForLoad(msvc6::IStream &stream);
+    CSmallTempleRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x425820 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Sets the vptr to
        IBuildingRole (0x5C4244); with bit 0 of the flags the block is freed. Returns the object. */

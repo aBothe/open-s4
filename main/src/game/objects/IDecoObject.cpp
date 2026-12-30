@@ -57,7 +57,7 @@ IDecoObject::IDecoObject(const uint8_t *record, int id, int x, int y) : IAnimate
 
 /* 0x40D910. A bad version throws; the entity's destructor (DestructBody, the original's unwind action 0x40D8B0) then
    runs as the base of this object. */
-IDecoObject::IDecoObject(msvc6::IStream &stream) : IAnimatedEntity(stream)
+IDecoObject::IDecoObject(io::stream::TextReader &stream) : IAnimatedEntity(stream)
 {
     unsigned version = 0;
     stream >> (&version);
@@ -75,11 +75,11 @@ IDecoObject::~IDecoObject()
     }
 }
 
-void IDecoObject::WriteSaveRecord(msvc6::OStream &stream) { SaveInterface(stream); }
+void IDecoObject::WriteSaveRecord(io::stream::TextWriter &stream) { SaveInterface(stream); }
 int32_t IDecoObject::EntitySlot28(int32_t value) { return LookupWord0C((value & 0xFF) != 0); }
 
 /* 0x40D9A0 */
-void IDecoObject::SaveInterface(msvc6::OStream &stream)
+void IDecoObject::SaveInterface(io::stream::TextWriter &stream)
 {
     IAnimatedEntity::WriteSaveRecord(stream); /* 0x470B10 */
 

@@ -11,7 +11,8 @@
 #include "game/objects/CPile.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -37,7 +38,7 @@ int CDeliverPileRole::TypeId()
 }
 
 /* 0x419910 (thiscall, one argument: the stream; ret 4; slot 1): the save. The interface's dump, then " 1 " */
-void CDeliverPileRole::Dump(msvc6::OStream &stream)
+void CDeliverPileRole::Dump(io::stream::TextWriter &stream)
 {
     IPileRole::Dump(stream); /* 0x41BE90: the base dump */
     stream << (char)(' ') << (unsigned)(DELIVER_VERSION) << (char)(' ');
@@ -107,7 +108,7 @@ void CDeliverPileRole::Slot17(game::simulation::CPile *pile)
 
 /* 0x419850 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IPileRole::LoadBase (0x41BE40) runs first,
    then the version (an unsigned int, must be 1; else the invalid-map exception). */
-CDeliverPileRole *CDeliverPileRole::ConstructForLoad(msvc6::IStream &stream)
+CDeliverPileRole *CDeliverPileRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadBase(stream);
 
@@ -133,7 +134,7 @@ CC_THISCALL int S4R_CDeliverPileRole_TypeId(game::roles::piles::CDeliverPileRole
 
 CC_THISCALL void S4R_CDeliverPileRole_Save(game::roles::piles::CDeliverPileRole *self, void *stream)
 {
-    self->game::roles::piles::CDeliverPileRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::piles::CDeliverPileRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -183,7 +184,7 @@ CC_THISCALL game::roles::piles::CDeliverPileRole *S4R_CDeliverPileRole_Construct
 {
     /* the object is constructed in place (the vptr is the compiler's), then the load runs on it */
     game::roles::piles::CDeliverPileRole *result = new (self) game::roles::piles::CDeliverPileRole();
-    result->ConstructForLoad(*(msvc6::IStream *)stream);
+    result->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

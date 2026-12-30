@@ -10,10 +10,7 @@
 
 /* CWalking.cpp */
 
-namespace msvc6 {
-class OStream;
-class IStream;
-}
+namespace io::stream { class TextReader; class TextWriter; }
 
 /* CWalking (RTTI, vtable 0x5F933C, abstract: no walker has this type). The class chain is CWalking, CWalkingBase (0x5F937C,
    abstract: Kind is pure), and the four kinds CWalkingNormal, CWalkingWorker, CWalkingCatapult and CWalkingShip, which
@@ -41,7 +38,7 @@ public:
 
     /* 0x525890 (cdecl, one argument: the stream; the caller pops it): the walker read from a save (CWalkingRead.cpp; the
        name is a guess); NULL when the factory gives none. Throws the invalid-map exception when the version is not 1. */
-    static CWalking *ReadFromStream(msvc6::IStream &in);
+    static CWalking *ReadFromStream(io::stream::TextReader &in);
 
     /* 0x525DA0 (cdecl): register at position pos (game/MapPosition.hpp: x the low word, y the high word, cells in bits 4..15 of each); a walker already listed is
        unregistered first */
@@ -80,7 +77,7 @@ public:
     /* ---- the virtual methods, in the exe's vtable order (slot = position) ---- */
 
     /* slot 0 (0x525A00 in CWalkingBase; thiscall, one argument: the stream; ret 4): the debug dump of the walker's fields */
-    virtual void Dump(msvc6::OStream &os) = 0;
+    virtual void Dump(io::stream::TextWriter &os) = 0;
     /* slot 1 (0x523AA0; thiscall, two arguments: target, flags; ret 8): the goal is set to none through slot 2, then the walker is
        attached to target */
     virtual void SetFlagsAndAttach(CWalking *target, int flags) = 0;
@@ -248,7 +245,7 @@ static_assert(offsetof(CWalking, backDirs) == 0xA2, "backDirs");
 
 /* the hooks of the CWalking members (the cdecl and thiscall entries of the exe's functions) */
 game::movement::CWalking *CC_CDECL S4R_CWalking_Create(int kind, int arg);
-game::movement::CWalking *CC_CDECL S4R_CWalking_ReadFromStream(msvc6::IStream *stream); /* 0x525890 */
+game::movement::CWalking *CC_CDECL S4R_CWalking_ReadFromStream(io::stream::TextReader *stream); /* 0x525890 */
 void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos);
 void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos);
 void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self);

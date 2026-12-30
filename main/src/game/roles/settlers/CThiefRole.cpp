@@ -44,7 +44,8 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/objects/CVehicle.hpp"
 
@@ -120,7 +121,7 @@ CThiefRole *CThiefRole::Construct()
       the object is cast to CEntityTask (__RTDynamicCast), and a node is inserted after the sentinel with its CEntityTask
       copy at +8; the count +0x38 goes up by one per entry.
    6. The byte +0x0C (queueSkipCount) is a 16-bit value (its low byte). */
-CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
+CThiefRole &CThiefRole::Load(io::stream::TextReader &stream)
 {
     ISelectableSettlerRole::Load(stream);
     queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: an unwritten stack byte (BUGS.md row 140) */
@@ -551,7 +552,7 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
    (a byte, as int) ' '. Step 6 is the search of the owner's cursor (MovingEntity task, +0x5C; the owner is CObjectList[settlerId])
    in the queue, as in CGeologistRole::Dump: 0 when the list or the size at the start is empty, and 0 when it is not below the
    size. */
-void CThiefRole::Dump(msvc6::OStream &stream)
+void CThiefRole::Dump(io::stream::TextWriter &stream)
 {
     ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 1u << ' ';
@@ -587,7 +588,7 @@ void CThiefRole::Dump(msvc6::OStream &stream)
 
 CC_THISCALL void S4R_CThiefRole_Dump(game::roles::settlers::CThiefRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -599,7 +600,7 @@ CC_THISCALL game::roles::settlers::CThiefRole *S4R_CThiefRole_Construct(game::ro
 /* hook entry: 0x45D900 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CThiefRole_Load(game::roles::settlers::CThiefRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CThiefRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CThiefRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

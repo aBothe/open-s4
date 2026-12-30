@@ -3,7 +3,8 @@
    then ' ' 1 ' '), 0x419650 (the load constructor).
    CObjectList, the pile helpers 0x41A690, 0x41A790 and 0x41AA50 and the original 0x420300 are the original's. */
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CBuildingSitePileRole.hpp"
@@ -66,7 +67,7 @@ void CBuildingSitePileRole::Slot17(game::simulation::CPile *pile)
 }
 
 /* 0x419710 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base's dump, then ' ' 1 ' ' */
-void CBuildingSitePileRole::Dump(msvc6::OStream &os)
+void CBuildingSitePileRole::Dump(io::stream::TextWriter &os)
 {
     IPileRole::Dump(os);
     os << ' '; os << 1u; os << ' ';
@@ -74,7 +75,7 @@ void CBuildingSitePileRole::Dump(msvc6::OStream &os)
 
 /* 0x419650 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IPileRole::LoadBase (0x41BE40) runs first,
    then the version (an unsigned int, must be 1; else the invalid-map exception). */
-CBuildingSitePileRole *CBuildingSitePileRole::ConstructForLoad(msvc6::IStream &stream)
+CBuildingSitePileRole *CBuildingSitePileRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadBase(stream);
 
@@ -136,7 +137,7 @@ CC_THISCALL game::roles::piles::CBuildingSitePileRole *S4R_CBuildingSitePileRole
 
 CC_THISCALL void S4R_CBuildingSitePileRole_Dump(game::roles::piles::CBuildingSitePileRole *self, void *stream)
 {
-    self->game::roles::piles::CBuildingSitePileRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::piles::CBuildingSitePileRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -144,7 +145,7 @@ CC_THISCALL game::roles::piles::CBuildingSitePileRole *S4R_CBuildingSitePileRole
 {
     /* the object is constructed in place (the vptr is the compiler's), then the load runs on it */
     game::roles::piles::CBuildingSitePileRole *result = new (self) game::roles::piles::CBuildingSitePileRole();
-    result->ConstructForLoad(*(msvc6::IStream *)stream);
+    result->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

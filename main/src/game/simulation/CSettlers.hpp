@@ -7,7 +7,7 @@
 
 #include "s4.h"
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "util/BlockPool.hpp"
 
 namespace io { class CMapFile; }
@@ -153,7 +153,7 @@ public:
     /* 0x4563B0 (cdecl, two arguments: the stream and the role kind; plain ret; SettlerMgr.cpp): reads a settler role of the
        kind from the stream through the persistence registry and casts it to the kind's class (a failed cast throws). An
        unknown kind reports "Can't load settler role %d" and returns null. */
-    static game::roles::ISettlerRole *LoadRole(msvc6::IStream &stream, int kind);
+    static game::roles::ISettlerRole *LoadRole(io::stream::TextReader &stream, int kind);
 };
 
 static_assert(offsetof(CSettlers, pool) == 0x00, "pool");
@@ -187,6 +187,6 @@ bool CC_STDCALL S4R_CSettlers_FindSettlerCell(int *x, int *y, int sector); /* 0x
 uint32_t CC_THISCALL S4R_CSettlers_TakeNearestForVehicle(game::simulation::CSettlers *self, uint32_t vehicleId, uint32_t settlerClass); /* 0x455CD0 (ret 8) */
 
 void CC_THISCALL S4R_CSettlers_Load(game::simulation::CSettlers *self, io::CMapFile *file); /* 0x454DD0 (ret 4) */
-game::roles::ISettlerRole *CC_CDECL S4R_CSettlers_LoadRole(msvc6::IStream *stream, int kind); /* 0x4563B0 (plain ret) */
+game::roles::ISettlerRole *CC_CDECL S4R_CSettlers_LoadRole(io::stream::TextReader *stream, int kind); /* 0x4563B0 (plain ret) */
 
 #endif

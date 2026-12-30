@@ -135,12 +135,12 @@ public:
 
     /* 0x41C5A0 (thiscall, one argument: the stream; ret 4; slot 1): the debug dump. IPileRole::Dump, then ' ' 2 ' ', then state, counter and
        amountTaken as int, each between spaces */
-    void Dump(msvc6::OStream &os) override;
+    void Dump(io::stream::TextWriter &os) override;
 
     /* 0x41C4E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, run on the object the factory's stream case
        placed. IPileRole::LoadBase (0x41BE40) runs first. Then amountTaken is zeroed, and the version is read (0 throws; else the state and the
        counter are read as ints, and a version of 2 or more reads amountTaken too). */
-    CTradePileRole *ConstructForLoad(msvc6::IStream &stream);
+    CTradePileRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* the fields after the IPileRole part (its 6 bytes and the compiler's padding) */
     uint32_t state;      /* +0x08: the trade state (State); 0 after the constructor and the attach, 1 to 4 in use */

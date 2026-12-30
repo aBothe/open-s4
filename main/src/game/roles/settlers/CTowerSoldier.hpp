@@ -8,7 +8,8 @@
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/roles/SettlerRoleId.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/movement/CWalking.hpp"
@@ -29,7 +30,7 @@ public:
     {
         return static_cast<int>(this->CTowerSoldier::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CTowerSoldier::Dump(stream);
     } /* 1 */
@@ -86,7 +87,7 @@ public:
        (0x458710) first, then the vtable 0x5C9A1C at +0x00; the version (unsigned) must be 1, else the settler exception
        (ThrowSettlerLoadError); then the bytes +0x2C, +0x2D, +0x2E and +0x2F (each a 16-bit read, low byte kept) and the
        dword +0x30 (unsigned). */
-    CTowerSoldier &Load(msvc6::IStream &stream);
+    CTowerSoldier &Load(io::stream::TextReader &stream);
 
     /* 0x45E880 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor. The base
        destructor 0x45E8A0 stores the ISettlerRole vtable (0x5C67A8) at +0x00; with bit 0 of the flags the object is
@@ -110,7 +111,7 @@ public:
     /* 0x45E990 (virtual slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump (0x458920) runs
        first, then " 1 " (the version), then the bytes +0x2C to +0x2F as ints and the dword +0x30 as unsigned, each
        surrounded by spaces. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x45EAC0 (virtual slot 10, thiscall, one argument: the settler; ret 4): the logic step. The cursor (+0x5C plus 8)
        goes to SetCursor; state 16 sets the settler's task to byte +0x06, state 17 to 1. */

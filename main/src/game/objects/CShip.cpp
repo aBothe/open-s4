@@ -48,7 +48,7 @@ void CShip::DestroyShip() noexcept(false)
 }
 
 /* 0x467510: the load constructor (see CShip.hpp). The vtable is stored after the base load, as the original does. */
-CShip::CShip(msvc6::IStream &stream) : CVehicle(stream)
+CShip::CShip(io::stream::TextReader &stream) : CVehicle(stream)
 {
     unsigned version = 0;
     stream >> (&version);
@@ -58,7 +58,7 @@ CShip::CShip(msvc6::IStream &stream) : CVehicle(stream)
 }
 
 /* 0x4675A0: the save side (see CShip.hpp). The base writer is called at its original address (a CVehicle function). */
-void CShip::Write(msvc6::OStream &stream)
+void CShip::Write(io::stream::TextWriter &stream)
 {
     S4R_CVehicle_Write(this, &stream); /* 0x469610 */
     /* each value is ' ' value ' ': two spaces between the 1 and the int, as the original writes them */
@@ -200,14 +200,14 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CShip_StepAndDraw(game::simulation
     return record;
 }
 
-game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream)
+game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, io::stream::TextReader *stream)
 {
     new (self) game::simulation::CShip(*stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
 
-void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, io::stream::TextWriter *stream)
 {
     self->Write(*stream);
     S4R_NO_TAIL_JUMP();
@@ -400,7 +400,7 @@ void CC_THISCALL S4R_CShip_UnregisterCellAndClearId(game::simulation::CShip *sel
 
 namespace game::simulation {
 
-void CShip::WriteSaveRecord(msvc6::OStream &stream) { CShip::Write(stream); }
+void CShip::WriteSaveRecord(io::stream::TextWriter &stream) { CShip::Write(stream); }
 DrawRecord *CShip::UpdateImage() { return CShip::StepAndDraw(); }
 void CShip::VirtualStepWalk() { StepTimerAndWalker(); }
 void CShip::VirtualSlot37(uint32_t argument) { NoOp37(argument); }

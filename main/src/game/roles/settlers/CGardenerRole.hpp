@@ -13,7 +13,8 @@
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -36,7 +37,7 @@ public:
     {
         return static_cast<int>(this->CGardenerRole::ReturnGlobal6299FC());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CGardenerRole::Dump(stream);
     } /* 1 */
@@ -92,7 +93,7 @@ public:
        the settler exception; the count (unsigned) of the entries (each: ReadEntityObject, EntityTaskList::PushBack); the byte +0x0C
        (queueSkipCount, a 16-bit value); the ints +0x3C, +0x40, +0x44, +0x48, +0x4C, +0x50. The EH cleanup frame of the original
        (0x5B3413) is not rebuilt: it only frees a partly read queue when a read throws (see README). */
-    CGardenerRole &Load(msvc6::IStream &stream);
+    CGardenerRole &Load(io::stream::TextReader &stream);
 
     /* 0x44BFF0 (thiscall, one argument: the settler; ret 4). Virtual slot 9: takes the next entry of the settler's queue
        (+0x5C) and runs the logic step (slot 10) with the settler. */
@@ -157,7 +158,7 @@ public:
        rebuilt) runs first; then ' ' 1 ' ', ' ' the queue count (+0x38, unsigned) ' ', the queue's tasks (each record's slot 1 with
        the stream, in list order), ' ' the index of the target's task in the queue (below the count, else 0) ' ', and ' ' the ints
        +0x3C, +0x40, +0x44, +0x48, +0x4C and +0x50 ' ' each. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* the role's own fields, from +0x30 (the base class ends there). A nested struct keeps the class standard-layout
        for offsetof: the base already has data members. */

@@ -32,7 +32,7 @@ unsigned ObjectBase::CellIndex()
 
 /* the virtual slots of the classes that do not override them; each forwards to the body below */
 int ObjectBase::SaveClassId() { return StampValue(); }
-void ObjectBase::WriteSaveRecord(msvc6::OStream &stream) { Save(stream); }
+void ObjectBase::WriteSaveRecord(io::stream::TextWriter &stream) { Save(stream); }
 void ObjectBase::ClearSelectionMarks() { ClearFlagBits9And10(); }
 void ObjectBase::EntitySlot4() { NoOp(); }
 DrawRecord *ObjectBase::UpdateImage() { return nullptr; }

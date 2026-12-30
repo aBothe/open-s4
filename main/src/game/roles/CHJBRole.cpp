@@ -28,7 +28,8 @@
 #include "game/astar/RangeTally.hpp"
 #include "game/AlertSlots.hpp"
 #include "game/simulation/CLogic.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/CGameType.hpp"
 #include "game/cheats/CHJBMgr.hpp"
 #include "game/states/CStateGame.hpp"
@@ -68,7 +69,7 @@ static uint32_t SendHjbPosition(game::simulation::ObjectBase *settler)
 
 /* 0x44E600 (thiscall, one argument: the stream; ret 4). Steps, as the original: 0x45D250 on this and the stream; ' ', 1
    (unsigned), ' '; then the dwords +0x74, +0x78 and +0x7C (unsigned), each as ' ' value ' '. */
-void CHJBRole::Dump(msvc6::OStream &stream)
+void CHJBRole::Dump(io::stream::TextWriter &stream)
 {
     this->CSquadLeaderRole::Dump(stream);
     stream << ' ' << 1u << ' ';
@@ -478,7 +479,7 @@ void CC_THISCALL S4R_CHJBRole_DestructorBody(CHJBRole *self)
 /* 0x44E550 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is CSquadLeaderRole::DestructorBody (0x44E530, on this). The base is CSquadLeaderRole::Load
    (0x45D1A0). Then the vtable 0x5C768C, the second vptr 0x5C7674 at +0x30, the version (must be 1) and the dwords +0x74, +0x78, +0x7C. */
-CHJBRole *CHJBRole::ConstructForLoad(msvc6::IStream &stream)
+CHJBRole *CHJBRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     CSquadLeaderRole::Load(stream);
     msvc6::UnwindGuard onThrow([this] { this->CSquadLeaderRole::DestructorBody(); });
@@ -496,13 +497,13 @@ CHJBRole *CHJBRole::ConstructForLoad(msvc6::IStream &stream)
 
 CHJBRole *CC_THISCALL S4R_CHJBRole_ConstructForLoad(CHJBRole *self, void *stream)
 {
-    CHJBRole *const result = (::new (self) CHJBRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    CHJBRole *const result = (::new (self) CHJBRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 void CC_THISCALL S4R_CHJBRole_Dump(CHJBRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

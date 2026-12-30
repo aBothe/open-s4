@@ -46,7 +46,8 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6.h"
 #include "game/CGroupMgr.hpp"
 
@@ -372,7 +373,7 @@ int32_t CPriestRole::Threshold(uint32_t kind, int32_t index)
 /* 0x451EC0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load), see the header.
    The byte +0x30 is copied from the stale stream slot (BUGS.md row 140). The EH cleanup frame of the original (0x5B3634) is
    not rebuilt: it frees a partly read list when a read throws. */
-CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
+CPriestRole &CPriestRole::Load(io::stream::TextReader &stream)
 {
     ISelectableSettlerRole::Load(stream);
     queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
@@ -642,7 +643,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
    (ISelectableSettlerRole::Dump, called directly); 2. ' ', 2 (unsigned), ' '; 3. ' ', the target (int), ' '; 4. ' ', the
    queue's count (unsigned), ' '; 5. each entry of the queue (the sentinel at +0x34, circular) gets its own virtual slot 1
    (CEntityTask::Write, the vtable of the 0x18-byte task at node +0x08) with the stream, in list order. */
-void CPriestRole::Dump(msvc6::OStream &stream)
+void CPriestRole::Dump(io::stream::TextWriter &stream)
 {
     ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 2u << ' ';
@@ -701,7 +702,7 @@ CC_THISCALL int S4R_CPriestRole_RoleId(game::roles::settlers::CPriestRole *self)
 
 CC_THISCALL void S4R_CPriestRole_Dump(game::roles::settlers::CPriestRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
 }
 
 CC_THISCALL game::roles::settlers::CPriestRole *S4R_CPriestRole_ScalarDelete(game::roles::settlers::CPriestRole *self, unsigned flags)
@@ -726,7 +727,7 @@ CC_THISCALL int S4R_CPriestRole_OwnSelectionMark(game::roles::settlers::CPriestR
 
 void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CPriestRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CPriestRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

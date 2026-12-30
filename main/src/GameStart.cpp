@@ -779,8 +779,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/info/SideBarRecordFill436FF0.hpp"
 #include "game/NoOp4423E0.hpp"
 #include "game/simulation/ObjectIds.hpp"
-#include "io/stream/StrStreamBufScalarDelete.hpp"
-#include "io/stream/CIStrStreamScalarDelete.hpp"
 #include "startup/StaticInitialisers.hpp"
 
 using game::CGameStateHandler;
@@ -919,7 +917,6 @@ static const hooks::Hook kHooks[] = {
     {0x005815E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)game::trace::S4R_TraceText_AssignFrom_5815E0, "TraceText::AssignFrom (0x5815E0)"},
     {0x00581760, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)game::trace::S4R_FrameStatisticsLine_Update_581760, "FrameStatisticsLine::Update (0x581760)"},
        {0x004F75F0, {0x6A, 0xFF, 0x68, 0x63, 0x9F}, (void *)S4R_CEcoManager_DestroyElementArrays, "game::ecosector::CEcoManager element arrays destroy (0x4F75F0; ecx = this + 4)"},
-       {0x004F69F0, {0x83, 0xEC, 0x20, 0x8D, 0x44}, (void *)S4R_CTrace_WriteLogLine, "CTrace::WriteLogLine (0x4F69F0; log line)"},
        {0x0043C370, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CTradingBuildingRole_FirstPileIdWithoutState, "game::roles::buildings::CTradingBuildingRole::FirstPileIdWithoutState (0x43C370; thiscall; ret 0)"},
        {0x0043E0E0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_CTradingBuildingRole_SumAmountOfPilesOfKind, "game::roles::buildings::CTradingBuildingRole::SumAmountOfPilesOfKind (0x43E0E0; thiscall; ret 4)"},
        {0x0043E2E0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_CTradingBuildingRole_SumCounterOfPilesOfKind, "game::roles::buildings::CTradingBuildingRole::SumCounterOfPilesOfKind (0x43E2E0; thiscall; ret 4)"},
@@ -3411,7 +3408,7 @@ static const hooks::Hook kHooks[] = {
     {0x00461B30, {0x57, 0x8B, 0xF9, 0x8B, 0x87}, (void *)S4R_CCart_ApplyObjectA, "game::simulation::CCart::ApplyObjectA", true},
     {0x00461930, {0x55, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CCart_Notify, "game::simulation::CCart::Notify", true},
     {0x0046AB60, {0x6A, 0xFF, 0x68, 0x08, 0x41}, (void *)S4R_CCart_PostPositionEvent, "game::simulation::CCart::PostPositionEvent"},
-    {0x00460900, {0xD9, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_OStream_OutFloatBits, "msvc6::OStream::OutFloatBits", true},
+    {0x00460900, {0xD9, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_OStream_OutFloatBits, "io::stream::TextWriter::OutFloatBits", true},
     /* CBuilding (CBuilding.cpp) and the building pool of CBuildingLists (CBuildingLists.cpp) */
     {0x0041EBB0, {0x6A, 0xFF, 0x68, 0x3E, 0x22}, (void *)S4R_CBuilding_Construct, "game::simulation::CBuilding::Construct", true},
     {0x0041EFF0, {0x6A, 0xFF, 0x68, 0x96, 0x22}, (void *)S4R_CBuilding_ConstructForLoad, "game::simulation::CBuilding::ConstructForLoad"},
@@ -7455,9 +7452,7 @@ static const hooks::Hook kHooks[] = {
     {0x0041D640, {0x51, 0x56, 0x8B, 0xF1, 0xE8}, (void *)S4R_CBarrackRole_ConstructDefault, "CBarrackRole::ConstructDefault (0x41D640)"},
     {0x00452850, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CEntityTask_CopyThis, "game::tasks::CEntityTask copy into this (0x452850; thiscall; ret 4)"},
     {0x0046F3B0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_FlyingEntityOfId_46F3B0, "game::FlyingEntityOfId twin (0x46F3B0; stdcall; ret 4)"},
-    {0x00455160, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_StrStreamBufScalarDelete_455160, "strstreambuf-derived scalar deleting dtor (0x455160; thiscall; ret 4)"},
     {0x0043D720, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::roles::buildings::S4R_CTradingBuildingRole_SendSideBarInfo, "CTradingBuildingRole::SendSideBarInfo (0x43D720; thiscall; ret 8)"},
-    {0x00455180, {0x56, 0x8D, 0x71, 0xA8, 0x57}, (void *)S4R_CIStrStreamScalarDelete_455180, "CIStrStream scalar deleting dtor via the ios base (0x455180; thiscall; ret 4)"},
     {0x0045F860, {0x6A, 0xFF, 0x68, 0x64, 0x3C}, (void *)S4R_CCart_ConstructCreated, "game::simulation::CCart::ConstructCreated (0x45F860; thiscall; ret 0x1C)"},
     {0x0042E7D0, {0x6A, 0xFF, 0x68, 0x16, 0x29}, (void *)S4R_CDarkTempleRole_Construct, "game::roles::buildings::CDarkTempleRole::Construct (0x42E7D0; thiscall; ret 0)"},
     {0x00436E20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_SideBarRecordFill_436E20, "SideBarRecordFill (0x436E20; thiscall; self in ecx; record and flag on the stack; ret 8)"},
@@ -7652,7 +7647,6 @@ static const hooks::Hook kHooks[] = {
     {0x00408B10, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::stream::S4R_ReadShortLowByteTwin, "io::stream::ReadShortLowByte twin (0x408B10; cdecl; ret 0; returns al)"},
     {0x00408B50, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)io::stream::S4R_ReadSignedShort, "io::stream::ReadSignedShort (0x408B50; cdecl; ret 0; returns ax)"},
     {0x00408B90, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)io::stream::S4R_ReadSignedInt, "io::stream::ReadSignedInt (0x408B90; cdecl; ret 0; returns eax)"},
-    {0x00408C10, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)io::stream::S4R_ReadDouble, "io::stream::ReadDouble (0x408C10; cdecl; ret 0; returns st0)"},
     {0x00408C60, {0x81, 0xEC, 0x04, 0x01, 0x00}, (void *)io::stream::S4R_ReadTokenAsDouble, "io::stream::ReadTokenAsDouble (0x408C60; cdecl; ret 0; returns st0)"},
     {0x00408CF0, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)io::stream::S4R_ReadEscapedByte, "io::stream::ReadEscapedByte (0x408CF0; cdecl; ret 0; returns al)"},
     {0x00408D40, {0x6A, 0xFF, 0x68, 0x99, 0x0C}, (void *)io::stream::S4R_ReadQuotedStringValue, "io::stream::ReadQuotedStringValue (0x408D40; cdecl; ret 0; returns result)"},

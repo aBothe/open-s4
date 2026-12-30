@@ -16,7 +16,8 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6/MsvcListHead.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/CEffects.hpp"
@@ -158,7 +159,7 @@ game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_Construct(game::simul
 /* the hook entry of ConstructForLoad (0x46F940, see the member) */
 game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_ConstructForLoad(game::simulation::CManakopter *self, void *stream)
 {
-    game::simulation::CManakopter *const result = ::new (self) game::simulation::CManakopter(*static_cast<msvc6::IStream *>(stream));
+    game::simulation::CManakopter *const result = ::new (self) game::simulation::CManakopter(*static_cast<io::stream::TextReader *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -175,7 +176,7 @@ static game::CEffects *EventEffects()
 /* 0x46F940 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The
    original's unwind actions: the base's destructor (~IFlyingEntity here) and the passenger list's free body (0x4705A0 in the
    exe). The allocator byte of the list is the stream slot's low byte in the original: stored as 0 here (uninitialized). */
-CManakopter::CManakopter(msvc6::IStream &stream)
+CManakopter::CManakopter(io::stream::TextReader &stream)
     : IFlyingEntity(stream)
 {
     passengers.alloc = 0;
@@ -488,7 +489,7 @@ static_assert(sizeof(FlyingPassenger) == 12, "the settler list entries are 12 by
 /* 0x46FAF0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (see CManakopter.hpp). The writes are
    the original's operator<< calls, each item as ' ' value ' '. The count is the number of settler entries (signed division of
    the list's byte span by 12) and is written unsigned; the entries are written as int. */
-void CManakopter::Dump(msvc6::OStream &os)
+void CManakopter::Dump(io::stream::TextWriter &os)
 {
     IFlyingEntity::Dump(os);
     os << ' ' << 2u << ' ';
@@ -514,7 +515,7 @@ void CManakopter::Dump(msvc6::OStream &os)
 } /* namespace game::simulation */
 
 /* the hook entry of CManakopter::Dump (0x46FAF0, thiscall, one argument; ret 4; virtual slot 1) */
-void CC_THISCALL S4R_CManakopter_Dump(game::simulation::CManakopter *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CManakopter_Dump(game::simulation::CManakopter *self, io::stream::TextWriter *stream)
 {
     self->Dump(*stream);
     S4R_NO_TAIL_JUMP();

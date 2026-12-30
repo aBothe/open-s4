@@ -6,7 +6,7 @@
 #define S4R_MSVC6_STRINGMAP_HPP
 
 #include "msvc6_tree.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/ContainerLock.hpp"
 #include "msvc6/StringMapNode.hpp"
 
 /* the shared nil nodes and their counts (0x779884 / 0x779880 and 0xA32B78 / 0xA32B74 in the original); named symbols for the
@@ -49,8 +49,7 @@ template <void **NilWord, int *NilReferencesWord> struct StringMap {
         spare->parent = nullptr;
         spare->color = 1;
         {
-            uint8_t lock[4];
-            msvcp_lockit_ctor(lock);
+            msvc6::ContainerLock::Enter();
             if (Nil() == nullptr) {
                 Nil() = spare;
                 spare->left = nullptr;
@@ -58,7 +57,7 @@ template <void **NilWord, int *NilReferencesWord> struct StringMap {
                 Nil()->right = nullptr;
             }
             ++NilReferences();
-            msvcp_lockit_dtor(lock);
+            msvc6::ContainerLock::Leave();
         }
         if (spare != nullptr)
             OperatorDelete(spare);
@@ -108,13 +107,12 @@ template <void **NilWord, int *NilReferencesWord> struct StringMap {
         map.size = 0;
         Node *unused = nullptr;
         {
-            uint8_t lock[4];
-            msvcp_lockit_ctor(lock);
+            msvc6::ContainerLock::Enter();
             if (--NilReferences() == 0) {
                 unused = Nil();
                 Nil() = nullptr;
             }
-            msvcp_lockit_dtor(lock);
+            msvc6::ContainerLock::Leave();
         }
         if (unused != nullptr)
             OperatorDelete(unused);

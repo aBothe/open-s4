@@ -38,9 +38,12 @@ WITHOUT_THIS = {"S4R_ClearFlagByteAt6E4F74_420960", "S4R_ShipRegistry_DecCounter
 # IncCounter only hands its argument back, which the list does not read: 0, not the address of the exe's object
 FASTCALL = {"S4R_ShipRegistry_IncCounter": "0", "S4R_CTiling_ResetBlockTable": "reinterpret_cast<void *>(0x%08Xu)"}
 
-# Constructor stubs left out, with their destructors: the static objects of the old XML parser. The parser is replaced
-# (tools/excluded.txt); what still reads their addresses only compares them.
-DROPPED = {0x58E3B0, 0x58E4D0, 0x58E5F0, 0x58E760, 0x58E940, 0x590FD0}
+# Constructor stubs left out, with their destructors, and why: the static objects of the old XML parser (the parser is
+# replaced, tools/excluded.txt; what still reads their addresses only compares them) and the log of CTrace, an
+# std::ofstream that was never opened.
+OLD_XML_PARSER = "a static object of the old XML parser"
+DROPPED = {address: OLD_XML_PARSER for address in (0x58E3B0, 0x58E4D0, 0x58E5F0, 0x58E760, 0x58E940, 0x590FD0)}
+DROPPED[0x4F6890] = "the log stream of CTrace, never opened"
 
 # Constructors of converted classes: no hook row (the object is ours), but the start-up list still calls them.
 CONSTRUCTORS = {0x4E1990: "game::info::CInstallationInfo::ConstructInstance();",
@@ -252,7 +255,6 @@ functions = []  # destructor functions of this file
 calls = []  # the body of RunStaticInitialisers
 custom = []
 kinds = collections.Counter()
-constructed = set()
 
 
 def destructor_of(address):
@@ -293,8 +295,8 @@ def emit(entry):
         assert len(pushed) == 1 and ("call", "0x%x" % ATEXIT) in body(registrar), "%X: registrar not understood" % entry
         destructor = pushed[0]
     if stub in DROPPED:
-        kinds["old XML parser, dropped"] += 1
-        return ["/* %08X: dropped, a static object of the old XML parser */" % stub]
+        kinds["dropped"] += 1
+        return ["/* %08X: dropped, %s */" % (stub, DROPPED[stub])]
     if stub in CONSTRUCTORS:
         kinds["hooked function"] += 1
         result = [CONSTRUCTORS[stub]]
@@ -305,17 +307,11 @@ def emit(entry):
         instructions = body(stub)
         imported = re.fullmatch(r"mov ecx, (0x\w+) ; jmp dword ptr \[(0x\w+)\]", " ; ".join("%s %s" % i for i in instructions))
         if imported:
-            # a C++ library object (std::ios_base::Init, std::_Winit): constructor and destructor are imports
-            kinds["library object"] += 1
-            released = re.fullmatch(r"mov ecx, (0x\w+) ; jmp dword ptr \[(0x\w+)\]", " ; ".join("%s %s" % i for i in body(destructor)))
-            assert released and released[1] == imported[1], "%X: destructor not understood" % entry
+            # a C++ library object of MSVCP60 (std::ios_base::Init, std::_Winit): the program has no stream library
             name = imports[int(imported[2], 16)]
-            function = "ConstructIosInit" if "Init@ios_base" in name else "ConstructWideInit"
             assert "Init@ios_base" in name or "_Winit" in name, "%X: unknown library object %s" % (entry, name)
-            if function in constructed:
-                return []  # it only counts references: one object of each is enough
-            constructed.add(function)
-            return ["startup::%s();" % function]
+            kinds["library object, dropped"] += 1
+            return []
         written = translate(instructions)
         if written is not None:
             kinds["translated"] += 1

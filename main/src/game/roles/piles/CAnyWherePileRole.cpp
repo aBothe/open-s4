@@ -3,7 +3,8 @@
    0x419430, 0x419440 and 0x419450 (slots 15 to 17), 0x4195B0 (slot 18), 0x419470 (the destructor, slot 19), 0x419320 (ConstructForLoad).
    The pile helpers 0x41A690, 0x41AA00, 0x41AA50 and 0x41B5E0 (CPileManager::KillPile) and the CPile::ChangeKind 0x41C050 are the original's. */
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CAnyWherePileRole.hpp"
@@ -122,7 +123,7 @@ uint8_t CAnyWherePileRole::Slot18(game::simulation::CPile *pile, uint32_t value)
 }
 
 /* 0x4194A0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base's dump, then ' ' 1 ' ' */
-void CAnyWherePileRole::Dump(msvc6::OStream &os)
+void CAnyWherePileRole::Dump(io::stream::TextWriter &os)
 {
     IPileRole::Dump(os);
     os << ' '; os << 1u; os << ' ';
@@ -130,7 +131,7 @@ void CAnyWherePileRole::Dump(msvc6::OStream &os)
 
 /* 0x419320 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The base part (IPileRole::LoadBase,
    0x41BE40) runs first, then the version (an unsigned int, must be 1; else the invalid-map exception). */
-CAnyWherePileRole *CAnyWherePileRole::ConstructForLoad(msvc6::IStream &stream)
+CAnyWherePileRole *CAnyWherePileRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadBase(stream);
 
@@ -237,7 +238,7 @@ CC_THISCALL game::roles::piles::CAnyWherePileRole *S4R_CAnyWherePileRole_ScalarD
 
 CC_THISCALL void S4R_CAnyWherePileRole_Dump(game::roles::piles::CAnyWherePileRole *self, void *stream)
 {
-    self->game::roles::piles::CAnyWherePileRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::piles::CAnyWherePileRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -245,7 +246,7 @@ CC_THISCALL game::roles::piles::CAnyWherePileRole *S4R_CAnyWherePileRole_Constru
 {
     /* the object is constructed in place (the vptr is the compiler's), then the load runs on it */
     game::roles::piles::CAnyWherePileRole *result = new (self) game::roles::piles::CAnyWherePileRole();
-    result->ConstructForLoad(*(msvc6::IStream *)stream);
+    result->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

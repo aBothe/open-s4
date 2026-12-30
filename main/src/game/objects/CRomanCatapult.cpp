@@ -4,7 +4,8 @@
  */
 #include "s4.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CCatapult.hpp"
@@ -45,7 +46,7 @@ void CRomanCatapult::FreeBlock(void *block)
 
 /* 0x464650 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
    runs on this, then ' ' 1 ' '. */
-void CRomanCatapult::Dump(msvc6::OStream &os)
+void CRomanCatapult::Dump(io::stream::TextWriter &os)
 {
     CCatapult::Dump(os);
     os << ' ' << 1u << ' ';
@@ -55,7 +56,7 @@ void CRomanCatapult::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CRomanCatapult_Dump(game::simulation::CRomanCatapult *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 
@@ -107,7 +108,7 @@ game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_Construct(game:
 /* 0x4645C0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Roman kind. CCatapult::ConstructForLoad
    (0x463850) runs first; its unwind action is the base body CCatapult::DtorBody (0x463830). Then the kind's vtable, the mixin's
    vtable, and the version (must be 1; else the invalid-map exception). */
-game::simulation::CRomanCatapult::CRomanCatapult(msvc6::IStream &stream) : CCatapult(stream)
+game::simulation::CRomanCatapult::CRomanCatapult(io::stream::TextReader &stream) : CCatapult(stream)
 {
     unsigned version = 0;
     stream >> (&version);
@@ -117,7 +118,7 @@ game::simulation::CRomanCatapult::CRomanCatapult(msvc6::IStream &stream) : CCata
 
 game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_ConstructForLoad(game::simulation::CRomanCatapult *self, void *stream)
 {
-    game::simulation::CRomanCatapult *result = new (self) game::simulation::CRomanCatapult(*(msvc6::IStream *)stream);
+    game::simulation::CRomanCatapult *result = new (self) game::simulation::CRomanCatapult(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -125,6 +126,6 @@ game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_ConstructForLoa
 namespace game::simulation {
 
 int CRomanCatapult::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
-void CRomanCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CRomanCatapult::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 
 } /* namespace game::simulation */

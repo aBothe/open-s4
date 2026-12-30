@@ -10,7 +10,8 @@
 #include "game/RingStepTable.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/map/LandscapeState.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/CGameClock.hpp"
@@ -473,7 +474,7 @@ void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *sel
 
 /* 0x465110 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (see CFerryShip.hpp). The count is the
    low byte of (last - first) / 24 in the original, so a vector of 256 or more entries writes only the low byte; that is kept. */
-void game::simulation::CFerryShip::Dump(msvc6::OStream &os)
+void game::simulation::CFerryShip::Dump(io::stream::TextWriter &os)
 {
     CShip::Write(os);
     os << ' ' << 1u << ' ' << ' ' << static_cast<int>(markedWeight) << ' ' << ' ' << static_cast<int>(entryWeight) << ' '
@@ -488,16 +489,16 @@ void game::simulation::CFerryShip::Dump(msvc6::OStream &os)
         os << ' ' << static_cast<int>(e.subkind) << ' ' << ' ' << e.count << ' ' << ' ' << static_cast<int>(e.objectId) << ' '
            << ' ' << static_cast<int>(e.packed) << ' ';
         os << ' ';
-        os.OutBoolByte(e.marked) << ' ';
+        os.PutBoolByte(e.marked) << ' ';
         os << ' ' << static_cast<int>(e.kind) << ' ';
         os << ' ';
-        os.OutBoolByte(e.flag) << ' ';
+        os.PutBoolByte(e.flag) << ' ';
     }
 }
 
 void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1083,7 +1084,7 @@ CFerryShip::CFerryShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint
 namespace {
 
 /* the low byte of a 16-bit stream value (the original reads a short and keeps its low byte) */
-uint8_t ReadLowByteOfShort(msvc6::IStream &stream)
+uint8_t ReadLowByteOfShort(io::stream::TextReader &stream)
 {
     int16_t value = 0;
     stream >> &value;
@@ -1094,7 +1095,7 @@ uint8_t ReadLowByteOfShort(msvc6::IStream &stream)
 
 /* 0x464F50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see CFerryShip.hpp. The entry
    records are 24 bytes and are read in the order of FerryEntry's dump: subkind, count, object id, packed, marked, kind, flag. */
-CFerryShip::CFerryShip(msvc6::IStream &stream) : CShip(stream)
+CFerryShip::CFerryShip(io::stream::TextReader &stream) : CShip(stream)
 {
     /* state 0 of the original's frame, the ship destructor body, is C++'s cleanup of the base */
     searchIndexA8 = 10;
@@ -1173,7 +1174,7 @@ game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulat
 
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_ConstructForLoad(game::simulation::CFerryShip *self, void *stream)
 {
-    game::simulation::CFerryShip *result = new (self) game::simulation::CFerryShip(*(msvc6::IStream *)stream);
+    game::simulation::CFerryShip *result = new (self) game::simulation::CFerryShip(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -1188,7 +1189,7 @@ bool CC_THISCALL S4R_CFerryShip_HasEntryWithKey(game::simulation::CFerryShip *se
 namespace game::simulation {
 
 int CFerryShip::SaveClassId() { return static_cast<int>(TypeId()); }
-void CFerryShip::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CFerryShip::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 void CFerryShip::EntitySlot4() { ApplyEntries(); }
 DrawRecord *CFerryShip::UpdateImage() { return CFerryShip::StepAndDraw(); }
 void CFerryShip::VirtualSlot31(uint32_t argument) { EraseEntry(argument); }

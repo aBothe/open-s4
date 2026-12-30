@@ -35,7 +35,8 @@
 #include "util/CRandom.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "CInputProcessor.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CGameType.hpp"
@@ -79,7 +80,7 @@ CGardenerRole *CGardenerRole::Construct()
       sentinel (0x447470, the same as the thief's list), the count +0x38 goes up by one.
    7. The byte +0x0C (queueSkipCount) is a 16-bit value (its low byte).
    8. The ints +0x3C, +0x40, +0x44, +0x48, +0x4C and +0x50 (targetX, targetY, cellX, cellY, roundCount, spiralBase). */
-CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
+CGardenerRole &CGardenerRole::Load(io::stream::TextReader &stream)
 {
     ISelectableSettlerRole::Load(stream);
     fields.queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
@@ -765,7 +766,7 @@ CC_THISCALL void S4R_CGardenerRole_DestroyBody(game::roles::settlers::CGardenerR
 /* hook entry: 0x44B730 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CGardenerRole_Load(game::roles::settlers::CGardenerRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CGardenerRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CGardenerRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -815,7 +816,7 @@ namespace {
 
 /* the tasks of a queue, as the dump walks them (0x44B880): each node's record gets its slot 1 (the dump) with the stream, in list
    order; the head is the list's sentinel */
-void DumpQueueTasks(game::tasks::EntityTaskNode *head, msvc6::OStream &stream)
+void DumpQueueTasks(game::tasks::EntityTaskNode *head, io::stream::TextWriter &stream)
 {
     for (game::tasks::EntityTaskNode *node = head->next; node != head; node = node->next) {
         node->record.Write(stream);
@@ -846,7 +847,7 @@ int DumpTaskIndex(game::tasks::EntityTaskNode *head, unsigned count, uint16_t ob
 /* 0x44B880 (thiscall, one argument: the stream; ret 4; virtual slot 1). ISelectableSettlerRole::Dump (0x452D30, rebuilt) runs first;
    then ' ' 1 ' ' (unsigned), the queue count (+0x38, unsigned), the queue's tasks, the index (int), and the ints +0x3C, +0x40, +0x44,
    +0x48, +0x4C and +0x50. */
-void game::roles::settlers::CGardenerRole::Dump(msvc6::OStream &stream)
+void game::roles::settlers::CGardenerRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 1u << ' ';
@@ -864,7 +865,7 @@ void game::roles::settlers::CGardenerRole::Dump(msvc6::OStream &stream)
 
 void CC_THISCALL S4R_CGardenerRole_Dump(game::roles::settlers::CGardenerRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

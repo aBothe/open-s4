@@ -125,12 +125,12 @@ public:
        then " 3 ", the bytes +0x17C to +0x181, the words +0x182 and +0x184, the dword +0x188 (unsigned), the bool byte +0x190, the
        ints +0x194 and +0x18C, and two vectors of 16-bit values: begin +0x19C with end +0x1A0, and begin +0x1AC with end +0x1B0.
        Each vector prints its count (unsigned, (end - begin) / 2; 0 for a null begin) and then its values. */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x431D70 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; then the two 16-bit vectors (+0x198 and +0x1A8) and the vptr, with the state-2 unwind action (both vectors freed,
        then the base vptr store). See the .cpp */
-    CMilitaryBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+    CMilitaryBuildingRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x432230 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
        (see TypeEntryOf in the .cpp) */

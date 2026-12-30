@@ -87,7 +87,7 @@ CSettler::CSettler(uint16_t word0C, int id)
    original (handler 0x5B371B): state 0 MovingEntity::Destruct (0x479CD0), state 1 the role's auto_ptr destructor (0x4348B0).
    The third state covers the temporary auto_ptr of the loaded role; the member takes its ownership before anything can
    throw, so it has no guard here. */
-CSettler::CSettler(msvc6::IStream &stream)
+CSettler::CSettler(io::stream::TextReader &stream)
     : MovingEntity(stream)
 {
     msvc6::UnwindGuard destructBase([this] { MovingEntity::Destruct(); });
@@ -292,7 +292,7 @@ void CSettler::FreeBlock(void *block)
 }
 
 /* the hook entries */
-game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructFromStream(game::simulation::CSettler *self, msvc6::IStream *stream)
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructFromStream(game::simulation::CSettler *self, io::stream::TextReader *stream)
 {
     game::simulation::CSettler *result = ::new (self) game::simulation::CSettler(*stream);
     S4R_NO_TAIL_JUMP();
@@ -712,7 +712,7 @@ namespace game::simulation {
    not met). Then ' ' kind ' ', the role's slot 18 (a byte; 0x17 becomes 0x18 when the role's slot 33 answers nonzero), and
    finally the role's slot 1 with the stream. The eax at the exit is the one that call left (the original's epilogue does not
    set it), so the port returns void like MovingEntity::Write. */
-void CSettler::Write(msvc6::OStream &stream)
+void CSettler::Write(io::stream::TextWriter &stream)
 {
     MovingEntity::Write(stream);
     stream << ' ' << 1u << ' ';
@@ -931,7 +931,7 @@ uint32_t CSettler::StoreTargetImage(game::simulation::DrawRecord::TargetImage *o
 } /* namespace game::simulation */
 
 /* the hook entry of CSettler::Write (0x4538D0, thiscall, one argument; ret 4) */
-void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, io::stream::TextWriter *stream)
 {
     self->CSettler::Write(*stream);
     S4R_NO_TAIL_JUMP();

@@ -33,7 +33,8 @@
 #include "game/roles/CEventHelper.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "CInputProcessor.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/CGroupMgr.hpp"
@@ -67,7 +68,7 @@ CGeologistRole *CGeologistRole::Construct()
 /* 0x44CA90 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load). The same shape
    as CGardenerRole::Load (0x44B730). The byte +0x30 is copied from the stale stream slot (BUGS.md row 140). The EH cleanup
    frame of the original (0x5B3493) is not rebuilt: it frees a partly read list when a read throws. */
-CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
+CGeologistRole &CGeologistRole::Load(io::stream::TextReader &stream)
 {
     ISelectableSettlerRole::Load(stream);
     queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
@@ -173,7 +174,7 @@ void CGeologistRole::ReleaseStep(game::simulation::ObjectBase *settler)
    Step 5 (0x44CC3E to 0x44CCC0): the owner is CObjectList[settlerId]; its cursor (MovingEntity task, +0x5C) is searched in the
    queue from the first entry: the index is the number of entries before it, or the whole count when it is not in the list.
    The index is 0 when the list (or the size at the start) is empty, and when it is not below the size (the byte is then 0). */
-void CGeologistRole::Dump(msvc6::OStream &stream)
+void CGeologistRole::Dump(io::stream::TextWriter &stream)
 {
     ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 1u << ' ';
@@ -686,7 +687,7 @@ CC_THISCALL game::roles::settlers::CGeologistRole *S4R_CGeologistRole_Construct(
 
 void *CC_THISCALL S4R_CGeologistRole_Load(game::roles::settlers::CGeologistRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CGeologistRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CGeologistRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -760,7 +761,7 @@ CC_THISCALL void S4R_CGeologistRole_ReleaseStep(game::roles::settlers::CGeologis
 
 CC_THISCALL void S4R_CGeologistRole_Dump(game::roles::settlers::CGeologistRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

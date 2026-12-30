@@ -41,6 +41,8 @@ s4r_crt_chdir == _chdir
 s4r_crt_srand == srand
 s4r_crt_mbscmp == _mbscmp
 s4r_crt_strtol == strtol
+s4r_crt_strtoul == strtoul
+s4r_crt_errno == _errno
 s4r_crt_wcsncpy == wcsncpy
 s4r_crt_strrchr == strrchr
 s4r_crt_strchr == strchr

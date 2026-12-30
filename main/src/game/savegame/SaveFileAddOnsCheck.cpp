@@ -8,7 +8,6 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
-#include "msvc6_msvcp.h"
 #include "UnwindGuard.hpp"
 #include "io/CMapFile.hpp"
 #include "game/map/CMapHeader.hpp"

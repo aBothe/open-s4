@@ -1,6 +1,6 @@
 /*
  * CMapObjectMgr_Load.cpp - CMapObjectMgr::Load (0x475A50, thiscall, one stack argument: the chunk file; ret 4). The map
- * objects of a save: chunk 0xAA, read through an istringstream whose exception mask is badbit | failbit. The try block starts
+ * objects of a save: chunk 0xAA, read as text (io::stream::TextReader, which throws on a failed read, as the original's istringstream does). The try block starts
  * at the version read (original state 4) and catches std::ios_base::failure; the invalid-version throw is not caught here.
  *
  * Listing, block by block:
@@ -9,8 +9,8 @@
  *                      slot is read as a byte and a word, see "Argument slot" below). FindChunk(0xAA, 0, &extra, none);
  *                      extra is not read afterwards.
  *   0x475AA9-0x475AE6  the text: its first byte gets the flag, _Tidy(false), assign(chunk, strlen(chunk)).
- *   0x475AE8-0x475B1B  the istringstream (CIStringStream::Construct, the mask saved).
- *   0x475B3F-0x475B6C  the mask is set to badbit | failbit, clear(state, false).
+ *   0x475AE8-0x475B1B  the original's istringstream (here a TextReader over the text).
+ *   0x475B3F-0x475B6C  the original sets the exception mask to badbit | failbit.
  *   0x475B7C-0x475B9C  state 4: version (unsigned); not 1 -> throw the invalid-map exception (0x5B0280, info 0x60C650).
  *   0x475BA1-0x475C2B  state 5: record A (flag in its first byte, iterators and map cleared); the update vector is resized
  *                      to 32 records (ResizeListsTo32); record A is drained (its pop loop never runs).
@@ -21,7 +21,7 @@
  *                      of updateLists[group] (push_back as the deque code does it, PushBackWord).
  *   0x475E0E-0x475EC5  the killed lists: the same with killedLists (+0x18).
  *   0x475ECB-0x475ED8  the catch handler (state 4..6): trace "output defect", then continues at 0x475EDE.
- *   0x475EDE-0x475F36  the end: RestoreMask(old), the stream destroyed, the text freed (normal and caught paths).
+ *   0x475EDE-0x475F36  the end: the stream destroyed, the text freed (normal and caught paths).
  *   Unwind map (FuncInfo 0x6113F0): state 5 and 6 drain record A and B (0x476E40), state 4..0 destroy the stream and the text.
  *
  * Argument slot: the original reads [ebp+0x0A] (a word) and [ebp+0x0B] (a byte) from its stack argument, i.e. the high bytes of
@@ -29,24 +29,17 @@
  * byte (the flag). The word is a scratch for each element read; nothing reads the argument slot after the store. The rebuild
  * keeps the flag and uses a local word for the scratch: no byte of the caller's pointer is written.
  *
- * Not proven here: the ios_base and basic_ios constructor and destructor imports. The original calls the basic_ios
- * constructor (0x5C14E8) and destructor (0x5C15C0) and the istringstream destructor (0x5C13CC) on the stream's parts; CIStringStream
- * (shared with the other istringstream loaders) uses the ios_base constructor (0x5C1520) and the ios_base destructor (0x5C1598).
- * The effects are expected equal, but not verified in the game.
- *
  * Bug of the original kept: the list indices are not checked against 32 (a count above 32 writes past the vector's 32 records).
- * Not built here and not run: the syntax check only.
  */
 #include "CS4InvalidMapException.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_deque.h"
 #include "msvc6_exception.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
 #include "io/CMapFile.hpp"
-#include "io/stream/CIStringStream.hpp"
 #include "thrown/CBBException.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -100,7 +93,7 @@ void PopAllRecords(Record &record)
 }
 
 /* the body of the try block: the version, the id counters, the logic checksum, the current slot and the lists */
-__attribute__((noinline)) void ReadMapObjects(CMapObjectMgr &mgr, msvc6::IStream &in, uint8_t flag)
+__attribute__((noinline)) void ReadMapObjects(CMapObjectMgr &mgr, io::stream::TextReader &in, uint8_t flag)
 {
     uint32_t version = 0;
     in >> &version;
@@ -163,7 +156,7 @@ __attribute__((noinline)) void ReadMapObjects(CMapObjectMgr &mgr, msvc6::IStream
 }
 
 /* false when a stream failure was caught (the handler traces "output defect" in the caller) */
-__attribute__((noinline)) bool TryReadMapObjects(CMapObjectMgr &mgr, msvc6::IStream &in, uint8_t flag)
+__attribute__((noinline)) bool TryReadMapObjects(CMapObjectMgr &mgr, io::stream::TextReader &in, uint8_t flag)
 {
     try {
         ReadMapObjects(mgr, in, flag);
@@ -195,12 +188,9 @@ void CMapObjectMgr::Load(io::CMapFile &file)
     const char *chunkText = reinterpret_cast<const char *>(data);
     text.Assign(chunkText, static_cast<unsigned>(__builtin_strlen(chunkText)));
 
-    io::stream::CIStringStream in;
-    const uint32_t oldMask = in.Construct(text);
-    msvc6::UnwindGuard destroyStream([&] { in.Destroy(); });
-    if (!TryReadMapObjects(*this, in.Stream(), flag))
+    io::stream::TextReader in(text.ptr, text.len);
+    if (!TryReadMapObjects(*this, in, flag))
         S4R_Trace("output defect");
-    in.RestoreMask(oldMask);
 }
 
 }

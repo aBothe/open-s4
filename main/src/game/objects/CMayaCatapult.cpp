@@ -5,7 +5,8 @@
 #include "s4.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CMayaCatapult.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CCatapult.hpp"
@@ -49,7 +50,7 @@ uint32_t CMayaCatapult::ClassConstant()
 
 /* 0x464AE0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
    runs on this, then ' ' 1 ' '. */
-void CMayaCatapult::Dump(msvc6::OStream &os)
+void CMayaCatapult::Dump(io::stream::TextWriter &os)
 {
     CCatapult::Dump(os);
     os << ' ' << 1u << ' ';
@@ -59,7 +60,7 @@ void CMayaCatapult::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CMayaCatapult_Dump(game::simulation::CMayaCatapult *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 
@@ -118,7 +119,7 @@ game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_Construct(game::s
 /* 0x464A50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Maya kind. CCatapult::ConstructForLoad
    (0x463850) runs first; its unwind action is the base body CCatapult::DtorBody (0x463830). Then the kind's vtable, the mixin's
    vtable, and the version (must be 1; else the invalid-map exception). */
-game::simulation::CMayaCatapult::CMayaCatapult(msvc6::IStream &stream) : CCatapult(stream)
+game::simulation::CMayaCatapult::CMayaCatapult(io::stream::TextReader &stream) : CCatapult(stream)
 {
     unsigned version = 0;
     stream >> (&version);
@@ -128,7 +129,7 @@ game::simulation::CMayaCatapult::CMayaCatapult(msvc6::IStream &stream) : CCatapu
 
 game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_ConstructForLoad(game::simulation::CMayaCatapult *self, void *stream)
 {
-    game::simulation::CMayaCatapult *result = new (self) game::simulation::CMayaCatapult(*(msvc6::IStream *)stream);
+    game::simulation::CMayaCatapult *result = new (self) game::simulation::CMayaCatapult(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -136,7 +137,7 @@ game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_ConstructForLoad(
 namespace game::simulation {
 
 int CMayaCatapult::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
-void CMayaCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CMayaCatapult::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 int CMayaCatapult::VirtualConstantFour() { return static_cast<int>(ClassConstant()); }
 
 } /* namespace game::simulation */

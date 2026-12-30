@@ -52,7 +52,8 @@
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 #include "BBSupportImports.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 
@@ -110,10 +111,10 @@ int CMilitaryBuildingRole::Kind()
    then " 3 ", the bytes +0x17C to +0x181, the words +0x182 and +0x184, the dword +0x188 (unsigned), the bool byte +0x190, the
    ints +0x194 and +0x18C, and the two 16-bit vectors (begin +0x19C with end +0x1A0; begin +0x1AC with end +0x1B0), each printed as
    its count (unsigned, (end - begin) / 2, 0 for a null begin) and its values. */
-void CMilitaryBuildingRole::Dump(msvc6::OStream &stream)
+void CMilitaryBuildingRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(3) << (char)(' ');
     s << (char)(' ') << (int)count << (char)(' ');
     s << (char)(' ') << (int)class2SlotCounter << (char)(' ');
@@ -124,7 +125,7 @@ void CMilitaryBuildingRole::Dump(msvc6::OStream &stream)
     s << (char)(' ') << (unsigned short)targetSettlerId << (char)(' ');
     s << (char)(' ') << (unsigned short)garrisonSettlerId << (char)(' ');
     s << (char)(' ') << (unsigned)field188 << (char)(' ');
-    s.OutBoolByte(levelActive) << (char)(' ');
+    s.PutBoolByte(levelActive) << (char)(' ');
     s << (char)(' ') << (int)levelPeriod << (char)(' ');
     s << (char)(' ') << (int)levelIndex << (char)(' ');
     {
@@ -525,7 +526,7 @@ CC_THISCALL int S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitary
 
 CC_THISCALL void S4R_CMilitaryBuildingRole_Dump(game::roles::buildings::CMilitaryBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CMilitaryBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CMilitaryBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1834,7 +1835,7 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_ReconcileGarrison(game::roles::buildi
    int +0x18C when it is 3 or more. The first vector: the count (unsigned) and that many words written through its begin (the original
    has no resize before this loop, so a count above 0 writes through the null begin, as the original does). The second vector: the count,
    then each word is appended at its end (SUShortVector::InsertN with one value, 0x41E3F0). */
-game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitaryBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitaryBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -1914,7 +1915,7 @@ game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitary
 /* 0x431D70 (thiscall, one argument: the stream; ret 4; returns this): thunk to CMilitaryBuildingRole::ConstructForLoad */
 game::roles::buildings::CMilitaryBuildingRole *CC_THISCALL S4R_CMilitaryBuildingRole_ConstructForLoad(game::roles::buildings::CMilitaryBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CMilitaryBuildingRole *result = (::new (self) game::roles::buildings::CMilitaryBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CMilitaryBuildingRole *result = (::new (self) game::roles::buildings::CMilitaryBuildingRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

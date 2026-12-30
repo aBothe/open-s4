@@ -7,7 +7,7 @@
  * as the original. What still needs glue is listed here:
  *   - calling conventions of functions at fixed addresses or in the game's IAT
  *   - std::basic_string<char> / <unsigned short> as VC6 lays them out: msvc6_string.h, the program's own code
- *     after MSVCP60.DLL's (only the streams still come from that library)
+ *     after MSVCP60.DLL's; the text streams are io/stream/TextReader and TextWriter
  *   - the data structures behind MSVC C++ exceptions (throw info, type descriptors);
  *     the rebuild is compiled without C++ exceptions, see winmain.cpp and CConfigManager.cpp
  * No C++ standard library is used (its std::string is not VC6's).
@@ -49,12 +49,6 @@ inline void  operator delete(void *, void *) noexcept {}
  * ------------------------------------------------------------------------- */
 #include "msvc6_runtime.hpp"
 #include "msvc6_string.h"
-
-namespace msvc6 {
-/* MSVCP60 imports used by S4_Main, called through S4_Main's IAT so the very same DLL code runs. */
-#define MSVCP60_Lockit_ctor msvcp_lockit_ctor  /* std::_Lockit */
-#define MSVCP60_Lockit_dtor msvcp_lockit_dtor
-}
 
 /* ---------------------------------------------------------------------------
  * MSVC C++ exception data (x86, absolute pointers)
@@ -178,6 +172,5 @@ inline void *InitListSentinel(void *node)
 
 
 #include "msvc6_exception.h"
-#include "msvc6_msvcp.h"
 
 #endif

@@ -18,7 +18,6 @@
 #include "io/CFileEx.hpp"
 #include "msvc6.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 
 using io::CFileEx;
 using resources::CGfxManager;

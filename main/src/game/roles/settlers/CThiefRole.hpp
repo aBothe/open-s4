@@ -41,7 +41,7 @@ public:
     {
         return static_cast<int>(this->CThiefRole::Slot0Value());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CThiefRole::Dump(stream);
     } /* 1 */
@@ -95,7 +95,7 @@ public:
        byte +0x30 from the stream argument's stack slot (BUGS.md row 140), the list (sentinel and the entries read by the
        persistence registry), the version (1 only, else the settler exception), the carry +0x40 and the byte +0x0C.
        Not reproduced: the EH frame of the original (its handler only restores the chain). */
-    CThiefRole &Load(msvc6::IStream &stream);
+    CThiefRole &Load(io::stream::TextReader &stream);
 
     /* 0x45D7F0 (thiscall, no arguments; ret 0; returns this): the default constructor. ISelectableSettlerRole::Construct
        (0x452C70), the byte +0x30 (copied from an unwritten frame byte, BUGS.md row 138; stored as 0 here), the list
@@ -176,7 +176,7 @@ public:
     /* 0x45DA60 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump 0x452D30
        (ISelectableSettlerRole::Dump, called directly), then the carry byte +0x40, the queue's size, each queue entry's dump
        and the index of the owner's cursor (see the .cpp) */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* the role's own fields (from +0x30) */
     game::tasks::EntityTaskList queue; /* +0x30: the role's task list */

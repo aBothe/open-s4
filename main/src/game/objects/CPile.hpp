@@ -24,7 +24,8 @@
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/objects/PileRoleType.hpp"
 #include "game/tasks/CTaskEntryList.hpp"
@@ -56,7 +57,7 @@ public:
        invalid-map exception of the original is thrown), then eleven values: seven bytes (read as shorts, their low bytes) at
        +0x44..+0x4A, two shorts at +0x4C and +0x4E, the bool at +0x50 and the ushort at +0x52. The role comes from the factory
        0x41B4D0 with the byte at +0x48, and the owned flag and the old role are handled as in the original. */
-    explicit CPile(msvc6::IStream &stream);
+    explicit CPile(io::stream::TextReader &stream);
 
     /* 0x419C70 (the destructor body; slot 2 is 0x419C50): the owned role is freed through its slot 19 with 1; then
        ~IAnimatedEntity frees the events and runs ObjectBase::Destruct. */
@@ -67,7 +68,7 @@ public:
 
     /* the virtual slots, in the order of the exe's vtable 0x5C3A80; the others are the base's */
     int SaveClassId() override { return ReturnGlobal627750(); }                          /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override { Dump(stream); }              /* 1 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override { Dump(stream); }              /* 1 */
     void EntitySlot4() override { ReleaseFromWorld(); }                                  /* 4 */
     DrawRecord *UpdateImage() override { return StepAndDraw(); }                         /* 5 */
     unsigned ApplyHealing(int amount) override { return ReturnZero(amount); }            /* 6 */
@@ -89,7 +90,7 @@ public:
        save), the sub-object at +0x5C (0x41BCF0, original), then ' ' 1 ' ', the bytes +0x44 to +0x4A as int, the words +0x4C and
        +0x4E as short, the word +0x52 as unsigned short, the bool +0x50 (after +0x52), and the role's slot 1 (the role's dump,
        no NULL check, as the original). The stream is left in eax by the original; not kept. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
 
     /* 0x41A130 (thiscall, no arguments; ret 0; virtual slot 4): the pile leaves the world. The name is a guess. The cell of the pile
        gets SetCellWord with 0, its step flags become (flags & 0xFA) | 2 and bit 0x2 of its cell flags is cleared. The sub-record

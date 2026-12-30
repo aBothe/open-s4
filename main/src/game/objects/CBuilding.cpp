@@ -27,7 +27,8 @@
 #include "game/objects/ObjectIdList.hpp"
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/buildings/CBuildingLists.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/persistence/EntityLoad.hpp"
@@ -190,7 +191,7 @@ CBuilding::CBuilding(int x, int y, int type, int player, uint8_t roleOwnedArg, g
    load come first, then the vtable, the version (1), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short,
    the low byte goes to +0x44), and the role: the factory of the second short's byte; the owned flag and the old role are
    handled as the original does (same role: the flag is set when it is not NULL; another role: the old one is freed when owned). */
-CBuilding::CBuilding(msvc6::IStream &stream)
+CBuilding::CBuilding(io::stream::TextReader &stream)
     : IAnimatedEntity(stream)
 {
     roleOwned = 0;
@@ -264,7 +265,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulatio
 
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream)
 {
-    return ::new (self) game::simulation::CBuilding(*static_cast<msvc6::IStream *>(stream));
+    return ::new (self) game::simulation::CBuilding(*static_cast<io::stream::TextReader *>(stream));
 }
 
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self)
@@ -768,7 +769,7 @@ void CC_THISCALL S4R_CBuilding_SubHealthByRole(game::simulation::CBuilding *self
 /* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): see CBuilding::Save. */
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream)
 {
-    self->Save(*reinterpret_cast<msvc6::OStream *>(stream));
+    self->Save(*reinterpret_cast<io::stream::TextWriter *>(stream));
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1035,7 +1036,7 @@ game::simulation::DrawRecord *game::simulation::CBuilding::StepAndDraw()
 }
 
 /* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): see the header. */
-void game::simulation::CBuilding::Save(msvc6::OStream &stream)
+void game::simulation::CBuilding::Save(io::stream::TextWriter &stream)
 {
     S4R_MovingEntity_WriteBase(reinterpret_cast<game::simulation::MovingEntity *>(this), &stream);
     WriteObjectIds(&objects, stream);

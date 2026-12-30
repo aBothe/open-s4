@@ -14,7 +14,6 @@
 #include "util/SAppGlobals.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 #include "engine/mapaccess/MapReader.hpp"
 #include "UnwindGuard.hpp"
 using game::CGameSettings;

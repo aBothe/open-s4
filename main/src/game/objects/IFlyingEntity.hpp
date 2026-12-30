@@ -5,7 +5,8 @@
 #define S4R_IFLYINGENTITY_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6/MsvcListHead.hpp"
 #include "game/objects/FlyingPassenger.hpp"
 #include "game/simulation/FlyingPassengerList.hpp"
@@ -13,14 +14,14 @@
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
 
-namespace msvc6 { class OStream; class IStream; }
+namespace io::stream { class TextReader; class TextWriter; }
 
 namespace game::simulation {
 
 class IFlyingEntity : public IAnimatedEntity {
 public:
     /* the virtual slots, in the order of the exe's vtable 0x5CB9BC; the others are the base's */
-    void WriteSaveRecord(msvc6::OStream &stream) override { Dump(stream); }  /* 1: 0x46EB10 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override { Dump(stream); }  /* 1: 0x46EB10 */
     void ClearSelectionMarks() override { ObjectBase::ClearSelectionMarks(); } /* 3 */
     void EntitySlot4() override { DetachAllObservers(); }                    /* 4: 0x46EC80 */
     void EntitySlot16(int value) override;                                   /* 16: 0x46EC40 */
@@ -62,7 +63,7 @@ public:
        (IAnimatedEntity, 0x4709C0), the object id list at +0x54 (ObjectIdList::Load, 0x47A340), then the version (a dword): when
        it is 1, the heading (a short, low byte), the dwords +0x44 and +0x48, the words +0x4C and +0x4E and the short +0x50.
        Another version returns without reading them and without an exception. */
-    explicit IFlyingEntity(msvc6::IStream &stream);
+    explicit IFlyingEntity(io::stream::TextReader &stream);
 
     /* 0x470230 (thiscall, one stack argument: the settler's id; ret 4; returns bool): takes the settler on board. The id must be a
        settler (kind 1) that is not yet taken (field14 flag 0x4000000 clear). It is added to the passenger list unless it is listed
@@ -85,7 +86,7 @@ public:
     /* 0x46EB10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base record (0x470B10, called by
        address), WriteObjectIds of the list at +0x54, then ' ' 1 ' ', the heading (signed byte), the unsigned words at +0x44 and
        +0x48, the unsigned shorts at +0x4C and +0x4E and the short at +0x50, each as ' ' value ' '. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
 
     /* 0x46EC80 (vtable slot 4 of IFlyingEntity 0x5CB9BC; thiscall, no arguments; ret 0): the observers of the entity are told it
        goes (0x47A240 with a CEntityEvent, slot 20 of each observer), the observer list is cleared (0x47A160), the trace "FlyingEntity:

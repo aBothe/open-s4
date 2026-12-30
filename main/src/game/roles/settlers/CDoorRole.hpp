@@ -33,7 +33,7 @@ public:
     {
         return static_cast<int>(this->CDoorRole::GlobalValue());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CDoorRole::Dump(stream);
     } /* 1 */
@@ -137,11 +137,11 @@ public:
 
     /* 0x449940 (thiscall, one argument: the stream; ret 4): the door's load. The base load (0x458710) reads the settler
        fields, then the vtable is CDoorRole's, then a dword version which must be 1 (else the invalid-map error) */
-    CDoorRole &Load(msvc6::IStream &stream);
+    CDoorRole &Load(io::stream::TextReader &stream);
 
     /* 0x449A60 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, called by address), then ' ' 1 ' ' (unsigned literal). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 };
 
 }

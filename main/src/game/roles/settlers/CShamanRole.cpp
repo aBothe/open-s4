@@ -40,7 +40,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "resources/CGfxManager.hpp"
@@ -103,7 +104,7 @@ CShamanRole *CShamanRole::Construct()
    2. The vtables 0x5C93A8 at +0 and 0x5C9390 at +0x30.
    3. The version (unsigned): 1 reads nothing more; 2 reads +0x64 (unsigned), +0x6C and +0x70 (ints); 3 reads the same, then
       +0x68 (unsigned); any other version throws the settler exception. */
-CShamanRole &CShamanRole::Load(msvc6::IStream &stream)
+CShamanRole &CShamanRole::Load(io::stream::TextReader &stream)
 {
     CSoldierRole::Load(stream);
 
@@ -125,7 +126,7 @@ CShamanRole &CShamanRole::Load(msvc6::IStream &stream)
    1. the base dump 0x45B590 on the stream (called as it is);
    2. the fields, each with a space before it and after it: the tag 3, then +0x64 (unsigned), +0x6C (int), +0x70 (int),
       +0x68 (unsigned). The space and the value are separate operator<< calls, so the output has two spaces between fields. */
-void CShamanRole::Dump(msvc6::OStream &stream)
+void CShamanRole::Dump(io::stream::TextWriter &stream)
 {
     this->CSoldierRole::Dump(stream);    /* 0x45B590 */
     stream << ' ' << 3u << ' ';
@@ -689,7 +690,7 @@ CC_THISCALL game::roles::settlers::CShamanRole *S4R_CShamanRole_Ctor(game::roles
 /* hook entry: 0x459B80 (thiscall, one argument: the stream; ret 4); returns the role */
 CC_THISCALL void *S4R_CShamanRole_Load(game::roles::settlers::CShamanRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CShamanRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CShamanRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -697,7 +698,7 @@ CC_THISCALL void *S4R_CShamanRole_Load(game::roles::settlers::CShamanRole *self,
 /* hook entry: 0x459C60 (thiscall, one argument: the stream; ret 4) */
 CC_THISCALL void S4R_CShamanRole_Dump(game::roles::settlers::CShamanRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

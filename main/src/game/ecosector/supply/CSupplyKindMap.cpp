@@ -13,6 +13,7 @@
 #include "util/GameHeap.hpp"
 #include "game/ecosector/supply/CSupplyKindMap.hpp"
 #include "game/ecosector/supply/SupplyKindMapNil.hpp"
+#include "msvc6/ContainerLock.hpp"
 
 namespace game::ecosector::supply {
 
@@ -300,8 +301,7 @@ SupplyKindNode **CSupplyKindMap::Erase(Node **out, Node *z)
         x = y->right;
     }
 
-    char lock[4];
-    MSVCP60_Lockit_ctor(lock);
+    msvc6::ContainerLock::Enter();
 
     if (y != z) {
         /* 0x48DC61: two children, y (the leftmost of z's right subtree) takes z's place */
@@ -424,7 +424,7 @@ SupplyKindNode **CSupplyKindMap::Erase(Node **out, Node *z)
         x->color = 1;   /* 0x48DFCA */
     }
 
-    MSVCP60_Lockit_dtor(lock);
+    msvc6::ContainerLock::Leave();
     game_delete(z);
     map.size -= 1;
 
@@ -448,8 +448,7 @@ void CSupplyKindMap::InitHeader()
     spare->parent = NULL;
     spare->color = 1;
 
-    char lock[4];
-    MSVCP60_Lockit_ctor(lock);
+    msvc6::ContainerLock::Enter();
     if (SupplyKindMapNil::Node() == NULL) {
         SupplyKindMapNil::Node() = spare;
         spare->left = NULL;
@@ -457,7 +456,7 @@ void CSupplyKindMap::InitHeader()
         spare = NULL;
     }
     SupplyKindMapNil::Refs()++;
-    MSVCP60_Lockit_dtor(lock);
+    msvc6::ContainerLock::Leave();
     if (spare != NULL)
         game_delete(spare);
 
@@ -575,14 +574,13 @@ void CSupplyKindMap::Destroy()
     map.head = NULL;
     map.size = 0;
 
-    char lock[4];
-    MSVCP60_Lockit_ctor(lock);
+    msvc6::ContainerLock::Enter();
     Node *nilToFree = NULL;
     if (--SupplyKindMapNil::Refs() == 0) {
         nilToFree = SupplyKindMapNil::Node();
         SupplyKindMapNil::Node() = NULL;
     }
-    MSVCP60_Lockit_dtor(lock);
+    msvc6::ContainerLock::Leave();
     if (nilToFree != NULL)
         game_delete(nilToFree);
 }

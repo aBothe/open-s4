@@ -6,8 +6,8 @@
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "io/CMapFile.hpp"
-#include "io/stream/CIStringStream.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 
 namespace game::simulation {
@@ -22,21 +22,18 @@ void CPileManager::Load(io::CMapFile &file)
     msvc6::MsvcString text;
     text.Init(reinterpret_cast<const char *>(data));
     msvc6::UnwindGuard freeText([&] { text.Free(); });
-    io::stream::CIStringStream in;
-    const uint32_t oldMask = in.Construct(text);
-    msvc6::UnwindGuard destroyStream([&] { in.Destroy(); });
+    io::stream::TextReader in(text.ptr, text.len);
 
     unsigned version = 0;
-    in.Stream() >> &version;
+    in >> &version;
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
     unsigned count = 0;
-    in.Stream() >> &count;
+    in >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        S4R_PersistenceRegistry_ReadObject(&in.Stream());
+        S4R_PersistenceRegistry_ReadObject(&in);
         ++creations;
     }
-    in.RestoreMask(oldMask);
 }
 
 }

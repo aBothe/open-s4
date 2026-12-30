@@ -196,10 +196,10 @@ void game::roles::buildings::CResidenceBuildingRole::StepAndDraw(game::simulatio
 
 /* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
    then " 1 " and the byte at +0x17C as an int. */
-void CResidenceBuildingRole::Dump(msvc6::OStream &stream)
+void CResidenceBuildingRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)count << (char)(' ');
 }
@@ -446,7 +446,7 @@ CC_THISCALL void S4R_CResidenceBuildingRole_StepAndDraw(game::roles::buildings::
 /* 0x437450 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4B18, the version (must be 1)
    and the count byte, which the original reads as a short and keeps the low byte of. */
-game::roles::buildings::CResidenceBuildingRole *game::roles::buildings::CResidenceBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CResidenceBuildingRole *game::roles::buildings::CResidenceBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -462,14 +462,14 @@ game::roles::buildings::CResidenceBuildingRole *game::roles::buildings::CResiden
 
 game::roles::buildings::CResidenceBuildingRole *CC_THISCALL S4R_CResidenceBuildingRole_ConstructForLoad(game::roles::buildings::CResidenceBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CResidenceBuildingRole *const result = (::new (self) game::roles::buildings::CResidenceBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CResidenceBuildingRole *const result = (::new (self) game::roles::buildings::CResidenceBuildingRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CResidenceBuildingRole_Dump(game::roles::buildings::CResidenceBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CResidenceBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CResidenceBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

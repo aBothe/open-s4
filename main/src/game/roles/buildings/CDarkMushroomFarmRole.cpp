@@ -135,10 +135,10 @@ int CDarkMushroomFarmRole::ReturnConstSlot28()
 
 /* 0x42DC00 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
    then " 1 " and the seven dwords words180 (int each). */
-void game::roles::buildings::CDarkMushroomFarmRole::Dump(msvc6::OStream &stream)
+void game::roles::buildings::CDarkMushroomFarmRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     for (int i = 0; i < 7; i++)
         s << (char)(' ') << (int)words180[i] << (char)(' ');
@@ -165,7 +165,7 @@ CC_THISCALL void S4R_CDarkMushroomFarmRole_Slot3(game::roles::buildings::CDarkMu
 
 CC_THISCALL void S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream)
 {
-    self->game::roles::buildings::CDarkMushroomFarmRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CDarkMushroomFarmRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -573,7 +573,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::CounterEventSlot30(game::sim
 
 /* 0x42DB10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CDarkMushroomFarmRole.hpp). The
    base load IBuildingRole::LoadFromStream runs first; its unwind action is the base vptr store (0x41D840). */
-game::roles::buildings::CDarkMushroomFarmRole *game::roles::buildings::CDarkMushroomFarmRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CDarkMushroomFarmRole *game::roles::buildings::CDarkMushroomFarmRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -589,7 +589,7 @@ game::roles::buildings::CDarkMushroomFarmRole *game::roles::buildings::CDarkMush
 
 game::roles::buildings::CDarkMushroomFarmRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ConstructForLoad(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream)
 {
-    game::roles::buildings::CDarkMushroomFarmRole *result = (::new (self) game::roles::buildings::CDarkMushroomFarmRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CDarkMushroomFarmRole *result = (::new (self) game::roles::buildings::CDarkMushroomFarmRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

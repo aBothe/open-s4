@@ -10,7 +10,8 @@
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/roles/IPileRole.hpp"
 
 /* CDeliverPileRole.cpp */
@@ -28,14 +29,14 @@ public:
 
     /* 0x419850 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, run on the object the factory's stream case
        placed. IPileRole::LoadBase (0x41BE40) first, then the version (must be 1). */
-    CDeliverPileRole *ConstructForLoad(msvc6::IStream &stream);
+    CDeliverPileRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x4198D0 (thiscall, no arguments; ret 0): slot 0, the role's type id (the global at 0x62772C) */
     int TypeId() override;
 
     /* 0x419910 (thiscall, one argument: the stream; ret 4; slot 1): the save. The interface's dump (0x41BE90) runs first, then the text
        " 1 " (a space, the value 1, a space). */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x419A20 (thiscall, two arguments: the pile, an unused int; ret 8): slot 2. The pile's word at +0x52 is an object id; when that object
        of CObjectList is a building (kind 8), the building's method 0x420300 runs with the pile's slot 15 value. */

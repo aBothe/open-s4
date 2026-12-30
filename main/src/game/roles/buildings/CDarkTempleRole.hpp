@@ -63,7 +63,7 @@ public:
 
     /* 0x42E9A0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; the unwind action of the rest (state 0) is the base vptr store (0x41D840). See the .cpp */
-    CDarkTempleRole *ConstructForLoad(msvc6::IStream &stream);
+    CDarkTempleRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x42E7D0 (thiscall, no arguments; ret 0; returns this): the constructor of a new dark temple (the base 0x428D10, the vptr 0x5C540C,
        the mode byte 0 and the vector pointers, then the one-time index and entry tables; CDarkTempleRole_Construct.cpp) */
@@ -72,7 +72,7 @@ public:
     /* 0x42EAF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x429070, IBuildingRole::Dump),
        then " 1 ", the six counters (+0x180), the fields +0x198, +0x19C and +0x1A0 (ints), the count of the int vector at +0x1A8
        (unsigned; 0 when the vector is null) and each of its ints. */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x42F540 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) override;

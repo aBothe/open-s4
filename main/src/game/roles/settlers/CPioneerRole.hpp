@@ -28,7 +28,7 @@ public:
     {
         return static_cast<int>(this->CPioneerRole::ReturnGlobal629FC4());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CPioneerRole::Dump(stream);
     } /* 1 */
@@ -84,7 +84,7 @@ public:
        sentinel at +0x44, the dword +0x48 = 0, the vtable 0x5C7CB0, the version 1 check (settler exception), the ints +0x30
        to +0x3C, the entries via ReadEntityObject and EntityTaskList::PushBack (the list counts them), queueSkipCount.
        The EH cleanup frame of the original (0x5B35E3) is not rebuilt. */
-    CPioneerRole &Load(msvc6::IStream &stream);
+    CPioneerRole &Load(io::stream::TextReader &stream);
 
     /* 0x450E40 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
        0x450E60 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
@@ -147,7 +147,7 @@ public:
     /* 0x4510F0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x452D30
        (ISelectableSettlerRole::Dump, called directly), then the ints +0x30 to +0x3C, the queue's size, each queue entry's
        dump and the index of the owner's cursor (see the .cpp) */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* the base class ends at 0x30 (its size is padded to the int alignment) */
     int      workPlaceX;    /* +0x30: the x of the work place (0x11 event) */

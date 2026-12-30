@@ -8,7 +8,7 @@
 #define S4R_IO_STREAM_STREAMBLOCKREADERS_SWEEP12_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "msvc6_string.h"
 
 namespace io {
@@ -22,12 +22,12 @@ void ReadThroughMemStream(void *reader, uint8_t *buffer, uint32_t bufferSize);
 void ReadCountedBlock(void *reader, uint8_t **outData, uint32_t *outSize);
 
 /* the quoted string of the stream, copied into result; the result is returned (hidden out pointer in the original's frame) */
-msvc6::MsvcString *ReadQuotedStringValue(msvc6::MsvcString *result, msvc6::IStream *stream);
+msvc6::MsvcString *ReadQuotedStringValue(msvc6::MsvcString *result, io::stream::TextReader *stream);
 
 /* hook thunks (cdecl, plain ret) */
 void CC_CDECL S4R_ReadThroughMemStream(void *reader, uint8_t *buffer, uint32_t bufferSize); /* 0x408480 */
 void CC_CDECL S4R_ReadCountedBlock(void *reader, uint8_t **outData, uint32_t *outSize);    /* 0x4084F0 */
-msvc6::MsvcString *CC_CDECL S4R_ReadQuotedStringValue(msvc6::MsvcString *result, msvc6::IStream *stream); /* 0x408D40 */
+msvc6::MsvcString *CC_CDECL S4R_ReadQuotedStringValue(msvc6::MsvcString *result, io::stream::TextReader *stream); /* 0x408D40 */
 
 }
 }

@@ -9,7 +9,6 @@
 #include "msvc6_string.h"
 #include "msvc6_runtime.hpp"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 #include "BBSupportImports.h"
 #include "UnwindGuard.hpp"
 #include "engine/IGfxEngine.hpp"

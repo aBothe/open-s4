@@ -54,7 +54,7 @@ ISelectableSettlerRole *ISelectableSettlerRole::Construct()
    0x5C80DC, a dword that the original reads into a stack slot and never uses, and the word at +0x2C. The original's
    EH frame (state -1, handler 0x5B3668) has no cleanup of its own, so it is not reproduced: an exception passes through
    as it does without it. */
-ISelectableSettlerRole &ISelectableSettlerRole::Load(msvc6::IStream &stream)
+ISelectableSettlerRole &ISelectableSettlerRole::Load(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
     unsigned discarded = 0;
@@ -162,7 +162,7 @@ void ISelectableSettlerRole::ResetBaseVtable()
 
 /* 0x452D30 (thiscall, one argument: the stream; ret 4). The base dump 0x458920 runs first with this (ecx is still the
    object), then ' ', 1 (unsigned), ' ', ' ', the flag word (16 bits), ' '. */
-void ISelectableSettlerRole::Dump(msvc6::OStream &stream)
+void ISelectableSettlerRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
@@ -190,7 +190,7 @@ CC_THISCALL game::roles::ISelectableSettlerRole *S4R_ISelectableSettlerRole_Cons
 /* hook entry: 0x452CC0 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_ISelectableSettlerRole_Load(game::roles::ISelectableSettlerRole *self, void *stream)
 {
-    self->Load(*(msvc6::IStream *)stream);
+    self->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -279,6 +279,6 @@ CC_THISCALL game::roles::ISelectableSettlerRole *S4R_ISelectableSettlerRole_Scal
 /* hook entry: 0x452D30 (thiscall, one argument: the stream; ret 4) */
 CC_THISCALL void S4R_ISelectableSettlerRole_Dump(game::roles::ISelectableSettlerRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

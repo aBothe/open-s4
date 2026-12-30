@@ -9,7 +9,8 @@
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
@@ -53,11 +54,11 @@ public:
 
     /* 0x438990 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1, then
        the byte at +0x17C as an int, each written between the stream's spaces (" 1 " and then " " the byte " ") */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
     /* 0x438900 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C4EB4, the
        version (must be 1) and searchCooldown (read as a short, the low byte kept). */
-    CSimpleBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+    CSimpleBuildingRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x425590 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293D8) */
     int TypeId() override;

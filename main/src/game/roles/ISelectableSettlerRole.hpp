@@ -24,7 +24,7 @@ public:
     explicit ISelectableSettlerRole(Created) { Construct(); }
 
     /* the slots that differ from ISettlerRole's (0x5C80DC in the original) */
-    void VirtualDump(msvc6::OStream &stream) override { this->ISelectableSettlerRole::Dump(stream); }          /* 1 */
+    void VirtualDump(io::stream::TextWriter &stream) override { this->ISelectableSettlerRole::Dump(stream); }          /* 1 */
     void VirtualSetWord20(uint32_t word) override { this->ISelectableSettlerRole::SetWord20(static_cast<uint16_t>(word)); } /* 12 */
     int VirtualAdjustValue(int value) override { return this->ISelectableSettlerRole::AdjustForGoal(value); } /* 17 */
     uint32_t VirtualFlags() override { return this->ISelectableSettlerRole::Flags(); }                        /* 23 */
@@ -42,11 +42,11 @@ public:
     /* 0x452CC0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor of the selectable roles.
        The base load ISettlerRole::Load (0x458710) first, then the vtable 0x5C80DC, a dword that the original reads and
        does not use, and the word +0x2C. */
-    ISelectableSettlerRole &Load(msvc6::IStream &stream);
+    ISelectableSettlerRole &Load(io::stream::TextReader &stream);
 
     /* 0x452D30 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, not rebuilt) first, then ' ' 1 ' ' and ' ' the flag word (+0x2C, 16 bits) ' '. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x444A90 (thiscall, one argument: the word; ret 4): virtual slot 12 of the interface, sets the word at +0x20
        (the target object's id, see ISettlerRole::targetId) */

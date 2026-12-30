@@ -18,7 +18,7 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 int CMushroom::SaveClassId() { return ClassWord(); }
-void CMushroom::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CMushroom::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 DrawRecord *CMushroom::UpdateImage() { return StepAndDraw(); }
 unsigned CMushroom::ApplyHealing(int amount) { return static_cast<unsigned>(ReturnOne(amount)); }
 void CMushroom::ApplyDamage(int amount) { AdvanceFrames(amount); }
@@ -98,7 +98,7 @@ CC_THISCALL game::simulation::CMushroom *S4R_CMushroom_ConstructPlaced(game::sim
 /* 0x411570 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the mirror of CPlant::ConstructForLoad
    (CPlant.cpp). The interface's load runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1;
    else ThrowInvalidEntityVersion), the bool at +0x48, the shorts at +0x49 and +0x4A and the dword at +0x4C. */
-game::simulation::CMushroom::CMushroom(msvc6::IStream &stream)
+game::simulation::CMushroom::CMushroom(io::stream::TextReader &stream)
     : SequencedDecoObject(stream)
 {
     unsigned version = 0;
@@ -119,7 +119,7 @@ game::simulation::CMushroom::CMushroom(msvc6::IStream &stream)
 
 game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ConstructForLoad(game::simulation::CMushroom *self, void *stream)
 {
-    game::simulation::CMushroom *result = ::new (static_cast<void *>(self)) game::simulation::CMushroom(*(msvc6::IStream *)stream);
+    game::simulation::CMushroom *result = ::new (static_cast<void *>(self)) game::simulation::CMushroom(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -228,11 +228,11 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CMushroom_StepAndDraw(game::simula
 
 /* 0x411630 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CMushroom.hpp). The dword at +0x4C is
    read as a dword: the decorative lastTick and the two bytes after it. */
-void game::simulation::CMushroom::Dump(msvc6::OStream &os)
+void game::simulation::CMushroom::Dump(io::stream::TextWriter &os)
 {
     this->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(this->playingForward); os << ' ';
+    os << ' '; os.PutBoolByte(this->playingForward); os << ' ';
     os << ' '; os << static_cast<int>(this->stage); os << ' ';
     os << ' '; os << static_cast<int>(this->frameCount); os << ' ';
     os << ' '; os << growthCounter; os << ' ';
@@ -240,6 +240,6 @@ void game::simulation::CMushroom::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CMushroom_Dump(game::simulation::CMushroom *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

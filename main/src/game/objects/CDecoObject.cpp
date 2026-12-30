@@ -5,7 +5,8 @@
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "resources/CGfxManager.hpp"
@@ -16,7 +17,7 @@ using game::simulation::DecoKind;
 namespace game::simulation {
 
 int CDecoObject::SaveClassId() { return ClassWord(); }
-void CDecoObject::WriteSaveRecord(msvc6::OStream &stream) { Save(stream); }
+void CDecoObject::WriteSaveRecord(io::stream::TextWriter &stream) { Save(stream); }
 DrawRecord *CDecoObject::UpdateImage() { return StepAndDraw(); }
 unsigned CDecoObject::ApplyHealing(int amount) { return static_cast<unsigned>(ReturnOneArg(amount)); }
 void CDecoObject::ApplyDamage(int amount) { NoOpArg(amount); }
@@ -110,7 +111,7 @@ CDecoObject::CDecoObject(int x, int y, int objectType, int id, int startFrame, i
 }
 
 /* 0x40DB70. A bad version throws; IDecoObject's destructor (0x40D800, the original's unwind action) then runs. */
-CDecoObject::CDecoObject(msvc6::IStream &stream) : SequencedDecoObject(stream)
+CDecoObject::CDecoObject(io::stream::TextReader &stream) : SequencedDecoObject(stream)
 {
     unsigned version = 0;
     stream >> (&version);
@@ -125,7 +126,7 @@ CDecoObject::CDecoObject(msvc6::IStream &stream) : SequencedDecoObject(stream)
 }
 
 /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object (see CDecoObject.hpp) */
-void CDecoObject::Save(msvc6::OStream &stream)
+void CDecoObject::Save(io::stream::TextWriter &stream)
 {
     SaveInterface(stream);
 
@@ -164,8 +165,8 @@ game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleti
         game_delete(self);
     return self;
 }
-void CC_THISCALL S4R_CDecoObject_SaveInterface(game::simulation::CDecoObject *self, void *stream) { self->SaveInterface(*(msvc6::OStream *)stream); }
-void CC_THISCALL S4R_CDecoObject_Save(game::simulation::CDecoObject *self, void *stream) { self->Save(*(msvc6::OStream *)stream); }
+void CC_THISCALL S4R_CDecoObject_SaveInterface(game::simulation::CDecoObject *self, void *stream) { self->SaveInterface(*(io::stream::TextWriter *)stream); }
+void CC_THISCALL S4R_CDecoObject_Save(game::simulation::CDecoObject *self, void *stream) { self->Save(*(io::stream::TextWriter *)stream); }
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::simulation::CDecoObject *self, const uint8_t *record, int id, int x, int y)
 {
     ::new (static_cast<void *>(self)) game::simulation::IDecoObject(record, id, x, y);
@@ -173,11 +174,11 @@ game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(ga
 }
 void CC_THISCALL S4R_CDecoObject_Load(game::simulation::CDecoObject *self, void *stream)
 {
-    ::new (static_cast<void *>(self)) game::simulation::CDecoObject(*(msvc6::IStream *)stream);
+    ::new (static_cast<void *>(self)) game::simulation::CDecoObject(*(io::stream::TextReader *)stream);
 }
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::simulation::CDecoObject *self, void *stream)
 {
-    ::new (static_cast<void *>(self)) game::simulation::IDecoObject(*(msvc6::IStream *)stream);
+    ::new (static_cast<void *>(self)) game::simulation::IDecoObject(*(io::stream::TextReader *)stream);
     return self;
 }
 int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::simulation::CDecoObject *self, int first) { return self->LookupWord0C((uint8_t)first != 0); }

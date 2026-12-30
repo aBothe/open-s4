@@ -105,14 +105,14 @@ int CCastleRole::Slot27(int size)
 }
 
 /* 0x42D990 (thiscall, one argument: the stream; ret 4; returns the object) */
-game::roles::buildings::CCastleRole *game::roles::buildings::CCastleRole::ConstructFromStream(msvc6::IStream &stream)
+game::roles::buildings::CCastleRole *game::roles::buildings::CCastleRole::ConstructFromStream(io::stream::TextReader &stream)
 {
     CMilitaryBuildingRole::ConstructForLoad(stream); /* 0x431D70 */
     return this;
 }
 
 /* 0x42D9B0 (thiscall, one argument: the stream; ret 4): the original tail-jumps to the military dump */
-void game::roles::buildings::CCastleRole::Dump(msvc6::OStream &stream)
+void game::roles::buildings::CCastleRole::Dump(io::stream::TextWriter &stream)
 {
     CMilitaryBuildingRole::Dump(stream);
 }
@@ -121,7 +121,7 @@ void game::roles::buildings::CCastleRole::Dump(msvc6::OStream &stream)
 
 CC_THISCALL void S4R_CCastleRole_Dump(game::roles::buildings::CCastleRole *self, void *stream)
 {
-    self->game::roles::buildings::CCastleRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CCastleRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -187,7 +187,7 @@ CC_THISCALL int S4R_CCastleRole_Slot27(game::roles::buildings::CCastleRole *self
 
 CC_THISCALL game::roles::buildings::CCastleRole *S4R_CCastleRole_ConstructFromStream(game::roles::buildings::CCastleRole *self, void *stream)
 {
-    auto result = (::new (self) game::roles::buildings::CCastleRole)->ConstructFromStream(*(msvc6::IStream *)stream);
+    auto result = (::new (self) game::roles::buildings::CCastleRole)->ConstructFromStream(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }

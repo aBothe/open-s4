@@ -16,7 +16,8 @@
 #include "game/objects/CCatapult.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/objects/CWheeler.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "UnwindGuard.hpp"
 #include "game/objects/CPile.hpp"
@@ -631,21 +632,21 @@ CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::
 /* 0x463940 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The wheeler record (CWheeler::Write,
    0x46E030, called on this; the original calls that address), then ' ' 1 ' ', then the mixin's byte at +0xC8 (bool), the target
    index at +0xCC and the dword at +0xD0 (ints), each as ' ' value ' '. */
-void game::simulation::CCatapult::Dump(msvc6::OStream &os)
+void game::simulation::CCatapult::Dump(io::stream::TextWriter &os)
 {
     CWheeler::Write(os);
     os << ' ' << 1u << ' ' << ' ';
-    os.OutBoolByte(mixin.loadFromNeighbourPileEnabled) <<' ' << ' ' << static_cast<int>(mixin.targetId) << ' ' << ' ' << static_cast<int>(lastTickD0) << ' ';
+    os.PutBoolByte(mixin.loadFromNeighbourPileEnabled) <<' ' << ' ' << static_cast<int>(mixin.targetId) << ' ' << ' ' << static_cast<int>(lastTickD0) << ' ';
 }
 
 CC_THISCALL void S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 
 /* 0x463850 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see CCatapult.hpp. */
-game::simulation::CCatapult::CCatapult(msvc6::IStream &stream) : CWheeler(stream)   /* 0x46DF80 */
+game::simulation::CCatapult::CCatapult(io::stream::TextReader &stream) : CWheeler(stream)   /* 0x46DF80 */
 {
     mixin.Construct();   /* 0x47B320 */
 
@@ -662,7 +663,7 @@ game::simulation::CCatapult::CCatapult(msvc6::IStream &stream) : CWheeler(stream
 
 }
 
-game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_ConstructForLoad(game::simulation::CCatapult *self, msvc6::IStream *stream)
+game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_ConstructForLoad(game::simulation::CCatapult *self, io::stream::TextReader *stream)
 {
     new (self) game::simulation::CCatapult(*stream);
     S4R_NO_TAIL_JUMP();
@@ -671,7 +672,7 @@ game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_ConstructForLoad(game::si
 
 namespace game::simulation {
 
-void CCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CCatapult::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 void CCatapult::ClearSelectionMarks() { Slot3(); }
 DrawRecord *CCatapult::UpdateImage() { return CCatapult::StepAndDraw(); }
 void CCatapult::ReactToEvent(game::tasks::CEntityEvent *event) { ConvertEventIntoGoal(event); }

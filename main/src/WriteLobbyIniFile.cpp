@@ -25,7 +25,7 @@
  */
 #include "msvc6.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
 #include "Win32Imports.h"
@@ -70,7 +70,7 @@ void AppendText(MsvcString *text, const char *appended)
     const unsigned count     = static_cast<unsigned>(strlen(appended));
     const unsigned newLength = text->len + count;
     if (!(msvc6::MsvcString::npos - text->len > count))
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     if (count == 0 || !text->Grow(newLength, false))
         return;
     __builtin_memcpy(text->ptr + text->len, appended, count);

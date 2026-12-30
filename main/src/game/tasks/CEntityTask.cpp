@@ -24,7 +24,7 @@ void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src)
 /* 0x472E00 (thiscall, ret 4): the base record (0x408740), then ' ' 1 ' ', then the fields, each as ' ' value ' ':
    type, entity, dir, duration, frames, trigger (ints; dir, duration and frames are signed bytes), x and y (signed
    shorts), gfxJob, word10, word12 (uint16), visible and forward (the bool overload, the low byte of the value). */
-void game::tasks::CEntityTask::Write(msvc6::OStream &stream)
+void game::tasks::CEntityTask::Write(io::stream::TextWriter &stream)
 {
     /* 0x408740: the base record */
     stream << ' ';
@@ -43,14 +43,14 @@ void game::tasks::CEntityTask::Write(msvc6::OStream &stream)
     stream << ' ' << static_cast<uint16_t>(gfxJob) << ' ';
     stream << ' ' << static_cast<uint16_t>(word10) << ' ';
     stream << ' ' << static_cast<uint16_t>(word12) << ' ';
-    stream.OutBoolByte(visible);
+    stream.PutBoolByte(visible);
     stream << ' ';
-    stream.OutBoolByte(forward);
+    stream.PutBoolByte(forward);
     stream << ' ';
 }
 
 /* the hook thunk: the callee pops its stream argument (ret 4) */
-void CC_THISCALL S4R_CEntityTask_Write(game::tasks::CEntityTask *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CEntityTask_Write(game::tasks::CEntityTask *self, io::stream::TextWriter *stream)
 {
     self->CEntityTask::Write(*stream);
     S4R_NO_TAIL_JUMP();
@@ -204,7 +204,7 @@ game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_CopyRecordsBackward_46B430(co
 namespace game::tasks {
 
 /* 0x472CE0 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one task record (see the header) */
-CEntityTask *CEntityTask::Read(msvc6::IStream &stream)
+CEntityTask *CEntityTask::Read(io::stream::TextReader &stream)
 {
     unsigned version = 0;
     stream >> &version;
@@ -239,7 +239,7 @@ CEntityTask *CEntityTask::Read(msvc6::IStream &stream)
 
 } /* namespace game::tasks */
 
-game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_Read(game::tasks::CEntityTask *self, msvc6::IStream *stream)
+game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_Read(game::tasks::CEntityTask *self, io::stream::TextReader *stream)
 {
     ::new (static_cast<void *>(self)) game::tasks::CEntityTask; /* the fields are read below */
     game::tasks::CEntityTask *r = self->Read(*stream);

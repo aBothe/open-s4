@@ -35,7 +35,7 @@ public:
     {
         return static_cast<int>(this->CGeologistRole::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CGeologistRole::Dump(stream);
     } /* 1 */
@@ -82,7 +82,7 @@ public:
        ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list
        sentinel, the vtable 0x5C7424, the version 1 check (settler exception), the entries via ReadEntityObject and
        EntityTaskList::PushBack, queueSkipCount, and the ints +0x3C to +0x4C (not +0x50, which only BeginWalk sets). */
-    CGeologistRole &Load(msvc6::IStream &stream);
+    CGeologistRole &Load(io::stream::TextReader &stream);
 
     /* 0x44C950 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629B9C) */
     int TypeId();
@@ -155,7 +155,7 @@ public:
     /* 0x44CBD0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x452D30
        (ISelectableSettlerRole::Dump, called directly), then the queue's size, each queue entry's dump (slot 1), the index of
        the owner's cursor in the queue (see the .cpp), and the ints +0x3C to +0x4C */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* the word at +0x2C (the walk's byte2C and byte2D together) */
     uint16_t &Word2C();

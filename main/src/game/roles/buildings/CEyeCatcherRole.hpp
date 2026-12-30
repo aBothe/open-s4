@@ -64,7 +64,7 @@ public:
     /* the vtable of the class (RTTI CEyeCatcherRole); the load constructor stores it */
     /* 0x42F970 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) first, then the vptr and the version (must be 1). */
-    CEyeCatcherRole *ConstructForLoad(msvc6::IStream &stream);
+    CEyeCatcherRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x425930 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA8) */
     int TypeId() override;
@@ -99,7 +99,7 @@ public:
 
     /* 0x42F9F0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump), then
        " 1 " (the constant 1 as an unsigned) */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x425960 (thiscall, two arguments; ret 8): virtual slot 23, empty */
     void NoOpSlot23(int a, int b);

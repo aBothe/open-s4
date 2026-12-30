@@ -7,7 +7,8 @@
 #define S4R_CBUILDINGSUPPLYPRIORITY_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6_map.h"
 #include "game/persistence/CPersistence.hpp"
 #include "game/persistence/PersistenceMapNil.hpp"
@@ -27,7 +28,7 @@ public:
        empty table, the vtable, then: an unsigned long (not used), the version (must be 1; else the invalid-map exception),
        the number of buildings and per building its kind, the number of goods and that many pairs of good and priority
        (all int). The row of a building that is in the table already is replaced. */
-    explicit CBuildingSupplyPriority(msvc6::IStream &stream);
+    explicit CBuildingSupplyPriority(io::stream::TextReader &stream);
     /* 0x497DA0 (thiscall, no arguments; ret 0): the destructor: the table's destructor on the map at +4. The original
        also calls begin() (0x48C9B0) after the full clear and drops the result. Not a vtable slot. */
     ~CBuildingSupplyPriority();
@@ -35,7 +36,7 @@ public:
     uint32_t StampValue() const override;
     /* 0x488630 (thiscall, one argument: the stream; ret 4; virtual slot 1): the table, one line of numbers.
        See CBuildingSupplyPriority_Dump.cpp. */
-    void Save(msvc6::OStream &stream) override;
+    void Save(io::stream::TextWriter &stream) override;
     /* 0x48C350 (thiscall, no arguments; ret 0) and 0x48C360 (the same code): the address of
        the map's header pointer, `map.head` (+8 of the object, the Tree's _Head field; see CPersistence.hpp). Nothing is read. */
     void *MapHeadAddress();
@@ -85,7 +86,7 @@ game::ecosector::supply::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSuppl
 
 /* 0x4882D0 hook entry (thiscall, ret 4; returns this) */
 game::ecosector::supply::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_ConstructForLoad(
-    game::ecosector::supply::CBuildingSupplyPriority *self, msvc6::IStream *stream);
+    game::ecosector::supply::CBuildingSupplyPriority *self, io::stream::TextReader *stream);
 
 /* the tribe initializers (fastcall: the object in ECX, no other arguments; the original is thiscall with ret 0) */
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x4892A0 */

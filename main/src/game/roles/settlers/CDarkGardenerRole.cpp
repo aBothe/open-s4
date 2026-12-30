@@ -23,7 +23,8 @@
 #include "game/EntityAction.hpp"
 #include "game/objects/ObjectFlags.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 
@@ -540,7 +541,7 @@ namespace {
 
 /* the tasks of a queue, as the dump walks them (0x446A10, 0x44B880): each node's record gets its slot 1 (the dump) with the
    stream, in list order; the head is the list's sentinel */
-void DumpQueueTasks(game::tasks::EntityTaskNode *head, msvc6::OStream &stream)
+void DumpQueueTasks(game::tasks::EntityTaskNode *head, io::stream::TextWriter &stream)
 {
     for (game::tasks::EntityTaskNode *node = head->next; node != head; node = node->next) {
         node->record.Write(stream);
@@ -571,7 +572,7 @@ int DumpTaskIndex(game::tasks::EntityTaskNode *head, unsigned count, uint16_t ob
 /* 0x446A10 (thiscall, one argument: the stream; ret 4; virtual slot 1). The base dump runs first; then the fields, each as
    ' ' value ' ': 1 (unsigned), the queue count (+0x34, unsigned), the queue's tasks, the index (int), and the dwords +0x38,
    +0x3C, +0x40, +0x44, +0x48 and +0x4C (int). */
-void game::roles::settlers::CDarkGardenerRole::Dump(msvc6::OStream &stream)
+void game::roles::settlers::CDarkGardenerRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
@@ -590,7 +591,7 @@ void game::roles::settlers::CDarkGardenerRole::Dump(msvc6::OStream &stream)
 
 void CC_THISCALL S4R_CDarkGardenerRole_Dump(game::roles::settlers::CDarkGardenerRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -611,7 +612,7 @@ bool CC_STDCALL S4R_CDarkGardenerRole_ProbeCell(int x, int y, uint8_t flag)
    7. queueSkipCount (the byte +0x0C, a 16-bit value: its low byte).
    8. The ints +0x38, +0x3C, +0x40, +0x44, +0x48 and +0x4C.
    The EH frame of the original is partly reproduced (the two guards above). */
-game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
     byte2C = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: the stale stream slot (BUGS.md row 140) */
@@ -665,7 +666,7 @@ void CC_THISCALL S4R_CDarkGardenerRole_DestroyBody(game::roles::settlers::CDarkG
 /* 0x4468C0 (thiscall, one argument: the stream; ret 4; returns this): thunk to CDarkGardenerRole::ConstructForLoad */
 game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ConstructForLoad(game::roles::settlers::CDarkGardenerRole *self, void *stream)
 {
-    game::roles::settlers::CDarkGardenerRole *result = (::new (self) game::roles::settlers::CDarkGardenerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CDarkGardenerRole *result = (::new (self) game::roles::settlers::CDarkGardenerRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

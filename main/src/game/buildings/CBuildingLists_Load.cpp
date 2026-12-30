@@ -6,8 +6,8 @@
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "io/CMapFile.hpp"
-#include "io/stream/CIStringStream.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 
 namespace {
@@ -31,47 +31,44 @@ void CBuildingLists::Load(io::CMapFile &file)
     msvc6::MsvcString text;
     text.Init(reinterpret_cast<const char *>(data));
     msvc6::UnwindGuard freeText([&] { text.Free(); });
-    io::stream::CIStringStream in;
-    const uint32_t oldMask = in.Construct(text);
-    msvc6::UnwindGuard destroyStream([&] { in.Destroy(); });
+    io::stream::TextReader in(text.ptr, text.len);
 
     unsigned version; /* the stream writes it */
-    in.Stream() >> &version;
+    in >> &version;
     if (version != 1 && version != 2)
         game::persistence::ThrowInvalidEntityVersion();
 
     if (version == 2) {
         for (int player = 0; player < kPlayers; ++player) {
-            in.Stream() >> &manakopterHallTime[player];
-            in.Stream() >> &manakopterHallCount[player];
+            in >> &manakopterHallTime[player];
+            in >> &manakopterHallCount[player];
             for (int hall = 0; hall < kHallsPerPlayer; ++hall)
-                in.Stream() >> reinterpret_cast<int *>(&manakopterHalls[player][hall]);
+                in >> reinterpret_cast<int *>(&manakopterHalls[player][hall]);
         }
     }
 
-    in.Stream() >> &buildingCount;
+    in >> &buildingCount;
     for (int player = 0; player < kPlayers; ++player)
         for (int kind = 0; kind < kBuildingTypes; ++kind)
-            in.Stream() >> reinterpret_cast<unsigned *>(&first[player][kind]);
+            in >> reinterpret_cast<unsigned *>(&first[player][kind]);
     for (int player = 0; player < kPlayers; ++player)
         for (int kind = 0; kind < kBuildingTypes; ++kind) {
-            in.Stream() >> reinterpret_cast<unsigned *>(&counts[player][kind].underConstruction);
-            in.Stream() >> reinterpret_cast<unsigned *>(&counts[player][kind].finished);
+            in >> reinterpret_cast<unsigned *>(&counts[player][kind].underConstruction);
+            in >> reinterpret_cast<unsigned *>(&counts[player][kind].finished);
         }
     for (int player = 0; player < kPlayers; ++player)
         for (int kind = 0; kind < kBuildingTypes; ++kind)
-            in.Stream() >> reinterpret_cast<int *>(&cursor[player][kind]);
+            in >> reinterpret_cast<int *>(&cursor[player][kind]);
 
     unsigned count = 0;
-    in.Stream() >> &count;
+    in >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        void *const building = S4R_PersistenceRegistry_ReadObject(&in.Stream());
+        void *const building = S4R_PersistenceRegistry_ReadObject(&in);
         if (building != nullptr) {
             void *const *const vtable = *static_cast<void *const *const *>(building);
             reinterpret_cast<BuildingRefreshFn>(vtable[kRefreshSlot])(building);
         }
     }
-    in.RestoreMask(oldMask);
 
     /* chunk 0xB6: two header bytes, then the scratch grids and the site grids. The original does not check for a missing
        chunk. */

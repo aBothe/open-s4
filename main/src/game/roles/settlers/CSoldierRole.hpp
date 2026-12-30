@@ -46,7 +46,7 @@ public:
     {
         return static_cast<int>(this->CSoldierRole::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CSoldierRole::Dump(stream);
     } /* 1 */
@@ -136,13 +136,13 @@ public:
     /* 0x45B350 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Versions 1 and 2
        (a version of 0 or 3 or more throws, ThrowSettlerLoadError). The entity list at +0x58 (count +0x5C) is filled as in
        CThiefRole::Load. See the .cpp for the two version tails. */
-    CSoldierRole &Load(msvc6::IStream &stream);
+    CSoldierRole &Load(io::stream::TextReader &stream);
 
     /* 0x45B590 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump ISelectableSettlerRole::Dump
        (0x452D30) first, then ' ' 2 ' ', the mixin's target (int), the mixin's flags (unsigned), the queue's count (unsigned),
        then each queue entry through its record's virtual slot 1, then the count of entries before the goal's queue stop (or 0),
        then ' ' (pendingJob != 0 ? 1 : 0) ' ', attackCharges (int) and lastRechargeTick (unsigned). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x45B2B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the primary vtable, the scalar deleting
        destructor. Its body DestructorBody (0x45B2D0: it frees the entity list at +0x58 and stores the vtables) runs first; the

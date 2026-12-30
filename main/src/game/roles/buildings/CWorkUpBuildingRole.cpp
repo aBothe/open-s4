@@ -13,7 +13,8 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
@@ -513,7 +514,7 @@ static uint32_t WorkUpListCount(const uint16_t *begin, const uint16_t *end)
 }
 
 /* 0x443F40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header) */
-void game::roles::buildings::CWorkUpBuildingRole::Dump(msvc6::OStream &os)
+void game::roles::buildings::CWorkUpBuildingRole::Dump(io::stream::TextWriter &os)
 {
     game::roles::IBuildingRole::Dump(os);
     os << ' '; os << 2u; os << ' ';
@@ -528,7 +529,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CWorkUpBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CWorkUpBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -537,7 +538,7 @@ void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBui
    unwind action frees the vector, 0x41E3C0). The allocator byte is set from an uninitialized argument byte in the original; it is never
    read, so 0 is stored. Then the vptr 0x5C4E30 and the version: 1 (the byte +0x17C is 0) or 2 (a short, its low byte at +0x17C); any
    other version throws the invalid-map exception. The word +0x17E, the count and that many words (each appended to the vector). */
-game::roles::buildings::CWorkUpBuildingRole *game::roles::buildings::CWorkUpBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CWorkUpBuildingRole *game::roles::buildings::CWorkUpBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -579,7 +580,7 @@ game::roles::buildings::CWorkUpBuildingRole *game::roles::buildings::CWorkUpBuil
 
 CC_THISCALL game::roles::buildings::CWorkUpBuildingRole *S4R_CWorkUpBuildingRole_ConstructForLoad(game::roles::buildings::CWorkUpBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CWorkUpBuildingRole *result = (::new (self) game::roles::buildings::CWorkUpBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CWorkUpBuildingRole *result = (::new (self) game::roles::buildings::CWorkUpBuildingRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

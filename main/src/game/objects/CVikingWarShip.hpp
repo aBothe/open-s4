@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class IStream; class OStream; }
+namespace io::stream { class TextReader; class TextWriter; }
 
 #include "game/objects/CWarShip.hpp"
 namespace game::simulation {
@@ -17,11 +17,11 @@ public:
     /* The constructors, 0x46D950 and 0x46D9F0: the base constructor, then the kind's vtable 0x5CB448 (and the mixin's
        0x5CB430); the destructor is the base's. */
     CVikingWarShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
-    explicit CVikingWarShip(msvc6::IStream &stream);
+    explicit CVikingWarShip(io::stream::TextReader &stream);
 
     /* what this kind changes of the base's table */
     int SaveClassId() override;                                   /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1 */
     void VirtualAddByte6B(uint32_t amount) override;              /* 39: 0x46D9B0 */
     uint32_t VirtualHasByte6B() override;                          /* 51: 0x46DAB0 */
     uint32_t VirtualReadByte6B() override;                         /* 52 */
@@ -31,7 +31,7 @@ public:
        constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
        kind's vtable 0x005CB448 goes to +0 and the mixin vtable 0x005CB430 to +0xA8. */
     /* 0x46DA80 (thiscall, one stack argument: the stream; ret 4; virtual slot 1): CWarShip::SaveKindRecord. */
-    void Save(msvc6::OStream &stream);
+    void Save(io::stream::TextWriter &stream);
     /* 0x46D9A0 (thiscall, no arguments; ret 0; virtual slot 0 of CVikingWarShip 0x5CB448): returns the dword at 0x62C514 (the
        Viking kind's constant; the name is a guess) */
     /* 0x46D9F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Viking kind. See
@@ -63,7 +63,7 @@ void CC_THISCALL S4R_CVikingWarShip_NoOpArg(game::simulation::CVikingWarShip *se
 uint32_t CC_THISCALL S4R_CVikingWarShip_CompareOwnerStat(game::simulation::CVikingWarShip *self); /* 0x46DAB0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CVikingWarShip_OwnerStatShare(game::simulation::CVikingWarShip *self); /* 0x46DAE0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CVikingWarShip_OwnerStatValue(game::simulation::CVikingWarShip *self); /* 0x46DB10 (thiscall, ret 0) */
-void CC_THISCALL S4R_CVikingWarShip_Save(game::simulation::CVikingWarShip *self, msvc6::OStream *stream); /* 0x46DA80 (thiscall, ret 4) */
+void CC_THISCALL S4R_CVikingWarShip_Save(game::simulation::CVikingWarShip *self, io::stream::TextWriter *stream); /* 0x46DA80 (thiscall, ret 4) */
 
 game::simulation::CVikingWarShip *CC_THISCALL S4R_CVikingWarShip_Construct(game::simulation::CVikingWarShip *self, int32_t x, uint32_t y, uint32_t player, uint32_t id,
                                  uint32_t type, uint32_t heading, uint32_t finished); /* 0x0046D950 (thiscall, ret 0x1C) */

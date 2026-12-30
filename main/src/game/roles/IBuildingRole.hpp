@@ -23,7 +23,8 @@
 #define S4R_IBUILDINGROLE_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 
@@ -87,7 +88,7 @@ public:
     /* the virtual slots, in the original's vtable order */
     virtual int TypeId() = 0;                                                  /* slot 0: the class's type id */
     /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump of the role's fields to the stream */
-    virtual void Dump(msvc6::OStream &stream);
+    virtual void Dump(io::stream::TextWriter &stream);
     virtual ~IBuildingRole();                                                  /* slot 2 */
     virtual void RunStep(game::simulation::CBuilding *building) = 0;           /* slot 3: the logic step */
     /* 0x429E00 (thiscall, one argument: the building; ret 4): virtual slot 4, the base step of all the building roles.
@@ -145,7 +146,7 @@ public:
 
     /* 0x428D70 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor of the base role. It reads
        the version (4) and the fields in the order of Dump. Writes the dword at +0x178 (past this class; see the .cpp). */
-    IBuildingRole *LoadFromStream(msvc6::IStream &stream);
+    IBuildingRole *LoadFromStream(io::stream::TextReader &stream);
 
     /* 0x42A630 (thiscall, one argument, unused; ret 4): virtual slot 20, the init. Sets active = 1, flag05 = 0 and targetId = 0,
        calls RegisterForLogicUpdate(1) on the object of ownerId, then hasTarget = 0. */

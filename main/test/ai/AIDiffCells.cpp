@@ -12,6 +12,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceDerived.hpp"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "util/CRandom.hpp"

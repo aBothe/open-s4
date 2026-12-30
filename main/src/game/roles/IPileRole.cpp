@@ -2,7 +2,8 @@
    (slot 6), 0x41BFB0 (slot 9, Attach), 0x41C020 (slot 14), 0x41BFE0 (slot 15), 0x419400 (slot 18), 0x419410 (slot 19, the destructor),
    0x41BE90 (slot 1, Dump), 0x41BE40 (LoadBase) and the no-op slots 7, 8, 10, 11, 12, 13, 16, 17 (0x4193A0, 0x4193B0 in the classes). */
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -17,7 +18,7 @@ namespace roles {
 
 /* 0x41BE90 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The shared stamp (0x408740) is called by address,
    as this object is not an ObjectBase in the compiler's view; then ' ' 1 ' ', then ' ' and the word at +0x04 as an unsigned short, ' '. */
-void IPileRole::Dump(msvc6::OStream &os)
+void IPileRole::Dump(io::stream::TextWriter &os)
 {
     S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(this), &os); /* 0x408740: the stamp */
     os << ' '; os << 1u; os << ' ';
@@ -154,7 +155,7 @@ uint8_t IPileRole::Slot18(game::simulation::CPile *pile, uint32_t value)
 
 /* 0x41BE40 (thiscall, one argument: the stream; ret 4; returns this): the base part of the load. The version (an unsigned int, must be
    1; else the invalid-map exception), then the word at +0x04 as an unsigned short. */
-IPileRole *IPileRole::LoadBase(msvc6::IStream &stream)
+IPileRole *IPileRole::LoadBase(io::stream::TextReader &stream)
 {
     unsigned version = 0;
     stream >> (&version);
@@ -203,13 +204,13 @@ CC_THISCALL game::roles::IPileRole *S4R_IPileRole_ScalarDeleting(game::roles::IP
 
 CC_THISCALL void S4R_IPileRole_Dump(game::roles::IPileRole *self, void *stream)
 {
-    self->game::roles::IPileRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::IPileRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::IPileRole *S4R_IPileRole_LoadBase(game::roles::IPileRole *self, void *stream)
 {
-    game::roles::IPileRole *result = self->LoadBase(*(msvc6::IStream *)stream);
+    game::roles::IPileRole *result = self->LoadBase(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

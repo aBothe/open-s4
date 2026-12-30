@@ -9,7 +9,7 @@
 #include "game/objects/CShip.hpp"
 #include "game/objects/CWarShipMixin.hpp"
 
-namespace msvc6 { class IStream; class OStream; }
+namespace io::stream { class TextReader; class TextWriter; }
 
 namespace game::simulation {
 
@@ -17,12 +17,12 @@ class CWarShip : public CShip {
 public:
     /* The constructors, 0x46CE80 and 0x46CF80; the destructor body (0x46CF60) is only the ship's. */
     CWarShip(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
-    explicit CWarShip(msvc6::IStream &stream);
+    explicit CWarShip(io::stream::TextReader &stream);
     static void operator delete(void *block); /* 0x46D170: the pool */
 
     /* The virtual table 0x5CB250: what it changes of CShip's, then slot 55. */
     int SaveClassId() override;                                   /* 0: 0x46CF20 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x46D060 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1: 0x46D060 */
     DrawRecord *UpdateImage() override;                            /* 5: 0x46D290 */
     void ReactToEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x46D1B0 */
     void VirtualStepWalk() override;                               /* 36: 0x46D2C0 */
@@ -52,11 +52,11 @@ public:
 
     /* The body shared by slot 1 of the four warship kinds (0x46D920, 0x46DA80, 0x46DC50, 0x46DDA0): the warship's own writer
        Dump (0x46D060, thiscall, the stream), then ' ', 1 (the kind's record version, a guess) and ' '. */
-    void SaveKindRecord(msvc6::OStream &stream);
+    void SaveKindRecord(io::stream::TextWriter &stream);
     /* 0x46D060 (thiscall, one argument: the stream; ret 4; virtual slot 1 of the warship kinds' writers): the debug dump. CShip::Write
        (0x4675A0) on this, then ' ' 1 ' ', then ' ' bool ' ' (the byte at +0xC0), ' ' int ' ' (the dword at +0xB4) and ' ' unsigned ' '
        (the dword at +0xB8). Those three fields are not named in this header yet, so they are read at their offsets. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x46D1B0 (thiscall, one stack argument, the object pointer; ret 4; virtual slot 27 of CWarShip 0x5CB250). When the object
        has the dword +4 equal to 0x11 and +8 equal to 0xD, it calls ScanRingCells (0x46D570, rebuilt; the low word and the signed high word of

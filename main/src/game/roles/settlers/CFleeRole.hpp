@@ -32,7 +32,7 @@ public:
     {
         return static_cast<int>(this->CFleeRole::Slot0Value());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CFleeRole::Dump(stream);
     } /* 1 */
@@ -92,7 +92,7 @@ public:
     CFleeRole *Construct();
     /* 0x449CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs
        first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C7000 at +0x00 and the version (must be 1). */
-    CFleeRole *ConstructForLoad(msvc6::IStream &stream);
+    CFleeRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x449C50 (slot 18, thiscall, no arguments; ret 0): the role id of the flee role (0x12) */
     int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::FLEE); }
@@ -153,7 +153,7 @@ public:
 
     /* 0x449D20 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump 0x458920 (ISettlerRole,
        called by address), then ' ' 1 ' ' (unsigned literal). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 };
 
 }

@@ -16,7 +16,7 @@ namespace game::simulation {
 
 using game::roles::SettlerRoleId;
 
-game::roles::ISettlerRole *CSettlers::LoadRole(msvc6::IStream &stream, int kind)
+game::roles::ISettlerRole *CSettlers::LoadRole(io::stream::TextReader &stream, int kind)
 {
     const SettlerRoleId wanted = static_cast<SettlerRoleId>(kind);
     switch (wanted) {
@@ -54,7 +54,7 @@ game::roles::ISettlerRole *CSettlers::LoadRole(msvc6::IStream &stream, int kind)
 }
 
 /* 0x4563B0 (plain ret) */
-game::roles::ISettlerRole *CC_CDECL S4R_CSettlers_LoadRole(msvc6::IStream *stream, int kind)
+game::roles::ISettlerRole *CC_CDECL S4R_CSettlers_LoadRole(io::stream::TextReader *stream, int kind)
 {
     game::roles::ISettlerRole *role = game::simulation::CSettlers::LoadRole(*stream, kind);
     S4R_NO_TAIL_JUMP();

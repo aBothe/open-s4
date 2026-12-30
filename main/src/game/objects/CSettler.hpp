@@ -23,7 +23,7 @@ class CSettler : public MovingEntity {
 public:
     /* the virtual slots, in the order of the exe's vtable 0x5C8238; the others are the base's */
     int SaveClassId() override { return ReturnGlobal62A044(); }                                  /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override { Write(stream); }                     /* 1 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override { Write(stream); }                     /* 1 */
     void EntitySlot4() override { ReleaseFromWorld(); }                                          /* 4 */
     DrawRecord *UpdateImage() override { return reinterpret_cast<DrawRecord *>(FillDrawRecord()); } /* 5 */
     unsigned ApplyHealing(int amount) override { return AddHealthCapped(amount); }               /* 6 */
@@ -56,7 +56,7 @@ public:
        MovingEntity::Read, an empty role and a null task first; then the version (must be 1), the word +0x48,
        the index of the current task (only when the word is not 0xFFFF) and the role's kind and record. The task list comes
        from the goal table (the word +0x48, else the type), and the role's slot 3 gets the settler. */
-    explicit CSettler(msvc6::IStream &stream);
+    explicit CSettler(io::stream::TextReader &stream);
 
     /* 0x453180 (thiscall, seven arguments: x, y, the sub-type word, the player, the owned flag, the role, the id; ret 0x1C):
        the creation constructor that places a settler. The original's order is kept (see CSettler.cpp). */
@@ -183,7 +183,7 @@ public:
        size when the task is not in it). Then ' ' kind ' ' with the role's slot 18 (a byte; 0x17 becomes 0x18 when the role's
        slot 33 answers nonzero), and last the role's slot 1 with the stream. The eax left at the exit is the one of that slot 1
        call, as in the original. The name is a guess. */
-    void Write(msvc6::OStream &stream);
+    void Write(io::stream::TextWriter &stream);
 
     /* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. The pool at 0x72C450 has the BlockPool
        layout; with its debug flag the block is checked first (0x588910, kept original), then it goes to the free head. */
@@ -224,7 +224,7 @@ void CC_THISCALL S4R_CSettler_ChangeType(game::simulation::CSettler *self, unsig
 void CC_THISCALL S4R_CSettler_ChangeTypeForBuilding(game::simulation::CSettler *self, unsigned newType, unsigned buildingId); /* 0x453F20 (ret 8) */
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id);
 void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self);
-game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructFromStream(game::simulation::CSettler *self, msvc6::IStream *stream); /* 0x4536F0 (ret 4) */
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructFromStream(game::simulation::CSettler *self, io::stream::TextReader *stream); /* 0x4536F0 (ret 4) */
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simulation::CSettler *self, unsigned flags);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned typeIndex, unsigned owned, game::roles::ISettlerRole *role, int id);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_CreateAndPlace(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned subType, unsigned player, unsigned owned, game::roles::ISettlerRole *role, int id);
@@ -244,7 +244,7 @@ game::simulation::ObjectFlags CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::si
 int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self);
 int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
-void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, msvc6::OStream *stream); /* 0x4538D0 */
+void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, io::stream::TextWriter *stream); /* 0x4538D0 */
 unsigned CC_THISCALL S4R_CSettler_AddHealthCapped(game::simulation::CSettler *self, int amount); /* 0x4547B0 */
 void CC_THISCALL S4R_CSettler_NoOpWithOneArgument(game::simulation::CSettler *self, uint32_t unusedA); /* 0x4546F0 (ret 4) */
 void CC_THISCALL S4R_CSettler_ForwardToRoleWithArgument3(game::simulation::CSettler *self); /* 0x454770 (ret 0) */

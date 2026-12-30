@@ -10,7 +10,7 @@
 namespace game::simulation {
 
 /* 0x46D890 (thiscall, one argument: the stream; ret 4; returns this) */
-CRomanWarShip::CRomanWarShip(msvc6::IStream &stream) : CWarShip(stream)
+CRomanWarShip::CRomanWarShip(io::stream::TextReader &stream) : CWarShip(stream)
 {
     /* each kind reads one more version word; a throw runs the base destructor (C++'s cleanup of the base) */
     unsigned version = 0;
@@ -26,7 +26,7 @@ uint32_t CRomanWarShip::ReturnKindWord()
 }
 
 /* 0x46D920 (thiscall, one stack argument; ret 4) */
-void CRomanWarShip::Save(msvc6::OStream &stream)
+void CRomanWarShip::Save(io::stream::TextWriter &stream)
 {
     SaveKindRecord(stream);
 }
@@ -44,7 +44,7 @@ void *CRomanWarShip::DeletingDestructor(uint32_t flags)
 
 game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_ConstructForLoad(game::simulation::CRomanWarShip *self, void *stream)
 {
-    game::simulation::CRomanWarShip *const result = new (self) game::simulation::CRomanWarShip(*(msvc6::IStream *)stream);
+    game::simulation::CRomanWarShip *const result = new (self) game::simulation::CRomanWarShip(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -56,7 +56,7 @@ uint32_t CC_THISCALL S4R_CRomanWarShip_ReturnKindWord(game::simulation::CRomanWa
     return result;
 }
 
-void CC_THISCALL S4R_CRomanWarShip_Save(game::simulation::CRomanWarShip *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CRomanWarShip_Save(game::simulation::CRomanWarShip *self, io::stream::TextWriter *stream)
 {
     self->Save(*stream);
     S4R_NO_TAIL_JUMP();
@@ -90,6 +90,6 @@ game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_Construct(game::s
 namespace game::simulation {
 
 int CRomanWarShip::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
-void CRomanWarShip::WriteSaveRecord(msvc6::OStream &stream) { Save(stream); }
+void CRomanWarShip::WriteSaveRecord(io::stream::TextWriter &stream) { Save(stream); }
 
 } /* namespace game::simulation */

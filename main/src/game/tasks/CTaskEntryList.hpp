@@ -10,7 +10,8 @@
 #define S4R_CTASKENTRYLIST_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 
 namespace game::tasks {
 
@@ -46,7 +47,7 @@ public:
        version (an unsigned, must be 1, else the invalid-entity-version exception of EntityLoad.hpp); then the count (a short, its
        low byte); then per entry: the object id (an unsigned short), the amount (a short, its low byte), the flag (a short, its low
        byte). Returns this (the original returns the object in eax). */
-    CTaskEntryList *Load(msvc6::IStream &stream);
+    CTaskEntryList *Load(io::stream::TextReader &stream);
 
     /* 0x41BC10 (thiscall, one stack argument: the object id; ret 4): the index of the first entry whose id word equals the id, or -1.
        The count is read as a byte; the id words are read from the raw bytes (4 bytes an entry), so a count above 8 reads past the
@@ -62,7 +63,7 @@ public:
     /* 0x41BCF0 (thiscall, one stack argument: the stream; ret 4): the debug and text save of the sub-record: ' ', 1 (unsigned), ' ', then
        ' ', the count (int), ' '; per entry ' ', the id (unsigned short), ' ', ' ', the amount (int, signed), ' ', ' ', the flag (int),
        ' '. The eax left at the ret is not reproduced: CPile::Dump, the only caller in the code, does not read it. */
-    void Save(msvc6::OStream &stream);
+    void Save(io::stream::TextWriter &stream);
 
     void Clear();                      /* 0x41BBF0: the 32 bytes and the count set to 0 */
     void VisitSlot20(uint32_t arg);    /* 0x41BB60: virtual slot 20 of each entry's object with the argument */

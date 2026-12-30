@@ -14,7 +14,7 @@
 #include "game/persistence/SerialError.hpp"
 #include "game/persistence/BadClassID.hpp"
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/PersistenceRegistryNode.hpp"
 
@@ -39,21 +39,16 @@ PersistenceRegistryNode *CC_THISCALL S4R_PersistenceRegistry_LowerBound(
     return result;
 }
 
-/* 0x4088D0 (cdecl; ret 0): the reader of a persistent object. The stream's state (the byte at its base displacement
-   + 4, bits 2 and 4 = fail and bad) is checked first; a failed stream throws the (de)-serialisation error
+/* 0x4088D0 (cdecl; ret 0): the reader of a persistent object. A reader that has failed throws the (de)-serialisation error
    (0x60C8F8). Then the id is looked up; an id that is not in the registry (or whose entry has a greater id) throws
    the bad class id error (0x60C8E8). Otherwise the entry's factory reads the object. */
 void *CC_CDECL S4R_PersistenceRegistry_ReadObject(void *stream)
 {
-    msvc6::IStream &in = *static_cast<msvc6::IStream *>(stream);
+    io::stream::TextReader &in = *static_cast<io::stream::TextReader *>(stream);
     uint32_t id = 0;
     in >> &id;
 
-    /* the stream's virtual base displacement: the vtable's second dword */
-    const void *const vtbl = *static_cast<void *const *>(stream);
-    const int32_t disp = static_cast<const int32_t *>(vtbl)[1];
-    const uint8_t state = static_cast<const uint8_t *>(stream)[disp + 4];
-    if (state & 6)
+    if (in.Failed())
         game::persistence::SerialError::Throw();
 
     msvc6::Tree<PersistenceRegistryNode> &registry = game::persistence::PersistenceRegistry();

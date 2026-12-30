@@ -16,7 +16,6 @@
  */
 #include "game/net/CSimpleNet.hpp"
 #include "UnwindGuard.hpp"
-#include "msvc6_msvcp.h"
 
 namespace game::net {
 

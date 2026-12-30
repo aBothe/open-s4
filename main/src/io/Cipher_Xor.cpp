@@ -4,7 +4,7 @@
  */
 #include "s4.h"
 #include "io/Cipher.hpp"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 
 using io::CBlockCipher;
 using msvc6::MsvcString;
@@ -20,7 +20,7 @@ static void FreezeTextForWrite(MsvcString *text)
     uint8_t count = (uint8_t)text->ptr[-1];
     if (count != 0 && count != 0xFF) {
         if (text->len > msvc6::MsvcString::npos - 2)
-            msvcp_xlen();
+            msvc6::ThrowLengthError();
         text->Copy(text->len);
     }
     if (text->ptr)

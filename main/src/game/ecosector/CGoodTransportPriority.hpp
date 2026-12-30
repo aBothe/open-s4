@@ -5,7 +5,8 @@
 #define S4R_CGOODTRANSPORTPRIORITY_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "config/CConfigVar.hpp"
 #include "game/GoodKind.hpp"
 #include "game/RaceKind.hpp"
@@ -28,9 +29,9 @@ public:
        Any other change swaps the good with the one whose priority is that much higher or lower, if there is one */
     void ChangePriority(game::GoodKind good, int change);
     /* 0x4A5700 (virtual, slot 1; thiscall, one argument; ret 4): the stamp of the base record, then the priorities as the save writes them */
-    virtual void Save(msvc6::OStream &stream);
+    virtual void Save(io::stream::TextWriter &stream);
     /* 0x4A57D0 (thiscall, ret 4): the reader of Save; returns this. Not a vtable slot (the vtable is StampValue, Save) */
-    CGoodTransportPriority *Read(msvc6::IStream &stream);
+    CGoodTransportPriority *Read(io::stream::TextReader &stream);
 
     static constexpr int kToFront = 0;
     static constexpr int kToBack = 100;
@@ -67,8 +68,8 @@ uint32_t CC_THISCALL S4R_CGoodTransportPriority_StampValue(const game::ecosector
 int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const game::ecosector::CGoodTransportPriority *self, game::GoodKind *out);
 void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(game::ecosector::CGoodTransportPriority *self, game::GoodKind good, int change);
 /* 0x4A5700 (thiscall, ret 4; vtable slot 1): the save of the priorities */
-void CC_THISCALL S4R_CGoodTransportPriority_Save(game::ecosector::CGoodTransportPriority *self, msvc6::OStream *stream);
+void CC_THISCALL S4R_CGoodTransportPriority_Save(game::ecosector::CGoodTransportPriority *self, io::stream::TextWriter *stream);
 /* 0x4A57D0 (thiscall, ret 4): the reader of Save */
-game::ecosector::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Read(game::ecosector::CGoodTransportPriority *self, msvc6::IStream *stream);
+game::ecosector::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Read(game::ecosector::CGoodTransportPriority *self, io::stream::TextReader *stream);
 
 #endif

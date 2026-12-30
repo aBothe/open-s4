@@ -77,15 +77,12 @@ void *CLoadedObjectMap::Find(uint32_t id)
     return node->object;
 }
 
-uint32_t CLoadedObjectMap::ReadId(msvc6::IStream &in)
+uint32_t CLoadedObjectMap::ReadId(io::stream::TextReader &in)
 {
     unsigned long id; /* not initialised in the original: the stream writes it */
     in >> &id;
 
-    /* the ios_base of the stream: its virtual base displacement is the vbtable's second dword; the state is at +4 */
-    const int32_t *const vbtable = *reinterpret_cast<const int32_t *const *>(&in);
-    const uint8_t state = reinterpret_cast<const uint8_t *>(&in)[vbtable[1] + 4];
-    if (state & 6) {
+    if (in.Failed()) {
         SerialError::Throw();
     }
     return id;
@@ -94,7 +91,7 @@ uint32_t CLoadedObjectMap::ReadId(msvc6::IStream &in)
 }
 
 /* 0x408BD0 (plain ret) */
-uint32_t CC_CDECL S4R_CLoadedObjectMap_ReadId(msvc6::IStream *in)
+uint32_t CC_CDECL S4R_CLoadedObjectMap_ReadId(io::stream::TextReader *in)
 {
     const uint32_t id = game::persistence::CLoadedObjectMap::ReadId(*in);
     S4R_NO_TAIL_JUMP();

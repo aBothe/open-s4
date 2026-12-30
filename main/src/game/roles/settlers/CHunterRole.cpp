@@ -32,7 +32,8 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/objects/CPile.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/CEffects.hpp"
@@ -132,7 +133,7 @@ __attribute__((always_inline)) uint8_t CHunterRole::Release(game::simulation::Ob
 
 /* 0x44FA10 (thiscall, one argument: the stream; ret 4). The base dump 0x458920 (ISettlerRole, not rebuilt) runs first, with
    this (ecx is still the object). Then ' ' 1 ' ', ' ' the byte +0x2C (as int) ' '. */
-void CHunterRole::Dump(msvc6::OStream &stream)
+void CHunterRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
@@ -298,7 +299,7 @@ CC_THISCALL void *S4R_CHunterRole_MakeWalker(game::roles::settlers::CHunterRole 
 /* 0x44F940 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C79F8, the version (must be 1) and
    byte2C, which the original reads as a short and keeps the low byte of. */
-game::roles::settlers::CHunterRole *game::roles::settlers::CHunterRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::settlers::CHunterRole *game::roles::settlers::CHunterRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
 
@@ -314,14 +315,14 @@ game::roles::settlers::CHunterRole *game::roles::settlers::CHunterRole::Construc
 
 game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ConstructForLoad(game::roles::settlers::CHunterRole *self, void *stream)
 {
-    game::roles::settlers::CHunterRole *const result = (::new (self) game::roles::settlers::CHunterRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CHunterRole *const result = (::new (self) game::roles::settlers::CHunterRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CHunterRole_Dump(game::roles::settlers::CHunterRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

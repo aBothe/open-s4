@@ -2,6 +2,7 @@
 #include "game/LobbyScreenState.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 #include "UnwindGuard.hpp"
+#include "msvc6/LengthError.hpp"
 
 namespace {
 
@@ -39,7 +40,7 @@ SLobbyPlayerSlot *SLobbyPlayerSlot::Construct()
     const wchar_t *text   = ::game::LobbyScreenState::Instance().emptyName;
     const unsigned length = static_cast<unsigned>(crt_wcslen(text));
     if (length > kLargestWideTextLength)
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
 
     bool copyText = true;
     if (name.ptr != nullptr && WideBufferCount(name) != 0 && WideBufferCount(name) != 0xFF) {

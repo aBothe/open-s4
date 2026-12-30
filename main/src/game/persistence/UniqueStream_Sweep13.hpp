@@ -7,9 +7,9 @@
 
 namespace game::persistence {
 
-/* 0x40C470 (cdecl, one argument: the stream; ret 0; eax result): when the stream's object is good (no bad and no fail bit in the
- * state dword at +4 of its virtual base), reads the id from the stream into the global 0x626874 and returns the id; otherwise returns
- * the address of the stream's base object. */
+/* 0x40C470 (cdecl, one argument: the stream; ret 0; eax result): when the reader has not failed, reads the id from it into the
+ * global 0x626874 and returns the id; otherwise returns the reader's address (the original returns the address of the
+ * stream's base object; no caller reads it). */
 uint32_t ReadUniqueIdIfGood(void *stream);
 
 /* 0x40C4B0 (cdecl, one argument: the stream; ret 0; eax result): ' ', then the id of the global 0x626874 (operator<<(unsigned

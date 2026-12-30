@@ -9,7 +9,7 @@
 
 #include "msvc6.h"
 #include "msvc6_map.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/ContainerLock.hpp"
 #include "util/GameHeap.hpp"
 
 namespace game::persistence {
@@ -39,8 +39,7 @@ msvc6::Tree<Node> *ConstructIdTree(msvc6::Tree<Node> *tree, const uint8_t *first
     spare->parent = nullptr;       /* mov [edi+4], ebx */
     IdTreeColor(spare) = 1;        /* mov [edi+0x14], 1 (black) */
 
-    char lock[4];                  /* the std::_Lockit of the map code */
-    MSVCP60_Lockit_ctor(lock);     /* call [0x5C1538] */
+    msvc6::ContainerLock::Enter();
     if (nil == nullptr) {          /* cmp [nil], ebx */
         nil = spare;               /* mov [nil], edi */
         spare->left = nullptr;     /* mov [edi], ebx */
@@ -48,7 +47,7 @@ msvc6::Tree<Node> *ConstructIdTree(msvc6::Tree<Node> *tree, const uint8_t *first
         nil->right = nullptr;      /* mov [ecx+8], ebx */
     }
     nilRefs++;                     /* inc [nil refs] */
-    MSVCP60_Lockit_dtor(lock);     /* call [0x5C1534] */
+    msvc6::ContainerLock::Leave();
     if (unneeded != nullptr)       /* cmp ebp, ebx */
         util::Free(unneeded);      /* call 0x5AFEF6 */
 

@@ -52,11 +52,11 @@ public:
     static int &CountedRecordCount(uint32_t count) { return *reinterpret_cast<int *>(::game::CPlayerManager::GameData(static_cast<int>(count)).block78); }
     /* 0x42DC00 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 " and the seven dwords words180 (int each). */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
     /* 0x42DB10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; its unwind action is the base vptr store (0x41D840). Then the vptr 0x5C4908, the version (must be 1; else
        the invalid-map exception) and the seven dwords of words180. */
-    CDarkMushroomFarmRole *ConstructForLoad(msvc6::IStream &stream);
+    CDarkMushroomFarmRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x425A10 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */

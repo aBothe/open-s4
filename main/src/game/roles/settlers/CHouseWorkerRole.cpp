@@ -296,12 +296,12 @@ void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 /* 0x44EEF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (0x458920) runs first; then
    ' ' 1 ' ' (the stream's operator<< on the char and the unsigned), the float bits of +0x2C (through OutFloatBits, which writes
    ' ' float ' ' and zeroes the bits of NaN and the infinities as the original does) and the float bits of +0x30 the same way. */
-void CHouseWorkerRole::Dump(msvc6::OStream &stream)
+void CHouseWorkerRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
-    stream.OutFloatBits(__builtin_bit_cast(uint32_t, walkStepX));
-    stream.OutFloatBits(__builtin_bit_cast(uint32_t, walkStepY));
+    stream.PutFloatBits(__builtin_bit_cast(uint32_t, walkStepX));
+    stream.PutFloatBits(__builtin_bit_cast(uint32_t, walkStepY));
 }
 
 /* 0x44F300 (thiscall, one argument: the settler; ret 4) */
@@ -519,7 +519,7 @@ CC_THISCALL void S4R_CHouseWorkerRole_WalkAdvance(game::roles::settlers::CHouseW
     self->WalkAdvance(settler);
 }
 
-CC_THISCALL void S4R_CHouseWorkerRole_Dump(game::roles::settlers::CHouseWorkerRole *self, msvc6::OStream *stream)
+CC_THISCALL void S4R_CHouseWorkerRole_Dump(game::roles::settlers::CHouseWorkerRole *self, io::stream::TextWriter *stream)
 {
     self->Dump(*stream);
     S4R_NO_TAIL_JUMP();
@@ -562,7 +562,7 @@ game::roles::settlers::CHouseWorkerRole::CHouseWorkerRole(Created)
 }
 
 /* 0x44ED80 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CHouseWorkerRole.hpp). */
-game::roles::settlers::CHouseWorkerRole *game::roles::settlers::CHouseWorkerRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::settlers::CHouseWorkerRole *game::roles::settlers::CHouseWorkerRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
 
@@ -578,7 +578,7 @@ game::roles::settlers::CHouseWorkerRole *game::roles::settlers::CHouseWorkerRole
 
 game::roles::settlers::CHouseWorkerRole *CC_THISCALL S4R_CHouseWorkerRole_ConstructForLoad(game::roles::settlers::CHouseWorkerRole *self, void *stream)
 {
-    game::roles::settlers::CHouseWorkerRole *result = (::new (self) game::roles::settlers::CHouseWorkerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CHouseWorkerRole *result = (::new (self) game::roles::settlers::CHouseWorkerRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

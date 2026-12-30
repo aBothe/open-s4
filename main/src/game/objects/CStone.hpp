@@ -16,9 +16,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/IDecoObject.hpp"
 
-namespace msvc6 {
-class IStream;
-}
+namespace io::stream { class TextReader; }
 
 namespace game::simulation {
 
@@ -28,7 +26,7 @@ class CStone final : public IDecoObject {
 public:
     /* the virtual slots that differ from IDecoObject's */
     int SaveClassId() override;                              /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x4128C0 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;   /* 1: 0x4128C0 */
     DrawRecord *UpdateImage() override;                      /* 5: 0x4129A0 */
     void ApplyDamage(int amount) override;                   /* 8: 0x412720 */
     void EntitySlot9(int value) override;                    /* 9: 0x412A10 */
@@ -73,7 +71,7 @@ public:
     void CountDown(int32_t unused);
     /* 0x4128C0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
        first, then 1. Nothing else. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
     /* 0x412760 (thiscall, four stack arguments: the source, the id, x, y; ret 0x10; returns this): the constructor of a stone made
        from a deco object (Landscape::GrowStone, called by address). The interface constructor 0x40D770 runs first on the source
        (as its record), then the vptr, the job word at +0x26 (GfxObjectFirstJob of the type at +0x0C) and the health byte copied
@@ -81,7 +79,7 @@ public:
     CStone(const CDecoObject *source, int id, int x, int y);
     /* 0x412840 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The interface's load 0x40D910 runs
        first (CDecoObject::InterfaceLoad); then the vptr, and the version (must be 1; else the invalid-map exception). */
-    explicit CStone(msvc6::IStream &stream);
+    explicit CStone(io::stream::TextReader &stream);
     /* 0x412690 (thiscall, five stack arguments: x, y, word0C, count, id; ret 0x14; returns this): the constructor of a stone placed on
        the map. The base constructor gets the flag 1 and the id (the fifth argument); the job of word0C goes to graphicsJob and the count
        (the fourth argument, low byte) to the health byte at +0x21. The callers pass (x, y, word0C, count, id). */

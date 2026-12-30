@@ -466,7 +466,7 @@ void CC_THISCALL S4R_CManakopterHallRole_OnGoodsTeleported(game::roles::building
 }
 
 /* 0x431630 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header) */
-void game::roles::buildings::CManakopterHallRole::Dump(msvc6::OStream &os)
+void game::roles::buildings::CManakopterHallRole::Dump(io::stream::TextWriter &os)
 {
     game::roles::IBuildingRole::Dump(os);
     os << ' '; os << 3u; os << ' ';
@@ -481,13 +481,13 @@ void game::roles::buildings::CManakopterHallRole::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopterHallRole *self, void *stream)
 {
-    self->game::roles::buildings::CManakopterHallRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CManakopterHallRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x431530 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CManakopterHallRole.hpp). The base
    load IBuildingRole::LoadFromStream runs first; its unwind action is the base vptr store (0x41D840). */
-game::roles::buildings::CManakopterHallRole *game::roles::buildings::CManakopterHallRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CManakopterHallRole *game::roles::buildings::CManakopterHallRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -517,7 +517,7 @@ game::roles::buildings::CManakopterHallRole *game::roles::buildings::CManakopter
 
 game::roles::buildings::CManakopterHallRole *CC_THISCALL S4R_CManakopterHallRole_ConstructForLoad(game::roles::buildings::CManakopterHallRole *self, void *stream)
 {
-    game::roles::buildings::CManakopterHallRole *result = (::new (self) game::roles::buildings::CManakopterHallRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CManakopterHallRole *result = (::new (self) game::roles::buildings::CManakopterHallRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

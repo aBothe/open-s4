@@ -14,7 +14,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 #include "msvc6_crt.h"
 #include "UnwindGuard.hpp"
 #include "resources/logos/LogoCompiler.hpp"
@@ -84,7 +84,7 @@ bool CStateLobbyGameSettings::CollectLogoFiles()
             fileName.Assign(directory);
             const unsigned nameLength = TextLength(findData.name);
             if (msvc6::MsvcString::npos - fileName.len <= nameLength)
-                msvcp_xlen(); /* std::length_error: the append does not fit */
+                msvc6::ThrowLengthError(); /* std::length_error: the append does not fit */
             if (nameLength > 0) {
                 const unsigned newLength = fileName.len + nameLength;
                 if (fileName.Grow(newLength, false)) {

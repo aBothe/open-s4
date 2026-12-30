@@ -26,7 +26,7 @@ public:
     {
         return static_cast<int>(this->CSquadLeaderRole::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CSquadLeaderRole::Dump(stream);
     } /* 1 */
@@ -83,12 +83,12 @@ public:
 
     /* 0x45D2E0 (cdecl, the stream; ret 0): the stream reader: S4R_CSquadLeaderRole_ReadObject (0x4089C0) reads the object, the runtime cast to this
        class follows (a reference cast: a failure throws std::bad_cast) */
-    static CSquadLeaderRole *CC_CDECL ReadFromStream(msvc6::IStream &stream);
+    static CSquadLeaderRole *CC_CDECL ReadFromStream(io::stream::TextReader &stream);
 
     /* 0x45D1A0 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Calls the soldier's
        loader 0x45B350 first, then stores the vtables 0x5C7730 at +0 and 0x5C7718 at +0x30, reads the version (unsigned; only
        2 is accepted, else the settler exception), then the unsigned +0x64, the ints +0x68 and +0x6C, and the dword +0x70 = -1. */
-    CSquadLeaderRole &Load(msvc6::IStream &stream);
+    CSquadLeaderRole &Load(io::stream::TextReader &stream);
 
     /* 0x45D310 (thiscall, one argument: the settler; ret 4): virtual slot 11 of the primary vtable 0x5C7730 (by the window of
        findptr). Calls the walk start 0x45B7D0 (the soldier code, hooked as CShamanRole::BeginWalk; called by its
@@ -135,7 +135,7 @@ public:
 
     /* 0x45D250 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The soldier's dump CSoldierRole::Dump
        (0x45B590, called directly) first, then ' ' 2 ' ', then ' ' nextSpreadTick (unsigned) ' ', ' ' field68 (int) ' ', ' ' spreadDestination (int) ' ' */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* the squad leader's fields after the soldier's (meanings not known unless the name says so) */
     uint32_t nextSpreadTick;      /* +0x64: SpreadMembers does nothing before this tick; then it is the tick + 45 (the name is from that use) */
@@ -159,8 +159,8 @@ static_assert(offsetof(CSquadLeaderRole, recordedPosition) == 0x70, "recordedPos
 
 /* the hook entries (thiscall) */
 game::roles::settlers::CSquadLeaderRole *CC_THISCALL S4R_CSquadLeaderRole_Construct(game::roles::settlers::CSquadLeaderRole *self);
-game::roles::settlers::CSquadLeaderRole *CC_CDECL S4R_CSquadLeaderRole_ReadFromStream(msvc6::IStream *stream); /* 0x45D2E0 */
-void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream); /* 0x4089C0 (cdecl, the stream; ret 0; returns the new object) */
+game::roles::settlers::CSquadLeaderRole *CC_CDECL S4R_CSquadLeaderRole_ReadFromStream(io::stream::TextReader *stream); /* 0x45D2E0 */
+void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(io::stream::TextReader *stream); /* 0x4089C0 (cdecl, the stream; ret 0; returns the new object) */
 int CC_THISCALL S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderRole *self);
 int CC_THISCALL S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self);
 uint8_t CC_THISCALL S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeaderRole *self);

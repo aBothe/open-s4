@@ -30,7 +30,8 @@
 #include "game/EntityAction.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/tasks/TaskOwnerFields.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "engine/IEventEngine.hpp"
@@ -69,7 +70,7 @@ namespace settlers {
    the original's in order: the byte +0x2C as a short; the bools +0x2D, +0x2E, +0x2F; the ints +0x30, +0x34, +0x38, +0x3C, +0x40, +0x44;
    the short +0x48; the unsigned shorts +0x4A and +0x4C; then the entries: first, +4 and the field +0x50 for entry 0, then first, +4 and
    entry 0's +8 (+0x5C) for entry 1. The version check throws after the base load and the vtable. */
-CDonkeyRole *CDonkeyRole::ConstructForLoad(msvc6::IStream &stream)
+CDonkeyRole *CDonkeyRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     auto readInt = [&stream]() {
         int value = 0;
@@ -1181,14 +1182,14 @@ bool CC_THISCALL S4R_CDonkeyRole_Slot33(game::roles::settlers::CDonkeyRole *self
    order. The bytes are written as bools: OutBoolByte pushes the value as it is, its low byte is the bool (the original pushes the
    register; the upper bytes are not read). The table loop runs twice: each entry's first dword, its dword +0x04 and the dword 8 bytes
    before that (+0x50 for the first entry, the first entry's +0x08 for the second). */
-void game::roles::settlers::CDonkeyRole::Dump(msvc6::OStream &stream)
+void game::roles::settlers::CDonkeyRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 5u << ' ';
     stream << ' ' << static_cast<int>(byte2C) << ' ';
-    stream << ' '; stream.OutBoolByte(byte2D); stream << ' ';
-    stream << ' '; stream.OutBoolByte(byte2E); stream << ' ';
-    stream << ' '; stream.OutBoolByte(byte2F); stream << ' ';
+    stream << ' '; stream.PutBoolByte(byte2D); stream << ' ';
+    stream << ' '; stream.PutBoolByte(byte2E); stream << ' ';
+    stream << ' '; stream.PutBoolByte(byte2F); stream << ' ';
     stream << ' ' << static_cast<int>(donkeyId) << ' ';
     stream << ' ' << firstTargetId << ' ';
     stream << ' ' << secondTargetId << ' ';
@@ -1204,15 +1205,15 @@ void game::roles::settlers::CDonkeyRole::Dump(msvc6::OStream &stream)
         stream << ' ' << static_cast<int>(entries[k].field04) << ' ';
         stream << ' ' << static_cast<int>(carryKind) << ' ';
     }
-    stream << ' '; stream.OutBoolByte(entries[1].byte08); stream << ' ';
+    stream << ' '; stream.PutBoolByte(entries[1].byte08); stream << ' ';
     stream << ' ' << static_cast<int>(carryTakenTotal) << ' ';
     stream << ' ' << static_cast<int>(swapPositionSource) << ' ';
-    stream << ' '; stream.OutBoolByte(taskEndPending); stream << ' ';
+    stream << ' '; stream.PutBoolByte(taskEndPending); stream << ' ';
 }
 
 void CC_THISCALL S4R_CDonkeyRole_Dump(game::roles::settlers::CDonkeyRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1350,7 +1351,7 @@ uint32_t CC_THISCALL S4R_CDonkeyRole_TargetPlayer(game::roles::settlers::CDonkey
 /* the hook entry of ConstructForLoad (0x448110: thiscall, one stack argument, the stream; ret 4; returns this) */
 game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_ConstructForLoad(game::roles::settlers::CDonkeyRole *self, void *stream)
 {
-    game::roles::settlers::CDonkeyRole *const result = (::new (self) game::roles::settlers::CDonkeyRole)->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    game::roles::settlers::CDonkeyRole *const result = (::new (self) game::roles::settlers::CDonkeyRole)->ConstructForLoad(*static_cast<io::stream::TextReader *>(stream));
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
     return result;
 }

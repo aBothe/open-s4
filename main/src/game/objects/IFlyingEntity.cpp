@@ -20,7 +20,8 @@
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/objects/ObjectIdList.hpp"
@@ -228,7 +229,7 @@ void game::simulation::IFlyingEntity::NotifyWalkers(uint32_t value)
 }
 
 /* 0x46EB10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (see IFlyingEntity.hpp). */
-void game::simulation::IFlyingEntity::Dump(msvc6::OStream &os)
+void game::simulation::IFlyingEntity::Dump(io::stream::TextWriter &os)
 {
     IAnimatedEntity::WriteSaveRecord(os); /* 0x470B10 */
     WriteObjectIds(&objectIdList54, os);
@@ -239,7 +240,7 @@ void game::simulation::IFlyingEntity::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_IFlyingEntity_Dump(game::simulation::IFlyingEntity *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -301,7 +302,7 @@ void CC_THISCALL S4R_IFlyingEntity_ConstructBase(game::simulation::IFlyingEntity
 /* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see IFlyingEntity.hpp). The
    original's frame has two unwind actions: the base's destructor (~IAnimatedEntity here) and the list's free body (0x41EE10 in
    the exe; msvc6::List::Destroy here). The reads do not throw (the stream operators set their failbit only). */
-game::simulation::IFlyingEntity::IFlyingEntity(msvc6::IStream &stream)
+game::simulation::IFlyingEntity::IFlyingEntity(io::stream::TextReader &stream)
     : IAnimatedEntity(stream)
 {
     /* the list at +0x54 has the layout of ObjectIdList (the sentinel at +4, the count at +8) */
@@ -327,7 +328,7 @@ game::simulation::IFlyingEntity::IFlyingEntity(msvc6::IStream &stream)
 
 game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ConstructForLoad(game::simulation::IFlyingEntity *self, void *stream)
 {
-    game::simulation::IFlyingEntity *const result = ::new (self) game::simulation::IFlyingEntity(*static_cast<msvc6::IStream *>(stream));
+    game::simulation::IFlyingEntity *const result = ::new (self) game::simulation::IFlyingEntity(*static_cast<io::stream::TextReader *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

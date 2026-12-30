@@ -7,7 +7,8 @@
 #include "s4.h"
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CCatapult.hpp"
@@ -91,7 +92,7 @@ void CVikingCatapult::IgnoreArgument(uint32_t argument)
 
 /* 0x464860 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
    runs on this, then ' ' 1 ' '. */
-void CVikingCatapult::Dump(msvc6::OStream &os)
+void CVikingCatapult::Dump(io::stream::TextWriter &os)
 {
     CCatapult::Dump(os);
     os << ' ' << 1u << ' ';
@@ -101,7 +102,7 @@ void CVikingCatapult::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CVikingCatapult_Dump(game::simulation::CVikingCatapult *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 
@@ -182,7 +183,7 @@ game::simulation::CVikingCatapult *CC_THISCALL S4R_CVikingCatapult_Construct(gam
 /* 0x4647D0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Viking kind. CCatapult::ConstructForLoad
    (0x463850) runs first; its unwind action is the base body CCatapult::DtorBody (0x463830). Then the kind's vtable, the mixin's
    vtable, and the version (must be 1; else the invalid-map exception). */
-game::simulation::CVikingCatapult::CVikingCatapult(msvc6::IStream &stream) : CCatapult(stream)
+game::simulation::CVikingCatapult::CVikingCatapult(io::stream::TextReader &stream) : CCatapult(stream)
 {
     unsigned version = 0;
     stream >> (&version);
@@ -192,7 +193,7 @@ game::simulation::CVikingCatapult::CVikingCatapult(msvc6::IStream &stream) : CCa
 
 game::simulation::CVikingCatapult *CC_THISCALL S4R_CVikingCatapult_ConstructForLoad(game::simulation::CVikingCatapult *self, void *stream)
 {
-    game::simulation::CVikingCatapult *result = new (self) game::simulation::CVikingCatapult(*(msvc6::IStream *)stream);
+    game::simulation::CVikingCatapult *result = new (self) game::simulation::CVikingCatapult(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -200,7 +201,7 @@ game::simulation::CVikingCatapult *CC_THISCALL S4R_CVikingCatapult_ConstructForL
 namespace game::simulation {
 
 int CVikingCatapult::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
-void CVikingCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CVikingCatapult::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 void CVikingCatapult::VirtualAddByte6B(uint32_t amount) { IgnoreArgument(amount); }
 uint32_t CVikingCatapult::VirtualHasByte6B() { return CompareOwnerStat(); }
 uint32_t CVikingCatapult::VirtualReadByte6B() { return OwnerStatShare(); }

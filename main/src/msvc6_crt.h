@@ -14,6 +14,8 @@
 #define crt_wcscpy                               ((wchar_t*(CC_CDECL*)(wchar_t*, const wchar_t*))s4r_slot_crt_wcscpy)
 #define crt_strstr                               ((char*(CC_CDECL*)(const char*, const char*))s4r_slot_crt_strstr)
 #define crt_strtol                               ((long(CC_CDECL*)(const char*, char**, int))s4r_slot_crt_strtol)
+#define crt_strtoul                              ((unsigned long(CC_CDECL*)(const char*, char**, int))s4r_slot_crt_strtoul)
+#define crt_errno                                ((int*(CC_CDECL*)(void))s4r_slot_crt_errno)
 #define crt_printf                               ((int(CC_CDECL*)(const char*, ...))s4r_slot_crt_printf)
 #define crt_bsearch                              ((void*(CC_CDECL*)(const void*, const void*, size_t, size_t, int(CC_CDECL*)(const void*, const void*)))s4r_slot_crt_bsearch)
 #define crt_qsort                                ((void(CC_CDECL*)(void*, size_t, size_t, int(CC_CDECL*)(const void*, const void*)))s4r_slot_crt_qsort)

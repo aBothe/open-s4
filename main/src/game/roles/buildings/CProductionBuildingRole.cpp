@@ -22,7 +22,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CPileManager.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "resources/CGfxManager.hpp"
@@ -106,7 +107,7 @@ CProductionBuildingRole *CProductionBuildingRole::ScalarDeleting(unsigned flags)
 }
 
 /* 0x436160 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump */
-void CProductionBuildingRole::Dump(msvc6::OStream &stream)
+void CProductionBuildingRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
     stream << (char)(' ');
@@ -280,7 +281,7 @@ CC_THISCALL game::roles::buildings::CProductionBuildingRole *S4R_CProductionBuil
 
 CC_THISCALL void S4R_CProductionBuildingRole_Dump(game::roles::buildings::CProductionBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CProductionBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CProductionBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -745,7 +746,7 @@ uint8_t CC_THISCALL S4R_CProductionBuildingRole_AllListBSlot10Hold(game::roles::
    must be 2 (else the invalid-map exception). Then the two work counters (the low bytes of two shorts, +0x17C and +0x17D), the first
    list (an unsigned count, then that many words), the second list (the same) and the byte list (an unsigned count, then that many
    shorts, each appended as its low byte). */
-game::roles::buildings::CProductionBuildingRole *game::roles::buildings::CProductionBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CProductionBuildingRole *game::roles::buildings::CProductionBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -826,7 +827,7 @@ game::roles::buildings::CProductionBuildingRole *game::roles::buildings::CProduc
 /* 0x435F90 (thiscall, one argument: the stream; ret 4; returns this): the thunk of ConstructForLoad */
 game::roles::buildings::CProductionBuildingRole *CC_THISCALL S4R_CProductionBuildingRole_ConstructForLoad(game::roles::buildings::CProductionBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CProductionBuildingRole *const result = (::new (self) game::roles::buildings::CProductionBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CProductionBuildingRole *const result = (::new (self) game::roles::buildings::CProductionBuildingRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

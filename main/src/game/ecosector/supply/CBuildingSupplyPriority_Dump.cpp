@@ -13,13 +13,13 @@
  *   at head.
  */
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextWriter.hpp"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
 
 namespace game::ecosector::supply {
 
 /* 0x488630 (thiscall, one argument: the stream; ret 4; virtual slot 1). See the file's comment. */
-void CBuildingSupplyPriority::Save(msvc6::OStream &os)
+void CBuildingSupplyPriority::Save(io::stream::TextWriter &os)
 {
     WriteStamp(os);
     os << ' ' << 1u << ' ';
@@ -44,6 +44,6 @@ void CBuildingSupplyPriority::Save(msvc6::OStream &os)
 /* 0x488630 hook entry (thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_CBuildingSupplyPriority_Dump(game::ecosector::supply::CBuildingSupplyPriority *self, void *stream)
 {
-    self->CBuildingSupplyPriority::Save(*(msvc6::OStream *)stream);
+    self->CBuildingSupplyPriority::Save(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

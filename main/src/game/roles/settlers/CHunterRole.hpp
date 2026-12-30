@@ -28,7 +28,7 @@ public:
     {
         return static_cast<int>(this->CHunterRole::ReturnGlobal());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CHunterRole::Dump(stream);
     } /* 1 */
@@ -144,11 +144,11 @@ public:
 
     /* 0x44FA10 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, called by address), then ' ' 1 ' ' and ' ' the byte +0x2C (as int) ' ' */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
     /* 0x44F940 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs on
        this, under the unwind action ISettlerRole::SetVtableOnly (0x444C30); then the vtable 0x5C79F8, the version (must be 1) and the
        byte2C (read as a short, the low byte kept). */
-    CHunterRole *ConstructForLoad(msvc6::IStream &stream);
+    CHunterRole *ConstructForLoad(io::stream::TextReader &stream);
 };
 
 }

@@ -79,7 +79,7 @@ public:
 
     /* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; the unwind action of the rest (state 0) is the base vptr store (0x41D840). See the .cpp */
-    CStorageBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+    CStorageBuildingRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x439D90 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293E0) */
     int TypeId() override;
@@ -87,7 +87,7 @@ public:
     /* 0x43A020 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 ", the int at +0x17C, " 1 ", the count 43 (unsigned), the 43 bytes at +0x180 (ints), and the id vector (begin +0x1B0,
        end +0x1B4): its count (unsigned, (end - begin) / 2; 0 for a null begin) and its values. */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x43A3D0 (thiscall, one argument: the object; ret 4): virtual slot 3. When the object's flag word at +0x14 has bit 0x200,
        the role's slot 22 runs with (object, 1); then the object gets the task 14 (RegisterForLogicUpdate). */

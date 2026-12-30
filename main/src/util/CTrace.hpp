@@ -26,9 +26,6 @@ public:
     static uint32_t &LastSerial() { static uint32_t serial{}; return serial; }
     static uint32_t &RegisteredCount() { static uint32_t count{}; return count; }
     static CTrace *&ListHead() { static CTrace *head{}; return head; }
-    /* the log stream of all traces, an std::ofstream (0x7D2738 in the original; the virtual base is at +0x58) */
-    static uint8_t *LogStream() { alignas(8) static uint8_t stream[0xB0]{}; return stream; }
-
     /* 0x4F6900 (thiscall, one argument that is not read; ret 4): constructs the trace in place (the constructor stores the vptr
        only) and returns the object (eax). The argument is unused by the original; its meaning is not known. */
     CTrace *Init(uint32_t unused);
@@ -44,11 +41,6 @@ public:
     /* 0x4F6960 (thiscall, one argument: the source trace; ret 4): copies the source's value (+8) into this object and returns this
        (eax). The serial, the count and the list link are not touched. */
     CTrace *CopyValueFrom(const CTrace *source);
-
-    /* 0x4F69F0 (thiscall, no arguments; ret 0; returns the log stream in eax): writes one log line to the global log stream at
-       0x7D2738: the time (width 8), the thread id (width 9), this serial (width 6), the registered count (width 6), two spaces, then
-       the value as text, or "<unknown object type>" when the value is null. */
-    void *WriteLogLine();
 };
 
 /* the hook entries (thiscall) */
@@ -56,7 +48,6 @@ CTrace *CC_THISCALL S4R_CTrace_Init(CTrace *self, uint32_t unused);
 void CC_THISCALL S4R_CTrace_Register(CTrace *self, uint32_t value);
 void CC_THISCALL S4R_CTrace_LinkAtHead(CTrace *self, uint32_t unused);
 CTrace *CC_THISCALL S4R_CTrace_CopyValueFrom(CTrace *self, const CTrace *source);
-void *CC_THISCALL S4R_CTrace_WriteLogLine(CTrace *self); /* 0x4F69F0 (thiscall, ret 0; eax = the log stream) */
 
 static_assert(offsetof(CTrace, serial) == 0x4, "CTrace::serial");
 static_assert(offsetof(CTrace, value) == 0x8, "CTrace::value");

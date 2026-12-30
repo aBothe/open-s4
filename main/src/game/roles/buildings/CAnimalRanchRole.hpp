@@ -42,12 +42,12 @@ public:
 
     /* 0x41D050 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x443F40, the original
        CWorkUpBuildingRole dump, called by address), then " 1 " and " flag190 " (the byte at +0x190 as an int). */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
     /* 0x41CE30 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
        the base load; the unwind action is the work-up role's destructor (0x41CF40). The base is the work-up role's stream
        constructor 0x443DF0 (CWorkUpBuildingRole::ConstructForLoad); then the vtable 0x5C41C0, the version (must be 1) and flag190 (read as a
        short, the low byte kept). */
-    CAnimalRanchRole *ConstructForLoad(msvc6::IStream &stream);
+    CAnimalRanchRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x41CFF0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs the destructor;
        with bit 0 of the flags the block is freed (0x5AFEF6, cdecl). Returns the object. */

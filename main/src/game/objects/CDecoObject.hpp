@@ -21,7 +21,7 @@ class CDecoObject final : public SequencedDecoObject {
 public:
     /* the virtual slots that differ from IDecoObject's */
     int SaveClassId() override;                              /* 0: 0x40DB30 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x40DC20 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;   /* 1: 0x40DC20 */
     DrawRecord *UpdateImage() override;                      /* 5: 0x40DD80 */
     unsigned ApplyHealing(int amount) override;              /* 6: 0x40DB00 */
     void ApplyDamage(int amount) override;                   /* 8: 0x40DB10 */
@@ -39,7 +39,7 @@ public:
     CDecoObject(int x, int y, int objectType, int id, int startFrame, int startStageFlag);
     /* 0x40DB70 (thiscall, one argument: the stream; ret 4): the load: the interface's (IDecoObject), then the version (must
        be 1; else the invalid map exception), playingForward, stage, frameCount and lastTick */
-    explicit CDecoObject(msvc6::IStream &stream);
+    explicit CDecoObject(io::stream::TextReader &stream);
 
     int ClassWord();
     static int &SlotZeroWord() { return ::game::persistence::PersistentClassIds::decoObject; }
@@ -49,7 +49,7 @@ public:
     void LogicUpdate();
     /* 0x40DC20: the interface's record, then the version 1, playingForward, stage (bools), frameCount (an int) and lastTick
        (an unsigned short). Each field is a space, the value, a space. */
-    void Save(msvc6::OStream &stream);
+    void Save(io::stream::TextWriter &stream);
     /* 0x40DD80 (thiscall; ret 0): the tick of the object: the time difference of the word at +0x4C moves the counter at
        +0x24 by the period at +0x4A and the flags at +0x48 and +0x49, then the image (DrawImage). The meaning of the three
        (animationFrame, frameCount, playingForward) is a guess from the walk. */

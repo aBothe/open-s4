@@ -38,7 +38,8 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/ecosector/CEcoSector.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -96,7 +97,7 @@ CCarrierRole *CCarrierRole::Construct()
 
 /* 0x445190 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see CCarrierRole.hpp. The state-0
    unwind action of the original is ISettlerRole::SetVtableOnly (0x444C30). The version check throws before any field is read. */
-CCarrierRole *CCarrierRole::ConstructForLoad(msvc6::IStream &stream)
+CCarrierRole *CCarrierRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
     unsigned version = 0;
@@ -667,7 +668,7 @@ int32_t CCarrierRole::GetWordByIndex(uint32_t index)
 
 /* 0x445320 (thiscall, one argument: the stream; ret 4; virtual slot 1). The base dump runs first; then the fields, each as
    ' ' value ' ': 3 (unsigned), the byte +0x2C and the byte +0x2D (int), the words +0x14, +0x2E, +0x30, +0x32, +0x34 and +0x36. */
-void CCarrierRole::Dump(msvc6::OStream &stream)
+void CCarrierRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 3u << ' ';
@@ -935,7 +936,7 @@ game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game
 
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_ConstructForLoad(game::roles::settlers::CCarrierRole *self, void *stream)
 {
-    game::roles::settlers::CCarrierRole *result = (::new (self) game::roles::settlers::CCarrierRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CCarrierRole *result = (::new (self) game::roles::settlers::CCarrierRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -1082,6 +1083,6 @@ int32_t CC_THISCALL S4R_CCarrierRole_GetWordByIndex(game::roles::settlers::CCarr
 
 void CC_THISCALL S4R_CCarrierRole_Dump(game::roles::settlers::CCarrierRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

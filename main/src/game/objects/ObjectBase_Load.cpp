@@ -17,7 +17,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "game/objects/ObjectKind.hpp"
 
 using game::persistence::ThrowInvalidEntityVersion;
@@ -36,7 +36,7 @@ namespace game::simulation {
    The vtable is set first and cellLinks = kNotListed; aiMember = null before the registration. */
 ObjectBase *ObjectBase::Load(void *streamPtr)
 {
-    msvc6::IStream &stream = *static_cast<msvc6::IStream *>(streamPtr);
+    io::stream::TextReader &stream = *static_cast<io::stream::TextReader *>(streamPtr);
     cellLinks = kNotListed;
     unsigned version = 0;
     stream >> &version;

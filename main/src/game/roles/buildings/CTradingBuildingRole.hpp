@@ -37,9 +37,7 @@
 
 /* CTradingBuildingRole.cpp */
 
-namespace msvc6 {
-class IStream;
-}
+namespace io::stream { class TextReader; }
 
 namespace game {
 namespace simulation {
@@ -111,7 +109,7 @@ public:
        first, then the two vectors are made empty, the vptr 0x5C639C is set and the international trader is allocated. A version of 0
        throws the entity-version error. Version 1 reads the word +0x17C up to the entries; 2 adds secondaryTargetId, 3 table201 and table22C,
        4 the int +0x2B0. A version above 4 is not refused: only the parts of 2 and later are read. */
-    CTradingBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+    CTradingBuildingRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x43B3D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. The body 0x43B3F0
        (ReleaseOwnedBlocks) runs first; with flag 1 the block is freed (0x5AFEF6, cdecl). Returns this. */
@@ -287,7 +285,7 @@ public:
        the fields in the order of the original's dump (see the .cpp): the word at +0x17C, the tables at +0x180, +0x1AB, +0x1D6,
        +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
        entries from +0x2A0 to +0x2A4, the word at +0x17E, the tables, the int at +0x2B0. */
-    void Dump(msvc6::OStream &os) override;
+    void Dump(io::stream::TextWriter &os) override;
 
     /* 0x43CD10 (thiscall, one argument: the flag, its low byte; ret 4; not virtual): secondaryTargetId when the flag is nonzero, else primaryTargetId. */
     uint16_t PickTargetWord(uint8_t flag);
@@ -689,7 +687,7 @@ static_assert(sizeof(CTradingBuildingRole::Entry2A0) == 0x0C, "Entry2A0 is 12 by
 }
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
-game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ConstructForLoad(game::roles::buildings::CTradingBuildingRole *self, msvc6::IStream *stream); /* 0x43B4A0 (ret 4) */
+game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ConstructForLoad(game::roles::buildings::CTradingBuildingRole *self, io::stream::TextReader *stream); /* 0x43B4A0 (ret 4) */
 game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_Construct(game::roles::buildings::CTradingBuildingRole *self); /* 0x43B240 (ret 0) */
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_FirstPileIdWithoutState(game::roles::buildings::CTradingBuildingRole *self); /* 0x43C370 (ret 0) */
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_SumAmountOfPilesOfKind(game::roles::buildings::CTradingBuildingRole *self, int32_t pileKind); /* 0x43E0E0 (ret 4) */

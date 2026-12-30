@@ -18,7 +18,8 @@
 #include "util/Ftol.hpp"
 #include "game/objects/CPile.hpp"
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
@@ -112,7 +113,7 @@ void __attribute__((noinline)) ThrowSiteVersion()
 }
 
 /* one byte field of the stream: read as a short and stored as its low byte (the original reads into a two byte local) */
-void ReadByteField(msvc6::IStream &stream, uint8_t *dst)
+void ReadByteField(io::stream::TextReader &stream, uint8_t *dst)
 {
     short value = 0;
     stream >> (&value);
@@ -120,7 +121,7 @@ void ReadByteField(msvc6::IStream &stream, uint8_t *dst)
 }
 
 /* one bool field of the stream */
-void ReadBoolField(msvc6::IStream &stream, uint8_t *dst)
+void ReadBoolField(io::stream::TextReader &stream, uint8_t *dst)
 {
     bool value = false;
     stream >> (bool *)(&value);
@@ -130,14 +131,14 @@ void ReadBoolField(msvc6::IStream &stream, uint8_t *dst)
 /* the float of the stream: a text token. Leading spaces are skipped; the characters up to and including the next space are
    read into a 0xFF byte buffer and converted with atof. The original's catch(...) around the conversion (0x42AC27, it sets the
    float to 0) is not reproduced: the stream does not throw and atof does not throw. */
-float ReadFloatToken(msvc6::IStream &stream)
+float ReadFloatToken(io::stream::TextReader &stream)
 {
     char buf[0x100];
     for (int k = 0; k < 0xFF; k++)
         buf[k] = 0;
     /* skip the spaces: the loop ends at the first character that is not a space (0x20) */
     do {
-        stream.InRead(&buf[0], 1);
+        stream.Read(&buf[0], 1);
     } while (buf[0] == ' ');
     bool flag = false;   /* set once the character read last is a space */
     int i = 0;
@@ -147,7 +148,7 @@ float ReadFloatToken(msvc6::IStream &stream)
             break;
         /* bug of the original kept: there is no bound on i (0xFF bytes of buffer); a token of 0xFF or more characters, or a
            stream that ends inside the token, runs past the buffer (the read at end of stream does not change the buffer) */
-        stream.InRead(&buf[i], 1);
+        stream.Read(&buf[i], 1);
         flag = (buf[i] == ' ');
     }
     return (float)SITE_ATOF(buf);
@@ -283,7 +284,7 @@ CBuildingSiteRole::CBuildingSiteRole(Created created)
 
 /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor. The original's frame
    has an unwind action for the throw of a bad version (the base part is an IBuildingRole, nothing to destroy here). */
-CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream &stream)
+CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(io::stream::TextReader &stream)
 {
     S4R_IBuildingRole_LoadFromStream(this, &stream);
     uint32_t version = 0;
@@ -1400,7 +1401,7 @@ CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_Con
 
 CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_ConstructFromStream(game::roles::buildings::CBuildingSiteRole *self, void *stream)
 {
-    auto result = (::new (self) game::roles::buildings::CBuildingSiteRole)->ConstructFromStream(*(msvc6::IStream *)stream);
+    auto result = (::new (self) game::roles::buildings::CBuildingSiteRole)->ConstructFromStream(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -2098,10 +2099,10 @@ CC_THISCALL void S4R_CBuildingSiteRole_Slot3(game::roles::buildings::CBuildingSi
    dwords and bytes (int), the words (unsigned short), the flags (bool, through OutBoolByte: the byte is pushed as it is) and
    the int at +0x1C0. The float at +0x1C4 goes through OutFloatBits, which writes ' ', the float and ' '. The need bytes at
    +0x193, +0x195 and +0x197 and the byte at +0x190 are not printed; the table pointer at +0x178 is not printed. */
-void game::roles::buildings::CBuildingSiteRole::Dump(msvc6::OStream &stream)
+void game::roles::buildings::CBuildingSiteRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << ' ' << 1u << ' ';
     s << ' ' << static_cast<int>(field17C) << ' ';
     s << ' ' << static_cast<int>(gridSlot) << ' ';
@@ -2126,30 +2127,30 @@ void game::roles::buildings::CBuildingSiteRole::Dump(msvc6::OStream &stream)
     s << ' ' << static_cast<uint16_t>(goldPile) << ' ';
     s << ' ' << static_cast<uint16_t>(word1B6) << ' ';
     s << ' ';
-    s.OutBoolByte(claimMode);
+    s.PutBoolByte(claimMode);
     s << ' ';
     s << ' ';
-    s.OutBoolByte(diggerClaim);
+    s.PutBoolByte(diggerClaim);
     s << ' ';
     s << ' ';
-    s.OutBoolByte(builderClaim);
+    s.PutBoolByte(builderClaim);
     s << ' ';
     s << ' ';
-    s.OutBoolByte(boardClaim);
+    s.PutBoolByte(boardClaim);
     s << ' ';
     s << ' ';
-    s.OutBoolByte(stoneClaim);
+    s.PutBoolByte(stoneClaim);
     s << ' ';
     s << ' ';
-    s.OutBoolByte(flag1BD);
+    s.PutBoolByte(flag1BD);
     s << ' ';
     s << ' ' << static_cast<int>(nextItem) << ' ';
     uint32_t bits = 0;
     __builtin_memcpy(&bits, &amount1C4, sizeof bits);
-    s.OutFloatBits(bits);
+    s.PutFloatBits(bits);
 }
 
-CC_THISCALL void S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, msvc6::OStream *stream)
+CC_THISCALL void S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, io::stream::TextWriter *stream)
 {
     self->game::roles::buildings::CBuildingSiteRole::Dump(*stream);
     S4R_NO_TAIL_JUMP();

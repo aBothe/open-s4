@@ -26,6 +26,7 @@
 #include "io/CMapFile.hpp"
 #include "util/Crc32.hpp"
 #include "Win32Imports.h"
+#include "msvc6/ContainerLock.hpp"
 
 using io::CFile;
 using io::MapNode;
@@ -164,8 +165,7 @@ static MapNode *AcquireNil(MapNode **nil, int *count)
     MapNode *fresh = util::Alloc<MapNode>();
     fresh->parent  = NULL;
     fresh->color   = 1;
-    int lock;
-    MSVCP60_Lockit_ctor(&lock);
+    msvc6::ContainerLock::Enter();
     if (*nil == NULL) {
         *nil          = fresh;
         fresh->left   = NULL;
@@ -173,7 +173,7 @@ static MapNode *AcquireNil(MapNode **nil, int *count)
         (*nil)->right = NULL;
     }
     *count = *count + 1;
-    MSVCP60_Lockit_dtor(&lock);
+    msvc6::ContainerLock::Leave();
     if (fresh)
         util::Free(fresh);
     return *nil;
@@ -182,15 +182,14 @@ static MapNode *AcquireNil(MapNode **nil, int *count)
 /* the matching release (the destructor): the nil node is freed with its last user */
 static void ReleaseNil(MapNode **nil, int *count)
 {
-    int lock;
-    MSVCP60_Lockit_ctor(&lock);
+    msvc6::ContainerLock::Enter();
     MapNode *dead = NULL;
     *count        = *count - 1;
     if (*count == 0) {
         dead = *nil;
         *nil = NULL;
     }
-    MSVCP60_Lockit_dtor(&lock);
+    msvc6::ContainerLock::Leave();
     if (dead)
         util::Free(dead);
 }
@@ -617,8 +616,7 @@ static MapNode **EraseNode(io::MapTree *tree, MapNode *nil, MapNode **out, MapNo
         x = y->right;
     }
 
-    int lock;
-    MSVCP60_Lockit_ctor(&lock);
+    msvc6::ContainerLock::Enter();
     if (y != z) {
         z->left->parent = y;
         y->left         = z->left;
@@ -721,7 +719,7 @@ static MapNode **EraseNode(io::MapTree *tree, MapNode *nil, MapNode **out, MapNo
         }
         x->color = 1;
     }
-    MSVCP60_Lockit_dtor(&lock);
+    msvc6::ContainerLock::Leave();
 
     util::Free(y);
     tree->size--;

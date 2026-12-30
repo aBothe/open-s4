@@ -6,7 +6,8 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "UnwindGuard.hpp"
@@ -68,10 +69,10 @@ int CLookoutTowerRole::Kind()
 
 /* 0x430D30 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then " 1 " (the constant 1 as an
    unsigned) and " <flag> " (the flag at +0x17C as a bool). */
-void CLookoutTowerRole::Dump(msvc6::OStream &stream)
+void CLookoutTowerRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (bool)(enemySighted != 0) << (char)(' ');
 }
@@ -233,7 +234,7 @@ CC_THISCALL int S4R_CLookoutTowerRole_Kind(game::roles::buildings::CLookoutTower
 /* 0x430CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4C20, the version (must be 1)
    and the bool enemySighted (stored as a byte, 0 or 1). */
-game::roles::buildings::CLookoutTowerRole *game::roles::buildings::CLookoutTowerRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CLookoutTowerRole *game::roles::buildings::CLookoutTowerRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -247,14 +248,14 @@ game::roles::buildings::CLookoutTowerRole *game::roles::buildings::CLookoutTower
 
 game::roles::buildings::CLookoutTowerRole *CC_THISCALL S4R_CLookoutTowerRole_ConstructForLoad(game::roles::buildings::CLookoutTowerRole *self, void *stream)
 {
-    game::roles::buildings::CLookoutTowerRole *const result = (::new (self) game::roles::buildings::CLookoutTowerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CLookoutTowerRole *const result = (::new (self) game::roles::buildings::CLookoutTowerRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_Dump(game::roles::buildings::CLookoutTowerRole *self, void *stream)
 {
-    self->game::roles::buildings::CLookoutTowerRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CLookoutTowerRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

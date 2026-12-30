@@ -6,12 +6,12 @@
  */
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextWriter.hpp"
 
 namespace game::simulation {
 
 /* 0x408740 (thiscall, one argument: the stream; ret 4): the stamp of the object; see ObjectBase.hpp. Slot 0 is called first. */
-void ObjectBase::WriteStamp(msvc6::OStream &stream)
+void ObjectBase::WriteStamp(io::stream::TextWriter &stream)
 {
     int value = CallStampValue();
     stream << ' ';
@@ -20,7 +20,7 @@ void ObjectBase::WriteStamp(msvc6::OStream &stream)
 }
 
 /* 0x472720 (thiscall, one argument: the stream; ret 4): virtual slot 1 */
-void ObjectBase::Save(msvc6::OStream &stream)
+void ObjectBase::Save(io::stream::TextWriter &stream)
 {
     WriteStamp(stream);
 
@@ -38,10 +38,10 @@ void ObjectBase::Save(msvc6::OStream &stream)
 }
 
 /* the hook entry (thiscall, one argument) */
-void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream) { self->Save(*(msvc6::OStream *)stream); }
+void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream) { self->Save(*(io::stream::TextWriter *)stream); }
 
 void CC_THISCALL S4R_ObjectBase_WriteStamp(game::simulation::ObjectBase *self, void *stream)
 {
-    self->WriteStamp(*(msvc6::OStream *)stream);
+    self->WriteStamp(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

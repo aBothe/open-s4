@@ -9,12 +9,12 @@
 namespace game {
 namespace persistence {
 
-void *CLoadedObjectMap::ReadGetObject(msvc6::IStream &in)
+void *CLoadedObjectMap::ReadGetObject(io::stream::TextReader &in)
 {
     return Get(ReadId(in));
 }
 
-void *CLoadedObjectMap::ReadFindObject(msvc6::IStream &in)
+void *CLoadedObjectMap::ReadFindObject(io::stream::TextReader &in)
 {
     return Find(ReadId(in));
 }
@@ -23,7 +23,7 @@ void *CLoadedObjectMap::ReadFindObject(msvc6::IStream &in)
 }
 
 /* 0x40C2D0 (cdecl; plain ret) */
-void *CC_CDECL S4R_CLoadedObjectMap_ReadGetObject(msvc6::IStream *in)
+void *CC_CDECL S4R_CLoadedObjectMap_ReadGetObject(io::stream::TextReader *in)
 {
     void *object = game::persistence::CLoadedObjectMap::ReadGetObject(*in);
     S4R_NO_TAIL_JUMP();
@@ -31,7 +31,7 @@ void *CC_CDECL S4R_CLoadedObjectMap_ReadGetObject(msvc6::IStream *in)
 }
 
 /* 0x40C2F0 (cdecl; plain ret) */
-void *CC_CDECL S4R_CLoadedObjectMap_ReadFindObject(msvc6::IStream *in)
+void *CC_CDECL S4R_CLoadedObjectMap_ReadFindObject(io::stream::TextReader *in)
 {
     void *object = game::persistence::CLoadedObjectMap::ReadFindObject(*in);
     S4R_NO_TAIL_JUMP();

@@ -19,7 +19,7 @@ inline const uint32_t &TrojanKindWord() { return reinterpret_cast<const uint32_t
 
 /* 0x46DCD0 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C51C. */
 /* 0x46DD10 (thiscall, one argument: the stream; ret 4; returns this) */
-CTrojanWarShip::CTrojanWarShip(msvc6::IStream &stream) : CWarShip(stream)
+CTrojanWarShip::CTrojanWarShip(io::stream::TextReader &stream) : CWarShip(stream)
 {
     /* each kind reads one more version word; a throw runs the base destructor (C++'s cleanup of the base) */
     unsigned version = 0;
@@ -58,19 +58,19 @@ uint32_t CC_THISCALL S4R_CTrojanWarShip_ReturnKindWord(game::simulation::CTrojan
     return self->ReturnKindWord();
 }
 
-void game::simulation::CTrojanWarShip::Save(msvc6::OStream &stream)
+void game::simulation::CTrojanWarShip::Save(io::stream::TextWriter &stream)
 {
     SaveKindRecord(stream);
 }
 
 game::simulation::CTrojanWarShip *CC_THISCALL S4R_CTrojanWarShip_ConstructForLoad(game::simulation::CTrojanWarShip *self, void *stream)
 {
-    game::simulation::CTrojanWarShip *const result = new (self) game::simulation::CTrojanWarShip(*(msvc6::IStream *)stream);
+    game::simulation::CTrojanWarShip *const result = new (self) game::simulation::CTrojanWarShip(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
-void CC_THISCALL S4R_CTrojanWarShip_Save(game::simulation::CTrojanWarShip *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CTrojanWarShip_Save(game::simulation::CTrojanWarShip *self, io::stream::TextWriter *stream)
 {
     self->Save(*stream);
     S4R_NO_TAIL_JUMP();
@@ -98,6 +98,6 @@ game::simulation::CTrojanWarShip *CC_THISCALL S4R_CTrojanWarShip_Construct(game:
 namespace game::simulation {
 
 int CTrojanWarShip::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
-void CTrojanWarShip::WriteSaveRecord(msvc6::OStream &stream) { Save(stream); }
+void CTrojanWarShip::WriteSaveRecord(io::stream::TextWriter &stream) { Save(stream); }
 
 } /* namespace game::simulation */

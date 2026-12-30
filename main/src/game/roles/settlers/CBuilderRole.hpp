@@ -29,7 +29,7 @@ public:
     {
         return static_cast<int>(this->CBuilderRole::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CBuilderRole::Dump(stream);
     } /* 1 */
@@ -118,11 +118,11 @@ public:
     /* 0x444C40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, called by address), then ' ' 1 ' ', then the byte +0x2C and the byte +0x2D as signed ints, each
        as ' ' value ' ' */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
     /* 0x444B90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs on
        this, under the unwind action ISettlerRole::SetVtableOnly (0x444C30); then the vtable 0x5C6720, the version (must be 1), the
        byte2C and the byte2D (each read as a short, the low byte kept). */
-    CBuilderRole *ConstructForLoad(msvc6::IStream &stream);
+    CBuilderRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* the byte at +0x2D: 1 while the builder works at its site (set when LogicUpdate's state 16 starts the work; cleared by a
        new object goal and by the walk release). Not named by ISettlerRole (its +0x2C is the byte2C union member). */

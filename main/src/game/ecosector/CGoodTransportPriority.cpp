@@ -11,7 +11,6 @@
 #include "thrown/CBBException.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ecosector/TransportPriorityVars.hpp"
-#include "msvc6_msvcp.h"
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::ecosector {
@@ -268,13 +267,13 @@ using game::ecosector::CGoodTransportPriority;
 /* 0x4A5700 (thiscall, ret 4; vtable slot 1): the base record (0x408740), then ' ' 1 ' ', ' ' ready ' ' (the bool, its
    low byte), ' ' count ' ' (int), ' ' 2 ' ', ' ' 43 ' ' (the goods, unsigned), and for each good ' ' priority ' '
    (uint16) */
-void CGoodTransportPriority::Save(msvc6::OStream &stream)
+void CGoodTransportPriority::Save(io::stream::TextWriter &stream)
 {
     S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(this), &stream); /* 0x408740 */
 
     stream << ' ' << 1u << ' ';
     stream << ' ';
-    stream.OutBoolByte(ready);
+    stream.PutBoolByte(ready);
     stream << ' ';
     stream << ' ' << static_cast<int>(count) << ' ';
     stream << ' ' << 2u << ' ';
@@ -284,9 +283,12 @@ void CGoodTransportPriority::Save(msvc6::OStream &stream)
 }
 
 /* operator>>(unsigned long &) (0x5C1578): the stamp of the record, which the reader drops */
-static msvc6::IStream &InStamp(msvc6::IStream &s, uint32_t *p)
+static io::stream::TextReader &InStamp(io::stream::TextReader &s, uint32_t *p)
 {
-    return *(msvc6::IStream *)msvcp_istream_get_ulong(&s, p);
+    unsigned long stamp = *p;
+    s >> &stamp;
+    *p = stamp;
+    return s;
 }
 
 /* the version error of the original: the invalid-map exception */
@@ -298,7 +300,7 @@ static __attribute__((noinline)) void ThrowPriorityVersionError()
 /* 0x4A57D0 (thiscall, ret 4): the reader of Save. The stamp (dropped), the version (1, else the throw), ready (bool),
    count (int), the marker (unsigned, not checked) and the number of goods (unsigned). Up to 43 goods are read into
    priority; a larger number goes through a buffer of 2 bytes each, whose first 43 entries are copied. Returns this. */
-CGoodTransportPriority *CGoodTransportPriority::Read(msvc6::IStream &stream)
+CGoodTransportPriority *CGoodTransportPriority::Read(io::stream::TextReader &stream)
 {
     new (this) CGoodTransportPriority;
     uint32_t stamp = 0;
@@ -355,13 +357,13 @@ void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(CGoodTransportPriorit
     self->ChangePriority(good, change);
 }
 
-void CC_THISCALL S4R_CGoodTransportPriority_Save(CGoodTransportPriority *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CGoodTransportPriority_Save(CGoodTransportPriority *self, io::stream::TextWriter *stream)
 {
     self->Save(*stream);
     S4R_NO_TAIL_JUMP();
 }
 
-CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Read(CGoodTransportPriority *self, msvc6::IStream *stream)
+CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Read(CGoodTransportPriority *self, io::stream::TextReader *stream)
 {
     CGoodTransportPriority *result = self->Read(*stream);
     S4R_NO_TAIL_JUMP();

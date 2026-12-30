@@ -12,7 +12,6 @@
 #include "game/savegame/MsvcFindData.hpp"
 #include "game/savegame/LoadMenuGlobals.hpp"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 
 #define DLG_LOAD_TYPE 5
 #define DLG_LOAD_GAME 6

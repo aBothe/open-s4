@@ -23,7 +23,8 @@
 #include "s4.h"
 #include "game/GoalFinder.hpp"
 #include "game/roles/ISettlerRole.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/roles/settlers/CSlaveRole.hpp"
 #include "game/simulation/ObjectIds.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -87,7 +88,7 @@ CSlaveRole *CSlaveRole::Construct()
    2. The vtable 0x5C9504 at +0.
    3. The version (unsigned) must be 1, else the settler exception (ThrowSettlerLoadError).
    4. The ints +0x2C, +0x30 and +0x34 from the stream. */
-CSlaveRole &CSlaveRole::Load(msvc6::IStream &stream)
+CSlaveRole &CSlaveRole::Load(io::stream::TextReader &stream)
 {
     game::roles::ISettlerRole::Load(stream);
 
@@ -104,10 +105,10 @@ CSlaveRole &CSlaveRole::Load(msvc6::IStream &stream)
 
 /* 0x45A390 (thiscall, one argument: the stream; ret 4): slot 1, the debug dump. The original writes " 1 " (the version),
    then the three fields +0x2C, +0x30 and +0x34 as ints, each followed by a space. */
-void CSlaveRole::Dump(msvc6::OStream &stream)
+void CSlaveRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)(Dword2C()) << (char)(' ');
     s << (char)(' ') << (int)(reservedCellY) << (char)(' ');
@@ -273,7 +274,7 @@ CC_THISCALL uint8_t S4R_CSlaveRole_Release(game::roles::settlers::CSlaveRole *se
 /* hook entry: 0x45A390 (thiscall, one argument: the stream; ret 4) */
 CC_THISCALL void S4R_CSlaveRole_Dump(game::roles::settlers::CSlaveRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -791,7 +792,7 @@ CC_THISCALL void S4R_CSlaveRole_StateSwitch(game::roles::settlers::CSlaveRole *s
 /* hook entry: 0x45A2F0 (thiscall, one argument: the stream; ret 4); returns the role */
 CC_THISCALL void *S4R_CSlaveRole_Load(game::roles::settlers::CSlaveRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CSlaveRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CSlaveRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

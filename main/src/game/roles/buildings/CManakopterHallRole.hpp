@@ -90,12 +90,12 @@ public:
 
     /* 0x431630 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        " 3 " and the ints at +0x188, +0x18C, +0x190, +0x194, +0x17C, +0x180 and +0x184, each between spaces. */
-    void Dump(msvc6::OStream &os) override;
+    void Dump(io::stream::TextWriter &os) override;
     /* 0x431530 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; its unwind action is the base vptr store (0x41D840). Then the vptr, the version (1 to 3; else the
        invalid-map exception). A version of 3 reads field188, field18C and field190 first; 2 or more reads field194 (zeroed
        otherwise); then field17C, counter180 and counter184. */
-    CManakopterHallRole *ConstructForLoad(msvc6::IStream &stream);
+    CManakopterHallRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x4317F0 (thiscall, one argument: the building; ret 4): virtual slot 3, the step of the hall (the name is a guess). The
        state byte +0x04 picks the branch: 2 raises the counter field17C and registers for 0x1F; 3 runs the job counters with the

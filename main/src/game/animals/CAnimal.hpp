@@ -32,12 +32,12 @@ public:
        allocator byte, stored as 0; a sentinel of 0x20 bytes at +0x68; the count at +0x6C); its unwind action is the ring free (0x413DE0).
        Then the vptr 0x5C2F90 and the version: from 1 on, the bytes +0x74 to +0x79 (short reads), the int +0x84 and the int +0x7C; a version
        below 2 throws the invalid-map exception after those reads; from 2 on the short at +0x60 (sign-extended). */
-    explicit CAnimal(msvc6::IStream &stream);
+    explicit CAnimal(io::stream::TextReader &stream);
     /* 2: 0x413410 (the body; the scalar deleting destructor is 0x4133F0): every node of the ring list is unlinked and freed
        (ringCount drops per node), the sentinel is freed, then MovingEntity::Destruct (0x479CD0) runs */
     ~CAnimal() override;
 
-    void WriteSaveRecord(msvc6::OStream &stream) override { Dump(stream); }      /* 1: 0x4135C0 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override { Dump(stream); }      /* 1: 0x4135C0 */
     void EntitySlot4() override { CallObjectUpdateAndGetFlags(); }               /* 4: 0x413D90 */
     game::simulation::DrawRecord *UpdateImage() override { return StepAndDraw(); } /* 5: 0x413710 */
     void ApplyDamage(int amount) override { NoOpSlot8(amount); }                 /* 8: 0x4133D0 */
@@ -99,7 +99,7 @@ public:
     void NoOpSlot9(int unused);
     /* 0x4135C0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The moving record (MovingEntity::Write,
        0x479EC0) first, then 2, the bytes +0x74 to +0x79 (as int), the dword +0x84, the dword +0x7C and the word +0x60 (as short). */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
 
     int       state;      /* +0x60: 0..5, the state of the animal (SetState1..5, Lifecycle) */
     uint8_t   pad64[4];

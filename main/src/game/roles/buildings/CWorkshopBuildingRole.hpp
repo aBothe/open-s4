@@ -67,7 +67,7 @@ public:
        short to +0x17C (low bytes), the word +0x17E, the dword +0x180, a count and that many words into the id vector, the count again and
        that many shorts whose low bytes go to kindShares[i]. The second loop has no bound check (as the original: a count above 5 writes past
        kindShares). */
-    CWorkshopBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+    CWorkshopBuildingRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x442D40 (thiscall, no arguments; ret 0): the reset of the state. The id vector is emptied (end = begin, nothing freed; the
        copy loop of the original runs over an empty range), and byte +0x17C, byte +0x17D, word +0x17E and dword +0x180 are zeroed,
@@ -78,7 +78,7 @@ public:
        then " 1 ", the byte +0x17D, the byte +0x17C (ints), the word +0x17E, the dword +0x180 (unsigned), the id vector (begin +0x188,
        end +0x18C; its count is unsigned, (end - begin) / 2, 0 for a null begin, then its values), " 5 " and the five bytes at
        +0x194 (ints). */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x442980 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */

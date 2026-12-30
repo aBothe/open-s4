@@ -53,7 +53,7 @@ public:
     static void PrepareEcoSectors(void *manager);
 
 private:
-    void WriteObjectText(void *manager, unsigned chunk, game::simulation::ObjectKind kind, bool restoreMask); /* the text chunks of the shared list */
+    void WriteObjectText(void *manager, unsigned chunk, game::simulation::ObjectKind kind); /* the text chunks of the shared list */
     io::CMapFile *file_;
 };
 

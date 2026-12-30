@@ -2,6 +2,8 @@
  * BasicString<char>::ReleaseShared (the inlined std::string release at 0x4961E0 and 0x496040). The addresses are those in
  * MSVCP60.DLL, std::string first, std::wstring second. */
 #include "msvc6_string.h"
+#include "msvc6/LengthError.hpp"
+#include "msvc6/OutOfRangeError.hpp"
 
 namespace msvc6 {
 
@@ -58,7 +60,7 @@ template <class C> void BasicString<C>::Tidy(bool built)
 template <class C> bool BasicString<C>::Grow(unsigned size, bool trim)
 {
     if (size > kMaxSize)
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     if (ptr != nullptr && ReferenceCount() != 0 && ReferenceCount() != kFrozen) {
         if (size == 0) {
             --ReferenceCount();
@@ -145,7 +147,7 @@ template <class C> BasicString<C> &BasicString<C>::Assign(const C *text, unsigne
 template <class C> BasicString<C> &BasicString<C>::Assign(const BasicString &other, unsigned position, unsigned count)
 {
     if (other.len < position)
-        msvcp_xran();
+        msvc6::ThrowOutOfRange();
     unsigned number = other.len - position;
     if (count < number)
         number = count;
@@ -169,7 +171,7 @@ template <class C> BasicString<C> &BasicString<C>::Assign(const BasicString &oth
 template <class C> BasicString<C> &BasicString<C>::Append(const C *text, unsigned count)
 {
     if (npos - len <= count)
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     if (count > 0) {
         const unsigned newLength = len + count;
         if (Grow(newLength, false)) {
@@ -184,11 +186,11 @@ template <class C> BasicString<C> &BasicString<C>::Append(const C *text, unsigne
 template <class C> BasicString<C> &BasicString<C>::Append(const BasicString &other, unsigned position, unsigned count)
 {
     if (other.len < position)
-        msvcp_xran();
+        msvc6::ThrowOutOfRange();
     if (other.len - position < count)
         count = other.len - position;
     if (npos - len <= count)
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     if (count > 0) {
         const unsigned newLength = len + count;
         if (Grow(newLength, false)) {
@@ -203,7 +205,7 @@ template <class C> BasicString<C> &BasicString<C>::Append(const BasicString &oth
 template <class C> BasicString<C> &BasicString<C>::AppendRepeated(unsigned count, C character)
 {
     if (npos - len <= count)
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     if (count > 0) {
         const unsigned newLength = len + count;
         if (Grow(newLength, false)) {
@@ -219,7 +221,7 @@ template <class C> BasicString<C> &BasicString<C>::AppendRepeated(unsigned count
 template <class C> BasicString<C> &BasicString<C>::Erase(unsigned position, unsigned count)
 {
     if (len < position)
-        msvcp_xran();
+        msvc6::ThrowOutOfRange();
     Split();
     if (len - position < count)
         count = len - position;
@@ -250,7 +252,7 @@ template <class C> unsigned BasicString<C>::Find(const C *text, unsigned positio
 template <class C> int BasicString<C>::Compare(unsigned position, unsigned count, const C *text, unsigned textLength) const
 {
     if (len < position)
-        msvcp_xran();
+        msvc6::ThrowOutOfRange();
     if (len - position < count)
         count = len - position;
     const int result = CompareElements(ptr != nullptr ? ptr + position : ptr, text, count < textLength ? count : textLength);

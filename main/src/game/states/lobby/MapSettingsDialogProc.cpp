@@ -16,7 +16,6 @@
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "msvc6_crt.h"
 #include "msvc6_string.h"
-#include "msvc6_msvcp.h"
 #include "game/GuiRefreshRandomMapParameters.hpp"
 #include "game/AddOnFlags.hpp"
 

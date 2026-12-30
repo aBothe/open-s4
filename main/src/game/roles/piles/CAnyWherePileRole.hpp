@@ -27,13 +27,13 @@ public:
 
     /* 0x419320 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, run on the object the factory's stream
        case placed (the object is constructed first, see the hook thunk). IPileRole::LoadBase (0x41BE40) first, then the version (must be 1). */
-    CAnyWherePileRole *ConstructForLoad(msvc6::IStream &stream);
+    CAnyWherePileRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x419460 (thiscall, no arguments; ret 0): slot 0, the role's type id (the global at 0x6276C4) */
     int TypeId() override;
 
     /* 0x4194A0 (thiscall, one argument: the stream; ret 4; slot 1): the debug dump. IPileRole::Dump, then ' ' 1 ' ' */
-    void Dump(msvc6::OStream &os) override;
+    void Dump(io::stream::TextWriter &os) override;
 
     /* 0x419550 (thiscall, one argument: the pile; ret 4): slot 4. Replaces the base step: CPileManager::KillPile (0x41B5E0) of the pile's id */
     void Slot4(game::simulation::CPile *pile) override;

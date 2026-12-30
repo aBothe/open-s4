@@ -31,7 +31,6 @@
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/statistics/CStatistic.hpp"
-#include "msvc6_msvcp.h"
 
 using engine::CEvn_Event;
 using game::cheats::ChatCheats;

@@ -5,7 +5,8 @@
 
 #include "s4.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "thrown/CBBException.hpp"
 #include "msvc6_vector.h"
 #include "msvc6_deque.h"
@@ -57,7 +58,7 @@ void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::tasks::CEntityEvent *self)
 }
 
 /* 0x472B90 (thiscall, one argument: the stream; ret 4; virtual slot 1 of 0x5C2524): the debug dump (see CEntityEvent.hpp). */
-void game::tasks::CEntityEvent::Dump(msvc6::OStream &os)
+void game::tasks::CEntityEvent::Dump(io::stream::TextWriter &os)
 {
     S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(this), &os); /* 0x408740 */
     os << ' ' << 1u << ' ' << ' ' << event << ' ' << ' ' << type << ' ' << ' ' << data0 << ' ' << ' ' << data1 << ' '
@@ -66,14 +67,14 @@ void game::tasks::CEntityEvent::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CEntityEvent_Dump(game::tasks::CEntityEvent *self, void *stream)
 {
-    self->game::tasks::CEntityEvent::Dump(*(msvc6::OStream *)stream);
+    self->game::tasks::CEntityEvent::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 namespace game::tasks {
 
 /* 0x472B10 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one event (see the header) */
-CEntityEvent *CEntityEvent::Read(msvc6::IStream &stream)
+CEntityEvent *CEntityEvent::Read(io::stream::TextReader &stream)
 {
     unsigned version = 0;
     stream >> &version;
@@ -187,7 +188,7 @@ game::tasks::CEntityEvent **CC_THISCALL S4R_CEntityEventDequeRecord_AllocMap(msv
 }
 
 /* 0x472B10 (thiscall, one stack argument: the stream; ret 4; returns this): hook entry of Read */
-game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_Read(game::tasks::CEntityEvent *self, msvc6::IStream *stream)
+game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_Read(game::tasks::CEntityEvent *self, io::stream::TextReader *stream)
 {
     /* the original sets the vptr first: this is also the factory load of a fresh block (the fields are read next) */
     ::new (self) game::tasks::CEntityEvent;

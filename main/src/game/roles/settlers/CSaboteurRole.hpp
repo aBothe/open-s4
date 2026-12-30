@@ -31,7 +31,7 @@ public:
     {
         return static_cast<int>(this->CSaboteurRole::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CSaboteurRole::Dump(stream);
     } /* 1 */
@@ -102,11 +102,11 @@ public:
     /* 0x4529C0 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Calls the soldier's
        loader 0x45B350 first, then stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30; the version (unsigned) 2 zeroes
        the dword +0x64, 3 reads it (unsigned); any other version throws the settler exception. */
-    CSaboteurRole &Load(msvc6::IStream &stream);
+    CSaboteurRole &Load(io::stream::TextReader &stream);
 
     /* 0x452A60 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The soldier's dump CSoldierRole::Dump
        (0x45B590, called directly) first, then ' ' 3 ' ', then ' ' nextWatchTick (unsigned) ' ' */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     uint32_t nextWatchTick;   /* +0x64: zeroed by the constructor and BeginWalk, read by the loader; Slot6 sets it to the tick plus
                                  WatchAreaInterval once the tick reaches it (the name is a guess from that use) */

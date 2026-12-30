@@ -12,7 +12,8 @@
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
@@ -97,7 +98,7 @@ public:
     bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
 
     /* 0x435F90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. See the .cpp */
-    CProductionBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+    CProductionBuildingRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x4252C0 (thiscall, no arguments; ret 0): the destructor body. Frees the byte list, the second word list and the first
        word list (0x5AFEF6 on each begin pointer), clears their pointers, and stores the IBuildingRole vptr (0x5C4244) */
@@ -109,7 +110,7 @@ public:
 
     /* 0x436160 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, the constant 2, the bytes
        at +0x17C and +0x17D, then the three lists: a count and its items, each written between the stream's spaces */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x425260 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x62921C) */
     int TypeId() override;

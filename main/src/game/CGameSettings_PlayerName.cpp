@@ -13,7 +13,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 #include "UnwindGuard.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameSettings_PlayerName.hpp"
@@ -62,7 +62,7 @@ void ReleaseWide(MsvcWString *s)
 void AppendChars(MsvcWString *s, const wchar_t *src, unsigned n, unsigned npos)
 {
     if (!(npos - s->len > n))
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     if (n == 0)
         return;
     const unsigned oldLen = s->len;

@@ -10,7 +10,8 @@
 #include "game/objects/BuildOverRule.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/persistence/EntityLoad.hpp"
 
 using game::simulation::ObjectFlags;
@@ -18,7 +19,7 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 int CStone::SaveClassId() { return ClassWord(); }
-void CStone::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CStone::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 DrawRecord *CStone::UpdateImage() { return StepAndDraw(); }
 void CStone::ApplyDamage(int amount) { NoOpSlot8(amount); }
 void CStone::EntitySlot9(int value) { CountDown(value); }
@@ -159,7 +160,7 @@ void CC_THISCALL S4R_CStone_CountDown(game::simulation::CStone *self, int32_t un
 }
 
 /* 0x4128C0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CStone.hpp). The interface's record, then 1. */
-void game::simulation::CStone::Dump(msvc6::OStream &os)
+void game::simulation::CStone::Dump(io::stream::TextWriter &os)
 {
     this->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
@@ -167,7 +168,7 @@ void game::simulation::CStone::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CStone_Dump(game::simulation::CStone *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -208,7 +209,7 @@ game::simulation::CStone *CC_THISCALL S4R_CStone_ConstructPlaced(game::simulatio
 /* 0x412840 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
    runs first; its unwind action is DestructInterface (0x40D800), run when a throw passes the rest of the body. Then the vptr and the
    version (must be 1; else the invalid-map exception). */
-game::simulation::CStone::CStone(msvc6::IStream &stream)
+game::simulation::CStone::CStone(io::stream::TextReader &stream)
     : IDecoObject(stream)
 {
     unsigned version = 0;
@@ -219,7 +220,7 @@ game::simulation::CStone::CStone(msvc6::IStream &stream)
 
 game::simulation::CStone *CC_THISCALL S4R_CStone_ConstructForLoad(game::simulation::CStone *self, void *stream)
 {
-    game::simulation::CStone *result = ::new (static_cast<void *>(self)) game::simulation::CStone(*(msvc6::IStream *)stream);
+    game::simulation::CStone *result = ::new (static_cast<void *>(self)) game::simulation::CStone(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

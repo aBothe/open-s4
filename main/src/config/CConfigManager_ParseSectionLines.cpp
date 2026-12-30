@@ -23,7 +23,6 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
 #include "config/CConfigManager.hpp"

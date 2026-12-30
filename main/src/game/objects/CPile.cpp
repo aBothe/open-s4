@@ -27,7 +27,8 @@
 #include "game/EntityConstants.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/persistence/EntityLoad.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "util/BlockPool.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -169,7 +170,7 @@ void CPile::CountAmount(int amount, int sector)
    load come first, then the vtable, the version (1), the eleven values, and the role: the factory of the byte at +0x48; the
    owned flag and the old role are handled as the original does (the same role: the flag is set when it is not NULL; another
    role: the old one is freed through its slot 19 when owned). */
-CPile::CPile(msvc6::IStream &stream)
+CPile::CPile(io::stream::TextReader &stream)
     : IAnimatedEntity(stream)
 {
     roleOwned = 0;
@@ -266,7 +267,7 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_Construct(game::simulation::CPile
 
 game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation::CPile *self, void *stream)
 {
-    return ::new (self) game::simulation::CPile(*static_cast<msvc6::IStream *>(stream));
+    return ::new (self) game::simulation::CPile(*static_cast<io::stream::TextReader *>(stream));
 }
 
 void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self)
@@ -660,7 +661,7 @@ game::simulation::DrawRecord *game::simulation::CPile::StepAndDraw()
 /* 0x419EF0 (virtual slot 1; thiscall, one argument: the stream; ret 4): the debug dump, see CPile.hpp. The base is 0x470B10
    (the shared base save, MovingEntity::WriteBase, called by address as CBuilding does), the sub-object is 0x41BCF0 (original,
    ecx = this + 0x5C). The role's slot 1 comes last. */
-void game::simulation::CPile::Dump(msvc6::OStream &os)
+void game::simulation::CPile::Dump(io::stream::TextWriter &os)
 {
     S4R_MovingEntity_WriteBase(reinterpret_cast<game::simulation::MovingEntity *>(this), &os); /* 0x470B10 */
     subRecord.Save(os);
@@ -675,7 +676,7 @@ void game::simulation::CPile::Dump(msvc6::OStream &os)
     os << ' '; os << static_cast<short>(word4C); os << ' ';
     os << ' '; os << static_cast<short>(word4E); os << ' ';
     os << ' '; os << linkedObjectId; os << ' ';
-    os << ' '; os.OutBoolByte(flag50); os << ' ';
+    os << ' '; os.PutBoolByte(flag50); os << ' ';
     role->CallDump(&os);
 }
 
@@ -734,7 +735,7 @@ void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const 
 
 void CC_THISCALL S4R_CPile_Dump(game::simulation::CPile *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

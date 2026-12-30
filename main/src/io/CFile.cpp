@@ -25,7 +25,7 @@
 #include "io/CFile.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 
 using io::CFile;
 using io::MsvcFile;
@@ -67,7 +67,7 @@ static void AppendLiteral(MsvcString *text, const char *literal)
     while (literal[literalLength] != 0)
         ++literalLength;
     if (!(msvc6::MsvcString::npos - text->len > literalLength))
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     if (literalLength == 0)
         return;
     if (!text->Grow(text->len + literalLength, false))

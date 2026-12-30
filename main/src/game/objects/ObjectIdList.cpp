@@ -13,7 +13,7 @@ namespace game::simulation {
 /* 0x47A340 (thiscall, one argument: the stream; ret 4; returns this): see the header. The EH frame (handler 0x5B4938) has no
    catch block and is not reproduced. The erase loop runs on the list that was just made empty, so it never takes a step; it
    is kept (0x47A550 steps the iterator, 0x420500 erases one node). */
-ObjectIdList *ObjectIdList::Load(msvc6::IStream &stream)
+ObjectIdList *ObjectIdList::Load(io::stream::TextReader &stream)
 {
     using AllocFn = void *(CC_CDECL *)(uint32_t);
     AllocFn const alloc = reinterpret_cast<AllocFn>(s4r_slot_crt_new);
@@ -210,7 +210,7 @@ CC_THISCALL void S4R_ObjectIdList_RemoveNotPilesAndNotify(game::simulation::Obje
 
 game::simulation::ObjectIdList *CC_THISCALL S4R_ObjectIdList_Load(game::simulation::ObjectIdList *self, void *stream)
 {
-    game::simulation::ObjectIdList *const result = self->Load(*static_cast<msvc6::IStream *>(stream));
+    game::simulation::ObjectIdList *const result = self->Load(*static_cast<io::stream::TextReader *>(stream));
     S4R_NO_TAIL_JUMP();
     return result;
 }

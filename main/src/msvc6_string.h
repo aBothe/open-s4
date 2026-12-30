@@ -3,11 +3,10 @@
  * A string is 16 bytes: the allocator object (1 byte, padded to 4), the buffer pointer, the length and the capacity
  * (_Myres). The byte before the buffer is its reference count: copies share a buffer, 0xFF marks a frozen buffer that is
  * never shared. The block starts one element before the buffer (ptr - 1 for std::string, ptr - 2 bytes for std::wstring)
- * and is allocated with the operator new / delete of MSVCRT, which the stream classes of MSVCP60.DLL use as well, so
- * buffers pass between this code and the library.
+ * and is allocated with the operator new / delete of MSVCRT.
  *
  * The members follow the listings of MSVCP60.DLL (version 6.0 next to the game); the address in a comment is the one in
- * that DLL. _Xlen and _Xran are still the library's (they throw std::length_error / std::out_of_range).
+ * that DLL. _Xlen and _Xran throw msvc6::LengthError / msvc6::OutOfRangeError.
  *
  * Kept trivially copyable on purpose: the original passes strings by value (the callee destroys them), and a trivial
  * struct is passed exactly like VC6 passes the object. Construction and destruction are explicit (Init / InitEmpty /
@@ -21,7 +20,6 @@
 
 #include "msvc6.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 
 namespace msvc6 {
 

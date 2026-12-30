@@ -59,7 +59,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CTransportShip_StepAndDraw(game::s
    version reads the ints +0xA8, +0xAC and +0xB0, the bools +0xB4 and +0xB5, the int +0xB8, the low byte of a short (+0xBC) and eight
    12-byte elements (each read as its count, its word8 and its key). Version 2 then reads the bool +0xBD, version 3 the int +0x120 and
    version 4 the bool +0x124. */
-game::simulation::CTransportShip::CTransportShip(msvc6::IStream &stream) : CShip(stream)
+game::simulation::CTransportShip::CTransportShip(io::stream::TextReader &stream) : CShip(stream)
 {
     /* state 0 of the original's frame, the ship destructor body, is C++'s cleanup of the base */
     signedCountMode = 0;
@@ -102,7 +102,7 @@ uint32_t game::simulation::CTransportShip::ReadGlobal62C30C()
 /* 0x467F10 (thiscall, one argument: the stream; ret 4; returns this): the thunk of ConstructForLoad */
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_ConstructForLoad(game::simulation::CTransportShip *self, void *stream)
 {
-    game::simulation::CTransportShip *const result = new (self) game::simulation::CTransportShip(*(msvc6::IStream *)stream);
+    game::simulation::CTransportShip *const result = new (self) game::simulation::CTransportShip(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -138,7 +138,7 @@ game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestruc
 }
 
 /* 0x4682C0 (slot 1): the save side. See CTransportShip.hpp for the field order. Each field is ' ' value ' '. */
-void game::simulation::CTransportShip::Write(msvc6::OStream &stream)
+void game::simulation::CTransportShip::Write(io::stream::TextWriter &stream)
 {
     CShip::Write(stream);
 
@@ -147,10 +147,10 @@ void game::simulation::CTransportShip::Write(msvc6::OStream &stream)
     stream << ' ' << static_cast<int32_t>(objectIdAC) << ' ';
     stream << ' ' << static_cast<int32_t>(targetPoint) << ' ';
     stream << ' ';
-    stream.OutBoolByte(pendingTaskOnIdAc);
+    stream.PutBoolByte(pendingTaskOnIdAc);
     stream << ' ';
     stream << ' ';
-    stream.OutBoolByte(pendingSecondaryTasks);
+    stream.PutBoolByte(pendingSecondaryTasks);
     stream << ' ';
     stream << ' ' << static_cast<int32_t>(loadState) << ' ';
     stream << ' ' << static_cast<int>(kindByteBC) << ' ';
@@ -162,11 +162,11 @@ void game::simulation::CTransportShip::Write(msvc6::OStream &stream)
     }
 
     stream << ' ';
-    stream.OutBoolByte(signedCountMode);
+    stream.PutBoolByte(signedCountMode);
     stream << ' ';
     stream << ' ' << static_cast<int32_t>(targetIdSelector) << ' ';
     stream << ' ';
-    stream.OutBoolByte(drainCargoRequested);
+    stream.PutBoolByte(drainCargoRequested);
     stream << ' ';
 }
 
@@ -584,7 +584,7 @@ void CC_THISCALL S4R_CTransportShip_ClearSecondaryIdAndDispatch(game::simulation
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, io::stream::TextWriter *stream)
 {
     self->Write(*stream);
     S4R_NO_TAIL_JUMP();
@@ -801,7 +801,7 @@ game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_Construct(game:
 namespace game::simulation {
 
 int CTransportShip::SaveClassId() { return static_cast<int>(ReadGlobal62C30C()); }
-void CTransportShip::WriteSaveRecord(msvc6::OStream &stream) { CTransportShip::Write(stream); }
+void CTransportShip::WriteSaveRecord(io::stream::TextWriter &stream) { CTransportShip::Write(stream); }
 DrawRecord *CTransportShip::UpdateImage() { return CTransportShip::StepAndDraw(); }
 void CTransportShip::ReactToEvent(game::tasks::CEntityEvent *event) { CTransportShip::HandleEvent(event); }
 void CTransportShip::VirtualStepWalk() { CTransportShip::StepTimerAndWalker(); }

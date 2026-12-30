@@ -95,11 +95,11 @@ public:
        vptr 0x5C4E30 and the version: 1 (the byte +0x17C is 0) or 2 (a short whose low byte is the byte +0x17C); any other version throws
        the invalid-map exception. Then the word +0x17E, the count and that many words into the id vector. The stack byte stored at +0x180
        by the original (the vector's allocator) is never read. */
-    CWorkUpBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+    CWorkUpBuildingRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x443F40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        " 2 ", the byte at +0x17C as an int, the word at +0x17E, the count of the id list and its words. */
-    void Dump(msvc6::OStream &os) override;
+    void Dump(io::stream::TextWriter &os) override;
 
     /* 0x444070 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the work-up building (see the .cpp) */
     void Slot6(game::simulation::ObjectBase *obj);

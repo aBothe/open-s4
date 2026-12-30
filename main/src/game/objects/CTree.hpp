@@ -18,9 +18,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/SequencedDecoObject.hpp"
 
-namespace msvc6 {
-class IStream;
-}
+namespace io::stream { class TextReader; }
 
 namespace game::simulation {
 
@@ -30,7 +28,7 @@ class CTree final : public SequencedDecoObject {
 public:
     /* the virtual slots that differ from IDecoObject's */
     int SaveClassId() override;                              /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x412DC0 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;   /* 1: 0x412DC0 */
     DrawRecord *UpdateImage() override;                      /* 5: 0x412F20 */
     unsigned ApplyHealing(int amount) override;              /* 6: 0x413230 */
     void ApplyDamage(int amount) override;                   /* 8: 0x4131A0 */
@@ -84,11 +82,11 @@ public:
     void LogicUpdate();
     /* 0x412DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
        first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dword at +0x4C. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
     /* 0x412D00 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
        runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1; else the invalid-map
        exception), the bool at +0x48, the bytes at +0x49 and +0x4A (read as shorts) and the dword at +0x4C. */
-    explicit CTree(msvc6::IStream &stream);
+    explicit CTree(io::stream::TextReader &stream);
     /* 0x412B40 (thiscall, five stack arguments: x, y, word0C, id, flag; ret 0x14; returns this): the constructor of a tree placed on
        the map. The base constructor gets the flag as 0 or 1; the raw flag byte is stored at +0x49. The graphicsJob is the job of word0C plus
        the flag byte, frameCount its frame count, and the dword at +0x4C is zeroed. No flag bit and no byte4B are set. When the buildOver

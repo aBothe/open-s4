@@ -1,6 +1,6 @@
-/* msvc6_runtime.hpp - the C runtime and C++ runtime functions the game code uses, by name.
+/* msvc6_runtime.hpp - the C runtime functions the game code uses, by name.
  *
- * Each function calls MSVCRT or MSVCP60 through the DLL's own import (msvc6_imports.h), so the same library code runs on
+ * Each function calls MSVCRT through the DLL's own import (msvc6_imports.h), so the same library code runs on
  * the same objects and heap as in the original. The address in a comment is the exe's thunk for it. Included from msvc6.h. */
 #ifndef S4R_MSVC6_RUNTIME_HPP
 #define S4R_MSVC6_RUNTIME_HPP

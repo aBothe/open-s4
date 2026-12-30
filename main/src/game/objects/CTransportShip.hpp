@@ -17,12 +17,12 @@ class CTransportShip final : public CShip {
 public:
     /* The constructors, 0x467E40 and 0x467F50; the destructor body (0x467F00) is only the ship's. */
     CTransportShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
-    explicit CTransportShip(msvc6::IStream &stream);
+    explicit CTransportShip(io::stream::TextReader &stream);
     static void operator delete(void *block); /* 0x468510: the pool */
 
     /* The virtual table 0x5CA698: what it changes of CShip's. */
     int SaveClassId() override;                                   /* 0: 0x467ED0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x4682C0 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1: 0x4682C0 */
     DrawRecord *UpdateImage() override;                            /* 5: 0x468E20 */
     void ReactToEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x468CF0 */
     void VirtualStepWalk() override;                               /* 36: 0x468C00 */
@@ -57,7 +57,7 @@ public:
        +0xB0, the bool +0xB4, the bool +0xB5, the int +0xB8, the byte +0xBC as an int, eight elements of 12 bytes from +0xC0 (each
        element writes its fields +4, +8, +0 as ints), the bool +0xBD, the int +0x120 and the bool +0x124. The field names are
        guesses; the layout is taken from the disassembly. */
-    void Write(msvc6::OStream &stream);
+    void Write(io::stream::TextWriter &stream);
 
     /* 0x468550 (thiscall, one argument: the key; ret 4): sums the counts of the eight 12-byte elements from +0xC0 whose key
        (the dword at +0) equals the argument; each element's count is the dword at +4. Called by the flag helper 0x468A40 for the
@@ -237,7 +237,7 @@ static_assert(offsetof(CTransportShip, drainCargoRequested) == 0x124, "drainCarg
 game::simulation::DrawRecord *CC_THISCALL S4R_CTransportShip_StepAndDraw(game::simulation::CTransportShip *self);
 uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTransportShip *self);
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestructor(game::simulation::CTransportShip *self, unsigned flags);
-void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream);
+void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, io::stream::TextWriter *stream);
 uint32_t CC_THISCALL S4R_CTransportShip_SumCountsForKey(game::simulation::CTransportShip *self, uint32_t key);
 uint32_t CC_THISCALL S4R_CTransportShip_ConsumeCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount);
 bool CC_THISCALL S4R_CTransportShip_HasAnyCount(game::simulation::CTransportShip *self);

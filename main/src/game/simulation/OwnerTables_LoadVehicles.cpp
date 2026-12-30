@@ -3,7 +3,8 @@
  * the vehicle chunk (0xA6) of a save. The original, in order:
  *   1. ClearOwnerTables (0x46BCD0) on this, before the chunk is looked up: the tables are cleared even without a chunk.
  *   2. FindChunk(0xA6, 0, &extra, null); no chunk: return.
- *   3. The chunk's text becomes a std::istringstream (io::stream::CIStringStream), its exception mask is badbit | failbit.
+ *   3. The chunk's text is read as text (io::stream::TextReader, which throws on a failed read, as the
+ *      original's istringstream does).
  *   4. try {
  *        version (must be 1, else the invalid-map exception); count; for each object:
  *          the persistence reader 0x4088D0 gives the object (null: the invalid-map exception);
@@ -14,7 +15,7 @@
  *          its vtable slot 8 (SubHealth) with 0x4000.
  *      } catch (std::ios_base::failure &): the invalid-map exception (the same object and throw info as
  *      game::persistence::ThrowInvalidEntityVersion, which is also the version exit).
- *   5. The exception mask is restored (normal path only); the stream and the text are destroyed on every path.
+ *   5. The stream and the text are destroyed on every path.
  */
 #include "CS4InvalidMapException.hpp"
 #include "s4.h"
@@ -28,8 +29,7 @@
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "io/CMapFile.hpp"
-#include "io/stream/CIStringStream.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "UnwindGuard.hpp"
 #include "thrown/ios_base.hpp"
 
@@ -48,7 +48,7 @@ __attribute__((noinline)) void ThrowInvalidMapException()
 }
 
 /* one object of the chunk (the loop body of the original) */
-void __attribute__((noinline)) ReadVehicle(OwnerTables &tables, msvc6::IStream &in)
+void __attribute__((noinline)) ReadVehicle(OwnerTables &tables, io::stream::TextReader &in)
 {
     ObjectBase *const vehicle = static_cast<ObjectBase *>(S4R_PersistenceRegistry_ReadObject(&in));
     if (vehicle == nullptr)
@@ -80,7 +80,7 @@ void __attribute__((noinline)) ReadVehicle(OwnerTables &tables, msvc6::IStream &
 }
 
 /* the try block of the original: the version, the count and the objects. false when an ios_base::failure was caught */
-bool __attribute__((noinline)) TryReadVehicles(OwnerTables &tables, msvc6::IStream &in)
+bool __attribute__((noinline)) TryReadVehicles(OwnerTables &tables, io::stream::TextReader &in)
 {
     try {
         unsigned version = 0;
@@ -112,13 +112,10 @@ void OwnerTables::LoadVehicles(io::CMapFile &file)
     msvc6::MsvcString text;
     text.Init(reinterpret_cast<const char *>(data));
     msvc6::UnwindGuard freeText([&] { text.Free(); });
-    io::stream::CIStringStream in;
-    const uint32_t oldMask = in.Construct(text);
-    msvc6::UnwindGuard destroyStream([&] { in.Destroy(); });
+    io::stream::TextReader in(text.ptr, text.len);
 
-    if (!TryReadVehicles(*this, in.Stream()))
+    if (!TryReadVehicles(*this, in))
         game::persistence::ThrowInvalidEntityVersion();
-    in.RestoreMask(oldMask);
 }
 
 }

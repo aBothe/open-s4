@@ -1,12 +1,12 @@
 /* io/stream/ReadQuotedString.cpp - 0x40BD60 (cdecl: istream &, std::string &; plain ret), the quoted string reader of the text
  * saves. The listing reads the quote, clears the string (the empty literal at 0x6829c4 through _Grow), then loops: stop when the
- * stream has failed, read one escaped character, stop at an unescaped quote, else append the character. The string's own
- * functions are MSVCP60's (_Grow, _Copy, _Xlen, npos), called through their imports as the listing does. */
+ * stream has failed, read one escaped character, stop at an unescaped quote, else append the character. The string is
+ * the program's own msvc6::MsvcString, used as the listing uses it (_Grow, _Copy, _Xlen, npos). */
 #include "s4.h"
 #include "msvc6.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 #include "msvc6_string.h"
-#include "io/stream/BasicIos.hpp"
+#include "io/stream/TextReader.hpp"
 #include "io/stream/ReadEscapedChar.hpp"
 #include "io/stream/ReadQuotedString.hpp"
 
@@ -21,10 +21,10 @@ void PushBack(msvc6::MsvcString &s, char ch)
 {
     const unsigned size = s.len;
     if (msvc6::MsvcString::npos - size <= 1)
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
     const unsigned newSize = size + 1;
     if (newSize > 0xFFFFFFFDu)
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
 
     /* the buffer's reference count is the byte before it: a count other than 0 and 0xFF means the buffer is shared, and a
      * shared buffer is copied first. An unshared buffer is copied only when its capacity is too small. */
@@ -41,12 +41,12 @@ void PushBack(msvc6::MsvcString &s, char ch)
 
 }
 
-void ReadQuotedString(msvc6::IStream &stream, msvc6::MsvcString &out)
+void ReadQuotedString(io::stream::TextReader &stream, msvc6::MsvcString &out)
 {
     char c = 0;
     ReadCharFrom(stream, &c);
     if (c != '"') {
-        BasicIos::Of(stream).SetFailure();
+        stream.SetFailed();
         return;
     }
 
@@ -57,8 +57,8 @@ void ReadQuotedString(msvc6::IStream &stream, msvc6::MsvcString &out)
     }
 
     for (;;) {
-        /* the loop ends when the stream has failed (iostate bits badbit or failbit) */
-        if (BasicIos::Of(stream).state & 6)
+        /* the loop ends when the reader has failed */
+        if (stream.Failed())
             return;
         const bool escaped = ReadEscapedChar(stream, &c, false); /* skipws off: spaces inside the quotes are kept */
         if (!escaped && c == '"')
@@ -74,7 +74,7 @@ void ReadQuotedString(msvc6::IStream &stream, msvc6::MsvcString &out)
 namespace io {
 namespace stream {
 
-void CC_CDECL S4R_ReadQuotedString(msvc6::IStream *stream, msvc6::MsvcString *out)
+void CC_CDECL S4R_ReadQuotedString(io::stream::TextReader *stream, msvc6::MsvcString *out)
 {
     ReadQuotedString(*stream, *out);
     S4R_NO_TAIL_JUMP();

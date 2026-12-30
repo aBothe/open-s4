@@ -98,7 +98,7 @@ public:
     /* 0x41D850 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump), then
        " 3 ", " mode " (the byte at +0x17C as an int), " count " (the number of ids, the byte of the vector length in 16-bit
        entries), then " id " for each id (16-bit values). */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x41D740 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; the unwind action of the rest (state 0) is the base vptr store (0x41D840). See the .cpp */
@@ -106,7 +106,7 @@ public:
        an empty id vector, idsAllocatorByte = the high byte of this). Defined in CBarrackRole_ConstructDefault.cpp */
     explicit CBarrackRole(Created created);
 
-    CBarrackRole *ConstructForLoad(msvc6::IStream &stream);
+    CBarrackRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x41D920 (thiscall, one argument: the object; ret 4): virtual slot 7, the footprint record of the object: the record
        of the table at 0x68CFB0 at index 83 * (byte +0x20 & 0xF) + word +0xC (the record is 0x350 bytes), stored at +0x178 */

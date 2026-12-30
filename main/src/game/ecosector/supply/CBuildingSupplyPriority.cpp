@@ -20,7 +20,7 @@
 #include "game/ecosector/supply/SupplyPriority.hpp"
 #include "game/ecosector/supply/SupplyPriorityVars.hpp"
 #include "game/persistence/EntityLoad.hpp"
-#include "msvc6_msvcp.h"
+#include "msvc6/ContainerLock.hpp"
 #include "UnwindGuard.hpp"
 #include "util/GameHeap.hpp"
 
@@ -383,8 +383,7 @@ void CBuildingSupplyPriority::InitMap(uint8_t a, uint8_t b)
     node->parent = NULL;                                 /* 0x4880DD: mov [edi+4], ebx */
     msvc6::TreeColor(node) = 1;                          /* 0x4880E0: mov [edi+0x20], 1 (black) */
 
-    char lock[4];                                        /* the std::_Lockit of the map code */
-    MSVCP60_Lockit_ctor(lock);                           /* 0x4880E7: call [0x5C1538] */
+    msvc6::ContainerLock::Enter();
     if (!PersistenceMapNil::Node()) {                    /* 0x4880ED: cmp [0x77985C], ebx */
         PersistenceMapNil::Node() = node;                /* 0x4880F5: mov [0x77985C], edi */
         node->left = NULL;                               /* 0x4880FB: mov [edi], ebx */
@@ -392,7 +391,7 @@ void CBuildingSupplyPriority::InitMap(uint8_t a, uint8_t b)
         node->right = NULL;                              /* 0x488105: mov [edx+8], ebx */
     }
     PersistenceMapNil::Refs()++;                         /* 0x488108: inc dword [0x779858] */
-    MSVCP60_Lockit_dtor(lock);                           /* 0x488119: call [0x5C1534] */
+    msvc6::ContainerLock::Leave();
     if (unneeded)                                        /* 0x48811F: cmp ebp, ebx */
         util::Free(unneeded);                            /* 0x488124: call 0x5AFEF6 */
 
@@ -427,13 +426,13 @@ CBuildingSupplyPriority::CBuildingSupplyPriority(game::RaceKind tribe)
 /* 0x4882D0 (thiscall, ret 4). The compare and allocator bytes of the maps are unset stack bytes in the original; they are
  * 0 here (no code reads them). The loaded rows are built in a local map, put into the table as an empty row by insert()
  * and then assigned to the row the insert returns, as table[building] = row does. */
-CBuildingSupplyPriority::CBuildingSupplyPriority(msvc6::IStream &stream)
+CBuildingSupplyPriority::CBuildingSupplyPriority(io::stream::TextReader &stream)
 {
     InitMap(0, 0);
     msvc6::UnwindGuard tableGuard([this] { Table().Destroy(); });
 
-    uint32_t unused = 0;
-    msvcp_istream_get_ulong(&stream, &unused);
+    unsigned long unused = 0;
+    stream >> &unused;
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
@@ -485,7 +484,7 @@ CBuildingSupplyPriority::CBuildingSupplyPriority(msvc6::IStream &stream)
 
 using game::ecosector::supply::CBuildingSupplyPriority;
 
-CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_ConstructForLoad(CBuildingSupplyPriority *self, msvc6::IStream *stream)
+CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_ConstructForLoad(CBuildingSupplyPriority *self, io::stream::TextReader *stream)
 {
     CBuildingSupplyPriority *const result = ::new (static_cast<void *>(self)) CBuildingSupplyPriority(*stream);
     S4R_NO_TAIL_JUMP();

@@ -46,7 +46,6 @@ using engine::IGfxEngine;
 #include "config/CConfigManager.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 #include "game/RaceKind.hpp"
 using engine::SGfxRenderConfiguration;
 using engine::CEvn_Event;

@@ -14,7 +14,6 @@
  */
 #include "game/names/CNameValueMap.hpp"
 #include "msvc6.h"
-#include "msvc6_msvcp.h"
 
 namespace game::names {
 

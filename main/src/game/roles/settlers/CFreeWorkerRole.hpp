@@ -30,7 +30,7 @@ public:
     {
         return static_cast<int>(this->CFreeWorkerRole::GlobalValue());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CFreeWorkerRole::Dump(stream);
     } /* 1 */
@@ -90,7 +90,7 @@ public:
        first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C715C and the version, which must be 1
        (else the invalid-version throw). Then the bytes +0x2C and +0x2D (shorts, low bytes), the floats +0x30 and +0x34 (each read as a
        whitespace-delimited token and converted with atof) and the word +0x2E (unsigned short). */
-    CFreeWorkerRole *ConstructForLoad(msvc6::IStream &stream);
+    CFreeWorkerRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x44A210 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x629750 (its owner is not known) */
     int GlobalValue();
@@ -147,7 +147,7 @@ public:
     /* 0x44A3A0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920 runs first, then
        ' ' 1 ' ', the byte +0x2C and the byte +0x2D (unsigned) each as ' ' value ' ', the floats +0x30 and +0x34 through
        OutFloatBits, then ' ' and the word +0x2E. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x44A220 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
        0x44A1C0 is ISettlerRole::SetVtableOnly; the object is freed (0x5AFEF6) only when bit 0 of the flags is set. */
@@ -175,7 +175,7 @@ uint8_t CC_THISCALL S4R_CFreeWorkerRole_Release(game::roles::settlers::CFreeWork
 game::roles::settlers::CFreeWorkerRole *CC_THISCALL S4R_CFreeWorkerRole_ScalarDeleting(game::roles::settlers::CFreeWorkerRole *self, unsigned flags); /* 0x44A220 */
 void CC_THISCALL S4R_CFreeWorkerRole_StateSwitch(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44A580, ret 4 */
 void CC_THISCALL S4R_CFreeWorkerRole_WalkAdvance(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44AA70, ret 4 */
-void CC_THISCALL S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, msvc6::OStream *stream); /* 0x44A3A0, ret 4 */
+void CC_THISCALL S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, io::stream::TextWriter *stream); /* 0x44A3A0, ret 4 */
 void CC_THISCALL S4R_CFreeWorkerRole_LogicStep(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44AB80, ret 4 */
 void CC_CDECL S4R_CFreeWorkerRole_LogNotRegistered(const char *text, game::simulation::ObjectBase *settler); /* 0x44A190 (cdecl; ret 0) */
 

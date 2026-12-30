@@ -8,7 +8,8 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class OStream; class IStream; template <class T> struct Vector; template <class T> struct DequeIterator; template <class T> struct DequeRecord; }
+namespace msvc6 { template <class T> struct Vector; template <class T> struct DequeIterator; template <class T> struct DequeRecord; }
+namespace io::stream { class TextReader; class TextWriter; }
 
 namespace game::tasks {
 
@@ -23,7 +24,7 @@ public:
     virtual int32_t ReturnGlobal62C724();
     /* 0x472B90 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The stamp of the base
        record (0x408740, called by address), then ' ' 1 ' ', then the ints event, type, data0, data1 and data2, each as ' ' value ' '. */
-    virtual void Dump(msvc6::OStream &os);
+    virtual void Dump(io::stream::TextWriter &os);
 
     int event;    /* +0x04: the event number (0x19, 0x11, 9 ...; "event" in the game's trace line of ConvertEventIntoGoal) */
     int type;     /* +0x08: its type (0xD with 0x11; "type" in the trace line) */
@@ -39,7 +40,7 @@ public:
     /* 0x472B10 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one event. The vptr is set first. The version
        is read; when it is not 1 an exception is thrown (0x404200 stores the vtable 0x5C1B88 in a local, then 0x5B0280 throws it with the
        info 0x60C650; it does not return). Then five ints: event, type, data0, data1, data2. */
-    CEntityEvent *Read(msvc6::IStream &stream);
+    CEntityEvent *Read(io::stream::TextReader &stream);
     /* 0x471870 (thiscall, one argument: the source; ret 4; returns this): the assignment. The fields +4..+0x14 of the source are
        copied; the vptr is not written. */
     CEntityEvent *AssignFields(const CEntityEvent *src);
@@ -67,7 +68,7 @@ void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::tasks::CEntityEvent *self)
 game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_AssignFields(game::tasks::CEntityEvent *self, const game::tasks::CEntityEvent *src); /* 0x471870 (thiscall, ret 4) */
 game::tasks::CEntityEvent *CC_CDECL S4R_CEntityEvent_ConstructCopy(game::tasks::CEntityEvent *dst, const game::tasks::CEntityEvent *src); /* 0x471830 (cdecl, ret 0) */
 void CC_STDCALL S4R_CEntityEvent_ConstructRange(game::tasks::CEntityEvent *first, game::tasks::CEntityEvent *end); /* 0x471410 (stdcall, ret 8) */
-game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_Read(game::tasks::CEntityEvent *self, msvc6::IStream *stream); /* 0x472B10 (thiscall, ret 4) */
+game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_Read(game::tasks::CEntityEvent *self, io::stream::TextReader *stream); /* 0x472B10 (thiscall, ret 4) */
 /* the DequeIterator<CEntityEvent> steps (msvc6_deque.h; 0x18-byte elements, blocks of 170) and the map allocation of a record */
 msvc6::DequeIterator<game::tasks::CEntityEvent> *CC_THISCALL S4R_CEntityEventDequeIter_Init(msvc6::DequeIterator<game::tasks::CEntityEvent> *self, game::tasks::CEntityEvent *elem, game::tasks::CEntityEvent **slot); /* 0x472300 (thiscall, ret 8; returns this) */
 msvc6::DequeIterator<game::tasks::CEntityEvent> *CC_THISCALL S4R_CEntityEventDequeIter_Increment(msvc6::DequeIterator<game::tasks::CEntityEvent> *self); /* 0x4723E0 (thiscall, ret 0; returns this) */

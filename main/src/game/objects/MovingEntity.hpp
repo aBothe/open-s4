@@ -4,7 +4,8 @@
 #define S4R_MOVINGENTITY_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/map/Heading.hpp"
@@ -22,7 +23,7 @@ public:
        vtables of the binary. */
     MovingEntity() {}
     explicit MovingEntity(int id) { Construct(id); }
-    explicit MovingEntity(msvc6::IStream &stream) { Read(&stream); }
+    explicit MovingEntity(io::stream::TextReader &stream) { Read(&stream); }
 
     /* 0x479C50 (thiscall, one argument: the id; the low byte goes to +0x34) */
     MovingEntity *Construct(int id);
@@ -64,15 +65,15 @@ public:
        The base record (0x470B10, not rebuilt) first, then ' ' 1 ' ', then the fields as ' ' value ' ': the heading (signed byte
        +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set; the walker's
        virtual slot 0 (CWalking::Dump) writes after the flag when it is set. */
-    void Write(msvc6::OStream &stream);
+    void Write(io::stream::TextWriter &stream);
     /* 0x470B10 (thiscall, one argument: the stream; ret 4): the base part of the moving record, written before Write's fields:
        ObjectBase::Save, then the frame, the byte +0x25, the words +0x26, +0x28, +0x2A, the dword +0x2C, the update slot +0x30,
        and the count and the elements of the events list (+0x34) */
-    void WriteBase(msvc6::OStream &stream);
+    void WriteBase(io::stream::TextWriter &stream);
     /* 0x479D70 (thiscall, one argument: the stream; ret 4; returns this): the moving record, the reverse of Write (MovingEntity.cpp).
        The base record (IAnimatedEntity::LoadBase, 0x4709C0) first, then the vptr, taskList = NULL and the walker cleared; see the
        definition for the fields and the walker's assignment. The name is a guess after Write. */
-    MovingEntity *Read(msvc6::IStream *stream);
+    MovingEntity *Read(io::stream::TextReader *stream);
 
     uint8_t frame; /* +0x24: the animation frame of gfxJob (GetSettlerImage / GetAnimalImage) */
     uint8_t   byte25;     /* +0x25 */
@@ -145,9 +146,9 @@ void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, i
 uint32_t CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *self, int arg);
 uint32_t CC_THISCALL S4R_MovingEntity_WalkerSlot5(game::simulation::MovingEntity *self, int arg); /* 0x47A050 (ret 4) */
 void CC_THISCALL S4R_MovingEntity_ReduceStepRemaining(game::simulation::MovingEntity *self, uint32_t amount);
-void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
-void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream);
-game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Read(game::simulation::MovingEntity *self, msvc6::IStream *stream); /* 0x479D70 (ret 4) */
+void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, io::stream::TextWriter *stream);
+void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, io::stream::TextWriter *stream);
+game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Read(game::simulation::MovingEntity *self, io::stream::TextReader *stream); /* 0x479D70 (ret 4) */
 uint32_t CC_THISCALL S4R_MovingEntity_GoalCheck(game::simulation::MovingEntity *self); /* 0x454550 (ret 0) */
 uint32_t CC_THISCALL S4R_MovingEntity_GoalValue(game::simulation::MovingEntity *self, uint32_t value); /* 0x454590 (ret 4) */
 

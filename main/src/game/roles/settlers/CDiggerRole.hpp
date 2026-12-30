@@ -30,7 +30,7 @@ public:
     {
         return static_cast<int>(this->CDiggerRole::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CDiggerRole::Dump(stream);
     } /* 1 */
@@ -133,11 +133,11 @@ public:
 
     /* 0x4476D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, called by address), then ' ' 1 ' ', ' ' the word +0x2C ' ', ' ' the byte +0x2E (int) ' ' */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
     /* 0x447630 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs on
        this, under the unwind action ISettlerRole::SetVtableOnly (0x444C30); then the vtable 0x5C6BBC, the version (must be 1), the
        word Word2C() (+0x2C) and the byte Byte2E() (+0x2E, read as a short, the low byte kept). */
-    CDiggerRole *ConstructForLoad(msvc6::IStream &stream);
+    CDiggerRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* the word at +0x2C: the height the settler's cell must reach. LogicUpdate's state 16 and WalkStep take it from the walk
        table (CellTable and the site's grid); LevelSiteCell moves the cell's height towards it. Not named by ISettlerRole

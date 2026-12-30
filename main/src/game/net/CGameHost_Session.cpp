@@ -34,7 +34,6 @@
 #include "BBSupportImports.h"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using game::net::CClientList;

@@ -16,7 +16,8 @@
 #include "resources/CGfxManager.hpp"
 #include "game/info/CBuildingInfoEx.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 
@@ -31,10 +32,10 @@ namespace buildings {
 
 /* 0x42F9F0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x429070, IBuildingRole::Dump),
    then " 1 " (the constant 1 as an unsigned). */
-void CEyeCatcherRole::Dump(msvc6::OStream &stream)
+void CEyeCatcherRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
 }
 
@@ -261,7 +262,7 @@ CC_THISCALL void S4R_CEyeCatcherRole_NoOpSlot23(game::roles::buildings::CEyeCatc
 
 CC_THISCALL void S4R_CEyeCatcherRole_Dump(game::roles::buildings::CEyeCatcherRole *self, void *stream)
 {
-    self->game::roles::buildings::CEyeCatcherRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CEyeCatcherRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -273,7 +274,7 @@ CC_THISCALL void S4R_CEyeCatcherRole_Slot22(game::roles::buildings::CEyeCatcherR
 
 /* 0x42F970 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
    runs first; its unwind action is the base vptr store (0x41D840). Then the vptr and the version (must be 1). */
-game::roles::buildings::CEyeCatcherRole *game::roles::buildings::CEyeCatcherRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CEyeCatcherRole *game::roles::buildings::CEyeCatcherRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -287,7 +288,7 @@ game::roles::buildings::CEyeCatcherRole *game::roles::buildings::CEyeCatcherRole
 
 game::roles::buildings::CEyeCatcherRole *CC_THISCALL S4R_CEyeCatcherRole_ConstructForLoad(game::roles::buildings::CEyeCatcherRole *self, void *stream)
 {
-    game::roles::buildings::CEyeCatcherRole *result = (::new (self) game::roles::buildings::CEyeCatcherRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CEyeCatcherRole *result = (::new (self) game::roles::buildings::CEyeCatcherRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

@@ -24,7 +24,8 @@
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6_vector.h"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
@@ -50,7 +51,7 @@ public:
        0x4709C0, the list load ObjectIdList::Load (0x47A340), the version (must be 1, else the "CBuilding" exception of the
        original is thrown), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short), and the role from the
        factory 0x425A40 (the owned flag and the old role are handled as in the original). */
-    explicit CBuilding(msvc6::IStream &stream);
+    explicit CBuilding(io::stream::TextReader &stream);
 
     /* 0x41EE60 (the destructor body; slot 2 is 0x41EDF0): the list at +0x5C is emptied (EraseNode per node, then the head
        is freed) and the owned role gets its slot 2 with 1; then ~IAnimatedEntity clears and frees the CEntityEvent records
@@ -62,7 +63,7 @@ public:
 
     /* the virtual slots, in the order of the exe's vtable 0x5C464C; the others are the base's */
     int SaveClassId() override { return ReturnGlobal628180(); }                              /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override { Save(stream); }                  /* 1 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override { Save(stream); }                  /* 1 */
     void ClearSelectionMarks() override { Refresh(); }                                       /* 3 */
     void EntitySlot4() override { RemoveFromWorld(); }                                       /* 4 */
     DrawRecord *UpdateImage() override { return StepAndDraw(); }                             /* 5 */
@@ -116,7 +117,7 @@ public:
        (0x470B10, the shared base save), then the object list at +0x5C (WriteObjectIds), then the fields, each written as ' ' value ' ':
        the version 1, the three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type byte (+0x44), and the role's slot 28 byte;
        the role's slot 1 (its dump to the stream) ends it. */
-    void Save(msvc6::OStream &stream);
+    void Save(io::stream::TextWriter &stream);
 
     /* 0x41F270 (thiscall, no arguments; ret 0; virtual slot 3): clears the flag bits 9 and 10 (0x472840), registers the building
        (0x526010), the role's slot 7 gets this, and when the role's object at +0x178 is set, its byte +6 is nonzero and field14 has

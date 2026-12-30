@@ -5,11 +5,11 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class IStream; }
+namespace io::stream { class TextReader; }
 
 /* 0x460200 (cdecl, two arguments: the stream, the float destination; ret 0): reads one float token from the stream and stores it
    at *out. The original returns nothing in eax (the value is only stored at out); the callers of 0x460200 were not checked for
    eax (not verified). */
-void CC_CDECL S4R_ReadFloatTokenOut(msvc6::IStream *stream, float *out);
+void CC_CDECL S4R_ReadFloatTokenOut(io::stream::TextReader *stream, float *out);
 
 #endif

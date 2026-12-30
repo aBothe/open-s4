@@ -4,10 +4,8 @@
 #include "game/persistence/SerialError.hpp"
 #include "s4.h"
 #include "msvc6.h"
-#include "msvc6_msvcp.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
-#include "io/stream/BasicIos.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "io/stream/ReadQuotedString.hpp"
 #include "io/stream/StreamBlockReaders_Sweep12.hpp"
@@ -48,7 +46,7 @@ void ReadCountedBlock(void *reader, uint8_t **outData, uint32_t *outSize)
     *outSize = stream.size;
 }
 
-msvc6::MsvcString *ReadQuotedStringValue(msvc6::MsvcString *result, msvc6::IStream *stream)
+msvc6::MsvcString *ReadQuotedStringValue(msvc6::MsvcString *result, io::stream::TextReader *stream)
 {
     /* the temporary's allocator byte is the low byte of the stream pointer (the listing stores that byte, not a value read) */
     msvc6::MsvcString token;
@@ -60,7 +58,7 @@ msvc6::MsvcString *ReadQuotedStringValue(msvc6::MsvcString *result, msvc6::IStre
     msvc6::UnwindGuard releaseToken([&token] { token.ReleaseShared(); });
 
     ReadQuotedString(*stream, token);
-    if (BasicIos::Of(*stream).state & 6)
+    if (stream->Failed())
         ThrowQuotedReadError();
 
     /* the result: the allocator byte, an empty string, then the assign of the whole temporary (pos 0, count npos) */
@@ -91,7 +89,7 @@ void CC_CDECL S4R_ReadCountedBlock(void *reader, uint8_t **outData, uint32_t *ou
     S4R_NO_TAIL_JUMP();
 }
 
-msvc6::MsvcString *CC_CDECL S4R_ReadQuotedStringValue(msvc6::MsvcString *result, msvc6::IStream *stream)
+msvc6::MsvcString *CC_CDECL S4R_ReadQuotedStringValue(msvc6::MsvcString *result, io::stream::TextReader *stream)
 {
     msvc6::MsvcString *value = ReadQuotedStringValue(result, stream);
     S4R_NO_TAIL_JUMP();

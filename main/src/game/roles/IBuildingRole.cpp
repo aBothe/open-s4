@@ -8,7 +8,8 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6.h"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/EntityConstants.hpp"
@@ -215,10 +216,10 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
    searchLimit0, searchCursor1, searchLimit1, searchWrapPending (bool), hasTarget (bool), level, levelLimit, levelCounter, cycle, levelImageX, levelImageY,
    levelFlags, nextLimit, extraSoundId, extraChance, extraTrigger, the ten job pairs and the ten sound slots (the rest
    of the list; the reader 0x428D70 fails on a save that stops here). */
-void IBuildingRole::Dump(msvc6::OStream &stream)
+void IBuildingRole::Dump(io::stream::TextWriter &stream)
 {
     reinterpret_cast<game::simulation::ObjectBase *>(this)->WriteStamp(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(4) << (char)(' ');
     s << (char)(' ') << (int)(active) << (char)(' ');
     s << (char)(' ') << (int)(flag05) << (char)(' ');
@@ -280,7 +281,7 @@ void __attribute__((noinline)) ThrowRoleVersion()
 }
 
 /* one byte field of the stream: a short is read and its low byte stored (the original reads into a two byte temporary) */
-void ReadByteField(msvc6::IStream &stream, uint8_t *dst)
+void ReadByteField(io::stream::TextReader &stream, uint8_t *dst)
 {
     short value = 0;
     stream >> (&value);
@@ -288,7 +289,7 @@ void ReadByteField(msvc6::IStream &stream, uint8_t *dst)
 }
 
 /* one bool field of the stream (the original's operator>>(bool &) writes the byte directly) */
-void ReadBoolField(msvc6::IStream &stream, uint8_t *dst)
+void ReadBoolField(io::stream::TextReader &stream, uint8_t *dst)
 {
     bool value = false;
     stream >> (&value);
@@ -296,7 +297,7 @@ void ReadBoolField(msvc6::IStream &stream, uint8_t *dst)
 }
 
 /* one 16-bit field read as a signed short (the original's operator>>(short &)) and stored as its bits */
-void ReadShortAsWord(msvc6::IStream &stream, uint16_t *dst)
+void ReadShortAsWord(io::stream::TextReader &stream, uint16_t *dst)
 {
     short value = 0;
     stream >> (&value);
@@ -310,7 +311,7 @@ void ReadShortAsWord(msvc6::IStream &stream, uint16_t *dst)
    else the bad-version exception is thrown), then the fields in the order of Dump, the ten job pairs and the ten sound slots.
    Its last write is the dword at this + 0x178, which lies past IBuildingRole (it is not a member: the derived roles own
    that space), and the global at 0x72C27C, which is cleared. */
-IBuildingRole *IBuildingRole::LoadFromStream(msvc6::IStream &stream)
+IBuildingRole *IBuildingRole::LoadFromStream(io::stream::TextReader &stream)
 {
     uint32_t version = 0;
     stream >> (&version);
@@ -1056,13 +1057,13 @@ CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_ScalarDeleting(game::r
 
 CC_THISCALL void S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream)
 {
-    self->game::roles::IBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::IBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_LoadFromStream(game::roles::IBuildingRole *self, void *stream)
 {
-    auto result = self->LoadFromStream(*(msvc6::IStream *)stream);
+    auto result = self->LoadFromStream(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }

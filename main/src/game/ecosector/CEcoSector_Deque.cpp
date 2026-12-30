@@ -4,7 +4,7 @@
  * default constructor, called through a function pointer); 0x478130 (pop) is not called by the save.
  */
 #include "s4.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6_deque.h"
 
 /* the stream operators of MSVCP60 (see ObjectBase_Save.cpp) */
@@ -12,7 +12,7 @@
 /* 0x478120 (thiscall, the iterator in ecx, no arguments): clears the 16 bytes */
 
 /* one record's deque: the walk of CEcoSector::Save at 0x499FA0..0x49A08A. */
-void S4R_SaveUShortDeque(msvc6::OStream &stream, msvc6::DequeRecord<uint16_t> *rec)
+void S4R_SaveUShortDeque(io::stream::TextWriter &stream, msvc6::DequeRecord<uint16_t> *rec)
 {
     msvc6::DequeIterator<uint16_t> it, end;
     S4R_DequeIteratorClear(&it);

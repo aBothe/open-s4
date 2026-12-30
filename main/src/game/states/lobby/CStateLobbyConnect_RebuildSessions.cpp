@@ -12,7 +12,6 @@
 #include "s4.h"
 #include "msvc6_runtime.hpp"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 #include "game/states/CGameState.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/net/SListBRecord.hpp"

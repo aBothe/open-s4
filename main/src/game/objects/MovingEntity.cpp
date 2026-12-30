@@ -69,7 +69,7 @@ namespace game::simulation {
    words +0x26 (gfxJob), +0x28 and +0x2A (uint16), the dword +0x2C (unsigned), the int +0x30 (the update slot). Then the count of
    the events (the count of 0x18-byte records, zero without a begin), and each event through its virtual slot 1, from the
    first to the last. */
-void MovingEntity::WriteBase(msvc6::OStream &stream)
+void MovingEntity::WriteBase(io::stream::TextWriter &stream)
 {
     ObjectBase::Save(stream);
     stream << ' ' << 1u << ' ';
@@ -89,7 +89,7 @@ void MovingEntity::WriteBase(msvc6::OStream &stream)
 /* 0x479EC0 (thiscall, one argument: the stream; ret 4): the base record, then ' ' 1 ' ', then ' ' value ' ' for the heading (the
    signed byte +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set. When it is set,
    the walker writes itself through its virtual slot 0 (CWalking::Dump, the vtable's first entry). */
-void MovingEntity::Write(msvc6::OStream &stream)
+void MovingEntity::Write(io::stream::TextWriter &stream)
 {
     WriteBase(stream);
     stream << ' ' << 1u << ' ';
@@ -106,10 +106,10 @@ void MovingEntity::Write(msvc6::OStream &stream)
 }
 
 /* the hook entry (thiscall, one argument; ret 4) */
-void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->Write(*stream); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, io::stream::TextWriter *stream) { self->Write(*stream); S4R_NO_TAIL_JUMP(); }
 
 /* the hook entry of MovingEntity::WriteBase (0x470B10, thiscall, one argument; ret 4) */
-void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->WriteBase(*stream); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, io::stream::TextWriter *stream) { self->WriteBase(*stream); S4R_NO_TAIL_JUMP(); }
 
 namespace game::simulation {
 
@@ -127,7 +127,7 @@ namespace {
    new one's ownership and the pointer is replaced. The temporary's own destructor (which would release a still-owned pointer)
    is never reached: the ownership moves into the member first. When the bool is clear, the walker stays NULL.
    The original's SEH frame (state -1, handler 0x5B491B) is not reproduced: nothing between the walker read and its store can throw. */
-game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
+game::simulation::MovingEntity *MovingEntity::Read(io::stream::TextReader *stream)
 {
     /* the base record: IAnimatedEntity::LoadBase, through its original address (its hook runs the rebuilt code) */
     S4R_IAnimatedEntity_LoadBase(reinterpret_cast<game::simulation::IAnimatedEntity *>(this), stream);
@@ -136,7 +136,7 @@ game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
     walkerOwned = 0;
     walker = nullptr;
 
-    msvc6::IStream &in = *stream;
+    io::stream::TextReader &in = *stream;
     uint32_t version = 0;
     in >> &version;
     if (version != 1u) {
@@ -174,7 +174,7 @@ game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
 }
 
 /* the hook entry of MovingEntity::Read (0x479D70, thiscall, one argument; ret 4) */
-game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Read(game::simulation::MovingEntity *self, msvc6::IStream *stream)
+game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Read(game::simulation::MovingEntity *self, io::stream::TextReader *stream)
 {
     game::simulation::MovingEntity *const result = self->Read(stream);
     S4R_NO_TAIL_JUMP();

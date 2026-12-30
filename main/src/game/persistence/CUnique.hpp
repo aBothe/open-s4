@@ -14,7 +14,7 @@ public:
     /* slot 0 (0x40C510, the base's): the dword at 0x6829F0 */
     uint32_t StampValue() const override;
     /* slot 1 (pure in the original): ends the program as a pure call does */
-    void Save(msvc6::OStream &stream) override;
+    void Save(io::stream::TextWriter &stream) override;
 
     uint32_t id;
 };

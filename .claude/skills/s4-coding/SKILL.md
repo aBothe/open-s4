@@ -142,7 +142,7 @@ signature and `ret` size.
   folders use it and it has no owner.
 - For the map grids use `game::map::Landscape::Get()` (`CellFlags()`, `StepFlags()`, `TileIds()`, `CellWords()`,
   `TerritoryIndex()`, ...). Game functions and imports are named once: `src\s4.h` or the owner, `msvc6_crt.h`,
-  `msvc6_msvcp.h`, `BBSupportImports.h`, `Win32Imports.h`, the `engine\` classes. No `IAT_PTR` casts
+  `BBSupportImports.h`, `Win32Imports.h`, the `engine\` classes. No `IAT_PTR` casts
   elsewhere.
 
 ## Use the known symbol
@@ -242,7 +242,8 @@ then compare the built vtable with the original's, slot by slot.
 - Large structs passed by value work as POD structs: clang copies them to the stack and the thiscall callee pops them.
 - `std::string` = `MsvcString` {allocator byte, ptr, len, res}, 16 bytes; refcount byte at `ptr[-1]`. `std::wstring` =
   `MsvcWString` (same layout). Drive them through their members (`msvc6_string.h`; our own code, built from the listings of
-  MSVCP60.DLL, no string imports). Only the streams and `_Xlen` / `_Xran` still come from MSVCP60.
+  MSVCP60.DLL; nothing is imported from that library). Text is read and written with `io::stream::TextReader` /
+  `TextWriter`.
 - A function returning `std::string` takes a hidden out pointer: declare it explicitly as the first argument. A string by
   value: pass the struct; clang copies it to the stack as MSVC does; the callee destroys it.
 - C++ exception frames: an unwind action is a `msvc6::UnwindGuard` (`Dismiss()` on success for a half-built object), a

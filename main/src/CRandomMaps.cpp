@@ -14,7 +14,7 @@
 #include "engine/mapgenerator/RebuiltMapGenerator.hpp"
 #include "engine/mapgenerator/RandomMapParams.hpp"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
@@ -312,7 +312,7 @@ void CRandomMaps::FormatSettings(const Settings *s, msvc6::MsvcString *out)
     buf[0x3FF] = 0;
     const uint32_t n = StrLen(buf);
     if (n > 0xFFFFFFFDu)
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
 
     msvc6::MsvcString *const o = out;
     bool shared = false;
@@ -402,7 +402,7 @@ bool CRandomMaps::ParseMapNameText(const char *s, msvc6::MsvcString *out)
         const char *const text = "random map";
         const uint32_t n = StrLen(text);
         if (msvc6::MsvcString::kMaxSize < n)
-            msvcp_xlen();
+            msvc6::ThrowLengthError();
         if (o->ptr != nullptr) {
             uint8_t *const count = reinterpret_cast<uint8_t *>(o->ptr) - 1;
             if (*count != 0 && *count != 0xFF) {
@@ -444,7 +444,7 @@ bool CRandomMaps::ParseMapNameText(const char *s, msvc6::MsvcString *out)
     const uint32_t size = o->len;
     if (size == 0) {
         /* the original calls _Xlen here; it throws, so the rest is not reached (an empty out after a failed grow) */
-        msvcp_xlen();
+        msvc6::ThrowLengthError();
         return ok;
     }
     const uint32_t pos = size - 1;  /* the last character, the '>' */

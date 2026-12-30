@@ -9,7 +9,8 @@
 #define S4R_CENTITYTASK_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6_vector.h"
 
 namespace game::tasks {
@@ -23,7 +24,7 @@ public:
     /* 0x472E00 (thiscall, ret 4): the element writer of a CEntityTask list (called by CVehicle::Write and the roles): the
        base record (the class id, as ObjectBase::WriteStamp 0x408740 writes it), then the fields as ' ' value ' ' pairs in
        the order of the struct */
-    virtual void Write(msvc6::OStream &stream);       /* 1 */
+    virtual void Write(io::stream::TextWriter &stream);       /* 1 */
 
     /* an object the persistence registry has read, as a task: null stays null; an object of another class throws (the
        original casts with __RTDynamicCast, which needs type data that the rebuilt classes do not have) */
@@ -47,7 +48,7 @@ public:
        the constructor's (the thunk runs it in place). The version is read; when it is not 1 an exception is thrown (0x404200 and 0x5B0280, as in CEntityEvent::Read).
        Then six bytes (each read as a short, the low byte kept: type, entity, dir, duration, frames, trigger), two shorts (x, y), three
        ushorts (gfxJob, word10, word12), and the flags visible and forward as bools. */
-    CEntityTask *Read(msvc6::IStream &stream);
+    CEntityTask *Read(io::stream::TextReader &stream);
     /* 0x46B2C0 (stdcall: first, last, dst; ret 0xC): copies the records from first up to last (not included) to dst,
        one after the other with CEntityTask::Copy (0x413E30); returns the dst after the last copy (dst itself when
        first == last). Static: it works on an array of tasks, not on one object. */
@@ -83,13 +84,13 @@ static_assert(sizeof(CEntityTask) == 0x18, "CEntityTask is 0x18 bytes");
 }
 
 /* 0x413E30 (cdecl, the destination and the source of a CEntityTask): game/tasks/CEntityTask.cpp */
-game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_Read(game::tasks::CEntityTask *self, msvc6::IStream *stream); /* 0x472CE0 (thiscall, ret 4) */
+game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_Read(game::tasks::CEntityTask *self, io::stream::TextReader *stream); /* 0x472CE0 (thiscall, ret 4) */
 void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src);
 /* 0x452850 (thiscall, one stack argument: the source; ret 4; returns this): the copy constructor into this (CEntityTask_CopyThis.cpp) */
 game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_CopyThis(game::tasks::CEntityTask *self, const game::tasks::CEntityTask *src);
 
 /* 0x472E00 (thiscall, ret 4): the hook thunk of CEntityTask::Write */
-void CC_THISCALL S4R_CEntityTask_Write(game::tasks::CEntityTask *self, msvc6::OStream *stream);
+void CC_THISCALL S4R_CEntityTask_Write(game::tasks::CEntityTask *self, io::stream::TextWriter *stream);
 int32_t CC_THISCALL S4R_CEntityTask_ReturnGlobal62C728(game::tasks::CEntityTask *self);
 
 /* 0x46B2C0 (stdcall, ret 0xC): the hook thunk of CEntityTask::CopyRange */

@@ -1,8 +1,8 @@
 /*
  * FlyingEntityBuckets_Load.cpp - FlyingEntityBuckets::Load (0x46F030, thiscall, ret 4): the flying entities chunk (0xA8) of a save.
- * The original's trace "CFlyingMgr load" comes first, then ClearBuckets (0x46EDE0). The chunk is read through an istrstream
- * (CIStrStream, the exception mask is badbit | failbit while it lives). The try block starts at the version read and catches
- * std::ios_base::failure; the catch traces "output defect" and the mask is restored after it.
+ * The original's trace "CFlyingMgr load" comes first, then ClearBuckets (0x46EDE0). The chunk is read as text
+ * (io::stream::TextReader, which throws on a failed read, as the original's istrstream does). The try block starts at the version read and catches
+ * std::ios_base::failure; the catch traces "output defect".
  *
  * Layout of the chunk, as the original reads it: version (must be 1), count, then count objects (each read by the registry;
  * the object goes into the bucket Insert(owner = high nibble of +0x20, sub = word +0x0C, id = word +0x08) and lastSpawnedId gets its id),
@@ -14,9 +14,8 @@
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "io/CMapFile.hpp"
-#include "io/stream/CIStrStream.hpp"
 #include "msvc6_exception.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "UnwindGuard.hpp"
 #include "thrown/ios_base.hpp"
 
@@ -29,7 +28,7 @@ constexpr uint32_t kChunkFlyingEntities = 0xA8;
 constexpr int kBucketCount = 18; /* the heads at +4 and the counts at +0x4C */
 
 /* the body of the try block: the version, the objects, the heads and the counts */
-__attribute__((noinline)) void ReadFlyingEntities(FlyingEntityBuckets &list, msvc6::IStream &in)
+__attribute__((noinline)) void ReadFlyingEntities(FlyingEntityBuckets &list, io::stream::TextReader &in)
 {
     unsigned version = 0;
     in >> &version;
@@ -49,7 +48,7 @@ __attribute__((noinline)) void ReadFlyingEntities(FlyingEntityBuckets &list, msv
 }
 
 /* false when a stream failure was caught */
-__attribute__((noinline)) bool TryReadFlyingEntities(FlyingEntityBuckets &list, msvc6::IStream &in)
+__attribute__((noinline)) bool TryReadFlyingEntities(FlyingEntityBuckets &list, io::stream::TextReader &in)
 {
     try {
         ReadFlyingEntities(list, in);
@@ -72,12 +71,10 @@ void FlyingEntityBuckets::Load(io::CMapFile &file)
     if (data == nullptr)
         return;
 
-    io::stream::CIStrStream in;
-    const uint32_t oldMask = in.Construct(reinterpret_cast<const char *>(data));
-    msvc6::UnwindGuard destroyStream([&] { in.Destroy(); });
-    if (!TryReadFlyingEntities(*this, in.Stream()))
+    const char *const chunkText = reinterpret_cast<const char *>(data);
+    io::stream::TextReader in(chunkText, __builtin_strlen(chunkText));
+    if (!TryReadFlyingEntities(*this, in))
         S4R_Trace("output defect");
-    in.RestoreMask(oldMask);
 }
 
 }

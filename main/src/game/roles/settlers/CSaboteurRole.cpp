@@ -23,7 +23,8 @@
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "util/CRandom.hpp"
 #include "game/states/CStateGame.hpp"
 
@@ -50,7 +51,7 @@ CSaboteurRole *CSaboteurRole::Construct()
    1. The soldier's loader CSoldierRole::Load (0x45B350) first.
    2. The vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30.
    3. The version (unsigned): 2 zeroes the dword +0x64; 3 reads it (unsigned); any other version throws the settler exception. */
-CSaboteurRole &CSaboteurRole::Load(msvc6::IStream &stream)
+CSaboteurRole &CSaboteurRole::Load(io::stream::TextReader &stream)
 {
     CSoldierRole::Load(stream);
 
@@ -169,7 +170,7 @@ void CSaboteurRole::ResetVtable()
 
 /* 0x452A60 (slot 1, thiscall, one argument: the stream; ret 4). Steps, as the original: the soldier's dump 0x45B590
    (CSoldierRole::Dump, called directly); then ' ', 3 (unsigned), ' '; then ' ', nextWatchTick (unsigned), ' '. */
-void CSaboteurRole::Dump(msvc6::OStream &stream)
+void CSaboteurRole::Dump(io::stream::TextWriter &stream)
 {
     CSoldierRole::Dump(stream);
     stream << ' ' << 3u << ' ';
@@ -221,7 +222,7 @@ CC_THISCALL void S4R_CSaboteurRole_BeginWalk(game::roles::settlers::CSaboteurRol
 
 CC_THISCALL void S4R_CSaboteurRole_Dump(game::roles::settlers::CSaboteurRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -247,7 +248,7 @@ CC_THISCALL uint32_t S4R_CSaboteurRole_MixinSlot3(game::roles::CWarriorBehavior 
 /* hook entry: 0x4529C0 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CSaboteurRole_Load(game::roles::settlers::CSaboteurRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CSaboteurRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CSaboteurRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

@@ -51,7 +51,7 @@
 #include "CRandomMaps.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
+#include "msvc6/LengthError.hpp"
 #include "game/CPlayTimeReminder.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
 
@@ -978,7 +978,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             const char *exe = ".exe";
             unsigned    add = (unsigned)strlen(exe);
             if (msvc6::MsvcString::npos - name.len <= add)
-                msvcp_xlen();
+                msvc6::ThrowLengthError();
             if (add) {
                 unsigned len = name.len + add;
                 if (name.Grow(len, false)) {

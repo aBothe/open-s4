@@ -14,7 +14,8 @@
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -36,7 +37,7 @@ public:
     {
         return static_cast<int>(this->CDarkGardenerRole::ReturnGlobal6294DC());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CDarkGardenerRole::Dump(stream);
     } /* 1 */
@@ -120,14 +121,14 @@ public:
        not rebuilt, called by address) runs first; then ' ' 1 ' ', ' ' the queue count (+0x34, unsigned) ' ', the queue's tasks
        (each record's slot 1 with the stream, in list order), ' ' the index of the target's task in the queue (below the count,
        else 0) ' ', and ' ' the dwords +0x38, +0x3C, +0x40, +0x44, +0x48 and +0x4C (int) ' ' each. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x4468C0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISettlerRole::Load (0x458710)
        first; then the byte +0x2C (ISettlerRole::byte2C, the queue struct) is the low byte of the stream argument (the stale slot
        of the original, the same as CGardenerRole::Load); the queue sentinel, the count +0x34 = 0; the vtable 0x5C6A60; the version
        (unsigned) must be 1, else the settler exception; the count (unsigned) of entries, each a CEntityTask pushed on the queue;
        queueSkipCount (16-bit, low byte); the ints +0x38, +0x3C, +0x40, +0x44, +0x48 and +0x4C. */
-    CDarkGardenerRole *ConstructForLoad(msvc6::IStream &stream);
+    CDarkGardenerRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x446C80 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the state switch of the logic. State 6: the
        settler's step byte (+0x45) is cleared and BaseStep runs. State 0x1F: ReleaseStep. State 0x10: when the target (targetX,

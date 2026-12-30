@@ -35,10 +35,10 @@ public:
        Not the role's jobs; the name is a guess */
     static uint32_t *ImageJobBlock() { static uint32_t pairs[20]; return pairs; }
     /* 0x42D9B0 (thiscall, one argument: the stream; ret 4) */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
 
     /* 0x42D990 (thiscall, one argument: the stream; ret 4; returns the object): the constructor for loading a save */
-    CCastleRole *ConstructFromStream(msvc6::IStream &stream);
+    CCastleRole *ConstructFromStream(io::stream::TextReader &stream);
 
     /* 0x425870 (thiscall, one argument: the flags; ret 4) */
     CCastleRole *ScalarDeleting(unsigned flags);

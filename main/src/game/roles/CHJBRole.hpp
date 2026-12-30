@@ -12,9 +12,7 @@ namespace game::simulation {
 class ObjectBase;
 }
 
-namespace msvc6 {
-class OStream;
-}
+namespace io::stream { class TextWriter; }
 
 class CHJBRole final : public game::roles::settlers::CSquadLeaderRole {
 public:
@@ -26,7 +24,7 @@ public:
     {
         return static_cast<int>(this->CHJBRole::Slot6());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CHJBRole::Dump(stream);
     } /* 1 */
@@ -56,11 +54,11 @@ public:
     /* 0x44E600 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. It calls 0x45D250 (the squad
        leader's dump, by address) on this object, then ' ' 1 ' ' and the dwords +0x74, +0x78 and +0x7C (unsigned), each
        as ' ' value ' '. */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
     /* 0x44E550 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CSquadLeaderRole::Load (0x45D1A0) runs
        on this, under the unwind action CSquadLeaderRole::DestructorBody (0x44E530); then the vtable 0x5C768C at +0 and 0x5C7674 at +0x30,
        the version (must be 1; else the invalid-map exception) and the three dwords field74, nextHealTick and nextSearchTick. */
-    CHJBRole *ConstructForLoad(msvc6::IStream &stream);
+    CHJBRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x44E690 (thiscall, one argument: the settler; ret 4): the entry of the vtable 0x5C768C at slot 3 (by the vtable window of
        findptr; the header's older slot numbers are not checked). When the settler is not null, 0x45B710 runs on this with the

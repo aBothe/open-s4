@@ -10,9 +10,8 @@
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "io/CMapFile.hpp"
-#include "io/stream/CIStringStream.hpp"
 #include "msvc6_heap.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 #include "UnwindGuard.hpp"
 #include "thrown/ios_base.hpp"
 
@@ -23,7 +22,7 @@ namespace {
 
 constexpr int kBaseCount = 9;
 
-void __attribute__((noinline)) ReadIds(CEcoSectorManager &manager, msvc6::IStream &in, int players)
+void __attribute__((noinline)) ReadIds(CEcoSectorManager &manager, io::stream::TextReader &in, int players)
 {
     for (int player = 0; player < players; ++player) {
         int idCount = 0;
@@ -37,7 +36,7 @@ void __attribute__((noinline)) ReadIds(CEcoSectorManager &manager, msvc6::IStrea
 }
 
 /* catch (...) around the id vectors */
-void __attribute__((noinline)) TryReadIds(CEcoSectorManager &manager, msvc6::IStream &in, int players)
+void __attribute__((noinline)) TryReadIds(CEcoSectorManager &manager, io::stream::TextReader &in, int players)
 {
     volatile CatchAllFrame frame;
     if (CATCH_ALL_TRY(frame)) {
@@ -46,7 +45,7 @@ void __attribute__((noinline)) TryReadIds(CEcoSectorManager &manager, msvc6::ISt
     }
 }
 
-void __attribute__((noinline)) ReadFields(CEcoSectorManager &manager, msvc6::IStream &in)
+void __attribute__((noinline)) ReadFields(CEcoSectorManager &manager, io::stream::TextReader &in)
 {
     in >> &manager.sectorMergeInProgress;
     in >> &manager.minCleared;
@@ -84,7 +83,7 @@ void __attribute__((noinline)) ReadFields(CEcoSectorManager &manager, msvc6::ISt
 }
 
 /* catch (std::ios_base::failure&): false when it was caught */
-bool __attribute__((noinline)) TryReadFields(CEcoSectorManager &manager, msvc6::IStream &in, unsigned version)
+bool __attribute__((noinline)) TryReadFields(CEcoSectorManager &manager, io::stream::TextReader &in, unsigned version)
 {
     try {
         if (version != 3)
@@ -110,15 +109,12 @@ void CEcoSectorManager::Load(io::CMapFile &file)
     msvc6::MsvcString text;
     text.Init(reinterpret_cast<const char *>(data));
     msvc6::UnwindGuard freeText([&] { text.Free(); });
-    io::stream::CIStringStream in;
-    const uint32_t oldMask = in.Construct(text);
-    msvc6::UnwindGuard destroyStream([&] { in.Destroy(); });
+    io::stream::TextReader in(text.ptr, text.len);
 
     unsigned version; /* the stream writes it */
-    in.Stream() >> &version;
-    if (!TryReadFields(*this, in.Stream(), version))
+    in >> &version;
+    if (!TryReadFields(*this, in, version))
         game::persistence::ThrowInvalidEntityVersion();
-    in.RestoreMask(oldMask);
 }
 
 }

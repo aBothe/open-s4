@@ -7,7 +7,6 @@
 #include "game/names/NameValueMapRegistryEntry.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
-#include "msvc6_msvcp.h"
 #include "UnwindGuard.hpp"
 
 namespace game::names {

@@ -3,6 +3,11 @@
 #include "msvc6/StringMap.hpp"
 #include "config/CConfigManager_Wave11.hpp"
 #include "msvc6.h"
+#include "msvc6/ContainerLock.hpp"
+
+/* the container lock as the assembly below calls it */
+extern "C" __attribute__((used)) void __cdecl S4R_ContainerLockEnter() { msvc6::ContainerLock::Enter(); }
+extern "C" __attribute__((used)) void __cdecl S4R_ContainerLockLeave() { msvc6::ContainerLock::Leave(); }
 
 /* the callees, at their original addresses */
 
@@ -42,11 +47,10 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
         "call dword ptr [__imp__s4r_crt_new]\n"
         "mov edi, eax\n"
         "add esp, 4\n"
-        "lea ecx, [esp + 0x14]\n"
         "mov ebp, edi\n"
         "mov dword ptr [edi + 4], ebx\n"
         "mov dword ptr [edi + 0x20], 1\n"
-        "call dword ptr [__imp__s4r_cp_lockit_ctor]\n"
+        "call _S4R_ContainerLockEnter\n"
         "cmp dword ptr [_S4R_NameMapNil], ebx\n"
         "jne L5993B0_599443\n"
         "mov dword ptr [_S4R_NameMapNil], edi\n"
@@ -58,8 +62,7 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
         "mov ecx, dword ptr [_S4R_NameMapNilReferences]\n"
         "inc ecx\n"
         "mov dword ptr [_S4R_NameMapNilReferences], ecx\n"
-        "lea ecx, [esp + 0x14]\n"
-        "call dword ptr [__imp__s4r_cp_lockit_dtor]\n"
+        "call _S4R_ContainerLockLeave\n"
         "cmp ebp, ebx\n"
         "je L5993B0_599467\n"
         "push ebp\n"

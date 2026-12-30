@@ -299,10 +299,10 @@ void CFarmBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
     footprint = BuildingFootprintTable::Records() + FARM_FOOTPRINT_SIZE * index;
 }
 
-void CFarmBuildingRole::Dump(msvc6::OStream &stream)
+void CFarmBuildingRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (unsigned short)objectId << (char)(' ');
 }
@@ -349,7 +349,7 @@ int CFarmBuildingRole::ReturnConstSlot28()
 /* 0x42FCE0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4CA4, the version (must be 1)
    and the word objectId. */
-game::roles::buildings::CFarmBuildingRole *game::roles::buildings::CFarmBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CFarmBuildingRole *game::roles::buildings::CFarmBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -363,14 +363,14 @@ game::roles::buildings::CFarmBuildingRole *game::roles::buildings::CFarmBuilding
 
 game::roles::buildings::CFarmBuildingRole *CC_THISCALL S4R_CFarmBuildingRole_ConstructForLoad(game::roles::buildings::CFarmBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CFarmBuildingRole *const result = (::new (self) game::roles::buildings::CFarmBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CFarmBuildingRole *const result = (::new (self) game::roles::buildings::CFarmBuildingRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CFarmBuildingRole_Dump(game::roles::buildings::CFarmBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CFarmBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CFarmBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

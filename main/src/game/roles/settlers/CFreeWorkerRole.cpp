@@ -16,7 +16,8 @@
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "UnwindGuard.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "msvc6_crt.h"
 #include "game/EntityConstants.hpp"
@@ -67,18 +68,18 @@ CFreeWorkerRole *CFreeWorkerRole::Construct()
 /* 0x44A240 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The original reads
    each float as a token: the characters after leading spaces up to and including a space, converted by atof (the token buffer is
    0x40 bytes; the rebuilt read stops at 0x3F characters, the original has no bound). */
-CFreeWorkerRole *CFreeWorkerRole::ConstructForLoad(msvc6::IStream &stream)
+CFreeWorkerRole *CFreeWorkerRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     auto readFloatToken = [&stream]() {
         char buffer[0x40] = {};
         char first = 0;
         do {
-            stream.InRead(&first, 1);
+            stream.Read(&first, 1);
         } while (first == ' ');
         buffer[0] = first;
         int length = 1;
         while (buffer[length - 1] != ' ' && length < static_cast<int>(sizeof(buffer)) - 1) {
-            stream.InRead(&buffer[length], 1);
+            stream.Read(&buffer[length], 1);
             ++length;
         }
         return static_cast<float>(crt_atof(buffer)); /* MSVCRT atof, 0x5C173C */
@@ -311,14 +312,14 @@ void CFreeWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 /* 0x44A3A0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (0x458920) runs first; then
    ' ' 1 ' ', the byte +0x2C and the byte +0x2D as unsigned values (each ' ' value ' '), the float bits +0x30 and +0x34 through
    OutFloatBits (its ' ' float ' ' and the field of the ios part set to 0x12 while it writes), then ' ' and the word +0x2E and ' '. */
-void CFreeWorkerRole::Dump(msvc6::OStream &stream)
+void CFreeWorkerRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(static_cast<uint8_t>(byte2C)) << ' ';
     stream << ' ' << static_cast<int>(static_cast<uint8_t>(byte2D)) << ' ';
-    stream.OutFloatBits(walkIncrementX);
-    stream.OutFloatBits(walkIncrementY);
+    stream.PutFloatBits(walkIncrementX);
+    stream.PutFloatBits(walkIncrementY);
     stream << ' ' << word2E << ' ';
 }
 
@@ -815,7 +816,7 @@ CC_THISCALL void S4R_CFreeWorkerRole_WalkAdvance(game::roles::settlers::CFreeWor
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, msvc6::OStream *stream)
+CC_THISCALL void S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, io::stream::TextWriter *stream)
 {
     self->Dump(*stream);
     S4R_NO_TAIL_JUMP();
@@ -835,7 +836,7 @@ CC_THISCALL game::roles::settlers::CFreeWorkerRole *S4R_CFreeWorkerRole_Construc
 /* the hook entry of ConstructForLoad (0x44A240: thiscall, one stack argument, the stream; ret 4; returns this) */
 CC_THISCALL game::roles::settlers::CFreeWorkerRole *S4R_CFreeWorkerRole_ConstructForLoad(game::roles::settlers::CFreeWorkerRole *self, void *stream)
 {
-    game::roles::settlers::CFreeWorkerRole *const result = (::new (self) game::roles::settlers::CFreeWorkerRole)->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    game::roles::settlers::CFreeWorkerRole *const result = (::new (self) game::roles::settlers::CFreeWorkerRole)->ConstructForLoad(*static_cast<io::stream::TextReader *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

@@ -12,7 +12,8 @@
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/DonkeyTableEntry.hpp"
@@ -34,7 +35,7 @@ public:
     {
         return static_cast<int>(this->CDonkeyRole::GlobalValue());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CDonkeyRole::Dump(stream);
     } /* 1 */
@@ -103,7 +104,7 @@ public:
        the bytes +0x2D, +0x2E, +0x2F (bool), the dwords +0x30, +0x34, +0x38, +0x3C, +0x40 and +0x44, the byte +0x48 (short), the words
        +0x4A and +0x4C (unsigned short), the table entries (see the .cpp). From 2 on the byte +0x68 (bool); from 3 on the dword +0x6C;
        from 4 on the dword +0x74; at 5 the byte +0x78 (bool). */
-    CDonkeyRole *ConstructForLoad(msvc6::IStream &stream);
+    CDonkeyRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x4480D0 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x62965C (its owner is not known) */
     int GlobalValue();
@@ -159,7 +160,7 @@ public:
        (int), the words +0x4A and +0x4C (16 bits), then for the two table entries (+0x54, +0x60) their first dword, the dword
        +0x04 and the dword 8 bytes before that (+0x50 for the first, the first entry's +0x08 for the second), then the byte +0x68
        (bool), the dwords +0x6C and +0x74 (int) and the byte +0x78 (bool). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x4493D0 (thiscall, one argument: the flag (its low byte); ret 4; returns bool; virtual slot 33): resets the info record
        CVehicleLoadInfo (0x4A95A0), copies the table and firstCarryKind into it, sets its +0x04 to 0x18, and sends event 0x25C (flag set)

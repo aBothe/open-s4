@@ -17,7 +17,7 @@ class CMushroom final : public SequencedDecoObject {
 public:
     /* the virtual slots that differ from IDecoObject's */
     int SaveClassId() override;                              /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x411630 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;   /* 1: 0x411630 */
     DrawRecord *UpdateImage() override;                      /* 5: 0x411790 */
     unsigned ApplyHealing(int amount) override;              /* 6: 0x411960 */
     void ApplyDamage(int amount) override;                   /* 8: 0x411900 */
@@ -46,7 +46,7 @@ public:
     /* 0x411570 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the mirror of CPlant::ConstructForLoad.
        CDecoObject::InterfaceLoad (0x40D910) runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version
        (must be 1; else the invalid-map exception), the bool at +0x48, the shorts at +0x49 and +0x4A and the dword at +0x4C. */
-    explicit CMushroom(msvc6::IStream &stream);
+    explicit CMushroom(io::stream::TextReader &stream);
     /* 0x411960 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
     /* 0x411900 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the mushroom's sequence. The same
@@ -66,7 +66,7 @@ public:
     void LogicUpdate();
     /* 0x411630 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
        first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dword at +0x4C. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
 
     int32_t growthCounter; /* +0x4C: the tick count towards the next stage */
 };

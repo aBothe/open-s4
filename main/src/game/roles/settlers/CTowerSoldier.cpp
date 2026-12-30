@@ -88,7 +88,7 @@ namespace roles {
 namespace settlers {
 
 /* 0x45E8B0 (thiscall, one argument: the stream; ret 4; returns this) */
-CTowerSoldier &CTowerSoldier::Load(msvc6::IStream &stream)
+CTowerSoldier &CTowerSoldier::Load(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
 
@@ -712,10 +712,10 @@ CC_THISCALL void S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *s
 
 /* 0x45E990 (virtual slot 1; thiscall, one argument: the stream; ret 4): the base dump, then " 1 ", then the bytes +0x2C to
    +0x2F as ints and the dword +0x30 as unsigned, each surrounded by spaces. */
-void game::roles::settlers::CTowerSoldier::Dump(msvc6::OStream &stream)
+void game::roles::settlers::CTowerSoldier::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)(byte2C) << (char)(' ');
     s << (char)(' ') << (int)(byte2D) << (char)(' ');
@@ -727,7 +727,7 @@ void game::roles::settlers::CTowerSoldier::Dump(msvc6::OStream &stream)
 /* hook entry: 0x45E990 (see Dump) */
 CC_THISCALL void S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -809,7 +809,7 @@ CC_THISCALL int S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *sel
 /* hook entry: 0x45E8B0 (thiscall, one argument: the stream; ret 4); returns the role */
 CC_THISCALL void *S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CTowerSoldier)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CTowerSoldier)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

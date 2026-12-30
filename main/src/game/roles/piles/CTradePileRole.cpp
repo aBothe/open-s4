@@ -10,7 +10,8 @@
 #include "s4.h"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
@@ -421,7 +422,7 @@ uint32_t CTradePileRole::Field10()
 
 /* 0x41C5A0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base's dump, then ' ' 2 ' ', then
    each of the dwords state (+0x08), counter (+0x0C) and amountTaken (+0x10) as a signed int, each with a space before and after */
-void CTradePileRole::Dump(msvc6::OStream &os)
+void CTradePileRole::Dump(io::stream::TextWriter &os)
 {
     IPileRole::Dump(os);
     os << ' '; os << 2u; os << ' ';
@@ -431,7 +432,7 @@ void CTradePileRole::Dump(msvc6::OStream &os)
 }
 
 /* 0x41C4E0 (thiscall, one argument: the stream; ret 4; returns this): see CTradePileRole.hpp */
-CTradePileRole *CTradePileRole::ConstructForLoad(msvc6::IStream &stream)
+CTradePileRole *CTradePileRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadBase(stream);
     amountTaken = 0;
@@ -623,7 +624,7 @@ CC_THISCALL uint32_t S4R_CTradePileRole_Field10(game::roles::piles::CTradePileRo
 
 CC_THISCALL void S4R_CTradePileRole_Dump(game::roles::piles::CTradePileRole *self, void *stream)
 {
-    self->game::roles::piles::CTradePileRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::piles::CTradePileRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -631,7 +632,7 @@ CC_THISCALL game::roles::piles::CTradePileRole *S4R_CTradePileRole_ConstructForL
 {
     /* the object is constructed in place (the vptr is the compiler's), then the load runs on it */
     game::roles::piles::CTradePileRole *result = new (self) game::roles::piles::CTradePileRole();
-    result->ConstructForLoad(*(msvc6::IStream *)stream);
+    result->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

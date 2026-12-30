@@ -9,7 +9,8 @@
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 
@@ -19,10 +20,10 @@ class CShip : public CVehicle {
 public:
     /* The constructors, 0x467400 and 0x467510. */
     CShip(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
-    explicit CShip(msvc6::IStream &stream);
+    explicit CShip(io::stream::TextReader &stream);
 
     /* The virtual table 0x5CA4E4: what it changes of CVehicle's. The destructor is CVehicle's (0x467500 is a jump to it). */
-    void WriteSaveRecord(msvc6::OStream &stream) override;      /* 1: 0x4675A0 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;      /* 1: 0x4675A0 */
     DrawRecord *UpdateImage() override;                          /* 5: 0x467600 */
     void VirtualStepWalk() override;                             /* 36: 0x467730 */
     void VirtualSlot37(uint32_t argument) override;              /* 37: 0x4674C0 */
@@ -66,7 +67,7 @@ public:
     /* 0x4675A0 (thiscall, one argument: the stream; ret 4): the save side of the ship. The base writer 0x469610 (CVehicle,
        not rebuilt) runs first; then the fields as ' ' 1 ' ' (the int at +0xA4) ' ', the mirror of ConstructForLoad
        (version 1, then the int). Its throw is not part of the write. */
-    void Write(msvc6::OStream &stream);
+    void Write(io::stream::TextWriter &stream);
 
     /* 0x4674C0 (thiscall, one argument: ignored; ret 4; CShip vtable slot 37): an empty slot of the ship (the transport ship
        shares the same slot function pattern in its own table; the name is a guess). */
@@ -118,10 +119,10 @@ static_assert(sizeof(CShip) == 0xA8, "the ship part is 0xA8 bytes");
 game::simulation::DrawRecord *CC_THISCALL S4R_CShip_StepAndDraw(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_ApplyCurrentRecord(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_StepTimerAndWalker(game::simulation::CShip *self);
-game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream);
+game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, io::stream::TextReader *stream);
 game::simulation::CShip *CC_THISCALL S4R_CShip_Construct(game::simulation::CShip *self, int32_t x, int32_t y, uint32_t player, uint32_t id,
                                                          uint32_t type, int32_t heading, uint32_t finished); /* 0x467400 (thiscall, ret 0x1C) */
-void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *stream);
+void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, io::stream::TextWriter *stream);
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_NoOp37(game::simulation::CShip *self, uint32_t arg);
 void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self);

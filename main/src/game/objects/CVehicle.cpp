@@ -968,13 +968,13 @@ bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle 
 }
 
 /* one field of the save record: ' ' value ' ' (the original's esi(' ') around each operator<<) */
-static void VehiclePutField(msvc6::OStream &s, int v) { s << ' ' << v << ' '; }
-static void VehiclePutField(msvc6::OStream &s, unsigned v) { s << ' ' << v << ' '; }
-static void VehiclePutField(msvc6::OStream &s, bool v) { s << ' ' << v << ' '; }
-static void VehiclePutField(msvc6::OStream &s, uint16_t v) { s << ' ' << v << ' '; }
+static void VehiclePutField(io::stream::TextWriter &s, int v) { s << ' ' << v << ' '; }
+static void VehiclePutField(io::stream::TextWriter &s, unsigned v) { s << ' ' << v << ' '; }
+static void VehiclePutField(io::stream::TextWriter &s, bool v) { s << ' ' << v << ' '; }
+static void VehiclePutField(io::stream::TextWriter &s, uint16_t v) { s << ' ' << v << ' '; }
 
 /* 0x469610 (see CVehicle.hpp) */
-void game::simulation::CVehicle::Write(msvc6::OStream &stream)
+void game::simulation::CVehicle::Write(io::stream::TextWriter &stream)
 {
     MovingEntity::Write(stream);
     game::simulation::WriteObjectIds(&idList, stream);
@@ -990,8 +990,8 @@ void game::simulation::CVehicle::Write(msvc6::OStream &stream)
     for (const uint16_t *p = &countedDeliveries; p <= &word80; ++p)   /* +0x78..+0x80 */
         VehiclePutField(stream, *p);
 
-    /* the float writes its own separators (' ' float ' ', msvc6::OStream::OutFloatBits) */
-    stream.OutFloatBits(__builtin_bit_cast(uint32_t, progressScale));
+    /* the float writes its own separators (' ' float ' ', io::stream::TextWriter::OutFloatBits) */
+    stream.PutFloatBits(__builtin_bit_cast(uint32_t, progressScale));
     VehiclePutField(stream, (int)stepRemaining);
 
     /* the CEntityTask list: the count (signed (end - begin) / 0x18, zero without a begin), then each element through its
@@ -1282,7 +1282,7 @@ void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self)
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, io::stream::TextWriter *stream)
 {
     self->Write(*stream);
     S4R_NO_TAIL_JUMP();
@@ -1395,7 +1395,7 @@ uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self
    is never true, so it is not ported.
    Not reproduced: the byte at +0x88 (the list's allocator slot, which nothing reads) is copied from an uninitialised stack
    byte in the original; the port leaves it. */
-void game::simulation::CVehicle::InitialiseLoaded(msvc6::IStream &stream)
+void game::simulation::CVehicle::InitialiseLoaded(io::stream::TextReader &stream)
 {
     /* state 1: the record list is empty; the unwind action frees its block (0x46AC80) */
     tasks.first = nullptr;
@@ -1448,12 +1448,12 @@ void game::simulation::CVehicle::InitialiseLoaded(msvc6::IStream &stream)
         /* the float: skip spaces, then read up to and including the next space (no bounds check, as the original) */
         char buffer[256] = {};
         do {
-            stream.InRead(buffer, 1);
+            stream.Read(buffer, 1);
         } while (buffer[0] == ' ');
         char *cursor = buffer + 1;
         bool isSpace = false;
         do {
-            stream.InRead(cursor, 1);
+            stream.Read(cursor, 1);
             isSpace = (*cursor == ' ');
             ++cursor;
         } while (!isSpace);
@@ -1477,7 +1477,7 @@ void game::simulation::CVehicle::InitialiseLoaded(msvc6::IStream &stream)
 }
 
 /* state 0 of the original's frame: MovingEntity::Read is done, and its unwind action is MovingEntity::Destruct (0x479CD0) */
-game::simulation::CVehicle::CVehicle(msvc6::IStream &stream) : MovingEntity(stream)
+game::simulation::CVehicle::CVehicle(io::stream::TextReader &stream) : MovingEntity(stream)
 {
     msvc6::UnwindGuard onBaseThrow([this] { MovingEntity::Destruct(); });
     InitialiseLoaded(stream);
@@ -1485,7 +1485,7 @@ game::simulation::CVehicle::CVehicle(msvc6::IStream &stream) : MovingEntity(stre
 }
 
 /* 0x469300 (thiscall, one argument: the stream; ret 4; returns this) as a hook entry */
-game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_LoadBase(game::simulation::CVehicle *self, msvc6::IStream *stream)
+game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_LoadBase(game::simulation::CVehicle *self, io::stream::TextReader *stream)
 {
     /* a base constructor: the derived constructors are C++ now, so only the hook reaches this; it keeps the binary's vtable */
     self->MovingEntity::Read(stream);
@@ -1502,7 +1502,7 @@ namespace game::simulation {
 
 CVehicle::~CVehicle() { DestroyBase(); }
 
-void CVehicle::WriteSaveRecord(msvc6::OStream &stream) { CVehicle::Write(stream); }
+void CVehicle::WriteSaveRecord(io::stream::TextWriter &stream) { CVehicle::Write(stream); }
 void CVehicle::ClearSelectionMarks() { SetTypeRecordAndRegister(); }
 void CVehicle::EntitySlot4() { game::tasks::ReleaseObjectTasks(this); }
 void CVehicle::ApplyDamage(int amount) { TakeDamage(amount); }

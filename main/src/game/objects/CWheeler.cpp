@@ -9,7 +9,8 @@
  */
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/CWheeler.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CCart.hpp"
@@ -24,7 +25,7 @@ using game::simulation::ObjectFlags;
 
 /* 0x46E030 (virtual slot 1): the save side. The base writer 0x469610 (CVehicle::Write, a CVehicle function kept at its original
    address) runs first; then the fields as in the original: ' ' 1u ' ', then ' ' value ' ' for each int at +0xA4, +0xA8, +0xAC. */
-void game::simulation::CWheeler::Write(msvc6::OStream &stream)
+void game::simulation::CWheeler::Write(io::stream::TextWriter &stream)
 {
     S4R_CVehicle_Write(this, &stream); /* 0x469610: CVehicle::Write */
     stream << ' ' << 1u << ' '
@@ -81,7 +82,7 @@ game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_DeletingDestructor(game::si
     return r;
 }
 
-void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, io::stream::TextWriter *stream)
 {
     self->Write(*stream);
     S4R_NO_TAIL_JUMP();
@@ -127,12 +128,12 @@ game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simu
 
 /* 0x46DF80 (the load side): the base loader 0x469300 runs on this, then the vtable is set to 0x5CB800. The version must be 1;
    otherwise the entity-version error throws. Then the three ints at +0xA4, +0xA8 and +0xAC. */
-game::simulation::CWheeler::CWheeler(msvc6::IStream &stream) : CVehicle(stream)
+game::simulation::CWheeler::CWheeler(io::stream::TextReader &stream) : CVehicle(stream)
 {
     InitialiseWheelerLoaded(stream);
 }
 
-void game::simulation::CWheeler::InitialiseWheelerLoaded(msvc6::IStream &stream)
+void game::simulation::CWheeler::InitialiseWheelerLoaded(io::stream::TextReader &stream)
 {
     unsigned version = 0;
     stream >> (&version);
@@ -148,7 +149,7 @@ void game::simulation::CWheeler::InitialiseWheelerLoaded(msvc6::IStream &stream)
     stream >> (&fieldAC);
 }
 
-game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, msvc6::IStream *stream)
+game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, io::stream::TextReader *stream)
 {
     /* a base constructor, reached only through the hook: see S4R_CWheeler_ConstructCreated */
     self->MovingEntity::Read(stream);
@@ -188,7 +189,7 @@ void CC_THISCALL S4R_CWheeler_Slot55(game::simulation::CWheeler *self, uint32_t 
 
 namespace game::simulation {
 
-void CWheeler::WriteSaveRecord(msvc6::OStream &stream) { CWheeler::Write(stream); }
+void CWheeler::WriteSaveRecord(io::stream::TextWriter &stream) { CWheeler::Write(stream); }
 void CWheeler::EntitySlot4() { NotifyOwnerObject(this); }
 DrawRecord *CWheeler::UpdateImage() { return CWheeler::StepAndDraw(); }
 /* slots 17, 18, 27, 38, 49, 50, 54 and 56 were rebuilt as members of the cart; they use the fields of CWheeler and below */

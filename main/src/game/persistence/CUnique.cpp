@@ -11,7 +11,7 @@ uint32_t CUnique::StampValue() const
     return static_cast<uint32_t>(::game::simulation::ObjectBase::Stamp());
 }
 
-void CUnique::Save(msvc6::OStream &)
+void CUnique::Save(io::stream::TextWriter &)
 {
     game_purecall();
 }

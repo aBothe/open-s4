@@ -5,7 +5,6 @@
 #include "engine/ExeFile.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "BBSupportImports.h"
-#include "msvc6_msvcp.h"
 
 #define S4R_CCDDRIVE_NAME_COUNT 9 /* the table of CD file names (0x5DA904 of the original) */
 namespace {

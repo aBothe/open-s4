@@ -16,7 +16,6 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
-#include "msvc6_msvcp.h"
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/net/CNetGame.hpp"

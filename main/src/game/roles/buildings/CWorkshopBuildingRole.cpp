@@ -12,7 +12,8 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -293,7 +294,7 @@ CWorkshopBuildingRole::CWorkshopBuildingRole(Created created)
 /* 0x4429E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see the header. The order of the
    original's reads: version (must be 1), short to +0x17D, short to +0x17C, word +0x17E, dword +0x180, count and the words of the id
    vector, count again and the shorts into kindShares (low bytes, no bound check: the original's write runs on past the five bytes). */
-CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -385,10 +386,10 @@ void CWorkshopBuildingRole::NoOpSlot23(int a, int b)
 /* 0x442B40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
    then " 1 ", the byte +0x17D, the byte +0x17C, the word +0x17E, the dword +0x180 (unsigned), the id vector (begin +0x188, end +0x18C:
    its count, unsigned, (end - begin) / 2, 0 for a null begin, and its values), " 5 " and the five bytes at +0x194. */
-void CWorkshopBuildingRole::Dump(msvc6::OStream &stream)
+void CWorkshopBuildingRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)kindCursor << (char)(' ');
     s << (char)(' ') << (int)currentKind << (char)(' ');
@@ -739,7 +740,7 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_ResetState(game::roles::buildings::CW
 
 CC_THISCALL void S4R_CWorkshopBuildingRole_Dump(game::roles::buildings::CWorkshopBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CWorkshopBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CWorkshopBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -992,7 +993,7 @@ CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FillVehicleBarInfo(game::roles::b
 
 CC_THISCALL game::roles::buildings::CWorkshopBuildingRole *S4R_CWorkshopBuildingRole_ConstructForLoad(game::roles::buildings::CWorkshopBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CWorkshopBuildingRole *result = (::new (self) game::roles::buildings::CWorkshopBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CWorkshopBuildingRole *result = (::new (self) game::roles::buildings::CWorkshopBuildingRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

@@ -14,7 +14,6 @@
 #include "game/ScreenshotCounter.hpp"
 #include "util/JpegWriter.hpp"
 #include "msvc6_crt.h"
-#include "msvc6_msvcp.h"
 #include "UnwindGuard.hpp"
 
 /* 0x4e0a90 - copies the client area of the main window into a buffer of bpp bits per pixel (allocated when

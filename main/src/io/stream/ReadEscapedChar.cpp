@@ -1,20 +1,12 @@
 /* io/stream/ReadEscapedChar.cpp - 0x40BC30 (cdecl: istream &, char *, bool; plain ret), the escaped character reader of the
- * text saves. The calls and their order are those of the listing: the MSVCP60 operator>>(istream &, char &) (0x5C15A4), the
- * MSVCRT isxdigit (0x5C1694) and toupper (0x5C1690), and the flags() of the istream's basic_ios (io/stream/BasicIos.hpp):
- * the skipws bit is cleared while the read runs when the flag is false, and the flags are restored with the format mask. */
+ * text saves. The calls and their order are those of the listing: the character reads, the MSVCRT isxdigit (0x5C1694) and
+ * toupper (0x5C1690), and the reader's blank skipping, which is off while the read runs when the flag is false. */
 #include "s4.h"
 #include "msvc6.h"
-#include "msvc6_msvcp.h"
-#include "io/stream/BasicIos.hpp"
+#include "io/stream/TextReader.hpp"
 #include "io/stream/ReadEscapedChar.hpp"
 
 namespace {
-
-/* MSVCP60 operator>>(istream &, char &) (cdecl; returns the stream) */
-void *IstreamGetChar(void *stream, char *dest)
-{
-    return ((void *(CC_CDECL *)(void *, char *))s4r_slot_cp_istream_get_char)(stream, dest);
-}
 
 /* MSVCRT isxdigit and toupper (cdecl, int) */
 int CrtIsXDigit(int c)
@@ -33,26 +25,22 @@ int HexValue(int upper)
     return upper <= '9' ? upper - '0' : upper - 'A' + 10;
 }
 
-/* the skipws flag (bit 0 of flags()) and the format mask the reader restores the flags with */
-constexpr uint32_t kSkipws = 0x0001;
-constexpr uint32_t kFmtMask = 0x7FFF;
-
 }
 
 namespace io {
 namespace stream {
 
-void ReadCharFrom(msvc6::IStream &stream, char *dest)
+void ReadCharFrom(io::stream::TextReader &stream, char *dest)
 {
-    IstreamGetChar(&stream, dest);
+    stream.ReadCharacter(*dest);
 }
 
-bool ReadEscapedChar(msvc6::IStream &stream, char *out, bool skipWhitespace)
+bool ReadEscapedChar(io::stream::TextReader &stream, char *out, bool skipWhitespace)
 {
-    BasicIos &ios = BasicIos::Of(stream);
-    const uint32_t savedFlags = ios.fmtFlags;
+    /* a read that throws leaves the skipping off: the reader has failed then, and no later read gets to it */
+    const bool savedSkipBlanks = stream.SkipsBlanks();
     if (!skipWhitespace)
-        ios.fmtFlags = savedFlags & ~kSkipws;
+        stream.SetSkipBlanks(false);
 
     /* The original keeps this char in the slot of the skipWhitespace argument, so the slot starts with the flag's byte: a
      * read that fails leaves it so. */
@@ -60,7 +48,7 @@ bool ReadEscapedChar(msvc6::IStream &stream, char *out, bool skipWhitespace)
     ReadCharFrom(stream, &c);
     if (c != '\\') {
         *out = c;
-        ios.fmtFlags = savedFlags & kFmtMask;
+        stream.SetSkipBlanks(savedSkipBlanks);
         return false;
     }
 
@@ -68,7 +56,7 @@ bool ReadEscapedChar(msvc6::IStream &stream, char *out, bool skipWhitespace)
     ReadCharFrom(stream, &c);
     if (c == '\\') {
         *out = c;
-        ios.fmtFlags = savedFlags & kFmtMask;
+        stream.SetSkipBlanks(savedSkipBlanks);
         return true;
     }
 
@@ -80,13 +68,13 @@ bool ReadEscapedChar(msvc6::IStream &stream, char *out, bool skipWhitespace)
         const int high = HexValue(CrtToUpper(c));
         const int lowValue = HexValue(CrtToUpper(low));
         *out = static_cast<char>((high << 4) | lowValue);
-        ios.fmtFlags = savedFlags & kFmtMask;
+        stream.SetSkipBlanks(savedSkipBlanks);
         return true;
     }
 
-    /* a broken escape: the flags are restored, failbit is set (badbit when there is no buffer), nothing is stored */
-    ios.fmtFlags = savedFlags & kFmtMask;
-    ios.SetFailure();
+    /* a broken escape: the skipping is restored, the reader fails, nothing is stored */
+    stream.SetSkipBlanks(savedSkipBlanks);
+    stream.SetFailed();
     return true;
 }
 
@@ -97,7 +85,7 @@ bool ReadEscapedChar(msvc6::IStream &stream, char *out, bool skipWhitespace)
 namespace io {
 namespace stream {
 
-bool CC_CDECL S4R_ReadEscapedChar(msvc6::IStream *stream, char *out, bool skipWhitespace)
+bool CC_CDECL S4R_ReadEscapedChar(io::stream::TextReader *stream, char *out, bool skipWhitespace)
 {
     const bool escaped = ReadEscapedChar(*stream, out, skipWhitespace);
     S4R_NO_TAIL_JUMP();

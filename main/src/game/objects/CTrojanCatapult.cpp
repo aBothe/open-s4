@@ -5,7 +5,8 @@
 #include "s4.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CTrojanCatapult.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CCatapult.hpp"
@@ -43,7 +44,7 @@ uint32_t CTrojanCatapult::ReturnKindWord()
 
 /* 0x464CE0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
    runs on this, then ' ' 1 ' '. */
-void CTrojanCatapult::Dump(msvc6::OStream &os)
+void CTrojanCatapult::Dump(io::stream::TextWriter &os)
 {
     CCatapult::Dump(os);
     os << ' ' << 1u << ' ';
@@ -53,7 +54,7 @@ void CTrojanCatapult::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CTrojanCatapult_Dump(game::simulation::CTrojanCatapult *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 
@@ -104,7 +105,7 @@ game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_Construct(gam
 /* 0x464C50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Trojan kind. CCatapult::ConstructForLoad
    (0x463850) runs first; its unwind action is the base body CCatapult::DtorBody (0x463830). Then the kind's vtable, the mixin's
    vtable, and the version (must be 1; else the invalid-map exception). */
-game::simulation::CTrojanCatapult::CTrojanCatapult(msvc6::IStream &stream) : CCatapult(stream)
+game::simulation::CTrojanCatapult::CTrojanCatapult(io::stream::TextReader &stream) : CCatapult(stream)
 {
     unsigned version = 0;
     stream >> (&version);
@@ -114,7 +115,7 @@ game::simulation::CTrojanCatapult::CTrojanCatapult(msvc6::IStream &stream) : CCa
 
 game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_ConstructForLoad(game::simulation::CTrojanCatapult *self, void *stream)
 {
-    game::simulation::CTrojanCatapult *result = new (self) game::simulation::CTrojanCatapult(*(msvc6::IStream *)stream);
+    game::simulation::CTrojanCatapult *result = new (self) game::simulation::CTrojanCatapult(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -122,6 +123,6 @@ game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_ConstructForL
 namespace game::simulation {
 
 int CTrojanCatapult::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
-void CTrojanCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CTrojanCatapult::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 
 } /* namespace game::simulation */

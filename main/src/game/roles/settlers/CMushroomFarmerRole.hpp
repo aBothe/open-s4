@@ -31,7 +31,7 @@ public:
     {
         return static_cast<int>(this->CMushroomFarmerRole::ReturnGlobal629F40());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CMushroomFarmerRole::Dump(stream);
     } /* 1 */
@@ -129,7 +129,7 @@ public:
     /* 0x4505C0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs
        first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C7B54 and the version: 1 clears the
        dword +0x2C, 2 reads it (unsigned); any other version is the invalid-map exception. */
-    CMushroomFarmerRole *ConstructForLoad(msvc6::IStream &stream);
+    CMushroomFarmerRole *ConstructForLoad(io::stream::TextReader &stream);
     int TypeId();
 
     /* 0x450590 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
@@ -153,7 +153,7 @@ public:
 
     /* 0x450650 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, called by address), then ' ' 2 ' ' and ' ' the dword +0x2C (unsigned) ' ' */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 };
 
 }

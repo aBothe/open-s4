@@ -20,7 +20,8 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CGameType.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
 using game::simulation::ObjectFlags;
@@ -74,7 +75,7 @@ void DiggerUpdateWorldPosition(int32_t x, int32_t y)
 
 /* 0x4476D0 (thiscall, one argument: the stream; ret 4). The base dump runs first; then the three fields, each as
    ' ' value ' ': 1 (unsigned literal), the word +0x2C (16 bits), the byte +0x2E (int). */
-void CDiggerRole::Dump(msvc6::OStream &stream)
+void CDiggerRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
@@ -520,7 +521,7 @@ CC_THISCALL uint8_t S4R_CDiggerRole_Release(game::roles::settlers::CDiggerRole *
 /* 0x447630 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C6BBC, the version (must be 1),
    the word at +0x2C and the byte at +0x2E (the byte is read as a short and keeps the low byte). */
-game::roles::settlers::CDiggerRole *game::roles::settlers::CDiggerRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::settlers::CDiggerRole *game::roles::settlers::CDiggerRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
 
@@ -537,14 +538,14 @@ game::roles::settlers::CDiggerRole *game::roles::settlers::CDiggerRole::Construc
 
 game::roles::settlers::CDiggerRole *CC_THISCALL S4R_CDiggerRole_ConstructForLoad(game::roles::settlers::CDiggerRole *self, void *stream)
 {
-    game::roles::settlers::CDiggerRole *const result = (::new (self) game::roles::settlers::CDiggerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CDiggerRole *const result = (::new (self) game::roles::settlers::CDiggerRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CDiggerRole_Dump(game::roles::settlers::CDiggerRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

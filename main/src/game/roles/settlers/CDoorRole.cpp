@@ -21,7 +21,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -54,7 +55,7 @@ CDoorRole *CDoorRole::ScalarDeleting(unsigned flags)
 }
 
 /* 0x449A60 (thiscall, one argument: the stream; ret 4). The base dump runs first, then ' ', 1 (unsigned), ' '. */
-void CDoorRole::Dump(msvc6::OStream &stream)
+void CDoorRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
@@ -170,7 +171,7 @@ void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
 /* 0x449940 (thiscall, one argument: the stream; ret 4). The original's SEH frame is not needed: the base load and the
    version read throw the same invalid-map error. The base load (0x458710) reads the settler fields, then the vtable is
    CDoorRole's, then the dword version must be 1 (the original checks it with cmp 1 and throws on anything else). */
-CDoorRole &CDoorRole::Load(msvc6::IStream &stream)
+CDoorRole &CDoorRole::Load(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
     unsigned version = 0;
@@ -187,7 +188,7 @@ CDoorRole &CDoorRole::Load(msvc6::IStream &stream)
 /* the hook entry (thiscall, one argument: the stream; ret 4). Returns the object (eax in the original). */
 void *CC_THISCALL S4R_CDoorRole_Load(game::roles::settlers::CDoorRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CDoorRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CDoorRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -259,7 +260,7 @@ CC_THISCALL void S4R_CDoorRole_CountGoal(game::roles::settlers::CDoorRole *self,
 
 CC_THISCALL void S4R_CDoorRole_Dump(game::roles::settlers::CDoorRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

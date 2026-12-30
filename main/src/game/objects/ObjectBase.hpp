@@ -5,7 +5,7 @@
 
 #include "msvc6.h"
 #include "game/RaceKind.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextWriter.hpp"
 #include "game/simulation/ObjectProperties.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/ObjectFlags.hpp"
@@ -32,7 +32,7 @@ public:
        Slots 25 to 27 are those of the interfaces IAnimatedEntity and IMovingEntity, which every object class has; IDecoObject,
        MovingEntity and CBuilding add their own from slot 28. */
     virtual int SaveClassId();                              /* 0: the class word a save writes (StampValue, 0x40C510) */
-    virtual void WriteSaveRecord(msvc6::OStream &stream);   /* 1: Save, 0x472720 */
+    virtual void WriteSaveRecord(io::stream::TextWriter &stream);   /* 1: Save, 0x472720 */
     virtual ~ObjectBase() {}                                /* 2: the deleting destructor (0x472550) */
     virtual void ClearSelectionMarks();                     /* 3: 0x472840 */
     virtual void EntitySlot4();                             /* 4: 0x40D6D0 */
@@ -84,7 +84,7 @@ public:
     unsigned CellIndex();
 
     /* 0x472720 (thiscall, one argument: the stream; ret 4): virtual slot 1, the object's record in a save (ObjectBase_Save.cpp) */
-    void Save(msvc6::OStream &stream);
+    void Save(io::stream::TextWriter &stream);
 
     /* 0x472610 (thiscall, one argument: the stream; ret 4): the loader constructor, the reverse of Save (ObjectBase_Load.cpp):
        id, word0C, pos, then the bytes health, kind and playerAndRace, field14 and serial; the object is registered in the table
@@ -113,7 +113,7 @@ public:
     /* 0x408740 (thiscall, one argument: the stream; ret 4): the stamp of an object in a save: slot 0 (StampValue, through the
        vtable), then a space, that value as an unsigned int (the import 0x5C14E4), and a space. The saves of other classes (the ecosector, the roles, CEntityTask)
        call it on objects that are not ObjectBase too; it only uses the vtable. */
-    void WriteStamp(msvc6::OStream &stream);
+    void WriteStamp(io::stream::TextWriter &stream);
     int StampValue();                                   /* 0x40C510, slot 0 */
     ObjectBase *ScalarDeleting(unsigned flags);         /* 0x472550, slot 2 */
     void Destruct();                                    /* 0x472570, the destructor body */

@@ -214,10 +214,10 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
 
 /* 0x41D050 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is the original
    CWorkUpBuildingRole dump at 0x443F40, called by address; then " 1 " and " flag190 " (the byte at +0x190 as an int). */
-void CAnimalRanchRole::Dump(msvc6::OStream &stream)
+void CAnimalRanchRole::Dump(io::stream::TextWriter &stream)
 {
     CWorkUpBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)flag190 << (char)(' ');
 }
@@ -256,7 +256,7 @@ CC_THISCALL int S4R_CAnimalRanchRole_Kind(game::roles::buildings::CAnimalRanchRo
    the base load; the unwind action is the work-up role's destructor (0x41CF40, on this). The base is the work-up role's stream
    constructor 0x443DF0 (CWorkUpBuildingRole::ConstructForLoad). Then the version (must be 1) and flag190, which the
    original reads as a short and keeps the low byte of. */
-game::roles::buildings::CAnimalRanchRole *game::roles::buildings::CAnimalRanchRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CAnimalRanchRole *game::roles::buildings::CAnimalRanchRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     CWorkUpBuildingRole::ConstructForLoad(stream);
     msvc6::UnwindGuard onThrow([this] { this->CWorkUpBuildingRole::~CWorkUpBuildingRole(); });
@@ -274,14 +274,14 @@ game::roles::buildings::CAnimalRanchRole *game::roles::buildings::CAnimalRanchRo
 
 game::roles::buildings::CAnimalRanchRole *CC_THISCALL S4R_CAnimalRanchRole_ConstructForLoad(game::roles::buildings::CAnimalRanchRole *self, void *stream)
 {
-    game::roles::buildings::CAnimalRanchRole *const result = (::new (self) game::roles::buildings::CAnimalRanchRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CAnimalRanchRole *const result = (::new (self) game::roles::buildings::CAnimalRanchRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CAnimalRanchRole_Dump(game::roles::buildings::CAnimalRanchRole *self, void *stream)
 {
-    self->game::roles::buildings::CAnimalRanchRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CAnimalRanchRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -8,7 +8,8 @@
 #include "config/ConfigVariables.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/RingScan.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6.h"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
@@ -81,7 +82,7 @@ uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C50C(game::simulation::CWarShip *s
     return self->GlobalWord62C50C();
 }
 
-void game::simulation::CWarShip::SaveKindRecord(msvc6::OStream &stream)
+void game::simulation::CWarShip::SaveKindRecord(io::stream::TextWriter &stream)
 {
     Dump(stream);
     stream << ' ' << 1u << ' ';
@@ -90,7 +91,7 @@ void game::simulation::CWarShip::SaveKindRecord(msvc6::OStream &stream)
 /* 0x46D060 (thiscall, one argument: the stream; ret 4; virtual slot 1 of the warship kinds' writers): the debug dump. CShip::Write
    (0x4675A0) runs on this, then ' ' 1 ' ', then ' ' bool ' ' (the byte at +0xC0), ' ' int ' ' (the dword at +0xB4) and ' ' unsigned
    ' ' (the dword at +0xB8). */
-void game::simulation::CWarShip::Dump(msvc6::OStream &os)
+void game::simulation::CWarShip::Dump(io::stream::TextWriter &os)
 {
     reinterpret_cast<game::simulation::CShip *>(this)->Write(os);
     os << ' ' << 1u << ' ' << ' ';
@@ -98,7 +99,7 @@ void game::simulation::CWarShip::Dump(msvc6::OStream &os)
     const uint8_t byteC0 = base[0xC0];
     const int32_t dwordB4 = mixin.target;
     const uint32_t dwordB8 = mixin.flags;
-    os.OutBoolByte(byteC0) << ' ' << ' ' << dwordB4 << ' ' << ' ' << dwordB8 << ' ';
+    os.PutBoolByte(byteC0) << ' ' << ' ' << dwordB4 << ' ' << ' ' << dwordB8 << ' ';
 }
 
 /* 0x46D290 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
@@ -404,7 +405,7 @@ void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self)
 
 /* 0x46CF80 (thiscall, one argument: the stream; ret 4; returns this): the warship's load constructor (see CWarShip.hpp). The unwind
    guard is set after the base load (EH state 0), as in LoadKindRecord; its action is the CShip destructor body (0x467500). */
-game::simulation::CWarShip::CWarShip(msvc6::IStream &stream) : CShip(stream)
+game::simulation::CWarShip::CWarShip(io::stream::TextReader &stream) : CShip(stream)
 {
     /* the mixin at +0xA8: its constructor 0x47B320 (CWarriorBehavior::Construct) */
     mixin.Construct();
@@ -424,7 +425,7 @@ game::simulation::CWarShip::CWarShip(msvc6::IStream &stream) : CShip(stream)
 
 game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_ConstructForLoad(game::simulation::CWarShip *self, void *stream)
 {
-    game::simulation::CWarShip *result = new (self) game::simulation::CWarShip(*(msvc6::IStream *)stream);
+    game::simulation::CWarShip *result = new (self) game::simulation::CWarShip(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -466,14 +467,14 @@ void CC_CDECL S4R_CWarShip_FreeBlock_46D170(void *block)
 
 void CC_THISCALL S4R_CWarShip_Dump(game::simulation::CWarShip *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 namespace game::simulation {
 
 int CWarShip::SaveClassId() { return static_cast<int>(GlobalWord62C50C()); }
-void CWarShip::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CWarShip::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 DrawRecord *CWarShip::UpdateImage() { return CWarShip::StepAndDraw(); }
 void CWarShip::ReactToEvent(game::tasks::CEntityEvent *event) { Slot27(reinterpret_cast<const uint8_t *>(event)); }
 void CWarShip::VirtualStepWalk() { Slot36(); }

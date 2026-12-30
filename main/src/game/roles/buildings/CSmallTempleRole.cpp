@@ -8,7 +8,8 @@
 #include "game/info/CSmallTempleInfo.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "UnwindGuard.hpp"
@@ -67,10 +68,10 @@ int CSmallTempleRole::Kind()
 
 /* 0x4394D0 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then " 1 " (the constant 1), " <word> "
    (the word at +0x17C) and " <dword> " (the dword at +0x180). */
-void CSmallTempleRole::Dump(msvc6::OStream &stream)
+void CSmallTempleRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (uint16_t)(servedPileId) << (char)(' ');
     s << (char)(' ') << (unsigned)(dword180) << (char)(' ');
@@ -226,7 +227,7 @@ CC_THISCALL int S4R_CSmallTempleRole_Kind(game::roles::buildings::CSmallTempleRo
 /* 0x439430 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4A10, the version (must be 1),
    the word servedPileId and the dword dword180. */
-game::roles::buildings::CSmallTempleRole *game::roles::buildings::CSmallTempleRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CSmallTempleRole *game::roles::buildings::CSmallTempleRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -241,14 +242,14 @@ game::roles::buildings::CSmallTempleRole *game::roles::buildings::CSmallTempleRo
 
 game::roles::buildings::CSmallTempleRole *CC_THISCALL S4R_CSmallTempleRole_ConstructForLoad(game::roles::buildings::CSmallTempleRole *self, void *stream)
 {
-    game::roles::buildings::CSmallTempleRole *const result = (::new (self) game::roles::buildings::CSmallTempleRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CSmallTempleRole *const result = (::new (self) game::roles::buildings::CSmallTempleRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CSmallTempleRole_Dump(game::roles::buildings::CSmallTempleRole *self, void *stream)
 {
-    self->game::roles::buildings::CSmallTempleRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CSmallTempleRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

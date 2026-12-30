@@ -2,7 +2,6 @@
    write (InitialiserList.inc declares them), first part; see CustomInitialisers_2.cpp. */
 
 #include "game/AlertSlots.hpp"
-#include "util/CTrace.hpp"
 #include "game/states/campaigns/CStateAOBriefing.hpp"
 #include "config/CConfigManager.hpp"
 #include "util/SSystemInfo.hpp"
@@ -10,7 +9,6 @@
 #include "game/CPlayerManager.hpp"
 #include "startup/StaticInitialisers.hpp"
 #include "msvc6_ehvec.h"
-#include "msvc6_msvcp.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
 #include "util/BlockPool.hpp"
@@ -121,18 +119,5 @@ void CC_CDECL Destroy_004F1010()
     if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&destroyed), 0x01))
         return;
     startup::CallStandard(S4R_EhVectorDestructorIterator, ::game::CPlayerManager::Instance().gameData, 0x90, 9, S4R_CPlayerGameData_FreeSlotList);
-}
-
-/* 0x004F6890 (cdecl, no arguments; ret 0): the global log stream at 0x7D2738 is constructed (basic_ofstream, thiscall, with the hidden virtual-base flag 1 of the import; the import pops it) */
-void CC_CDECL Initialise_004F6890()
-{
-    ((void (CC_THISCALL *)(void *, int32_t))s4r_slot_cp_ofstream_ctor)(CTrace::LogStream(), 1);
-}
-
-/* 0x004F68B0 (cdecl, no arguments; ret 0): the stream constructed at 0x7D2738 is destroyed through the address 0x7D2790 the listing passes (the basic_ofstream destructor, then the basic_ios one) */
-void CC_CDECL Destroy_004F68B0()
-{
-    ((void (CC_THISCALL *)(void *))s4r_slot_cp_ofstream_dtor)(CTrace::LogStream() + 0x58);
-    msvcp_basic_ios_dtor(CTrace::LogStream() + 0x58);
 }
 

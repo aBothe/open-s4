@@ -18,7 +18,7 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 int CShadowHerb::SaveClassId() { return ClassWord(); }
-void CShadowHerb::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CShadowHerb::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 DrawRecord *CShadowHerb::UpdateImage() { return StepAndDraw(); }
 unsigned CShadowHerb::ApplyHealing(int amount) { return static_cast<unsigned>(ReturnOne(amount)); }
 void CShadowHerb::ApplyDamage(int amount) { NoOpSlot8(amount); }
@@ -190,11 +190,11 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CShadowHerb_StepAndDraw(game::simu
 
 /* 0x4122B0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CShadowHerb.hpp). The dword at +0x4C is
    read as a dword: the decorative lastTick and the two bytes after it. */
-void game::simulation::CShadowHerb::Dump(msvc6::OStream &os)
+void game::simulation::CShadowHerb::Dump(io::stream::TextWriter &os)
 {
     this->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(this->playingForward); os << ' ';
+    os << ' '; os.PutBoolByte(this->playingForward); os << ' ';
     os << ' '; os << static_cast<int>(this->stage); os << ' ';
     os << ' '; os << static_cast<int>(this->frameCount); os << ' ';
     os << ' '; os << growthCounter; os << ' ';
@@ -202,13 +202,13 @@ void game::simulation::CShadowHerb::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CShadowHerb_Dump(game::simulation::CShadowHerb *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4121F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CShadowHerb.hpp). The interface's
    load runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1) and the fields. */
-game::simulation::CShadowHerb::CShadowHerb(msvc6::IStream &stream)
+game::simulation::CShadowHerb::CShadowHerb(io::stream::TextReader &stream)
     : SequencedDecoObject(stream)
 {
     unsigned version = 0;
@@ -229,7 +229,7 @@ game::simulation::CShadowHerb::CShadowHerb(msvc6::IStream &stream)
 
 CC_THISCALL game::simulation::CShadowHerb *S4R_CShadowHerb_ConstructForLoad(game::simulation::CShadowHerb *self, void *stream)
 {
-    game::simulation::CShadowHerb *result = ::new (static_cast<void *>(self)) game::simulation::CShadowHerb(*(msvc6::IStream *)stream);
+    game::simulation::CShadowHerb *result = ::new (static_cast<void *>(self)) game::simulation::CShadowHerb(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

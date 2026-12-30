@@ -32,7 +32,8 @@
 #include "game/statistics/CStatistic.hpp"
 #include "game/statistics/PlayerCounterRecord.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
@@ -93,10 +94,10 @@ CDarkTempleRole *CDarkTempleRole::ScalarDeleting(unsigned flags)
 /* 0x42EAF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070,
    rebuilt); then " 1 ", the six counters (+0x180), the fields +0x198, +0x19C and +0x1A0, the count of the int vector at +0x1A8
    (unsigned, (end - begin) / 4; 0 when the vector is null) and each of its ints. */
-void CDarkTempleRole::Dump(msvc6::OStream &stream)
+void CDarkTempleRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     for (int i = 0; i < 6; i++)
         s << (char)(' ') << (int)counters[i] << (char)(' ');
@@ -219,7 +220,7 @@ CC_THISCALL game::roles::buildings::CDarkTempleRole *S4R_CDarkTempleRole_ScalarD
 
 CC_THISCALL void S4R_CDarkTempleRole_Dump(game::roles::buildings::CDarkTempleRole *self, void *stream)
 {
-    self->game::roles::buildings::CDarkTempleRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CDarkTempleRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -793,7 +794,7 @@ void CC_STDCALL S4R_CDarkTempleRole_SpawnCurseSparks(int32_t count, int32_t x, i
    ints through the vector's begin without a resize, so a count above 0 writes through the null begin, as the original does.
    Then for each of the six keys of 0x5C53F0 that is above 0: the byte at 0x72C2E4 + key gets the index, and the AI manager's
    virtual slot 13 (0x34) with the key gives the entry of the table 0x72C32C at the index. */
-game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -832,7 +833,7 @@ game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole
 /* 0x42E9A0 (thiscall, one argument: the stream; ret 4; returns this): thunk to CDarkTempleRole::ConstructForLoad */
 game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_ConstructForLoad(game::roles::buildings::CDarkTempleRole *self, void *stream)
 {
-    game::roles::buildings::CDarkTempleRole *result = (::new (self) game::roles::buildings::CDarkTempleRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CDarkTempleRole *result = (::new (self) game::roles::buildings::CDarkTempleRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

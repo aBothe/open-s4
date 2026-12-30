@@ -9,7 +9,7 @@
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 
-namespace msvc6 { class IStream; class OStream; }
+namespace io::stream { class TextReader; class TextWriter; }
 
 #include "game/objects/CWarShip.hpp"
 namespace game::simulation {
@@ -19,11 +19,11 @@ public:
     /* The constructors, 0x46D800 and 0x46D890: the base constructor, then the kind's vtable 0x5CB34C (and the mixin's
        0x5CB334); the destructor is the base's. */
     CRomanWarShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
-    explicit CRomanWarShip(msvc6::IStream &stream);
+    explicit CRomanWarShip(io::stream::TextReader &stream);
 
     /* what this kind changes of the base's table */
     int SaveClassId() override;                                   /* 0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1 */
 
     /* 0x0046D800 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The warship
        constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
@@ -37,7 +37,7 @@ public:
     /* the dword at 0x62C510 (the Roman kind's constant, returned by ReturnKindWord); the name is a guess */
     static uint32_t &Global62C510() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::romanWarShip); }
     /* 0x46D920 (thiscall, one stack argument: the stream; ret 4; virtual slot 1): CWarShip::SaveKindRecord. */
-    void Save(msvc6::OStream &stream);
+    void Save(io::stream::TextWriter &stream);
     /* 0x46D860 (thiscall, one stack argument: the flags, ret 4; virtual slot 2): the scalar deleting destructor.
        CWarShip::DtorBody runs (the original reaches it through the jump at 0x46D880); when bit 0 of the flags is set the object
        is released by the free helper 0x46D170. Returns the object. */
@@ -48,7 +48,7 @@ public:
 
 game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_ConstructForLoad(game::simulation::CRomanWarShip *self, void *stream); /* 0x46D890 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CRomanWarShip_ReturnKindWord(game::simulation::CRomanWarShip *self); /* 0x46D850 (thiscall, ret 0) */
-void CC_THISCALL S4R_CRomanWarShip_Save(game::simulation::CRomanWarShip *self, msvc6::OStream *stream); /* 0x46D920 (thiscall, ret 4) */
+void CC_THISCALL S4R_CRomanWarShip_Save(game::simulation::CRomanWarShip *self, io::stream::TextWriter *stream); /* 0x46D920 (thiscall, ret 4) */
 void *CC_THISCALL S4R_CRomanWarShip_DeletingDestructor(game::simulation::CRomanWarShip *self, uint32_t flags); /* 0x46D860 (thiscall, ret 4) */
 
 game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_Construct(game::simulation::CRomanWarShip *self, int32_t x, uint32_t y, uint32_t player, uint32_t id,

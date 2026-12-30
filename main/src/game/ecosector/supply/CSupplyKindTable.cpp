@@ -9,6 +9,7 @@
 #include "game/ecosector/supply/CSupplyKindTable.hpp"
 #include "game/ecosector/supply/SupplyKindTableNil.hpp"
 #include "game/persistence/PersistenceMapNil.hpp"
+#include "msvc6/ContainerLock.hpp"
 
 namespace game::ecosector::supply {
 
@@ -313,8 +314,7 @@ SupplyKindTableNode **CSupplyKindTable::Erase(Node **out, Node *z)
         x = y->right;
     }
 
-    char lock[4];
-    MSVCP60_Lockit_ctor(lock);
+    msvc6::ContainerLock::Enter();
 
     if (y != z) {
         /* 0x48D321: two children, y (the leftmost of z's right subtree) takes z's place */
@@ -437,7 +437,7 @@ SupplyKindTableNode **CSupplyKindTable::Erase(Node **out, Node *z)
         x->color = 1;
     }
 
-    MSVCP60_Lockit_dtor(lock);
+    msvc6::ContainerLock::Leave();
     z->value.DeletingDestructor(0);   /* 0x48D6B4: the nested map, destroyed inline by the original */
     game_delete(z);
     map.size -= 1;
@@ -485,14 +485,13 @@ void CSupplyKindTable::Destroy()
     map.head = nullptr;
     map.size = 0;
 
-    char lock[4];
-    MSVCP60_Lockit_ctor(lock);
+    msvc6::ContainerLock::Enter();
     Node *nilToFree = nullptr;
     if (--game::persistence::PersistenceMapNil::Refs() == 0) {
         nilToFree = SupplyKindTableNil::Node();
         SupplyKindTableNil::Node() = nullptr;
     }
-    MSVCP60_Lockit_dtor(lock);
+    msvc6::ContainerLock::Leave();
     if (nilToFree != nullptr)
         game_delete(nilToFree);
 }

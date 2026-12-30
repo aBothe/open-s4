@@ -5,7 +5,7 @@
 #define S4R_OBJECTIDLIST_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
 
 namespace game::simulation {
 
@@ -53,7 +53,7 @@ public:
        byte +0 takes the low byte of the stream pointer (the allocator byte), a self-linked head node is allocated, then the
        version (a dword, must be 1, else the invalid-map exception), the count (a dword) and one word per node, appended at the
        tail. No caller reads eax. */
-    ObjectIdList *Load(msvc6::IStream &stream);
+    ObjectIdList *Load(io::stream::TextReader &stream);
 };
 
 }

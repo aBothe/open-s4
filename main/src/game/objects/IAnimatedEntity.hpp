@@ -9,9 +9,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 
-namespace msvc6 {
-class IStream;
-}
+namespace io::stream { class TextReader; }
 
 namespace game::simulation {
 
@@ -23,7 +21,7 @@ public:
     void DiscardEvents() override;
 
     /* slot 1 (0x470B10): the base record of an entity, MovingEntity::WriteBase */
-    void WriteSaveRecord(msvc6::OStream &stream) override;
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;
     /* slot 2 (0x40D8F0): DestructBody */
     ~IAnimatedEntity() override;
     /* slot 20 (0x471130): the event is queued, CBuilding::PostEvent */
@@ -32,7 +30,7 @@ public:
     /* 0x4724C0: ObjectBase::Construct; the fields of this part are left to the derived constructor */
     explicit IAnimatedEntity(int id);
     /* 0x4709C0: LoadBase */
-    explicit IAnimatedEntity(msvc6::IStream &stream);
+    explicit IAnimatedEntity(io::stream::TextReader &stream);
 
     /* 0x40D8F0 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor of the class of the
        exe's vtable 0x5C2530. DestructBody, then with bit 0 of the flags the block is freed. Returns this. */

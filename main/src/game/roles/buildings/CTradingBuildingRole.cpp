@@ -11,7 +11,8 @@
 #include "game/trade/CInternationalTrader.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "util/SUShortVector.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
@@ -3466,7 +3467,7 @@ void game::roles::buildings::CTradingBuildingRole::NotifyOwnerListPair(uint32_t 
 
 /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header). The tables are
    43 signed bytes each (movsx in the original), the run at +0x257 is 8 bytes written as bools. */
-void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
+void game::roles::buildings::CTradingBuildingRole::Dump(io::stream::TextWriter &os)
 {
     game::roles::IBuildingRole::Dump(os);
     os << ' '; os << 4u; os << ' ';
@@ -3482,7 +3483,7 @@ void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
         os << ' '; os << static_cast<int>(static_cast<int8_t>(table1AB[i])); os << ' ';
     }
     for (int k = 0; k < 8; ++k) {
-        os << ' '; os.OutBoolByte(run257[k]); os << ' ';
+        os << ' '; os.PutBoolByte(run257[k]); os << ' ';
     }
     os << ' '; os << 1u; os << ' ';
     os << ' '; os << 0x2Bu; os << ' ';
@@ -3496,16 +3497,16 @@ void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
     }
     os << ' '; os << static_cast<int>(field274); os << ' ';
     os << ' '; os << static_cast<int>(shipTargetId); os << ' ';
-    os << ' '; os.OutBoolByte(hasShipTarget); os << ' ';
-    os << ' '; os.OutBoolByte(shipSweepPending); os << ' ';
+    os << ' '; os.PutBoolByte(hasShipTarget); os << ' ';
+    os << ' '; os.PutBoolByte(shipSweepPending); os << ' ';
     os << ' '; os << static_cast<int>(preferredShipId); os << ' ';
     os << ' '; os << static_cast<int>(donkeyTargetId); os << ' ';
-    os << ' '; os.OutBoolByte(hasDonkeyTarget); os << ' ';
-    os << ' '; os.OutBoolByte(donkeySweepPending); os << ' ';
+    os << ' '; os.PutBoolByte(hasDonkeyTarget); os << ' ';
+    os << ' '; os.PutBoolByte(donkeySweepPending); os << ' ';
     os << ' '; os << static_cast<int>(secondDonkeyTargetId); os << ' ';
     os << ' '; os << static_cast<int>(cartTargetId); os << ' ';
-    os << ' '; os.OutBoolByte(hasCartTarget); os << ' ';
-    os << ' '; os.OutBoolByte(carrierHandOverPending); os << ' ';
+    os << ' '; os.PutBoolByte(hasCartTarget); os << ' ';
+    os << ' '; os.PutBoolByte(carrierHandOverPending); os << ' ';
     os << ' '; os << static_cast<int>(carrierId); os << ' ';
     /* the 12-byte entries: the count is the signed difference divided by 12, 0 for a null begin */
     uint32_t entryCount = 0;
@@ -3515,7 +3516,7 @@ void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
     for (uint32_t i = 0; i < entryCount; ++i) {
         os << ' '; os << static_cast<int>(entries2A0[i].id); os << ' ';
         os << ' '; os << static_cast<int>(entries2A0[i].kind); os << ' ';
-        os << ' '; os.OutBoolByte(entries2A0[i].flag8); os << ' ';
+        os << ' '; os.PutBoolByte(entries2A0[i].flag8); os << ' ';
     }
     os << ' '; os << secondaryTargetId; os << ' ';
     os << ' '; os << 1u; os << ' ';
@@ -3533,7 +3534,7 @@ void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CTradingBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CTradingBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -4037,7 +4038,7 @@ CC_THISCALL uint32_t S4R_CTradingBuildingRole_BlockShipId(game::roles::buildings
 }
 
 /* 0x43B4A0 (thiscall, one argument: the stream; ret 4; returns this): see CTradingBuildingRole.hpp. */
-game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     IBuildingRole::LoadFromStream(stream); /* 0x428D70 */
 
@@ -4233,7 +4234,7 @@ game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRo
 }
 
 game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ConstructForLoad(
-    game::roles::buildings::CTradingBuildingRole *self, msvc6::IStream *stream)
+    game::roles::buildings::CTradingBuildingRole *self, io::stream::TextReader *stream)
 {
     game::roles::buildings::CTradingBuildingRole *const result = (::new (self) game::roles::buildings::CTradingBuildingRole)->ConstructForLoad(*stream);
     S4R_NO_TAIL_JUMP();

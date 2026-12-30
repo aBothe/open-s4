@@ -37,7 +37,7 @@ public:
     {
         return static_cast<int>(this->CPriestRole::Slot0Value());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CPriestRole::Dump(stream);
     } /* 1 */
@@ -99,12 +99,12 @@ public:
        2, else the settler exception; version 2 reads the target (int) into +0x3C. Then the count (unsigned) and the entries
        via ReadEntityObject and EntityTaskList::PushBack (the list counts them). The EH cleanup frame of the original
        (0x5B3634) is not rebuilt. */
-    CPriestRole &Load(msvc6::IStream &stream);
+    CPriestRole &Load(io::stream::TextReader &stream);
 
     /* 0x452030 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump ISelectableSettlerRole::Dump
        (0x452D30) first, then ' ' 2 ' ', ' ' the target (int) ' ', ' ' the queue's count (unsigned) ' ', then each entry of
        the queue in order through the entry's own virtual slot 1 (CEntityTask::Write). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* 0x452490 (slot 9, thiscall, one argument: the settler; ret 4): the queue step. Advances the settler's queue cursor
        (+0x5C, list head +0x58); at the end of the queue the cursor goes to the list's first entry (or 0 without a list) and

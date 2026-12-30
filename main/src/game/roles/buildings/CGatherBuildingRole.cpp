@@ -18,7 +18,8 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CPileManager.hpp"
@@ -200,7 +201,7 @@ CGatherBuildingRole *CGatherBuildingRole::ScalarDeleting(unsigned flags)
 /* 0x4305D0 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then the constant 1 (unsigned) and the
    word at +0x17C, each written between the stream's spaces: " ", "1", " ", " ", the word, " " (the original's calls in this
    order; the second space comes from the second group's first write). */
-void CGatherBuildingRole::Dump(msvc6::OStream &stream)
+void CGatherBuildingRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
     stream << (char)(' ');
@@ -388,7 +389,7 @@ CC_THISCALL game::roles::buildings::CGatherBuildingRole *S4R_CGatherBuildingRole
 /* 0x430540 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is the base vptr store (0x41D840). Then the vtable 0x5C4D28, the version (must be 1)
    and the word foundId. */
-game::roles::buildings::CGatherBuildingRole *game::roles::buildings::CGatherBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CGatherBuildingRole *game::roles::buildings::CGatherBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -402,14 +403,14 @@ game::roles::buildings::CGatherBuildingRole *game::roles::buildings::CGatherBuil
 
 game::roles::buildings::CGatherBuildingRole *CC_THISCALL S4R_CGatherBuildingRole_ConstructForLoad(game::roles::buildings::CGatherBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CGatherBuildingRole *const result = (::new (self) game::roles::buildings::CGatherBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CGatherBuildingRole *const result = (::new (self) game::roles::buildings::CGatherBuildingRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 CC_THISCALL void S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CGatherBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CGatherBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

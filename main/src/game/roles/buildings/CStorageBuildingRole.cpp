@@ -29,7 +29,8 @@
 #include "util/ByteRanges.hpp"
 #include "util/SUShortVector.hpp"
 #include "game/map/Landscape.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 
@@ -123,10 +124,10 @@ void CStorageBuildingRole::NoOpSlot23(int a, int b)
 /* 0x43A020 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
    then " 1 ", the int at +0x17C, " 1 ", the count 43 (unsigned), the 43 bytes at +0x180 (ints), and the id vector (begin +0x1B0,
    end +0x1B4): its count (unsigned, (end - begin) / 2; 0 for a null begin) and its values. */
-void CStorageBuildingRole::Dump(msvc6::OStream &stream)
+void CStorageBuildingRole::Dump(io::stream::TextWriter &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream &s = stream;
+    io::stream::TextWriter &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)currentKey << (char)(' ');
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
@@ -689,7 +690,7 @@ CC_THISCALL void S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CSt
 
 CC_THISCALL void S4R_CStorageBuildingRole_Dump(game::roles::buildings::CStorageBuildingRole *self, void *stream)
 {
-    self->game::roles::buildings::CStorageBuildingRole::Dump(*(msvc6::OStream *)stream);
+    self->game::roles::buildings::CStorageBuildingRole::Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -821,7 +822,7 @@ void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorag
    count N of the bytes: when N is above 43 a temporary buffer of N bytes is filled with the low bytes of N shorts and its first 43 bytes
    go to +0x180, then the buffer is freed; otherwise N shorts go to +0x180 directly. Then the count M and M words, each appended to the id
    vector (SUShortVector::InsertN with one value, 0x41E3F0). */
-game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBuildingRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     LoadFromStream(stream);
 
@@ -903,7 +904,7 @@ game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRo
 /* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): thunk to CStorageBuildingRole::ConstructForLoad */
 game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_ConstructForLoad(game::roles::buildings::CStorageBuildingRole *self, void *stream)
 {
-    game::roles::buildings::CStorageBuildingRole *result = (::new (self) game::roles::buildings::CStorageBuildingRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::buildings::CStorageBuildingRole *result = (::new (self) game::roles::buildings::CStorageBuildingRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

@@ -19,7 +19,7 @@ inline const uint32_t &MayaKindWord() { return reinterpret_cast<const uint32_t &
 
 /* 0x46DB70 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C518. */
 /* 0x46DBC0 (thiscall, one argument: the stream; ret 4; returns this) */
-CMayaWarShip::CMayaWarShip(msvc6::IStream &stream) : CWarShip(stream)
+CMayaWarShip::CMayaWarShip(io::stream::TextReader &stream) : CWarShip(stream)
 {
     /* each kind reads one more version word; a throw runs the base destructor (C++'s cleanup of the base) */
     unsigned version = 0;
@@ -72,19 +72,19 @@ uint32_t CC_THISCALL S4R_CMayaWarShip_ReturnEight(game::simulation::CMayaWarShip
     return result;
 }
 
-void game::simulation::CMayaWarShip::Save(msvc6::OStream &stream)
+void game::simulation::CMayaWarShip::Save(io::stream::TextWriter &stream)
 {
     SaveKindRecord(stream);
 }
 
 game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_ConstructForLoad(game::simulation::CMayaWarShip *self, void *stream)
 {
-    game::simulation::CMayaWarShip *const result = new (self) game::simulation::CMayaWarShip(*(msvc6::IStream *)stream);
+    game::simulation::CMayaWarShip *const result = new (self) game::simulation::CMayaWarShip(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
-void CC_THISCALL S4R_CMayaWarShip_Save(game::simulation::CMayaWarShip *self, msvc6::OStream *stream)
+void CC_THISCALL S4R_CMayaWarShip_Save(game::simulation::CMayaWarShip *self, io::stream::TextWriter *stream)
 {
     self->Save(*stream);
     S4R_NO_TAIL_JUMP();
@@ -112,7 +112,7 @@ game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_Construct(game::sim
 namespace game::simulation {
 
 int CMayaWarShip::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
-void CMayaWarShip::WriteSaveRecord(msvc6::OStream &stream) { Save(stream); }
+void CMayaWarShip::WriteSaveRecord(io::stream::TextWriter &stream) { Save(stream); }
 uint32_t CMayaWarShip::VirtualClassConstant() { return ReturnEight(); }
 
 } /* namespace game::simulation */

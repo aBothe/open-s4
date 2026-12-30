@@ -72,11 +72,11 @@ public:
 
     /* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump,
        0x429070), then " 1 " and the byte at +0x17C as an int. */
-    void Dump(msvc6::OStream &stream) override;
+    void Dump(io::stream::TextWriter &stream) override;
     /* 0x437450 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) runs on this, under the unwind action the base vptr store (0x41D840); then the vtable 0x5C4B18, the
        version (must be 1) and the count byte (read as a short, the low byte kept). */
-    CResidenceBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+    CResidenceBuildingRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x4378F0 (thiscall, two arguments: the building, an unused word; ret 8): virtual slot 5, the base step of the building
        through the virtual slot 4 (the IBuildingRole base step) */

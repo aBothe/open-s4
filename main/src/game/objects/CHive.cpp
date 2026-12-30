@@ -22,7 +22,7 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 int CHive::SaveClassId() { return ClassWord(); }
-void CHive::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CHive::WriteSaveRecord(io::stream::TextWriter &stream) { Dump(stream); }
 DrawRecord *CHive::UpdateImage() { return StepAndDraw(); }
 unsigned CHive::ApplyHealing(int amount) { return static_cast<unsigned>(ReturnOne(amount)); }
 void CHive::ApplyDamage(int amount) { RollSequence(amount); }
@@ -268,7 +268,7 @@ CC_THISCALL game::simulation::CHive *S4R_CHive_ConstructPlaced(game::simulation:
    (CPlant.cpp), with the dword at +0x50 after the dword at +0x4C. The interface's load runs first; its unwind action is
    DestructInterface (0x40D800). Then the vptr, the version (must be 1; else ThrowInvalidEntityVersion), the bool at +0x48, the shorts at
    +0x49 and +0x4A, the dwords at +0x4C and +0x50. */
-game::simulation::CHive::CHive(msvc6::IStream &stream)
+game::simulation::CHive::CHive(io::stream::TextReader &stream)
     : SequencedDecoObject(stream)
 {
     unsigned version = 0;
@@ -292,18 +292,18 @@ game::simulation::CHive::CHive(msvc6::IStream &stream)
 
 game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructForLoad(game::simulation::CHive *self, void *stream)
 {
-    game::simulation::CHive *result = ::new (static_cast<void *>(self)) game::simulation::CHive(*(msvc6::IStream *)stream);
+    game::simulation::CHive *result = ::new (static_cast<void *>(self)) game::simulation::CHive(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 
 /* 0x410DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CHive.hpp). The callers ignore the eax
    left at the ret; the last write to eax is the stream's, not a value. */
-void game::simulation::CHive::Dump(msvc6::OStream &os)
+void game::simulation::CHive::Dump(io::stream::TextWriter &os)
 {
     this->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(this->playingForward); os << ' ';
+    os << ' '; os.PutBoolByte(this->playingForward); os << ' ';
     os << ' '; os << static_cast<int>(this->stage); os << ' ';
     os << ' '; os << static_cast<int>(this->frameCount); os << ' ';
     os << ' '; os << growthCounter; os << ' ';
@@ -312,6 +312,6 @@ void game::simulation::CHive::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CHive_Dump(game::simulation::CHive *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }

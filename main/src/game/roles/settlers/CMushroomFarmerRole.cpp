@@ -30,7 +30,8 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/EntityAction.hpp"
 #include "util/CRandom.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 
@@ -62,7 +63,7 @@ CMushroomFarmerRole *CMushroomFarmerRole::Construct()
 
 /* 0x450650 (thiscall, one argument: the stream; ret 4). The base dump 0x458920 (ISettlerRole, not rebuilt) runs first, with
    this (ecx is still the object). Then ' ' 2 ' ', ' ' the dword +0x2C (unsigned) ' '. */
-void CMushroomFarmerRole::Dump(msvc6::OStream &stream)
+void CMushroomFarmerRole::Dump(io::stream::TextWriter &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 2u << ' ';
@@ -434,13 +435,13 @@ CC_THISCALL void S4R_CMushroomFarmerRole_HandleEvent(game::roles::settlers::CMus
 
 CC_THISCALL void S4R_CMushroomFarmerRole_Dump(game::roles::settlers::CMushroomFarmerRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4505C0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CMushroomFarmerRole.hpp). The base
    load ISettlerRole::Load runs first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). */
-game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarmerRole::ConstructForLoad(msvc6::IStream &stream)
+game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarmerRole::ConstructForLoad(io::stream::TextReader &stream)
 {
     ISettlerRole::Load(stream);
 
@@ -461,7 +462,7 @@ game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarm
 
 game::roles::settlers::CMushroomFarmerRole *CC_THISCALL S4R_CMushroomFarmerRole_ConstructForLoad(game::roles::settlers::CMushroomFarmerRole *self, void *stream)
 {
-    game::roles::settlers::CMushroomFarmerRole *result = (::new (self) game::roles::settlers::CMushroomFarmerRole)->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::roles::settlers::CMushroomFarmerRole *result = (::new (self) game::roles::settlers::CMushroomFarmerRole)->ConstructForLoad(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

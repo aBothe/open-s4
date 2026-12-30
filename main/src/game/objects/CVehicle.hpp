@@ -9,7 +9,8 @@
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
 #include "msvc6_vector.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/objects/VehicleTypeData.hpp"
@@ -21,13 +22,13 @@ class CVehicle : public MovingEntity {
 public:
     /* The constructors, 0x468F60 and 0x469300. The class is abstract: only the derived classes run them. */
     CVehicle(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
-    explicit CVehicle(msvc6::IStream &stream);
+    explicit CVehicle(io::stream::TextReader &stream);
     /* the body of the base destructor, 0x469250 (DestroyBase) */
     ~CVehicle() override;
 
     /* The virtual table 0x5CA9AC in its slot order. Slots 0, 6, 7, 9 to 15, 17, 18 and 22 stay ObjectBase's. The overrides
        call the members below, which the hooks call as well. */
-    void WriteSaveRecord(msvc6::OStream &stream) override;       /* 1: 0x469610 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;       /* 1: 0x469610 */
     void ClearSelectionMarks() override;                          /* 3: 0x469980 */
     void EntitySlot4() override;                                  /* 4: 0x469C70 */
     DrawRecord *UpdateImage() override = 0;                       /* 5 */
@@ -69,7 +70,7 @@ public:
 
     /* what the constructors do after their base, without the vptr; the hooks of the two base constructors run them too */
     void InitialiseCreated(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
-    void InitialiseLoaded(msvc6::IStream &stream);
+    void InitialiseLoaded(io::stream::TextReader &stream);
 
     /* 0x46AAD0 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8. A hit with an amount above the
        vehicle's cap (the int at +0x34 of the type data at +0x60) takes half of the excess (at least 1) from the health.
@@ -145,11 +146,11 @@ public:
     /* 0x469610 (thiscall, one argument: the stream; ret 4): the save side of the vehicle base, the mirror of 0x469300. It
        writes the MovingEntity part (MovingEntity::Write, 0x479EC0), the list at +0x98 (game::simulation::WriteObjectIds, 0x47A480), then the version 2,
        the bytes +0x64..+0x6D, the dword +0x70, the global bool 0x731EF4, the bytes +0x74..+0x77, the words +0x78..+0x80,
-       the float bits at +0x84 (0x460900, msvc6::OStream::OutFloatBits), the byte +0x45, the count of the CEntityTask list (+0x8C..+0x90,
+       the float bits at +0x84 (0x460900, io::stream::TextWriter::OutFloatBits), the byte +0x45, the count of the CEntityTask list (+0x8C..+0x90,
        0x18 bytes each, written through the element's virtual slot 1) and the word +0x6E. Every value is written as
        ' ' value ' ' (the two spaces between values are the original's). The float is between the closing space of the
        word at +0x80 and the opening space of the byte at +0x45. */
-    void Write(msvc6::OStream &stream);
+    void Write(io::stream::TextWriter &stream);
 
     /* 0x46AA80 (thiscall, no arguments; ret 0): virtual slot 21 of the vehicle. The word at +0x6E (the flags Write writes last). */
     unsigned GetFlags6E();
@@ -410,7 +411,7 @@ void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self);
 /* 0x45FA80 (thiscall, no arguments; ret 0): a bare jump to CVehicle::DestroyBase (0x469250), the base destructor used by the
    vehicles that derive from CVehicle (CWheeler, the catapults). Its port calls DestroyBase on self. */
 void CC_THISCALL S4R_CVehicle_BaseDestructorJump(game::simulation::CVehicle *self);
-void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream);
+void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, io::stream::TextWriter *stream);
 unsigned CC_THISCALL S4R_CVehicle_GetFlags6E(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_SetField14Bit2000(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_ClearField14Bit2000(game::simulation::CVehicle *self);
@@ -449,7 +450,7 @@ void CC_THISCALL S4R_CVehicle_FlaggedEvent(game::simulation::CVehicle *self, uin
 void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const game::tasks::CEntityTask *rec);
 void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self);
 uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self, uint32_t x, uint32_t y, uint32_t flags); /* 0x46A520 (ret 0xC) */
-game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_LoadBase(game::simulation::CVehicle *self, msvc6::IStream *stream); /* 0x469300 (ret 4) */
+game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_LoadBase(game::simulation::CVehicle *self, io::stream::TextReader *stream); /* 0x469300 (ret 4) */
 void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self, uint32_t walkResult, uint32_t flag);
 void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self);
 int CC_THISCALL S4R_CVehicle_UpdateProgress(game::simulation::CVehicle *self);

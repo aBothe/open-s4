@@ -26,7 +26,8 @@
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/map/Landscape.hpp"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/MapCell.hpp"
@@ -80,7 +81,7 @@ CPioneerRole *CPioneerRole::Construct()
 /* 0x450F80 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load). The byte +0x40
    is copied from the stale stream slot (BUGS.md row 140). The four ints come before the entry count, unlike the gardener and
    the geologist. The EH cleanup frame of the original (0x5B35E3) is not rebuilt: it frees a partly read list when a read throws. */
-CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
+CPioneerRole &CPioneerRole::Load(io::stream::TextReader &stream)
 {
     ISelectableSettlerRole::Load(stream);
     queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
@@ -387,7 +388,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
    Step 6 is the search of the owner's cursor (MovingEntity task, +0x5C; the owner is CObjectList[settlerId]) in the queue, as
    in CGeologistRole::Dump: the index is 0 when the list or the size at the start is empty, and 0 when it is not below the
    size. */
-void CPioneerRole::Dump(msvc6::OStream &stream)
+void CPioneerRole::Dump(io::stream::TextWriter &stream)
 {
     ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 1u << ' ';
@@ -426,7 +427,7 @@ void CPioneerRole::Dump(msvc6::OStream &stream)
 
 CC_THISCALL void S4R_CPioneerRole_Dump(game::roles::settlers::CPioneerRole *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->Dump(*(io::stream::TextWriter *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -437,7 +438,7 @@ CC_THISCALL game::roles::settlers::CPioneerRole *S4R_CPioneerRole_Construct(game
 
 void *CC_THISCALL S4R_CPioneerRole_Load(game::roles::settlers::CPioneerRole *self, void *stream)
 {
-    (::new (self) game::roles::settlers::CPioneerRole)->Load(*(msvc6::IStream *)stream);
+    (::new (self) game::roles::settlers::CPioneerRole)->Load(*(io::stream::TextReader *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }

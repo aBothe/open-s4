@@ -29,7 +29,7 @@ public:
     {
         return static_cast<int>(this->CHouseWorkerRole::TypeId());
     } /* 0 */
-    void VirtualDump(msvc6::OStream &stream) override
+    void VirtualDump(io::stream::TextWriter &stream) override
     {
         this->CHouseWorkerRole::Dump(stream);
     } /* 1 */
@@ -96,7 +96,7 @@ public:
     /* 0x44ED80 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs
        first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C7890 and the version (must be 1; else
        the invalid-map exception), then the two float tokens of the walk step: x (+0x2C) and y (+0x30). */
-    CHouseWorkerRole *ConstructForLoad(msvc6::IStream &stream);
+    CHouseWorkerRole *ConstructForLoad(io::stream::TextReader &stream);
 
     /* 0x44F040 (thiscall, one argument: the settler; ret 4): makes the walker of the settler's player (0x5257F0 with the
        type 1 and the player), calls the walker's slot 2 with (-1, 0) and returns the walker. Virtual slot 5. */
@@ -121,7 +121,7 @@ public:
 
     /* 0x44EEF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920 runs first, then
        ' ' 1 ' ', the float bits of +0x2C and of +0x30 (walkStepX, walkStepY) through OutFloatBits (each ' ' float ' '). */
-    void Dump(msvc6::OStream &stream);
+    void Dump(io::stream::TextWriter &stream);
 
     /* the release step of the role (virtual slot 9, 0x451600-style, one argument): the walk is done for this tick */
     void ReleaseStep(game::simulation::ObjectBase *settler);
@@ -154,6 +154,6 @@ int CC_THISCALL S4R_CHouseWorkerRole_Kind(game::roles::settlers::CHouseWorkerRol
 game::roles::settlers::CHouseWorkerRole *CC_THISCALL S4R_CHouseWorkerRole_ScalarDeleting(game::roles::settlers::CHouseWorkerRole *self, unsigned flags);
 void CC_THISCALL S4R_CHouseWorkerRole_TickStep(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CHouseWorkerRole_WalkAdvance(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
-void CC_THISCALL S4R_CHouseWorkerRole_Dump(game::roles::settlers::CHouseWorkerRole *self, msvc6::OStream *stream); /* 0x44EEF0, ret 4 */
+void CC_THISCALL S4R_CHouseWorkerRole_Dump(game::roles::settlers::CHouseWorkerRole *self, io::stream::TextWriter *stream); /* 0x44EEF0, ret 4 */
 
 #endif

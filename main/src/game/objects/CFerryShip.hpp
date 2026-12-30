@@ -12,7 +12,7 @@
 #include "game/info/CFerryLoadInfo.hpp"
 #include "game/objects/FerryEntry.hpp"
 
-namespace msvc6 { class OStream; }
+namespace io::stream { class TextWriter; }
 
 namespace game::simulation {
 
@@ -20,13 +20,13 @@ class CFerryShip final : public CShip {
 public:
     /* The constructors, 0x464E40 and 0x464F50; the destructor body is 0x464F00 (the entry block; then the ship's). */
     CFerryShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
-    explicit CFerryShip(msvc6::IStream &stream);
+    explicit CFerryShip(io::stream::TextReader &stream);
     ~CFerryShip() override;
     static void operator delete(void *block); /* 0x4653A0: the pool */
 
     /* The virtual table 0x5CA328: what it changes of CShip's. */
     int SaveClassId() override;                                   /* 0: 0x464EE0 */
-    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x465110 */
+    void WriteSaveRecord(io::stream::TextWriter &stream) override;        /* 1: 0x465110 */
     void EntitySlot4() override;                                   /* 4: 0x465680 */
     DrawRecord *UpdateImage() override;                            /* 5: 0x466E00 */
     void VirtualSlot31(uint32_t argument) override;                /* 31: 0x465820 */
@@ -202,7 +202,7 @@ public:
        ' ' 1 ' ', the ints at +0xC0, +0xC4, +0xCC and +0xD0, the count byte (the entries between +0xB4 and +0xB8 divided by 24, 0 when
        the first is null) and, for each of count entries, the ints subkind, count, object id and packed, the bool marked, the int
        kind and the bool flag. Each value as ' ' value ' '. */
-    void Dump(msvc6::OStream &os);
+    void Dump(io::stream::TextWriter &os);
 
     int32_t searchIndexA8;              /* +0xA8: the search radius index, also the distance limit of the cell search */
     int32_t limitAC;                    /* +0xAC: the hex distance within which an object is picked up */

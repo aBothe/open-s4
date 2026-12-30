@@ -12,7 +12,8 @@
 #define S4R_GAME_MAPPOSITION_HPP
 
 #include "msvc6.h"
-#include "msvc6_stream.h"
+#include "io/stream/TextReader.hpp"
+#include "io/stream/TextWriter.hpp"
 
 namespace game::map {
 
@@ -74,11 +75,11 @@ static_assert(sizeof(MapPosition) == 4, "a map position is one int");
 
 }
 
-/* the stream operators: a position is stored as its packed int, so the save format is unchanged. They are in msvc6, where the
+/* the stream operators: a position is stored as its packed int, so the save format is unchanged. They are in io::stream, where the
    stream overloads are, so the calls `stream >> &pos` and `stream << pos` find them by the stream's namespace. */
-namespace msvc6 {
+namespace io::stream {
 
-inline IStream &operator>>(IStream &s, game::map::MapPosition *p)
+inline TextReader &operator>>(TextReader &s, game::map::MapPosition *p)
 {
     int raw = 0;
     s >> &raw;
@@ -86,7 +87,7 @@ inline IStream &operator>>(IStream &s, game::map::MapPosition *p)
     return s;
 }
 
-inline OStream &operator<<(OStream &s, game::map::MapPosition v)
+inline TextWriter &operator<<(TextWriter &s, game::map::MapPosition v)
 {
     return s << static_cast<int>(v);
 }

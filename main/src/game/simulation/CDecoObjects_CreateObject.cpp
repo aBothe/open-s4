@@ -166,7 +166,7 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
             if (obj != nullptr)
                 ::new (obj) CTree(x, y, kind, resultId, 0);
         } else if (obj != nullptr) {
-            ::new (obj) CTree(*static_cast<msvc6::IStream *>(stream));
+            ::new (obj) CTree(*static_cast<io::stream::TextReader *>(stream));
         }
         return;
     }
@@ -180,7 +180,7 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
             if (obj != nullptr)
                 ::new (obj) CTree(x, y, kind, resultId, 3);
         } else if (obj != nullptr) {
-            ::new (obj) CTree(*static_cast<msvc6::IStream *>(stream));
+            ::new (obj) CTree(*static_cast<io::stream::TextReader *>(stream));
         }
         AppendRingId(ring, resultId);
         SetCellLevel(x, y, 0x71);
@@ -197,7 +197,7 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
     }
     void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
     /* a failed allocation leaves a null object, which the listing then reads (a fault, as in the original) */
-    void *const built = (obj != nullptr) ? ::new (obj) CTree(*static_cast<msvc6::IStream *>(stream)) : nullptr;
+    void *const built = (obj != nullptr) ? ::new (obj) CTree(*static_cast<io::stream::TextReader *>(stream)) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
     SetCellLevel(x, y, 0x71);
 }
@@ -217,7 +217,7 @@ void GroupB(CDecoObjects &self, int x, int y, int kind, int variant, int id, voi
             if (obj != nullptr)
                 ::new (obj) CStone(x, y, kind, variant, resultId);
         } else if (obj != nullptr) {
-            ::new (obj) CStone(*static_cast<msvc6::IStream *>(stream));
+            ::new (obj) CStone(*static_cast<io::stream::TextReader *>(stream));
         }
         /* 0x40F3AA: the object of the new id is a deco object with buildOver set: it takes the slot */
         const ObjectBase *const found = ObjectOf(resultId);
@@ -232,7 +232,7 @@ void GroupB(CDecoObjects &self, int x, int y, int kind, int variant, int id, voi
     } else {
         /* 0x40F3DC: a stream: the loaded object decides the cell word */
         void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x48);
-        const ObjectBase *const built = (obj != nullptr) ? static_cast<const ObjectBase *>(::new (obj) CStone(*static_cast<msvc6::IStream *>(stream))) : nullptr;
+        const ObjectBase *const built = (obj != nullptr) ? static_cast<const ObjectBase *>(::new (obj) CStone(*static_cast<io::stream::TextReader *>(stream))) : nullptr;
         if (BuildOverOf(built) != 0) {
             CObjectList::Instance().Delete(built->id);
             SetCellWord(x, y, static_cast<uint16_t>(slot));
@@ -283,7 +283,7 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
             if (obj != nullptr)
                 ::new (obj) CPlant(x, y, kind, resultId, typeCode, 0);
         } else if (obj != nullptr) {
-            ::new (obj) CPlant(*static_cast<msvc6::IStream *>(stream));
+            ::new (obj) CPlant(*static_cast<io::stream::TextReader *>(stream));
         }
         return;
     }
@@ -297,7 +297,7 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
             if (obj != nullptr)
                 ::new (obj) CPlant(x, y, kind, resultId, typeCode, 3);
         } else if (obj != nullptr) {
-            ::new (obj) CPlant(*static_cast<msvc6::IStream *>(stream));
+            ::new (obj) CPlant(*static_cast<io::stream::TextReader *>(stream));
         }
         AppendRingId(ring, resultId);
         return;
@@ -311,7 +311,7 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         return;
     }
     void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
-    void *const built = (obj != nullptr) ? ::new (obj) CPlant(*static_cast<msvc6::IStream *>(stream)) : nullptr;
+    void *const built = (obj != nullptr) ? ::new (obj) CPlant(*static_cast<io::stream::TextReader *>(stream)) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
 }
 
@@ -326,7 +326,7 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
             if (obj != nullptr)
                 ::new (obj) CMushroom(x, y, kind, resultId, 0);
         } else if (obj != nullptr) {
-            ::new (obj) CMushroom(*static_cast<msvc6::IStream *>(stream));
+            ::new (obj) CMushroom(*static_cast<io::stream::TextReader *>(stream));
         }
         return;
     }
@@ -340,7 +340,7 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
             if (obj != nullptr)
                 ::new (obj) CMushroom(x, y, kind, resultId, 3);
         } else if (obj != nullptr) {
-            ::new (obj) CMushroom(*static_cast<msvc6::IStream *>(stream));
+            ::new (obj) CMushroom(*static_cast<io::stream::TextReader *>(stream));
         }
         AppendRingId(ring, resultId);
         return;
@@ -353,7 +353,7 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         return;
     }
     void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock_4116E0, 0x50);
-    void *const built = (obj != nullptr) ? ::new (obj) CMushroom(*static_cast<msvc6::IStream *>(stream)) : nullptr;
+    void *const built = (obj != nullptr) ? ::new (obj) CMushroom(*static_cast<io::stream::TextReader *>(stream)) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
 }
 
@@ -365,7 +365,7 @@ void GroupF(int x, int y, int kind, int id, void *stream, int resultId)
         if (obj != nullptr)
             ::new (obj) CShadowHerb(x, y, kind, resultId, 0);
     } else if (obj != nullptr) {
-        ::new (obj) CShadowHerb(*static_cast<msvc6::IStream *>(stream));
+        ::new (obj) CShadowHerb(*static_cast<io::stream::TextReader *>(stream));
     }
 }
 
@@ -377,7 +377,7 @@ void GroupG(int x, int y, int kind, int id, void *stream, int resultId)
         if (obj != nullptr)
             ::new (obj) CHive(x, y, kind, resultId, 0);
     } else if (obj != nullptr) {
-        ::new (obj) CHive(*static_cast<msvc6::IStream *>(stream));
+        ::new (obj) CHive(*static_cast<io::stream::TextReader *>(stream));
     }
 }
 
@@ -395,7 +395,7 @@ void GroupDefault(CDecoObjects &self, int x, int y, int kind, int id, void *stre
             if (obj != nullptr)
                 ::new (obj) CDecoObject(x, y, kind, resultId, ring.used, self.Record(kind).objectFlag);
         } else if (obj != nullptr) {
-            ::new (obj) CDecoObject(*static_cast<msvc6::IStream *>(stream));
+            ::new (obj) CDecoObject(*static_cast<io::stream::TextReader *>(stream));
         }
         AppendRingId(ring, resultId);
         return;
