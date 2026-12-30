@@ -9,6 +9,7 @@
 #include "MiniaudioSoundEngine.hpp"
 #include "SoundImports.hpp"
 #include "engine/videoengine/RebuiltVideoEngine.hpp"
+#include "engine/NoExeMode.hpp"
 
 namespace engine {
 namespace audio {
@@ -142,6 +143,13 @@ void SoundImports::InstallIfRequested(void *module)
     static_assert(sizeof imports / sizeof imports[0] == kSlotCount, "one function per import slot");
     for (unsigned i = 0; i < kSlotCount; i++)
         s_addresses[i] = const_cast<void *>(imports[i]);
+
+    /* the exe's slots are read by its code only; the rebuild calls through s_addresses */
+    if (NoExeMode::Active()) {
+        MiniaudioSoundEngine::Prepare(module);
+        S4R_Log("sound through miniaudio in place of SoundEngine.dll");
+        return;
+    }
 
     void **slots = reinterpret_cast<void **>(kFirstSlot);
     DWORD old = 0;

@@ -8,6 +8,7 @@
  */
 #include <string.h>
 #include "engine/DllHooks.hpp"
+#include "engine/NoExeMode.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -1177,7 +1178,9 @@ bool S4R_GfxInstallHooks(unsigned char *base)
         WipeMovedState(base);
     }
     GfxStaticInit::Run();
-    RedirectImports(nullptr, skip, wipe ? base : nullptr);
+    /* the exe's imports, which only its code calls through */
+    if (!NoExeMode::Active())
+        RedirectImports(nullptr, skip, wipe ? base : nullptr);
     /* and the imports of this DLL, which IGfxEngine calls through (engine/IGfxEngineImports.h) */
     HMODULE self = nullptr;
     char selfName[MAX_PATH] = "";

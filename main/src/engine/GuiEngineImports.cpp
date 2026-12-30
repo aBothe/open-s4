@@ -2,6 +2,7 @@
  * stdcall with `this` on the stack, its constructor and destructor thiscall, as the rebuilt functions are declared. */
 #include "s4.h"
 #include "engine/GuiEngineImports.hpp"
+#include "engine/NoExeMode.hpp"
 #include "engine/guiengine/GuiEventProc.hpp"
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 
@@ -17,7 +18,8 @@ constexpr unsigned kSlotCount = 34;
 void GuiEngineImports::InstallIfRequested()
 {
     using guiengine::RebuiltGuiEngine;
-    if (GetModuleHandleA("GuiEngine2.dll"))
+    /* the slots are the exe's, read by its code only */
+    if (NoExeMode::Active() || GetModuleHandleA("GuiEngine2.dll"))
         return;
     /* in the order of the exe's import table */
     const void *const imports[] = {

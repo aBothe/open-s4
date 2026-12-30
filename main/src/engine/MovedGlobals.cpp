@@ -1,4 +1,5 @@
 #include "MovedGlobals.hpp"
+#include "engine/NoExeMode.hpp"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -703,6 +704,9 @@ static LONG CALLBACK OnWatchpoint(EXCEPTION_POINTERS *info)
 
 void MovedGlobals::Watch()
 {
+    /* the old places are in the exe's .data, closed with S4REBUILD_NOEXE: a use faults there anyway */
+    if (NoExeMode::Active())
+        return;
     char value[4];
     if (GetEnvironmentVariableA("S4REBUILD_WATCHMOVED", value, sizeof value) == 0)
         return;

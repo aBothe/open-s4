@@ -863,6 +863,7 @@ void S4R_Log(const char *fmt, ...)
 #include "game/map/LandscapeState.hpp"
 #include "CRandomMaps.hpp"
 #include "engine/ExeFile.hpp"
+#include "engine/NoExeMode.hpp"
 #include "game/TypeTokens.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/unnamed/DwordQuadAt9A4160.hpp"
@@ -874,6 +875,8 @@ void S4R_Log(const char *fmt, ...)
    static initializers of the C++ table at 0x625000 run by us (the C table at 0x626504 is empty) */
 static void CC_CDECL S4R_EntryPoint()
 {
+    if (engine::NoExeMode::Active())
+        engine::NoExeMode::ProtectExeImage();
     ((void (CC_CDECL *)(int))s4r_slot_crt_set_app_type)(2); /* _GUI_APP */
     ((uint32_t (CC_CDECL *)(uint32_t, uint32_t))s4r_slot_crt_controlfp)(0x10000u, 0x30000u); /* x87 precision 53 bits */
     RunStaticInitialisers();
@@ -7988,6 +7991,20 @@ static bool IsListed(const char *list, const char *name)
     return false;
 }
 
+/* S4REBUILD_NOEXE=1: only the exe's entry point is redirected. The address comes from its PE header: a row of kHooks
+   would be folded into the code by the compiler. */
+static void InstallEntryPointHook()
+{
+    const uint8_t *const image = reinterpret_cast<const uint8_t *>(GetModuleHandleA(nullptr));
+    const IMAGE_NT_HEADERS *const headers = reinterpret_cast<const IMAGE_NT_HEADERS *>(
+        image + reinterpret_cast<const IMAGE_DOS_HEADER *>(image)->e_lfanew);
+    if (Patch(reinterpret_cast<uintptr_t>(image) + headers->OptionalHeader.AddressOfEntryPoint,
+              reinterpret_cast<void *>(&S4R_EntryPoint)))
+        S4R_Log("no exe: the entry point is redirected");
+    else
+        S4R_Log("FAILED to redirect the entry point");
+}
+
 /* test switch (not part of the original): S4REBUILD_COUNT=1 counts the calls of every hook. Each hook then jumps
    through a stub that increments its counter (inc dword [counter]) and jumps to the rebuilt function, so the
    arguments, the stack and the ret N of the thunk are unchanged. The counts are logged when the DLL detaches. */
@@ -8117,6 +8134,13 @@ static void InstallHooks()
     }
     if (!IsExpectedGameBuild()) {
         S4R_Log("this exe is not V2.50.1516: nothing installed, the original code runs");
+        return;
+    }
+    if (engine::NoExeMode::Active()) {
+        /* nothing else in the exe's image: no hooks, import thunk pointers or wipe. The engine DLLs are hooked as ever. */
+        InstallEntryPointHook();
+        S4R_InstallSoundEngineHooks();
+        engine::economyai::S4R_InstallEconomyAIHooks();
         return;
     }
     /* test switch (not part of the original): S4REBUILD_SKIP=name,name leaves those hooks out, so the
@@ -8249,7 +8273,11 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
             GetModuleFileNameA(mod, name, MAX_PATH);
         S4R_Log("CRASH eip in module %s (base %p)", name, (void *)mod);
     }
-    /* the words on the stack that point into the game (0x401000-0x5C0737) or into this DLL */
+    const bool noExe = engine::NoExeMode::Active();
+    if (noExe)
+        engine::NoExeMode::LogImageUse(*ep->ExceptionRecord);
+    /* the words on the stack that point into the game (0x401000-0x5C0737) or into this DLL; with S4REBUILD_NOEXE no code of
+       the game runs, and a word anywhere into its image is printed as exe+offset */
     HMODULE self = NULL;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&CrashLogger, &self);
     /* the size of this DLL, from its own headers: return addresses up to it are logged */
@@ -8265,11 +8293,15 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
         DWORD v;
         if (!ReadProcessMemory(GetCurrentProcess(), sp + i, &v, 4, NULL))
             break;
-        bool game = v >= 0x401000 && v < 0x5C0737;
+        bool game = noExe ? engine::NoExeMode::Holds(v) : v >= 0x401000 && v < 0x5C0737;
         bool dll  = self && v >= (DWORD)(uintptr_t)self && v < (DWORD)(uintptr_t)self + selfSize;
         if (!game && !dll)
             continue;
-        n += wsprintfA(line + n, " %s%08lX", dll ? "dll+" : "", dll ? v - (DWORD)(uintptr_t)self : v);
+        const bool exeOffset = game && noExe;
+        n += wsprintfA(line + n, " %s%08lX", dll ? "dll+" : exeOffset ? "exe+" : "",
+                       dll         ? v - (DWORD)(uintptr_t)self
+                       : exeOffset ? v - (DWORD)engine::NoExeMode::ImageBase()
+                                   : v);
         found++;
         if (n > 200) {
             S4R_Log("CRASH stack:%s", line);
@@ -8306,6 +8338,7 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
         lstrcpyA(g_logPath + n, "S4Rebuild.log");
 
     S4R_Log("S4Rebuild.dll loaded into process %lu", GetCurrentProcessId());
+    engine::NoExeMode::Read(); /* before anything that writes into the exe */
     AddVectoredExceptionHandler(1, CrashLogger);
     PreloadSystemDbgHelp();
     game::movement::WalkKinds::RegisterBuiltin();

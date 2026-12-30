@@ -70,3 +70,9 @@ do not see the drawing.
 
 `tools/test/screens.ps1 [-Name n]` reaches screens no other route does: the credits, a mission won by the chat cheats,
 the end statistic and a player's details. Compare its screenshots with a run of the build before the change.
+
+## Without the exe as a program (`S4REBUILD_NOEXE=1`)
+
+Only the exe's entry point is redirected, and its code and data sections are closed (`PAGE_NOACCESS`) when our entry
+runs: any remaining use of them crashes with a log line `the exe image was used`. Set it before a test script; the
+routes, saves and seed traces must be the same as without it (checked 2026-12-30).

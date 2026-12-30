@@ -25,6 +25,7 @@
  *   - the process and thread handles of CreateProcessA are never closed.
  */
 #include "util/StaticStrings.hpp"
+#include "engine/ExeFile.hpp"
 #include <windows.h>
 #include "s4.h"
 #include "msvc6.h"
@@ -68,12 +69,6 @@ constexpr const char *kMessageCaption = "S4";
 constexpr UINT kMessageIconWarning = 0x30;
 /* STARTUPINFOA.wShowWindow (SW_MINIMIZE); dwFlags is zero, so the original ignores it */
 constexpr WORD kStartupShowWindow = 6;
-
-/* the instance handle used by the original as DialogBoxParamA's hInstance (0xA325A8; the name is a guess from that use) */
-HINSTANCE ApplicationInstance()
-{
-    return util::SAppGlobals::Instance();
-}
 
 /* the 0x2000-byte description text the report dialog writes at 0x7B45A4 (ProblemReportDialog.cpp) */
 const char *ReportDescription()
@@ -137,7 +132,7 @@ bool CaseReport(const engine::CEvn_Event *event)
         return true;
     }
 
-    INT_PTR result = DialogBoxParamA(ApplicationInstance(), MAKEINTRESOURCEA(kReportDialogTemplate),
+    INT_PTR result = DialogBoxParamA(engine::ExeFile::Resources(), MAKEINTRESOURCEA(kReportDialogTemplate),
                                      util::SAppGlobals::MainWindow(), S4R_ProblemReportDialogProc, 0);
     if (result == 0)
         return true;

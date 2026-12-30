@@ -1,6 +1,5 @@
 /* engine/ExeFile.cpp - see ExeFile.hpp */
-#include <windows.h>
-
+#include "s4.h"
 #include "engine/ExeFile.hpp"
 
 namespace {
@@ -11,6 +10,13 @@ constexpr unsigned kMaximumSections = 16;
 
 uint32_t timeDateStamp;
 char     cdDirectory[kCdDirectorySize];
+
+/* the file everything here is taken from */
+bool ExePath(char (&path)[MAX_PATH])
+{
+    const DWORD length = GetModuleFileNameA(nullptr, path, MAX_PATH);
+    return length != 0 && length < MAX_PATH;
+}
 
 bool ReadAt(HANDLE file, DWORD offset, void *out, DWORD size)
 {
@@ -48,9 +54,8 @@ bool ReadExe(HANDLE file)
 
 bool engine::ExeFile::Load()
 {
-    char        path[MAX_PATH];
-    const DWORD length = GetModuleFileNameA(nullptr, path, MAX_PATH);
-    if (length == 0 || length >= MAX_PATH)
+    char path[MAX_PATH];
+    if (!ExePath(path))
         return false;
     const HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
                                     FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -64,3 +69,15 @@ bool engine::ExeFile::Load()
 uint32_t engine::ExeFile::TimeDateStamp() { return timeDateStamp; }
 
 const char *engine::ExeFile::CdDirectory() { return cdDirectory; }
+
+HMODULE engine::ExeFile::Resources()
+{
+    static HMODULE module = nullptr;
+    char path[MAX_PATH];
+    if (module != nullptr || !ExePath(path))
+        return module;
+    module = LoadLibraryExA(path, nullptr, LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE);
+    if (module == nullptr)
+        S4R_Log("exe resources: cannot open %s (error %lu)", path, GetLastError());
+    return module;
+}

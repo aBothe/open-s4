@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "engine/DataWipe.hpp"
+#include "engine/NoExeMode.hpp"
 #include "s4.h"
 
 namespace engine {
@@ -83,6 +84,9 @@ DWORD WINAPI Rearm(void *)
 
 void DataWipe::StartIfRequested()
 {
+    /* S4REBUILD_NOEXE keeps the exe's data closed; this test would open it again */
+    if (NoExeMode::Active())
+        return;
     char value[8] = "";
     if (GetEnvironmentVariableA("S4REBUILD_DATAWIPE", value, sizeof value) == 0 || value[0] == '0')
         return;

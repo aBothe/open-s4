@@ -10,6 +10,7 @@
  * Every function documents the original address it replaces.
  */
 #include "io/FileLookup.hpp"
+#include "engine/ExeFile.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "util/SCommandLine.hpp"
@@ -149,7 +150,8 @@ void CC_CDECL S4R_FormatModuleBuildDate(char *buf, int size, HMODULE module)
     if (buf == NULL)
         return;
     memset(buf, 0, size);
-    int32_t stamp = BBSupportGetModuleTimeDateStamp(module);
+    /* of the exe's file: `module` (the exe's instance, the only caller's argument) is not read */
+    int32_t stamp = static_cast<int32_t>(engine::ExeFile::TimeDateStamp());
     if (stamp == 0)
         return;
     MsvcTm tm = *crt_gmtime(&stamp);
@@ -396,7 +398,7 @@ ATOM CC_CDECL S4R_RegisterWindowClass(HINSTANCE hInstance)
     wc.cbClsExtra    = 0;
     wc.cbWndExtra    = 0;
     wc.hInstance     = hInstance;
-    wc.hIcon         = LoadIconA(hInstance, MAKEINTRESOURCEA(0x72));
+    wc.hIcon         = LoadIconA(engine::ExeFile::Resources(), MAKEINTRESOURCEA(0x72));
     wc.hCursor       = LoadCursorA(NULL, IDC_ARROW);
     wc.hbrBackground = NULL;
     wc.lpszMenuName  = NULL;

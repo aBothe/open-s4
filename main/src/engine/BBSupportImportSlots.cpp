@@ -5,6 +5,7 @@
 #include "BBSupportImports.h"
 #include "engine/BBSupport.hpp"
 #include "engine/BBSupportImportSlots.hpp"
+#include "engine/NoExeMode.hpp"
 #include "thrown/CBBException.hpp"
 #include "thrown/CBBFileException.hpp"
 
@@ -130,7 +131,7 @@ void InstallExeSlots()
 void BBSupportImportSlots::InstallIfRequested()
 {
     const HMODULE game = GetModuleHandleA(nullptr);
-    if (!ImportsBBSupport(reinterpret_cast<const uint8_t *>(game)))
+    if (!NoExeMode::Active() && !ImportsBBSupport(reinterpret_cast<const uint8_t *>(game)))
         InstallExeSlots();
     const HMODULE gfxEngine = GetModuleHandleA("GfxEngine.dll");
     if (gfxEngine != nullptr && !ImportsBBSupport(reinterpret_cast<const uint8_t *>(gfxEngine))) {
