@@ -98,7 +98,7 @@ function(s4r_compile_resource source output)
 endfunction()
 set(S4R_RESOURCE ${CMAKE_CURRENT_BINARY_DIR}/launcher.res)
 s4r_compile_resource(${CMAKE_CURRENT_SOURCE_DIR}/launcher/launcher.rc ${S4R_RESOURCE}
-    ${CMAKE_CURRENT_SOURCE_DIR}/s4rebuild.ico)
+    ${CMAKE_CURRENT_SOURCE_DIR}/art/s4rebuild.ico)
 add_custom_target(S4RebuildResource DEPENDS ${S4R_RESOURCE})
 add_dependencies(S4RebuildResource S4RebuildBuildInfo)
 add_dependencies(S4Rebuild S4RebuildResource)
