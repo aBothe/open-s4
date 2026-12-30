@@ -472,7 +472,7 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
   screen, not the in-game map, so it does not confirm that the map renders.
 - **Seed trace flake.** One run of the dark-test seed comparison gave 6 of 7 trace lines (the all-hooks run ended before tick 70); a rerun
   gave 7 of 7. The trace is limited by wall-clock time, so rerun before judging a seed comparison.
-- **Seed trace length.** The seed-trace runs play about 5 seconds (`docs/testing.md`, memory note); a longer run is not compared.
+- **Seed trace length.** The seed-trace runs play about 5 seconds (`s4-test` skill); a longer run is not compared.
 - **Roundtrip load list:** mayans saves load from the campaign list (no `-FreeMaps`, `-Row 1`); check the "loading save" line.
 - **Gfx wipe and original runs.** `S4REBUILD_GFXWIPE=0` and `S4REBUILD_SKIP` of a GfxEngine hook keep the original code running; a
   GfxEngine hook left out with `S4REBUILD_SKIP` needs the original code (`main/src/engine/gfxengine/README.md`).
@@ -588,6 +588,10 @@ tests and eight random-map tests ran clean. Neither cause is proven; two related
 (AddObjectRecord calling 0x41A2A0 without the pile, the 0x49E210 hook freeing at a wrong offset).
 With a temporary trace for ids above 0xFFFF in `CAIMain::Event`, five replays of seed 643405 ran clean and the trace
 did not fire.
+
+One report from a Gold+ installation (2026-12-28): a random map crashed at tick 5 with C0000005 in ntdll, the heap
+apparently overwritten with text. That build predates the wrong-free fix in `EcoSectorAgent::RecomputeCellRecords`
+(2707a70d), the likely cause; not reproduced. A recurrence with a later build is a new fault.
 
 A third one was found on 2026-12-28 and is fixed: `User\6er-Metzel.map` started with `-Map` crashed about a second after the
 start (`CAIPlayerAI::AddFreeObjectsToSlotList`, or settler creation). The start skips the lobby, so random-race players kept

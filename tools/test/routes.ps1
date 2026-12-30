@@ -3,7 +3,7 @@
 # Stops at the first step whose log has a crash.
 #   -Tag name   the logs go to build\test\<name>-<step>.log
 #   -Wipe 1     the strict wipe in place of learn mode: a call into unlisted engine DLL code is a crash (0x80000003)
-# Passes when there is a "saved:" line, "loading save", a normal exit of every step, no C0000005, and the tick 70 lines are those of docs\testing.md. "no new QuickSave.exe written" means the game window
+# Passes when there is a "saved:" line, "loading save", a normal exit of every step, no C0000005, and the tick 70 lines are those of a run before the change. "no new QuickSave.exe written" means the game window
 # lost the focus: run again. ShowVideos is off during the runs; Config\Video.cfg is restored afterwards.
 param([string]$Tag = "routes", [ValidateSet("learn", "1")][string]$Wipe = "learn")
 . "$PSScriptRoot\common.ps1"

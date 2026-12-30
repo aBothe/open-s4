@@ -78,6 +78,7 @@ Analyse with `tools\disasm.py`, `rets.py`, `findstr.py`, `findptr.py`, `funcinfo
 - Check offsets against the class header; on a conflict stop and write it in the header.
 - A hook row's five expected bytes come from the binary with pefile, never typed by hand. Labels have no commas.
 - Rewrite the nested functions of the same subsystem with it.
+- A `catch (T&)` body reads a copy.
 - `tools\excluded.txt` lists what is not ported.
 
 ## Agents
@@ -103,23 +104,7 @@ If Python lacks `pefile`, `capstone` or `ziglang`, set `$env:PYTHON` to a venv t
 A crash that must be reproduced by hand runs under cdb: see `debugging.md` next to this file.
 
 ## Test
-Do not start the game while the user plays (`Get-Process S4_Main,S4Rebuild`). The test scripts back up and restore
-`Config\*.cfg`; change a config only inside such a window. Never remove or rename `Exe\ddraw.dll`, never modify game
-files.
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\routes.ps1 -Tag name
-```
-runs save, load, both seed runs, a random map and the mouse test with the wipe of the engine DLLs on. Then:
-- look at `build\test\nameload-game.png` and `selection-*.png`: logs pass with broken drawing;
-- expected lines and the other scripts (`run.ps1`, `mission.ps1`, `seedrun.ps1 -Skip`, `click.ps1`, `input.ps1`) are
-  in `docs\testing.md`;
-- after script or Lua changes load tutorial 12 (`run.ps1 -Map "Tutorial\Tutorial12.map"`) with `S4REBUILD_LUACHECK=1`:
-  `errors caught 4 of 4`, `ok 1782 bad 0`, `functions ok 170 bad 0`. Never name a `lua::` hook in `S4REBUILD_SKIP`;
-- a change no route reaches is compared with the listing and named as unverified in the commit message. Widen the
-  routes when a path matters (`docs\open-points.md`, section 1).
-
-Traps of the tests: `-Skip` and `S4REBUILD_SKIP` match the full hook name; a `catch (T&)` body reads a copy; shots of
-a mission after 3-5 s are enough; a `CRASH exception 0xE06D7363` at tick 0 of the dark test is the missing script.
+Running, driving and judging tests: the `s4-test` skill. Switches, test maps and emulator tests: `docs\testing.md`.
 
 ## Document and commit
 - Header comment of the source file; differences brought by the rebuild in `docs\rebuild-differences.md`; bugs of the

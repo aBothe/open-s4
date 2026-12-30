@@ -1,6 +1,6 @@
 # Testing: switches, maps and saves
 
-The build and the test procedure are in `.claude\skills\s4-rebuild\SKILL.md`; the scripts are in `tools\test\`.
+The build is described in `.claude\skills\s4-rebuild\SKILL.md`, the test procedure in `.claude\skills\s4-test\SKILL.md`; the scripts are in `tools\test\`.
 
 ## Environment switches
 These are for testing. None is part of the original game.

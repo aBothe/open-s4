@@ -103,8 +103,8 @@ No exceptions, including small helper structs in a `.cpp` file.
   crashed maps). Offsets past the type's size stay bytes: cast to `uint8_t *` or `char *` first, and comment which object
   the field belongs to. When a raw `void *` or `char *` gets a type, check every `+ N` on it; grep for `Current() +`,
   `Instance() +` and `[`.
-- Verify a conversion from offsets to members with the build, `checkrets.py` and a seed-trace comparison with the affected
-  hooks skipped and on (see "Testing rules" in `s4-rebuild`).
+- Verify a conversion from offsets to members with the build, `checkrets.py` and a seed-trace comparison with a build
+  from before the change (see the `s4-test` skill).
 - Repeated record arithmetic (`this + 0x112C + 0x1128 * (p - 1)`) becomes one helper (`Record(p)`); check the index base.
 
 ### Tables indexed by an id
