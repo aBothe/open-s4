@@ -181,8 +181,8 @@ what would settle it. "Listing only" means it was compared with the disassembly 
   `EcoSectorPlanner` should be checked for being one class.
 - **S4_BBGCClient.dll, RTComp.dll, Utility.dll:** nothing rebuilt. **BB_Support.dll:** only GfxEngine uses it.
 - **Replaced DLLs**, what the comparisons did not cover:
-  - Sound (`engine/audio`): no test checks the output or the fades. The hooks and code of `engine/soundengine` are only
-    used with the original DLL (`S4MILES=1`), which no test runs.
+  - Sound (`engine/audio`): no test checks the output or the fades, and no run without a sound device was made. Voice
+    chat is not provided.
   - Video: the three intro clips were checked with `ShowVideos = 1`.
   - Map generator: compared with the original for four settings (`independence.md`).
   - Map reader: compared on four maps and the menu's map list.
@@ -336,10 +336,12 @@ Other unknown slots with pairs: 5 (BigTemple, DarkTemple, Residence; FarmBuildin
 - **Line endings.** `CAIAgentAttack_Search.cpp` is committed with LF. Fix with a line-ending commit.
 - **CMake** does not link: it has no `dlltool` step for `main/imports/*.def` and does not link the runtime and engine import
   libraries that `build.cmd` links (found by review 2026-12-30, not tried). The nightly build uses `build.cmd`.
-- **Engine DLL baseline.** `tools/enginedependence.py` reports figures above `tools/enginedependence_baseline.json`
-  (`independence.md`, "Engine DLLs"): not yet examined.
+- **Test build** (`build.cmd test`): `main/test/ai/AIDiffCells.cpp` names functions that no longer exist, so it does not
+  compile (found 2026-12-30).
 - **Emulator tests** (`tools/test/emu/`): `priority_selftest.py` fails (the program's own heap and imports are not resolved in
-  the emulator). The others have not been run since `S4Rebuild.dll` became `S4Rebuild.exe`.
+  the emulator). The camera cases of
+  `float_selftest.py` fail: they compare the data of `GfxEngine.dll`, where the rebuild keeps no state (2026-12-30).
+  The others have not been run since `S4Rebuild.dll` became `S4Rebuild.exe`.
 - **`dev.txt`** is a goal prompt for the rebuilding agent, not documentation.
 
 ### 5.3 Other open checks

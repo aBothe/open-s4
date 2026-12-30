@@ -9,13 +9,11 @@
  * base is 0x10000000: below the fixed bases of the engine DLLs, and above the addresses of S4_Main.exe, so that a stray one
  * of those does not hit this program.
  *
- * SoundEngine.dll (and with it mss32.dll) is not loaded: the sound engine is main/src/engine/audio, on miniaudio. The
- * original one is loaded instead when no sound device can be opened, and with S4MILES=1.
+ * The sound engine is main/src/engine/audio, on miniaudio: SoundEngine.dll and mss32.dll are not loaded.
  */
 #include <windows.h>
 
 #include "GameStart.hpp"
-#include "engine/audio/Mixer.h"
 
 void S4R_Log(const char *fmt, ...); /* GameStart.cpp */
 
@@ -43,29 +41,6 @@ bool Flag(const char *name, char value)
 {
     char text[4] = "";
     return GetEnvironmentVariableA(name, text, sizeof text) == 1 && text[0] == value;
-}
-
-/* on a thread of its own: opening a device initialises COM, which the game's thread must not inherit */
-DWORD WINAPI ProbeSoundDevice(void *)
-{
-    if (!S4R_MixerOpen())
-        return 0;
-    S4R_MixerClose();
-    return 1;
-}
-
-bool WantsOwnSound()
-{
-    if (Flag("S4MILES", '1'))
-        return false;
-    const HANDLE thread = CreateThread(nullptr, 0, ProbeSoundDevice, nullptr, 0, nullptr);
-    if (thread == nullptr)
-        return false;
-    DWORD opened = 0;
-    WaitForSingleObject(thread, INFINITE);
-    GetExitCodeThread(thread, &opened);
-    CloseHandle(thread);
-    return opened != 0;
 }
 
 /* whether the engine DLL, an import of this program, is at the base the rebuild reaches it by */
@@ -106,17 +81,8 @@ extern "C" int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
     if (!IsAtBase("GfxEngine.dll", kGfxEngineBase) || !IsAtBase("EconomyAI.dll", kEconomyAIBase))
         return 1;
-    /* before the sound probe: an audio component may load DbgHelp.dll */
+    /* before anything opens a sound device: an audio component may load DbgHelp.dll */
     S4R_PreloadSystemDbgHelp();
-    /* before the game starts: it takes the sound functions from SoundEngine.dll when that is loaded */
-    if (!WantsOwnSound()) {
-        static char soundEngine[MAX_PATH + 32];
-        wsprintfA(soundEngine, "%sSoundEngine.dll", directory);
-        if (LoadLibraryA(soundEngine) == nullptr) {
-            Fail("Could not load SoundEngine.dll", GetLastError());
-            return 1;
-        }
-    }
 
     const int result = S4R_RunGame(gameExe); /* returns only when the game cannot run */
     if (result != 0) {

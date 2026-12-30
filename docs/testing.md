@@ -19,7 +19,6 @@ the game in the same folder; `S4REBUILD_GAMEDIR` makes the scripts use another i
 | `S4REBUILD_WIPE=1` or `learn` | The wipe test of the hooked engine DLLs (`independence.md`, "Wipe test"). |
 | `S4REBUILD_NETLOG=1` | Network log (`DEVELOPMENT.md`, "Network log"). |
 | `S4REBUILD_AUDIOTRACE=1` | Logs every effect that is played. |
-| `S4MILES=1` | Keeps the original sound engine. |
 | `S4REBUILD_MAPLOG=1` | Logs the results of all queries of every map opened (`game/MapReadingLog.cpp`). |
 | `S4REBUILD_TRACEMAPGEN=1`, `S4REBUILD_MAPGENSEED=N` | Hashes of the map generator's blocks; a fixed seed for random maps (`CRandomMaps.cpp`). |
 | `S4REBUILD_COUNT=1` | Counts the calls of the engine DLL hooks; the log gets a `hits <n> <name>` line for each hook that was called. |
@@ -28,7 +27,7 @@ the game in the same folder; `S4REBUILD_GAMEDIR` makes the scripts use another i
 | `S4REBUILD_LUACHECK=1` | A check of the Lua libraries after they are registered (`CGameScriptManager.cpp`). |
 | `S4REBUILD_FORCE_ADDONS=name,name` | Reports the named add-ons as installed (`CExtraCD.cpp`). |
 | `S4REBUILD_ATTACK_GATE_DIV=N`, `S4REBUILD_ATTACK_GATE_OFF=1` | Shorten or skip the time gates of the Dark Tribe attack agent. |
-| `S4REBUILD_ENCTEST=1`, `S4REBUILD_DECTEST=1`, `S4REBUILD_MAPTEST=1`, `S4REBUILD_SELFTEST=name` | Self tests of the test build (`build.cmd test`, `main\test`). |
+| `S4REBUILD_ENCTEST=1`, `S4REBUILD_DECTEST=1`, `S4REBUILD_SELFTEST=name` | Self tests of the test build (`build.cmd test`, `main\test`). |
 
 **Determinism check.** The game is deterministic without input, so two runs of a mission (two builds, or engine DLL hooks off and on) must give the same `S4REBUILD_TRACESEED` lines. The usual missions are the first mission of each race of "The Three Races" (Romans 1, Vikings 1, Mayans 1).
 

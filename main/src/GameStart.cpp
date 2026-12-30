@@ -27,7 +27,7 @@
 #include "game/trace/FrameStatisticsLine.hpp"
 #include "game/trace/TraceText.hpp"
 #include "msvc6_string.h"
-#include "engine/audio/SoundImports.hpp"
+#include "engine/audio/MiniaudioSoundEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 #include "util/FourSlotKeyTable.hpp"
@@ -647,8 +647,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptNumberCommands.hpp"
 #include "startup.hpp"
 #include "engine/BBSupportImportSlots.hpp"
-#include "engine/EventEngineSoundImports.hpp"
-#include "engine/soundengine/SoundEngineHooks.hpp"
 #include "engine/economyai/EconomyAIHooks.hpp"
 #include "game/persistence/LoadFactories.hpp"
 #include "io/OpenFileList.hpp"
@@ -8068,11 +8066,9 @@ int S4R_RunGame(const char *gameExePath)
     game_atexit(&RunOwnAtExit);
     game::movement::WalkKinds::RegisterBuiltin();
     game::movement::ship::CWalkingShip::RegisterKind();
-    engine::audio::SoundImports::InstallIfRequested(&__ImageBase);
+    engine::audio::MiniaudioSoundEngine::Prepare();
     engine::BBSupportImportSlots::Install();
-    engine::RedirectSoundEngineEventImports();
     /* the engine DLLs that are not rebuilt; this program imports them, or WinMain has loaded them */
-    S4R_InstallSoundEngineHooks();
     engine::economyai::S4R_InstallEconomyAIHooks();
     S4R_EntryPoint();
     return 0;

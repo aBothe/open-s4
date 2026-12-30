@@ -6,9 +6,12 @@
   "open": 0,
   "data": 40,
   "resources": 0,
-  "addresses": 49,
+  "addresses": 0,
   "slots": 0,
-  "names": 0
+  "names": 0,
+  "program": 0,
+  "loads": 0,
+  "calls": 0
  },
  "EventEngine": {
   "imports": 18,
@@ -17,31 +20,40 @@
   "open": 0,
   "data": 516,
   "resources": 0,
-  "addresses": 155,
+  "addresses": 0,
   "slots": 0,
-  "names": 0
+  "names": 0,
+  "program": 0,
+  "loads": 0,
+  "calls": 0
  },
  "SoundEngine": {
   "imports": 28,
   "functions": 221,
-  "hooked": 151,
+  "hooked": 0,
   "open": 0,
   "data": 672,
   "resources": 0,
-  "addresses": 578,
-  "slots": 29,
-  "names": 0
+  "addresses": 0,
+  "slots": 0,
+  "names": 0,
+  "program": 0,
+  "loads": 0,
+  "calls": 0
  },
  "BB_Support": {
   "imports": 26,
   "functions": 141,
-  "hooked": 92,
-  "open": 58,
+  "hooked": 0,
+  "open": 0,
   "data": 3488,
   "resources": 0,
-  "addresses": 411,
-  "slots": 13,
-  "names": 0
+  "addresses": 249,
+  "slots": 0,
+  "names": 0,
+  "program": 0,
+  "loads": 1,
+  "calls": 0
  },
  "MapAccess": {
   "imports": 12,
@@ -50,9 +62,12 @@
   "open": 0,
   "data": 5392,
   "resources": 0,
-  "addresses": 262,
+  "addresses": 0,
   "slots": 0,
-  "names": 0
+  "names": 0,
+  "program": 0,
+  "loads": 0,
+  "calls": 0
  },
  "GuiEngine2": {
   "imports": 34,
@@ -61,9 +76,12 @@
   "open": 0,
   "data": 28304,
   "resources": 0,
-  "addresses": 210,
-  "slots": 1,
-  "names": 0
+  "addresses": 0,
+  "slots": 0,
+  "names": 0,
+  "program": 0,
+  "loads": 0,
+  "calls": 0
  },
  "MapGenerator": {
   "imports": 3,
@@ -72,20 +90,26 @@
   "open": 0,
   "data": 32180,
   "resources": 0,
-  "addresses": 103,
+  "addresses": 0,
   "slots": 0,
-  "names": 0
+  "names": 0,
+  "program": 0,
+  "loads": 0,
+  "calls": 0
  },
  "EconomyAI": {
   "imports": 1,
   "functions": 839,
-  "hooked": 346,
-  "open": 543,
+  "hooked": 22,
+  "open": 542,
   "data": 9624,
   "resources": 0,
-  "addresses": 1461,
-  "slots": 1,
-  "names": 0
+  "addresses": 876,
+  "slots": 0,
+  "names": 0,
+  "program": 1,
+  "loads": 3,
+  "calls": 0
  },
  "GfxEngine": {
   "imports": 86,
@@ -94,9 +118,12 @@
   "open": 64,
   "data": 531634,
   "resources": 16976,
-  "addresses": 326,
-  "slots": 81,
-  "names": 0
+  "addresses": 327,
+  "slots": 0,
+  "names": 0,
+  "program": 79,
+  "loads": 5,
+  "calls": 0
  },
  "S4_BBGCClient": {
   "imports": 1,
@@ -106,8 +133,11 @@
   "data": 36684,
   "resources": 0,
   "addresses": 0,
-  "slots": 1,
-  "names": 0
+  "slots": 0,
+  "names": 0,
+  "program": 1,
+  "loads": 0,
+  "calls": 7
  },
  "RTComp": {
   "imports": 0,
@@ -118,7 +148,10 @@
   "resources": 0,
   "addresses": 19,
   "slots": 0,
-  "names": 0
+  "names": 0,
+  "program": 0,
+  "loads": 1,
+  "calls": 5
  },
  "Utility": {
   "imports": 0,
@@ -129,7 +162,10 @@
   "resources": 0,
   "addresses": 19,
   "slots": 0,
-  "names": 0
+  "names": 0,
+  "program": 0,
+  "loads": 1,
+  "calls": 0
  },
  "SaveGameAccess": {
   "imports": 0,
@@ -140,6 +176,9 @@
   "resources": 0,
   "addresses": 0,
   "slots": 0,
-  "names": 0
+  "names": 0,
+  "program": 0,
+  "loads": 0,
+  "calls": 0
  }
 }

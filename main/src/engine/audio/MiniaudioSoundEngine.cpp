@@ -21,10 +21,9 @@ MiniaudioSoundEngine g_engine; /* zero-initialised: no constructor */
 
 MiniaudioSoundEngine &MiniaudioSoundEngine::Instance() { return g_engine; }
 
-void MiniaudioSoundEngine::Prepare(void *module)
+void MiniaudioSoundEngine::Prepare()
 {
     InitializeCriticalSection(&g_lock);
-    g_engine.m_module = module;
     char flag[4] = "";
     g_engine.m_tracing = GetEnvironmentVariableA("S4REBUILD_AUDIOTRACE", flag, sizeof flag) && flag[0] == '1';
 }

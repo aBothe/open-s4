@@ -10,7 +10,7 @@ The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original cl
 State of 2026-12-30; measure again with the tools named in [docs/independence.md](docs/independence.md).
 
 - **`S4_Main.exe`:** no code, data address or constant of it is used, and no rebuilt code calls a function of it that is not rebuilt.
-- **Replaced DLLs:** EventEngine, GuiEngine2, MapAccess, MapGenerator, SoundEngine, VideoEngine (over `binkw32.dll`). BB_Support is still loaded, for one import of GfxEngine.
+- **Replaced DLLs:** EventEngine, GuiEngine2, MapAccess, MapGenerator, SoundEngine, VideoEngine (over `binkw32.dll`). BB_Support is still mapped, for one import of GfxEngine.
 - **DLLs still used:** GfxEngine (most of it rebuilt as hooks), EconomyAI (partly C++), S4_BBGCClient, RTComp, Utility.
 - **Open:** the two DLLs above and the three small ones, the imports of `msvcrt.dll` and `msvcp60.dll`, class clean-up.
 - **Works end to end:** menus, campaigns into a mission and back over the statistics, the running game, save and load, random maps. What no run has reached: [docs/open-points.md](docs/open-points.md).
@@ -50,10 +50,8 @@ The rebuild draws the game through OpenGL with its own DirectDraw; Direct3D is n
 ## Sound
 `S4Rebuild.exe` does not import `SoundEngine.dll`, so neither it nor `mss32.dll` is loaded; the game calls its own sound engine (`main\src\engine\audio`). [miniaudio](dependencies/miniaudio/README.S4R.md) mixes and decodes; only `Mixer.c` includes it, built for the GNU ABI.
 
-- The program first opens a sound device; when that fails, the original sound engine is kept.
-- `S4MILES=1` keeps the original sound engine.
+- Without a sound device the game runs without sound.
 - `S4REBUILD_AUDIOTRACE=1` logs every effect that is played.
-- The `SoundEngine::` hooks and their rebuilt code (`engine\soundengine`) are only used with the original engine.
 
 ## Compatibility fix
 The game ships `DbgHelp.dll` 5.0 from Windows 2000. Current AMD drivers import `MiniDumpWriteDump` from dbghelp, and when they get the old copy the game stops with an "entry point not found" dialog while the graphics engine starts. To avoid this, `S4Rebuild.exe` loads the system `dbghelp.dll` first.

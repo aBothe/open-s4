@@ -91,7 +91,7 @@ rem The icon and version resource (launcher\launcher.rc) holds the commit; build
 rem the program's own imports from MSVCRT and MSVCP60 (main\imports\*.def, src\msvc6_imports.h)
 %ZIG% dlltool -m i386 -d main\imports\msvcrt.def -l build\obj\msvcrt_game.lib || exit /b 1
 %ZIG% dlltool -m i386 -d main\imports\msvcp60.def -l build\obj\msvcp60_game.lib || exit /b 1
-rem and from the game's DLLs (SoundEngine.dll is not one: it must not be loaded, engine\audio\SoundImports)
+rem and from the game's DLLs that are not replaced
 %ZIG% dlltool -m i386 -d main\imports\gfxengine.def -l build\obj\gfxengine_game.lib || exit /b 1
 %ZIG% dlltool -m i386 -d main\imports\economyai.def -l build\obj\economyai_game.lib || exit /b 1
 %ZIG% dlltool -m i386 -d main\imports\s4_bbgcclient.def -l build\obj\s4_bbgcclient_game.lib || exit /b 1

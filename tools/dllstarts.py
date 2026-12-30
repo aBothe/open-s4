@@ -14,7 +14,7 @@ import sys
 
 import pefile
 
-DLLS = ["BB_Support", "EconomyAI", "EventEngine", "GuiEngine2", "MapAccess", "MapGenerator", "SoundEngine", "VideoEngine"]
+DLLS = ["BB_Support", "EconomyAI"]
 
 
 def hook_addresses():

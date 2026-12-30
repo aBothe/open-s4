@@ -9,7 +9,7 @@
  * CSoundManager.cpp - the sound part of the game: CSoundManager (SoundManager.cpp of the original, the object
  * at resources::CSoundManager::Current()) and the creation of the sound engine
  *
- *   0x4EC7B0  create SoundEngine.dll's ISoundEngine (22050 Hz, voice chat) -> engine::ISoundEngine::Current()
+ *   0x4EC7B0  create the ISoundEngine -> engine::ISoundEngine::Current()
  *   0x4ECB50  create the CSoundManager and open snd\0.sil / snd\0.snd     -> resources::CSoundManager::Current()
  *   0x4F3380  constructor, 0x4F3410 destructor, 0x4F4690 OpenSoundFiles
  *   0x4F3680  PlaySoundFX: a random sample of a sound id from memory; 0x4F35F0 at a map position,
@@ -385,26 +385,16 @@ static void StrAppend(MsvcString *s, const char *text)
 /* 0x4EC7B0 */
 bool CC_CDECL S4R_InitSoundEngine()
 {
-    if (GetSoundInterfaceVersion() != SOUND_INTERFACE_VERSION) {
-        util::ShowMessage(util::SAppGlobals::MainWindow(), "Wrong version of sound engine!", "Error:", MB_ICONWARNING);
-        S4R_Trace("Wrong version of sound engine!");
-    } else {
-        void         *mem    = game_new(4);
-        ISoundEngine *engine = NULL;
-        if (mem) {
-            ISoundEngine_ctor(mem);
-            engine = ::new (mem) ISoundEngine;
-        }
-        engine::ISoundEngine::Current() = engine;
-        if (engine) {
-            if (engine->Init(engine::IGuiEngine::EmptyText(), 22050, true, 16, 28, 4)) {
-                S4R_Trace(engine->VCStart(engine::IEventEngine::Current(), 1) ? "INIT VOICE-CHAT COMPLETE" : "INIT VOICE-CHAT FAILED");
-                engine::ISoundEngine::Current()->SetTimerInterval(0x47);
-            } else {
-                if (engine::ISoundEngine::Current())
-                    CppDeleteObject(engine::ISoundEngine::Current(), 0);
-                engine::ISoundEngine::Current() = NULL;
-            }
+    void         *mem    = game_new(4);
+    ISoundEngine *engine = mem ? ::new (mem) ISoundEngine : NULL;
+    engine::ISoundEngine::Current() = engine;
+    if (engine) {
+        if (engine->Init(28, 4)) {
+            S4R_Trace(engine->VCStart(engine::IEventEngine::Current(), 1) ? "INIT VOICE-CHAT COMPLETE" : "INIT VOICE-CHAT FAILED");
+            engine->SetTimerInterval(0x47);
+        } else {
+            CppDeleteObject(engine, 0);
+            engine::ISoundEngine::Current() = NULL;
         }
     }
     S4R_Log("sound engine %s", engine::ISoundEngine::Current() ? "created" : "NOT created");
@@ -590,7 +580,7 @@ unsigned CSoundManager::PlaySoundFX(unsigned id, int volume, int pan, int a, int
     }
     int level = CalcVolume(m_soundVolume, m_sampleVolumes[id], volume);
     if (sample->type == 1)
-        return engine::ISoundEngine::Current()->PlaySoundFromMemory(sample->data, ".wav", sample->size, level, pan, a, loop);
+        return engine::ISoundEngine::Current()->PlaySoundFromMemory(sample->data, sample->size, level, pan, a, loop);
     S4R_Trace("CSoundManager::PlaySoundFX : Sound %s has unknown Type %d.", SoundName(id), sample->type);
     return 0;
 }
@@ -732,7 +722,7 @@ bool CSoundManager::LoadDirPlaylist(const char *dir)
     m_race = -1;
     StopMusic(); /* sets it to -2 again; PlayMusic sets it afterwards */
     engine::ISoundEngine::Current()->CreatePlaylists(1);
-    engine::ISoundEngine::Current()->InitPlaylist(0, 0);
+    engine::ISoundEngine::Current()->InitPlaylist(0);
     MsvcString title, folder;
     title.InitEmpty();
     folder.InitEmpty();
@@ -825,7 +815,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
         int count = config::CConfigManager::Current()->GetKeyCount(section.CStr());
         if (count <= 0)
             continue;
-        engine::ISoundEngine::Current()->InitPlaylist(list, 0);
+        engine::ISoundEngine::Current()->InitPlaylist(list);
         for (int i = 0; i < count; i++) {
             char num[12];
             crt_sprintf(num, "%d", i);

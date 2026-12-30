@@ -336,7 +336,7 @@ bool CC_CDECL CGameStateHandler::Tick()
     if (::game::CGameStateHandler::QuitRequested())
         return false;
     if (engine::ISoundEngine::Current())
-        ISoundEngine_Perform(engine::ISoundEngine::Current());
+        engine::ISoundEngine::Current()->Perform();
     if (!::game::states::CGameState::Current())
         return true;
     if (engine::IGfxEngine::Current() && engine::IGuiEngine::Current() && engine::IGfxEngine::Current()->IsGfxEngineRebuilded())

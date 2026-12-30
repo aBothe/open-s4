@@ -9,18 +9,14 @@ here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.dirname(here)
 game = os.path.join(repo, '..', '..')
 DLL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, 'build', 'S4Rebuild.exe')
-TABLES = (('SoundEngine.dll', 'soundengine/SoundEngineHooks.cpp'),
-          ('EconomyAI.dll', 'economyai/EconomyAIHooks.cpp'))
+TABLES = (('EconomyAI.dll', 'economyai/EconomyAIHooks.cpp'),)
 
 dll = pefile.PE(DLL, fast_load=True)
 dimg, dbase = dll.get_memory_mapped_image(), dll.OPTIONAL_HEADER.ImageBase
 src = open(os.path.join(here, 'checkrets.py')).read()
 walkers = src[src.index('def original_rets'):src.index('# find the table')]
 # checked by hand: the rebuilt side ends in a tail jump (or a helper call) that the walker cannot follow
-KNOWN = {0x19001D69, 0x19001F60, 0x19002362, 0x1900236F,
-         0x188075D0,
-         0x18804B60,  # the event switch ends in a jump table
-         0x1980F5B0, 0x19813B00}  # EconomyAI: switches compiled to jump tables
+KNOWN = {0x1980F5B0, 0x19813B00}  # EconomyAI: switches compiled to jump tables
 bad_total = 0
 for name, table in TABLES:
     pe = pefile.PE(os.path.join(game, name))

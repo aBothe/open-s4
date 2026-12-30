@@ -1,0 +1,7 @@
+# Virtual calls into objects of an engine DLL, which the import counts do not show: DLL, source file, regular expression.
+RTComp main/src/game/states/lobby/CStateLobbyGameSettings_RtCompiler.cpp VFUNC\(Compiler\(\)
+RTComp main/src/game/states/lobby/CStateLobbyGameSettings_Logos.cpp VFUNC\(rtCompiler,
+S4_BBGCClient main/src/game/net/CGameHost.cpp VFUNC\(CGameHost::DatabaseConnection\(\)
+S4_BBGCClient main/src/game/net/CGameHost_JoinVersion.cpp VFUNC\(database,
+S4_BBGCClient main/src/game/net/CGameHost_LoadIni.cpp VFUNC\(bbgc,
+S4_BBGCClient main/src/game/net/CGameHost_Mid.cpp VFUNC\(db,

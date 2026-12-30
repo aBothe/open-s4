@@ -1,6 +1,5 @@
-/* MiniaudioSoundEngine.hpp - the sound engine on miniaudio (Mixer.h): effects, music streams, playlists and fades behind ISoundEngine
- * (SoundImports.cpp), used instead of SoundEngine.dll when the launcher has removed that import. It keeps the
- * behaviour of SoundEngine.dll (SoundEngineCore, engine/soundengine in main/src). Every public method takes the lock: a
+/* MiniaudioSoundEngine.hpp - the sound engine on miniaudio (Mixer.h): effects, music streams, playlists and fades behind ISoundEngine.
+ * It keeps the behaviour of the game's SoundEngine.dll. Every public method takes the lock: a
  * thread of the engine starts the next title when one ends, also while the game loads and does not call Perform. */
 #ifndef S4R_AUDIO_MINIAUDIOSOUNDENGINE_HPP
 #define S4R_AUDIO_MINIAUDIOSOUNDENGINE_HPP
@@ -16,7 +15,7 @@ namespace audio {
 class MiniaudioSoundEngine {
 public:
     static MiniaudioSoundEngine &Instance();
-    static void Prepare(void *module); /* at the start: creates the lock, starts nothing */
+    static void Prepare(); /* at the start: creates the lock, starts nothing */
 
     bool Init(int sampleSlots, int streamSlots);
     void Shutdown();
@@ -73,7 +72,6 @@ private:
     int m_timerInterval;
     bool m_open;
     bool m_tracing; /* S4REBUILD_AUDIOTRACE=1: a log line for every effect */
-    void *m_module;
     void *m_thread;
     void *m_stopThread;
 };
