@@ -341,19 +341,10 @@ void CC_CDECL S4R_CreateEventEngine()
     if (engine::IEventEngine::Current() != NULL)
         return;
 
-    if (GetEvnInterfaceVersion() != EVENTENGINE_INTERFACE_VERSION) {
-        util::ShowMessage(util::SAppGlobals::MainWindow(), "Wrong version of event engine!", "Error:", MB_ICONWARNING);
-        S4R_Trace("Wrong version of evn engine!");
-        return;
-    }
-
-    /* new IEventEngine: the constructor exported by EventEngine.dll, then the game's own
-     * class (RTTI ".?AVIEventEngine@@", destructor 0x583230) over it. */
-    IEventEngine *engine = util::NewBytes<IEventEngine>(0x28);
-    if (engine) {
-        IEventEngine_ctor(engine);
+    /* new IEventEngine (the constructor makes it the current engine) */
+    IEventEngine *engine = util::NewBytes<IEventEngine>(sizeof(IEventEngine));
+    if (engine)
         ::new (static_cast<void *>(engine)) engine::IEventEngine;
-    }
     engine::IEventEngine::Current() = engine;
     engine->SetGuiEventProc(GuiEngine2_EventProc);
 }

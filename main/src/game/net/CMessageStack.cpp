@@ -91,7 +91,7 @@ void CMessageStack::Clear()
         SMsgNode *node = head->next;
         node->prev->next = node->next;
         node->next->prev = node->prev;
-        ((void (CC_THISCALL *)(void *, int))node->object[2])(&node->object, 0);
+        reinterpret_cast<engine::CEvn_Logic *>(&node->object)->VectorDeletingDestructor(0);
         operator delete(node);
         count--;
     } while (count != 0);
@@ -109,7 +109,7 @@ CMessageStack::~CMessageStack()
         SMsgNode *next = node->next;
         node->prev->next = node->next;
         node->next->prev = node->prev;
-        ((void (CC_THISCALL *)(void *, int))node->object[2])(&node->object, 0);
+        reinterpret_cast<engine::CEvn_Logic *>(&node->object)->VectorDeletingDestructor(0);
         game_delete(node);
         count--;
         node = next;
@@ -147,13 +147,6 @@ bool CC_THISCALL S4R_CMessageStack_HasHandled(CMessageStack *self, uint32_t hand
     return r;
 }
 
-void *CC_CDECL S4R_CEvn_Logic_CopyTo(void *dst, const void *src)
-{
-    void *const r = engine::CEvn_Logic::CopyTo(dst, src);
-    S4R_NO_TAIL_JUMP();
-    return r;
-}
-
 void CC_THISCALL S4R_CMessageStack_Clear(CMessageStack *self) { self->Clear(); }
 CMessageStack *CC_THISCALL S4R_CMessageStack_ScalarDeleting(CMessageStack *self, uint32_t flags)
 {
@@ -172,29 +165,17 @@ void CC_THISCALL S4R_CMessageStack_DestructBody(CMessageStack *self) { self->CMe
  * list is inline here. The EH frame (cleanup of the local) is not reproduced. */
 engine::CEvn_Logic *CMessageStack::PopFront(engine::CEvn_Logic *out)
 {
-    SMsgNode *const      node    = head->next;
-    uint8_t *const       payload = reinterpret_cast<uint8_t *>(&node->object);
-    alignas(4) uint8_t   local[0x20];
-    __builtin_memcpy(local + 0x04, payload + 0x04, 0x14);
-    __builtin_memcpy(local + 0x18, payload + 0x18, 4);
-    __builtin_memcpy(local + 0x1C, payload + 0x1C, 2);
-    local[0x1E] = payload[0x1E];
-    local[0x1F] = payload[0x1F];
-    *reinterpret_cast<const void **>(local) = CEvn_Logic_vftable;
+    SMsgNode *const           node    = head->next;
+    engine::CEvn_Logic *const payload = reinterpret_cast<engine::CEvn_Logic *>(&node->object);
+    const engine::CEvn_Logic  local(*payload);
 
     node->prev->next = node->next;
     node->next->prev = node->prev;
-    ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(payload, 2))(payload, 0);
+    payload->VectorDeletingDestructor(0);
     game_delete(node);
     --count;
 
-    CEvn_Event_copy_ctor(out, local);
-    uint8_t *const d = reinterpret_cast<uint8_t *>(out);
-    __builtin_memcpy(d + 0x18, local + 0x18, 4);
-    __builtin_memcpy(d + 0x1C, local + 0x1C, 2);
-    d[0x1E] = local[0x1E];
-    d[0x1F] = local[0x1F];
-    *reinterpret_cast<const void **>(d) = CEvn_Logic_vftable;
+    ::new (static_cast<void *>(out)) engine::CEvn_Logic(local);
     return out;
 }
 

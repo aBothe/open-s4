@@ -13,12 +13,12 @@
  "EventEngine": {
   "imports": 18,
   "functions": 93,
-  "hooked": 55,
-  "open": 43,
+  "hooked": 0,
+  "open": 0,
   "data": 516,
   "resources": 0,
-  "addresses": 190,
-  "slots": 28,
+  "addresses": 155,
+  "slots": 0,
   "names": 0
  },
  "SoundEngine": {

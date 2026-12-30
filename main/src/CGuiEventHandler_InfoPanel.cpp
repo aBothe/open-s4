@@ -71,13 +71,11 @@ void SendRowEvent(unsigned wParam)
     SendLogic(kEventRow, wParam);
 }
 
-/* the row events 0x308..0x30A and 0xB40 are built with the imported CEvn_Event constructor (EventEngine.dll, 0x5C10B0) and
- * the vtable is switched after it, as the original does; its extra word is not the one of the inline constructor */
+/* the row events 0x308..0x30A and 0xB40: the original calls the CEvn_Event constructor here instead of its inline copy */
 void SendRowEventImported(unsigned wParam)
 {
     SelectedRow() = -1;
     engine::CEvn_Logic ev(kEventRow, wParam, 0);
-    engine::CEvn_Logic::FromImport(&ev, kEventRow, wParam, 0);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

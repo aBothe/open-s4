@@ -28,7 +28,8 @@ engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStackViaStack(engine::CEvn_L
         }
     }
 
-    out->vtable  = IAT_PTR(0x005C10A8u);
+    /* the original stores CEvn_Event's vtable in this empty event; only its fields are read, so it is a CEvn_Logic here */
+    ::new (static_cast<void *>(out)) CEvn_Logic(CEvn_Logic::Unfilled{});
     out->type    = 0;
     out->wParam  = 0;
     out->lParam  = 0;

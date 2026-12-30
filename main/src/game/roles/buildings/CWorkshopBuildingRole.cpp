@@ -979,7 +979,7 @@ uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game:
     if (events == NULL)
         return 0;
     /* IEventEngine::SendAMessage, keeping the whole eax */
-    return events->SendAMessageEax(event);
+    return events->SendAMessage(event) ? 1u : 0u;
 }
 
 CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FillVehicleBarInfo(game::roles::buildings::CWorkshopBuildingRole *self, game::info::CAddVehicleBarInfo *info, uint8_t flag)

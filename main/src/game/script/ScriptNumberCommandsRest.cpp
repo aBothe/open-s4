@@ -309,7 +309,7 @@ uint32_t EventExtra(engine::IEventEngine *events)
 {
     if (events == nullptr)
         return 0;
-    const uint32_t *tick = *reinterpret_cast<uint32_t *const *>(reinterpret_cast<const uint8_t *>(events) + 0x18);
+    const uint32_t *tick = events->tickCounter;
     return tick != nullptr ? *tick : 0;
 }
 

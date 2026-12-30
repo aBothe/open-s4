@@ -910,22 +910,10 @@ CEcoManager::DebugLogEntry *CEcoManager::NextDebugLogEntry()
     return &ring->entries[index];
 }
 
-/* the value of the sender record: the node IEventEngine::Current(), its link at +0x18, and the dword the link points to; 0 when any is null */
-uint32_t CEcoManager::NodeLinkValue()
+/* posts a game command through the net game */
+void CEcoManager::PostLogicEvent(engine::CEvn_Logic &event)
 {
-    const uint32_t sender = reinterpret_cast<uintptr_t>(engine::IEventEngine::Current());
-    if (sender == 0)
-        return 0;
-    const uint32_t link = *reinterpret_cast<const uint32_t *>(sender + kNodeLinkOffset);
-    if (link == 0)
-        return 0;
-    return *reinterpret_cast<const uint32_t *>(link);
-}
-
-/* posts an event block (eleven dwords, starting with the logic vtable) to the global event engine (thiscall, ret 4 in the original) */
-void CEcoManager::PostLogicEvent(uint32_t *block)
-{
-    game::net::CNetGame::Current()->Send(reinterpret_cast<engine::CEvn_Event *>(block));
+    game::net::CNetGame::Current()->Send(&event);
 }
 
 /* 0x4FABC0 (slot 69, stdcall, two stack arguments: the request and the building id; ret 8). When the debug log ring's index is not
@@ -941,12 +929,7 @@ uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
         entry->third = buildingId;
     }
     const uint8_t accepted = static_cast<uint8_t>(reinterpret_cast<const CEcoManager *>(request)->Slot32());
-    uint32_t event[11] = {};
-    event[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Logic_vftable));
-    event[1] = kSwitchBuildingEventId;
-    event[2] = buildingId;
-    event[4] = NodeLinkValue();
-    event[7] = static_cast<uint32_t>(accepted) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the accepted flag */
+    engine::CEvn_Logic event(kSwitchBuildingEventId, buildingId, accepted);
     PostLogicEvent(event);
     return 0;
 }
@@ -977,19 +960,10 @@ uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, u
         entry->first = request->player;
         entry->second = request->sector;
     }
-    uint32_t event[11] = {};
-    event[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Logic_vftable));
-    event[1] = messageId;
-    if (messageId == kNetMessageId) {
-        event[2] = ((wParam & 0xFFFF) << 16) | (lParam & 0xFFFF);
-        event[3] = arg6;
-    } else {
-        event[2] = wParam;
-        event[3] = lParam;
-    }
-    event[4] = NodeLinkValue();
-    event[7] = (arg5 & 0xFF) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the low byte of the fifth argument */
-    event[10] = messageId == kNetMessageId ? 0 : 1;
+    const bool packed = messageId == kNetMessageId;
+    engine::CEvn_Logic event(messageId, packed ? ((wParam & 0xFFFF) << 16) | (lParam & 0xFFFF) : wParam,
+                             static_cast<uint8_t>(arg5));
+    event.lParam = packed ? arg6 : lParam;
     PostLogicEvent(event);
     return 0;
 }
@@ -1010,14 +984,8 @@ uint32_t CEcoManager::Slot25(SectorStatusRequest *request, uint32_t buildingType
         entry->unused[1] = y;
     }
     const uint8_t accepted = static_cast<uint8_t>(reinterpret_cast<const CEcoManager *>(request)->Slot32());
-    uint32_t event[11] = {};
-    event[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Logic_vftable));
-    event[1] = kConstructBuildingEventId;
-    event[2] = buildingType;
-    event[3] = (y << 16) + x; /* the original: shl ecx, 0x10 on y, then add x */
-    event[4] = NodeLinkValue();
-    event[7] = static_cast<uint32_t>(accepted) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the accepted flag */
-    event[10] = 0;
+    engine::CEvn_Logic event(kConstructBuildingEventId, buildingType, accepted);
+    event.lParam = (y << 16) + x; /* the original: shl ecx, 0x10 on y, then add x */
     PostLogicEvent(event);
     return 0;
 }
@@ -1034,14 +1002,7 @@ uint32_t CEcoManager::Slot26(SectorStatusRequest *request, uint32_t buildingId)
         entry->third = buildingId;
     }
     const uint8_t accepted = static_cast<uint8_t>(reinterpret_cast<const CEcoManager *>(request)->Slot32());
-    uint32_t event[11] = {};
-    event[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Logic_vftable));
-    event[1] = kDestroyBuildingEventId;
-    event[2] = buildingId;
-    event[3] = 0;
-    event[4] = NodeLinkValue();
-    event[7] = static_cast<uint32_t>(accepted) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the accepted flag */
-    event[10] = 0;
+    engine::CEvn_Logic event(kDestroyBuildingEventId, buildingId, accepted);
     PostLogicEvent(event);
     return 0;
 }

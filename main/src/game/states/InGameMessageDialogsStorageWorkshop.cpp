@@ -35,11 +35,10 @@ namespace {
 
 /* the busy, pending and state bytes of the three dialogs (the refresh functions named in the headers keep them) */
 
-/* the same event as SendLogic(type, 0, 0), built by the imported constructor of EventEngine.dll (the original calls it) */
+/* the same event as SendLogic(type, 0, 0), for which the original calls the constructor of CEvn_Event */
 void SendImportedLogic(unsigned type)
 {
-    engine::CEvn_Logic ev(0);
-    engine::CEvn_Logic::FromImport(&ev, type, 0, 0);
+    engine::CEvn_Logic ev(type);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

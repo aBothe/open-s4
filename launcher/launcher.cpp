@@ -120,9 +120,12 @@ extern "C" int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR args, 
         return 1;
     }
 
-    /* the video engine is part of S4Rebuild.dll: VideoEngine.dll is not loaded */
-    if (!Flag("S4REBUILD", '0'))
+    /* the video and event engines are part of S4Rebuild.dll: VideoEngine.dll and EventEngine.dll are not loaded (the
+     * original sound engine, when it is kept, still imports EventEngine.dll; S4Rebuild.dll redirects its calls) */
+    if (!Flag("S4REBUILD", '0')) {
         RemoveImport(pi.hProcess, exe, "VideoEngine.dll");
+        RemoveImport(pi.hProcess, exe, "EventEngine.dll");
+    }
 
     if (WantsOwnSound() && !RemoveImport(pi.hProcess, exe, "SoundEngine.dll"))
         MessageBoxA(NULL, "Could not replace the sound engine; the game runs with the original sound engine.", "S4Rebuild",

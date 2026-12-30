@@ -135,8 +135,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
         switch (ctrl & 0xFFFF) {
         case 0x3A0: {
             S4R_GuiSound(2);
-            CEvn_Logic close(0); /* built with the imported constructor here, inline everywhere else */
-            CEvn_Logic::FromImport(&close, CMD_EXTRAS_CLOSE, 0, 0);
+            CEvn_Logic close(CMD_EXTRAS_CLOSE);
             engine::IEventEngine::Current()->SendAMessage(close);
             SendLogic(CMD_EXTRAS_0x3A0);
             break;
@@ -235,8 +234,7 @@ void CStateGame::OnGameEnd()
     if (!CGameType::Current()->IsType4())
         CGameStateHandler::PushState(*(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3 ? STATE_ECO_STATISTIC : &::game::states::menus::CStateEndStatistic::Create, 0);
 
-    CEvn_Logic ended(0);
-    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
+    CEvn_Logic ended(CMD_GAME_ENDED, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
     ::game::net::CNetGame::Current()->Send(&ended);
     EndRequested() = 0;
     char *net = (char *)::game::net::CNetGame::Current();
@@ -297,11 +295,11 @@ void CStateGame::OnGameEnd()
 #define CMD_FA8         0xFA8
 #define MAX_CATCH_UP    0x348 /* game ticks in one frame while catching up */
 
-/* the target handle of the event engine, as the inline CEvn_Event constructor reads it */
+/* the tick counter's value, as the inline CEvn_Event constructor reads it */
 static unsigned EventTarget()
 {
-    void **target = engine::IEventEngine::Current()->CurrentHandle();
-    return target ? (unsigned)(uintptr_t)*target : 0;
+    const uint32_t *tick = engine::IEventEngine::Current()->tickCounter;
+    return tick ? *tick : 0;
 }
 
 /* test switch: the milliseconds per tick from S4REBUILD_TICKMS (0 when unset: the game's own steps) */
@@ -469,8 +467,7 @@ bool CStateGame::Run()
                         return true;
                     }
                     if (SendFA8()) {
-                        CEvn_Logic ev(0);
-                        CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)::game::CPlayerManager::LocalPlayer());
+                        CEvn_Logic ev(CMD_FA8, 1, (uint8_t)::game::CPlayerManager::LocalPlayer());
                         ::game::net::CNetGame::Current()->Send(&ev);
                         Tick0xDC() = tick;
                         SendFA8()  = 0;

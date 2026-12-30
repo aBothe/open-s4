@@ -195,7 +195,7 @@ void CC_CDECL CGameStateHandler::Shutdown()
         engine::ISoundEngine::Current() = NULL;
     }
     if (engine::IEventEngine::Current())
-        engine::IEventEngine::Current()->InputBlocked() = 1; /* quit flag */
+        engine::IEventEngine::Current()->locked = 1; /* quit flag */
     if (::game::CSystemEventHandler::Current()) {
         delete ::game::CSystemEventHandler::Current(); /* virtual: slot 1 */
         ::game::CSystemEventHandler::Current() = NULL;
@@ -260,7 +260,7 @@ void CC_CDECL CGameStateHandler::Cleanup()
 {
     CGameStateHandler::Shutdown();
     if (engine::IEventEngine::Current()) {
-        CppDeleteObject(engine::IEventEngine::Current(), 0);
+        delete engine::IEventEngine::Current();
         engine::IEventEngine::Current() = NULL;
     }
     DestroyWindow(util::SAppGlobals::MainWindow());
@@ -312,7 +312,7 @@ bool CC_CDECL CGameStateHandler::Tick()
 
     if (::game::CGameStateHandler::StateListChanged()) {
         ::game::CGameStateHandler::StateListChanged() = 0;
-        engine::IEventEngine::Current()->InputBlocked() = 1; /* block input while switching */
+        engine::IEventEngine::Current()->locked = 1; /* block input while switching */
         if (::game::states::CGameState::Current()) {
             delete ::game::states::CGameState::Current();
             ::game::states::CGameState::Current() = NULL;
@@ -328,7 +328,7 @@ bool CC_CDECL CGameStateHandler::Tick()
         ::game::StateList::Count()--;
         if (!::game::states::CGameState::Current())
             return false;
-        engine::IEventEngine::Current()->InputBlocked() = 0;
+        engine::IEventEngine::Current()->locked = 0;
     }
 
     if (!engine::IEventEngine::Current()->DispatchSystemMessages())

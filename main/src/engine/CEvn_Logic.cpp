@@ -1,68 +1,90 @@
-/**
- * @file CEvn_Logic.cpp
- * @brief CEvn_Logic (namespace engine): the vector deleting destructor (slot 2 of its vtable).
- */
-
-/*
- * CEvn_Logic.cpp - the deleting destructor of CEvn_Logic (0x402FE0, RTTI .?AVCEvn_Logic@@), and the game's own class of
- * the event (CEvn_LogicEntry): slots 0 and 1 forward to the imports of EventEngine.dll, and slot 2 is this function. Bit 2 of the flags selects the array form: the element count is
- * the cookie before the object, and the CRT iterator 0x5B0286 destroys the elements (stdcall: ptr, element size, count, dtor).
- * Without bit 2 the element destructor is called once through the IAT slot 0x5C109C.
- */
+/* engine/CEvn_Logic.cpp - see CEvn_Logic.hpp */
 #include "s4.h"
 #include "msvc6_ehvec.h"
-#include "engine/IEventEngine.hpp"
-#include "engine/CEvn_LogicEntry.hpp"
-#include "engine/eventengine/CEvn_Logic.hpp"
+#include "msvc6_runtime.hpp"
+#include "engine/CEvn_Logic.hpp"
+#include "io/stream/CMemStream.hpp"
 
 using engine::CEvn_Logic;
-using engine::CEvn_LogicEntry;
 
-/* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
-
-void CC_STDCALL CEvn_LogicEntry::Load(io::stream::CMemStream &stream)
+CEvn_Logic::CEvn_Logic() : CEvn_Event(), logic18(0), logic1c(0), player(0), pad1f(0)
 {
-    reinterpret_cast<engine::eventengine::CEvn_Logic *>(this)->Load(&stream);
+    pad15[0] = 0;
+    pad15[1] = 0;
+    pad15[2] = 0;
 }
 
-void CC_STDCALL CEvn_LogicEntry::Save(io::stream::CMemStream &stream)
+CEvn_Logic::CEvn_Logic(unsigned type_, unsigned wParam_, uint8_t player_)
+    : CEvn_Event(type_, wParam_, 0), logic18(0), logic1c(0), player(player_), pad1f(0)
 {
-    reinterpret_cast<engine::eventengine::CEvn_Logic *>(this)->Save(&stream);
+    /* the events are copied whole into net messages: no stack bytes in the padding */
+    pad15[0] = 0;
+    pad15[1] = 0;
+    pad15[2] = 0;
 }
 
-void *CEvn_LogicEntry::VectorDeletingDestructor(uint8_t flags)
+void CC_STDCALL CEvn_Logic::Load(io::stream::CMemStream &stream)
 {
-    return reinterpret_cast<CEvn_Logic *>(this)->VectorDeletingDestructor(flags);
+    stream.Read(&extra, sizeof extra);
+    stream.Read(&player, sizeof player);
+    stream.Read(&lParam, sizeof lParam);
+    stream.Read(&type, sizeof type);
+    stream.Read(&wParam, sizeof wParam);
+    if (logic1c != 0) {
+        void *const block = msvc6::OperatorNew(logic1c);
+        logic18 = static_cast<unsigned>(reinterpret_cast<uintptr_t>(block));
+        stream.Read(block, logic1c);
+    }
+}
+
+void CC_STDCALL CEvn_Logic::Save(io::stream::CMemStream &stream)
+{
+    stream.WriteBytes(&extra, sizeof extra);
+    stream.WriteBytes(&player, sizeof player);
+    stream.WriteBytes(&lParam, sizeof lParam);
+    stream.WriteBytes(&type, sizeof type);
+    stream.WriteBytes(&wParam, sizeof wParam);
+    if (logic1c != 0)
+        stream.WriteBytes(reinterpret_cast<const void *>(static_cast<uintptr_t>(logic18)), logic1c);
 }
 
 void CEvn_Logic::ConstructDefault(CEvn_Logic *self)
 {
-    ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1094u))(self);
-    ::new (static_cast<void *>(self)) CEvn_LogicEntry;
+    ::new (static_cast<void *>(self)) CEvn_Logic;
+}
+
+void *CEvn_Logic::CopyTo(void *dst, const void *src)
+{
+    if (dst != nullptr)
+        ::new (dst) CEvn_Logic(*static_cast<const CEvn_Logic *>(src));
+    return dst;
 }
 
 void *CEvn_Logic::VectorDeletingDestructor(uint8_t flags)
 {
     if (flags & 2) {
-        unsigned count = *reinterpret_cast<unsigned *>(reinterpret_cast<char *>(this) - 4);
-        void *dtor = IAT_PTR(0x005C109Cu);
-        S4R_EhVectorDestructorIterator(this, 0x20, static_cast<int32_t>(count), reinterpret_cast<void (CC_THISCALL *)(void *)>(dtor));
-        void *block = reinterpret_cast<char *>(this) - 4;
+        unsigned *const block = reinterpret_cast<unsigned *>(this) - 1;
+        S4R_EhVectorDestructorIterator(this, sizeof(CEvn_Logic), static_cast<int32_t>(*block), S4R_CEvn_Logic_DestructElement);
         if (flags & 1)
-            OPERATOR_DELETE(block);
+            msvc6::OperatorDelete(block);
         return block;
     }
-    ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C109Cu))(this);
     if (flags & 1)
-        OPERATOR_DELETE(this);
+        msvc6::OperatorDelete(this);
     return this;
 }
 
 void *CC_THISCALL S4R_CEvn_Logic_VectorDeletingDestructor(CEvn_Logic *self, uint8_t flags)
 {
-    void *r = self->VectorDeletingDestructor(flags);
+    void *r = self->CEvn_Logic::VectorDeletingDestructor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void *CC_CDECL S4R_CEvn_Logic_CopyTo(void *dst, const void *src)
+{
+    void *const r = CEvn_Logic::CopyTo(dst, src);
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -72,3 +94,5 @@ void CC_THISCALL S4R_CEvn_Logic_ConstructDefault(CEvn_Logic *self)
     CEvn_Logic::ConstructDefault(self);
     S4R_NO_TAIL_JUMP();
 }
+
+void CC_THISCALL S4R_CEvn_Logic_DestructElement(void *) {}

@@ -2044,13 +2044,12 @@ void CInputProcessor::RunUpdatePump()
             }
             S4R_ListDispatch(stateMachine, type, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out)));
         } else if (type == 0x1DFu) {
-            /* no call: only the vtable reset below */
+            /* no call */
         } else if (type == 0x1E8u) {
             S4R_CNetGame_SendNetMessage(game::net::CNetGame::Current(), 0x13BBu, event.wParam, event.lParam, event.player);
         } else {
             S4R_ListDispatch(stateMachine, type, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out)));
         }
-        *reinterpret_cast<uint32_t *>(out) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Event_vftable));
     } while (StateSub3(game::states::game::CStateGame::Current()) != 0);
 }
 
@@ -3190,12 +3189,12 @@ void CInputProcessor::FetchEvent(void *state, uint8_t *out)
     if (entry == nullptr) {
         return;
     }
+    ::new (static_cast<void *>(out)) engine::CEvn_Logic(engine::CEvn_Event::Unfilled{});
     *reinterpret_cast<uint32_t *>(out + 0x04) = *reinterpret_cast<const uint32_t *>(entry + 0x04);
     *reinterpret_cast<uint32_t *>(out + 0x08) = *reinterpret_cast<const uint32_t *>(entry + 0x08);
     *reinterpret_cast<uint32_t *>(out + 0x0C) = *reinterpret_cast<const uint32_t *>(entry + 0x0C);
     *reinterpret_cast<uint32_t *>(out + 0x10) = *reinterpret_cast<const uint32_t *>(entry + 0x10);
     *reinterpret_cast<uint32_t *>(out + 0x14) = *reinterpret_cast<const uint32_t *>(entry + 0x14);
-    *reinterpret_cast<uint32_t *>(out + 0x00) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Logic_vftable));
     *reinterpret_cast<uint32_t *>(out + 0x18) = *reinterpret_cast<const uint32_t *>(entry + 0x18);
     *reinterpret_cast<uint16_t *>(out + 0x1C) = *reinterpret_cast<const uint16_t *>(entry + 0x1C);
     out[0x1E] = entry[0x1E];

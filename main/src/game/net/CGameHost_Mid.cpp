@@ -50,8 +50,8 @@ const char kPlayerClanResult[]    = "BBGC: Error occured during proc_add_to_play
    this->stacks gets the result (null without the block). Each player below the count whose type (m_playerType, +0x5C) is 2 or 3
    gets SetPlayerFlag(player, 1) on the stacks. Last, the event 0x18 with wParam = the address of the settings pointer (0x7B65C0)
    and lParam 0 goes to the event engine.
-   Exception frame of the original: state 0 (the block) deletes the block when a throw leaves it; state 1 (the event) destroys the
-   event through its destructor import 0x5C10A0 when a throw leaves it. The block guard is dismissed once the event exists. */
+   Exception frame of the original: state 0 (the block) deletes the block when a throw leaves it; state 1 (the event) only resets the
+   event's vtable, which the port leaves out. The block guard is dismissed once the event exists. */
 void RebuildStacksAndNotify(game::net::CGameHost &host)
 {
     void *const block = game_new(0x65C);
@@ -70,10 +70,8 @@ void RebuildStacksAndNotify(game::net::CGameHost &host)
             host.stacks->SetPlayerFlag(static_cast<int>(player), 1);
     }
     engine::CEvn_Event ev(0x18u, reinterpret_cast<unsigned>(&::game::CGameSettings::Current()), 0u);
-    msvc6::UnwindGuard destroyEvent([&ev] { ((void(CC_THISCALL *)(void *))IAT_PTR(0x005C10A0u))(&ev); });
     freeBlock.Dismiss();
     engine::IEventEngine::Current()->SendAMessage(ev);
-    destroyEvent.Dismiss();
 }
 
 } /* namespace */

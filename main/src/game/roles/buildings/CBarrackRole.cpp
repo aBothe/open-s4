@@ -318,28 +318,10 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
         reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x14u))[2 * i] =
             static_cast<uint8_t>(second->CallSlot15());
     }
-    /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
-    struct {
-        void    *vtable;
-        uint32_t type;
-        uint32_t wParam;
-        uint32_t lParam;
-        uint32_t extra;
-        uint8_t  handled;
-        uint8_t  pad15[0x0B];
-        uint32_t tail20;
-    } ev;
     engine::IEventEngine *events = engine::IEventEngine::Current();
-    ev.vtable = CEvn_Event_vftable;
-    ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
-    ev.wParam = 0;
-    ev.lParam = reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance());
-    /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */
-    void **target = events != nullptr ? events->CurrentHandle() : nullptr;
-    ev.extra = target != nullptr ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(*target)) : 0;
-    ev.handled = 0;
-    ev.tail20 = 0;
-    const bool sent = events->SendAMessage(*reinterpret_cast<engine::CEvn_Event *>(&ev));
+    engine::CEvn_Event ev((static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen,
+                          0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CBarracksInfo::Instance())));
+    const bool sent = events->SendAMessage(ev);
     return sent ? 1 : 0;
 }
 

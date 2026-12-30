@@ -11,6 +11,7 @@
 
 #include "msvc6.h"
 #include "engine/EvnEventType.hpp"
+#include "engine/CEvn_Logic.hpp"
 #include "game/ecosector/CEcoEntry.hpp"
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoRecordList.hpp"
@@ -277,7 +278,6 @@ public:
     static uint32_t ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y); /* 0x4F87A0 (slot 12, ret 0xC, static; the first stack argument is not read) */
     static inline const char *const kSwitchBuildingStatusText = "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i"; /* the message text "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i" */
     static const uint32_t kSwitchBuildingEventId = engine::EvnEventType::kSwitchBuildingStatus; /* the event id slot 69 posts */
-    static const uint32_t kNodeLinkOffset = 0x18;               /* the offset of the sender link in the node */
     static inline const char *const kConstructBuildingText = "CEcoManager::ConstructBuilding(): player %i, eco-sector %i, building type %i, position (%i, %i)"; /* "CEcoManager::ConstructBuilding(): player %i, eco-sector %i, building type %i, position (%i, %i)" */
     static inline const char *const kDestroyBuildingText = "CEcoManager::DestroyBuilding(): player %i, eco-sector %i, building id %i";    /* "CEcoManager::DestroyBuilding(): player %i, eco-sector %i, building id %i" */
     static const uint32_t kConstructBuildingEventId = engine::EvnEventType::kConstructBuilding; /* the event id slot 25 posts */
@@ -309,8 +309,7 @@ public:
     static inline const char *const kSendNetMessageText = "CEcoManager::SendNetMessage(): player %i, eco-sector %i";     /* the message text "CEcoManager::SendNetMessage(): player %i, eco-sector %i" */
     static const uint32_t kNetMessageId = 0x13A3;               /* the message id slot 70 packs its third and fourth arguments for */
     static DebugLogEntry *NextDebugLogEntry();                  /* the next debug log entry, or null when the ring's index is negative */
-    static uint32_t NodeLinkValue();                            /* the value the sender node's link points to, or 0 */
-    static void PostLogicEvent(uint32_t *block);                /* posts an event block to the global event engine */
+    static void PostLogicEvent(engine::CEvn_Logic &event);      /* posts a game command */
     /* the target slot 76 compares against: the sector is the dword at +4 (the dword at +0 is not read) */
     struct SectorTarget {
         uint32_t unused;

@@ -8,7 +8,7 @@
 namespace engine {
 struct EvnEventType {
     enum : unsigned {
-        /* 0..0x16, 0x6E, 0x75: the window messages, translated by RebuiltEventEngine::WindowProcedure (0x1840100A; the
+        /* 0..0x16, 0x6E, 0x75: the window messages, translated by IEventEngine::WindowProcedure (0x1840100A; the
          * message is named in each comment). They reach GuiEngine2_EventProc. */
         kMenuCommand = 0x00,       /* WM_COMMAND */
         kWindowMoved = 0x02,       /* WM_MOVE */

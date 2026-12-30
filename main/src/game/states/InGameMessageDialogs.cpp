@@ -33,12 +33,11 @@ using namespace game::states::dialogproc;
 
 namespace {
 
-/* the same event as SendLogicThenSound(type, 0, 0), built by the imported constructor of EventEngine.dll (the original's
+/* the same event as SendLogicThenSound(type, 0, 0), for which the original calls the constructor of CEvn_Event (the original's
    calls at 0x52B345, 0x52B3AB and 0x52CF72 go through it; the inline constructor fills the same fields) */
 void SendImportedLogicThenSound(unsigned type)
 {
-    engine::CEvn_Logic ev(0);
-    engine::CEvn_Logic::FromImport(&ev, type, 0, 0);
+    engine::CEvn_Logic ev(type);
     engine::IEventEngine::Current()->SendAMessage(ev);
     S4R_GuiSound(SOUND_CLICK);
 }

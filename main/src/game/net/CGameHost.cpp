@@ -341,10 +341,9 @@ uint32_t CGameHost::QueueEvent(CEvn_Logic *ev)
     head->prev = node;
     node->prev->next = node;
     /* 0x57C0B0 (cdecl): the whole event is copied into the node, the player byte at +0x1E included; the drain loop (0x579F1A)
-       hands node + 8 to the message stacks. The copy's vtable is the EventEngine's (the original's CNet_Event, 0x603F70, behaves the same). */
+       hands node + 8 to the message stacks. The copy's vtable is CEvn_Logic's (the original's CNet_Event, 0x603F70, behaves the same). */
     static_assert(sizeof(CEvn_Logic) == sizeof(node->event), "the queued event is 0x20 bytes");
-    __builtin_memcpy(node->event, ev, sizeof(node->event));
-    *reinterpret_cast<const void **>(node->event) = CEvn_Logic_vftable;
+    ::new (static_cast<void *>(node->event)) CEvn_Logic(*ev);
     const uint32_t count = queueCount + 1u;
     queueCount = count;
     return (count & 0xFFFFFF00u) | 1u;
@@ -421,8 +420,7 @@ CGameHost::QueueNode **CGameHost::EraseQueueNode(QueueNode **out, QueueNode *nod
     QueueNode *const next = node->next;
     node->prev->next      = next;
     next->prev            = node->prev;
-    void *const payload   = node->event;
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(payload, 2))(payload, 0);
+    reinterpret_cast<CEvn_Logic *>(node->event)->VectorDeletingDestructor(0);
     game_delete(node);
     queueCount--;
     *out = next;

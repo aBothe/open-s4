@@ -8,11 +8,7 @@
 #include "msvc6_runtime.hpp"
 #include "UnwindGuard.hpp"
 #include "CRingBuffer_CEvn_Logic.hpp"
-#include "engine/CEvn_LogicEntry.hpp"
-
-/* 0x4E73E0 (thiscall): the constructor of one entry; 0x5C109C: the import of its destructor */
-#define CEVN_LOGIC_ENTRY_CONSTRUCTOR 0x004E73E0u
-#define CEVN_LOGIC_ENTRY_DESTRUCTOR_IMPORT 0x005C109Cu
+#include "engine/CEvn_Logic.hpp"
 
 CRingBuffer_CEvn_Logic::CRingBuffer_CEvn_Logic()
 {
@@ -32,20 +28,20 @@ CRingBuffer_CEvn_Logic::CRingBuffer_CEvn_Logic()
         *static_cast<uint32_t *>(elementBlock) = EntryCount;
         void *const elements = static_cast<uint8_t *>(elementBlock) + 4;
         msvc6::EhVectorConstructorIterator(elements, 0x20, EntryCount,
-                                           reinterpret_cast<void (CC_THISCALL *)(void *)>(CEVN_LOGIC_ENTRY_CONSTRUCTOR),
-                                           reinterpret_cast<void (CC_THISCALL *)(void *)>(IAT_PTR(CEVN_LOGIC_ENTRY_DESTRUCTOR_IMPORT)));
+                                           reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEvn_Logic_ConstructDefault),
+                                           S4R_CEvn_Logic_DestructElement);
         constructed = elements;
     }
     entries = constructed;
     guardElements.Dismiss();
 }
 
-/* 0x4E4BB0: the entries are CEvn_Logic objects of EventEngine.dll; slot 2 of the first one with flags 3 destroys the array
+/* 0x4E4BB0: the entries are CEvn_Logic objects; slot 2 of the first one with flags 3 destroys the array
    and frees the block */
 CRingBuffer_CEvn_Logic::~CRingBuffer_CEvn_Logic()
 {
     if (entries)
-        static_cast<engine::CEvn_LogicEntry *>(entries)->VectorDeletingDestructor(3);
+        static_cast<engine::CEvn_Logic *>(entries)->VectorDeletingDestructor(3);
 }
 
 /* 0x4E7340 (slot 2; thiscall, no arguments; ret 0): the entry at the head, then the head moves on by one, modulo

@@ -393,7 +393,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(engine::ScreenMode::Id mode)
     bool                    noGame = game::states::game::CStateGame::Current() == NULL;
     SGfxRenderConfiguration old    = RenderConfig();
     if (engine::IEventEngine::Current())
-        engine::IEventEngine::Current()->InputBlocked() = 1;
+        engine::IEventEngine::Current()->locked = 1;
     if (mode != engine::ScreenMode::kUnchanged)
         RenderConfig().mode = mode;
     bool ok = S4R_SetupRenderConfig(true, true);
@@ -401,7 +401,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(engine::ScreenMode::Id mode)
         RenderConfig().mode = old.mode;
     if (!ok) {
         if (engine::IEventEngine::Current())
-            engine::IEventEngine::Current()->InputBlocked() = 0;
+            engine::IEventEngine::Current()->locked = 0;
         S4R_Trace("GameStateHandler: Error rebuilding Gfx Engine!");
         return false;
     }
@@ -462,7 +462,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(engine::ScreenMode::Id mode)
     }
 
     /* bug of the original kept: no test for NULL here, unlike above */
-    engine::IEventEngine::Current()->InputBlocked() = 0;
+    engine::IEventEngine::Current()->locked = 0;
     if (engine::IGuiEngine::Current()) {
         engine::IGuiEngine::Current()->Resize(rc.left, rc.top, rc.right, rc.bottom);
         if (engine::IGuiEngine::Current()) {

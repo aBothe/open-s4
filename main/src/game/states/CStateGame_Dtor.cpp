@@ -117,7 +117,7 @@ CStateGame::CStateGame(int unused)
     const int tick = ::game::net::CNetGame::Current()->host->Tick2();
     static_cast<::game::CGameType *>(CStateGame::Current()->Session20())->tick = tick;
     ::engine::IGfxEngine::Current()->SetTickCounterAdress(&Clock24());
-    ::engine::IEventEngine::Current()->CurrentHandle() = reinterpret_cast<void **>(&Clock24());
+    ::engine::IEventEngine::Current()->tickCounter = reinterpret_cast<uint32_t *>(&Clock24());
     ::game::CTextMsgHandler::RegisterEventHandle();
     MapH() = 0;
     MapW() = ::game::CGameSettings::Current()->m_mapSize;
@@ -230,7 +230,7 @@ void CStateGame::DestructBody()
     ReleaseGuiObjects();
     ::game::CTextMsgHandler::Clear();
     ::engine::IGfxEngine::Current()->SetTickCounterAdress(nullptr);
-    ::engine::IEventEngine::Current()->CurrentHandle() = nullptr;
+    ::engine::IEventEngine::Current()->tickCounter = nullptr;
     ::game::net::CNetGame *net = ::game::net::CNetGame::Current();
     CStateGame::Current() = nullptr;
     if (net) {

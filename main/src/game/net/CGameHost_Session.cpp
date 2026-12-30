@@ -51,8 +51,8 @@ uint32_t Now() { return winapi::winmm::timeGetTime(); }
 /* the first word of the event engine's current target handle, 0 without one (the engine itself is not checked) */
 uint32_t CurrentTarget()
 {
-    void **const handle = engine::IEventEngine::Current()->CurrentHandle();
-    return handle ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(*handle)) : 0u;
+    const uint32_t *const tick = engine::IEventEngine::Current()->tickCounter;
+    return tick ? *tick : 0u;
 }
 
 /* one handler of the send target's list: the four arguments of 0x59BA60, in its order */
@@ -237,12 +237,8 @@ bool CGameHost::Poll()
             const int verdict = JudgeRatio(&syncSum[i], samples, stacks->channels / 2 + 1);
             if (verdict != 1) {
                 const uint32_t target = CurrentTarget();
-                CEvn_Logic     ev(0, 0, 0);
-                CEvn_Event_ctor(&ev, 0xFA7u, static_cast<unsigned>(verdict == 0 ? -35 : 35), 0, 0);
-                ev.player  = 0;
-                ev.logic18 = 0;
-                ev.logic1c = 0;
-                ev.extra   = target;
+                CEvn_Logic     ev(0xFA7u, static_cast<unsigned>(verdict == 0 ? -35 : 35), 0);
+                ev.extra = target;
                 uint8_t buf[0x22];
                 *reinterpret_cast<uint16_t *>(buf) = 0x40F;
                 __builtin_memcpy(buf + 2, &ev, 0x20);
@@ -554,12 +550,8 @@ void CGameHost::WaitForPlayers(uint32_t mask)
                     break;
             DropPlayer(addr);
             const int  tick = Tick2();
-            CEvn_Logic ev(0, 0, 0);
-            CEvn_Event_ctor(&ev, 0xFA9u, static_cast<unsigned>(p), static_cast<unsigned>(tick), 0);
-            ev.player  = static_cast<uint8_t>(p);
-            ev.vtable  = CEvn_Logic_vftable;
-            ev.logic18 = 0;
-            ev.logic1c = 0;
+            CEvn_Logic ev(0xFA9u, static_cast<unsigned>(p), static_cast<uint8_t>(p));
+            ev.lParam = static_cast<unsigned>(tick);
             game::net::CNetGame::Current()->SendTo(&ev, 0xFF);
             const int  tick2 = Tick2();
             CEvn_Event ev2(0xFA9u, static_cast<unsigned>(p), static_cast<unsigned>(tick2));

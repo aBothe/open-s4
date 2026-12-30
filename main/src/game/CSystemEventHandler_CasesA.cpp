@@ -16,7 +16,7 @@
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
-#include "engine/eventengine/CEvn_Window.hpp"
+#include "engine/CEvn_Window.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/CSystemEventHandler_CasesA.hpp"
 #include "game/states/CStateMainMenu.hpp"
@@ -43,7 +43,7 @@ int32_t Case02(const engine::CEvn_Event *event)
     /* POINT of ClientToScreen: x at [ebp-0x18], y at [ebp-0x14] */
     int32_t clientOrigin[2] = {0, 0};
     /* the window handle is at +0x18, past the game's CEvn_Event: the CEvn_Window layout of the same record */
-    void *window = reinterpret_cast<const engine::eventengine::CEvn_Window *>(event)->hwnd;
+    void *window = reinterpret_cast<const engine::CEvn_Window *>(event)->hwnd;
     ((int32_t(CC_STDCALL *)(void *, int32_t *))IAT_PTR(0x005C18A4u))(window, clientOrigin);
 
     engine::IGfxEngine *graphics = engine::IGfxEngine::Current();

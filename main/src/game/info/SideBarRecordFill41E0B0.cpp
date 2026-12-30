@@ -84,5 +84,5 @@ uint32_t CC_THISCALL S4R_SideBarRecordFill_41E0B0(void *self, void *recordPtr, u
     engine::CEvn_Event event(eventType, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     /* the original returns SendAMessage's whole eax; without an engine its eax is the null engine pointer */
-    return events != nullptr ? events->SendAMessageEax(event) : 0u;
+    return events != nullptr ? (events->SendAMessage(event) ? 1u : 0u) : 0u;
 }

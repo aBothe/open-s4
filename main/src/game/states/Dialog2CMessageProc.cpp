@@ -3,7 +3,7 @@
  * false without the event engine, true otherwise). The dialog is the type panel of object type 19. Ported from the listing.
  * The original's exception frame only restores fs:[0] on the way out. The CEvn_Logic records are plain stack objects
  * without destructor work, so the port has no unwind guard. The events built with the imported CEvn_Event constructor
- * (the 0x5BA path with bit 16 set) follow the convention of game/states/InGameMessageDialogs.cpp (FromImport).
+ * (the 0x5BA path with bit 16 set) follow the convention of game/states/InGameMessageDialogs.cpp.
  *   msg 0: the text 0x376 is set into control 0x5AA of dialog 0x2C, then the refresh S4R_RefreshDialog2CRows (0x52DBB0).
  *   msg 1: the GUI sound of bit 16 of lParam (0 or 1).
  *   msg 3: the low word of wParam picks the event. 0x5B9 sends the logic 0x19F; 0x5BA sends the logic 0x1C2 when bit 16 of

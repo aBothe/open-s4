@@ -57,13 +57,10 @@ constexpr int kDialogNetworkError = 0x14;        /* the dialog of the network er
 constexpr unsigned kTextNetworkError = 0x962;    /* the text of the network error */
 constexpr int kSoundNetGameCreated = 0x41B;      /* the sound played after the network game is set up (guess: its meaning) */
 
-/* the event is sent with the fields of the inline constructor; the dtor (the import 0x5C10A0) runs only when a throw leaves
- * the send: the guard is dismissed after a normal send, as the listing never calls the dtor on that path */
+/* the event is sent with the fields of the inline constructor */
 void SendEvent(engine::CEvn_Event &event)
 {
-    msvc6::UnwindGuard destroyEvent([&event] { ((void(CC_THISCALL *)(void *))IAT_PTR(0x005C10A0u))(&event); });
     engine::IEventEngine::Current()->SendAMessage(event);
-    destroyEvent.Dismiss();
 }
 
 /* the list insert of the original (push_back of {factory, param}); StateList::PushBack also counts the node */

@@ -15,8 +15,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  *   every other message returns true.
  * Exception frame of the original: no catch block (its handler has no try table); its unwind states 0, 1 and 2 are the three
- * temporary CEvn_Logic events of the sends above. While one of them is in SendAMessage, a throw destroys that temporary with the
- * imported destructor (IAT 0x5C109C). The port keeps that with msvc6::UnwindGuard; the fs:[0] restore is the C++ runtime's.
+ * temporary CEvn_Logic events of the sends above; their destruction only resets the vtable, so the port has no unwind guard.
  * The value 0xA30CB0 is the global that S4R_RefreshDialog1D clears; its meaning is not known, so it is named by its use here.
  */
 #include "game/InGameDialogState.hpp"
@@ -66,12 +65,7 @@ void SendValueEvent(unsigned lParam)
 {
     engine::CEvn_Logic event(EVENT_TYPE, static_cast<unsigned>(Dialog1DValue()), 0);
     event.lParam = lParam;
-    /* unwind action of the original's state 0, 1 or 2: destroy the temporary (IAT 0x5C109C) if SendAMessage throws */
-    msvc6::UnwindGuard destroyOnThrow([&event] {
-        ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C109Cu))(&event);
-    });
     engine::IEventEngine::Current()->SendAMessage(event);
-    destroyOnThrow.Dismiss();
 }
 
 /* msg 3 with a control of 0x4D4..0x4E0; every case ends with the click sound 2 (the events of 0x4DD..0x4DF send first) */

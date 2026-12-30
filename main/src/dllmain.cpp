@@ -650,7 +650,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptLuaCommands.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
 #include "startup.hpp"
-#include "engine/eventengine/EventEngineHooks.hpp"
+#include "engine/EventEngineSoundImports.hpp"
 #include "engine/mapgenerator/MapGeneratorHooks.hpp"
 #include "engine/guiengine/GuiEngineHooks.hpp"
 #include "engine/soundengine/SoundEngineHooks.hpp"
@@ -8252,7 +8252,6 @@ static void InstallHooks()
         S4R_Log("wipe test: %u bytes of the exe's code filled with int3",
                 engine::ExeWipe::WipeExe(hooked, ok));
     /* the engine DLLs the game imports are loaded by now */
-    engine::eventengine::S4R_InstallEventEngineHooks();
     engine::mapgenerator::S4R_InstallMapGeneratorHooks();
     S4R_InstallGuiEngineHooks();
     S4R_InstallSoundEngineHooks();
@@ -8390,6 +8389,10 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
     game::movement::ship::CWalkingShip::RegisterKind();
     /* before InstallHooks, which does nothing with S4REBUILD=0: the launcher may have removed the sound import anyway */
     engine::audio::SoundImports::InstallIfRequested(hDll);
+    /* with S4REBUILD=0 the game keeps its own import of EventEngine.dll, and so does the sound engine */
+    char rebuild[8];
+    if (!(GetEnvironmentVariableA("S4REBUILD", rebuild, sizeof rebuild) && rebuild[0] == '0'))
+        engine::RedirectSoundEngineEventImports();
     InstallHooks();
     engine::DataWipe::StartIfRequested();
     return TRUE;

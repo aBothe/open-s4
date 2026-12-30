@@ -241,7 +241,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
         CGameStateHandler::Cleanup();
         return 0;
     }
-    *(HWND *)((char *)engine::IEventEngine::Current() + 0x0C) = util::SAppGlobals::MainWindow();
+    engine::IEventEngine::Current()->window = util::SAppGlobals::MainWindow();
     S4R_Log("initialization complete, entering main loop");
     S4R_TestSwitchLoop(); /* test builds only: the self-tests named by the environment (TestSwitches.hpp) */
 

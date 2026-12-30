@@ -31,25 +31,19 @@ uint32_t CLogicRingBuffer::DrainSaved(void *stream)
 }
 
 /* 0x4E4A30 (stdcall, two stack arguments (the secondary this, the stream); ret 8; secondary vtable 0x5DC3F0 slot 0). See the
-   header. The scratch entry is 0x20 bytes at ebp-0x30 in the original: its vptr is the CEvn_Logic vtable (the import at 0x5C10AC;
-   the CEvn_Event vtable stored first is overwritten), and the words the original zeroes are 0, +0x10 is the first dword of the
+   header. The scratch entry is 0x20 bytes at ebp-0x30 in the original: it is a CEvn_Logic, and the words the original zeroes are 0,
+   +0x10 is the first dword of the
    child at +0x18 of the event engine (0xA32A10), or 0 when either pointer is null. The bytes the original leaves unset are zero
    here. The original's return is the count: its eax at every exit (the loop reloads the count after each call). */
 uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
 {
-    uint8_t scratch[0x20];
-    __builtin_memset(scratch, 0, sizeof scratch);
-    const uint32_t engine = reinterpret_cast<uint32_t>(::engine::IEventEngine::Current());
-    const uint32_t child = (engine != 0) ? *reinterpret_cast<const uint32_t *>(engine + 0x18) : 0;
-    const uint32_t first = (child != 0) ? *reinterpret_cast<const uint32_t *>(child) : 0;
-    *reinterpret_cast<void **>(scratch + 0x00) = CEvn_Logic_vftable; /* EventEngine.dll CEvn_Logic vtable */
-    *reinterpret_cast<uint32_t *>(scratch + 0x10) = first;
+    engine::CEvn_Logic scratch; /* all zero; extra is the tick counter's value */
 
     /* the stream's slot 2 (stdcall, the stream as its one argument: the ecx of the original is the vtable and is not read) */
     const uint32_t count = reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDword();
     for (uint32_t i = 0; i < count; ++i) {
         /* slot 1 of this (thiscall, the scratch as its one argument; the answer is al) */
-        const uint8_t wrote = PutTailEntry(scratch) ? 1 : 0;
+        const uint8_t wrote = PutTailEntry(&scratch) ? 1 : 0;
         if (wrote == 0) {
             BBSupportTracePrint(3, "FATAL ERROR: Can't write to logic ringbuffer during load!");
             BBSupportTracePrintF(3, "->          Event#: %d", static_cast<unsigned>(i));

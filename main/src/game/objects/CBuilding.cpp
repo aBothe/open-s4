@@ -92,9 +92,6 @@ namespace game::simulation {
 
 namespace {
 
-/* the global dword that the event code copies into a RemoveEvent41FBA0 as its vtable word (0x5C10A8) */
-const uint32_t &CEvnEventVtableGlobal() { return GAME_VAR(const uint32_t, 0x005C10A8u); }
-
 /* the screen-value recording of 0x470E50 (the names are guesses from its reads and writes): the player the pick is for,
    the colour mode, the saved colour, the visible rectangle, and the u16 vector of the picked building ids */
 const uint32_t &ScreenValuePlayer() { return GAME_VAR(const uint32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x38))); }
@@ -305,32 +302,6 @@ void CBuilding::AfterLoadStep()
     }
 }
 
-namespace {
-
-/* the CEvn_Event that the original builds on its stack for SendAMessage (0x24 bytes) */
-struct RemoveEvent41FBA0 {
-    uint32_t vtable;     /* +0x00: the CEvn_Event vtable (the global at 0x5C10A8) */
-    uint32_t type;       /* +0x04: 0x38 */
-    uint32_t hallKind;   /* +0x08: the high nibble of the building's byte +0x20 */
-    uint32_t zero;       /* +0x0C */
-    uint32_t value;      /* +0x10: the dword at the pointer stored at engine + 0x18, or 0 */
-    uint8_t  flag;       /* +0x14 */
-    uint8_t  pad[3];
-    uint32_t sehPrev;    /* +0x18: the SEH chain head at entry (the original keeps its frame record in this stack slot) */
-    uint32_t reserved1C; /* +0x1C: not written by the original's event code */
-    int32_t  pending;    /* +0x20: 0 before the send, -1 after */
-};
-static_assert(sizeof(RemoveEvent41FBA0) == 0x24, "RemoveEvent41FBA0 size");
-
-uint32_t SehHead41FBA0()
-{
-    uint32_t head = 0;
-    __asm__ volatile("movl %%fs:0, %0" : "=r"(head));
-    return head;
-}
-
-} // namespace
-
 /* 0x41FBA0 (thiscall, one stack argument: the low byte of value; ret 4). The removal step; see the header. The game state
    at 0x7B65C0 is read without a null check, as the original reads it. The original's SEH frame is not modelled. */
 uint32_t CBuilding::RemoveFromMap(uint8_t value)
@@ -347,27 +318,9 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
     }
 
     if (eventPath) {
-        RemoveEvent41FBA0 ev = {};
-        ev.vtable   = CEvnEventVtableGlobal();
-        ev.type     = 0x38u;
-        ev.hallKind = hallX;
-        ev.zero     = 0u;
-        const uint32_t engine = reinterpret_cast<uintptr_t>(engine::IEventEngine::Current());
-        uint32_t value32 = 0u;
-        if (engine != 0u) {
-            const uint32_t link = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(engine) + 0x18u);
-            if (link != 0u) {
-                value32 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(link));
-            }
-        }
-        ev.value    = value32;
-        ev.flag     = 0u;
-        ev.sehPrev  = SehHead41FBA0();
-        ev.pending  = 0;
-        /* SendAMessage of the event engine (a RemoveEvent41FBA0, not a CEvn_Event); the answer is not used */
-        reinterpret_cast<engine::IEventEngine *>(static_cast<uintptr_t>(engine))->SendRawEvent(&ev);
-        ev.vtable  = CEvnEventVtableGlobal();
-        ev.pending = -1;
+        /* the event of type 0x38 with the owner of the building; the answer is not used */
+        engine::CEvn_Event ev(0x38u, hallX, 0u);
+        engine::IEventEngine::Current()->SendAMessage(ev);
         uint32_t *table = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(&game::CPlayerManager::GameData(hallX)) + 4u);
         const uint32_t kK = 0x536034CFu;
         *table = ((*table - kK) | 1u) + kK;

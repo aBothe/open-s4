@@ -21,7 +21,7 @@ public:
     uint32_t DrainSaved(void *stream);
 
     /* 0x4E4A30 (0x5DC3F0 slot 0; stdcall, the same arguments; ret 8). It reads the count from the stream, then for each
-     * entry calls PutTailEntry with a 0x20-byte scratch CEvn_Logic (vtable import 0x5C10AC, see the .cpp). A false answer
+     * entry calls PutTailEntry with a 0x20-byte scratch CEvn_Logic (see the .cpp). A false answer
      * prints the fatal error of the load and reports it (an int3 when the report answers 1) and the loop goes on. Returns
      * the count. The EH frame is not reproduced: its one unwind action (0x5B91E0) destroys the scratch. */
     uint32_t LoadSavedEntries(void *stream);

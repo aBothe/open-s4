@@ -183,7 +183,7 @@ engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStack(engine::CEvn_Logic *ou
         }
     }
     if (found == nullptr) {
-        out->vtable  = CEvn_Logic_vftable;
+        ::new (static_cast<void *>(out)) CEvn_Logic(CEvn_Logic::Unfilled{});
         out->type    = 0;
         out->wParam  = 0;
         out->lParam  = 0;
@@ -196,13 +196,8 @@ engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStack(engine::CEvn_Logic *ou
     }
     alignas(4) uint8_t local[0x20];
     found->PopFront(reinterpret_cast<CEvn_Logic *>(local));
-    uint8_t *const d = reinterpret_cast<uint8_t *>(out);
-    __builtin_memcpy(d + 0x04, local + 0x04, 0x14);
-    __builtin_memcpy(d + 0x18, local + 0x18, 4);
-    __builtin_memcpy(d + 0x1C, local + 0x1C, 2);
-    d[0x1E] = static_cast<uint8_t>(index + 1);
-    d[0x1F] = local[0x1F];
-    out->vtable = CEvn_Logic_vftable;
+    ::new (static_cast<void *>(out)) CEvn_Logic(*reinterpret_cast<const CEvn_Logic *>(local));
+    out->player = static_cast<uint8_t>(index + 1);
     return out;
 }
 
