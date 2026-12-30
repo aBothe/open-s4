@@ -20,7 +20,7 @@ walkers = src[src.index('def original_rets'):src.index('# find the table')]
 KNOWN = {0x19001D69, 0x19001F60, 0x19002362, 0x1900236F,
          0x188075D0,
          0x18804B60,  # the event switch ends in a jump table
-         0x1980F5B0}  # EconomyAI: a switch compiled to a jump table
+         0x1980F5B0, 0x19813B00}  # EconomyAI: switches compiled to jump tables
 bad_total = 0
 for name, table in TABLES:
     pe = pefile.PE(os.path.join(game, name))

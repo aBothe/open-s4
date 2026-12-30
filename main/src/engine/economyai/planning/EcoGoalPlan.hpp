@@ -18,6 +18,9 @@ class EcoGoalPlan {
 public:
     /* 0x19804740 (thiscall, three arguments; ret 0xC; returns this): constructor. Calls the base constructor 0x19802C90 first. */
     EcoGoalPlan *Construct(int32_t firstArgument, int32_t secondArgument, int32_t thirdArgument);
+    /* 0x198047D0 (thiscall, two arguments: firstValue (stored at +0x58), the storage; ret 8; returns this): the second
+     * constructor; for firstValue -5 it builds a candidate list at +0x2C (see EcoGoalPlan_ConstructFromStorage.cpp) */
+    EcoGoalPlan *ConstructFromStorage(int32_t firstValue, EcoSectorStorage *storage);
     /* 0x198047B0 (thiscall, one argument: flags, bit 0 frees the block; ret 4; returns this): deleting destructor */
     void *DeletingDestructor(uint32_t flags);
     /* 0x19804A10 (thiscall, no arguments; ret 0): destructor body. Sets the vptr to 0x19816170, deletes the object at +0x2C
@@ -73,6 +76,7 @@ static_assert(offsetof(EcoGoalPlan, unmappedWordAt6C) == 0x6C, "EcoGoalPlan::unm
 /* hook thunks of EcoGoalPlan (original calling convention, ret N as the listing) */
 EcoGoalPlan *CC_THISCALL S4R_EcoGoalPlan_Construct(EcoGoalPlan *self, int32_t firstArgument, int32_t secondArgument,
                                                    int32_t thirdArgument);
+EcoGoalPlan *CC_THISCALL S4R_EcoGoalPlan_ConstructFromStorage(EcoGoalPlan *self, int32_t firstValue, EcoSectorStorage *storage);
 void *CC_THISCALL S4R_EcoGoalPlan_DeletingDestructor(EcoGoalPlan *self, uint32_t flags);
 bool CC_THISCALL S4R_EcoGoalPlan_ApplyRegistryNodeState(EcoGoalPlan *self);
 void CC_THISCALL S4R_EcoGoalPlan_DestructorBody(EcoGoalPlan *self);

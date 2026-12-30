@@ -1,6 +1,6 @@
 /*
  * EcoGoalSlots.cpp - the object with vtable 0x19816110 of EconomyAI.dll (see EcoGoalSlots.hpp). The thunks at the bottom keep
- * the calling convention and the ret N of each original entry.
+ * the calling convention and the ret N of each original entry. Step, Update and SelectRequest are in EcoGoalSlots_Step.cpp.
  */
 #include "msvc6.h"
 #include "engine/economyai/support/EconomyMemory.hpp"
@@ -10,13 +10,36 @@ namespace engine::economyai {
 
 namespace {
 
-/* 0x19803670 (thiscall, one argument, ret 4): the update that the vtable slot 5 calls first (not rebuilt yet) */
-using EcoGoalSlotsUpdateFn = void(CC_THISCALL *)(void *self, int32_t argument);
+constexpr uintptr_t kGoalSlotsVtableAddress = 0x19816110u;
+constexpr int32_t kGoalSlotsRecordKind = 3;
 
-/* the base table of the object, stored by the destructor */
-constexpr uintptr_t kBaseVtableAddress = 0x198160D0u;
+/* the keys of the eleven records, in order */
+const int32_t kRecordKeys[11] = {7, 0x20, 0x0E, 4, 0x12, 0x19, 0x1F, 0x1C, 0x1D, 0x1B, 8};
 
 } /* namespace */
+
+/* 0x19802F30 (thiscall, no arguments; ret 0; returns this). The exception frame, the store of the intermediate base table
+ * 0x19816128 and the array constructor iterator (its element constructor and destructor do nothing) are not reproduced. */
+EcoGoalSlots *EcoGoalSlots::Construct()
+{
+    listNode.Construct();
+    listNode.vtable = reinterpret_cast<void *>(kGoalSlotsVtableAddress);
+    kind = kGoalSlotsRecordKind;
+    gateValue = 0;
+    subKind = 2;
+    requestState = 2;
+    requestBuildingId = 0;
+    requestColumn = 0;
+    acceptedBuildingCount = 0;
+    for (uint32_t index = 0; index < 11; ++index)
+        records[index].Initialize(kRecordKeys[index]);
+    targetBuildingId = 0;
+    for (int32_t &slot : fiveSlots)
+        slot = 0;
+    for (int32_t &slot : tenSlots)
+        slot = 0;
+    return this;
+}
 
 /* 0x19803220 (thiscall, one argument, ret 4; returns this):
  *   push esi; mov esi,ecx; call 0x19803240; test byte [esp+8],1; je; push esi; call 0x19814822 (delete); mov eax,esi; ret 4 */
@@ -32,7 +55,7 @@ void *EcoGoalSlots::DeletingDestructor(uint32_t flags)
  * (a plain ret) eleven times. Those calls have no effect, so the body only stores the base vtable. */
 void EcoGoalSlots::DestructorBody()
 {
-    vtable = reinterpret_cast<void *>(kBaseVtableAddress);
+    listNode.vtable = reinterpret_cast<void *>(EcoListNode::kVtableAddress);
 }
 
 /* 0x19803530 (thiscall, ret 0): mov al,1; ret */
@@ -44,7 +67,7 @@ bool EcoGoalSlots::IsEnabled()
 /* 0x19803540 (thiscall, ret 0): push esi; mov esi,ecx; push 0; call 0x19803670; mov eax,[esi+0x58]; test; setne al; ret */
 bool EcoGoalSlots::RefreshAndCheckGate()
 {
-    reinterpret_cast<EcoGoalSlotsUpdateFn>(static_cast<uintptr_t>(0x19803670u))(this, 0);
+    Update(0);
     return gateValue != 0;
 }
 
@@ -126,6 +149,13 @@ int32_t EcoGoalSlots::FindRecordIndex(int32_t key)
 }
 
 /* ---- thunks: original calling convention and ret N ---- */
+
+EcoGoalSlots *CC_THISCALL S4R_EcoGoalSlots_Construct(EcoGoalSlots *self)
+{
+    EcoGoalSlots *result = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 void *CC_THISCALL S4R_EcoGoalSlots_DeletingDestructor(EcoGoalSlots *self, uint32_t flags)
 {

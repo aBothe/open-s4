@@ -1,6 +1,6 @@
 /*
  * EcoKindFourRecord.cpp - the constructor, the deleting destructor and the countdown of EcoKindFourRecord (see
- * EcoKindFourRecord.hpp). The two callees 0x19805DF0 and 0x19805E20 (open, one argument, ret 4) are called by address.
+ * EcoKindFourRecord.hpp). The callee 0x19805DF0 (one argument, ret 4) is called by address.
  */
 #include "msvc6.h"
 #include "engine/economyai/support/EconomyMemory.hpp"
@@ -20,7 +20,7 @@ constexpr int32_t kKindFourRecordKey30 = 1;
 /* the countdown restarts at this value when it reaches 0 */
 constexpr int32_t kKindFourCountdownRestart = 5;
 
-/* 0x19805E20 and 0x19805DF0 (open, thiscall, one argument: key34; ret 4; return eax). Their meaning is not known. */
+/* 0x19805DF0 (thiscall, one argument: key34; ret 4; returns eax). Its meaning is not known. */
 using KindFourCountFn = int32_t(CC_THISCALL *)(void *self, int32_t key34);
 
 } /* namespace */
@@ -64,7 +64,7 @@ bool EcoKindFourRecord::TickCountdownAndCompare()
     if (key3C > 0)
         return false;
     key3C = kKindFourCountdownRestart;
-    const int32_t first = reinterpret_cast<KindFourCountFn>(0x19805E20u)(this, key34);
+    const int32_t first = StoreKeyTotal(key34);
     const int32_t second = reinterpret_cast<KindFourCountFn>(0x19805DF0u)(this, key34);
     return second > first;
 }

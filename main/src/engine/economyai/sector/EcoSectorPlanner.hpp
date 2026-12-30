@@ -48,6 +48,15 @@ public:
      * the eax of that destructor, as the jump leaves it. */
     uint32_t DestroyBody();
 
+    /* 0x19813B00 (thiscall, two arguments: the demand or stock record, its six code slots; ret 8): zeroes the slots and puts
+     * in the first one the code of what the record's product needs first (guess). See EcoSectorPlanner_RequiredCodes.cpp. */
+    void FillRequiredCodes(const void *record, int32_t *codes);
+
+    /* 0x19813BD0 (thiscall, five arguments; ret 0x14; returns eax): the point of the product code, x in the low and y in the
+     * high 16 bits (guess); 0 for codes without one. The second and fourth argument are not read. */
+    int32_t TargetPointOfProduct(int32_t code, int32_t unusedSecond, int32_t thirdValue, int32_t unusedFourth,
+                                 int32_t fifthValue);
+
     /* +0x00: vtable kVtableAddress (not a C++ vtable: the class has no virtual functions) */
     void *vtable;
     /* +0x04..+0x1B: fields of the base class (0x19801000), not named */
@@ -84,6 +93,9 @@ static_assert(offsetof(EcoSectorPlanner, childResult) == 0x40, "EcoSectorPlanner
 static_assert(offsetof(EcoSectorPlanner, unknownAt44) == 0x44, "EcoSectorPlanner::unknownAt44");
 
 /* Hook entry points (the original calling conventions). */
+void CC_THISCALL S4R_EcoSectorPlanner_FillRequiredCodes(EcoSectorPlanner *self, const void *record, int32_t *codes);
+int32_t CC_THISCALL S4R_EcoSectorPlanner_TargetPointOfProduct(EcoSectorPlanner *self, int32_t code, int32_t unusedSecond,
+                                                              int32_t thirdValue, int32_t unusedFourth, int32_t fifthValue);
 EcoSectorPlanner *CC_THISCALL S4R_EcoSectorPlanner_Construct(EcoSectorPlanner *self, EcoSectorContext *context, int32_t variant);
 void CC_THISCALL S4R_EcoSectorPlanner_ConfigureIndexPairs(EcoSectorPlanner *self, int32_t value);
 uint32_t CC_THISCALL S4R_EcoSectorPlanner_DestroyBody(EcoSectorPlanner *self);

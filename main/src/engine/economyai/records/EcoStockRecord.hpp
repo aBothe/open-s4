@@ -1,6 +1,6 @@
 /*
  * EcoStockRecord.hpp - a record of EconomyAI.dll with vtable 0x19816238 (constructor 0x198082C0, deleting destructor
- * 0x19808370, body 0x19808390, slots 2, 4, 5 ported; slot 3 0x19808450 not ported). Class and field names are guesses.
+ * 0x19808370, body 0x19808390, slots 2, 3, 4, 5 ported). Class and field names are guesses.
  * The base part is the one of vtable 0x198160D0 (base constructor 0x19802C90). No C++ virtual
  * functions: the table is the original's, and the hooks replace its entries.
  */
@@ -24,6 +24,8 @@ public:
     void DestructBody();
     /* 0x198083F0 (thiscall, ret 0; returns al): slot 2 */
     bool VerifyOwnerStock();
+    /* 0x19808450 (thiscall, ret 0; returns al): slot 3. See EcoStockRecord_Plan.cpp. */
+    bool PlanStock();
     /* 0x19808640 (thiscall, ret 0; returns al): slot 4 */
     bool AdvanceStock();
     /* 0x19808670 (thiscall, ret 0; returns al): slot 5 */
@@ -73,6 +75,7 @@ EcoStockRecord *CC_THISCALL S4R_EcoStockRecord_Construct(EcoStockRecord *self, v
 EcoStockRecord *CC_THISCALL S4R_EcoStockRecord_DeletingDestructor(EcoStockRecord *self, uint32_t flags);
 void CC_THISCALL S4R_EcoStockRecord_DestructBody(EcoStockRecord *self);
 bool CC_THISCALL S4R_EcoStockRecord_VerifyOwnerStock(EcoStockRecord *self);
+bool CC_THISCALL S4R_EcoStockRecord_PlanStock(EcoStockRecord *self);
 bool CC_THISCALL S4R_EcoStockRecord_AdvanceStock(EcoStockRecord *self);
 bool CC_THISCALL S4R_EcoStockRecord_IsOwnerAcceptingIdentifier(EcoStockRecord *self);
 

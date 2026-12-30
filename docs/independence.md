@@ -278,11 +278,11 @@ sources still take from the DLL: fixed addresses, the exe's import slots and man
 | VideoEngine | no (replaced) | 9 | 30 | 0 | 0 | 40 | 0 | 49 | 0 | 0 |
 | EventEngine | no (replaced) | 18 | 93 | 0 | 0 | 516 | 0 | 155 | 0 | 0 |
 | SoundEngine | no (replaced) | 28 | 221 | 151 | 0 | 672 | 0 | 578 | 29 | 0 |
-| BB_Support | yes | 26 | 141 | 92 | 58 | 3488 | 0 | 411 | 13 | 0 |
+| BB_Support | yes | 26 | 141 | 92 | 141 | 3488 | 0 | 411 | 13 | 0 |
 | MapAccess | no (replaced) | 12 | 150 | 0 | 0 | 5392 | 0 | 262 | 0 | 0 |
 | GuiEngine2 | no (replaced) | 34 | 135 | 0 | 0 | 28304 | 0 | 210 | 1 | 0 |
 | MapGenerator | no (replaced) | 3 | 89 | 0 | 0 | 32180 | 0 | 103 | 0 | 0 |
-| EconomyAI | yes | 1 | 839 | 384 | 510 | 9624 | 0 | 1544 | 1 | 0 |
+| EconomyAI | yes | 1 | 839 | 401 | 493 | 9624 | 0 | 1560 | 1 | 0 |
 | GfxEngine | yes | 86 | 323 | 286 | 64 | 531634 | 16976 | 326 | 81 | 0 |
 | S4_BBGCClient | yes | 1 | 427 | 0 | 427 | 36684 | 0 | 0 | 1 | 0 |
 | RTComp | yes | 0 | 359 | 0 | 359 | 11344 | 0 | 19 | 0 | 0 |

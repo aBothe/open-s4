@@ -296,5 +296,12 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 290 | 0x420600 | The store overwrites a row of the table and has no other effect; the result is always 0x50. | kept |
 | 291 | BB_Support.dll symbol path 0x180027AD | The `;` before the module directory is written one byte past the end of the old value, so the old NUL stays and the directory never becomes part of the symbol path variable. | kept |
 | 292 | Start-up value tables, 0x4EBE8A | The table of animal land kinds at 0x5DCEB0 is registered with 17 rows but holds 14; the last three are the first rows of the building table that follows it at 0x5DCF20 (`BUILDING_NO_BUILDING` and two more). | kept |
+| 293 | EconomyAI.dll demand record planning 0x19807FC0 | Cells are queued with the first required code on every pass of the loop over the codes. The result of a record lookup by kind 3 is used without a null check. | kept |
+| 294 | EconomyAI.dll goal slot update 0x19803670 | A wanted key without a slot record gives index 11, so the count goes to the second entry of the following five-slot array. | kept |
+| 295 | EconomyAI.dll goal slot request choice 0x19803B20 | One manager slot (15 or 16) is called a second time and the result is dropped; without a building id it passes 0. | kept |
+| 296 | EconomyAI.dll eligible building cleanup 0x198057F0 | The id list is not cleared between the three building codes, so ids of an earlier code are checked again. | kept |
+| 297 | EconomyAI.dll point average 0x1980F3B0 | The x and y of a pair are uninitialised until the lookup writes them, and a rejected pair still counts with the previous point. The rebuild starts them at 0. | kept |
+| 298 | EconomyAI.dll planner decision 0x198115A0 | Request kind 6 releases the candidates inside the scoring loop, so later passes work on emptied entries. | kept |
+| 299 | EconomyAI.dll planner decision 0x198115A0 | Request kind 10 makes a new result list on every pass and leaks the earlier ones, and leaks the score list when the record has no target list. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

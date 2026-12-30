@@ -39,6 +39,11 @@ public:
     int32_t CopyPathEntriesTo(uint8_t *output, int32_t firstOutputIndex);
     /* 0x19807F60 (thiscall, ret 0; returns al): slot 2 */
     bool VerifyOwnerIdentifier();
+    /* 0x19807FC0 (thiscall, ret 0; returns al, always 0): slot 3. See EcoDemandRecord_Plan.cpp. */
+    bool PlanDemand();
+    /* the six code slots at +0x4C..+0x63 that PlanDemand and EcoSectorPlanner::FillRequiredCodes use. The same bytes are named
+     * pathList and pathListSlotsRest for the path-list functions: the two readings conflict and are not resolved. */
+    int32_t *RequiredCodes() { return reinterpret_cast<int32_t *>(&pathList); }
     /* 0x19808230 (thiscall, ret 0; returns al): slot 4 */
     bool AdvanceState();
     /* 0x198082A0 (thiscall, ret 0; returns al): slot 5 */
@@ -99,6 +104,7 @@ EcoDemandRecord *CC_THISCALL S4R_EcoDemandRecord_Construct(EcoDemandRecord *self
 EcoDemandRecord *CC_THISCALL S4R_EcoDemandRecord_DeletingDestructor(EcoDemandRecord *self, uint32_t flags);
 void CC_THISCALL S4R_EcoDemandRecord_DestructBody(EcoDemandRecord *self);
 bool CC_THISCALL S4R_EcoDemandRecord_VerifyOwnerIdentifier(EcoDemandRecord *self);
+bool CC_THISCALL S4R_EcoDemandRecord_PlanDemand(EcoDemandRecord *self);
 bool CC_THISCALL S4R_EcoDemandRecord_AdvanceState(EcoDemandRecord *self);
 bool CC_THISCALL S4R_EcoDemandRecord_IsOwnerAcceptingIdentifier(EcoDemandRecord *self);
 void CC_THISCALL S4R_EcoDemandRecord_ClearPathList(EcoDemandRecord *self);

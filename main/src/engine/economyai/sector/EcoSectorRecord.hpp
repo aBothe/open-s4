@@ -73,6 +73,8 @@ public:
     /* +0x64: set when a flood fill (EcoSectorStorage::CollectRecordsWithinLimit) has collected this record's key2C; cleared by
      * EcoSectorStorage::ClearKind2Flags; the key54 search skips collected records. The name is a guess from those uses. */
     uint8_t isCollected;
+    /* +0x65: set by EcoGoalSlots::Update once the record has been counted as wanting its key (kind 2 records) */
+    uint8_t isCounted;
 
     /* the slots of the record's own table (the vptr is listNode.vtable) */
     IEcoSectorRecordSlots &Slots() { return *reinterpret_cast<IEcoSectorRecordSlots *>(this); }
@@ -124,6 +126,7 @@ static_assert(offsetof(EcoSectorRecord, packedPoint44) == 0x44, "EcoSectorRecord
 static_assert(offsetof(EcoSectorRecord, key54) == 0x54, "EcoSectorRecord::key54");
 static_assert(offsetof(EcoSectorRecord, key58) == 0x58, "EcoSectorRecord::key58");
 static_assert(offsetof(EcoSectorRecord, isCollected) == 0x64, "EcoSectorRecord::isCollected");
+static_assert(offsetof(EcoSectorRecord, isCounted) == 0x65, "EcoSectorRecord::isCounted");
 
 /* hook thunks of EcoSectorRecord (original calling convention, ret N as the listing) */
 bool CC_THISCALL S4R_EcoSectorRecord_ApplyEvaluatorAcceptance(EcoSectorRecord *self);

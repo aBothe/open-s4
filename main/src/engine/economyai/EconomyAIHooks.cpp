@@ -74,12 +74,12 @@
 #include "engine/economyai/support/EcoDoubleMinimum.hpp"
 #include "engine/economyai/sector/IAIEcoSectorAI.hpp"
 #include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
-#include "engine/economyai/planning/EcoGoalSlotsConstructor.hpp"
 #include "engine/economyai/planning/EcoCandidateSearch.hpp"
 #include "engine/economyai/sector/EcoStorageScoring.hpp"
 #include "engine/economyai/sector/EcoStorageUpdate.hpp"
 #include "engine/economyai/sector/EcoStoragePointScoring.hpp"
 #include "engine/economyai/sector/EcoPlannerActions.hpp"
+#include "engine/economyai/sector/EcoPlannerDecision.hpp"
 
 namespace engine::economyai {
 
@@ -470,6 +470,23 @@ const DllHook kHooks[] = {
     {0x198138A0, {0x51, 0x8B, 0x44, 0x24, 0x08}, reinterpret_cast<void *>(S4R_EcoPlannerActions_RateRequest), "EcoPlannerActions::RateRequest (0x198138A0)"},
     {0x19813D00, {0x64, 0xA1, 0x00, 0x00, 0x00}, reinterpret_cast<void *>(S4R_EcoPlannerActions_QueueRequestJob), "EcoPlannerActions::QueueRequestJob (0x19813D00)"},
     {0x198140D0, {0x8B, 0x44, 0x24, 0x08, 0x56}, reinterpret_cast<void *>(S4R_EcoPlannerActions_ScoreNode), "EcoPlannerActions::ScoreNode (0x198140D0)"},
+    {0x198032A0, {0x6A, 0xFF, 0x68, 0x88, 0x4F}, reinterpret_cast<void *>(S4R_EcoGoalSlots_Step), "EcoGoalSlots::Step (0x198032A0)"},
+    {0x19803670, {0x83, 0xEC, 0x08, 0x55, 0x56}, reinterpret_cast<void *>(S4R_EcoGoalSlots_Update), "EcoGoalSlots::Update (0x19803670)"},
+    {0x19803B20, {0x53, 0x55, 0x56, 0x8B, 0xF1}, reinterpret_cast<void *>(S4R_EcoGoalSlots_SelectRequest), "EcoGoalSlots::SelectRequest (0x19803B20)"},
+    {0x19805280, {0x83, 0xEC, 0x0C, 0x53, 0x55}, reinterpret_cast<void *>(S4R_EcoKindEightRecord_CheckShortage), "EcoKindEightRecord::CheckShortage (0x19805280)"},
+    {0x198053A0, {0x6A, 0xFF, 0x68, 0xEB, 0x50}, reinterpret_cast<void *>(S4R_EcoKindEightRecord_AddRequestedDemand), "EcoKindEightRecord::AddRequestedDemand (0x198053A0)"},
+    {0x19805480, {0x6A, 0xFF, 0x68, 0x0B, 0x51}, reinterpret_cast<void *>(S4R_EcoKindEightRecord_AdvanceState), "EcoKindEightRecord::AdvanceState (0x19805480)"},
+    {0x19805630, {0x6A, 0xFF, 0x68, 0x28, 0x51}, reinterpret_cast<void *>(S4R_EcoKindEightRecord_OrderFirstEligibleBuilding), "EcoKindEightRecord::OrderFirstEligibleBuilding (0x19805630)"},
+    {0x198057F0, {0x6A, 0xFF, 0x68, 0x48, 0x51}, reinterpret_cast<void *>(S4R_EcoKindEightRecord_ClearReadyFlagForWeakBuildings), "EcoKindEightRecord::ClearReadyFlagForWeakBuildings (0x198057F0)"},
+    {0x198047D0, {0x6A, 0xFF, 0x68, 0x54, 0x50}, reinterpret_cast<void *>(S4R_EcoGoalPlan_ConstructFromStorage), "EcoGoalPlan::ConstructFromStorage (0x198047D0)"},
+    {0x19805A90, {0x6A, 0xFF, 0x68, 0x8C, 0x51}, reinterpret_cast<void *>(S4R_EcoKindFourRecord_AddNextRecord), "EcoKindFourRecord::AddNextRecord (0x19805A90)"},
+    {0x19805E20, {0x6A, 0xFF, 0x68, 0xA8, 0x51}, reinterpret_cast<void *>(S4R_EcoKindFourRecord_StoreKeyTotal), "EcoKindFourRecord::StoreKeyTotal (0x19805E20)"},
+    {0x1980F3B0, {0x6A, 0xFF, 0x68, 0x0B, 0x58}, reinterpret_cast<void *>(S4R_EcoSectorStorage_AveragePointForCode), "EcoSectorStorage::AveragePointForCode (0x1980F3B0)"},
+    {0x19807FC0, {0x6A, 0xFF, 0x68, 0x86, 0x53}, reinterpret_cast<void *>(S4R_EcoDemandRecord_PlanDemand), "EcoDemandRecord::PlanDemand (0x19807FC0)"},
+    {0x19808450, {0x6A, 0xFF, 0x68, 0xDB, 0x53}, reinterpret_cast<void *>(S4R_EcoStockRecord_PlanStock), "EcoStockRecord::PlanStock (0x19808450)"},
+    {0x19813B00, {0x53, 0x56, 0x8B, 0x74, 0x24}, reinterpret_cast<void *>(S4R_EcoSectorPlanner_FillRequiredCodes), "EcoSectorPlanner::FillRequiredCodes (0x19813B00)"},
+    {0x19813BD0, {0x8B, 0x44, 0x24, 0x04, 0x56}, reinterpret_cast<void *>(S4R_EcoSectorPlanner_TargetPointOfProduct), "EcoSectorPlanner::TargetPointOfProduct (0x19813BD0)"},
+    {0x198115A0, {0x6A, 0xFF, 0x64, 0xA1, 0x00}, reinterpret_cast<void *>(S4R_EcoPlannerDecision_Decide), "EcoPlannerDecision::Decide (0x198115A0)"},
 };
 
 } /* namespace */

@@ -31,6 +31,12 @@ public:
      * false. Otherwise the countdown restarts at 5 and the answer is whether 0x19805DF0(key34) > 0x19805E20(key34). */
     bool TickCountdownAndCompare();
 
+    /* 0x19805A90 (thiscall, no arguments; ret 0; returns al): vtable 0x198161AC slot 3 (the name is a guess) */
+    bool AddNextRecord();
+
+    /* 0x19805E20 (thiscall, one argument that is not read; ret 4; returns eax): sets key2C to the total for key34 */
+    int32_t StoreKeyTotal(int32_t unusedArgument);
+
     /* 0x19805CD0 (thiscall, no arguments; ret 0; returns al): vtable 0x198161AC slot 5 (the name is a guess). Reads the kind 3
      * record of the owner (0x1980B8B0), then steps the state key30 (1 to 4) by value38 (1 or 2). The name of the state
      * machine is not known. The fallback when no step applies: value38 becomes 1 when the record of storedValue is missing. */
@@ -44,6 +50,8 @@ EcoKindFourRecord *CC_THISCALL S4R_EcoKindFourRecord_Construct(EcoKindFourRecord
 EcoKindFourRecord *CC_THISCALL S4R_EcoKindFourRecord_DeletingDestructor(EcoKindFourRecord *self, uint8_t flags);
 bool CC_THISCALL S4R_EcoKindFourRecord_TickCountdownAndCompare(EcoKindFourRecord *self);
 bool CC_THISCALL S4R_EcoKindFourRecord_AdvanceState(EcoKindFourRecord *self);
+bool CC_THISCALL S4R_EcoKindFourRecord_AddNextRecord(EcoKindFourRecord *self);
+int32_t CC_THISCALL S4R_EcoKindFourRecord_StoreKeyTotal(EcoKindFourRecord *self, int32_t unusedArgument);
 
 } /* namespace engine::economyai */
 
