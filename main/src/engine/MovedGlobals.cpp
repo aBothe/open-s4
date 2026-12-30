@@ -25,6 +25,13 @@ static const struct {
     size_t      size;
     const char *name;
 } kMovedRanges[] = {
+    {0x007B89B0u, 0x14u, "CFileSystem"},
+    {0x007D2088u, 0x14u, "CRandomMaps"},
+    {0x0081FE48u, 0x50u, "CFogging"},
+    {0x009A4160u, 0x10u, "DwordQuadAt9A4160"},
+    {0x00A32D10u, 0x1C8u, "CLibraryArchive"},
+    {0x00A325ACu, 4, "GlobalInitialisers error code"},
+    {0x00A325B0u, 0x64u, "SAppGlobals version string"},
     {0x00738A4Cu, 0x40000u, "CObjectList"},
     {0x0062A0B4u, 12, "CSettlers::LoadXml role percentages"},
     {0x0066177Cu, 4, "CameraView::triangleSize"},
