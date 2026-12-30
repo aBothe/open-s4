@@ -14,6 +14,22 @@ Terms used below:
 
 ## 1. Rebuilt code that no run has reached
 
+**Seen running on 2026-12-30** (build 10c7b790 with `-finstrument-functions`, under `routes.ps1`, `screens.ps1`,
+`paneltest.ps1`, seven seed maps and five saves; this says the function ran, not that each of its paths did): 0x401E30,
+0x4183D0, 0x42B3C0, 0x448110, 0x469EA0, 0x4742F0, 0x476FD0, 0x4B9B00, 0x4B9B20, 0x4D0EF0, 0x4D2690, 0x4E3290, 0x5085C0,
+0x51E410, 0x51E510, 0x51E9F0, 0x51EA00, 0x51ECA0, 0x51FB90, 0x5200B0, 0x538AF0, 0x561B70, 0x568700, 0x569260, 0x572E20,
+0x577ED0, 0x578140, 0x57A310, 0x59F300, 0x59F410. The items below that name them still stand where they are about a
+result being checked, not about the code running.
+
+**What each part needs:**
+
+| Part | One PC, scripted | Needs |
+|---|---|---|
+| 1.1 lobby and network | lobby screens, game settings, hosting without a joiner | a second machine (multiplayer) for joining and every handler of a received record; a Windows firewall answer from a person the first time a build hosts |
+| 1.2 dialogs and drawing | dialogs, building and statistics panels, random map parameter buttons, eco statistic, Add-On screens, shortcuts | MD2 and MD3 maps of another edition; a person to judge the reported CPU speed |
+| 1.3 map and tiling | maps with mushrooms and hives, a gardener save, a cart save | a person or a debugger to pause in the flood fill; 0x521270 has no caller |
+| 1.4 movement and roles | ship, catapult and vehicle orders | a person to judge the ship's viewpoint |
+
 Hooked or rebuilt, but the tests named here never reached it, or only a direct call from rebuilt code did. Each item says
 what would settle it. "Listing only" means it was compared with the disassembly by review, not run.
 
