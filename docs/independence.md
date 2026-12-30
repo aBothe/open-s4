@@ -62,6 +62,7 @@ The CD subdirectory string (empty in the GOG exe, "S4" in Gold+) and the build t
 - `RTComp.dll` is replaced by the logo compiler of the program; only GfxEngine and BB_Support are left.
 - `GfxEngine.dll` is not loaded any more; its cursors and bitmaps are read from the file, and `BB_Support.dll` is not loaded.
 - LAN test by the user (2026-12-30, commit 92521049): a game between two rebuilds and between the rebuild and the original exe both work.
+- LAN test by the user (2026-12-30, commit 58c84e84, UCRT only): passed, one side on the Windows 7 laptop.
 - Step 5: the DLL hook installer, the wipe test and their tools are removed (`kHooks` stays: it lists the rebuilt functions for the checks).
 - Step 6, strings: std::string and std::wstring are members of `msvc6::BasicString`, written after MSVCP60.DLL's listings (no difference from the DLL in 2.9 million random operations). msvcp60 imports 109 to 66; the streams are left.
 - Step 7, streams: the program's own `io::stream::TextReader` and `TextWriter`, `msvc6::ContainerLock` and the two string exceptions replace the rest of MSVCP60.DLL, which is not imported any more (no difference from the DLL's streams in 3.4 million read operations and 3.4 MB of written text).
