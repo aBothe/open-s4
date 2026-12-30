@@ -19,7 +19,12 @@
 namespace game::map {
 
 struct CFogging final : IFogging {
-    static CFogging *Current() { return reinterpret_cast<CFogging *>(0x0081FE48u); } /* the pointer at 0x66063C */
+    /* the game's one object (the pointer at 0x66063C of the exe); zero until the startup list constructs it */
+    static CFogging *Current()
+    {
+        alignas(8) static uint8_t storage[0x50];
+        return reinterpret_cast<CFogging *>(storage);
+    }
     /* the base dword of the heap block key (HeapBlockKeyOk, SetLifted); the name is a guess from those uses */
     static uint32_t &HeapBlockBase() { return reinterpret_cast<uint32_t &>(::game::PlayerTeams::State().setPlayerCount); }
     /* the count of the spread entries at 0x66E5D6 (Spread, ClearSectorLevels); the name is a guess */
@@ -179,6 +184,7 @@ static_assert(offsetof(CFogging, sectorRow3C) == 0x3C, "CFogging::sectorRow3C");
 static_assert(offsetof(CFogging, revealList) == 0x44, "CFogging::revealList");
 static_assert(offsetof(CFogging, revealCount) == 0x48, "CFogging::revealCount");
 static_assert(sizeof(IFogging) == 0x04, "IFogging: the vptr only");
+static_assert(sizeof(CFogging) == 0x50, "the storage of CFogging::Current()");
 }
 
 void CC_THISCALL S4R_CFogging_Reset(game::map::CFogging *self);

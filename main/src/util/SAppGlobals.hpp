@@ -21,7 +21,7 @@ struct SAppGlobals {
     static unsigned &VersionBuild() { static unsigned value{}; return value; } /* 0xA3269C */
     static DWORD &FileVersionMS() { static DWORD value{}; return value; } /* 0xA326B0: dwFileVersionMS of the executable */
     static DWORD &FileVersionLS() { static DWORD value{}; return value; } /* 0xA326B4: dwFileVersionLS of the executable */
-    static char *VersionString() { return reinterpret_cast<char *>(0x00A325B0u); }  /* char[100] */
+    static char *VersionString() { static char values[100]{}; return values; } /* 0xA325B0: char[100] */
     static char *SerialNumber() { static char values[100]{}; return values; } /* 0xA32618: char[100], HKLM ...\Settlers4\SerialNumber */
     static char *BuildDate() { static char values[16]{}; return values; } /* 0xA32680: char[16], "MMDDhhmm" from PE timestamp */
 

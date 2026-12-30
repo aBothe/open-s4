@@ -7,7 +7,7 @@
  * 13 (0x4F2C20, resolve a map name), 14 (0x4F2F30), 15 (0x4F2F40) and 16 (0x4F1D80, scalar deleting destructor).
  * The slots 5, 7, 9, 11 and 12 are stdcall in the exe and do not read this; as virtuals they are thiscall methods that ignore it.
  * Their bodies are the static members with the Text / Code suffix, which the stdcall hook thunks call as well.
- * The object is constructed in place at its fixed address (0x7D2088) by the startup thunk. The fields are named after their use;
+ * The game's one object (0x7D2088 in the exe, Instance() here) is constructed in place by the startup thunk. The fields are named after their use;
  * their meaning is not fully known yet (the names are guesses).
  */
 #ifndef S4R_CRANDOMMAPS_HPP
@@ -43,6 +43,13 @@ public:
     /* 0x4F1D60 (thiscall, no arguments; the static initializer, the startup thunk S4R_CRandomMaps_InitializeFields, constructs
      * the object in place): the vtable, isInitialized 0, mapGeneratorHost, previewBuffer and mapFile 0. */
     CRandomMaps();
+
+    /* the game's one object; zero until the startup list constructs it */
+    static CRandomMaps *Instance()
+    {
+        alignas(CRandomMaps) static uint8_t storage[sizeof(CRandomMaps)];
+        return reinterpret_cast<CRandomMaps *>(storage);
+    }
 
     /* ---- the virtual slots, in the exe's slot order ---- */
 

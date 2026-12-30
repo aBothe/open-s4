@@ -2,6 +2,7 @@
 #include "s4.h"
 #include "game/CCDDrive.hpp"
 #include "io/CFileSystem.hpp"
+#include "engine/ExeFile.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_msvcp.h"
@@ -14,15 +15,14 @@ constexpr const char *kCdFileNames[S4R_CCDDRIVE_NAME_COUNT] = {
     "s4x4cd1.dat",
 };
 }
-/* the directory between drive and name (0x5DA928) */
-#define S4R_CCDDRIVE_SUBDIR ((const char *)0x005DA928u)
-
 namespace {
 /* 2.50.1516 exists with two CD searches, which differ in 26 bytes: the exe with a CD check (the patched disc editions) has the
  * directory "S4" and the path formats with a colon, the exe without (GOG) an empty directory and no colon. The rebuild behaves as
  * the running exe does. */
-bool HasCdCheck() { return S4R_CCDDRIVE_SUBDIR[0] != '\0'; }
+bool HasCdCheck() { return engine::ExeFile::CdDirectory()[0] != '\0'; }
 } // namespace
+
+static_assert(sizeof(CCDDrive) == 0x14, "the storage of io::CFileSystem::Current()");
 
 /* 0x4DFDA0 (thiscall, no arguments, ret 0; this comes back in eax): zeroes the cache at +4 and the letter bytes at +8 (the vptr
  * is stored by the compiler) */
@@ -231,7 +231,7 @@ bool CCDDrive::FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t fl
             if (searched[(uint8_t)letter] != 0)
                 continue;
             searched[(uint8_t)letter] = 1;
-            wsprintfA(path, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, S4R_CCDDRIVE_SUBDIR, name);
+            wsprintfA(path, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, engine::ExeFile::CdDirectory(), name);
             BBSupportTracePrint(1, path);
             if (FileExists(path))
                 goto foundLetter;
@@ -280,9 +280,9 @@ dotPath:
 
 letterText:
     if ((flags & 0x20000) == 0)
-        wsprintfA(text, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, S4R_CCDDRIVE_SUBDIR, name);
+        wsprintfA(text, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, engine::ExeFile::CdDirectory(), name);
     else
-        wsprintfA(text, HasCdCheck() ? "%c:\\%s\\" : "%c\\%s\\", (int)letter, S4R_CCDDRIVE_SUBDIR);
+        wsprintfA(text, HasCdCheck() ? "%c:\\%s\\" : "%c\\%s\\", (int)letter, engine::ExeFile::CdDirectory());
 
 storeText:
     BBSupportTracePrint(1, text);

@@ -621,7 +621,7 @@ static void CC_CDECL Destroy_004F0A50()
 
 static void CC_CDECL Destroy_004F2F90()
 {
-    startup::CallThis(S4R_CRandomMaps_SetVtableAndReleaseOwned, 0x007D2088u);
+    startup::CallThis(S4R_CRandomMaps_SetVtableAndReleaseOwned, reinterpret_cast<uintptr_t>(CRandomMaps::Instance()));
 }
 
 static void CC_CDECL Destroy_005042B0()
@@ -961,7 +961,7 @@ static void CC_CDECL Destroy_00515B60()
 
 static void CC_CDECL Destroy_0051A240()
 {
-    startup::CallThis(S4R_CFogging_Destruct, 0x0081FE48u);
+    startup::CallThis(S4R_CFogging_Destruct, reinterpret_cast<uintptr_t>(game::map::CFogging::Current()));
 }
 
 static void CC_CDECL Destroy_005261A0()
@@ -981,7 +981,7 @@ static void CC_CDECL Destroy_00535A40()
 
 static void CC_CDECL Destroy_0059BC30()
 {
-    startup::CallThis(io::archive::S4R_CLibraryArchive_CloseAll, 0x00A32D10u);
+    startup::CallThis(io::archive::S4R_CLibraryArchive_CloseAll, reinterpret_cast<uintptr_t>(&io::archive::CLibraryArchive::Instance()));
 }
 
 static void RunStaticInitialisers()
@@ -1481,7 +1481,7 @@ static void RunStaticInitialisers()
     msvc6::AtExit(S4R_StaticString_4DD010);
     S4R_StaticStringInit_4DE410();
     msvc6::AtExit(Destroy_004DE570);
-    startup::CallThis(S4R_CCDDrive_ctor, 0x007B89B0u);
+    startup::CallThis(S4R_CCDDrive_ctor, reinterpret_cast<uintptr_t>(io::CFileSystem::Current()));
     S4R_ConfigVarInit_167();
     game::info::CInstallationInfo::ConstructInstance();
     S4R_CClipboard_ConstructInstance();
@@ -1564,7 +1564,7 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_004F0EF0);
     startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::CPlayerManager::Instance().gameData), 144, 9, (void *)&S4R_CPlayerGameData_Construct, (void *)&S4R_CPlayerGameData_FreeSlotList);
     msvc6::AtExit(Destroy_004F1010);
-    startup::CallThis(S4R_CRandomMaps_InitializeFields, 0x007D2088u);
+    startup::CallThis(S4R_CRandomMaps_InitializeFields, reinterpret_cast<uintptr_t>(CRandomMaps::Instance()));
     msvc6::AtExit(Destroy_004F2F90);
     S4R_CRegistry_SetVtableOnly();
     S4R_ConfigVarInit_198();
@@ -1723,14 +1723,14 @@ static void RunStaticInitialisers()
     S4R_CAStar64Catapult_Construct();
     S4R_CAStar64Ship_Construct();
     S4R_CAStar64_ResetOpen_5194A0();
-    startup::CallThis(S4R_CFogging_ctor, 0x0081FE48u);
+    startup::CallThis(S4R_CFogging_ctor, reinterpret_cast<uintptr_t>(game::map::CFogging::Current()));
     msvc6::AtExit(Destroy_0051A240);
     S4R_CTiling_SetVtableOnly();
     S4R_CTiling_ResetBlockTable(reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(game::map::CTilingState::Instance().sectorSlots)));
     S4R_CTilingBlock_ClearLists();
     S4R_TileWalkQueue_ResetInstance();
-    startup::CallThis(S4R_DwordQuadAt9A4160_Clear, 0x009A4160u);
-    S4R_ShipRegistry_IncCounter(0x00A094B4);
+    startup::CallThis(S4R_DwordQuadAt9A4160_Clear, reinterpret_cast<uintptr_t>(&game::unnamed::DwordQuadAt9A4160::Instance()));
+    S4R_ShipRegistry_IncCounter(0);
     msvc6::AtExit(Destroy_005261A0);
     S4R_TextScrollerInit_52FB30();
     S4R_CStateAOCampaignViking_InitScroller();
@@ -1767,14 +1767,14 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_217();
     S4R_ConfigVarInit_218();
     S4R_NoCdFndInit_581BE0();
-    GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(&game::COwnedObjectList::NoneToken())) = 0xA32AC8u;
+    GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(&game::COwnedObjectList::NoneToken())) = game::TypeTokens::Canonical();
     /* 0058E3B0: dropped, a static object of the old XML parser */
     /* 0058E4D0: dropped, a static object of the old XML parser */
     /* 0058E5F0: dropped, a static object of the old XML parser */
     /* 0058E760: dropped, a static object of the old XML parser */
     /* 0058E940: dropped, a static object of the old XML parser */
     /* 00590FD0: dropped, a static object of the old XML parser */
-    startup::CallThis(io::archive::S4R_CLibraryArchive_Init, 0x00A32D10u, 4);
+    startup::CallThis(io::archive::S4R_CLibraryArchive_Init, reinterpret_cast<uintptr_t>(&io::archive::CLibraryArchive::Instance()), 4);
     msvc6::AtExit(Destroy_0059BC30);
     S4R_Crc32_InitTable();
     Initialise_0059EBF0();

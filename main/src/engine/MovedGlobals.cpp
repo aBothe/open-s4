@@ -15,7 +15,6 @@ static const struct {
     {reinterpret_cast<const void *>(0x00805E28u), 4, "CAIResourceMap::StepCount"},
     {reinterpret_cast<const void *>(0x00805E2Cu), 4, "CAIResourceMap::CachedThreshold"},
     {reinterpret_cast<const void *>(0x00869D40u), 4, "SpareWordPoolDword"},
-    {reinterpret_cast<const void *>(0x009F8CACu), 4, "WalkTables::CellResetPending"},
 };
 
 /* whole structures: too large for a watchpoint, so their old places are filled and compared. A stray read gets the fill
@@ -171,7 +170,6 @@ static const struct {
     {0x00A326DCu, 0x34u, "application globals"},
     {0x00794B88u, 0xCu, "input processor statics"},
     {0x00794C18u, 0x1u, "input processor statics"},
-    {0x00794C20u, 0x2E0u, "input processor statics"},
     {0x00794F00u, 0x19u, "input processor statics"},
     {0x00794F20u, 0x2Cu, "input processor statics"},
     {0x00794F58u, 0x8u, "input processor statics"},

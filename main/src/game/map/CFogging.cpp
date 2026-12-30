@@ -635,7 +635,7 @@ CFogging *CFogging::Construct(void *storage)
 
 CFogging::CFogging()
 {
-    byte40 = (uint8_t)((reinterpret_cast<uintptr_t>(this) >> 24) & 0xFF);
+    byte40 = 0; /* the original stores the high byte of this: 0 for its static object */
 
     FogRevealNode *head = util::NewBytes<FogRevealNode>(sizeof(FogRevealNode));
     head->next = head;

@@ -861,6 +861,13 @@ void S4R_Log(const char *fmt, ...)
 #include "game/MiniMapPaletteState.hpp"
 #include "game/LobbyScreenState.hpp"
 #include "game/map/LandscapeState.hpp"
+#include "CRandomMaps.hpp"
+#include "engine/ExeFile.hpp"
+#include "game/TypeTokens.hpp"
+#include "game/map/CFogging.hpp"
+#include "game/unnamed/DwordQuadAt9A4160.hpp"
+#include "io/CFileSystem.hpp"
+#include "io/archive/CLibraryArchive.hpp"
 #include "startup/InitialiserList.inc"
 
 /* 0x5B063A, the exe's entry point (the C runtime's WinMainCRTStartup): what it does before and after WinMain, with the
@@ -7936,11 +7943,10 @@ static const hooks::Hook kHooks[] = {
 
 static bool IsExpectedGameBuild()
 {
-    BYTE             *base = (BYTE *)GetModuleHandleA(NULL);
-    IMAGE_DOS_HEADER *dos  = (IMAGE_DOS_HEADER *)base;
-    IMAGE_NT_HEADERS *nt   = (IMAGE_NT_HEADERS *)(base + dos->e_lfanew);
-    /* V2.50.1516 by its TimeDateStamp: the engine code of an other build would not match the hooks */
-    if (base != (BYTE *)0x400000 || nt->FileHeader.TimeDateStamp != 0x3F8BE5BB)
+    BYTE *base = (BYTE *)GetModuleHandleA(NULL);
+    /* V2.50.1516 by the TimeDateStamp of the exe's file: the engine code of an other build would not match the hooks. The same
+       call reads the CD directory (game/CCDDrive.cpp): without the file, no hooks. */
+    if (base != (BYTE *)0x400000 || !engine::ExeFile::Load() || engine::ExeFile::TimeDateStamp() != 0x3F8BE5BB)
         return false;
     for (size_t i = 0; i < HOOK_COUNT; i++)
         if (memcmp((void *)kHooks[i].original, kHooks[i].expected, 5) != 0) {

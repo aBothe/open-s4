@@ -13,6 +13,9 @@ struct DwordQuadAt9A4160 {
     uint32_t third;
     uint32_t fourth;
 
+    /* the game's one object (0x9A4160 in the exe) */
+    static DwordQuadAt9A4160 &Instance() { static DwordQuadAt9A4160 value; return value; }
+
     /* 0x523730 (thiscall, no arguments; ret 0): clears the four dwords */
     void Clear();
 };

@@ -34,7 +34,7 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 | data addresses only passed around | 1165 | 1162 | 1152 | 29 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1 |
 | import slots | 410 | 410 | 408 | 63 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 254 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 238 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
 | msvcrt.dll imports (step 7) | not counted | not counted | not counted | 70 |
 | msvcp60.dll imports (step 7) | not counted | not counted | not counted | 109 |

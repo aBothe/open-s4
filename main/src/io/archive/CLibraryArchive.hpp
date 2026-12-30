@@ -79,9 +79,13 @@ struct SArchiveLib {
 
 class CLibraryArchive {
 public:
-    /* the game.lib / gfx.lib archive, a singleton object at 0x00A32D10: the original passes the address as this
-       (mov ecx, 0xA32D10), so the object lives there and is not a pointer variable */
-    static CLibraryArchive &Instance() { return *reinterpret_cast<CLibraryArchive *>(0x00A32D10u); }
+    /* the game.lib / gfx.lib archive, a singleton object (0x00A32D10 in the exe, 0x1C8 bytes): the original passes the address
+       as this (mov ecx, 0xA32D10), so it is an object and not a pointer variable; zero until the startup list initialises it */
+    static CLibraryArchive &Instance()
+    {
+        alignas(8) static uint8_t storage[0x1C8];
+        return *reinterpret_cast<CLibraryArchive *>(storage);
+    }
     /* 0x59cf60: mounts a library (its file table: directories and files); returns 1, or 6 / 7 on failure */
     int Mount(const char *name, uint32_t unused);
     /* 0x59d820: the directory of that name (added when it is new) */
@@ -186,6 +190,7 @@ public:
     io::archive::SArchiveDir *dirs;     /* +0x1C0 */
     uint32_t dirFlags;     /* +0x1C4: bit 0 = directories sorted */
 };
+static_assert(sizeof(CLibraryArchive) == 0x1C8, "the storage of CLibraryArchive::Instance()");
 
 /* hook entry points (thiscall, the object in ECX) */
 int CC_THISCALL S4R_CLibraryArchive_Mount(io::archive::CLibraryArchive *self, const char *name, uint32_t unused);

@@ -35,7 +35,8 @@ LEFTOVER_ARGUMENT = re.compile(r"S4R_(StaticStringInit_(?!4D6280|4DCF20|4DE410|4
 # these ignore the object the stub loads into ecx
 WITHOUT_THIS = {"S4R_ClearFlagByteAt6E4F74_420960", "S4R_ShipRegistry_DecCounter"}
 # these are declared __fastcall, so the object is their first parameter
-FASTCALL = {"S4R_ShipRegistry_IncCounter": "0x%08X", "S4R_CTiling_ResetBlockTable": "reinterpret_cast<void *>(0x%08Xu)"}
+# IncCounter only hands its argument back, which the list does not read: 0, not the address of the exe's object
+FASTCALL = {"S4R_ShipRegistry_IncCounter": "0", "S4R_CTiling_ResetBlockTable": "reinterpret_cast<void *>(0x%08Xu)"}
 
 # Constructor stubs left out, with their destructors: the static objects of the old XML parser. The parser is replaced
 # (tools/excluded.txt); what still reads their addresses only compares them.
@@ -202,7 +203,7 @@ def translate(instructions):
             elif "ecx" in registers and function in WITHOUT_THIS:
                 statements.append("%s();" % function)
             elif "ecx" in registers and function in FASTCALL:
-                statements.append("%s(%s);" % (function, FASTCALL[function] % registers["ecx"]))
+                statements.append("%s(%s);" % (function, FASTCALL[function].replace("%08X", "%08X" % registers["ecx"])))
             elif "ecx" in registers:
                 this = "0x%08Xu" % registers["ecx"]
                 statements.append("startup::CallThis(%s);" % ", ".join([function, this] + arguments))
@@ -580,6 +581,13 @@ MOVED[0x72E144] = "reinterpret_cast<uintptr_t>(&game::roles::SettlerTables::Inst
 MOVED[0x72E148] = "reinterpret_cast<uintptr_t>(game::roles::SettlerTables::Instance().entries)"
 MOVED[0x731EF8] = "reinterpret_cast<uintptr_t>(&game::simulation::OwnerTables::Instance())"
 MOVED[0xA32A60] = "reinterpret_cast<uintptr_t>(&game::COwnedObjectList::NoneToken())"
+MOVED[0x7B89B0] = "reinterpret_cast<uintptr_t>(io::CFileSystem::Current())"
+MOVED[0x7D2088] = "reinterpret_cast<uintptr_t>(CRandomMaps::Instance())"
+MOVED[0x81FE48] = "reinterpret_cast<uintptr_t>(game::map::CFogging::Current())"
+MOVED[0x9A4160] = "reinterpret_cast<uintptr_t>(&game::unnamed::DwordQuadAt9A4160::Instance())"
+MOVED[0xA32D10] = "reinterpret_cast<uintptr_t>(&io::archive::CLibraryArchive::Instance())"
+# a value stored, not an address written to: the token of the old XML parser's static object 0xA32AC8
+calls = [statement.replace("= 0xA32AC8u;", "= game::TypeTokens::Canonical();") for statement in calls]
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

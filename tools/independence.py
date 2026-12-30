@@ -56,6 +56,19 @@ EXCLUDED = {
     0x00600018: "bit mask: clang's bt test of a switch in CGuiEventHandler::MenuMessage",
     0x00642574: "the text \"t%d\", the tail of a format string (CTextManager::Construct)",
     0x0064640B: "a number of the Lua sources (lobject.c, table sizes)",
+    0x005C0737: "end of the exe's .text: only a bound (the wipe test, the stack words in the crash log); nothing there is read",
+    0x00700000: "bit flags (CWarriorBehavior::Init; the ring scans of CCatapult and CWarShip pass them)",
+    0x00706D61: "the text \"amp\" as an immediate (AdvXMLParser::FillMap)",
+    0x007A11FF: "number: 8000000 - 1, the least video memory (HardwareProbe::Run)",
+    0x007D0080: "two 16-bit node fields, 0x80 and 0x7D, of libc++abi's fallback heap",
+    0x007FFE00: "bit mask of metadata types (dr_wav in miniaudio)",
+    0x007FFFFF: "the largest 24-bit sample, float mantissa mask (miniaudio, runtime library)",
+    0x00800011: "bit mask: clang's bt test of a switch (Lua llex.c, read_name)",
+    0x00800013: "bit mask: clang's bt test of the white space characters (AdvXMLParser::NormalizeWhiteSpaces)",
+    0x00801007: "bit mask: clang's bt test of a switch over tokens (Lua lparser.c)",
+    0x009502F9: "number: 10000000000 >> 10 (libc++ to_chars)",
+    0x0098967F: "number: 10000000 - 1 (libc++ to_chars)",
+    0x00989680: "number: 10000000 (libc++ to_chars powers of ten; the key counter of gfxengine Lists::Pieces)",
 }
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
