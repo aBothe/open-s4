@@ -26,7 +26,7 @@ static_assert(offsetof(CKeyValueText, text) == 0, "CKeyValueText::text is at +0x
 
 } // namespace util
 
-/* Hook thunks of the two functions above (the hook table in dllmain.cpp). */
+/* Hook thunks of the two functions above (the hook table in GameStart.cpp). */
 const char *CC_THISCALL S4R_CKeyValueText_Find(util::CKeyValueText *self, const char *key);
 int32_t CC_THISCALL S4R_CKeyValueText_ParseInt(util::CKeyValueText *self, const char *key, int32_t fallback);
 

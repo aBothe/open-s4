@@ -1,4 +1,4 @@
-# usage: python -I tools\test\emu\gfx_diff.py [GfxEngine.dll] [build\S4Rebuild.dll] [-n iterations] [-j workers] [-v] [0x18C..... ...]
+# usage: python -I tools\test\emu\gfx_diff.py [GfxEngine.dll] [build\S4Rebuild.exe] [-n iterations] [-j workers] [-v] [0x18C..... ...]
 # Differential test of the GfxEngine.dll hooks in a CPU emulator (no game is started; needs pefile, capstone, unicorn).
 # Every kGfxHooks entry runs twice per iteration from the same random state: the original code and the rebuilt trampoline.
 # All calls out of the function (GfxEngine helpers, imports) are stubs that record their arguments. Compared: the bytes of
@@ -30,7 +30,7 @@ if '-j' in argv:
 ONLY = {int(a, 16) for a in argv if a.lower().startswith('0x')}
 paths = [a for a in argv if not a.lower().startswith('0x')]
 GFX = paths[0] if paths else os.path.join(repo, '..', '..', 'GfxEngine.dll')
-DLL = paths[1] if len(paths) > 1 else os.path.join(repo, 'build', 'S4Rebuild.dll')
+DLL = paths[1] if len(paths) > 1 else os.path.join(repo, 'build', 'S4Rebuild.exe')
 
 gfx, dll = pefile.PE(GFX), pefile.PE(DLL)
 gimg, dimg = bytes(gfx.get_memory_mapped_image()), bytes(dll.get_memory_mapped_image())

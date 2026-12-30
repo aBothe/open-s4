@@ -19,7 +19,7 @@ namespace animals {
 class CAnimalManager {
 public:
     static CAnimalManager &Instance() { return s_instance; }
-    static CAnimalManager s_instance; /* 0x68CDB8 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static CAnimalManager s_instance; /* 0x68CDB8 in the exe; a variable of the rebuild now */
     /* the map level table at 0x86ADBC: a byte per cell (64 wide in the view spawns); above 100 takes a view spawn */
     static uint8_t *MapLevel() { return ::game::map::CTilingState::Instance().BlockLevels(); }
     /* 0x68C9A4: the animal kinds, 0x28 bytes each (count at +0x10, limit at +0x18) */

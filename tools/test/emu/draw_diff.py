@@ -1,4 +1,4 @@
-# usage: python -I tools\test\emu\draw_diff.py [S4_Main.exe] [build\S4Rebuild.dll] [-j workers]
+# usage: python -I tools\test\emu\draw_diff.py [S4_Main.exe] [build\S4Rebuild.exe] [-j workers]
 # Differential test of the StepAndDraw methods (virtual slot 5 of the map objects and of the building roles) and of the
 # settler's draw record (CSettler slot 5) in a CPU
 # emulator (no game is started; needs pefile and unicorn). Each runs on fake objects, once as the original and once with

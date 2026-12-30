@@ -2,9 +2,9 @@
 
 ## Game versions
 
-The rebuild supports 2.50.1516 only, told by the exe's time stamp; any other exe gets no hooks. The GOG exe and the
+The rebuild supports 2.50.1516 only, told by the exe's time stamp; with any other exe the game does not start. The GOG exe and the
 patched German Gold+ exe are both 2.50.1516 and differ only in the CD check (`game/CCDDrive.cpp` follows the exe it
-runs in). Exe addresses are compiled in as they are.
+reads). Exe addresses are compiled in as they are.
 
 Support for the unpatched Gold+ exe (2.50.1508), with address tables resolved when the DLL loaded, was removed on
 2026-12-28; the git history has it.
@@ -20,8 +20,8 @@ Support for the unpatched Gold+ exe (2.50.1508), with address tables resolved wh
 
 ## What is still taken from the exe (step 0)
 
-`python -I tools/independence.py <S4_Main.exe>` counts it in the built DLL: every distinct address of the exe that an
-instruction or a data word of the DLL holds (the hook table and the wipe tables left out; the rules are in the script's
+`python -I tools/independence.py <S4_Main.exe>` counts it in the built `S4Rebuild.exe`: every distinct address of
+S4_Main.exe that an instruction or a data word holds (the hook table and the wipe tables left out; the rules are in the script's
 header). `--list <category>` prints the addresses with their source files, `--check` fails when a figure is above
 `tools/independence_baseline.json`, `--update` lowers the baseline. Each step runs `--update` and records its figures here.
 
@@ -33,8 +33,8 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 | data addresses only read | 445 | 442 | 440 | 0 |
 | data addresses only passed around | 1165 | 1162 | 1152 | 0 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 0 |
-| import slots | 410 | 410 | 408 | 63 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 238 |
+| import slots | 410 | 410 | 408 | 0 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 234 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
 | msvcrt.dll imports (step 7) | not counted | not counted | not counted | 70 |
 | msvcp60.dll imports (step 7) | not counted | not counted | not counted | 109 |
@@ -59,9 +59,8 @@ The wipe test only shows what a route runs. Step 2 ended with 29 calls into unre
 took (`selection.ps1` later reached two). All are replaced: VC6 container instances by the `msvc6` templates, the rest
 by ports. `independence.py` counts the function entries the sources name that have no hook (`--list unhooked`).
 
-No address or constant of the exe is left in the DLL. The CD subdirectory string (empty in the GOG exe, "S4" in Gold+)
-and the build time stamp are read from the exe file (`engine::ExeFile`). The import slots are exe slots the DLL writes so
-that exe code reaches the replacements; they go with the own executable.
+No address or constant of the exe is left in the program. The CD subdirectory string (empty in the GOG exe, "S4" in Gold+)
+and the build time stamp are read from the exe file (`engine::ExeFile`).
 The cast targets are `game::simulation::CastTarget` (no type descriptor of the exe), and the five exception types are
 thrown with `throw` (no throw descriptor of the exe).
 
@@ -73,30 +72,27 @@ thrown with `throw` (no throw descriptor of the exe).
 3. Globals into our variables, one whole structure at a time.
 4. Real C++ classes with `virtual` methods, one hierarchy at a time.
 5. Constants in the code, tables and strings included (copied from the exe).
-6. S4Rebuild.exe with its own entry point, which never maps S4_Main.exe as executable.
+6. S4Rebuild.exe is the game's process and never maps S4_Main.exe as a program (done).
 7. Our binaries use the UCRT only, linked dynamically: no import of msvcrt.dll or msvcp60.dll (minimum Windows 7 with
    KB2999226 or Windows 10). Done after the engine DLLs, as far as they share memory or strings with us.
-   The two counts include the slots of the exe's import table that the DLL uses.
 
 The 219 integer configuration variables are `config::ConfigVariables`, indexed by `ConfigVariable` (`<section>_<key>`).
 The 35 supply priority variables are `SupplyPriorityVars` in the same
-way. The variables of the in-game dialogs (`0xA17A94` to `0xA18276`, `0xA30C90` to `0xA30E38`) are `game::InGameDialogState`. The tiling variables and the tile record table (`0x8327A4` to `0x9A4148`), with the `CTiling` object among them, are `game::map::CTilingState`. The minimap palette (`0x7D1404` to `0x7D19A0`, with its three config variables) is `game::MiniMapPaletteState`; the two sync trace rings in front of it are static members of `util::CTraceRing`. The campaign screen variables (`0x7B441C` to `0x7B4594`) belong to their accessors. The lobby, connect, load-menu and map screen variables (`0x7B75C0` to `0x7B872C`) are `game::LobbyScreenState`: the summary record at `0x7B7618` and static string objects span them, so they keep the exe's layout. The engine and manager pointers (`0x9E0` to `0xA3F` above `0xA32000`) belong to their accessors. The map grids and stride tables (`0x681CE8` to `0x6829B0`) are `game::map::LandscapeState`. `CSettlers::PlaceOrder` walks a `.rdata` table up to `0x681F6D` in the original (an overrun, kept), which would now read the old, unused place. The state list, the state handler flags and the render configuration (`0x7B8E6C` to `0x7B93EB`) are statics of their accessors. The application globals, command line, game type pointer and the graphics manager's scalars (`0xA32618` to `0xA32710`) are statics of their accessors. The input processor's scalars, the cursor marker record (`0x794C20` to `0x794F00`, which the constructor clears as a whole), the international trader's table and the game logic's start-up timer are ours. The 50 `TStaticConfigIntArray` objects of the section `MAGIC` (`0x794F60` to `0x795920`) are static storage of `PresentConfigs` and `SpellConfigs`. The system information block (`util::SystemInformationBlock`), the OS names, the add-on pointers and several single-pointer objects (`0x7B89EC` to `0x7B8B74`) are ours. The player name, AI names, URL strings and campaign progress words (`0x7B8B88` to `0x7B8E60`) are statics of `CConfigManager` and `CStateCampaign3X3`. The trace-line strings and the bug report's file name (`0x7B8E78` to `0x7B8EC0`) are ours. The 53 `CAIConfigInt` objects and their once-guard bytes are ours; the AI reads their values as `CAIConfigInt::...Var().m_value`. The player team tables (`0x8076C8` to `0x8079D8`) are `game::PlayerTeamState`. The AI resource map (`0x7DA8D8` to `0x805EC4`, with the map sector table) is `game::ai::CAIResourceMapState`; its watched ranges leave out the words and configuration variables inside it that had already moved, which `MovedGlobals::Check` must not read. The network variables (`0xA31C10` to `0xA3259C`: the Winsock procedure pointers, the send record and address, the select set) are `game::net::WinsockState`. No test route reaches them; a LAN game was created by hand on top of the routes (multiplayer, two computers, search host, create). The main menu's button table (`0xA158A8`, 12 positions for 16 add-on combinations) and the combination are `CStateMainMenu`'s statics. The refresh flags of the panels (`0xA094CC` to `0xA0950B`), the ship registry's words and the ship word pointer of the landscape are statics of their owners. The variables of the two path searches (`0x81F9E8` to `0x81FE44`) are `game::astar::PathSearchState`, one block because the tile search reads a table through a pointer that can point at its own mode slot. The walker influence table (`0x81FEA4` to `0x8327A4`) is `CWalkingCells::Words()`; the 0x480 bytes before the table stay in front of it, because `Add` does not test y. The add-on screens' render flags and times, their two tables of file name formats and the briefing's four strings (`StaticStringsAt7B43D8::Instance()`) are ours; two values the sources named as globals are the third string's pointer and length. The game settings pointer, the selection rectangle, the save list object and its table of 1000 entries are ours; the lobby's event 0x18 carries the address of our pointer. `tools/checkdatapointers.py` lists the pointers in the exe's data that still refer to a moved global. Run it after every move: two earlier moves left the pointer tables at `0x5D78A0` to `0x5D79C8` reading empty memory (spell tables, statistic weights, shot cost), which no test route saw; those tables are now `config::MagicConfigTables`. The AI's integer settings, player slots, shaman, task force list, watch towers and scripting object are ours; `ScriptNamedRange` and the slot defaults no longer follow the exe's column table to the objects (`CAIPlayerSlotTable::ColumnObject`). The window path search (open list, cell records, ship search object) is `game::astar::WindowSearchState`. The AI manager, its tick and random pointer, the evaluation and area tables and the AI player pool are ours. The text message list, log stream, trace list, registry object and AI eco sector pool are ours. The script manager pointers, alert slots, effect output, tutorial block, map nil nodes and several small objects are ours. The walkers' global tables and the ship buckets (0x9A4174 to 0xA094B3) are ours. The building information (0x68CFB0 to 0x6E4F74) and the pile manager are ours. The credits, statistic-detail and lobby globals (0xA0AD38 to 0xA158A8) are ours. The map file, persistence registry, loaded object, deco object and animal kind globals are ours. The group manager, settler draw record, walk table and vehicle info manager are ours. The settler tables are ours. The ring step words are copied into game/RingStepTable.hpp. The briefing scrollers are ours. The vehicles' owner tables, vehicle type table and flying entity buckets are ours. The game host, warrior record, object id, briefing scroller and config manager globals are ours. The strings the sources used by address are now written in the sources. The text id key table (0x5EABD4) is in the sources. The script library tables (constants, numbers and functions) and the briefing tables are in the sources. The tables and floats of the game GUI panels and player statistics are in the sources. The network, sound, graphics file, end statistic and shared string constants are in the sources. The start-up value tables, the script name table, the installation file tables and more movement, ship, workshop and panel tables are in the sources. Step 4 has started: CWorldManager, CRegistry, CCDDrive, CClipboard, CTrace, CAIWatchTowers, CStdCargoCounter and CVehicleInfoMgr are real C++ classes. Six more classes are real C++ classes (script manager, player game data, task force group, message stacks, graphics manager, map file). The info records and the game states are real C++ classes, without their exe vtables. Five lookup tables inside the exe's code are in the sources now; with the wipe on they read int3, which hid the unit counts of the military panel. The AI agents are C++ classes. CSimpleNet, CNetGame and the network input processor are real C++ classes the AI task forces and their groups are real C++ classes CGame_InitNetwork is a real C++ class the configuration variables are real C++ classes the event handlers (game host, input processor) are real C++ classes network events use the EventEngine's logic event vtable; CNet_Event is gone CClient, CClientList and CMessageStack are C++ classes CEntityEvent is a C++ class walking classes, pile roles, CInstallationInfo, CErrorMessages, CAIShaman and CAIEventQueue are C++ classes; msvcrt and msvcp60 imports are counted IFSNode, CFile, CFileEx, CMapCheck, CTutorial, CGoodTransportPriority and CPlayerInfo are C++ classes; routes.ps1 stops at the first crash the building roles, CMemStream, TSparseMapU8 and CHJBMgr are C++ classes the settler roles, AI entity infos, script, string and extra CD classes are C++ classes; the spiral and three more offset tables are in the sources the 78 persistence class ids are variables of PersistentClassIds ten single-owner globals (building base images, cheat player, GUI and lobby state) are our own variables the Lua state, camera size and more words are our own; two unused Lua bridge ports removed statistics, fog and group manager classes are C++; more tables and the camera maths are our own decorative objects are C++ classes; easy globals moved; the spiral table is read from our copy vehicle, random map and map generator classes are C++; two guard bytes, the open file list and the CRC table moved animal, entity task, economy, dark tribe, trader and three singleton classes are C++ the object, AI, effects, event queue and handler classes are C++ persistence, exception, save chunk and engine interface classes are C++: no exe vtable address left globals the DLL still wrote or read are moved; EcoSector slot calls are C++ calls typed catches are real try/catch blocks The constants are in the sources, the dead VC6 tree hook that held the last global read is gone, and more vtable slot calls are C++ calls. EventEngine.dll is replaced by classes of the DLL. MapGenerator.dll is replaced by classes of the DLL; random maps were checked identical to the original's in four settings. MapAccess.dll is replaced by a map reader of the DLL; its readings were compared with the original's on four maps and the menu's map list. GuiEngine2.dll is replaced by classes of the DLL; menus, panels, statistics and tooltips were compared by screenshot with the original's. The game no longer calls BB_Support.dll: its functions are part of the DLL. The file is still loaded for GfxEngine.dll, which imports one trace function; it goes away with GfxEngine.dll. Before a range is moved, look for objects that start below it and reach into it. The statics of the menu states belong to their accessors, the map file name formats to
+way. The variables of the in-game dialogs (`0xA17A94` to `0xA18276`, `0xA30C90` to `0xA30E38`) are `game::InGameDialogState`. The tiling variables and the tile record table (`0x8327A4` to `0x9A4148`), with the `CTiling` object among them, are `game::map::CTilingState`. The minimap palette (`0x7D1404` to `0x7D19A0`, with its three config variables) is `game::MiniMapPaletteState`; the two sync trace rings in front of it are static members of `util::CTraceRing`. The campaign screen variables (`0x7B441C` to `0x7B4594`) belong to their accessors. The lobby, connect, load-menu and map screen variables (`0x7B75C0` to `0x7B872C`) are `game::LobbyScreenState`: the summary record at `0x7B7618` and static string objects span them, so they keep the exe's layout. The engine and manager pointers (`0x9E0` to `0xA3F` above `0xA32000`) belong to their accessors. The map grids and stride tables (`0x681CE8` to `0x6829B0`) are `game::map::LandscapeState`. `CSettlers::PlaceOrder` walks a `.rdata` table up to `0x681F6D` in the original (an overrun, kept), which would now read the old, unused place. The state list, the state handler flags and the render configuration (`0x7B8E6C` to `0x7B93EB`) are statics of their accessors. The application globals, command line, game type pointer and the graphics manager's scalars (`0xA32618` to `0xA32710`) are statics of their accessors. The input processor's scalars, the cursor marker record (`0x794C20` to `0x794F00`, which the constructor clears as a whole), the international trader's table and the game logic's start-up timer are ours. The 50 `TStaticConfigIntArray` objects of the section `MAGIC` (`0x794F60` to `0x795920`) are static storage of `PresentConfigs` and `SpellConfigs`. The system information block (`util::SystemInformationBlock`), the OS names, the add-on pointers and several single-pointer objects (`0x7B89EC` to `0x7B8B74`) are ours. The player name, AI names, URL strings and campaign progress words (`0x7B8B88` to `0x7B8E60`) are statics of `CConfigManager` and `CStateCampaign3X3`. The trace-line strings and the bug report's file name (`0x7B8E78` to `0x7B8EC0`) are ours. The 53 `CAIConfigInt` objects and their once-guard bytes are ours; the AI reads their values as `CAIConfigInt::...Var().m_value`. The player team tables (`0x8076C8` to `0x8079D8`) are `game::PlayerTeamState`. The AI resource map (`0x7DA8D8` to `0x805EC4`, with the map sector table) is `game::ai::CAIResourceMapState`; its watched ranges leave out the words and configuration variables inside it that had already moved, which `MovedGlobals::Check` must not read. The network variables (`0xA31C10` to `0xA3259C`: the Winsock procedure pointers, the send record and address, the select set) are `game::net::WinsockState`. No test route reaches them; a LAN game was created by hand on top of the routes (multiplayer, two computers, search host, create). The main menu's button table (`0xA158A8`, 12 positions for 16 add-on combinations) and the combination are `CStateMainMenu`'s statics. The refresh flags of the panels (`0xA094CC` to `0xA0950B`), the ship registry's words and the ship word pointer of the landscape are statics of their owners. The variables of the two path searches (`0x81F9E8` to `0x81FE44`) are `game::astar::PathSearchState`, one block because the tile search reads a table through a pointer that can point at its own mode slot. The walker influence table (`0x81FEA4` to `0x8327A4`) is `CWalkingCells::Words()`; the 0x480 bytes before the table stay in front of it, because `Add` does not test y. The add-on screens' render flags and times, their two tables of file name formats and the briefing's four strings (`StaticStringsAt7B43D8::Instance()`) are ours; two values the sources named as globals are the third string's pointer and length. The game settings pointer, the selection rectangle, the save list object and its table of 1000 entries are ours; the lobby's event 0x18 carries the address of our pointer. `tools/checkdatapointers.py` lists the pointers in the exe's data that still refer to a moved global. Run it after every move: two earlier moves left the pointer tables at `0x5D78A0` to `0x5D79C8` reading empty memory (spell tables, statistic weights, shot cost), which no test route saw; those tables are now `config::MagicConfigTables`. The AI's integer settings, player slots, shaman, task force list, watch towers and scripting object are ours; `ScriptNamedRange` and the slot defaults no longer follow the exe's column table to the objects (`CAIPlayerSlotTable::ColumnObject`). The window path search (open list, cell records, ship search object) is `game::astar::WindowSearchState`. The AI manager, its tick and random pointer, the evaluation and area tables and the AI player pool are ours. The text message list, log stream, trace list, registry object and AI eco sector pool are ours. The script manager pointers, alert slots, effect output, tutorial block, map nil nodes and several small objects are ours. The walkers' global tables and the ship buckets (0x9A4174 to 0xA094B3) are ours. The building information (0x68CFB0 to 0x6E4F74) and the pile manager are ours. The credits, statistic-detail and lobby globals (0xA0AD38 to 0xA158A8) are ours. The map file, persistence registry, loaded object, deco object and animal kind globals are ours. The group manager, settler draw record, walk table and vehicle info manager are ours. The settler tables are ours. The ring step words are copied into game/RingStepTable.hpp. The briefing scrollers are ours. The vehicles' owner tables, vehicle type table and flying entity buckets are ours. The game host, warrior record, object id, briefing scroller and config manager globals are ours. The strings the sources used by address are now written in the sources. The text id key table (0x5EABD4) is in the sources. The script library tables (constants, numbers and functions) and the briefing tables are in the sources. The tables and floats of the game GUI panels and player statistics are in the sources. The network, sound, graphics file, end statistic and shared string constants are in the sources. The start-up value tables, the script name table, the installation file tables and more movement, ship, workshop and panel tables are in the sources. Step 4 has started: CWorldManager, CRegistry, CCDDrive, CClipboard, CTrace, CAIWatchTowers, CStdCargoCounter and CVehicleInfoMgr are real C++ classes. Six more classes are real C++ classes (script manager, player game data, task force group, message stacks, graphics manager, map file). The info records and the game states are real C++ classes, without their exe vtables. Five lookup tables inside the exe's code are in the sources now; with the wipe on they read int3, which hid the unit counts of the military panel. The AI agents are C++ classes. CSimpleNet, CNetGame and the network input processor are real C++ classes the AI task forces and their groups are real C++ classes CGame_InitNetwork is a real C++ class the configuration variables are real C++ classes the event handlers (game host, input processor) are real C++ classes network events use the EventEngine's logic event vtable; CNet_Event is gone CClient, CClientList and CMessageStack are C++ classes CEntityEvent is a C++ class walking classes, pile roles, CInstallationInfo, CErrorMessages, CAIShaman and CAIEventQueue are C++ classes; msvcrt and msvcp60 imports are counted IFSNode, CFile, CFileEx, CMapCheck, CTutorial, CGoodTransportPriority and CPlayerInfo are C++ classes; routes.ps1 stops at the first crash the building roles, CMemStream, TSparseMapU8 and CHJBMgr are C++ classes the settler roles, AI entity infos, script, string and extra CD classes are C++ classes; the spiral and three more offset tables are in the sources the 78 persistence class ids are variables of PersistentClassIds ten single-owner globals (building base images, cheat player, GUI and lobby state) are our own variables the Lua state, camera size and more words are our own; two unused Lua bridge ports removed statistics, fog and group manager classes are C++; more tables and the camera maths are our own decorative objects are C++ classes; easy globals moved; the spiral table is read from our copy vehicle, random map and map generator classes are C++; two guard bytes, the open file list and the CRC table moved animal, entity task, economy, dark tribe, trader and three singleton classes are C++ the object, AI, effects, event queue and handler classes are C++ persistence, exception, save chunk and engine interface classes are C++: no exe vtable address left globals the DLL still wrote or read are moved; EcoSector slot calls are C++ calls typed catches are real try/catch blocks The constants are in the sources, the dead VC6 tree hook that held the last global read is gone, and more vtable slot calls are C++ calls. EventEngine.dll is replaced by classes of the DLL. MapGenerator.dll is replaced by classes of the DLL; random maps were checked identical to the original's in four settings. MapAccess.dll is replaced by a map reader of the DLL; its readings were compared with the original's on four maps and the menu's map list. GuiEngine2.dll is replaced by classes of the DLL; menus, panels, statistics and tooltips were compared by screenshot with the original's. The game no longer calls BB_Support.dll: its functions are part of the DLL. The file is still loaded for GfxEngine.dll, which imports one trace function; it goes away with GfxEngine.dll. The game runs in S4Rebuild.exe, which never maps S4_Main.exe as a program: no import slot of the exe is written any more. Before a range is moved, look for objects that start below it and reach into it. The statics of the menu states belong to their accessors, the map file name formats to
 `util::MapFileNameFormats`. The player table (`0x7D19AC` to `0x7D2084`) is the members of `game::CPlayerManager`.
-`S4REBUILD_WATCHMOVED=1` also fills the old places of all of these.
 
 ## Start-up (step 1)
 
-The exe's entry point (`0x5B063A`, the C runtime's `WinMainCRTStartup`) is hooked: the DLL sets the x87 precision,
-runs `RunStaticInitialisers` in the order of the initializer table (`0x625000`), registering its own destructors with
-`atexit`, reads the command line and calls the rebuilt `WinMain`.
+`S4R_EntryPoint` (`GameStart.cpp`), the rebuilt entry point of the exe (`0x5B063A`, the C runtime's `WinMainCRTStartup`),
+sets the x87 precision, runs `RunStaticInitialisers` in the order of the exe's initializer table, registering our own
+destructors with `atexit`, reads the command line and calls the rebuilt `WinMain`.
 `tools/gen_initialisers.py` writes `main/src/startup/InitialiserList.inc` from the exe, the hook table and the config
-variables; 20 functions it cannot write are by hand (`startup/CustomInitialisers_*.cpp`). The objects are constructed at
-their old addresses.
+variables; 20 functions it cannot write are by hand (`startup/CustomInitialisers_*.cpp`).
 
-Checked against the original initializers (`S4REBUILD_SKIP` of the hook, which runs the exe's own start-up):
+Checked against the original initializers (2026-12-28, while the exe still ran):
 
-- `.data` dumped at `WinMain` entry: the dwords that differ are heap pointers, addresses inside the DLL and the objects of
-  the old XML parser (below), apart from the empty-allocator bytes of three containers, which the original copies from
+- `.data` dumped at `WinMain` entry: the dwords that differ were heap pointers, addresses inside the rebuild and the objects
+  of the old XML parser, apart from the empty-allocator bytes of three containers, which the original copies from
   unwritten memory: 0x40 at `0x6829E0` and `0x682A08` (a stack slot), 0xCF at `0x794F20` (the top byte of `ecx`).
 - `atexit` list: 1250 destructors against 1263. Missing are 7 that are a plain `ret` and 6 of the XML objects. The 267
   entries whose function is hooked stand at the same positions; the others are matched by count only.
@@ -106,11 +102,7 @@ Checked against the original initializers (`S4REBUILD_SKIP` of the hook, which r
 
 The DLL imports the MSVCRT and MSVCP60 functions it needs itself (`main/imports/*.def`, `msvc6_imports.h`): `operator
 new` and `delete`, `atexit`, `_ftol`, `_CIpow`, `__RTDynamicCast`, `_CxxThrowException`, `_purecall` and the string
-`operator+`. The rebuilt code calls no import thunk and no C runtime helper of the exe any more, and the CRT start-up does not run.
-
-The exe's vtables and throw information also point at import thunks. `startup/ImportThunkPointers.cpp` changes every
-such dword of `.rdata` and the initialised `.data` to the imported function, before the wipe. A thunk is told by its
-bytes (`FF 25`) with a slot inside the import address table.
+`operator+`.
 
 ## String maps
 
@@ -124,31 +116,11 @@ The vector assignments and inserts are those of `msvc6::Vector<T>`, the persiste
 `msvc6_tree.h`, and the `strstreambuf` constructor is `io::stream::StrStreamBuf`, with a vtable of the DLL's own made of
 MSVCP60's methods. With them no STL or iostream code of the exe runs.
 
-## Data wipe test (the list of what still reads the exe's data)
-
-`S4REBUILD_DATAWIPE=<milliseconds>` closes the pages of the exe's `.data` again every period; an access is logged as
-`DATA R|W <address> from <module>+<offset>` and opens the page until the next round (`engine/DataWipe.cpp`,
-`tools/datareport.py`). It is a sample, not proof that nothing else accesses a structure; a system call whose buffer lies
-in a closed page fails without a log line.
-
-First run (2026-12-28, roman01, 50 ms, seed trace unchanged): 2266 dwords accessed, 2259 of them from the rebuilt code,
-3 from the exe's own code, 4 from the C++ runtime. The static initializers run before the first round and are not in it.
-
-`tools/dataallow.py` turns the logs into the allow list (`engine/versions/DataAllow1516.inc`, 1516 only) and prints the
-to-do list. Allowed: RTTI type descriptors, and dwords that are not zero in the file with no write seen (a sample, so a
-table written only on an untested path would be listed wrongly). From the two seed trace maps (roman01 and dark-test,
-2026-12-29): 2861 dwords accessed, 104 allowed, 2757 to do, of which 2738 are zero in the file (globals and static
-objects, steps 3 and 5) and 19 are initialised and written. Menus, saving and loading are not in these logs.
-
-`tools/datastructures.py` groups the accessed dwords by the nearest address the sources name (a guess at structure
-boundaries): 299 groups. The largest, which is the order for step 3: 0x7DB3D0 (CEcoManager, 537 dwords), 0x9041D0
-(CTiling, 248), 0x9A469C (174), 0x695CC0 (CEcoSectorManager, 165), 0x873E09 (160).
-
 ## Wipe test
 
-`S4REBUILD_WIPE=1` (no skipped hooks) fills every function of the exe with `int3`: hooked ones behind the 5-byte jump,
-the others whole, unless they are on the allow list. That is 1.62 MB. The crash logger reports a hit. The reduced test set
-passes with it on.
+While the exe still ran, `S4REBUILD_WIPE=1` filled every function of the exe with `int3`, hooked ones behind the 5-byte
+jump, the others whole, unless they were on the allow list: 1.62 MB, and the reduced test set passed with it. It now
+wipes the hooked engine DLLs only (below).
 
 - Function starts: `tools/funcstarts.py` (heuristic) writes `engine/versions/Starts1516.inc`.
 - Allow list: `tools/wipeallow.py` writes `engine/versions/Allow1516.inc`, one reason per function.
@@ -201,19 +173,8 @@ Open: the remaining constants (numbers, tables), and all globals.
 
 ## Globals in our variables (step 3)
 
-`tools/movable.py <S4_Main.exe>` picks globals that look standalone: of the 1985 addresses in the zero-filled area that
-the sources name, the scalar ones with one type, no other use nearby, no original code or data naming them and no base address shortly before. Four moved: `CAIResourceMap::StepCount` and `CachedThreshold`,
-`SpareWordPoolDword`, `WalkTables::CellResetPending`.
-
-The scan proves little. A fifth candidate, `CMilitaryBuildingRole::DebugTraceFlag` (0x6E7E4C), is written during play
-through another address and cleared again within a tick; moving it changed the state hashes, while a check of the old
-place every tick saw nothing. A move therefore needs a run with `S4REBUILD_WATCHMOVED=1`, which puts a processor read and write
-watchpoint on each old place (four at most). Such a run covers only the paths it takes.
-
-Whole structures are too large for the watchpoints. Their old places are filled with `0xCD` under the same switch and
-compared at every tick and when the main loop is left (`MovedGlobals::Check`); a write shows even when the value is put
-back to zero later, a stray read gets the fill byte. A move also needs: no address of the range left in
-`independence.py --list` (`written`, `read`, `address`), and no pointer into it in the exe's `.rdata` or `.data`.
+While the exe still ran, a move was checked with watchpoints and a `0xCD` fill on the old place (`MovedGlobals.cpp`,
+`movable.py`, `checkdatapointers.py`; all in the git history). The table records where the structures came from.
 
 | Moved structure | Old place | Size |
 |---|---|---|
@@ -301,9 +262,10 @@ sources still take from the DLL: fixed addresses, the exe's import slots and man
   `0x19810390`, `0x198108F0`, `0x19810CD0` (and `0x19811010`, called by them), `0x19814822`/`28` (delete, new),
   `0x19814840` and `0x19814934` (array helpers).
 - "Loaded" was read from the module list of a running romans1 game on 2026-12-29.
-- A DLL the exe imports statically cannot just be deleted. The launcher already removes the import of
-  `GuiEngine2.dll`, `MapAccess.dll`, `MapGenerator.dll`, `EventEngine.dll`, `SoundEngine.dll` and `VideoEngine.dll` in the new process; the DLL calls its own replacements (the video one over
-  `binkw32.dll`), and the others go the same way.
+- `S4Rebuild.exe` imports only `GfxEngine.dll`, `EconomyAI.dll` and `S4_BBGCClient.dll` of the game's DLLs (and loads
+  `SoundEngine.dll` for the original sound engine): `GuiEngine2.dll`, `MapAccess.dll`, `MapGenerator.dll`,
+  `EventEngine.dll`, `SoundEngine.dll` and `VideoEngine.dll` are replaced by classes of the program (the video one over
+  `binkw32.dll`).
 - `S4_BBGCClient.dll` is the client of Blue Byte's Game Channel (one export used), `RTComp.dll` the run-time
   compiler that the start-up loads through `GetLibInstance`, `Utility.dll` writes the JPEG screenshots.
 - Not counted: exports fetched with `GetProcAddress` and calls through vtables.

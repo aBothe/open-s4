@@ -28,7 +28,7 @@ static_assert(offsetof(CEcoEntry, limitMargin) == 0x1E, "CEcoEntry::limitMargin"
 
 } /* namespace game::ecosector */
 
-/* the hook entries (dllmain.cpp) */
+/* the hook entries (GameStart.cpp) */
 uint32_t CC_THISCALL S4R_CEcoEntry_SetByte1E(game::ecosector::CEcoEntry *self, int32_t value);
 
 #endif

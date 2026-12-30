@@ -20,7 +20,7 @@ public:
     struct KeepFields {};
     explicit CAIShaman(KeepFields) {}
 
-    /* the global object (0x807048 in the original; moved into this storage, see MovedGlobals.cpp) */
+    /* the global object (0x807048 in the original; moved into this storage) */
     static CAIShaman &Instance()
     {
         alignas(4) static uint8_t storage[0x1C]{};

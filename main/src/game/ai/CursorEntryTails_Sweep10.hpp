@@ -1,6 +1,6 @@
 /* game/ai/CursorEntryTails_Sweep10.hpp - thunks of the sweep 10 entries (the cursor entries of the game::ai cursors that the
    original does not reach through its own named entry). No owning class is known for these: they are free functions in the
-   global namespace, declared here for the hook table in dllmain.cpp. Each entry keeps its original address, convention and ret
+   global namespace, declared here for the hook table in GameStart.cpp. Each entry keeps its original address, convention and ret
    size in its definition's comment. */
 #ifndef S4R_CURSOR_ENTRY_TAILS_SWEEP10_HPP
 #define S4R_CURSOR_ENTRY_TAILS_SWEEP10_HPP

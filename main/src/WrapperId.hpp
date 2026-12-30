@@ -1,6 +1,6 @@
 /*
  * WrapperId.hpp - the vtable-slot wrappers that call a member directly (not part of the original), one id each.
- * A row: the id, the name of the kHooks row of the slot's only body (dllmain.cpp), the name for S4REBUILD_SKIP. See WrapperTrace.hpp.
+ * A row: the id, the name of the kHooks row of the slot's only body (GameStart.cpp), the name for S4REBUILD_SKIP. See WrapperTrace.hpp.
  */
 #ifndef S4R_WRAPPERID_HPP
 #define S4R_WRAPPERID_HPP

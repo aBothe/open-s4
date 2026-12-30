@@ -8,7 +8,7 @@ The table (0x625000 to 0x626500) holds VC6 initializers: an entry calls a constr
 that passes a destructor to atexit. An entry becomes a call of the rebuilt function hooked there, of a rebuilt
 constructor with the stub's arguments, or the stub's stores written out. What the generator cannot write is named
 Initialise_<address> or Destroy_<address> and written by hand in main/src/startup/CustomInitialisers_*.cpp; the
-generator prints that list. The file it writes is included by dllmain.cpp, which sees all the declarations.
+generator prints that list. The file it writes is included by GameStart.cpp, which sees all the declarations.
 """
 import bisect
 import collections
@@ -94,7 +94,7 @@ with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as incl
     starts = [int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", include.read())]
 with open(os.path.join(SOURCES, "config", "configvars.inc")) as include:
     config_variables = {int(a, 16): int(n) for n, a in re.findall(r"CONFIG_VAR\(\s*(\d+), (0x[0-9A-F]+),", include.read())}
-with open(os.path.join(SOURCES, "dllmain.cpp"), encoding="latin-1") as source:
+with open(os.path.join(SOURCES, "GameStart.cpp"), encoding="latin-1") as source:
     hooks = dict(
         (int(address, 16), function)
         for address, function in re.findall(

@@ -3,16 +3,15 @@
 # and closes the game. The save is read in place (it is not copied, changed or removed).
 #   -Save  the save's name as the load list gives it (the file Save\<Save>.exe), default 0-trade-test
 #   -Shot  screenshot name in build\test (default loadsave.png), -PlaySec seconds in the loaded game (default 3)
-#   -Original  start the original game (S4REBUILD=0): the variable is then ignored by the game
-param([string]$Save = "0-trade-test", [string]$Shot = "loadsave.png", [int]$PlaySec = 3, [switch]$Original)
+param([string]$Save = "0-trade-test", [string]$Shot = "loadsave.png", [int]$PlaySec = 3)
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
-if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
+if (Test-GameRunning) { Write-Output "the game is running - not starting a test"; exit 2 }
 $savePath = Join-Path $Game "Save\$Save.exe"   # not $save: PowerShell names ignore case and would overwrite -Save
 if (-not (Test-Path $savePath)) { Write-Output "$savePath not found"; exit 2 }
 $env:S4REBUILD_LOAD = $Save
 try {
-    & "$PSScriptRoot\run.ps1" -KeepRunning -Original:$Original -WaitFor "S4REBUILD_LOAD" -TimeoutSec 5 | Out-Null
+    & "$PSScriptRoot\run.ps1" -KeepRunning -WaitFor "S4REBUILD_LOAD" -TimeoutSec 5 | Out-Null
     Start-Sleep -Seconds $PlaySec
     Save-Screenshot $Shot
 } finally {

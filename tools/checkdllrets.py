@@ -1,4 +1,4 @@
-# usage: python -I tools\checkdllrets.py [build\S4Rebuild.dll]
+# usage: python -I tools\checkdllrets.py [build\S4Rebuild.exe]
 # The checkrets.py of the hooks into the other game DLLs (needs pefile, capstone): every table entry must
 # be in the built DLL, have the original's "ret N" values and its 5 expected bytes.
 import os, re, struct, sys
@@ -8,7 +8,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.dirname(here)
 game = os.path.join(repo, '..', '..')
-DLL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, 'build', 'S4Rebuild.dll')
+DLL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, 'build', 'S4Rebuild.exe')
 TABLES = (('SoundEngine.dll', 'soundengine/SoundEngineHooks.cpp'),
           ('EconomyAI.dll', 'economyai/EconomyAIHooks.cpp'))
 

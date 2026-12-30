@@ -1,7 +1,8 @@
 # Simulation check: two short runs of a mission without input, with S4REBUILD_TRACESEED, one with all
 # hooks and one with the hooks named in -Skip left out (the original code runs for them). A mission
 # without input is deterministic, so the "tick N: seed ..." lines must be identical.
-#   -Skip   hook names as in kHooks (src\dllmain.cpp), comma-separated; empty = only one run (-Out)
+#   -Skip   names of engine DLL hooks (S4REBUILD_SKIP), comma-separated; empty = only one run (-Out). The kHooks entries
+#           cannot be left out: the program calls the rebuilt functions directly
 #   -Every  ticks between trace lines (default 10), -PlaySec seconds in the mission (keep it short)
 # The logs are copied to build\test\seed-<map name>-all.log and seed-<map name>-skip.log.
 #   -Map    the map to run, started without the menus: an absolute path, or one relative to the game's Map folder
@@ -12,7 +13,7 @@
 [CmdletBinding()] # an unknown parameter is an error, not silently the default map
 param([string]$Map = "Campaign\roman01.map", [string]$Skip = "", [int]$PlaySec = 5, [int]$Every = 10, [string]$Menu = "")
 . "$PSScriptRoot\common.ps1"
-if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
+if (Test-GameRunning) { Write-Output "the game is running - not starting a test"; exit 2 }
 $name = if ($Menu) { $Menu } else { [System.IO.Path]::GetFileNameWithoutExtension($Map) }
 
 function Invoke-SeedRun([string]$SkipList, [string]$Out) {

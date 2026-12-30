@@ -42,14 +42,15 @@ public static class User32 {
 "@
 }
 
-function Test-GameRunning { [bool](Get-Process S4_Main* -ErrorAction SilentlyContinue) }
+# the original game (S4_Main) counts too: no test starts while one is running
+function Test-GameRunning { [bool](Get-Process S4_Main*,S4Rebuild* -ErrorAction SilentlyContinue) }
 
 # The running game, brought to the front. Exits the calling script when the game is not running or not in front, so
 # that no click or key ever reaches the user's own windows.
 function Get-GameProcess {
-    $p = Get-Process S4_Main* -ErrorAction SilentlyContinue |
+    $p = Get-Process S4Rebuild* -ErrorAction SilentlyContinue |
         Where-Object { -not $_.HasExited -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-    if (-not $p) { Write-Host "S4_Main is not running"; exit 2 }
+    if (-not $p) { Write-Host "S4Rebuild is not running"; exit 2 }
     [S4Test.User32]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
     Start-Sleep -Milliseconds 200
     $front = [S4Test.User32]::GetForegroundWindow()
@@ -67,7 +68,7 @@ function Save-Screenshot([string]$Name) {
     [uint32]$owner = 0
     [S4Test.User32]::GetWindowThreadProcessId([S4Test.User32]::GetForegroundWindow(), [ref]$owner) | Out-Null
     $front = Get-Process -Id $owner -ErrorAction SilentlyContinue
-    if (-not $front -or $front.ProcessName -notlike "S4_Main*") { Write-Host "the game window is not in front: no screenshot"; return }
+    if (-not $front -or $front.ProcessName -notlike "S4Rebuild*") { Write-Host "the game window is not in front: no screenshot"; return }
     $w = [S4Test.User32]::GetSystemMetrics(0); $h = [S4Test.User32]::GetSystemMetrics(1)
     $bmp = New-Object System.Drawing.Bitmap $w, $h
     $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -90,7 +91,7 @@ function Restore-Config {
 
 # Close the game as a user would; kill only as a last resort.
 function Stop-Game {
-    $p = Get-Process S4_Main* -ErrorAction SilentlyContinue
+    $p = Get-Process S4Rebuild* -ErrorAction SilentlyContinue
     if (-not $p) { return }
     $p.CloseMainWindow() | Out-Null
     if (-not $p.WaitForExit(20000)) { $p.Kill(); "game killed (did not close within 20 s)" } else { "game closed" }

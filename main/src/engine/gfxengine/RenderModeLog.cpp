@@ -2,7 +2,7 @@
 #include "engine/gfxengine/RenderModeLog.hpp"
 #include "engine/gfxengine/GfxSpriteAtlas.hpp"
 
-/* dllmain.cpp */
+/* GameStart.cpp */
 void S4R_Log(const char *fmt, ...);
 
 namespace engine::gfxengine {

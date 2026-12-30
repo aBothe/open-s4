@@ -7,7 +7,7 @@
    the exe's slot order. Rebuilt helpers: ResetEntry (0x517FF0), SetEntry (0x517FD0) and Release (0x518120); the entry update
    UpdateEntry (0x518000) and its setter SetEntryValue (0x517FB0) are rebuilt too.
    The vtable pointer is the compiler's (the exe's 0x5F7A48 is not written). The object is the DLL variable behind Instance(): the
-   exe's old place 0x807380 is a moved global (engine/MovedGlobals.cpp) and ConstructGlobal constructs it.
+   exe's old place 0x807380 is a moved global and ConstructGlobal constructs it.
    The field names are guesses from the code: +8 is the live count (Allocate adds one, Remove takes one), +0xC the top index.
    The class has no base. Namespace game::ai::entities. */
 #ifndef S4R_CAIWATCHTOWERS_HPP

@@ -4,7 +4,7 @@
  * one row of eleven control ids per player (t[0] to t[10]); the value tables after it give the image and text ids.
  *
  * Called by the dialog procedure (LobbyGameSettingsDialogProc.cpp), by Update (CStateLobbyGameSettings_Update.cpp), and by the
- * map load step (CStateLobbyLoadMP.cpp), all by address; the hook of 0x5394C0 in dllmain.cpp runs this code.
+ * map load step (CStateLobbyLoadMP.cpp), all by address; the hook of 0x5394C0 in GameStart.cpp runs this code.
  * The original's SEH frame guards only temporary strings that stay empty (their destruction changes nothing), so it is not
  * reproduced, and the erase of the empty temporary at the end is left out.
  *

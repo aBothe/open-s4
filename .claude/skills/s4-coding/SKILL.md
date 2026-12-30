@@ -1,6 +1,6 @@
 ---
 name: s4-coding
-description: C++ coding rules of the S4Rebuild hook DLL (classes, members, namespaces, globals, constants, typed pointers, ABI, traps that compile but break the game). Use before writing, editing, refactoring or reviewing any C++ in main\src of Exe\decomp\rebuild; also covers naming unnamed fields, offsets and functions from evidence (decode, rename, clarify PlayerWordXXX, +0x1234, FUN_xxxx; naming.md); the s4-rebuild skill relies on it.
+description: C++ coding rules of S4Rebuild (classes, members, namespaces, globals, constants, typed pointers, ABI, traps that compile but break the game). Use before writing, editing, refactoring or reviewing any C++ in main\src of Exe\decomp\rebuild; also covers naming unnamed fields, offsets and functions from evidence (decode, rename, clarify PlayerWordXXX, +0x1234, FUN_xxxx; naming.md); the s4-rebuild skill relies on it.
 ---
 
 # S4Rebuild C++ coding rules
@@ -130,14 +130,14 @@ signature and `ret` size.
 - A converted class that nothing derives from is `final`. Base classes are not, and a class that still gets its vtable
   from a raw store is not (the compiler would call its methods directly).
 - The build has no RTTI: identify a type with a virtual method or a type id, not with `msvc6::RTDynamicCast`.
-- The DLL runs no dynamic initialisers: no namespace-scope or static object with a constructor. Use
+- No dynamic initialisers (they would run before the game's start-up): no namespace-scope or static object with a constructor. Use
   `alignas(8) static uint8_t s_storage[N];` (`alignas` on declaration and definition) and placement new.
 - Saved classes keep their saved format (a load/save adapter where the layout changes).
 
 ## Globals: owned by their class
 - The rebuild keeps no state in the exe's memory. A global is a variable of the rebuild, owned by its class: a `static`
   member, or an accessor `Instance()` over static storage (`Current()` for a stored pointer). No new fixed addresses.
-- No dynamic initialisers (the DLL runs none): constant initialisers, or raw storage plus placement new.
+- No dynamic initialisers (they run before the game's start-up): constant initialisers, or raw storage plus placement new.
 - A global that is not a class (flag, counter, table) is declared with its owner. `s4.h` declares one only while several
   folders use it and it has no owner.
 - For the map grids use `game::map::Landscape::Get()` (`CellFlags()`, `StepFlags()`, `TileIds()`, `CellWords()`,

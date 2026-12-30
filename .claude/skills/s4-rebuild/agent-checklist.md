@@ -11,7 +11,7 @@ Repository: `A:\gog-games\Settlers 4 Gold\Exe\decomp\rebuild`. Full rules: `.cla
 2. Read before you write: the class header, the `.cpp`, the callers.
 3. Never guess an address, offset, slot or `ret` size. Read it with a tool.
 4. If another agent gave you the task: do not build, start the game or run git, and change only your own lines in
-   `main\src\dllmain.cpp` and other shared files. Do not spawn agents.
+   `main\src\GameStart.cpp` and other shared files. Do not spawn agents.
 5. Say what you really did. "Not built" is an answer; a guess is not.
 
 ## Task A: convert a class family to real C++ classes

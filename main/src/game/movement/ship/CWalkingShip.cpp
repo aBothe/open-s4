@@ -20,7 +20,7 @@ static CWalking *ConstructKind(CWalking *self, int arg)
     return new (self) CWalkingShip();
 }
 
-/* registers the ship kind (4): its constructor and its end handler (CWalkingShip_Walk.cpp); DllMain calls it at startup */
+/* registers the ship kind (4): its constructor and its end handler (CWalkingShip_Walk.cpp); S4R_RunGame calls it at startup */
 void CWalkingShip::RegisterKind()
 {
     WalkKinds::Register(4, ConstructKind, &CWalkingShip::WalkEnd);

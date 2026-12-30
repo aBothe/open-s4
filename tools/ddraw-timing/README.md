@@ -5,7 +5,7 @@ A timing shim for the game's DirectDraw wrapper. It measures how long `Blt`, `Bl
 
 Status: a diagnostic for the original DirectDraw path. The rebuilt game draws its picture through OpenGL (`DEVELOPMENT.md`,
 "OpenGL"), which does not use `Exe\ddraw.dll`, so this shim does not time the rebuilt picture. The original GfxEngine imports
-`DDRAW.dll`, so the shim sees its calls in a run with `S4REBUILD=0`.
+`DDRAW.dll`, so the shim sees its calls in a run of the original game.
 
 Files: `ddraw_timing.cpp` (the shim), `ddraw_timing.def` (the 22 exports with the original ordinals; 20 are forwarders to
 `ddraw_wrap.dll`, `DirectDrawCreate` and `DirectDrawCreateEx` are hooked).

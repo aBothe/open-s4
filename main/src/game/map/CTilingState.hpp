@@ -1,7 +1,7 @@
 /* game/map/CTilingState.hpp - CTilingState (name is a guess): the variables of CTiling and of the tile code around it, 0x8327A4 to
    0x9A4148 in the exe, all zero at the start. The layout is the exe's, as neighbouring tables overrun into each other: the CTiling object starts at tilingObject, and the head index, the end sentinel and
    two free list words lie inside the record table (CTiling's accessors). A variable of the rebuild now
-   (engine/MovedGlobals.cpp). */
+  . */
 #ifndef S4R_GAME_MAP_CTILINGSTATE_HPP
 #define S4R_GAME_MAP_CTILINGSTATE_HPP
 

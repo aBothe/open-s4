@@ -20,7 +20,7 @@ namespace game::statistics {
 class CStatisticArchive {
 public:
     static CStatisticArchive &Instance() { return *reinterpret_cast<CStatisticArchive *>(s_storage); }
-    /* 0x79F3C8 in the exe: the rebuild's own storage (engine/MovedGlobals.cpp), constructed by the start-up code through Init() */
+    /* 0x79F3C8 in the exe: the rebuild's own storage, constructed by the start-up code through Init() */
     alignas(8) static uint8_t s_storage[0x14BC8];
 
     /* the constructor is the body of 0x4BA960 (the header values and the zeroed tables) */

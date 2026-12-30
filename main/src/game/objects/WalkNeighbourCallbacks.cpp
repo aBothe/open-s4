@@ -1,6 +1,6 @@
 /* WalkNeighbourCallbacks.cpp - a free function of game::objects (no owner class): 0x459140 (thiscall on the target; two stack
    arguments: the source object and an index of its type's record; ret 8; returns al). The thunk S4R_WalkNeighbourCallbacks is
-   declared in game/objects/ObjectBase.hpp, which dllmain.cpp includes. */
+   declared in game/objects/ObjectBase.hpp, which GameStart.cpp includes. */
 #include "game/objects/ObjectBase.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/map/Landscape.hpp"

@@ -2,11 +2,11 @@
 # group, move order, building select, working area markers, building placement, demolish. Each stage takes
 # a screenshot build\test\selection-<n>-<stage>.png: look at them, the script only checks that the game
 # stays alive and leaves its main loop normally.
-#   -Skip   hook names as in kHooks (src\dllmain.cpp), comma-separated: the original code runs for them
+#   -Skip   names of engine DLL hooks, comma-separated: the original code of the DLL runs for them
 # The click positions are for the in-game screen size 1280x1024 and the camera at the mission start.
 param([string]$Skip = "")
 . "$PSScriptRoot\common.ps1"
-if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
+if (Test-GameRunning) { Write-Output "the game is running - not starting a test"; exit 2 }
 
 # stage name, input.ps1 sequence
 $Stages = @(

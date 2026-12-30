@@ -32,7 +32,7 @@ with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as inc:
 end_of_text = base + pe.sections[0].VirtualAddress + pe.sections[0].Misc_VirtualSize
 starts = [s for s in starts if s < end_of_text]
 known = set(starts)
-with open(os.path.join(SOURCES, "dllmain.cpp"), encoding="latin-1") as source:
+with open(os.path.join(SOURCES, "GameStart.cpp"), encoding="latin-1") as source:
     hooks = {int(line[5:15], 16) for line in source if line.startswith("    {0x00")}
 disassembler = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 

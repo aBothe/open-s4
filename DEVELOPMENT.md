@@ -2,7 +2,7 @@
 
 The [README](README.md) is for players; this is the technical side.
 
-S4Rebuild rewrites functions of *The Settlers IV Gold* (`S4_Main.exe`, V2.50.1516, timestamp 0x3F8BE5BB) as C++ and installs them into the running game through a hook DLL. Everything not rebuilt stays original machine code. `S4_Main.exe` itself is never modified.
+S4Rebuild rewrites functions of *The Settlers IV Gold* (`S4_Main.exe`, V2.50.1516, timestamp 0x3F8BE5BB) as C++ in a program of its own, `S4Rebuild.exe`. `S4_Main.exe` is only read as data: its code never runs and it is never modified. The game's engine DLLs that are not rebuilt yet are still used.
 
 The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original class names (from the RTTI) and the same layout and calling conventions as the game.
 
@@ -25,32 +25,32 @@ The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original cl
 
 ## Build and run
 1. Run `build.cmd`. It needs `zig` on PATH, or the Python package `ziglang` (`pip install ziglang`). If only a Python without `ziglang` is on PATH, set the environment variable `PYTHON` to the python that has it (a virtual environment works). `build.cmd test` also compiles the tests in `main\test` (the test switches, `S4R_TESTS`, are added per file); they run only with their environment variable set. Both builds share the objects of `main\src`, so switching between them recompiles only the test objects (about 10 s).
-   Every build stamps the commit it is made from (`tools\gen_build_info.ps1` writes `build\generated\BuildInfo.generated.hpp`): the short hash and date are shown in the main menu behind the game's version and are the product version of `S4Rebuild.exe` and `S4Rebuild.dll`. Uncommitted changes are not marked; without git it says `unknown`.
-2. Copy `build\S4Rebuild.exe` and `build\S4Rebuild.dll` next to `S4_Main.exe`.
+   Every build stamps the commit it is made from (`tools\gen_build_info.ps1` writes `build\generated\BuildInfo.generated.hpp`): the short hash and date are shown in the main menu behind the game's version and are the product version of `S4Rebuild.exe`. Uncommitted changes are not marked; without git it says `unknown`.
+2. Copy `build\S4Rebuild.exe` next to `S4_Main.exe`.
 3. Start `S4Rebuild.exe`. Command-line arguments are passed on to the game.
 
-The launcher starts the game suspended and loads `S4Rebuild.dll` into it. The DLL then redirects the original functions to the rebuilt ones. Starting `S4_Main.exe` directly runs the original code.
+`S4Rebuild.exe` is the game's process. It reads `S4_Main.exe` next to it as data (`S4REBUILD_EXE` names another exe in the same folder) and loads the game's engine DLLs, in which it redirects the functions that are rebuilt. Starting `S4_Main.exe` runs the original game.
 
-What the DLL does is logged to `S4Rebuild.log` next to it. Set `S4REBUILD=0` to install nothing, so the original code runs; this is useful for comparing `Log\TraceNNN.txt` between the two.
+What the program does is logged to `S4Rebuild.log` next to it.
 
 The player manacopters (the chat cheat `!manacopter`, not in the original) are built in by default and can be disabled at build time: in PowerShell set `$env:S4R_DEFINES='-DS4R_PLAYER_MANACOPTERS=0'` before `build.cmd` (`main\src\game\cheats\PlayerManacoptersFlag.hpp`). A change of the defines recompiles everything; clear the variable to get the default again.
 
 ## Network log
-`S4REBUILD_NETLOG=1` adds lines that start with `net` to `S4Rebuild.log`: the game's own traces, every packet (queued, on the wire, received, acknowledged), the measured latency of each player, why a tick is held back, and once a second the frames and ticks run and how late they were. `launcher\S4Rebuild-netlog.cmd` starts the game with it, `launcher\S4Rebuild-original.cmd` starts the original code for a control run; copy them next to `S4Rebuild.exe`. The clocks of two PCs differ, so match their logs by sequence and tick numbers.
+`S4REBUILD_NETLOG=1` adds lines that start with `net` to `S4Rebuild.log`: the game's own traces, every packet (queued, on the wire, received, acknowledged), the measured latency of each player, why a tick is held back, and once a second the frames and ticks run and how late they were. `launcher\S4Rebuild-netlog.cmd` starts the game with it; copy it next to `S4Rebuild.exe`. The clocks of two PCs differ, so match their logs by sequence and tick numbers.
 
 ## OpenGL
-The DLL draws the game through OpenGL with its own DirectDraw; Direct3D is not used. As in the original, `LandscapeHardware` and `ObjectHardware` of `GameSettings.cfg` choose hardware rendering (cleaner shadows) or the engine's software renderer. The system DirectDraw and `Exe\ddraw.dll` are not used by GfxEngine. Details: [docs/rebuild-differences.md](docs/rebuild-differences.md).
+The rebuild draws the game through OpenGL with its own DirectDraw; Direct3D is not used. As in the original, `LandscapeHardware` and `ObjectHardware` of `GameSettings.cfg` choose hardware rendering (cleaner shadows) or the engine's software renderer. The system DirectDraw and `Exe\ddraw.dll` are not used by GfxEngine. Details: [docs/rebuild-differences.md](docs/rebuild-differences.md).
 
 ## Sound
-The launcher removes the import of `SoundEngine.dll` from the import table of the suspended process, so neither it nor `mss32.dll` is loaded, and `S4Rebuild.dll` fills the game's 28 import slots with its own engine (`main\src\engine\audio`). [miniaudio](dependencies/miniaudio/README.S4R.md) mixes and decodes; only `Mixer.c` includes it, built for the GNU ABI.
+`S4Rebuild.exe` does not import `SoundEngine.dll`, so neither it nor `mss32.dll` is loaded; the game calls its own sound engine (`main\src\engine\audio`). [miniaudio](dependencies/miniaudio/README.S4R.md) mixes and decodes; only `Mixer.c` includes it, built for the GNU ABI.
 
-- The launcher first opens a sound device itself; when that fails, the original sound engine is kept.
-- `S4MILES=1` keeps the original sound engine. `S4REBUILD=0` keeps it too, unless `S4MILES=0`.
+- The program first opens a sound device; when that fails, the original sound engine is kept.
+- `S4MILES=1` keeps the original sound engine.
 - `S4REBUILD_AUDIOTRACE=1` logs every effect that is played.
 - The `SoundEngine::` hooks and their rebuilt code (`engine\soundengine`) are only used with the original engine.
 
 ## Compatibility fix
-The game ships `DbgHelp.dll` 5.0 from Windows 2000. Current AMD drivers import `MiniDumpWriteDump` from dbghelp, and when they get the old copy the game stops with an "entry point not found" dialog while the graphics engine starts. To avoid this, `S4Rebuild.dll` loads the system `dbghelp.dll` first. It does so even when `S4REBUILD=0` is set.
+The game ships `DbgHelp.dll` 5.0 from Windows 2000. Current AMD drivers import `MiniDumpWriteDump` from dbghelp, and when they get the old copy the game stops with an "entry point not found" dialog while the graphics engine starts. To avoid this, `S4Rebuild.exe` loads the system `dbghelp.dll` first.
 
 ## Packed format
 The packed records of game.lib and gfx.lib and the save-file chunks use a custom compressor, not DEFLATE. Both the encoder (`io/PackedEncoder.cpp`) and the decoder (`io/PackedDecoder.cpp`) are rebuilt and checked byte for byte against the original on 177 and 292 cases. Details, addresses and the test switches: [docs/packed-format.md](docs/packed-format.md).
@@ -60,9 +60,9 @@ Each source file documents itself in a Doxygen block at its top: `@file` names t
 
 Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSector`); a class has its own `.hpp` next to it. A large class is split as `<Class>_<Part>.cpp` (`CStateGame_Input.cpp`). A group of free functions that belongs to no class has a descriptive name (`SaveList.cpp`, `startup.cpp`). Small helper classes live in `util/`, the network session in `game/net/`. `build.cmd` compiles every `.cpp` under `main\src`.
 
-Folders under `main\src`: `engine\` holds the engine DLL interfaces (`IEventEngine`, `IGfxEngine`, `IGuiEngine`, `ISoundEngine`), `io\` the files (`CFile`, `CFileEx`, `CFileSystem`) and the packed format, `config\` the config manager and variables, `resources\` the text, graphics and sound managers, `addons\` the extra CD add-on, `startup\` the static initializers and `atexit` destructors the DLL runs instead of the exe's (`InitialiserList.inc`, written by `tools\gen_initialisers.py`), `game\` the game classes and `game\states\` the game states. Map and coordinate types live in `game\map\`, the chat cheats in `game\cheats\`. The AI is split by responsibility: `game\ai\agents\`, `game\ai\darktribe\` and `game\ai\taskforce\`. Headers include each other by their path from `src`.
+Folders under `main\src`: `engine\` holds the engine DLL interfaces (`IEventEngine`, `IGfxEngine`, `IGuiEngine`, `ISoundEngine`), `io\` the files (`CFile`, `CFileEx`, `CFileSystem`) and the packed format, `config\` the config manager and variables, `resources\` the text, graphics and sound managers, `addons\` the extra CD add-on, `startup\` the static initializers and `atexit` destructors the rebuild runs in place of the exe's (`InitialiserList.inc`, written by `tools\gen_initialisers.py`), `game\` the game classes and `game\states\` the game states. Map and coordinate types live in `game\map\`, the chat cheats in `game\cheats\`. The AI is split by responsibility: `game\ai\agents\`, `game\ai\darktribe\` and `game\ai\taskforce\`. Headers include each other by their path from `src`.
 
-`msvc6.h` and `msvc6_*.{h,hpp,cpp}` hold the MSVC6 ABI glue. The DLL's own imports from the game's runtime libraries are in `main\imports\*.def` and `msvc6_imports.h`; the game's import slots are named in `msvc6_crt.h` (MSVCRT), `msvc6_msvcp.h` (MSVCP60), `BBSupportImports.h`, `Win32Imports.h` and `GameDllImports.h`, the engine DLL calls are members of the classes in `engine\`, and `lua\LuaCore.hpp` is the Lua API (upstream Lua 3.2.1 from `dependencies\lua-3.2.1`, which replaces the exe's statically linked copy). `dllmain.cpp` is the hook table, and `launcher\launcher.cpp` builds `S4Rebuild.exe`.
+`msvc6.h` and `msvc6_*.{h,hpp,cpp}` hold the MSVC6 ABI glue. The program's own imports from the game's runtime libraries are in `main\imports\*.def` and `msvc6_imports.h`; the game's import slots are named in `msvc6_crt.h` (MSVCRT), `msvc6_msvcp.h` (MSVCP60), `BBSupportImports.h`, `Win32Imports.h` and `GameDllImports.h`, the engine DLL calls are members of the classes in `engine\`, and `lua\LuaCore.hpp` is the Lua API (upstream Lua 3.2.1 from `dependencies\lua-3.2.1`, which replaces the exe's statically linked copy). `EntryPoint.cpp` has `WinMain`, `GameStart.cpp` the start of the game and the table of rebuilt functions; `launcher\` holds the resources of the exe and `S4Rebuild-netlog.cmd`.
 
 Rules for types: one type per header; a new header is named after its type (`CellKind.hpp`). Some headers outside `src\game` still hold several types.
 

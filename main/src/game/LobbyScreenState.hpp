@@ -1,6 +1,6 @@
 /* game/LobbyScreenState.hpp - LobbyScreenState (name is a guess): the variables of the lobby and map screens, 0x7B75C0 to
    0x7B872C in the exe, all zero at the start. The layout is the exe's, as the static object at 0x7B76E8 spans several of them
-   (StaticStringsAt7B76E8, the summary record). The accessors that use them name each one. A variable of the rebuild now (engine/MovedGlobals.cpp). */
+   (StaticStringsAt7B76E8, the summary record). The accessors that use them name each one. A variable of the rebuild now. */
 #ifndef S4R_GAME_LOBBYSCREENSTATE_HPP
 #define S4R_GAME_LOBBYSCREENSTATE_HPP
 

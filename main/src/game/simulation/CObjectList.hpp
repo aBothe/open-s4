@@ -18,7 +18,7 @@ public:
     static constexpr unsigned CAPACITY = 0x10000;
 
     static CObjectList &Instance() { return s_instance; }
-    /* the exe's table was at 0x738A4C; it is this variable now (engine/MovedGlobals.cpp) */
+    /* the exe's table was at 0x738A4C; it is this variable now */
     static CObjectList s_instance;
 
     /* 0x778A50: the highest id in use. Register raises it, Delete lowers it. */

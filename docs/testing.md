@@ -5,17 +5,18 @@ The build and the test procedure are in `.claude\skills\s4-rebuild\SKILL.md`; th
 ## Environment switches
 These are for testing. None is part of the original game.
 
+The game runs in `S4Rebuild.exe`; `S4_Main.exe` is only read as data, so there is no original mode. To compare with the
+original, start `S4_Main.exe` yourself or use a build of an earlier commit. `S4REBUILD_EXE=<name>` names another exe of
+the game in the same folder; `S4REBUILD_GAMEDIR` makes the scripts use another installation.
+
 | Variable | What it does |
 |---|---|
-| `S4REBUILD=0` | Installs no hooks; the original code runs. |
-| `S4REBUILD_SKIP=name,name` | Leaves out the hooks with these full `kHooks` names; the original code runs for them. Short names skip nothing. Rebuilt code calls hooked functions directly, so only calls that come from exe code or through a wrapper reach the original. |
+| `S4REBUILD_SKIP=name,name` | Leaves out the hooks of the engine DLLs with these names; the DLL's original code runs for them. The `kHooks` entries cannot be left out: the program calls the rebuilt functions directly. |
 | `S4REBUILD_GFXWIPE=0` | Keeps the original code of GfxEngine.dll. By default it is overwritten with `int3` after the hooks are installed (not with `S4REBUILD_SKIP`), so original code that still runs stops the game (`main/src/engine/gfxengine/README.md`). |
-| `S4REBUILD_GUIWIPE=0` | Keeps the original code of GuiEngine2.dll. By default it is overwritten with `int3` after the hooks are installed (not when `S4REBUILD_SKIP` leaves out a GuiEngine hook). The rebuilt code keeps the GUI state in its own variables, so a mix of rebuilt and original GuiEngine functions (`S4REBUILD_SKIP`) no longer shares state: compare against a whole `S4REBUILD=0` run. The game's `GuiEngine2.dll` imports are pointed at the rebuilt functions in memory (log: `34 of 34 redirected`); the wipe then fills those export entries too. Windows still loads the DLL, because the exe's import table names it. |
-| `S4REBUILD_TRAP=0` | Leaves out the trampolines that log assumed-unused hooks (see below). |
 | `S4REBUILD_TRACESEED=N` | Logs the random seed, the random counter and checksums of two map layers, of the statistics object and of the player colours every N game ticks. |
 | `S4REBUILD_TICKMS=N` | Milliseconds per game tick (the original uses 71 ms at normal speed). |
 | `S4REBUILD_LOAD=<name>` | Loads the save `Save\<name>.exe` at startup, without the menus (`loadsave.ps1 -Save <name>`). The save is read in place, so it is not copied, changed or removed. |
-| `S4REBUILD_COUNT=1` | Counts the calls of every hook; the log gets a `hits <n> <name>` line for each hook that was called. |
+| `S4REBUILD_COUNT=1` | Counts the calls of the engine DLL hooks; the log gets a `hits <n> <name>` line for each hook that was called. |
 | `S4REBUILD_WATCH=1` | A debug watch on soldiers (`CGameRun.cpp`, `CWarriorBehavior.cpp`). |
 | `S4REBUILD_QUIET=1` | Changes how message boxes are shown in test runs (`util\MessageBox.cpp`; the text is always logged). |
 | `S4REBUILD_LUACHECK=1` | A check of the Lua libraries after they are registered (`CGameScriptManager.cpp`). |
@@ -42,11 +43,6 @@ Speed: with `S4REBUILD_TICKMS=10`, a test mission runs about 58 ticks per second
 
 **Testing shortcut.** Any single-player mission, and so every campaign (e.g. the Dark Tribe missions), can be won in the game with the chat cheats `!incubation2` and then `!win`. Chat opens with Enter: type the text, then Enter. The game then shows "Sie haben gewonnen!" and the quit confirmation (thumb at 58,437), and then the end statistic (orange button at 612,545). This reaches the next mission and the victory screen without playing the mission. With the cheats on, `!holymoly` (added by the rebuild) gives the local player 100 mana.
 
-## Assumed-unused hooks
-The entries of `kHooks` with `assumedUnused` set (`true` as last field, 1620 of them, counted 2026-12-28) are original functions that the static analysis of the callers found unused: no call, vtable or data reference from code that is still original (call sites inside hooked functions do not count; the boundaries of those functions are estimated from the padding). Each has a trampoline that logs `ASSUMED UNUSED HOOK CALLED` at its first call and counts the calls. The counts are logged at detach as `assumed unused hook called N times` and in the summary `assumed unused hooks: N in the table, M called in this run`. The rebuilt function still runs, and nothing is shown on screen.
-
-Each run is a statistic of its own path: a function not called in one run is not proven unused, and a called one is a hook that the analysis missed (its callers must be found, or the hook kept). The test runs called the three `CAStar64` constructors, `CObjectList::Register` and nine more (input processor commands, `CAStar64::ResetOpen`, `AIMapCell::EnemyInArea`, `GfxGetSettlerImage2`, `MsvcListHead::Init`), so those are no longer flagged.
-
 ## Debug dumps (emulator)
 
 The emulator tests are in `tools\test\emu\`. They share their cases among 2 processes at idle priority; `-j N`
@@ -70,9 +66,3 @@ do not see the drawing.
 
 `tools/test/screens.ps1 [-Name n]` reaches screens no other route does: the credits, a mission won by the chat cheats,
 the end statistic and a player's details. Compare its screenshots with a run of the build before the change.
-
-## Without the exe as a program (`S4REBUILD_NOEXE=1`)
-
-Only the exe's entry point is redirected, and its code and data sections are closed (`PAGE_NOACCESS`) when our entry
-runs: any remaining use of them crashes with a log line `the exe image was used`. Set it before a test script; the
-routes, saves and seed traces must be the same as without it (checked 2026-12-30).

@@ -109,7 +109,8 @@ __attribute__((naked)) void CC_THISCALL S4R_ProcessBlocks_57D810(void *self)
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
         "push -1\n"
-        ".byte 0x68\n\t.long 0x5BE991\n"
+        "mov eax, offset _S4R_SehContinueSearch\n" /* eax is loaded anew below */
+        "push eax\n"
         "mov eax, dword ptr fs:[0]\n"
         "push eax\n"
         "mov dword ptr fs:[0], esp\n"

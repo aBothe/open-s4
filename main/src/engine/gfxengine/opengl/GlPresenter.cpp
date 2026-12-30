@@ -6,7 +6,7 @@
 #include "engine/gfxengine/opengl/quirks/PowerOfTwoTextureQuirk.hpp"
 #include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
 
-/* dllmain.cpp (declared in s4.h, which does not go with GL/gl.h) */
+/* GameStart.cpp (declared in s4.h, which does not go with GL/gl.h) */
 void S4R_Log(const char *fmt, ...);
 
 namespace engine::gfxengine::opengl {

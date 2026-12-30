@@ -34,7 +34,7 @@ python -I tools\enginedependence.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.ex
 python -I tools\independence_doc.py <scratch>\ind.txt "<one sentence on what changed>"                          # the table in docs\independence.md
 ```
 No figure may rise; `--update` refuses a rise. `independence.py --list vtable|constant|written|read|address` names the
-places. After a change that moves data, also run `tools\checkdatapointers.py`.
+places.
 
 ## Converting a class hierarchy (the main work)
 Before editing:
@@ -66,8 +66,8 @@ While editing:
    from the file as data.
 3. Compare with the original: seed traces (EconomyAI, MapGenerator), identical random maps and saves, screenshots
    for drawing.
-4. Take the DLL out: the launcher removes its import from the new process and the DLL fills the import slots, as done
-   for `SoundEngine.dll` (`launcher\launcher.cpp`, `main\src\engine\audio\SoundImports.cpp`). Check the module list
+4. Take the DLL out: remove its `main\imports\*.def` import from the link (`build.cmd`, `CMakeLists.txt`) and call the
+   replacement. Check the module list
    of the running game (32-bit PowerShell: `(Get-Process -Id n).Modules`), and test with the file removed only on a
    copy of the game folder.
 
@@ -85,7 +85,7 @@ Use Haiku agents for porting and conversion, Sonnet when a task is too big for H
 `agent-checklist.md` next to this file. What has gone wrong before, so say it in the prompt:
 - **One owner per class.** Check the RTTI base lists before splitting: two agents on overlapping families
   (CBuildingInfo is a CInfoExchange) overwrite each other. Give exact class names that exist.
-- The agent does not build, test or run git; it changes only its own lines in shared files (`dllmain.cpp`).
+- The agent does not build, test or run git; it changes only its own lines in shared files (`GameStart.cpp`).
 - It converts its whole family or nothing. An agent that stops with a doubt usually needs the decision and a resume,
   not a new agent. An unfinished conversion is finished or reverted before anything is built.
 - A report is a claim: read the diff, check `ret` sizes and offsets, and review every change no test reaches.
@@ -94,7 +94,7 @@ Use Haiku agents for porting and conversion, Sonnet when a task is too big for H
 `build.cmd` does nothing from Bash. Bash is for `git` and edit scripts.
 ```powershell
 cmd /c ".\build.cmd > build\build.log 2>&1"; Select-String build\build.log -Pattern 'error[: ]|undefined|compilation failed|^Built '
-python -I tools\checkrets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" build\S4Rebuild.dll      # 0 mismatches
+python -I tools\checkrets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" build\S4Rebuild.exe      # 0 mismatches
 python -I tools\checkcalls.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe"                         # after adding a call of an original address
 ```
 If Python lacks `pefile`, `capstone` or `ziglang`, set `$env:PYTHON` to a venv that has them.
@@ -103,13 +103,13 @@ If Python lacks `pefile`, `capstone` or `ziglang`, set `$env:PYTHON` to a venv t
 A crash that must be reproduced by hand runs under cdb: see `debugging.md` next to this file.
 
 ## Test
-Do not start the game while the user plays (`Get-Process S4_Main`). The test scripts back up and restore
+Do not start the game while the user plays (`Get-Process S4_Main,S4Rebuild`). The test scripts back up and restore
 `Config\*.cfg`; change a config only inside such a window. Never remove or rename `Exe\ddraw.dll`, never modify game
 files.
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\routes.ps1 -Tag name
 ```
-runs save, load, both seed runs, a random map and the mouse test with the watch of moved data and the wipe on. Then:
+runs save, load, both seed runs, a random map and the mouse test with the wipe of the engine DLLs on. Then:
 - look at `build\test\nameload-game.png` and `selection-*.png`: logs pass with broken drawing;
 - expected lines and the other scripts (`run.ps1`, `mission.ps1`, `seedrun.ps1 -Skip`, `click.ps1`, `input.ps1`) are
   in `docs\testing.md`;
@@ -128,8 +128,12 @@ a mission after 3-5 s are enough; a `CRASH exception 0xE06D7363` at tick 0 of th
   The working tree may hold the user's own changes (`dev.txt`): leave them. Never commit anything from `Save\`.
 
 ## Landmarks
-- `S4Rebuild.exe` starts `S4_Main.exe` suspended and injects `S4Rebuild.dll`, which loads before the CRT initialisers;
-  `kHooks[]` in `main\src\dllmain.cpp` writes a jump at each original entry. `S4REBUILD=0` runs the original.
+- How it works: `S4Rebuild.exe` is the game's process, built from `main\src` alone. `WinMain` (`EntryPoint.cpp`) checks
+  the files and the engine DLLs; `S4R_RunGame` (`GameStart.cpp`) reads `S4_Main.exe` as data (`engine::ExeFile`; never
+  mapped as a program), hooks the engine DLLs that are not rebuilt and calls `S4R_EntryPoint`, the rebuilt C runtime
+  start-up, which calls the rebuilt `WinMain`. `kHooks[]` in `GameStart.cpp` patches nothing: it lists every rebuilt
+  function with its original address, for `checkrets.py` and `independence.py`. The exe is linked at 0x10000000 and
+  `tools\patch_pe.ps1` sets the header fields of S4_Main.exe (no DEP, no dynamic base, 1 MB stack).
 - Logs: `Exe\S4Rebuild.log`, `Log\TraceNNN.txt` (graphics file load order, render configuration).
 - Single player: CStateMainMenu 0x4D4A40, CStateGame 0x4C4850 (tick CGameRun::Run 0x4E5030); WinMain 0x582800.
   Menu buttons (800x600): Single Player 630,254; Three Races 440,170; Romans 1 297,164; OK 700,548.

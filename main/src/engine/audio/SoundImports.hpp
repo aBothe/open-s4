@@ -11,8 +11,8 @@ namespace audio {
 
 class SoundImports {
 public:
-    /* from DllMain, before the game runs: fills the table; when the launcher has removed the import of SoundEngine.dll, the
-       game's import slots too */
+    /* before the game runs: fills the table from SoundEngine.dll when S4Rebuild.exe has loaded it, else with the functions on
+       MiniaudioSoundEngine; module is this DLL */
     static void InstallIfRequested(void *module);
     static void *Address(SoundExport function) { return s_addresses[static_cast<unsigned>(function)]; }
 

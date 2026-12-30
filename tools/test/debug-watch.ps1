@@ -1,6 +1,5 @@
-# Starts the game (current build\S4Rebuild.dll), attaches cdb and leaves both running, so a crash can be reproduced by hand.
-# cdb logs every first-chance access violation (registers, 14 frames), every C++ throw (one line) and the AI event
-# handler (0x515490) when its argument is above 0xFFFF. cdb keeps running after each log, so the game still crashes as normal.
+# Starts the game (current build\S4Rebuild.exe), attaches cdb and leaves both running, so a crash can be reproduced by hand.
+# cdb logs every first-chance access violation (registers, 14 frames) and every C++ throw (one line). cdb keeps running after each log, so the game still crashes as normal.
 #   -Build        run build.cmd first (needs $env:PYTHON, see the s4-rebuild skill)
 #   -Stop         stop cdb, close the game and restore Config\*.cfg (use this when done)
 #   -LoadSave     S4REBUILD_LOAD path: load a save instead of stopping at the main menu (as cdb-walk.ps1)
@@ -35,7 +34,7 @@ if ($Build) {
     } finally { Pop-Location }
 }
 
-if (Test-GameRunning) { Write-Output "S4_Main is already running; run debug-watch.ps1 -Stop first"; exit 2 }
+if (Test-GameRunning) { Write-Output "the game is already running; run debug-watch.ps1 -Stop first"; exit 2 }
 
 if ($LoadSave) {
     $env:S4REBUILD_LOAD = $LoadSave
@@ -44,13 +43,12 @@ if ($LoadSave) {
 } else {
     & "$PSScriptRoot\run.ps1" -KeepRunning -TimeoutSec 15
 }
-$game = Get-Process S4_Main -ErrorAction SilentlyContinue | Select-Object -First 1
+$game = Get-Process S4Rebuild -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $game) { Write-Output "game did not start"; exit 3 }
 
 $lines = @(
     'sxe -c ".echo FIRST-CHANCE AV; r; kb 14; gn" av',
     'sxe -c ".echo FIRST-CHANCE CPP-EXCEPTION; gn" eh',
-    'bp 00515490 ".if (poi(@esp+4) > 0xffff) { .echo BADB-AI-EVENT-HANDLER; r; kb 10 }; g"',
     'g'
 )
 if ($Watch) {

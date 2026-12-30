@@ -5,7 +5,7 @@
    in the original), and loads GameData\VehicleInfo.xml through LoadXml (0x0046C810, rebuilt
    in CVehicleInfoMgr_LoadXml.cpp). The init's done-flag is the byte at 0x00732B98.
    The object is the DLL variable behind Instance(): its vtable pointer is the compiler's, and the exe's 0x732B94 is a moved global
-   (engine/MovedGlobals.cpp). */
+  . */
 #ifndef S4R_CVEHICLEINFOMGR_HPP
 #define S4R_CVEHICLEINFOMGR_HPP
 

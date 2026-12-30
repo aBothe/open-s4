@@ -1,6 +1,6 @@
 /* LuaCore.hpp - the Lua API as the rebuild uses it, by name.
  *
- * The library is upstream Lua 3.2.1 (dependencies/lua-3.2.1), built into S4Rebuild.dll; the exe's own, identical copy
+ * The library is upstream Lua 3.2.1 (dependencies/lua-3.2.1), built into S4Rebuild.exe; the exe's own, identical copy
  * is no longer run: its entries (the address in each comment) are hooked to these functions, so original code reaches
  * the same library. The functions are defined in LuaCore.cpp, so this header does not include lua.h, whose macros
  * would clash with names in the callers. Stack indices count from 1, and the "int" results are stack indices or flags

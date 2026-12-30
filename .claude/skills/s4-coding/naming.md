@@ -61,7 +61,7 @@ A rebuilt method reads as the game's logic, with the layout and the magic number
 
 ## 5. Procedure for one symbol or one class
 1. Read the header and the `.cpp` of the class (`main\src\game\...`), its thunks in the header and the `kHooks[]`
-   lines in `main\src\dllmain.cpp` (`grep -n` the name).
+   lines in `main\src\GameStart.cpp` (`grep -n` the name).
 2. Gather evidence (section 2) and write the candidate name and its reasons in a short note.
 3. Rename: members, thunks, the callers inside `src\` (use `git grep -n <old>` to find them all), and any comment that
    quotes the old name. Keep old names out of `BUGS.md` rows unless the row is about that name.

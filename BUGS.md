@@ -288,8 +288,8 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 282 | `CGameHost` OnStacksResetAndSend3F9 0x57A5C0 (`game/net/CGameHost.hpp`) | With deliverAsync set, SendToEachClient(0x3F9) runs once per client, and each call sends to all clients, so every client gets the message once per client. | kept |
 | 283 | CMapObjectMgr::Load 0x475A50 (`game/simulation/CMapObjectMgr_Load.cpp`) | The list indices are not checked against 32: a count above 32 writes past the vector's 32 records. | kept |
 | 284 | CConfigManager::SetCommandLine 0x5963E0 (`config/CConfigManager_ParseCommandLineSection.cpp`) | A null argument pointer is passed to strlen. | kept |
-| 285 | CaseReport StartAutoreport 0x4EA2C8 (`game/CSystemEventHandler_CaseReport.cpp`) | logMarker is not checked for NULL: when the trace path has no "LOG", the text is read from address 4 plus the skip. | kept |
-| 286 | CaseReport StartAutoreport 0x4EA2C8 (`game/CSystemEventHandler_CaseReport.cpp`) | The process and thread handles returned by CreateProcessA are never closed. | kept |
+| 285 | CaseReport StartAutoreport 0x4EA2C8 (not rebuilt) | logMarker is not checked for NULL: when the trace path has no "LOG", the text is read from address 4 plus the skip. | gone: the problem report is removed |
+| 286 | CaseReport StartAutoreport 0x4EA2C8 (not rebuilt) | The process and thread handles returned by CreateProcessA are never closed. | gone: the problem report is removed |
 | 287 | CGfxManager loader of `.gf5` / `.gf6` 0x584640 | When the file cannot be mapped, the code goes on and reads the size of the file pointer that is NULL, so it crashes instead of failing. No caller is known. | kept |
 | 288 | Stream value reader for `double` 0x408C60 | The token is read into a 256-byte buffer without a length check: a token of 255 bytes or more overruns it. | kept |
 | 289 | Object id reader 0x40C470 | With a null stream it still reads the dword at address 4 and faults. | kept |

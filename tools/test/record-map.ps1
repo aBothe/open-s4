@@ -6,7 +6,7 @@
 param([string]$Map = "User\2-building-test.map", [string]$Name = "record")
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
-if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
+if (Test-GameRunning) { Write-Output "the game is running - not starting a test"; exit 2 }
 if (-not ("S4Test.Recorder" -as [type])) {
     Add-Type @"
 using System;
@@ -25,7 +25,7 @@ public static class Recorder {
 
 try {
     & "$PSScriptRoot\run.ps1" -KeepRunning -Map $Map -WaitFor "starting the game" -TimeoutSec 5
-    $gamePid = (Get-Process S4_Main -ErrorAction SilentlyContinue).Id
+    $gamePid = (Get-Process S4Rebuild -ErrorAction SilentlyContinue).Id
     $file = Join-Path $OutDir "$Name.txt"
     Set-Content $file "# map $Map" -Encoding ascii
     $clock = [System.Diagnostics.Stopwatch]::StartNew()

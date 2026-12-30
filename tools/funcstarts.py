@@ -4,7 +4,7 @@
 usage: funcstarts.py <S4_Main.exe 2.50.1516> <output Starts1516.inc>
 
 A start is a direct call or jump target, an address the code or the data sections hold that lies 16-byte aligned in .text, or
-a hook address of main/src/dllmain.cpp. Only addresses are written.
+a hook address of main/src/GameStart.cpp. Only addresses are written.
 """
 import os
 import re
@@ -63,7 +63,7 @@ for offset in range(start - base, end - base - 6):
 # small CRT functions behind the _initterm thunk (0x5B08A0): the startup code calls them, and they would be wiped with
 # the thunk once that is hooked
 found.update((0x5B08A6, 0x5B08B8, 0x5B08BE, 0x5B08C1))
-source = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "main", "src", "dllmain.cpp")
+source = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "main", "src", "GameStart.cpp")
 with open(source, encoding="latin-1") as hooks:
     addresses = [int(m, 16) for m in re.findall(r"^\s*\{0x(00[0-9A-F]{6}), \{", hooks.read(), flags=re.M)]
 found.update(addresses)

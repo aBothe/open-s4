@@ -1,4 +1,4 @@
-# usage: python -I tools\checkgfxrets.py [build\S4Rebuild.dll] [GfxEngine.dll]
+# usage: python -I tools\checkgfxrets.py [build\S4Rebuild.exe] [GfxEngine.dll]
 # The checkrets.py of the GfxEngine.dll hooks (needs pefile, capstone): every kGfxHooks entry of the built DLL must have
 # the original's "ret N" values and its 5 expected bytes. Run it after changing GfxEngineHooks.cpp.
 import os, re, struct, sys
@@ -7,7 +7,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
 here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.dirname(here)
-DLL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, 'build', 'S4Rebuild.dll')
+DLL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, 'build', 'S4Rebuild.exe')
 GFX = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, '..', '..', 'GfxEngine.dll')
 
 exe, dll = pefile.PE(GFX), pefile.PE(DLL, fast_load=True)

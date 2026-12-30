@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Counts what S4Rebuild.dll and its sources still take from S4_Main.exe (docs/independence.md).
+"""Counts what S4Rebuild.exe and its sources still take from S4_Main.exe (docs/independence.md).
 
-usage: independence.py <S4_Main.exe 2.50.1516> [--dll build/S4Rebuild.dll] [--list category] [--check] [--update]
+usage: independence.py <S4_Main.exe 2.50.1516> [--dll build/S4Rebuild.exe] [--list category] [--check] [--update]
 
 The DLL is the measure. A fixed address of the exe is a dword inside the exe's image that has no base relocation: the
 DLL's own addresses have one. Instruction immediates and displacements of the DLL's code and the aligned dwords of its
-data sections are read, and what the exe's static initializers use as long as they run. Left out: the hook table (the addresses it patches), the tables of the wipe tests and of the
-moved globals, and EXCLUDED. Each address is counted once, in the category the exe's own layout gives it:
+data sections are read, and what the exe's static initializers use as long as they run. Left out: the hook table (the addresses of the
+rebuilt functions), the allow list of the wipe test, and EXCLUDED. Each address is counted once, in the category the exe's own layout gives it:
 
   code       in .text
   unhooked   a function entry the sources name that has no hook: calling it runs the exe's code
@@ -73,7 +73,7 @@ EXCLUDED = {
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("exe")
-parser.add_argument("--dll", default=os.path.join(ROOT, "build", "S4Rebuild.dll"))
+parser.add_argument("--dll", default=os.path.join(ROOT, "build", "S4Rebuild.exe"))
 parser.add_argument("--list", choices=CATEGORIES + ("unhooked",))
 parser.add_argument("--runs", action="store_true", help="show the tables of the DLL's data that hold many exe addresses")
 parser.add_argument("--check", action="store_true")
@@ -153,37 +153,19 @@ def table_ranges():
     while rva + 12 in relocated and rva + 16 in relocated and in_exe(dll_dword(rva)):
         rva += 24
     ranges.append((first, rva))
-    # the function starts of the wipe test: a plain dword array
-    with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as include:
-        starts = [int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", include.read())]
-    first = find(struct.pack("<8I", *starts[:8]), "Starts1516")
-    ranges.append((first, first + 4 * len(starts)))
-    # the allow lists: {start, reason *} and {first, end, reason *}
-    for name, pattern, stride in (
-        ("Allow1516", r"\{0x([0-9A-F]{8}), \"", 8),
-        ("DataAllow1516", r"\{0x([0-9A-F]{8}), 0x([0-9A-F]{8}), \"", 12),
-    ):
-        with open(os.path.join(SOURCES, "engine", "versions", name + ".inc")) as include:
-            match = re.search(pattern, include.read())
-        values = [int(x, 16) for x in match.groups()]
-        # the same numbers stand in other tables: the one followed by the reason's pointer
-        pattern_bytes = struct.pack("<%dI" % len(values), *values)
-        rva = dll_image.find(pattern_bytes)
-        while rva >= 0 and not (rva + stride - 4 in relocated and rva + 2 * stride - 4 in relocated):
-            rva = dll_image.find(pattern_bytes, rva + 1)
-        assert rva >= 0, "table not found in the DLL: " + name
-        first = rva
-        while rva + stride - 4 in relocated:
-            rva += stride
-        ranges.append((first, rva))
-    # the old places of the moved globals: {place, size, name *}
-    with open(os.path.join(SOURCES, "engine", "MovedGlobals.cpp")) as source:
-        places = re.findall(r"reinterpret_cast<const void \*>\(0x([0-9A-F]{8})u\), (\d+)", source.read())
-    # (the compiler may have folded this table into the code; its places then count as used there)
-    if places:
-        first = dll_image.find(struct.pack("<2I", int(places[0][0], 16), int(places[0][1])))
-        if first >= 0:
-            ranges.append((first, first + 12 * len(places)))
+    # the allow list: {start, reason *}
+    with open(os.path.join(SOURCES, "engine", "versions", "Allow1516.inc")) as include:
+        first_start = int(re.search(r"\{0x([0-9A-F]{8}), \"", include.read()).group(1), 16)
+    # the same number stands in other tables: the one followed by the reason's pointer
+    pattern_bytes = struct.pack("<I", first_start)
+    rva = dll_image.find(pattern_bytes)
+    while rva >= 0 and not (rva + 4 in relocated and rva + 12 in relocated):
+        rva = dll_image.find(pattern_bytes, rva + 1)
+    assert rva >= 0, "table not found in the DLL: Allow1516"
+    first = rva
+    while rva + 4 in relocated:
+        rva += 8
+    ranges.append((first, rva))
     return ranges
 
 
@@ -201,8 +183,7 @@ def source_literals():
         if os.path.basename(folder) == "versions":
             continue
         for name in files:
-            # MovedGlobals.cpp names the old places of what has moved, only to watch them
-            if name == "MovedGlobals.cpp" or not name.endswith((".cpp", ".hpp", ".h", ".inc", ".c")):
+            if not name.endswith((".cpp", ".hpp", ".h", ".inc", ".c")):
                 continue
             with open(os.path.join(folder, name), encoding="latin-1") as source:
                 code = source.read()
@@ -353,12 +334,12 @@ if arguments.runs:
         run.append(rva)
     sys.exit()
 
-with open(os.path.join(SOURCES, "dllmain.cpp"), encoding="latin-1") as source:
+with open(os.path.join(SOURCES, "GameStart.cpp"), encoding="latin-1") as source:
     hooked = {int(x, 16) for x in re.findall(r"^\s*\{0x([0-9A-Fa-f]+),\s*\{", source.read(), re.M)}
 # not by the DLL: a call on a path no test runs may be folded or left out, the sources name it all the same
-# (configvars.inc only records which initialiser a variable came from; dllmain.cpp names the start of .text)
+# (configvars.inc only records which initialiser a variable came from; GameStart.cpp names the start of .text)
 unhooked = sorted(value for value, files in literals.items()
-                  if value in function_starts and value not in hooked and files - {"configvars.inc", "dllmain.cpp"})
+                  if value in function_starts and value not in hooked and files - {"configvars.inc", "GameStart.cpp"})
 by_category["unhooked"] = unhooked
 
 if arguments.list:
@@ -368,14 +349,12 @@ if arguments.list:
 
 figures = {"dll " + name: len(by_category[name]) for name in CATEGORIES}
 figures["source literals"] = len(literals)
-# step 7: what still comes from the old C and C++ runtimes, through our own import tables (DLL and launcher) or
-# through a slot of the exe's import address table
+# step 7: what still comes from the old C and C++ runtimes, through our own import table or through a slot of the exe's
+# import address table
 runtime_slots = {imported.address: entry.dll.lower() for entry in exe.DIRECTORY_ENTRY_IMPORT for imported in entry.imports}
-launcher = pefile.PE(os.path.splitext(arguments.dll)[0] + ".exe")
 own_imports = collections.Counter()
-for image in (dll, launcher):
-    for entry in image.DIRECTORY_ENTRY_IMPORT:
-        own_imports[entry.dll.lower()] += len(entry.imports)
+for entry in dll.DIRECTORY_ENTRY_IMPORT:
+    own_imports[entry.dll.lower()] += len(entry.imports)
 for runtime in ("msvcrt", "msvcp60"):
     name = (runtime + ".dll").encode()
     figures[runtime + " imports"] = own_imports[name] + sum(

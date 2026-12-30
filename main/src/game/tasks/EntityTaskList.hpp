@@ -48,7 +48,7 @@ static_assert(offsetof(EntityTaskList, size) == 8, "EntityTaskList size at +8");
 
 }
 
-/* hook thunks (dllmain.cpp): each returns the out pointer, as the original leaves it in eax */
+/* hook thunks (GameStart.cpp): each returns the out pointer, as the original leaves it in eax */
 game::tasks::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_Insert(game::tasks::EntityTaskList *self, game::tasks::EntityTaskNode **out, game::tasks::EntityTaskNode *where, const game::tasks::CEntityTask *value);
 game::tasks::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_EraseOne(game::tasks::EntityTaskList *self, game::tasks::EntityTaskNode **out, game::tasks::EntityTaskNode *where);
 game::tasks::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_EraseRange(game::tasks::EntityTaskList *self, game::tasks::EntityTaskNode **out, game::tasks::EntityTaskNode *first, game::tasks::EntityTaskNode *last);

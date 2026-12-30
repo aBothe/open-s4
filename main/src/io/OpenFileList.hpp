@@ -67,7 +67,7 @@ OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, c
 
 } // namespace io
 
-/* the hooks for the original addresses (declared for main\src\dllmain.cpp) */
+/* the hooks for the original addresses (declared for main\src\GameStart.cpp) */
 CC_CDECL io::OpenFileEntry *S4R_io_FindOpenFile(io::MsvcFile *file, const char *fn, const char *srcFile, int32_t line); /* 0x59F210 */
 CC_CDECL void S4R_io_RemoveOpenFile(io::OpenFileEntry *entry);                                                        /* 0x59F0F0 */
 CC_CDECL io::OpenFileEntry *S4R_io_OpenFileList_FindByFile(io::MsvcFile *file);                                       /* 0x59F1D0 */

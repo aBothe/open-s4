@@ -7,9 +7,8 @@
  * called directly are noinline.
  *
  * S4R_COUNT_WRAPPERS=1 (default 0): each call is counted, the counts are logged when the DLL detaches. No line per call.
- * S4R_COMPARE_EXE=1 (default 1): S4REBUILD_SKIP switches a wrapper back to the vtable call, when it names the hook of the
- * slot's body or the wrapper itself ("wrapper:CEffects::CallPopRing"). Set it to 0 at the final switch and remove the
- * branches.
+ * S4R_COMPARE_EXE=1 (default 0): the vtable branches are compiled in; nothing sets the switch since the exe's code no longer
+ * runs. Remove the branches when convenient.
  * Both are set at build time: $env:S4R_DEFINES='-DS4R_COUNT_WRAPPERS=1' before build.cmd.
  */
 #ifndef S4R_WRAPPERTRACE_HPP
@@ -22,7 +21,7 @@
 #define S4R_COUNT_WRAPPERS 0
 #endif
 #ifndef S4R_COMPARE_EXE
-#define S4R_COMPARE_EXE 1
+#define S4R_COMPARE_EXE 0
 #endif
 
 namespace hooks {

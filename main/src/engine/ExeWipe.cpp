@@ -8,8 +8,6 @@
 
 namespace {
 
-#include "engine/versions/Starts1516.inc"
-
 struct DllFunctions {
     const char     *name;
     const uint32_t *starts;
@@ -34,7 +32,7 @@ struct Region {
     uint32_t        textEnd;
     uint8_t        *original;
 };
-Region gRegions[1 + sizeof kDllFunctions / sizeof kDllFunctions[0]];
+Region gRegions[sizeof kDllFunctions / sizeof kDllFunctions[0]];
 size_t gRegionCount;
 
 bool LearnMode()
@@ -154,12 +152,6 @@ bool engine::ExeWipe::Requested()
 {
     char flag[8] = "";
     return GetEnvironmentVariableA("S4REBUILD_WIPE", flag, sizeof flag) && flag[0] != '0';
-}
-
-unsigned engine::ExeWipe::WipeExe(const uintptr_t *hooked, size_t count)
-{
-    return WipeRegion(kFunctionStarts1516, sizeof kFunctionStarts1516 / sizeof kFunctionStarts1516[0], kTextEnd1516,
-                      hooked, count);
 }
 
 void engine::ExeWipe::WipeDll(const char *dllName, const uintptr_t *hooked, size_t count)

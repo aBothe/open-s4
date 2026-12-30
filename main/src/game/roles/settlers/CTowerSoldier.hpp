@@ -199,7 +199,7 @@ int FindRivalTarget(int group, map::MapPosition pos);
 } /* namespace roles */
 } /* namespace game */
 
-/* hook thunks (dllmain.cpp) */
+/* hook thunks (GameStart.cpp) */
 game::roles::settlers::CTowerSoldier *CC_THISCALL S4R_CTowerSoldier_ScalarDelete(game::roles::settlers::CTowerSoldier *self, unsigned flags);
 void *CC_THISCALL S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *self, void *stream);
 int CC_THISCALL S4R_CTowerSoldier_TypeId(game::roles::settlers::CTowerSoldier *self);

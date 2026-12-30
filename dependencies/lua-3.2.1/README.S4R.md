@@ -1,6 +1,6 @@
 # Lua 3.2.1
 
-The script library that `S4_Main.exe` links statically, taken from upstream and built into `S4Rebuild.dll`.
+The script library that `S4_Main.exe` links statically, taken from upstream and built into `S4Rebuild.exe`.
 
 - Source: https://www.lua.org/ftp/lua-3.2.1.tar.gz
   (SHA-256 `00d156f5b0c99bf46ed2fc2471b2a4bc5762aee83a809ab87bd7ec9ccc6220ea`)

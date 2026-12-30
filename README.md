@@ -104,21 +104,21 @@ You need **The Settlers IV Gold, version 2.50.1516** (for example the GOG releas
 
 **German Gold+ Edition:** install the official patch to version 2.50.1516 first. The patched exe asks for the game CD as usual, and S4Rebuild keeps that check. The "Die Neue Welt" (Mission CD 2) button and the "Neue Welt!" check box on the random map screen appear when the Mission CD 2 files are installed. S4Rebuild recognises add-ons by their files, so it also shows a "Große Feldzüge" (Mission CD 3) button. If you do not have that add-on, starting one of its missions only asks for its CD.
 
-1. Download `S4Rebuild.exe` and `S4Rebuild.dll` from the [nightly release](https://github.com/aBothe/open-s4/releases/tag/nightly).
-2. Copy both into the game's `Exe` folder, next to `S4_Main.exe`.
+1. Download `S4Rebuild.exe` from the [nightly release](https://github.com/aBothe/open-s4/releases/tag/nightly).
+2. Copy it into the game's `Exe` folder, next to `S4_Main.exe`.
 3. Start `S4Rebuild.exe`. Make a shortcut to it if you like. To start a map directly, open a `.map` file with it (in Explorer: "Open with", then pick `S4Rebuild.exe` in the `Exe` folder).
 
 Keep all the other files of the game, including `ddraw.dll`.
 
-**To play the original again**, start the game as you did before. **To uninstall**, delete the two files.
+**To play the original again**, start the game as you did before. **To uninstall**, delete `S4Rebuild.exe` (and `S4Rebuild.dll`, if an earlier version left one).
 
 Your savegames keep working: the original game can load saves written with S4Rebuild.
 
-If something goes wrong, `S4Rebuild.log` next to the files says what happened. Please include it when you report a problem.
+If something goes wrong, `S4Rebuild.log` next to it says what happened. Please include it when you report a problem.
 
 ## A rebuild in progress
 
-S4Rebuild is a rewrite of the game's program code in C++, one function at a time. Rewritten functions run in place of the old ones; everything else is still the original machine code. That is why the game can already be played while the work goes on, and why the fixes above became possible.
+S4Rebuild is a rewrite of the game's program code in C++, one function at a time. `S4Rebuild.exe` runs the rewritten functions; of the original machine code only parts of the game's engine DLLs still run. That is why the game can already be played while the work goes on, and why the fixes above became possible.
 
 State of the main program `S4_Main.exe` (game and engine code, measured on 2026-12-28; libraries and the other DLLs are not counted; the method and all figures are in [docs/open-points.md](docs/open-points.md), section 0):
 
@@ -138,10 +138,10 @@ Building from source, the source layout and the technical documents: [DEVELOPMEN
 ## License
 GNU General Public License, version 3 ([LICENSE](LICENSE)).
 
-`S4Rebuild.dll` contains [Lua](https://www.lua.org/) 3.2.1, Copyright (c) 1994-1999 TeCGraf, PUC-Rio, under its own permissive licence ([COPYRIGHT](dependencies/lua-3.2.1/COPYRIGHT)).
+`S4Rebuild.exe` contains [Lua](https://www.lua.org/) 3.2.1, Copyright (c) 1994-1999 TeCGraf, PUC-Rio, under its own permissive licence ([COPYRIGHT](dependencies/lua-3.2.1/COPYRIGHT)).
 
-`S4Rebuild.dll` and `S4Rebuild.exe` contain [miniaudio](https://miniaud.io) by David Reid, public domain or MIT-0 ([LICENSE](dependencies/miniaudio/LICENSE)).
+`S4Rebuild.exe` contains [miniaudio](https://miniaud.io) by David Reid, public domain or MIT-0 ([LICENSE](dependencies/miniaudio/LICENSE)).
 
-`S4Rebuild.dll` also contains AdvXMLParser 1.1.4, Copyright (c) 1999, 2000 Sebastien Andrivet, under its own permissive licence ([LICENSE](dependencies/advxmlparser-1.1.4/LICENSE)).
+`S4Rebuild.exe` also contains AdvXMLParser 1.1.4, Copyright (c) 1999, 2000 Sebastien Andrivet, under its own permissive licence ([LICENSE](dependencies/advxmlparser-1.1.4/LICENSE)).
 
 S4Rebuild is a fan project. It is not affiliated with the makers or publishers of The Settlers, and you need your own copy of the game.

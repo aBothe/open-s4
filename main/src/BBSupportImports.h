@@ -26,7 +26,7 @@ inline void BBSupportFileExceptionConstruct(void *object, int cause, const char 
 /* CBBException's destructor, which the destructors of the game's exception classes call (a tail jump there) */
 inline void BBSupportExceptionDestruct(void *object) { static_cast<CBBException *>(object)->CBBException::~CBBException(); }
 
-/* Diagnostics, not rebuilt: the rebuild has its own log and crash logger (dllmain.cpp). The arguments are still evaluated. A
+/* Diagnostics, not rebuilt: the rebuild has its own log and crash logger (GameStart.cpp). The arguments are still evaluated. A
    report answers 0: go on, as after "ignore". */
 inline void BBSupportOpenTraceFile(int, const char *) {}
 inline void BBSupportSetErrorHandlingMode(int) {}

@@ -1,7 +1,6 @@
 # One click (or Esc) in the running game, then a wait and an optional screenshot (build\test\<Shot>).
 #   -WaitFor text  wait until S4Rebuild.log gets a new line with this text (the next screen), then -SettleMs;
-#                  without it, wait -WaitMs. Prefer -WaitFor: the original (S4REBUILD=0) is the only case
-#                  that needs fixed waits.
+#                  without it, wait -WaitMs. Prefer -WaitFor to fixed waits.
 param(
     [int]$X = -1,
     [int]$Y = -1,

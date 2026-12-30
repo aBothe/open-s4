@@ -1,6 +1,6 @@
 /* RebuiltGuiEngine.hpp - the rebuilt exports, constructor and destructor of GuiEngine2.dll (its class IGuiEngine).
  * Exports are __stdcall with `this` as the first stack argument (QAG); ctor, dtor and InitShadeTables are __thiscall.
- * The game reaches them through engine::IGuiEngine; the signatures are those of the exports (engine/GuiEngineImports.cpp). */
+ * The game reaches them through engine::IGuiEngine; the signatures are those of the exports. */
 #ifndef S4R_GUI_REBUILTGUIENGINE_HPP
 #define S4R_GUI_REBUILTGUIENGINE_HPP
 

@@ -32,7 +32,7 @@ public:
     void *DeletingDestructor(int flags);
     /* the ship's end of state 6 (0x5245A7, CWalkingShip_Walk.cpp): the end handler of kind 4 in the walker kinds table */
     static bool WalkEnd(CWalking *w, WalkFrame &f, int &ret, int dir);
-    /* registers the ship kind (4) in the walker kinds table (WalkKinds.hpp): its constructor and its end handler; DllMain calls it at startup */
+    /* registers the ship kind (4) in the walker kinds table (WalkKinds.hpp): its constructor and its end handler; S4R_RunGame calls it at startup */
     static void RegisterKind();
 };
 

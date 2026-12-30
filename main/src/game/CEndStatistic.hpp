@@ -14,7 +14,7 @@
 namespace game {
 struct CEndStatistic : game::statistics::CStatistic {
     static CEndStatistic &Instance() { return *reinterpret_cast<CEndStatistic *>(s_storage); }
-    /* 0x789C40 in the exe: the rebuild's own storage (engine/MovedGlobals.cpp), constructed by the start-up code through Construct() */
+    /* 0x789C40 in the exe: the rebuild's own storage, constructed by the start-up code through Construct() */
     alignas(8) static uint8_t s_storage[0x9B8C];
     /* the constructor: the base's values zeroed, the name, the player arrays (Clear) */
     CEndStatistic();

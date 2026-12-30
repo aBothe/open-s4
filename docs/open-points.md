@@ -7,8 +7,8 @@ their date; undated numbers are the ones of section 0.
 
 Terms used below:
 
-- **Hooked**: `kHooks` in `main/src/dllmain.cpp` has an active entry with the address as its original (not in a comment).
-  Check: `grep -nE "\{0x00<addr>," main/src/dllmain.cpp` (no line = not hooked). Entries made by the `CONFIG_VAR` macro
+- **Hooked**: `kHooks` in `main/src/GameStart.cpp` has an active entry with the address as its original (not in a comment).
+  Check: `grep -nE "\{0x00<addr>," main/src/GameStart.cpp` (no line = not hooked). Entries made by the `CONFIG_VAR` macro
   (`main/src/config/configvars.inc`) are counted by `tools/unhooked.py` but do not show in that grep.
 - **Unhooked** means only that no hook sits at the function's entry. It does not mean "not rebuilt" or "dead": rebuilt
   code often calls rebuilt code directly, so the entry hook never fires (`0x59F410`, the packed block writer, is rebuilt
@@ -24,7 +24,7 @@ Measured 2026-12-28 unless a row says otherwise.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Hook table entries of `S4_Main.exe` | 7252 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
-| Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7026 | grep; the other 226 of the 7252 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
+| Literal `{0x00...}` entries in `GameStart.cpp`, comments excluded | 7026 | grep; the other 226 of the 7252 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
 | Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7252-hook build, 2026-12-28 |
 | GfxEngine hook table (`GfxEngineHooks.cpp`) | 286 entries, 74 memory wipe ranges | static count, 2026-12-28 |
 | Hooks into other DLLs (`tools/checkdllrets.py`) | EconomyAI 346, SoundEngine 151, BB_Support 92, GuiEngine2 81, MapAccess 71, EventEngine 55, VideoEngine 21 | 2026-12-28; MapGenerator not counted by the tool |
@@ -529,7 +529,7 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
 ## 6. Re-measuring
 
 1. Build (`build.cmd`), then list the Ghidra functions: `tools\ghidra.ps1 Funcs.java <log> <funcs.txt> 0x401000 0x5C0000`.
-2. `python -I tools/unhooked.py <S4_Main.exe> build/S4Rebuild.dll <funcs.txt> [list.txt]` prints the numbers of section 0 (hook count,
+2. `python -I tools/unhooked.py <S4_Main.exe> build/S4Rebuild.exe <funcs.txt> [list.txt]` prints the numbers of section 0 (hook count,
    coverage by range and kind, unhooked vtable slots) and, with `list.txt`, every unhooked function. Use absolute paths when the call
    goes through a shell: the script opens its arguments as given.
 3. Class coverage: `python -I tools/gen_class_coverage.py` (writes `docs/class-coverage.md`).

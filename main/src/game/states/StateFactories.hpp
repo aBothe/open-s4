@@ -2,7 +2,7 @@
 #define S4R_GAME_STATES_STATEFACTORIES_HPP
 
 /* The state factories of the rebuilt states (the values the state list stores, GameStateFactory). Each macro is the Create
- * member that the hook at the original address installs (the same symbol as its kHooks line in dllmain.cpp): the original
+ * member that the hook at the original address installs (the same symbol as its kHooks line in GameStart.cpp): the original
  * address is in the comment. A header of macros only: it includes the state headers, so a state header never includes it
  * (no cycle), and a .cpp includes it where a factory is used. */
 

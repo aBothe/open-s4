@@ -1,4 +1,4 @@
-# usage: python -I tools\test\emu\float_selftest.py [game folder] [build\S4Rebuild.dll] [-j workers]
+# usage: python -I tools\test\emu\float_selftest.py [game folder] [build\S4Rebuild.exe] [-j workers]
 # Offline differential selftest of the float arithmetic of rebuilt functions. Needs pefile and unicorn; no game is started.
 #   - GfxEngine.dll GetRenderHeight (0x18C07E90, stdcall this + value, ret 8): value * CameraWidthFloat * 1.65f * 1/32,
 #     rounded by fistp, then >> 16. Swept over many widths and values, including exact ties (product = k + 0.5).
@@ -23,7 +23,7 @@ repo = os.path.dirname(os.path.dirname(os.path.dirname(here)))
 sys.path.insert(0, here)
 import parallel                             # takes -j out of sys.argv
 GAME = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, '..', '..')
-DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.dll')
+DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.exe')
 CW_VALUES = (0x027F, 0x037F)
 
 # ---- the images ----

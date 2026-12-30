@@ -1,6 +1,6 @@
 # Writes <OutDir>\BuildInfo.generated.hpp with the commit the build is made from: the short hash and the committer
 # date of HEAD (uncommitted changes are not marked). The main menu shows it behind the game's version, and it is the
-# product version of S4Rebuild.exe and S4Rebuild.dll (launcher\version_info.rc).
+# product version of S4Rebuild.exe (launcher\version_info.rc).
 # Called by tools\compile.ps1 (build.cmd) and by CMakeLists.txt on every build.
 # The header is rewritten only when its text changes, so that nothing is recompiled otherwise. It is moved into place
 # in one step: a second build of the same folder never reads half a file.

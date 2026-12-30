@@ -1,6 +1,6 @@
 /* ClaimNearestFlaggedOwnedAtCell.cpp - game::simulation (the one-cell form of ClaimNearestFlaggedInCellPair.cpp): 0x4BBC30 (cdecl,
    three arguments; ret 0; returns eax: the object or null). The thunk S4R_ClaimNearestFlaggedOwnedAtCell is declared in
-   game/simulation/ClaimNearestFlaggedInCellPair.hpp, which dllmain.cpp includes. */
+   game/simulation/ClaimNearestFlaggedInCellPair.hpp, which GameStart.cpp includes. */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/ClaimNearestFlaggedInCellPair.hpp"

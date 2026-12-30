@@ -1,7 +1,7 @@
 /* game/map/LandscapeState.hpp - LandscapeState (name is a guess): the grids of the loaded map and the tables that go with
    them, 0x681CE8 to 0x6829B0 in the exe, all zero at the start. The exe's layout is kept, as the stride tables are read
    past one another. The accessors of Landscape, WalkTables and CWorldManager name each field. A variable of the rebuild now
-   (engine/MovedGlobals.cpp). */
+  . */
 #ifndef S4R_GAME_MAP_LANDSCAPESTATE_HPP
 #define S4R_GAME_MAP_LANDSCAPESTATE_HPP
 

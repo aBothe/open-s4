@@ -1,6 +1,6 @@
 /*
  * BBSupport.hpp - what of BB_Support.dll (Blue Byte's support library) has an effect on the game. Its trace file, its report
- * boxes, its crash handler and its stack dumps are not rebuilt: S4Rebuild.dll has its own log and crash logger.
+ * boxes, its crash handler and its stack dumps are not rebuilt: S4Rebuild.exe has its own log and crash logger.
  */
 #ifndef S4R_ENGINE_BBSUPPORT_HPP
 #define S4R_ENGINE_BBSUPPORT_HPP

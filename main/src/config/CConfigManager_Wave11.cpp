@@ -12,7 +12,8 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
         "push -1\n"
-        ".byte 0x68\n\t.long 0x5C048E\n"
+        "mov eax, offset _S4R_SehContinueSearch\n" /* eax is loaded anew below */
+        "push eax\n"
         "mov eax, dword ptr fs:[0]\n"
         "push eax\n"
         "mov dword ptr fs:[0], esp\n"

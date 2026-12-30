@@ -16,7 +16,7 @@ namespace audio {
 class MiniaudioSoundEngine {
 public:
     static MiniaudioSoundEngine &Instance();
-    static void Prepare(void *module); /* from DllMain: creates the lock, starts nothing */
+    static void Prepare(void *module); /* at the start: creates the lock, starts nothing */
 
     bool Init(int sampleSlots, int streamSlots);
     void Shutdown();

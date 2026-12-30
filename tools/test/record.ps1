@@ -1,5 +1,5 @@
 ﻿# Records the mouse clicks and key presses of the person playing while the game runs, with time stamps and the
-# cursor position (screen and client coordinates of the game window). Polls every 10 ms; stops when S4_Main exits.
+# cursor position (screen and client coordinates of the game window). Polls every 10 ms; stops when S4Rebuild exits.
 #   -Out  the log file (default build\test\record.log)
 # Output lines: "<seconds since start> <event> x=<screen x> y=<screen y> cx=<client x> cy=<client y>"
 param([string]$Out = "")
@@ -23,7 +23,7 @@ foreach ($k in $watch) { $prev[$k] = $false }
 $start = [Diagnostics.Stopwatch]::StartNew()
 "# recording started, play; close the game to stop" | Out-File -FilePath $Out -Encoding utf8
 while ($true) {
-    $proc = Get-Process S4_Main -ErrorAction SilentlyContinue
+    $proc = Get-Process S4Rebuild -ErrorAction SilentlyContinue
     if (-not $proc) { break }
     $hwnd = $proc | Select-Object -First 1 | ForEach-Object { $_.MainWindowHandle }
     $pt = New-Object S4Rec.Native+POINT

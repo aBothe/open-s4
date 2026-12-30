@@ -1,5 +1,5 @@
 /* ObjectStoreWordAtAnchor.cpp - a free function of game::objects (no owner class): 0x44B4D0 (stdcall, one argument; ret 4; returns ax).
-   The thunk S4R_ObjectStoreWordAtAnchor is declared in game/objects/ObjectBase.hpp, which dllmain.cpp includes. */
+   The thunk S4R_ObjectStoreWordAtAnchor is declared in game/objects/ObjectBase.hpp, which GameStart.cpp includes. */
 #include "game/objects/ObjectBase.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/roles/SettlerTables.hpp"

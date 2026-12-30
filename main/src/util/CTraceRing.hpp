@@ -16,7 +16,7 @@ struct STraceEntry {
 }
 
 /* The sync trace rings (RTTI none; the exe reaches them through the pointers at 0x65D588 and 0x65D58C, to 0x7B93F8 and
-   0x7C5408): 0x800 entries in a ring. Variables of the rebuild (engine/MovedGlobals.cpp). */
+   0x7C5408): 0x800 entries in a ring. Variables of the rebuild. */
 namespace util {
 struct CTraceRing {
     int         next;    /* the next entry to write; negative: off */

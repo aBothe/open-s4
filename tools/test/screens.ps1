@@ -3,7 +3,7 @@
 # Compare them with a run of the build before the change.
 param([string]$Name = "screens")
 . "$PSScriptRoot\common.ps1"
-if (Test-GameRunning) { Write-Output "S4_Main is already running"; exit 3 }
+if (Test-GameRunning) { Write-Output "the game is already running"; exit 3 }
 $video = "$Game\Config\Video.cfg"
 $videoSaved = Get-Content $video -Raw
 (Get-Content $video) -replace '^(\s*ShowVideos\s*=\s*)1', '${1}0' | Set-Content $video -Encoding ascii

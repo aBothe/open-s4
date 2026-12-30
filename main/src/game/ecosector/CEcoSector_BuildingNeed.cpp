@@ -33,7 +33,7 @@ void game::ecosector::CEcoSector::CleanUpBuildingNeed(uint32_t id)
     }
 }
 
-/* the hook entry of 0x49C8A0 (the thunk of dllmain.cpp's kHooks) */
+/* the hook entry of 0x49C8A0 (the thunk of GameStart.cpp's kHooks) */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id)
 {
     self->CleanUpBuildingNeed(id);

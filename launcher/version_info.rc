@@ -1,5 +1,5 @@
-// The version resource of S4Rebuild.exe and S4Rebuild.dll (Explorer: Properties, Details), included by launcher.rc and
-// dll.rc, which define S4R_FILE_TYPE and S4R_FILE_NAME. The strings of the commit come from
+// The version resource of S4Rebuild.exe (Explorer: Properties, Details), included by launcher.rc,
+// which defines S4R_FILE_TYPE and S4R_FILE_NAME. The strings of the commit come from
 // tools\gen_build_info.ps1. The numbers are the version of the game the rebuild is made for. No windows.h is included.
 #include "BuildInfo.generated.hpp"
 

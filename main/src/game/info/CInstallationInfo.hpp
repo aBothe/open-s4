@@ -1,6 +1,6 @@
 /* game/info/CInstallationInfo.hpp - CInstallationInfo (RTTI, vtable 0x5DBCA0 in the original): the installation check and the
    start-up file loads. The one object is kept in DLL storage (Instance()); the original's global at 0x7B89EC is moved there
-   (engine/MovedGlobals.cpp). ConstructInstance (the original constructor, 0x4E1990) is run by the start-up code. The object
+  . ConstructInstance (the original constructor, 0x4E1990) is run by the start-up code. The object
    has no data of its own.
 
    Virtual methods, in the original's vtable order: slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0),

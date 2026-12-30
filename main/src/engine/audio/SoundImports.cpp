@@ -1,5 +1,5 @@
 /*
- * SoundImports.cpp - SoundImports and the functions behind the game's import slots (0x5C17FC .. 0x5C1868). The methods of
+ * SoundImports.cpp - SoundImports and the functions that stand for the exports of SoundEngine.dll. The methods of
  * ISoundEngine are stdcall with `this` on the stack, the constructor and destructor thiscall. The game allocates the
  * 4-byte object, sets its own vtable and only ever passes the pointer back: the state is in MiniaudioSoundEngine.
  * Voice chat is not provided: VCStart reports failure, which the game only logs.
@@ -9,7 +9,6 @@
 #include "MiniaudioSoundEngine.hpp"
 #include "SoundImports.hpp"
 #include "engine/videoengine/RebuiltVideoEngine.hpp"
-#include "engine/NoExeMode.hpp"
 
 namespace engine {
 namespace audio {
@@ -77,7 +76,6 @@ bool CC_STDCALL ChangeVolume(void *, unsigned id, int volume) { return Sound().C
 bool CC_STDCALL ChangePan(void *, unsigned id, int pan) { return Sound().ChangePan(id, pan); }
 int CC_STDCALL GetVolume(void *, unsigned id) { return Sound().GetVolume(id); }
 
-const uintptr_t kFirstSlot = 0x005C17FCu;
 constexpr unsigned kSlotCount = static_cast<unsigned>(SoundExport::Count);
 
 /* the decorated names of the exports, in SoundExport order */
@@ -127,7 +125,7 @@ void SoundImports::InstallIfRequested(void *module)
         }
         return;
     }
-    /* in the order of the exe's import table */
+    /* in the order of SoundExport */
     const void *const imports[] = {
         (const void *)VCSetMicVolume,     (const void *)SetTimerInterval,   (const void *)VCStart,
         (const void *)VCSetVolume,        (const void *)GetDigitalDriver,   (const void *)GetSoundInterfaceVersion,
@@ -144,23 +142,7 @@ void SoundImports::InstallIfRequested(void *module)
     for (unsigned i = 0; i < kSlotCount; i++)
         s_addresses[i] = const_cast<void *>(imports[i]);
 
-    /* the exe's slots are read by its code only; the rebuild calls through s_addresses */
-    if (NoExeMode::Active()) {
-        MiniaudioSoundEngine::Prepare(module);
-        S4R_Log("sound through miniaudio in place of SoundEngine.dll");
-        return;
-    }
-
-    void **slots = reinterpret_cast<void **>(kFirstSlot);
-    DWORD old = 0;
-    if (!VirtualProtect(slots, kSlotCount * sizeof *slots, PAGE_READWRITE, &old)) {
-        S4R_Log("sound: cannot write the import slots");
-        return;
-    }
     MiniaudioSoundEngine::Prepare(module);
-    for (unsigned i = 0; i < kSlotCount; i++)
-        slots[i] = const_cast<void *>(imports[i]);
-    VirtualProtect(slots, kSlotCount * sizeof *slots, old, &old);
     S4R_Log("sound through miniaudio in place of SoundEngine.dll");
 }
 

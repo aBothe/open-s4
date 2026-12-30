@@ -1,4 +1,0 @@
-// Resources of S4Rebuild.dll.
-#define S4R_FILE_TYPE 2   // VFT_DLL
-#define S4R_FILE_NAME "S4Rebuild.dll"
-#include "version_info.rc"

@@ -478,7 +478,7 @@ static_assert(offsetof(CEffects, entries) + sizeof(CEffects::Entry) + offsetof(C
 
 } /* namespace game */
 
-/* The hook entries. The thunks are global: dllmain.cpp names them in kHooks[]. Each calls the member of the same name. */
+/* The hook entries. The thunks are global: GameStart.cpp names them in kHooks[]. Each calls the member of the same name. */
 int32_t CC_THISCALL S4R_CEffects_ReadFrameCount(game::CEffects *self, int32_t index);
 int32_t CC_THISCALL S4R_CEffects_ReadEntryValue(game::CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_WriteEntryValue(game::CEffects *self, int32_t index, int32_t value);

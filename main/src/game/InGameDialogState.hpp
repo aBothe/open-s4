@@ -1,5 +1,5 @@
 /* game/InGameDialogState.hpp - InGameDialogState (name is a guess): the variables of the in-game dialogs, in the exe 0xA17A94 to
-   0xA18276 and 0xA30C90 to 0xA30E38, all zero at the start. A variable of the rebuild now (engine/MovedGlobals.cpp). */
+   0xA18276 and 0xA30C90 to 0xA30E38, all zero at the start. A variable of the rebuild now. */
 #ifndef S4R_INGAMEDIALOGSTATE_HPP
 #define S4R_INGAMEDIALOGSTATE_HPP
 

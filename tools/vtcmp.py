@@ -2,7 +2,7 @@
 # Compares the vtables of a class and of every class derived from it (found by the exe's MSVC RTTI), slot by slot.
 # A slot with one body in all of them may be called directly (the class's member instead of VFUNC); a slot with several
 # bodies has to stay a virtual call unless the receiver's concrete class is known.
-# Names come from the kHooks labels in main\src\dllmain.cpp ("-" = not rebuilt), wrapper names from the lines with
+# Names come from the kHooks labels in main\src\GameStart.cpp ("-" = not rebuilt), wrapper names from the lines with
 # VFUNC(this, n) in <class>.hpp / <class>*.cpp. Only classes of the given exe are seen: a subclass in a DLL is not.
 import re, sys, struct, pathlib, pefile
 
@@ -60,7 +60,7 @@ def slots(vtable):
 
 
 def hook_names():
-    text_ = (src / 'dllmain.cpp').read_text(encoding='latin-1')
+    text_ = (src / 'GameStart.cpp').read_text(encoding='latin-1')
     names = {}
     for m in re.finditer(r'\{0x([0-9A-Fa-f]{8}), \{[^}]*\}, \(void \*\)[\w:]+, "([^"]*)"', text_):
         names[int(m.group(1), 16)] = re.sub(r'\s*\(.*', '', m.group(2))

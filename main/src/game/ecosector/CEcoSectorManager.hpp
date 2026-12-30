@@ -28,7 +28,7 @@ class CEcoSectorIterator;
 class CEcoSectorManager {
 public:
     static CEcoSectorManager &Instance() { return s_instance; } /* the registry of the sectors */
-    static CEcoSectorManager s_instance; /* 0x779890 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static CEcoSectorManager s_instance; /* 0x779890 in the exe; a variable of the rebuild now */
     /* one iterator per player, from player 1 (0x7D1BF0) */
     static CEcoSectorIterator *Iterators() { return reinterpret_cast<CEcoSectorIterator *>(&::game::CPlayerManager::GameData(1)); }
     /* the sector table at 0x7798A4: the sector (a pointer per id, below 0x4000; null for an empty id). The slots are the manager's. */

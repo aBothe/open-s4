@@ -1,24 +1,21 @@
 /**
- * @file dllmain.cpp
+ * @file GameStart.cpp
  * @brief CAddOn, CClient, CClientList, CEcoSector, CEcoSectorIterator, CEcoSectorManager
  * @details
- *   S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
- *   kHooks[] is the hook table: {original address, its expected first 5 bytes, the replacement, a name}. The DLL checks the bytes
- *   before it installs a hook.
+ *   The start of the game (S4R_RunGame), the log, the crash logger and kHooks[]: every rebuilt function as {address in
+ *   S4_Main.exe, the first 5 bytes there, the replacement, a name}. Nothing is patched with the table: tools\checkrets.py and
+ *   tools\independence.py read it from the built exe.
  */
 
 /*
- * dllmain.cpp - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
+ * GameStart.cpp - the start of the game, the log, the crash logger and the table of rebuilt functions.
  *
- * S4Rebuild.exe starts S4_Main.exe suspended and loads this DLL into it before
- * the game's entry point runs. DllMain then overwrites the first 5 bytes of
- * every original function listed in kHooks with "jmp <rebuilt function>", so
- * all callers - including code that was not rebuilt - end up in the rebuilt code.
- * kHooks is constant data: it must not need a dynamic initializer, since the
- * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
+ * S4Rebuild.exe is the process; S4_Main.exe is only read as data (engine/ExeFile) and never runs. The engine DLLs that are
+ * not rebuilt are hooked here. kHooks is constant data and must not need a dynamic initializer: a C++ initializer of this
+ * program would run before the game's start-up.
  */
+#include "GameStart.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
-#include "engine/DataWipe.hpp"
 #include "engine/ExeWipe.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"
 #include "game/roles/GoalTableConstruct.hpp"
@@ -576,7 +573,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptHelpers.hpp"
 #include "lua/LuaCore.hpp"
 #include "game/states/CStateGame.hpp"
-#include "game/states/ProblemReportDialog.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
 #include "io/ReadWholeFile.hpp"
@@ -652,7 +648,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "startup.hpp"
 #include "engine/BBSupportImportSlots.hpp"
 #include "engine/EventEngineSoundImports.hpp"
-#include "engine/GuiEngineImports.hpp"
 #include "engine/soundengine/SoundEngineHooks.hpp"
 #include "engine/economyai/EconomyAIHooks.hpp"
 #include "game/persistence/LoadFactories.hpp"
@@ -792,7 +787,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/stream/StrStreamBufScalarDelete.hpp"
 #include "io/stream/CIStrStreamScalarDelete.hpp"
 #include "startup/StaticInitialisers.hpp"
-#include "startup/ImportThunkPointers.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -815,17 +809,21 @@ using game::states::campaigns::CStateCampaignDark;
 using game::states::menus::CStateLoadGame;
 using game::states::menus::CStateLoadType;
 
-/* The only export. Exporting one symbol explicitly also stops the MinGW linker from exporting
- * every global symbol of the DLL (it does that when nothing is marked dllexport). */
-extern "C" const char S4RebuildInfo[] = "S4Rebuild.dll - rebuilt functions of S4_Main.exe";
-/* written by hand: __declspec(dllexport) in an MSVC-target object names "_S4RebuildInfo", and the
- * MinGW-mode linker adds another underscore */
-__asm__(".section .drectve\n\t.ascii \" -export:S4RebuildInfo,data\"\n\t.text");
-
 /* ---------------------------------------------------------------------- */
-/* log file next to this DLL: S4Rebuild.log                               */
+/* log file next to the exe: S4Rebuild.log                                */
 /* ---------------------------------------------------------------------- */
 static char g_logPath[MAX_PATH];
+
+void S4R_OpenLog()
+{
+    DWORD n = GetModuleFileNameA(nullptr, g_logPath, MAX_PATH);
+    while (n > 0 && g_logPath[n - 1] != '\\')
+        n--;
+    if (n == 0 || n + 16 > MAX_PATH)
+        g_logPath[0] = '\0';
+    else
+        lstrcpyA(g_logPath + n, "S4Rebuild.log");
+}
 
 void S4R_Log(const char *fmt, ...)
 {
@@ -863,7 +861,6 @@ void S4R_Log(const char *fmt, ...)
 #include "game/map/LandscapeState.hpp"
 #include "CRandomMaps.hpp"
 #include "engine/ExeFile.hpp"
-#include "engine/NoExeMode.hpp"
 #include "game/TypeTokens.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/unnamed/DwordQuadAt9A4160.hpp"
@@ -871,12 +868,12 @@ void S4R_Log(const char *fmt, ...)
 #include "io/archive/CLibraryArchive.hpp"
 #include "startup/InitialiserList.inc"
 
+extern "C" IMAGE_DOS_HEADER __ImageBase; /* S4Rebuild.exe */
+
 /* 0x5B063A, the exe's entry point (the C runtime's WinMainCRTStartup): what it does before and after WinMain, with the
-   static initializers of the C++ table at 0x625000 run by us (the C table at 0x626504 is empty) */
+   static initializers of the C++ table at 0x625000 run by us (the C table at 0x626504 is empty). Ends the process. */
 static void CC_CDECL S4R_EntryPoint()
 {
-    if (engine::NoExeMode::Active())
-        engine::NoExeMode::ProtectExeImage();
     ((void (CC_CDECL *)(int))s4r_slot_crt_set_app_type)(2); /* _GUI_APP */
     ((uint32_t (CC_CDECL *)(uint32_t, uint32_t))s4r_slot_crt_controlfp)(0x10000u, 0x30000u); /* x87 precision 53 bits */
     RunStaticInitialisers();
@@ -916,7 +913,7 @@ struct Hook {
     const BYTE  expected[5]; /* first bytes of the original, to refuse patching a different build */
     void       *rebuilt;
     const char *name;
-    bool        assumedUnused = false; /* true: the static analysis found no caller left; the first call is logged (TrapHit) */
+    bool        assumedUnused = false; /* true: the static analysis found no caller left */
 };
 }
 
@@ -6698,7 +6695,6 @@ static const hooks::Hook kHooks[] = {
     {0x004D1DF0, {0x6A, 0xFF, 0x68, 0xE4, 0x81}, (void *)S4R_CStateLobbyMapSettings_ScanMaps, "CStateLobbyMapSettings::ScanMaps (0x4D1DF0)"},
     {0x004D31C0, {0x6A, 0xFF, 0x68, 0x29, 0x82}, (void *)S4R_CStateLobbyMapSettings_SelectEntry, "CStateLobbyMapSettings::SelectEntry (0x4D31C0)"},
     {0x004D3710, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CStateLobbyMapSettings_RefreshEntries, "CStateLobbyMapSettings::RefreshEntries (0x4D3710)"},
-    {0x004C7440, {0x8B, 0x44, 0x24, 0x08, 0x2D}, (void *)S4R_ProblemReportDialogProc, "ProblemReportDialogProc (0x4C7440)"},
     {0x0050AB80, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)game::ai::S4R_CAIAreaTable_SetEntry, "game::ai::CAIAreaTable::SetEntry (0x50AB80; thiscall; ret 0x10; eax not reproduced)"},
     {0x0050F670, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)S4R_CAIScripting_DefineRegion, "game::ai::CAIScripting::DefineRegion (Lua DefineRegion; 0x50F670; cdecl; ret 0; eax = highest index before SetEntry)"},
     {0x0045A210, {0x56, 0x57, 0x8B, 0x3D, 0xEC}, (void *)S4R_CSlaveRole_ClearReleaseList, "CSlaveRole::ClearReleaseList (0x45A210; no arguments; clears the release list at 0x731DE8)"},
@@ -7943,178 +7939,9 @@ static const hooks::Hook kHooks[] = {
     {0x0059E630, {0x8B, 0x54, 0x24, 0x04, 0x81}, (void *)io::archive::S4R_CLibraryArchive_SizeFile, "io::archive::CLibraryArchive::SizeFile (0x59E630; thiscall; one argument; ret 4)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
-
-static bool IsExpectedGameBuild()
-{
-    BYTE *base = (BYTE *)GetModuleHandleA(NULL);
-    /* V2.50.1516 by the TimeDateStamp of the exe's file: the engine code of an other build would not match the hooks. The same
-       call reads the CD directory (game/CCDDrive.cpp): without the file, no hooks. */
-    if (base != (BYTE *)0x400000 || !engine::ExeFile::Load() || engine::ExeFile::TimeDateStamp() != 0x3F8BE5BB)
-        return false;
-    for (size_t i = 0; i < HOOK_COUNT; i++)
-        if (memcmp((void *)kHooks[i].original, kHooks[i].expected, 5) != 0) {
-            S4R_Log("unexpected code at %08X (%s)", (unsigned)kHooks[i].original, kHooks[i].name);
-            return false;
-        }
-    return true;
-}
-
-static bool Patch(uintptr_t at, const void *target)
-{
-    BYTE    jmp[5];
-    DWORD   old;
-    int32_t rel = (int32_t)((uintptr_t)target - (at + 5));
-
-    jmp[0] = 0xE9;
-    memcpy(jmp + 1, &rel, 4);
-    if (!VirtualProtect((void *)at, 5, PAGE_EXECUTE_READWRITE, &old))
-        return false;
-    memcpy((void *)at, jmp, 5);
-    VirtualProtect((void *)at, 5, old, &old);
-    FlushInstructionCache(GetCurrentProcess(), (void *)at, 5);
-    return true;
-}
-
-/* is name one of the comma-separated entries of list? */
-static bool IsListed(const char *list, const char *name)
-{
-    size_t n = strlen(name);
-    for (const char *p = list; *p;) {
-        const char *end = strchr(p, ',');
-        size_t      len = end ? (size_t)(end - p) : strlen(p);
-        if (len == n && memcmp(p, name, n) == 0)
-            return true;
-        if (!end)
-            break;
-        p = end + 1;
-    }
-    return false;
-}
-
-/* S4REBUILD_NOEXE=1: only the exe's entry point is redirected. The address comes from its PE header: a row of kHooks
-   would be folded into the code by the compiler. */
-static void InstallEntryPointHook()
-{
-    const uint8_t *const image = reinterpret_cast<const uint8_t *>(GetModuleHandleA(nullptr));
-    const IMAGE_NT_HEADERS *const headers = reinterpret_cast<const IMAGE_NT_HEADERS *>(
-        image + reinterpret_cast<const IMAGE_DOS_HEADER *>(image)->e_lfanew);
-    if (Patch(reinterpret_cast<uintptr_t>(image) + headers->OptionalHeader.AddressOfEntryPoint,
-              reinterpret_cast<void *>(&S4R_EntryPoint)))
-        S4R_Log("no exe: the entry point is redirected");
-    else
-        S4R_Log("FAILED to redirect the entry point");
-}
-
-/* test switch (not part of the original): S4REBUILD_COUNT=1 counts the calls of every hook. Each hook then jumps
-   through a stub that increments its counter (inc dword [counter]) and jumps to the rebuilt function, so the
-   arguments, the stack and the ret N of the thunk are unchanged. The counts are logged when the DLL detaches. */
-static volatile uint32_t g_hitCounts[HOOK_COUNT];
-static BYTE             *g_countStubs;
-static bool              g_counting;
-
-static bool MakeCountStub(size_t i, const void *rebuilt, void **stub)
-{
-    BYTE   *at = g_countStubs + 16 * i;
-    int32_t rel = (int32_t)((uintptr_t)rebuilt - ((uintptr_t)at + 11));
-    uint32_t counter = (uint32_t)(uintptr_t)&g_hitCounts[i];
-    at[0] = 0xFF; /* inc dword ptr [counter] */
-    at[1] = 0x05;
-    memcpy(at + 2, &counter, 4);
-    at[6] = 0xE9; /* jmp rebuilt */
-    memcpy(at + 7, &rel, 4);
-    *stub = at;
-    return true;
-}
-
-static void DumpHitCounts()
-{
-    for (size_t i = 0; i < HOOK_COUNT; i++)
-        if (g_hitCounts[i] != 0)
-            S4R_Log("hits %u %s", (unsigned)g_hitCounts[i], kHooks[i].name);
-}
-
-/* Assumed-unused hooks (the entries of kHooks with assumedUnused set, from the static analysis of the callers): the
-   trampoline logs the first call of each hook and counts all calls; the counts are logged at detach. Logging only: no
-   message box. The trampoline saves the flags and all registers, so the arguments, ECX of a thiscall and the stack are
-   unchanged when it jumps to the next target (the count stub or the rebuilt function). S4REBUILD_TRAP=0 leaves them out. */
-static volatile uint32_t g_trapCounts[HOOK_COUNT];
-static BYTE             *g_trapStubs;
-static bool              g_trapping;
-
-static void CC_CDECL TrapHit(uint32_t idx)
-{
-    if (g_trapCounts[idx]++ == 0)
-        S4R_Log("ASSUMED UNUSED HOOK CALLED: %08X %s", (unsigned)kHooks[idx].original, kHooks[idx].name);
-}
-
-static bool MakeTrapStub(size_t i, const void *next, void **stub)
-{
-    BYTE    *at = g_trapStubs + 32 * i;
-    uint32_t idx = (uint32_t)i;
-    int32_t  relCall, relJmp;
-
-    at[0] = 0x9C;                       /* pushfd */
-    at[1] = 0x60;                       /* pushad */
-    at[2] = 0x68;                       /* push idx */
-    memcpy(at + 3, &idx, 4);
-    at[7] = 0xE8;                       /* call TrapHit (returns to offset 12) */
-    relCall = (int32_t)((uintptr_t)&TrapHit - ((uintptr_t)at + 12));
-    memcpy(at + 8, &relCall, 4);
-    at[12] = 0x83;                      /* add esp, 4 */
-    at[13] = 0xC4;
-    at[14] = 0x04;
-    at[15] = 0x61;                      /* popad */
-    at[16] = 0x9D;                      /* popfd */
-    at[17] = 0xE9;                      /* jmp next */
-    relJmp = (int32_t)((uintptr_t)next - ((uintptr_t)at + 22));
-    memcpy(at + 18, &relJmp, 4);
-    *stub = at;
-    return true;
-}
-
-static void DumpTrapCounts()
-{
-    unsigned flagged = 0, called = 0;
-    for (size_t i = 0; i < HOOK_COUNT; i++) {
-        if (kHooks[i].assumedUnused)
-            flagged++;
-        if (g_trapCounts[i] != 0) {
-            called++;
-            S4R_Log("assumed unused hook called %u times: %08X %s", (unsigned)g_trapCounts[i],
-                    (unsigned)kHooks[i].original, kHooks[i].name);
-        }
-    }
-    S4R_Log("assumed unused hooks: %u in the table, %u called in this run", flagged, called);
-}
-
-/* the vtable-slot wrappers that call a member directly (WrapperTrace.hpp): skipping the hook of the slot's body, or the
-   wrapper by its own name, sends them through the vtable again */
-static void SwitchWrappersToVtable(const char *hookName)
-{
-#if S4R_COMPARE_EXE
-    for (int i = 0; i < hooks::kWrapperCount; i++)
-        if (strcmp(hooks::WrapperTarget(i), hookName) == 0)
-            hooks::g_wrapperVirtual[i] = true;
-#else
-    (void)hookName;
-#endif
-}
-
-static void SwitchSkippedWrappers(const char *skip)
-{
-#if S4R_COMPARE_EXE
-    unsigned switched = 0;
-    for (int i = 0; i < hooks::kWrapperCount; i++) {
-        if (IsListed(skip, hooks::WrapperName(i)))
-            hooks::g_wrapperVirtual[i] = true;
-        switched += hooks::g_wrapperVirtual[i];
-    }
-    if (switched)
-        S4R_Log("%u wrappers call through the vtable (S4REBUILD_SKIP)", switched);
-#else
-    (void)skip;
-#endif
-}
+/* nothing in the program reads the table: the export keeps it, and with it the functions only it names, in the built exe */
+__asm__(".section .drectve\n\t.ascii \" -export:S4RebuildHooks,data\"\n\t.text");
+extern "C" __attribute__((used)) const hooks::Hook *const S4RebuildHooks = kHooks;
 
 static void DumpWrapperCounts()
 {
@@ -8123,93 +7950,6 @@ static void DumpWrapperCounts()
         if (hooks::g_wrapperCounts[i] != 0)
             S4R_Log("wrapper calls %u %s", (unsigned)hooks::g_wrapperCounts[i], hooks::WrapperName(i));
 #endif
-}
-
-static void InstallHooks()
-{
-    char flag[8];
-    if (GetEnvironmentVariableA("S4REBUILD", flag, sizeof flag) && flag[0] == '0') {
-        S4R_Log("S4REBUILD=0: nothing installed, the original code runs (DbgHelp fix still applied)");
-        return;
-    }
-    if (!IsExpectedGameBuild()) {
-        S4R_Log("this exe is not V2.50.1516: nothing installed, the original code runs");
-        return;
-    }
-    if (engine::NoExeMode::Active()) {
-        /* nothing else in the exe's image: no hooks, import thunk pointers or wipe. The engine DLLs are hooked as ever. */
-        InstallEntryPointHook();
-        S4R_InstallSoundEngineHooks();
-        engine::economyai::S4R_InstallEconomyAIHooks();
-        return;
-    }
-    /* test switch (not part of the original): S4REBUILD_SKIP=name,name leaves those hooks out, so the
-       original code runs for them; used to compare rebuilt code with the original */
-    char skip[32768] = ""; /* a list of all hook names is longer than 8 KiB */
-    GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
-    char count[8] = "";
-    g_counting = GetEnvironmentVariableA("S4REBUILD_COUNT", count, sizeof count) && count[0] == '1';
-    if (g_counting) {
-        g_countStubs = (BYTE *)VirtualAlloc(NULL, 16 * HOOK_COUNT, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
-        if (!g_countStubs) {
-            S4R_Log("S4REBUILD_COUNT: no memory for the counters, the hooks are not counted");
-            g_counting = false;
-        }
-    }
-    char trap[8] = "";
-    g_trapping = !GetEnvironmentVariableA("S4REBUILD_TRAP", trap, sizeof trap) || trap[0] != '0';
-    if (g_trapping) {
-        g_trapStubs = (BYTE *)VirtualAlloc(NULL, 32 * HOOK_COUNT, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
-        if (!g_trapStubs) {
-            S4R_Log("assumed unused hooks: no memory for the trap stubs, not trapped");
-            g_trapping = false;
-        }
-    }
-    unsigned ok = 0, skipped = 0, trapped = 0;
-    /* before the wipe: the pass recognises a thunk by its code */
-    startup::RedirectImportThunkPointers();
-
-    /* S4REBUILD_WIPE=1: the exe's code becomes int3 except the hooks and the allow list (docs/independence.md). Not
-       with skipped hooks, which run the original. */
-    const bool wipe = engine::ExeWipe::Requested() && skip[0] == '\0';
-    static uintptr_t hooked[HOOK_COUNT];
-    for (size_t i = 0; i < HOOK_COUNT; i++) {
-        if (IsListed(skip, kHooks[i].name)) {
-            SwitchWrappersToVtable(kHooks[i].name);
-            skipped++;
-            continue;
-        }
-        const void *target = kHooks[i].rebuilt;
-        if (g_counting) {
-            void *stub;
-            MakeCountStub(i, kHooks[i].rebuilt, &stub);
-            target = stub;
-        }
-        if (g_trapping && kHooks[i].assumedUnused) {
-            void *stub;
-            MakeTrapStub(i, target, &stub);
-            target = stub;
-            trapped++;
-        }
-        const uintptr_t at = kHooks[i].original;
-        if (Patch(at, target)) {
-            ok++;
-            hooked[ok - 1] = at;
-        } else
-            S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
-    }
-    SwitchSkippedWrappers(skip);
-    S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
-    if (wipe)
-        S4R_Log("wipe test: %u bytes of the exe's code filled with int3",
-                engine::ExeWipe::WipeExe(hooked, ok));
-    /* the engine DLLs the game imports are loaded by now */
-    S4R_InstallSoundEngineHooks();
-    engine::economyai::S4R_InstallEconomyAIHooks();
-    if (g_trapping)
-        S4R_Log("%u assumed unused hooks trapped (logging only)", trapped);
-    if (skipped)
-        S4R_Log("%u left out by S4REBUILD_SKIP=%s", skipped, skip);
 }
 
 /*
@@ -8273,14 +8013,10 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
             GetModuleFileNameA(mod, name, MAX_PATH);
         S4R_Log("CRASH eip in module %s (base %p)", name, (void *)mod);
     }
-    const bool noExe = engine::NoExeMode::Active();
-    if (noExe)
-        engine::NoExeMode::LogImageUse(*ep->ExceptionRecord);
-    /* the words on the stack that point into the game (0x401000-0x5C0737) or into this DLL; with S4REBUILD_NOEXE no code of
-       the game runs, and a word anywhere into its image is printed as exe+offset */
+    /* the words on the stack that point into S4Rebuild.exe, as s4r+offset */
     HMODULE self = NULL;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&CrashLogger, &self);
-    /* the size of this DLL, from its own headers: return addresses up to it are logged */
+    /* the size of this image, from its own headers: return addresses up to it are logged */
     DWORD selfSize = 0;
     if (self) {
         const IMAGE_DOS_HEADER *dos = (const IMAGE_DOS_HEADER *)self;
@@ -8293,15 +8029,9 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
         DWORD v;
         if (!ReadProcessMemory(GetCurrentProcess(), sp + i, &v, 4, NULL))
             break;
-        bool game = noExe ? engine::NoExeMode::Holds(v) : v >= 0x401000 && v < 0x5C0737;
-        bool dll  = self && v >= (DWORD)(uintptr_t)self && v < (DWORD)(uintptr_t)self + selfSize;
-        if (!game && !dll)
+        if (!self || v < (DWORD)(uintptr_t)self || v >= (DWORD)(uintptr_t)self + selfSize)
             continue;
-        const bool exeOffset = game && noExe;
-        n += wsprintfA(line + n, " %s%08lX", dll ? "dll+" : exeOffset ? "exe+" : "",
-                       dll         ? v - (DWORD)(uintptr_t)self
-                       : exeOffset ? v - (DWORD)engine::NoExeMode::ImageBase()
-                                   : v);
+        n += wsprintfA(line + n, " s4r+%08lX", v - (DWORD)(uintptr_t)self);
         found++;
         if (n > 200) {
             S4R_Log("CRASH stack:%s", line);
@@ -8314,44 +8044,37 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
+extern "C" void __cdecl _cexit(void); /* our own C runtime: runs its atexit list and returns */
+
+/* the C runtime of the game (MSVCRT) ends the process: at its exit, what a DLL would do at detach runs, the counts and the
+   destructors this program registered with its own C runtime */
+static void CC_CDECL RunOwnAtExit()
 {
-    (void)reserved;
-    if (reason == DLL_PROCESS_DETACH) {
-        if (g_counting)
-            DumpHitCounts();
-        DumpWrapperCounts();
-        if (g_trapping)
-            DumpTrapCounts();
-        return TRUE;
-    }
-    if (reason != DLL_PROCESS_ATTACH)
-        return TRUE;
-    DisableThreadLibraryCalls(hDll);
+    DumpWrapperCounts();
+    _cexit();
+}
 
-    DWORD n = GetModuleFileNameA(hDll, g_logPath, MAX_PATH);
-    while (n > 0 && g_logPath[n - 1] != '\\')
-        n--;
-    if (n == 0 || n + 16 > MAX_PATH)
-        g_logPath[0] = '\0';
-    else
-        lstrcpyA(g_logPath + n, "S4Rebuild.log");
-
-    S4R_Log("S4Rebuild.dll loaded into process %lu", GetCurrentProcessId());
-    engine::NoExeMode::Read(); /* before anything that writes into the exe */
+int S4R_RunGame(const char *gameExePath)
+{
+    S4R_Log("S4Rebuild.exe runs the game in process %lu, %u rebuilt functions", GetCurrentProcessId(), (unsigned)HOOK_COUNT);
     AddVectoredExceptionHandler(1, CrashLogger);
+    /* V2.50.1516 by the TimeDateStamp of the file: the sources hold the constants of that build. The same call reads the CD
+       directory (game/CCDDrive.cpp) */
+    if (!engine::ExeFile::Load(gameExePath) || engine::ExeFile::TimeDateStamp() != 0x3F8BE5BB) {
+        S4R_Log("%s is not V2.50.1516", gameExePath);
+        return 1;
+    }
     PreloadSystemDbgHelp();
+    /* first of MSVCRT's list, so it runs last, after the game's destructors */
+    game_atexit(&RunOwnAtExit);
     game::movement::WalkKinds::RegisterBuiltin();
     game::movement::ship::CWalkingShip::RegisterKind();
-    /* before InstallHooks, which does nothing with S4REBUILD=0: the launcher may have removed the sound import anyway */
-    engine::audio::SoundImports::InstallIfRequested(hDll);
-    engine::GuiEngineImports::InstallIfRequested();
-    engine::BBSupportImportSlots::InstallIfRequested();
-    /* with S4REBUILD=0 the game keeps its own import of EventEngine.dll, and so does the sound engine */
-    char rebuild[8];
-    if (!(GetEnvironmentVariableA("S4REBUILD", rebuild, sizeof rebuild) && rebuild[0] == '0'))
-        engine::RedirectSoundEngineEventImports();
-    InstallHooks();
-    engine::DataWipe::StartIfRequested();
-    return TRUE;
+    engine::audio::SoundImports::InstallIfRequested(&__ImageBase);
+    engine::BBSupportImportSlots::Install();
+    engine::RedirectSoundEngineEventImports();
+    /* the engine DLLs that are not rebuilt; this program imports them, or WinMain has loaded them */
+    S4R_InstallSoundEngineHooks();
+    engine::economyai::S4R_InstallEconomyAIHooks();
+    S4R_EntryPoint();
+    return 0;
 }

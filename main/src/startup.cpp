@@ -398,7 +398,7 @@ ATOM CC_CDECL S4R_RegisterWindowClass(HINSTANCE hInstance)
     wc.cbClsExtra    = 0;
     wc.cbWndExtra    = 0;
     wc.hInstance     = hInstance;
-    wc.hIcon         = LoadIconA(engine::ExeFile::Resources(), MAKEINTRESOURCEA(0x72));
+    wc.hIcon         = LoadIconA(hInstance, MAKEINTRESOURCEA(1)); /* S4Rebuild.exe's icon (launcher\launcher.rc) */
     wc.hCursor       = LoadCursorA(NULL, IDC_ARROW);
     wc.hbrBackground = NULL;
     wc.lpszMenuName  = NULL;

@@ -27,7 +27,7 @@ HMODULE GfxResources::Module()
     while (length > 0 && path[length - 1] != '\\')
         length--;
     if (length == 0 || length + sizeof(kFileName) > MAX_PATH) {
-        S4R_Log("GfxEngine resources: the folder of S4Rebuild.dll is unknown");
+        S4R_Log("GfxEngine resources: the folder of S4Rebuild.exe is unknown");
         return nullptr;
     }
     lstrcpyA(path + length, kFileName);

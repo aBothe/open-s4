@@ -26,7 +26,7 @@ class CMapFile;
 namespace game::buildings {
 struct CBuildingLists {
     static CBuildingLists &Instance() { return s_instance; }
-    static CBuildingLists s_instance; /* 0x6E4F80 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static CBuildingLists s_instance; /* 0x6E4F80 in the exe; a variable of the rebuild now */
     /* the byte at an offset from the object, for code that indexes past a member as the original does */
     static uint8_t *ByteAt(uint32_t offset) { return reinterpret_cast<uint8_t *>(&s_instance) + offset; }
 

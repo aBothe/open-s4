@@ -1,6 +1,6 @@
 /* FindNearestFlaggedInCellPair.cpp - game::simulation (the sibling of ClaimNearestFlaggedInCellPair.cpp): 0x4BBB20 (cdecl, seven
    arguments; ret 0; returns eax: the object or null). The thunk S4R_FindNearestFlaggedInCellPair is declared in
-   game/simulation/ClaimNearestFlaggedInCellPair.hpp, which dllmain.cpp includes. */
+   game/simulation/ClaimNearestFlaggedInCellPair.hpp, which GameStart.cpp includes. */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/ClaimNearestFlaggedInCellPair.hpp"

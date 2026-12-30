@@ -29,7 +29,7 @@ for p in sorted(src.rglob("*"), key=lambda p: (p.suffix not in (".hpp", ".h"), p
     text = p.read_text(encoding="utf-8", errors="replace")
     for m in re.finditer(r"^\s*(?:class|struct)\s+(\w+)\s*(?:final\s*)?(?::(?!:)[^;{]*)?\{", text, re.M):
         decl.setdefault(m.group(1), str(p.relative_to(src)).replace("\\", "/"))
-hooks = re.findall(r'"([^"]*)"\},?\s*$', (root / "main/src/dllmain.cpp").read_text(encoding="utf-8", errors="replace"), re.M)
+hooks = re.findall(r'"([^"]*)"\},?\s*$', (root / "main/src/GameStart.cpp").read_text(encoding="utf-8", errors="replace"), re.M)
 rows = []
 cov = dec = nd = 0
 for name in sorted(classes, key=lambda s: s.lower()):

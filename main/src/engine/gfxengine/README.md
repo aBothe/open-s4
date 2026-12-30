@@ -2,7 +2,7 @@
 
 Status: **rebuilt, built, hooked.** The rebuilt functions of `GfxEngine.dll` live in this folder
 (`main\src\engine\gfxengine`, namespace `engine::gfxengine`). They are part of the main build: `build.cmd`
-compiles every `.cpp` below `main\src`, so the files here go into `S4Rebuild.dll` with no build change.
+compiles every `.cpp` below `main\src`, so the files here go into `S4Rebuild.exe` with no build change.
 
 Checked so far:
 - `build.cmd` compiles with no errors; `tools\checkrets.py` 0 mismatches (it covers only the game's own hook table,
@@ -83,7 +83,7 @@ from the DLL file (`GfxResources`).
 Verification plan:
 1. `tools\checkrets.py` only covers the game's hooks; the GfxEngine hooks are checked against the `ret N` of the
    originals in `docs\InitEngine-chain.md` (0x3C, 0, 8, 0, 0).
-2. The `GFX ENGINE:` lines of `Log\TraceNNN.txt` from an `S4REBUILD=0` run and a rebuilt run must match
+2. The `GFX ENGINE:` lines of `Log\TraceNNN.txt` from a run of the original game and a rebuilt run must match
    (same text, same order); the `softwareError`, `hardwareError` and `objectHardwareError` values must match too.
 3. A menu-to-mission run and `tools\test\random-map.ps1`.
 

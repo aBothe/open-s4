@@ -1,6 +1,5 @@
-/* engine/ExeFile.hpp - what the rebuild takes from the file of the running exe (S4_Main.exe, or the one S4REBUILD_EXE makes
- * the launcher start): the build's time stamp, the CD directory and the resources. Read from the file, not from the loaded
- * image. */
+/* engine/ExeFile.hpp - what the rebuild takes from the file of the game's exe (S4_Main.exe, or the one S4REBUILD_EXE names):
+ * its path, the build's time stamp and the CD directory. The exe is only read as data; S4Rebuild.exe is the process. */
 #ifndef S4R_ENGINE_EXEFILE_HPP
 #define S4R_ENGINE_EXEFILE_HPP
 
@@ -12,8 +11,11 @@ namespace engine {
 
 class ExeFile {
 public:
-    /* reads the file of the process's exe; false when it cannot be read or is too short. Kernel32 only: DllMain calls it. */
-    static bool Load();
+    /* reads the file at path, the game's exe the launcher chose; false when it cannot be read or is too short */
+    static bool Load(const char *path);
+
+    /* the path given to Load(), empty before it */
+    static const char *Path();
 
     /* TimeDateStamp of the file header; 0 before a successful Load() */
     static uint32_t TimeDateStamp();
@@ -22,9 +24,6 @@ public:
        with it (Gold+); empty before a successful Load() */
     static const char *CdDirectory();
 
-    /* the exe mapped as a data file, for its resources (icon group 0x72, dialog 0x79, version); mapped on the first call,
-       which must not be in DllMain; nullptr when it cannot be mapped */
-    static HMODULE Resources();
 };
 
 } // namespace engine

@@ -1,14 +1,14 @@
 @echo off
-rem Builds build\S4Rebuild.dll and build\S4Rebuild.exe (32-bit) with zig's clang.
+rem Builds build\S4Rebuild.exe (32-bit) with zig's clang.
 rem The sources are C++ compiled for the MSVC ABI (i686-pc-windows-msvc), like the game,
 rem then linked with zig's MinGW tools (no Visual Studio or Windows SDK needed).
 rem Needs "zig" on PATH, or the "ziglang" Python package (pip install ziglang).
 rem Overrides: ZIG (command that runs zig), ZIGLIB (zig's lib folder), PYTHON (python with ziglang).
-rem build.cmd        the product DLL (main\src only)
+rem build.cmd        the product (main\src only)
 rem build.cmd test   the same plus the tests in main\test (S4R_TESTS, added per file by tools\compile.ps1; the main\src objects are shared with the product): the tests run from the game when
 rem                  their env var is set (S4REBUILD_ENCTEST=1, ...); see tools\test\ for the scripts that run them
 rem
-rem Sections: :findTools, :setFlags, :compileGame, :compileDependencies, :linkDll, :buildLauncher (run in this order by :main).
+rem Sections: :findTools, :setFlags, :compileGame, :compileDependencies, :linkGame (run in this order by :main).
 setlocal
 cd /d "%~dp0"
 set TESTS=0
@@ -19,10 +19,9 @@ call :findTools || exit /b 1
 call :setFlags
 call :compileGame || exit /b 1
 call :compileDependencies || exit /b 1
-call :linkDll || exit /b 1
-call :buildLauncher || exit /b 1
+call :linkGame || exit /b 1
 del /q build\*.lib 2>nul
-if "%TESTS%"=="1" (echo Built build\S4Rebuild.dll with the tests and build\S4Rebuild.exe) else (echo Built build\S4Rebuild.dll and build\S4Rebuild.exe)
+if "%TESTS%"=="1" (echo Built build\S4Rebuild.exe with the tests) else (echo Built build\S4Rebuild.exe)
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
@@ -66,7 +65,7 @@ set LDFLAGS=-target x86-windows.win7-gnu
 set XMLDIR=dependencies\advxmlparser-1.1.4
 set XMLFLAGS=-target x86-windows.win7-gnu -std=c++11 -O2 -g0 -w -I %XMLDIR%\src -I main\src
 set XMLOBJECTS=build\xml\Elements.o build\xml\Reader.o build\xml\Utils.o build\xml\Writer.o build\xml\AdvXmlBridge.o
-rem miniaudio (engine\audio\Mixer.c), built for the GNU ABI as well; the launcher links it too (it tries the sound device)
+rem miniaudio (engine\audio\Mixer.c), built for the GNU ABI as well
 set AUDIOOBJECTS=build\audio\Mixer.o
 exit /b 0
 
@@ -85,10 +84,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\compile_dependencies.p
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
-rem S4Rebuild.dll; linked as C++ so libc++ (for the XML parser) comes along
-rem its version resource (launcher\dll.rc) holds the commit; build\generated is written by tools\compile.ps1
-:linkDll
-rem the DLL's own imports from MSVCRT and MSVCP60 (main\imports\*.def, src\msvc6_imports.h)
+rem S4Rebuild.exe, the game's process; linked as C++ so libc++ (for the XML parser) comes along.
+rem Its base 0x10000000 is below the fixed bases of the engine DLLs and above the addresses of S4_Main.exe.
+rem The icon and version resource (launcher\launcher.rc) holds the commit; build\generated is written by tools\compile.ps1
+:linkGame
+rem the program's own imports from MSVCRT and MSVCP60 (main\imports\*.def, src\msvc6_imports.h)
 %ZIG% dlltool -m i386 -d main\imports\msvcrt.def -l build\obj\msvcrt_game.lib || exit /b 1
 %ZIG% dlltool -m i386 -d main\imports\msvcp60.def -l build\obj\msvcp60_game.lib || exit /b 1
 rem and from the game's DLLs (SoundEngine.dll is not one: it must not be loaded, engine\audio\SoundImports)
@@ -97,17 +97,10 @@ rem and from the game's DLLs (SoundEngine.dll is not one: it must not be loaded,
 %ZIG% dlltool -m i386 -d main\imports\s4_bbgcclient.def -l build\obj\s4_bbgcclient_game.lib || exit /b 1
 rem LineDDA is not in Zig's gdi32 import library
 %ZIG% dlltool -m i386 -d main\imports\gdi32.def -l build\obj\gdi32_game.lib || exit /b 1
-%ZIG% rc /:auto-includes none /i build\generated /fo build\obj\dll.res launcher\dll.rc || exit /b 1
-%ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\dll.res build\obj\msvcrt_game.lib build\obj\msvcp60_game.lib ^
+%ZIG% rc /:auto-includes none /i build\generated /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
+%ZIG% c++ %LDFLAGS% -Wl,--subsystem,windows -Wl,--image-base=0x10000000 -o build\S4Rebuild.exe @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\launcher.res build\obj\msvcrt_game.lib build\obj\msvcp60_game.lib ^
     build\obj\gfxengine_game.lib build\obj\economyai_game.lib build\obj\s4_bbgcclient_game.lib build\obj\gdi32_game.lib ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32 -lshell32 || exit /b 1
-exit /b %ERRORLEVEL%
-
-rem ---------------------------------------------------------------------------------------------------------------------
-rem S4Rebuild.exe, the launcher that injects the DLL
-:buildLauncher
-%ZIG% clang %CXXFLAGS% -c launcher\launcher.cpp -o build\obj\launcher.o || exit /b 1
-rem the icon and version resource of S4Rebuild.exe (launcher\launcher.rc)
-%ZIG% rc /:auto-includes none /i build\generated /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
-%ZIG% cc %LDFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe build\obj\launcher.o build\obj\launcher.res %AUDIOOBJECTS% -luser32 -lkernel32 -lole32 || exit /b 1
+rem the header fields of S4_Main.exe that the linker does not set (no DEP, 1 MB stack, not large-address-aware)
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch_pe.ps1 -Path build\S4Rebuild.exe || exit /b 1
 exit /b 0

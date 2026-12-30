@@ -1,4 +1,4 @@
-# usage: checkrets.py S4_Main.exe build\S4Rebuild.dll
+# usage: checkrets.py S4_Main.exe build\S4Rebuild.exe
 # Reads the hook table (kHooks) out of the built DLL and compares the stack cleanup ("ret N") of
 # every rebuilt function with the original it replaces. A mismatch means a wrong calling convention
 # or argument list, which corrupts the caller's stack. Exit code 1 if any hook does not match.

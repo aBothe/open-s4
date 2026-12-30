@@ -36,4 +36,4 @@ foreach ($step in $Seq.Split(';')) {
 }
 Start-Sleep -Milliseconds $WaitMs
 Save-Screenshot $Shot
-if (-not (Test-GameRunning)) { Write-Output "S4_Main is gone" }
+if (-not (Test-GameRunning)) { Write-Output "S4Rebuild is gone" }

@@ -15,7 +15,7 @@
 namespace game::statistics {
 struct CStatistic {
     static CStatistic &Instance() { return *reinterpret_cast<CStatistic *>(s_storage); }
-    /* 0x795938 in the exe: the rebuild's own storage (engine/MovedGlobals.cpp), constructed by the start-up code through Construct() */
+    /* 0x795938 in the exe: the rebuild's own storage, constructed by the start-up code through Construct() */
     alignas(8) static uint8_t s_storage[0x9A70];
     /* the constructor zeroes the values (Reset) */
     CStatistic();

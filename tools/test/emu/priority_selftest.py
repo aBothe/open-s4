@@ -1,4 +1,4 @@
-# usage: python -I tools\test\emu\priority_selftest.py [S4_Main.exe] [build\S4Rebuild.dll] [-j workers]
+# usage: python -I tools\test\emu\priority_selftest.py [S4_Main.exe] [build\S4Rebuild.exe] [-j workers]
 # Differential selftest of the rebuilt CBuildingSupplyPriority code (with its std::map helpers), of the priority
 # functions of CEcoSector and of
 # CGoodTransportPriority. Needs pefile and unicorn.
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parallel                             # takes -j out of sys.argv
 from rebuilt_entries import rebuilt_entries
 EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, '..', '..', 'S4_Main.exe')
-DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.dll')
+DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.exe')
 
 exe, dll = pefile.PE(EXE), pefile.PE(DLL)
 eimg, dimg = bytes(exe.get_memory_mapped_image()), bytes(dll.get_memory_mapped_image())

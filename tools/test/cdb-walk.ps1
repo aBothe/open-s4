@@ -1,5 +1,5 @@
 # Debug run of a save under cdb: starts the game through run.ps1 (which backs up Config\*.cfg), attaches the Windows
-# debugger cdb to the running S4_Main process, logs every access violation with the registers and the stack, plays
+# debugger cdb to the running S4Rebuild process, logs every access violation with the registers and the stack, plays
 # -PlaySec seconds, closes cdb and the game, and restores the config.
 #   -Save     the save's name (Save\<Save>.exe), default 1-walk-test
 #   -PlaySec  seconds played after the load, default 8
@@ -15,7 +15,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
-if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
+if (Test-GameRunning) { Write-Output "the game is running - not starting a test"; exit 2 }
 if (-not (Test-Path $Cdb)) { Write-Output "cdb not found: $Cdb"; exit 2 }
 $savePath = Join-Path $Game "Save\$Save.exe"
 if (-not (Test-Path $savePath)) { Write-Output "$savePath not found"; exit 2 }
@@ -36,9 +36,9 @@ $bak = $null
 try {
     & "$PSScriptRoot\run.ps1" -KeepRunning -WaitFor "S4REBUILD_LOAD" -TimeoutSec 5 | Out-Null
     $bak = Get-ChildItem "$Repo\build\test" -Directory -Filter "cfgbak_*" | Sort-Object LastWriteTime | Select-Object -Last 1
-    $proc = Get-Process -Name "S4_Main" -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $proc) { Write-Output "S4_Main process not found"; exit 3 }
-    Write-Output ("attaching cdb to S4_Main pid " + $proc.Id)
+    $proc = Get-Process -Name "S4Rebuild" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $proc) { Write-Output "S4Rebuild process not found"; exit 3 }
+    Write-Output ("attaching cdb to S4Rebuild pid " + $proc.Id)
     $cdbProc = Start-Process -FilePath $Cdb -ArgumentList @("-logo", "`"$CdbLog`"", "-p", $proc.Id, "-cf", "`"$cmdFile`"", "-QY") -PassThru -WindowStyle Hidden
     Start-Sleep -Seconds $PlaySec
 } finally {
@@ -48,4 +48,4 @@ try {
     Restore-Config | Out-Null
 }
 Write-Output "cdb log: $CdbLog"
-if (Test-Path $CdbLog) { Select-String -Path $CdbLog -Pattern "FIRST-CHANCE|ntdll|S4_Main|dll|^ *[0-9a-f]{8} " | Select-Object -First 80 | ForEach-Object { $_.Line } }
+if (Test-Path $CdbLog) { Select-String -Path $CdbLog -Pattern "FIRST-CHANCE|ntdll|S4Rebuild|dll|^ *[0-9a-f]{8} " | Select-Object -First 80 | ForEach-Object { $_.Line } }

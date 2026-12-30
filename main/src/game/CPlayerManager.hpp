@@ -1,5 +1,5 @@
 /* game/CPlayerManager.hpp - CPlayerManager (RTTI, vtable 0x5E8D00): the save part of the player table. Its object is the
- * one object of the player table (0x7D19AC in the exe, up to 0x7D2084; a variable of the rebuild now, engine/MovedGlobals.cpp):
+ * one object of the player table (0x7D19AC in the exe, up to 0x7D2084; a variable of the rebuild now):
  * the vptr, nine CPlayerInfo records, nine CPlayerGameData records, the reset flags and the two counts.
  * Records are 1-based: record 0 is not saved.
  *
