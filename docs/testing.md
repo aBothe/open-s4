@@ -16,15 +16,21 @@ the game in the same folder; `S4REBUILD_GAMEDIR` makes the scripts use another i
 | `S4REBUILD_TRACESEED=N` | Logs the random seed, the random counter and checksums of two map layers, of the statistics object and of the player colours every N game ticks. |
 | `S4REBUILD_TICKMS=N` | Milliseconds per game tick (the original uses 71 ms at normal speed). |
 | `S4REBUILD_LOAD=<name>` | Loads the save `Save\<name>.exe` at startup, without the menus (`loadsave.ps1 -Save <name>`). The save is read in place, so it is not copied, changed or removed. |
+| `S4REBUILD_WIPE=1` or `learn` | The wipe test of the hooked engine DLLs (`independence.md`, "Wipe test"). |
+| `S4REBUILD_NETLOG=1` | Network log (`DEVELOPMENT.md`, "Network log"). |
+| `S4REBUILD_AUDIOTRACE=1` | Logs every effect that is played. |
+| `S4MILES=1` | Keeps the original sound engine. |
+| `S4REBUILD_MAPLOG=1` | Logs the results of all queries of every map opened (`game/MapReadingLog.cpp`). |
+| `S4REBUILD_TRACEMAPGEN=1`, `S4REBUILD_MAPGENSEED=N` | Hashes of the map generator's blocks; a fixed seed for random maps (`CRandomMaps.cpp`). |
 | `S4REBUILD_COUNT=1` | Counts the calls of the engine DLL hooks; the log gets a `hits <n> <name>` line for each hook that was called. |
 | `S4REBUILD_WATCH=1` | A debug watch on soldiers (`CGameRun.cpp`, `CWarriorBehavior.cpp`). |
 | `S4REBUILD_QUIET=1` | Changes how message boxes are shown in test runs (`util\MessageBox.cpp`; the text is always logged). |
 | `S4REBUILD_LUACHECK=1` | A check of the Lua libraries after they are registered (`CGameScriptManager.cpp`). |
 | `S4REBUILD_FORCE_ADDONS=name,name` | Reports the named add-ons as installed (`CExtraCD.cpp`). |
 | `S4REBUILD_ATTACK_GATE_DIV=N`, `S4REBUILD_ATTACK_GATE_OFF=1` | Shorten or skip the time gates of the Dark Tribe attack agent. |
-| `S4REBUILD_ENCTEST=1`, `S4REBUILD_DECTEST=1`, `S4REBUILD_MAPTEST=1`, `S4REBUILD_SELFTEST=name` | Self tests of the test build (`build.cmd test`, `main\test`). `MAPTEST` (the codec of `MapAccess.dll`) is run twice, with and without the `MapAccess::MapAccess...` hooks; the `mapaccess codec:` log lines must be identical. |
+| `S4REBUILD_ENCTEST=1`, `S4REBUILD_DECTEST=1`, `S4REBUILD_SELFTEST=name` | Self tests of the test build (`build.cmd test`, `main\test`). |
 
-**Determinism check.** The game is deterministic without input, so two runs of a mission, one with a group of hooks skipped and one without, must give the same `S4REBUILD_TRACESEED` lines. This is how `CLogic.cpp` and `CStateGame_Input.cpp` were checked, with the first mission of each race of "The Three Races" (Romans 1, Vikings 1, Mayans 1).
+**Determinism check.** The game is deterministic without input, so two runs of a mission (two builds, or engine DLL hooks off and on) must give the same `S4REBUILD_TRACESEED` lines. The usual missions are the first mission of each race of "The Three Races" (Romans 1, Vikings 1, Mayans 1).
 
 **A map file on the command line** starts that map at once, without the menus: `S4Rebuild.exe <map file>` (also what opening a `.map` file associated with `S4Rebuild.exe` does), in the scripts `run.ps1 -Map <map file>` and `seedrun.ps1 -Map <map file>`.
 - The path is absolute (inside or outside the game folder) or relative to the game's `Map` folder (`Campaign\roman01.map`, `User\1-dark-test.map`). The `.map` extension is required, and the path used must be shorter than 260 characters.
@@ -43,16 +49,14 @@ Speed: with `S4REBUILD_TICKMS=10`, a test mission runs about 58 ticks per second
 
 **Testing shortcut.** Any single-player mission, and so every campaign (e.g. the Dark Tribe missions), can be won in the game with the chat cheats `!incubation2` and then `!win`. Chat opens with Enter: type the text, then Enter. The game then shows "Sie haben gewonnen!" and the quit confirmation (thumb at 58,437), and then the end statistic (orange button at 612,545). This reaches the next mission and the victory screen without playing the mission. With the cheats on, `!holymoly` (added by the rebuild) gives the local player 100 mana.
 
-## Debug dumps (emulator)
+## Emulator tests
 
-The emulator tests are in `tools\test\emu\`. They share their cases among 2 processes at idle priority; `-j N`
+The emulator tests are in `tools\test\emu\` (their state: `open-points.md`, 5.2). They share their cases among 2 processes at idle priority; `-j N`
 changes the number and `-j 1` runs in one process.
 
 `python -I tools\test\emu\dump_diff.py` runs every rebuilt debug dump (vtable slot 1) on a fake object, once as the original
 and once rebuilt, and compares what reaches the stream operators. It needs `pefile` and `unicorn`; no game is started. The game
 tests do not reach these functions. A new dump needs an entry in `FIXTURES` that builds what it dereferences.
-
-## Emulator tests of the building roles and draw methods
 
 `python -I tools\test\emu\panel_diff.py` does the same for slot 22 of the building roles: it compares the virtual calls, the sent
 event and the selection panel's records.

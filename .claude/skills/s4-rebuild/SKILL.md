@@ -20,8 +20,9 @@ what is rebuilt, and to port only what the DLLs still run.
 
 Order:
 1. Exe: classes (no exe vtables), globals and constants in the sources, runtime and imports, own executable.
-2. DLLs, smallest first: `VideoEngine`, `EventEngine`, `BB_Support`, `MapAccess`, `GuiEngine2`, `MapGenerator`,
-   `EconomyAI`, the rest of `GfxEngine`, and `S4_BBGCClient`, `RTComp`, `Utility`. `SoundEngine` is replaced already.
+2. DLLs, smallest first. Replaced already: `VideoEngine`, `EventEngine`, `SoundEngine`, `MapAccess`, `GuiEngine2`,
+   `MapGenerator`, and `BB_Support` for the game. Left: `EconomyAI`, the rest of `GfxEngine` (which still imports from
+   `BB_Support`), `S4_BBGCClient`, `RTComp`, `Utility`.
 
 Rules: saves stay compatible (where a class's new layout differs from its saved form, a load/save adapter reads and
 writes the original format; removing exe vtables matters more than identical objects), seed traces stay identical,

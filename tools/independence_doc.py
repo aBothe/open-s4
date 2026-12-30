@@ -20,6 +20,7 @@ for label, key in LABELS:
     text, count = re.subn(r'(\| %s[^|]*(?:\|[^|\n]*){3}\| )\d+( \|)' % re.escape(label),
                           lambda m: m.group(1) + value + m.group(2), text, count=1)
     assert count == 1, label
-anchor = 'Before a range is moved,'
-text = text.replace(anchor, sys.argv[2] + ' ' + anchor, 1)
+anchor = '<!-- notes:'
+assert anchor in text, anchor
+text = text.replace(anchor, '- ' + sys.argv[2] + '\n' + anchor, 1)
 open(path, 'w', encoding='utf-8', newline='').write(text)

@@ -2,7 +2,7 @@
 
 S4Rebuild makes *The Settlers IV Gold* run properly on a current Windows PC. It is the same game with the same campaigns, rules and savegames, but its graphics now go through OpenGL, it draws crowded maps much faster, and it can use the resolution of your screen.
 
-Nothing in your installation is overwritten. S4Rebuild is two extra files next to the game; while it runs, it replaces parts of the game's code in memory with rewritten ones.
+Nothing in your installation is overwritten. S4Rebuild is one extra program next to the game: it reads the game's files and runs rewritten code in place of the original `S4_Main.exe`.
 
 > **Goal:** keep as much of the original game experience as possible, above all the graphics and the gameplay, and add only better compatibility, slight extensions and bug fixes.
 
@@ -18,6 +18,7 @@ Nothing in your installation is overwritten. S4Rebuild is two extra files next t
   - [Cheats](#cheats)
 - [Installation](#installation)
 - [A rebuild in progress](#a-rebuild-in-progress)
+  - [What to expect](#what-to-expect)
 - [For developers](#for-developers)
 - [License](#license)
 
@@ -118,16 +119,18 @@ If something goes wrong, `S4Rebuild.log` next to it says what happened. Please i
 
 ## A rebuild in progress
 
-S4Rebuild is a rewrite of the game's program code in C++, one function at a time. `S4Rebuild.exe` runs the rewritten functions; of the original machine code only parts of the game's engine DLLs still run. That is why the game can already be played while the work goes on, and why the fixes above became possible.
+S4Rebuild is a rewrite of the game's program code in C++. None of the code of `S4_Main.exe` runs any more: `S4Rebuild.exe` is the game's process and reads the original exe only as data. That is why the fixes above became possible.
 
-State of the main program `S4_Main.exe` (game and engine code, measured on 2026-12-28; libraries and the other DLLs are not counted; the method and all figures are in [docs/open-points.md](docs/open-points.md), section 0):
+The game also came with its own DLL files. State as of 2026-12-30:
 
-| | Functions | Share |
-|---|---|---|
-| Rewritten | 7184 of 12079 | 59.5 % |
-| **Not rewritten yet** | **4897** | **40.5 %** |
+| Part of the original | State |
+|---|---|
+| `S4_Main.exe` (the game) | rewritten |
+| Events, menus and panels, map reading, random map generator, video, sound | replaced, these DLLs are no longer used |
+| `GfxEngine.dll` (graphics), `EconomyAI.dll` (economy of computer players) | partly rewritten, partly original |
+| Game Channel client, run-time compiler, screenshot writer | original |
 
-By size the picture is further along: 93.0 % of the code bytes are rewritten, because most of the remaining functions are tiny.
+Third-party libraries, such as the Bink video player, stay. How the figures are measured: [docs/independence.md](docs/independence.md).
 
 ### What to expect
 This is work in progress. Single-player campaigns, saving and loading and random maps are what gets tested. Multiplayer has had only a short LAN game between two PCs, both with S4Rebuild. **Windowed mode is untested**, and OpenGL has mainly been tried on AMD graphics.

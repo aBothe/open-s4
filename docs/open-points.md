@@ -1,89 +1,16 @@
-# Status and open points of the rebuild
+# Open points of the rebuild
 
-This is the one place for the status of the rewrite and for what is still open. The facts about each rebuilt function
-(addresses, checks, quirks) are in the header comment of its source file; the folder map is in `DEVELOPMENT.md`
-("Source files"); the bugs of the original are in `BUGS.md`. Dated measurements are kept as history and marked with
-their date; undated numbers are the ones of section 0.
+What is still unverified, undecided or not rebuilt. What the program still takes from the original binaries is in
+`independence.md`; the facts about each rebuilt function are in the header comment of its source file; the bugs of the
+original are in `../BUGS.md`. Settled items and dated measurements are not kept here (see the git log of this file).
 
 Terms used below:
 
-- **Hooked**: `kHooks` in `main/src/GameStart.cpp` has an active entry with the address as its original (not in a comment).
-  Check: `grep -nE "\{0x00<addr>," main/src/GameStart.cpp` (no line = not hooked). Entries made by the `CONFIG_VAR` macro
-  (`main/src/config/configvars.inc`) are counted by `tools/unhooked.py` but do not show in that grep.
-- **Unhooked** means only that no hook sits at the function's entry. It does not mean "not rebuilt" or "dead": rebuilt
-  code often calls rebuilt code directly, so the entry hook never fires (`0x59F410`, the packed block writer, is rebuilt
-  and called directly, and it is unhooked). A function with no callers left is dead, which the scan cannot tell.
 - **Not run** means no test reached the code. Such items are checked against the listing only, and stay open until a run
-  or a hit counter (`S4REBUILD_COUNT=1`) settles them.
-
-## 0. Metrics
-
-These are the authoritative figures. `README.md` and `DEVELOPMENT.md` show the headline figures and must match this table.
-Measured 2026-12-28 unless a row says otherwise.
-
-| Metric | Value | How it was measured |
-|---|---|---|
-| Hook table entries of `S4_Main.exe` | 7252 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
-| Literal `{0x00...}` entries in `GameStart.cpp`, comments excluded | 7026 | grep; the other 226 of the 7252 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
-| Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7252-hook build, 2026-12-28 |
-| GfxEngine hook table (`GfxEngineHooks.cpp`) | 286 entries, 74 memory wipe ranges | static count, 2026-12-28 |
-| Hooks into other DLLs (`tools/checkdllrets.py`) | EconomyAI 346, SoundEngine 151, BB_Support 92, GuiEngine2 81, MapAccess 71, EventEngine 55, VideoEngine 21 | 2026-12-28; MapGenerator not counted by the tool |
-| DLL ports of 2026-12-28 | reviewed against the listings; few are reached by a test | the DLL hit counter does not cover them |
-| Source files under `main\src` (`.cpp`, `.h`, `.hpp`) | 2769 | `git ls-files`, including the files of the same commit |
-| Source lines of these files | 383,732 | `cat` and `wc -l` |
-| RTTI class names of `S4_Main.exe` | 338: 308 covered (declared and hooked), 30 not declared | `tools/gen_class_coverage.py` (`docs/class-coverage.md`), 2026-12-28 |
-
-Coverage, by `tools/unhooked.py` (2026-12-28). The function list is Ghidra's plus the hook entries, the vtable slots, the
-call targets and a scan of the gaps, minus the 252 replaced library functions of `tools/excluded.txt` (41,083 bytes).
-
-| Range | Functions hooked | Code bytes hooked | Unhooked |
-|---|---|---|---|
-| 0x401000-0x59FFFF (game and engine code) | 7184 of 12079 (59.5 %) | 1,435,285 of 1,542,324 (93.1 %) | 4895 functions, 107,039 B |
-| 0x5A0000 to the end of `.text` (XML library, Lua core, CRT, unwind funclets) | 68 of 4392 (1.5 %) | 4836 of 93,698 (5.2 %) | 4324 functions, 88,862 B |
-
-- Ghidra's own function list only, sizes only, no gap scan, range 0x401000-0x5A0000: 1,015,092 of 1,123,435 bytes (90.4 %).
-  Same base as the earlier dates of this method: 48.1 % on 2026-12-23, 80.1 % on 2026-12-25.
-- Function starts: 16,723, of which Ghidra 11,719, added by hooks 2520 (no Ghidra function there), by vtables 16, by calls and
-  the gap scan 2468 (2461 of them by the scan).
-- **Method change.** The figures of 2026-12-25 (54.2 % of the functions, 81.1 % of the bytes: 6675 of 12316 and 1,280,521 of
-  1,578,223) were measured on another function list, before the 252 library functions were excluded. They are not
-  comparable with the table above. The jump in bytes is partly the method, not only new ports.
-- At 7252 hooks, unhooked in 0x401000-0x59FFFF by kind: static object glue 3057 (35,193 B), stubs of 16 bytes or less
-  1037 (10,028 B), other 638 (57,207 B), jump thunks 94 (543 B), unwind/catch funclets 63 (1,783 B), exception-framed 6
-  (2,285 B).
-- Size of the unhooked "other" and exception-framed functions in that range: 1-64 B: 506 functions, 14,517 B; 65-256 B:
-  85, 10,706 B; 257-1024 B: 48, 26,608 B; over 1024 B: 7, 8,350 B.
-- **Sweep of 2026-12-28.** The 142 functions over 64 bytes were classified again (callers, data pointers, strings). The
-  first pass called 36 of them game code. Of those, the ones that rebuilt code still calls by address were read in full by
-  a second pass: all are MSVC6 STL instantiations (vector, deque, list and map members), so none was ported. The others
-  were not read a second time; by the caller scan their callers are hooked, library code or unwind funclets. Weak points: the
-  classes come from haiku agents; a few entries stayed unsure (0x403BF0, 0x408F20, 0x478B80, 0x49F860, 0x5948E0); calls
-  through registers are not seen by the caller scan.
-- **Second read (2026-12-28, after the sweep).** All 142 functions over 64 bytes were read again from the disassembly.
-  It found two portable functions the sweep had missed, both now rebuilt: the whole-file reader 0x58A8C0 and the config
-  section constructor 0x595370. 0x588DF0 (a `CFile` constructor) has no caller or pointer in the image, and 0x588C30 is
-  called only by it: not ported, member types not known. The addresses marked as game code besides these (0x4D4DDD,
-  0x4E58F5, 0x4E62F5, 0x4E6E45, 0x4EA110, 0x41AE7C, 0x46B8D3, 0x4F41C9, 0x4F4106, 0x4E40BC, 0x4E9FA7) start in the middle
-  of a function (they use a frame set up earlier): pieces split off by the gap scan. Their owners are all hooked (a
-  caller and pointer scan, then the two that are switch cases or catch blocks by hand: `LoadRacePlaylists` 0x4F3C80 and
-  `FileExists` 0x4E3F60). A further reading settled the nine unsure ones: 0x405090, 0x46ACE0, 0x46AFA0,
-  0x488540, 0x49E570, 0x49F9E0 and 0x4FC250 are container code (tree insert and clear, vector insert, `copy_backward`),
-  and 0x4795A0 is the `std::deque` map growth (the deque of the eco sector kind queue). 0x40C3B0 is game code (a floor
-  lookup in the map at 0x682A08) with no call or pointer in the image: not ported.
-- **What rebuilt code still calls unhooked** (counted before the two ports above): the STL members above, the XML and config map helpers, 34
-  `atexit` destructor stubs of CSupplyPriorityVar, and a few stubs and compiler-generated destructors. Of the 506
-  functions of 64 bytes or less, a caller and data-pointer scan finds 468 reachable: 194 `atexit` and guard stubs, 33 by
-  their shape (CRT, allocator, import or delete calls) and 241 read by haiku agents. The 241 are config-variable static
-  initializers, unwind handlers, `std::auto_ptr` destructors and STL tree, list and copy helpers. No game logic was found.
-- Unhooked vtable slots: 17 slot functions. 16 are jump thunks (among them the CRT pure-virtual 0x5B037A). The 17th is
-  0x5B0221 (28 bytes, kind "other"), not examined.
-- Checks used: `tools/checkrets.py` (stack clean-up of every hook); `tools/checkgfxrets.py` (the GfxEngine hooks);
-  `tools/checkdllrets.py` (the EconomyAI hooks); the emulator comparisons in `tools/test/emu/` (section 1); seed traces and
-  screenshots against original runs (`tools/test/seedrun.ps1`, `tools/test/run.ps1 -Original`); the game's trace log.
-- Test switches take the full `kHooks` name (`-Skip`, `S4REBUILD_SKIP`); short names skip nothing (`docs/testing.md`).
-
-Hook totals recorded in the wave notes, for orientation: 6739 (2026-12-25), 6759, 6763, 6799, 6906, 6926, 6929, 6931, 6936,
-6937, 6940, 6948, 6955, 6956, 6959, 6976 (2026-12-28).
+  settles them.
+- **Unhooked** means only that `kHooks` in `main/src/GameStart.cpp` has no entry with the address. It does not mean "not
+  rebuilt" or "dead": rebuilt code often calls rebuilt code directly.
+- Addresses without a DLL name are those of `S4_Main.exe`.
 
 ## 1. Rebuilt code that no run has reached
 
@@ -92,11 +19,11 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 
 ### 1.1 Lobby, network and multiplayer
 
-- The lobby and network classes are hooked, but nothing with two players has run. Not run: 0x577ED0, 0x577260, 0x578220
+- Of multiplayer only a short LAN game between two PCs has been played. Not known to have run: 0x577ED0, 0x577260, 0x578220
   (network handlers), 0x57D0E0, 0x57BD70, 0x575100, 0x577540 (new-host handler, listing only), 0x577AD0, 0x57A310
   (join record, `SJoinRecord` layout), 0x57AB40 (needs unwind guards), 0x5754C0 (the netgame.ini reader; hooked, two reviews of
   the listing, the stack clean-up of its virtual calls is taken from the call sites), 0x572E20 to 0x57E9C0 in general.
-  A multiplayer LAN test settles them.
+  A longer LAN test settles them.
 - 0x57EA30 (`CSimpleNet::Construct`, network engine constructor) reads uninitialised stack bytes in the original, so its flag
   bytes may differ under the rebuild.
 - 0x578840: the argument mapping of the `LoadMap` call should be checked with a network game.
@@ -107,12 +34,11 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 
 ### 1.2 Dialogs, panels and drawing
 
-- Panel click test (`tools/test/paneltest.ps1`, 27 steps; `-Original` takes the reference shots): the two sets of screenshots
-  are compared by eye. It found a crash in the statistic legend and wrong argument slots in the goods and settler statistic
+- Panel click test (`tools/test/paneltest.ps1`, 27 steps): its screenshots are compared by eye with those of an earlier build. It found a crash in the statistic legend and wrong argument slots in the goods and settler statistic
   commands (0x4A1760, 0x4572E0).
 - Panel refreshes that got no hits: 0x52E850, 0x5472F0, 0x56A990, 0x56C170, 0x532740, the refresh rows of `game/GuiRefresh*.cpp`,
   the in-game save dialog and `CDarkTempleRole::SpawnCurseSparks`. A test that opens the building and statistics panels and
-  compares screenshots with `-Original` settles them. The statistics graph (0x568700, 0x569260) and the line list that wraps
+  compares screenshots with an earlier build settles them. The statistics graph (0x568700, 0x569260) and the line list that wraps
   (`CLineList::FillControl`, 0x539100) need the same.
 - Dialog procedures reviewed, not run: 0x53EF70, 0x528320, 0x52F840, 0x5541F0, 0x568400, 0x528760, 0x52B210, 0x52CCC0,
   0x52F2A0, 0x532AD0, 0x55D200, 0x55F340, 0x5648B0, 0x567D90, 0x56D630, 0x527C20, 0x52BAA0, 0x52C460, 0x52DC30, 0x52E300,
@@ -207,16 +133,15 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 
 ### 1.6 Lua, XML and configuration
 
-- Lua 3.2.1 core: replaced by the upstream library in `dependencies/lua-3.2.1`, built into the DLL. `lua/LuaCore.cpp` calls it,
-  and the 61 wrapped entries of the exe are hooked to the same functions. Not covered by the checks:
+- Lua 3.2.1 core: replaced by the upstream library in `dependencies/lua-3.2.1`, built into the program. `lua/LuaCore.cpp`
+  calls it. Not covered by the checks:
   - **Script commands:** only those the test maps' scripts call have run; most of the library's functions never have.
   - **Errors:** raised on purpose only through `SLuaHolder::DoString` and the library's own functions (`S4REBUILD_LUACHECK=1`).
     The library leaves by `longjmp`, which can skip C++ destructors in a rebuilt function that Lua calls.
-  - **Saves:** mission saves load across the old and new DLL, but no script variable was checked to keep its value.
+  - **Saves:** mission saves of the original load, but no script variable was checked to keep its value.
   - **Arithmetic:** the library computes with SSE2, the exe's copy used the x87. Non-integer results could differ in rounding,
     which matters in multiplayer against the original game.
   - **Debug commands:** `dbg.av` and `dbg.scv` (rebuilt) are not run by any test.
-  - Nightly workflow not yet run with the Lua sources and licence files (as of 2026-12-25).
 - The Lua command functions of 0x47F900 to 0x4874FF are rebuilt. 0x485480 is the time-limit victory callback (mode 3, hooked).
   0x47F630, 0x47F720 and 0x47F870 are Lua helpers with no reference in the exe; none is rebuilt (the ports of the first two were removed on 2026-12-29).
 - XML: the loaders use AdvXMLParser 1.1.4 (the tenth wave). Their paths for a missing or damaged file are not tested (the bridge
@@ -232,52 +157,35 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 
 ### 1.7 Engine DLLs
 
-- **GfxEngine.dll** (286 hook entries). Hooks run in the test set; the rest is listing or emulator only:
-  - `GfxDevice::InitCommon` (0x18C0C5C0) is not exercised on this machine (the other device path runs). Error paths, the `isNT4`
-    surface targets and the "already initialized" return have not run.
-  - `RenderResource` (0x18C15CD0) and `RenderObject` (0x18C15EF0) are rebuilt but no module of the game imports them; they were
-    checked by the listing and by `gfx_diff.py` only. `RenderResource` leaves the second map offset 0 where the original has stack
-    garbage if the offset call writes nothing.
-  - The hardware object draws: slot 5 (0x18C0AB30) and slot 2 (0x18C0A3E0) are compared by the placement test (10709 calls, 6614
-    helper calls, no mismatches; slot 2 made few helper calls). `DrawObjects` (0x18C11BB0) was compared with `S4REBUILD_OBJDIFF`
-    (no mismatches on software and hardware runs).
-  - Not reached by any run, listing only: the hardware loops of the three groups in `Fill`, queue C, the software pixel copies and
-    byte-size entries of `Lists`, the edge-of-map checks of `Ground`, the unknown-variant draws of `CellObjects`, and in `Finish`
-    the icon list end (0xFF), the selection-rectangle clamps and its hardware surface lock. `Fill.cpp` is still one statement per
-    instruction (checked by script); to do: merge its three groups and replace the emulated registers and flags.
-  - 0x18C22550 (object draw slot 5) draws the building-spot markers and is only reached by the placement test.
-  - The delta draw calls the rebuilt software rasteriser directly; 0x18C2E8CB itself is not hooked.
-  - `HardwareProbe::Run` (0x18C01000): compared on this machine, where it succeeds; no failure path has run.
-  - `GfxCacheManager::AddRecord` (0x18C03DF0): no run passes it a fraction; its strip path was compared with forced fraction values.
-  - `CInstallationInfo::CheckGfx34` (0x4E19A0) writes `Gfx\34.gfx` as the original does; the file was unchanged after the test set.
-  - The hardware object branches of `InitHardware` have not run (`ObjectHardware = 0` in the runs that were counted).
-  - `MapProjection::CellExtent` (0x18C064B0): 20,000 random cases match in a targeted emulator comparison.
-  - Retried and not ported: hand-written register-input code. 0x18C2B7B0, 0x18C2C050 and 0x18C2E610 are not function entries.
-  - Not wiped by `S4REBUILD_GFXWIPE`: the strings, variables and resources of the DLL.
-- **GuiEngine2.dll**: 0x18808020 (ext tooltip refresh), 0x18802150 (owner-image blit) and 0x18803C70 (dialog render) are not
-  ported; the original runs. The owner-image lookup had swapped arguments and an 8-byte buffer for 0x2D0 bytes (fixed); the
-  owner-image blit is still original. `GetWrapPosition` read a control field at +2 instead of +4 (fixed).
-- **SoundEngine.dll**: the voice chat (VCStart, 0x190013A0, 0x19003C55, 0x19003CFE, 0x19003DC3, 0x19003EA9) and 0x190028CC are
-  not ported; the original runs. `SoundEngine OnStreamFinished` never ran. Fade and `UpdateFades` are called as members by rebuilt
-  code, so the hook log cannot show them; no test checks the fade behaviour. The sound was heard in game (2026-12-24), no test
-  checks its output.
-- **MapAccess.dll**: `MA_OpenMapFile` (0x19C01130) and the catalog functions it calls are not ported.
-- **BB_Support.dll**: `LoadDbgHelpDll` and its framed helpers, the `Activate*` functions, 0x180024F1, 0x18002477, the deleting
-  destructors, `CBBSupportLogFile::Open` and the other log setup, `TracePrint` and `DbgReport` are not ported.
-- **MapGenerator.dll** (51 hooks, the four exports among them): equal to the original for ten settings. Ported but not hooked,
-  because no run of the original calls them (GenerateRandomMap calls several directly, so some do run): `CellField::PickPair`,
-  `MapGenDiamond::Construct`, `MapGenDiamondB::Construct`, `MapGenDiamondB::RelaxCell`, `MapGenGrid::Allocate`,
-  `MapGenGrid::SetCell`, `MapGenLcg::PickBranch`, `MapGenPath::CountFreeNeighbours`, `MapGenPath::Trace`, `MapGenPath::Walk`,
-  `MapGenPointList::FindClearCell`, `MapGenRandomSource::BuildGlobalTable`, `RebuiltInitRandomMap`,
-  `TerrainPasses::GetRandomMapGeneratorInterfaceVersion`, `WordGrid::Clear`.
-- **DLL wave of 2026-12-28:** 162 further hooks (EconomyAI 262, BB_Support 69, MapAccess 48 in total; a few in GuiEngine2,
-  VideoEngine and MapGenerator). Seed traces with the new hooks on and off are identical (romans1, roman03, dark02); the
-  83 hooks no test reached were compared with their listings.
-- **EconomyAI.dll** (147 hooks, 2026-12-27): seed traces of romans1, vikings1 and mayans1 are identical with all hooks on and off;
-  `tools/checkdllrets.py` reports 0 mismatches. 88 of the hooks are called by those runs; 59 are not reached and were reviewed
-  against the listing. Not ported: the large functions of the range (the state machine 0x198115A0, 0x198130D0, 0x19803670,
-  0x19801300), 0x1980B370, 0x1980C6B0 and the list's `Clear` 0x19802E40. SEH frames are not reproduced. Class and member names are
-  guesses; `EcoDecisionPlanner` and `EcoSectorPlanner` both describe the vtable 0x19816298 and should become one class.
+- **GfxEngine.dll.** Hooks run in the test set; the rest is listing or emulator only
+  (`main/src/engine/gfxengine/README.md`, "Open"):
+  - `GfxDevice::InitCommon` (0x18C0C5C0) is not exercised on the development machine (the other device path runs). Error
+    paths, the `isNT4` surface targets and the "already initialized" return have not run.
+  - `RenderResource` (0x18C15CD0) and `RenderObject` (0x18C15EF0) are imported by no module of the game. `RenderResource`
+    leaves the second map offset 0 where the original has stack garbage if the offset call writes nothing.
+  - Not reached by any run: the hardware loops of the three groups in `Fill`, queue C, the software pixel copies and
+    byte-size entries of `Lists`, the edge-of-map checks of `Ground`, the unknown-variant draws of `CellObjects`, and in
+    `Finish` the icon list end (0xFF), the selection-rectangle clamps and its hardware surface lock.
+  - `Fill.cpp` is still one statement per instruction; to do: merge its three groups and replace the emulated registers and
+    flags.
+  - `HardwareProbe::Run` (0x18C01000): no failure path has run. `GfxCacheManager::AddRecord` (0x18C03DF0): no run passes it
+    a fraction.
+  - `CInstallationInfo::CheckGfx34` (0x4E19A0) writes `Gfx\34.gfx` as the original does; the file was unchanged after the
+    test set.
+  - `tools/checkgfxrets.py` reports 3 mismatches in 286 hooks (2026-12-30); not examined. Those shown end in a jump table,
+    which the check may not follow.
+- **EconomyAI.dll.** The list, node, record, table, registry and storage classes are C++; the rest is hooks
+  (`engine/economyai/EconomyAIHooks.cpp`). Not ported: the library routines and helpers it still calls by address
+  (`independence.md`). SEH frames are not reproduced. Class and member names are guesses; `EcoDecisionPlanner` and
+  `EcoSectorPlanner` should be checked for being one class.
+- **S4_BBGCClient.dll, RTComp.dll, Utility.dll:** nothing rebuilt. **BB_Support.dll:** only GfxEngine uses it.
+- **Replaced DLLs**, what the comparisons did not cover:
+  - Sound (`engine/audio`): no test checks the output or the fades. The hooks and code of `engine/soundengine` are only
+    used with the original DLL (`S4MILES=1`), which no test runs.
+  - Video: the three intro clips were checked with `ShowVideos = 1`.
+  - Map generator: compared with the original for four settings (`independence.md`).
+  - Map reader: compared on four maps and the menu's map list.
+  - GUI: menus, panels, statistics and tooltips were compared by screenshot; dialogs no route opens were not.
 
 ### 1.8 Infrastructure and other classes
 
@@ -288,6 +196,12 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 - `CStatistic::PlayerWord106C` (fifth wave) and the `CTransportShip` destructor body have no dedicated test.
 - The trace printer 0x4F6970 is hooked; its twin 0x4F69F0 (log stream writer) is not ported.
 - Debug dumps (vtable slot 1) are compared with `tools/test/emu/dump_diff.py` on fake objects; the game tests do not reach them.
+- **Saving** (seen 2026-12-23, cause unknown): in one of 34 `savetest.ps1` runs the save ended in the middle of the data and
+  loading it gave "invalid map exception"; the game had probably hung and been killed. If it recurs, take thread stacks
+  under cdb (`.claude/skills/s4-rebuild/debugging.md`) before the game is killed.
+- The line "file could not be loaded: Gfx\9.p24" in the load log is not yet compared with the original.
+- **Building markers:** the walk over the marker list (`S4R_GfxIconGet`, 0x402F30) starts at the front on every call
+  (2 to 4 ms per frame on a large map).
 - The packed format: encoder and decoder are rebuilt and checked (`docs/packed-format.md`). The encoder's block writer 0x59F410 is
   rebuilt and called from the rebuilt encoder, so it has no entry hook. 0x59F300 (`PackedEncoder::Construct`) is rebuilt with no
   hook and was not compared with the listing.
@@ -301,33 +215,7 @@ what would settle it. "Listing only" means it was compared with the disassembly 
   not start the game, and none is a substitute for a run.
 - `CAIAgentAttack_Search.cpp` was committed with LF where the repo uses CRLF (7452c30); fix with a line-ending commit (section 5.2).
 
-## 2. Hit-count tables from the last measured runs (2025-12-25)
-
-The tables below are from the walk test, the mayans roundtrip and the random map (`S4REBUILD_COUNT=1`). They are kept
-as the evidence for section 1.3. Entries marked "entry not counted" run inside rebuilt code that calls them directly, so the
-entry hook does not fire.
-
-| hook | walk | roundtrip | random map | note |
-|---|---|---|---|---|
-| CTiling::FlushPendingRecord (0x51E510) | 0 | not counted | 0 | the walk and the random map never reach it |
-| CTiling::InitRecords (0x51E410) | 0 | not counted | 0 | called directly by InitRecordsDefault (entry not counted) |
-| CTiling::UnlinkTile (0x51E650) | 0 | not counted | 44 | runs in the random map only |
-| CTiling::AllocRecord (0x51E790) | 0 | not counted | 77 | runs in the random map only |
-| CTilingBlock::Publish (0x5200B0) | not measured | not measured | 0 | called directly by rebuilt BuildBlocks (entry not counted) |
-| TileLinks::RemoveEntry (0x51ECA0) | not measured | not measured | 0 | called directly by RemoveFromRecord (1236 calls; entry not counted) |
-
-Batch 3 and 4 hooks in the random map (`S4REBUILD_COUNT=1`): `TileWalkQueue::Push` 1982, `TileLinks::ReplaceEntry` 4,
-`TileLinks::Create` 124, `TileLinks::Release` 165, `TileLinks::ReleaseEntries` 56, `TileRecord::Release` 38;
-`TileLinks::AppendEntry` 1776, `RemoveFromRecord` 1236. The roundtrip gate has no hit counts.
-
-## 3. Still original (unhooked code), by area
-
-Unhooked function entries with what blocks them, as far as known (checked against `kHooks` on 2026-12-28). This is not the
-full list: `tools/unhooked.py` writes that (section 6). Unhooked does not always mean unported: see the terms at the top.
-
-Unhooked bytes in `other` and exception-framed functions by area (2025-12-25 measure, approximate): network
-0x572000-0x57FFFF (9 KB), in-game GUI 0x527000-0x56FFFF (19 KB), lobby 0x4CC000-0x4D4FFF (9 KB), config and STL
-0x595000-0x59AFFF (19 KB). The Lua command functions 0x47F900-0x4874FF are rebuilt.
+## 3. Unnamed, unknown and not ported, by area
 
 ### 3.1 Map and tiling
 
@@ -363,7 +251,6 @@ Unhooked bytes in `other` and exception-framed functions by area (2025-12-25 mea
 - Catapult kind 36 helper (0x46C350, rebuilt): the names of the record fields are guesses.
 - Decision open: the role pointers of CSettler (+0x64), CBuilding (+0x58) and CPile (+0x58) hold an owned ISettlerRole-like pointer;
   the barrack role constructor has not been traced.
-- Ferry: `CFerryShip::FindPathToFreeNeighbourCell` (0x465C90) is hooked.
 
 ### 3.6 Infrastructure and utility classes
 
@@ -380,21 +267,11 @@ Unhooked bytes in `other` and exception-framed functions by area (2025-12-25 mea
 
 ### 3.7 Others
 
-- Game host and network: 0x57AB40 (needs unwind guards), 0x57EA30 (rebuilt; reads uninitialised stack bytes, see 1.1).
-- Map and object loading: 0x473030 and 0x475A50 are hooked (see 1.3).
-- Config and XML: 0x5963E0 (the command line reader; `ret 0xC`) is hooked; 0x408770 (`RegisterClass`) see 1.6.
-- VC6 `std::` tree, vector, list and deque instances stay original (for example 0x4423F0, 0x47A500, 0x4B20A0, 0x478B80, 0x4783A0),
-  as do the standard-library tree functions 0x496FC0, 0x497040, 0x4970A0 and 0x595180 to 0x59ACB0.
-- 0x5693F0 (`CLocalStatisticGraph::DialogProc`, hooked) is the statistics dialog procedure that the fourth wave of 2026-12-25 drove
-  by hand (time spans, series buttons, zoom, tabs). The function itself is 1930 bytes with x87 code and three jump tables.
 - 0x5815E0 and 0x581760 (`TraceText::AssignFrom`, `FrameStatisticsLine::Update`): commented out in `kHooks` (the inlined MSVC6 string
   code has not been compared with the listing).
 - Looked at, not ported: 0x582EC0 (shaped like an exception funclet), 0x594270, 0x599D30 and 0x59A150 (STL instances), 0x59EC00 (looks
   like CRT), and functions of the XML reader that were replaced with AdvXMLParser.
-- 0x420B50 (BuildingInfo.xml loader) is hooked and uses AdvXMLParser (tenth wave).
 - 0x4100E0 (ObjectInfo.xml loader) is hooked; its catch funclet (handler 0x5B1A17) is untraced.
-- 0x46D560 (warship mixin slot 4): the earlier crash came from a misread immediate; fixed (`OwnerOf`). A sweep of every kHooks entry
-  found no other misread immediate.
 - 0x50DAA0 has no owner class. Its `this` is an offset into a block; settle by finding the block's type from its writers.
 - 0x4B02F0 and 0x515030 read globals (0x794C0C/10, 0x80727C) that no document names; 0x4AB5E0 has no direct callers.
 - 0x404750 (FindSaveChunk, hooked): the owner is `io::CMapFile` by the chunk finder's shape; the caller types its `data` as `void *`,
@@ -402,30 +279,6 @@ Unhooked bytes in `other` and exception-framed functions by area (2025-12-25 mea
 - Globals with two readings or unsettled widths: 0x794298 (donkey and cart readings may differ), the player table 0x7D19B4, 0x77985C
   and 0x7B93CC (two pointer types each); merged with two readings of one address (meaning unsettled): 0x7B8BA0, 0x66E5D6, 0x629BC8,
   0x794294, 0xA326A0 to 0xA326A8, 0xA329F5. Width differences at 0x732C78 (uint8 / int32), 0x8076C8 (int32 / uint32), 0x66E5C4.
-- 0x59F300 is `PackedEncoder::Construct`: rebuilt and hooked (2026-12-28), not compared (see 1.8).
-- Still unhooked and referenced, by the scan of 2026-12-27: about 800 functions, about half in the library area from 0x595000; the
-  scan gave 458 library or runtime, 260 portable, 80 blocked, 1 dead (99 of the portable ones are config variable thunks that
-  the `CONFIG_VAR` hooks already cover). The rest has not been sorted.
-
-### 3.8 Lua core
-
-The exe's Lua 3.2.1 core (about 0x5A3470 to 0x5AFE00, 438 functions) is replaced by the upstream library (see 1.6). The other 377
-functions are no longer reached. They are not hooked, so `tools/unhooked.py` still counts them.
-
-### 3.9 Dated history of the engine DLLs
-
-- EconomyAI.dll and MapGenerator.dll: see 1.7.
-- Engine DLL hooks of 2026-12-24 (EventEngine, GuiEngine2, SoundEngine, VideoEngine, BB_Support, MapAccess): ports are reviewed by
-  agents against the listing; that caught GetWrapPosition and the owner-image lookup, which were fixed. The list of hooks that the
-  load, selection and quick-save runs never called (EventEngine 30 of 44, GuiEngine 10 of 38, SoundEngine 50 of 88) is in the
-  earlier revision of this file and in `git log` for this file; the hit counts were not repeated.
-- Video playback: checked with ShowVideos = 1 (the three intro clips, same picture as the original); `Set_555_GfxMode` and the size
-  getters did not run.
-- Batches 60 to 67: the constructors of the static objects 0x4CCFF0, 0x4D1840, 0x4E26E0 and 0x4E9BB0 read byte [esp+3] after
-  `push ecx`, the high byte of `this`, which is always 0 for the real callers. Their destructors 0x4D17A0 and 0x4E2670 wait for them.
-  Skipped, not ported.
-- Exceptions: the DLL is built with C++ exceptions since batch 40-51; unwind actions are `msvc6::UnwindGuard`. No test forces an error
-  path, so no unwind action or catch of those ports has run.
 
 ## 4. Merge candidates (report only, no code change)
 
@@ -445,8 +298,6 @@ merging, and keep class-specific calls in the class.
 Other unknown slots with pairs: 5 (BigTemple, DarkTemple, Residence; FarmBuilding, GatherBuilding), 13 (AnimalRanch, Barrack; WorkUp),
 16 (BuildingSite, Deliver), 18 (FarmBuilding, SmallTemple).
 
-Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, see 1.7).
-
 ## 5. Open points without a rebuilt-code owner
 
 ### 5.1 Test validity
@@ -462,10 +313,7 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
   tick 10; with this one the trace matches over 4,000 calls. Groups B, C, F, G and the pooled ring paths were not reviewed separately.
 - **Stale objects.** `build.cmd` recompiles by timestamp: a source restored with its old timestamp after a temporary edit keeps the edited
   object file. Delete the object or touch the source before a test run.
-- **Skip names.** `-Skip` and `S4REBUILD_SKIP` match the full kHooks name only. Gates that ran with short names compared the rebuilt code
-  with itself and are void: this affected the FindNeighbour gate in 4e05c4d0 and earlier. The corrected gates are in the commit messages
-  from d7efd4da on. `S4REBUILD_SKIP` no longer turns off direct symbol calls (they bypass the address hook), so a seed A/B that skips a
-  symbol-called routine compares the same code.
+- **Skip names.** `-Skip` and `S4REBUILD_SKIP` work for engine DLL hooks only, by full name; a short name skips nothing.
 - **C++ exception counts.** The walk test logs 25 lines with 0xE06D7363 (first chance); the random map logs 27. No baseline has been
   measured for these counts, so a change is not known to be harmless.
 - **Random map screenshot** is checked by eye, not by a script. The check screenshot of the decorative test shows the Game Settings
@@ -474,29 +322,24 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
   gave 7 of 7. The trace is limited by wall-clock time, so rerun before judging a seed comparison.
 - **Seed trace length.** The seed-trace runs play about 5 seconds (`s4-test` skill); a longer run is not compared.
 - **Roundtrip load list:** mayans saves load from the campaign list (no `-FreeMaps`, `-Row 1`); check the "loading save" line.
-- **Gfx wipe and original runs.** `S4REBUILD_GFXWIPE=0` and `S4REBUILD_SKIP` of a GfxEngine hook keep the original code running; a
-  GfxEngine hook left out with `S4REBUILD_SKIP` needs the original code (`main/src/engine/gfxengine/README.md`).
-- Before a virtual call is made direct, run `tools/checkwrappers.py` with the new `WrapperId.hpp` row: siblings under the pointer's
-  interface may override the slot. A wrong one can write a broken savegame without any fault; only loading it shows that ("It was not
-  possible to start the game"), in the original too. To narrow it down: save with `S4REBUILD_SKIP=wrapper:...`, then
-  `loadtest.ps1 -Original`.
-- **Hit counts.** `S4REBUILD_COUNT=1` counts only the entry hooks. Rebuilt callers that call a port directly (noted above) are not counted.
+- Before a virtual call is made direct, run `tools/checkwrappers.py` with the new `WrapperId.hpp` row: siblings under the
+  pointer's interface may override the slot. A wrong one can write a broken savegame without any fault; only loading it shows
+  that ("It was not possible to start the game"), in the original too.
 - **Void thunks with a returned eax.** The hooks of 0x41FBA0, 0x476070 (CMapObjectMgr::Kill) and 0x476940 are void, but some original
   callers pass the eax they leave on to their own caller (CPileManager::KillPile and the CBuildingLists and CAnimal ports return it).
   No caller reads it at the call itself; whether a further caller does is not traced. `CStorageBuildingRole::ProduceForNextKey`
   and two more (section 1.4) leave an eax that is not reproduced.
-- **Split prefixes do not block a hook.** A patch is a 5-byte jump over a function that is replaced whole; the original is never resumed,
-  so a jump that ends inside an instruction is harmless (several such addresses are hooked). What does block one: a function shorter than
-  5 bytes, or a branch from outside into bytes 1 to 4.
 
 ### 5.2 Tooling and repository
 
-- **Line endings.** `CAIAgentAttack_Search.cpp` was committed with LF where the repo uses CRLF (7452c30). Fix with a line-ending commit.
+- **Line endings.** `CAIAgentAttack_Search.cpp` is committed with LF. Fix with a line-ending commit.
+- **CMake** does not link: it has no `dlltool` step for `main/imports/*.def` and does not link the runtime and engine import
+  libraries that `build.cmd` links (found by review 2026-12-30, not tried). The nightly build uses `build.cmd`.
+- **Engine DLL baseline.** `tools/enginedependence.py` reports figures above `tools/enginedependence_baseline.json`
+  (`independence.md`, "Engine DLLs"): not yet examined.
+- **Emulator tests** (`tools/test/emu/`): `priority_selftest.py` fails (the program's own heap and imports are not resolved in
+  the emulator). The others have not been run since `S4Rebuild.dll` became `S4Rebuild.exe`.
 - **`dev.txt`** is a goal prompt for the rebuilding agent, not documentation.
-- **Untracked source files.** 11 files under `main\src` were untracked on 2026-12-28 (see section 0).
-- **Old XML parser removed (tenth wave).** `main/src/io/xml` and its tests were removed; the 134 hooks of that parser were removed with it and
-  their addresses are listed in `tools/excluded.txt` (with the 118 never ported). Hooks of the old parser that earlier sections name
-  (0x5906B0, 0x591920, 0x5904F0, 0x593E00, 0x58AB00, 0x58AB50) are history: they run the original code again.
 
 ### 5.3 Other open checks
 
@@ -507,10 +350,7 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
   (s4-rebuild skill, debugging.md) and a tileset size check.
 - **Config variable thunks** (99 of the unhooked "portable" functions): these are static-initialiser glue of `config/configvars.inc`,
   covered by the `CONFIG_VAR` hooks. Their count is too high in the scan.
-- **Fifteenth and later waves: not reached by the tests.** Of the hooks that the save/load, seed and random map runs check, 0x478290 and
-  0x58AB00 and 0x58AB50 were hit in the fifteenth wave (2026-12-24); 0x58AB00 and 0x58AB50 are no longer hooked (section 5.2). The rest
-  of those waves was read against the listing only.
-- **Statistics graph procedures** 0x56C680 and 0x56AFC0 ran when driven by hand (2026-12-27); their caller uses them directly.
+- **Statistics graph procedures** 0x56C680 and 0x56AFC0 ran only when driven by hand.
 
 ### 5.4 Virtual methods that only mirror an original vtable
 - `CHJBMgr` is `final`, has no subclass, is not saved and is not shared with a DLL, yet its seven methods are `virtual`.
@@ -526,28 +366,7 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
 - `engine\economyai\sector\EcoSectorParent.hpp` includes a `game` header (`IAIEcoManager`), against the layering rule that
   engine code does not include game code.
 
-- The CMake build does not link: it has no `dlltool` step for `main\imports\*.def` and does not link the runtime and
-  engine import libraries that `build.cmd` links (found by review 2026-12-30, not tried). The nightly build uses
-  `build.cmd`.
-
-## 6. Re-measuring
-
-1. Build (`build.cmd`), then list the Ghidra functions: `tools\ghidra.ps1 Funcs.java <log> <funcs.txt> 0x401000 0x5C0000`.
-2. `python -I tools/unhooked.py <S4_Main.exe> build/S4Rebuild.exe <funcs.txt> [list.txt]` prints the numbers of section 0 (hook count,
-   coverage by range and kind, unhooked vtable slots) and, with `list.txt`, every unhooked function. Use absolute paths when the call
-   goes through a shell: the script opens its arguments as given.
-3. Class coverage: `python -I tools/gen_class_coverage.py` (writes `docs/class-coverage.md`).
-4. Hook total and checks: `tools/checkrets.py` (game hooks), `tools/checkgfxrets.py` (GfxEngine), `tools/checkdllrets.py` (the other DLLs).
-
-## 7. Dated history
-
-- 2026-12-18: older notes (`REWRITE.md`, `docs/remaining-*.md`, `docs/ship-registry-map.md`, `docs/role-method-duplicates.md`) were
-  consolidated into this file; those files no longer exist.
-- Waves of 2026-12-25 to 2026-12-28: the wave notes that were in this file are reduced to their open items above. Hook totals per wave
-  are in section 0. Each port was reviewed against its listing; the wave logs listed which of them the tests reached, and the
-  open ones are in section 1.
-
-## Virtual calls and global addresses that stay (2026-12-28)
+## Virtual calls that stay (2026-12-28)
 
 Calls on objects whose class is proven are direct, through wrappers that keep the raw call for `S4REBUILD_SKIP`: the static
 objects behind pointers the exe never writes (`CAIMain` excepted, see below), the two add-on objects, the catapult and
@@ -558,13 +377,6 @@ paths); or the call is the `S4REBUILD_SKIP` branch of a wrapper. Unproven or blo
 `CEcoSector::ServeKindQueues`, `CEcoManager` slots 13 and 66 in `RecordNearObjects`, `CAIMain` slots 2 and 14, slot 10 of
 the soldier roles (the callers pass `eax` on from a function rebuilt as `void`). The test set does not reach the catapult,
 warship and clipboard calls.
-
-Inline `GAME_VAR` uses that were not turned into accessors are GfxEngine DLL addresses, addresses computed at run time and
-entries of constant tables. Since the later pass, `GAME_VAR` appears in function code only through accessors, some of
-them address-typed helpers (`Float32At`) or placeholders (`GlobalDwordAt5CA4DC`) whose meaning is not known. Constant
-table addresses are still passed as pointers in loaders, dialog tables and RTTI lists.
-
-A third pass over 367 receivers (2026-12-28) converted only the calls on the two single-class members of `CLogic` (`effects` and `futureEvents`); for the others the class is not proven, the object belongs to the engine or a DLL, or the return type differs from the rebuilt body. A build with `S4R_COUNT_WRAPPERS=1` showed that `CallSchedule`, `CallPlaceResourceEntry` and `CallAddEntry` run in none of the test routes (save, load, random map, mouse selection, Romans 1 and dark-test starts): those call sites are untested at run time.
 
 ## Return values in eax: what is not covered (2026-12-28)
 
@@ -582,23 +394,10 @@ inferred from use; unchanged object code does not show that a name is right.
 
 ## Open access violations (2026-12-28)
 
-Two intermittent ones were seen earlier: after loading a save (a bad sprite index read in the graphics lookup) and on a
-random map (a bad id reaching `game::ai::AttachRecord` 0x508400 from the AI event handler). On the current build nine load
-tests and eight random-map tests ran clean. Neither cause is proven; two related defects were fixed in between
-(AddObjectRecord calling 0x41A2A0 without the pile, the 0x49E210 hook freeing at a wrong offset).
-With a temporary trace for ids above 0xFFFF in `CAIMain::Event`, five replays of seed 643405 ran clean and the trace
-did not fire.
+Two intermittent ones were seen: after loading a save (a bad sprite index read in the graphics lookup) and on a random map
+(a bad id reaching `game::ai::AttachRecord` 0x508400 from the AI event handler). Neither cause is proven; two related
+defects were fixed and later load and random-map runs were clean.
 
-One report from a Gold+ installation (2026-12-28): a random map crashed at tick 5 with C0000005 in ntdll, the heap
-apparently overwritten with text. That build predates the wrong-free fix in `EcoSectorAgent::RecomputeCellRecords`
-(2707a70d), the likely cause; not reproduced. A recurrence with a later build is a new fault.
-
-A third one was found on 2026-12-28 and is fixed: `User\6er-Metzel.map` started with `-Map` crashed about a second after the
-start (`CAIPlayerAI::AddFreeObjectsToSlotList`, or settler creation). The start skips the lobby, so random-race players kept
-race 5, which indexes past the race tables; it now draws the races as the lobby does (0x4CE490). Only maps with random
-races started that way were affected, and it does not explain the two crashes above.
-
-## Tools
-
-- `tools\test\emu\priority_selftest.py` fails since independence step 2: the DLL's own heap and other imports are not
-  resolved in the emulator, and it sets the transport priority variables at their old addresses.
+A Gold+ installation reported a random map crashing at tick 5 with C0000005 in ntdll, the heap apparently overwritten with
+text. That build predates the wrong-free fix in `EcoSectorAgent::RecomputeCellRecords` (2707a70d), the likely cause; not
+reproduced. A recurrence with a later build is a new fault.

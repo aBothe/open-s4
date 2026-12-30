@@ -7,9 +7,7 @@ compiles every `.cpp` below `main\src`, so the files here go into `S4Rebuild.exe
 Checked so far:
 - `build.cmd` compiles with no errors; `tools\checkrets.py` 0 mismatches (it covers only the game's own hook table,
   not the 286 GfxEngine hook entries, which `tools\checkgfxrets.py` checks and the trace comparison below covers).
-- `tools\test\seedrun.ps1` (romans1): 33 of 33 GfxEngine hooks installed (0 of 33 with the skip list; an earlier run, the table has 286 entries now); the tick trace is identical (6/6). One run before that gave 6 / 5 (the skip run had one tick line fewer, a timing difference of the short mission); the script prints IDENTICAL on the lines it compares, so a count mismatch is only visible in the first line of its output.
-- The `GFX ENGINE:` trace lines of the all-hooks run and of the `S4REBUILD_SKIP` run (the original code) are identical
-  (75 lines); only the window handle values differ.
+- With all hooks on and off (`S4REBUILD_SKIP`) the tick traces of romans1 and the `GFX ENGINE:` trace lines were identical (measured with an earlier, smaller hook table).
 - `tools\test\random-map.ps1`: the random map renders (landscape, buildings, HUD).
 
 Not exercised on this machine: `GfxDevice::InitCommon` (0x18C0C5C0). The render setup takes the other device path
@@ -75,17 +73,13 @@ the loaded GfxEngine at its original entry addresses: `S4R_GfxInstallRenderHooks
 with `VirtualProtect`, and logs how many were installed. `S4REBUILD_SKIP=<name>` leaves a hook out, as for the
 game's hooks, so a rebuilt function can be compared with the original.
 
-After the hooks, the installer points the `GfxEngine.dll` imports of `S4_Main.exe` and `GuiEngine2.dll` at the rebuilt
-functions (`RedirectImports`; the import tables in memory only, the files stay untouched). Their calls then no longer
-pass through the original DLL, which Windows still loads because both files import it. The cursors and bitmaps are read
-from the DLL file (`GfxResources`).
+After the hooks, the installer points `S4Rebuild.exe`'s own `GfxEngine.dll` imports (`main\imports\gfxengine.def`) at
+the rebuilt functions (`RedirectImports`; the import table in memory only). Their calls then do not pass through the
+original DLL. The cursors and bitmaps are read from the DLL file (`GfxResources`).
 
-Verification plan:
-1. `tools\checkrets.py` only covers the game's hooks; the GfxEngine hooks are checked against the `ret N` of the
-   originals in `docs\InitEngine-chain.md` (0x3C, 0, 8, 0, 0).
-2. The `GFX ENGINE:` lines of `Log\TraceNNN.txt` from a run of the original game and a rebuilt run must match
-   (same text, same order); the `softwareError`, `hardwareError` and `objectHardwareError` values must match too.
-3. A menu-to-mission run and `tools\test\random-map.ps1`.
+Checks: `tools\checkgfxrets.py` (`ret N` and the expected bytes of every hook; on 2026-12-30 it reported 3 mismatches
+in 286, not yet examined; those shown end in a jump table), the `GFX ENGINE:` lines of `Log\TraceNNN.txt`, and
+`tools\test\random-map.ps1`.
 
 ## Comparing the object draws
 
