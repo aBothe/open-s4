@@ -6,6 +6,8 @@
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/unnamed/DrainMatchingEntries.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/roles/buildings/CStorageBuildingRole.hpp"
 
 namespace {
 
@@ -13,9 +15,9 @@ using FirstIndexMethod = uint32_t(CC_THISCALL *)(void *self, uint32_t byteValue,
 using EntryProbe = uint32_t(CC_THISCALL *)(void *entry);
 using EntryAction = void(CC_THISCALL *)(void *target, uint32_t key);
 
-const uintptr_t kFirstIndexMethodAddress = 0x00426020u;
-const uintptr_t kEntryProbeAddress = 0x004202D0u;
-const uintptr_t kEntryActionAddress = 0x0043AED0u;
+const auto kFirstIndexMethodAddress = &S4R_CBuildingLists_FirstObject; /* 0x426020 */
+const auto kEntryProbeAddress = &S4R_CBuilding_CellRecordHighWord; /* 0x4202D0 */
+const auto kEntryActionAddress = &S4R_CStorageBuildingRole_RefreshSectorEntries; /* 0x43AED0 */
 
 constexpr uintptr_t kKindOffset = 0x0A;
 constexpr uint8_t kRequiredKind = 8;

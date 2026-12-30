@@ -35,6 +35,7 @@
 #include "UnwindGuard.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateBriefing.hpp"
+#include "game/states/lobby/SLobbyPlayerSlot.hpp"
 
 using ::game::states::lobby::CStateLobbyGameSettings;
 using ::game::states::lobby::RunFrame;
@@ -47,8 +48,8 @@ using ::game::states::lobby::RunFrame;
 /* the MSVCP60 append of a string (basic_string::append(const char *, size), thiscall) */
 /* the MSVCP60 assign that the listing of ClearTexts calls (basic_string::_Copy(unsigned), thiscall, one argument) */
 /* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
-/* boundary: the element constructor of a player record (SLobbyPlayerSlot, 0x4D0550, thiscall, ret 0; original) */
-#define GS_RECORD_CTOR          ((void(CC_THISCALL *)(void *))0x004D0550u)
+/* boundary: the element constructor of a player record (SLobbyPlayerSlot, 0x4D0550, thiscall, ret 0) */
+#define GS_RECORD_CTOR          (reinterpret_cast<void(CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_SLobbyPlayerSlot_Construct)))
 /* the MSVCP60 default constructor of std::string (0x5C14CC, the element constructor of the listing's vector construction) */
 #define GS_STRING_DEFAULT_CTOR  ((void(CC_THISCALL *)(void *))IAT_PTR(0x005C14CCu))
 

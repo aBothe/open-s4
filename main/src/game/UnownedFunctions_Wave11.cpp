@@ -46,9 +46,11 @@ void CC_THISCALL SortedListSplice(SortedList *, SortedNode *where, SortedList *,
 
 }
 
-/* the callees, at their original addresses (some are hooked by their own entries) */
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5795D0 __asm__("s4r_w11u_target_5795D0") = 0x005795D0u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57D810 __asm__("s4r_w11u_target_57D810") = 0x0057D810u;
+/* the callees, by the address of their original */
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_5795D0 __asm__("s4r_w11u_target_5795D0") =
+    reinterpret_cast<const void *>(&game::unowned::S4R_ClearField1C_5795D0);
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_57D810 __asm__("s4r_w11u_target_57D810") =
+    reinterpret_cast<const void *>(&game::unowned::S4R_ProcessBlocks_57D810);
 extern "C" __attribute__((used)) const void *const s4r_w11u_target_57C010 __asm__("s4r_w11u_target_57C010") =
     reinterpret_cast<const void *>(&SortedListDestroy);
 extern "C" __attribute__((used)) const void *const s4r_w11u_target_57DB00 __asm__("s4r_w11u_target_57DB00") =

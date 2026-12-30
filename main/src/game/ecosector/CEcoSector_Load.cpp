@@ -18,14 +18,15 @@
 #include "msvc6_runtime.hpp"
 #include "msvc6_stream.h"
 #include "msvc6_vector.h"
+#include "game/ecosector/EcoVector.hpp"
 
 namespace game::ecosector {
 namespace {
 
-/* original callees: STL instances and the sub-object that is not rebuilt */
+/* callees: STL instances and the sub-object */
 using InsertByteFn            = void *(CC_THISCALL *)(EcoVector *self, uint32_t pos, const uint8_t *value);
 
-const auto kInsertByte            = reinterpret_cast<InsertByteFn>(0x0049E2F0u);            /* ret 8 */
+const auto kInsertByte            = reinterpret_cast<InsertByteFn>(reinterpret_cast<void *>(&S4R_EcoVector_InsertByte));            /* ret 8 */
 
 /* a byte field is stored as a short; value is the one short slot of the original's frame, kept when a read fails */
 uint8_t ReadByteField(msvc6::IStream &stream, int16_t &value)

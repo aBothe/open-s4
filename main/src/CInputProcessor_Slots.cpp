@@ -93,6 +93,7 @@
 #include "Win32Imports.h"
 #include "game/objects/CVehicle.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
+#include "game/objects/ObjectSubobjectForward.hpp"
 
 using game::simulation::VehicleKind;
 
@@ -329,7 +330,7 @@ bool CInputProcessor::SetRecordStatistics(const engine::CEvn_Event &event)
 bool CInputProcessor::CallFirstSelectedObject(int)
 {
     ObjectBase *obj = CObjectList::Instance()[FirstSelectedId()];
-    /* 0x41F960 (thiscall, no arguments, original): the boundary, called by its address */
+    /* 0x41F960 (thiscall, no arguments) */
     S4R_CInfoExchangeInt_Event41F960(obj);
     return true;
 }
@@ -340,9 +341,9 @@ bool CInputProcessor::SetLogicCallback(const engine::CEvn_Event &event)
     /* the lParam is a pointer to an info record; its dword +4 is its type (0x1C) */
     const uint8_t *record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(event.lParam));
     if (record != nullptr && *reinterpret_cast<const int *>(record + 4) == 0x1C) {
-        /* 0x426710 (cdecl, three arguments: the record, 0, the detail flag; original): the boundary */
+        /* 0x426710 (cdecl, three arguments: the record, 0, the detail flag) */
         S4R_LogicRecordCommand426710(const_cast<uint8_t *>(record), 0u, infoDetailFlag);
-        SetPanelRefresh(reinterpret_cast<const void *>(0x00426710u), record, infoDetailFlag);
+        SetPanelRefresh(reinterpret_cast<const void *>(&S4R_LogicRecordCommand426710), record, infoDetailFlag);
     }
     return false;
 }
@@ -371,19 +372,19 @@ static bool RunRegister(uint8_t flag69, const void *fn, const void *info)
 
 bool CInputProcessor::RegisterSettlerStatisticInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004572E0u), &game::info::CSettlerStatisticInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(&S4R_CSettlerStatisticInfo_Command4572E0), &game::info::CSettlerStatisticInfo::Instance());
     return false;
 }
 
 bool CInputProcessor::RegisterFreeCarrierInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x00457800u), &game::info::CFreeCarrierInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(&S4R_CFreeCarrierInfo_Command457800), &game::info::CFreeCarrierInfo::Instance());
     return false;
 }
 
 bool CInputProcessor::RegisterSettlerProductionInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x00457620u), &game::info::CSettlerProductionInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(&S4R_CSettlerProductionInfo_Command457620), &game::info::CSettlerProductionInfo::Instance());
     return false;
 }
 
@@ -401,7 +402,7 @@ bool CInputProcessor::SendEvent278(int)
 /* 0x4AB5A0 (table offset 188; thiscall, one stack argument, unused; ret 4) */
 bool CInputProcessor::RegisterGoodsStatisticInfo(int unused)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A1760u), &game::info::CGoodsStatisticInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(&S4R_GoodsStatisticCommand4A1760), &game::info::CGoodsStatisticInfo::Instance());
     return false;
 }
 
@@ -409,7 +410,7 @@ bool CInputProcessor::RegisterGoodsStatisticInfo(int unused)
 bool CInputProcessor::RegisterGoodDistributionInfo(const engine::CEvn_Event &event)
 {
     GoodDistributionKey() = event.wParam;
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A18C0u), &game::info::CGoodDistributionInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(&S4R_CursorRecord4A18C0), &game::info::CGoodDistributionInfo::Instance());
     return false;
 }
 
@@ -423,7 +424,7 @@ static void SetLogicRecordAt10(const void *fn, const void *info, unsigned word)
 bool CInputProcessor::RegisterGroupInfo(int)
 {
     S4R_CInputProcessor_ForwardFixed4749F0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CGroupSideBarInfo::Instance())), 0u, 0u);
-    SetLogicRecordAt10(reinterpret_cast<const void *>(0x00475090u), &game::info::CGroupSideBarInfo::Instance(), 0);
+    SetLogicRecordAt10(reinterpret_cast<const void *>(&S4R_CInputProcessor_ForwardFixed4749F0), &game::info::CGroupSideBarInfo::Instance(), 0);
     return false;
 }
 
@@ -432,7 +433,7 @@ bool CInputProcessor::RegisterMagicSpellInfo(int)
 {
     orderArgument = -1;
     S4R_CInputProcessor_ForwardFixed474B50(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CMagicSpellSideBarInfo::Instance())), 0u, 0u);
-    SetLogicRecordAt10(reinterpret_cast<const void *>(0x004750B0u), &game::info::CMagicSpellSideBarInfo::Instance(), 0);
+    SetLogicRecordAt10(reinterpret_cast<const void *>(&S4R_CInputProcessor_ForwardFixed474B50), &game::info::CMagicSpellSideBarInfo::Instance(), 0);
     return false;
 }
 
@@ -447,42 +448,42 @@ void CInputProcessor::RegisterFirstSelected(const void *fn, const void *info)
 /* 0x4ACD20 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterAddSoldierInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x004268D0u), &game::info::CAddSoldierSideBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(&S4R_ObjectForward4268D0), &game::info::CAddSoldierSideBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACD70 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterAddToolInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x004268F0u), &game::info::CAddToolSideBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(&S4R_ObjectForward4268F0), &game::info::CAddToolSideBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACDC0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterWeaponInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426910u), &game::info::CWeaponSideBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(&S4R_ObjectForward426910), &game::info::CWeaponSideBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACE10 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterPortGoodsOutInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426930u), &game::info::CPortGoodsOutBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(&S4R_ObjectForward426930), &game::info::CPortGoodsOutBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACE60 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterPortGoodsTradeInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426950u), &game::info::CPortGoodsTradeBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(&S4R_ObjectForward426950), &game::info::CPortGoodsTradeBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACEB0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterStorageInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426970u), &game::info::CStorageSideBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(&S4R_ObjectForward426970), &game::info::CStorageSideBarInfo::Instance());
     return false;
 }
 
@@ -493,7 +494,7 @@ bool CInputProcessor::RegisterEyeCatcherInfo(int)
     S4R_LogicRecordCommand426990(&game::info::CEyeCatcherBarInfo::Instance(), 0u);
     /* 0x4ACFCF-0x4ACFDE: only the function and the record are written; the id is left as it is */
     simulation::CLogic *logic = simulation::CLogic::Current();
-    logic->selectionRefreshFn = reinterpret_cast<const void *>(0x00426990u);
+    logic->selectionRefreshFn = reinterpret_cast<const void *>(&S4R_LogicRecordCommand426990);
     logic->selectionRefreshRecord = &game::info::CEyeCatcherBarInfo::Instance();
     return false;
 }
@@ -501,7 +502,7 @@ bool CInputProcessor::RegisterEyeCatcherInfo(int)
 /* 0x4AD000 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterAddVehicleInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426AB0u), &game::info::CAddVehicleBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(&S4R_CInputProcessor_ForwardConstant443A40), &game::info::CAddVehicleBarInfo::Instance());
     return false;
 }
 
@@ -543,8 +544,8 @@ bool CInputProcessor::SendTradeAmount(const engine::CEvn_Event &event)
 /* 0x4AACA0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterEconomyGameInfo(int)
 {
-    RunRegister(1, reinterpret_cast<const void *>(0x004BA690u), &game::info::CEconomyGameInfo::Instance());
-    SetPanelRefresh(reinterpret_cast<const void *>(0x004BA690u), &game::info::CEconomyGameInfo::Instance(), 1);
+    RunRegister(1, reinterpret_cast<const void *>(&S4R_GoodsStatisticRefresh4BA690), &game::info::CEconomyGameInfo::Instance());
+    SetPanelRefresh(reinterpret_cast<const void *>(&S4R_GoodsStatisticRefresh4BA690), &game::info::CEconomyGameInfo::Instance(), 1);
     return true;
 }
 
@@ -573,7 +574,7 @@ bool CInputProcessor::InternalErrorReturnFalse(const void *)
 /* 0x4AB240 (table entry; thiscall, one stack argument; ret 4) */
 bool CInputProcessor::CenterViewOnBuilding(const engine::CEvn_Event &event)
 {
-    /* 0x426090 (thiscall on 0x6E4F80, two stack arguments: player, lParam; ret 8; original, boundary) */
+    /* 0x426090 (thiscall on 0x6E4F80, two stack arguments: player, lParam; ret 8) */
     const uint8_t *node = game::buildings::CBuildingLists::Instance().NextObject(static_cast<int>(LocalPlayerIndex()), static_cast<int>(event.lParam));
     if (node != nullptr) {
         engine::IEventEngine *events = engine::IEventEngine::Current();
@@ -589,7 +590,7 @@ bool CInputProcessor::CenterViewOnBuilding(const engine::CEvn_Event &event)
 /* 0x4AB630 (table entry; thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterTransportPriorityInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A19B0u), &game::info::CTransportpriorityInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(&S4R_CursorRecord4A19B0), &game::info::CTransportpriorityInfo::Instance());
     return false;
 }
 
@@ -785,7 +786,7 @@ bool CInputProcessor::SendEvent260AndRegister(int)
     }
     /* 0x4AE3E0-0x4AE3E6: the command record is cleared before the register call */
     simulation::CLogic::Current()->ClearPanelRefresh();
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x0046C500u), &game::info::CVehicleInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(&S4R_SelectionCounts46C500), &game::info::CVehicleInfo::Instance());
     return false;
 }
 
@@ -888,16 +889,16 @@ void CInputProcessor::DispatchSelectedKind()
         static_cast<game::simulation::CVehicle *>(static_cast<game::simulation::ObjectBase *>(obj))->VirtualSlot37(0u);
     };
     const auto registerSelectionCounts = [&]() {
-        RegisterWithFlag(flag, reinterpret_cast<const void *>(0x0046C500u), &game::info::CVehicleInfo::Instance());
+        RegisterWithFlag(flag, reinterpret_cast<const void *>(&S4R_SelectionCounts46C500), &game::info::CVehicleInfo::Instance());
     };
     switch (obj->kind) {
     case simulation::ObjectKind::Settler:
         if (obj->FlagClass() == game::simulation::ObjectClass::Specialist) {
-            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457BC0u), &game::info::CSpecialistsInfo::Instance());
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(&S4R_CSpecialistsInfo_Command457BC0), &game::info::CSpecialistsInfo::Instance());
         } else if (type == static_cast<uint16_t>(SettlerKind::Donkey)) {
             static_cast<game::roles::settlers::CDonkeyRole *>(static_cast<simulation::CSettler *>(obj)->role)->VirtualSlot33(false);
         } else {
-            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457970u), &game::info::CSoldierInfo::Instance());
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(&S4R_CSoldierInfo_Command457970), &game::info::CSoldierInfo::Instance());
         }
         break;
     case simulation::ObjectKind::Vehicle:
@@ -1327,7 +1328,7 @@ bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
 }
 
 /* 0x4AAF40 (table entry; thiscall, one stack argument; ret 4; false) */
-bool CInputProcessor::SelectNextBuilding(const engine::CEvn_Event &event, uint32_t lookupAddress)
+bool CInputProcessor::SelectNextBuilding(const engine::CEvn_Event &event, BuildingLookup lookup)
 {
     uint32_t key = event.lParam;
     if (key == 0) {
@@ -1341,8 +1342,7 @@ bool CInputProcessor::SelectNextBuilding(const engine::CEvn_Event &event, uint32
     ClearIds();
     NotifySelectionReset(0);
     /* the lookup: 0x426090 (CBuildingLists::NextObject) or 0x426040 (its wrapper); thiscall on 0x6E4F80, two stack arguments: player, key; ret 8 */
-    const uint8_t *node = ((const uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))lookupAddress)(
-        &game::buildings::CBuildingLists::Instance(), LocalPlayerIndex(), key);
+    const uint8_t *node = lookup(&game::buildings::CBuildingLists::Instance(), static_cast<int>(LocalPlayerIndex()), static_cast<int>(key));
     if (node == nullptr) {
         CallForwarder59BB90(this, 0x191, 0);
         return false;
@@ -1424,7 +1424,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
                 if ((markGuard & 1u) == 0u) {
                     MarkNodePoolInitFlag() = static_cast<uint8_t>(markGuard | 1u);
                     util::TSparseMapU8::Nodes().Init(12u, 0x10, 0u);
-                    msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
+                    msvc6::AtExit(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit));
                 }
                 util::TSparseMapU8::Node *node = static_cast<util::TSparseMapU8::Node *>(util::TSparseMapU8::Nodes().AllocBlock(12));
                 if (node != nullptr) {
@@ -2632,14 +2632,14 @@ bool CC_THISCALL S4R_CInputProcessor_SelectNextVehicle(game::CInputProcessor *se
 
 bool CC_THISCALL S4R_CInputProcessor_SelectNextBuilding(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SelectNextBuilding(*source, 0x00426090u);
+    const bool r = self->SelectNextBuilding(*source, &S4R_CBuildingLists_NextObject);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
 bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder_B0C0(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SelectNextBuilding(*source, 0x00426040u);
+    const bool r = self->SelectNextBuilding(*source, &S4R_CBuildingLists_CurrentObject);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

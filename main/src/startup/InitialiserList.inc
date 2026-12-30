@@ -976,7 +976,7 @@ static void CC_CDECL Destroy_00534A60()
 
 static void CC_CDECL Destroy_00535A40()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::menus::StatDetailEntry::Table()), 36, 100, 0x00535A90u);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::menus::StatDetailEntry::Table()), 36, 100, (void *)&S4R_StatDetailEntry_ReleaseStrings);
 }
 
 static void CC_CDECL Destroy_0059BC30()
@@ -1097,7 +1097,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x006E2E60u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_ResetBuildingInfoRowsThenReturnSelf_420950, reinterpret_cast<uintptr_t>(&S4R_BuildingInfoOnceObject));
     msvc6::AtExit(Destroy_004205F0);
-    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(&game::buildings::BuildingInfoMemory::Instance()), 848, 415, 0x004206B0u, 0x004207C0u);
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(&game::buildings::BuildingInfoMemory::Instance()), 848, 415, (void *)&S4R_NineEmptyVectors_Construct4206B0, (void *)&S4R_Lists4207C0_Release);
     msvc6::AtExit(S4R_BuildingFootprint_DestroyTableAtExit);
     startup::ConstructImported<0x006E4F79u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x006E4F78u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
@@ -1199,7 +1199,7 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_004548F0);
     S4R_StoreRangeConstants_454900();
     GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(&game::roles::SettlerTables::Instance().sabotageChance)) = 0xC000u;
-    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::roles::SettlerTables::Instance().entries), 44, 350, 0x004549C0u, 0x004549F0u);
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::roles::SettlerTables::Instance().entries), 44, 350, (void *)&S4R_PairedBufferRecord_Construct, (void *)&S4R_PairedBufferRecord_Destroy);
     msvc6::AtExit(S4R_PairedBufferRecord_DestroyArrayAtExit);
     startup::ConstructImported<0x00731D91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00731D90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
@@ -1964,9 +1964,9 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x007D19ABu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007D19AAu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CPlayerManager_SetVtableOnly();
-    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::CPlayerManager::Instance().players), 48, 9, 0x004F0E80u, 0x004F0F20u);
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::CPlayerManager::Instance().players), 48, 9, (void *)&S4R_CPlayerInfo_Construct, (void *)&S4R_CPlayerInfo_Destroy);
     msvc6::AtExit(Destroy_004F0EF0);
-    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::CPlayerManager::Instance().gameData), 144, 9, 0x004F0F90u, 0x004F1040u);
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::CPlayerManager::Instance().gameData), 144, 9, (void *)&S4R_CPlayerGameData_Construct, (void *)&S4R_CPlayerGameData_FreeSlotList);
     msvc6::AtExit(Destroy_004F1010);
     startup::ConstructImported<0x007D2085u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007D2084u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
@@ -2317,7 +2317,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00A0AD68u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00A0AD71u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A0AD70u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::states::menus::StatDetailEntry::Table()), 36, 100, 0x00535A60u, 0x00535A90u);
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::states::menus::StatDetailEntry::Table()), 36, 100, (void *)&S4R_StatDetailEntry_Construct, (void *)&S4R_StatDetailEntry_ReleaseStrings);
     msvc6::AtExit(Destroy_00535A40);
     startup::ConstructImported<0x00A15859u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A15858u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

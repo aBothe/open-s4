@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/unnamed/Sweep9_Helpers.hpp"
 #include "util/FillDwords.hpp"
+#include "game/ai/AIObjectTable.hpp"
 
 namespace game::unnamed {
 
@@ -45,7 +46,7 @@ uint32_t ObjectFlagPairCall(const void *object)
         first = *reinterpret_cast<const uint32_t *>(bytes + 0x3C);
         second = *reinterpret_cast<const uint32_t *>(bytes + 0x40);
     }
-    return ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))0x00508330u)(first, second);
+    return reinterpret_cast<uint32_t(CC_CDECL *)(uint32_t, uint32_t)>(reinterpret_cast<void *>(&S4R_AIObjectTable_Flag24Or25AndSerial))(first, second) /* 0x508330 */;
 }
 
 /* 0x5057E0 (thiscall, two stack arguments; ret 8): the original is

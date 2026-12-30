@@ -5,13 +5,14 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "s4.h"
 #include "game/unnamed/IndexedPointerDispatch.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 
 namespace {
 
 using DispatchMethod = uint32_t(CC_THISCALL *)(void *element, uint32_t firstArgument, uint32_t secondArgument, uint32_t fourthArgument);
 
 const uintptr_t kDispatchTableAddress = reinterpret_cast<uintptr_t>(game::ecosector::CEcoSectorManager::Instance().slots);
-const uintptr_t kDispatchMethodAddress = 0x0049CC90u;
+const auto kDispatchMethodAddress = &S4R_CEcoSector_ChangeSupplyPriority; /* 0x49CC90 */
 
 } /* namespace */
 
@@ -24,7 +25,7 @@ uint32_t CC_CDECL S4R_IndexedPointerDispatch_4A1890(uint32_t firstArgument, uint
         S4R_NO_TAIL_JUMP();
         return index;
     }
-    const uint32_t result = reinterpret_cast<DispatchMethod>(kDispatchMethodAddress)(reinterpret_cast<void *>(element), firstArgument,
+    const uint32_t result = reinterpret_cast<DispatchMethod>(reinterpret_cast<void *>(kDispatchMethodAddress))(reinterpret_cast<void *>(element), firstArgument,
                                                                                     secondArgument, fourthArgument);
     S4R_NO_TAIL_JUMP();
     return result;

@@ -17,7 +17,7 @@ namespace game::ecosector {
 
 namespace {
 
-const uintptr_t kCellIndexFunction = 0x00472930u;
+const auto kCellIndexFunction = &S4R_ObjectBase_CellIndex; /* 0x472930 */
 constexpr uint32_t kTileRecordBytes = 20u;
 
 /* reads a dword at a byte offset of an object whose layout is not proven (the offsets are the original's) */

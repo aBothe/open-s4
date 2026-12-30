@@ -24,7 +24,6 @@ namespace game {
 namespace {
 
 /* the game's global values used by the effects (addresses of the S4_Main.exe image) */
-const uint32_t kFillFreeHeadSpanOriginalAddr = 0x004A22C0u; /* the original fill of FillFreeHeadSpan (not rebuilt) */
 
 /* the resource ids and fixed numbers of the effects */
 const uint32_t kMoveResource = 0x15u;                    /* the resource of the frame count of a move (FillMove) */
@@ -976,7 +975,7 @@ void CEffects::ReleaseEntry(int32_t index)
     FreeEntry(index);
 }
 
-/* 0x4A3800 (see the header): with an empty free list the result is addedTicks; else the head is filled by the original (not rebuilt) */
+/* 0x4A3800 (see the header): with an empty free list the result is addedTicks; else the head is filled by 0x4A22C0 */
 int32_t CEffects::FillFreeHeadSpan(uint32_t fillArgument1, uint32_t fillArgument2, uint32_t fillArgument3, uint32_t addedTicks,
                                    uint32_t fillArgument5, uint32_t fillArgument6)
 {
@@ -986,8 +985,7 @@ int32_t CEffects::FillFreeHeadSpan(uint32_t fillArgument1, uint32_t fillArgument
     }
     UnlinkEntry(static_cast<int32_t>(head));
     Entry &headEntry = entries[head];
-    using FillFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-    reinterpret_cast<FillFn>(kFillFreeHeadSpanOriginalAddr)(&headEntry, fillArgument1, fillArgument2, fillArgument3, addedTicks,
+    S4R_CEffects_Entry_FillFromRecord(&headEntry, /* 0x4A22C0 */ fillArgument1, fillArgument2, fillArgument3, addedTicks,
                                                            fillArgument5, fillArgument6);
     LinkEntry(static_cast<int32_t>(head));
     return AddTicks(headEntry.lifetime, static_cast<int32_t>(addedTicks));

@@ -17,6 +17,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/trace/TraceText.hpp"
+#include "game/script/SLuaHolder.hpp"
 
 namespace game::map {
 
@@ -120,10 +121,10 @@ int StrNiCmp(const char *a, const char *b, size_t count)
     return ((int(CC_CDECL *)(const char *, const char *, size_t))IAT_PTR(0x005C1614u))(a, b, count);
 }
 
-/* 0x581450 (thiscall on the global string at 0x7B8E90, one argument: the text; ret 4): the original's string store, still called */
+/* 0x581450 (thiscall on the global string at 0x7B8E90, one argument: the text; ret 4): the original's string store, called */
 void LogLine(const char *text)
 {
-    ((void(CC_THISCALL *)(void *, const char *))0x00581450u)(&game::trace::TraceText::Current(), text);
+    game::trace::S4R_TraceText_Assign_581450(&game::trace::TraceText::Current(), text); /* 0x581450 */
 }
 
 } /* namespace */
@@ -632,7 +633,7 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
         if (second->tag == tag) {
             uint8_t *manager = GameScriptManagerPointer();
             void *receiver = *reinterpret_cast<void **>(manager + 0x0C);
-            ((void(CC_THISCALL *)(void *, uint32_t))0x0047F3A0u)(receiver, second->value);
+            reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(reinterpret_cast<void *>(&game::script::S4R_SLuaHolder_DoString))(receiver, second->value); /* 0x47F3A0 */
             return 0;
         }
         if (second[1].value == 0) {

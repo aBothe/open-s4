@@ -457,8 +457,6 @@ static game::simulation::ObjectBase *TransportObjectOfId(uint32_t id);
 /* 0x4687F0 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
 void game::simulation::CTransportShip::RunSecondaryDispatch()
 {
-    typedef void(CC_THISCALL *Fn1)(void *, uint32_t);
-    typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
 
     const uint32_t id = this->id;
 
@@ -468,16 +466,16 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
             obj = nullptr;
         /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
         void *target = static_cast<game::simulation::CBuilding *>(obj)->role;
-        reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, id, 1u);
+        S4R_KeyPairList_Remove(target, id, 1u); /* 0x43D230 */
     }
-    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, 0u);
+    S4R_CTransportShip_SetIdA8(this, 0u);
 
     const uint32_t idB = objectIdAC;
     if (idB != 0) {
         game::simulation::ObjectBase *objB = TransportObjectOfId(idB);
         if (objB != nullptr && objB->kind == game::simulation::ObjectKind::Building) {
-            reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
-            reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, idB);
+            S4R_CTransportShip_SetIdAC(this, 0u);
+            S4R_CTransportShip_SetIdA8(this, idB);
             void *target = static_cast<game::simulation::CBuilding *>(objB)->role;
             S4R_KeyPairList_Add(target, id, 1u, static_cast<uint32_t>(signedCountMode)); /* 0x43CFC0 (the bool result is not used) */
             PostPositionOfIdA8();
@@ -485,7 +483,7 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
         }
         DrainIfAnyCount();
     }
-    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
+    S4R_ObjectByteFields_SetDwordB8(this, 0u); /* 0x468BC0 */
     ResetSecondaryDispatch();
 }
 
@@ -562,11 +560,9 @@ void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTran
 /* 0x4688C0 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
 void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
 {
-    typedef void(CC_THISCALL *Fn1)(void *, uint32_t);
-    typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
 
     const uint32_t id = objectIdAC;
-    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
+    S4R_CTransportShip_SetIdAC(this, 0u);
     if (pendingTaskOnIdAc == 0)
         return;
 
@@ -577,8 +573,8 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
     /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
     void *target = static_cast<game::simulation::CBuilding *>(obj)->role;
     const uint32_t idWord = id;
-    reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, idWord, 1u);
-    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
+    S4R_KeyPairList_Remove(target, idWord, 1u);
+    S4R_ObjectByteFields_SetDwordB8(this, 0u); /* 0x468BC0 */
     ResetSecondaryDispatch();
 }
 

@@ -14,8 +14,8 @@ namespace {
 
 using ByteKeyTreeInsertFn = void *(CC_THISCALL *)(void *tree, const uint8_t *firstByte, const uint8_t *secondByte);
 
-const uintptr_t kInsertFunction408E60 = 0x00408E60u;
-const uintptr_t kInsertFunction40C560 = 0x0040C560u;
+const auto kInsertFunction408E60 = &S4R_PersistenceRegistry_Construct; /* 0x408E60 */
+const auto kInsertFunction40C560 = &S4R_CLoadedObjectMap_ConstructTree; /* 0x40C560 */
 
 /* the four bytes of the original's `push ecx` temporary, little-endian: byte 0 is the low byte of the entry ecx */
 struct EntryEcxBytes {
@@ -36,14 +36,14 @@ void *InsertEntryEcxBytes(uintptr_t insertFunction, uintptr_t tree, uintptr_t en
 
 void *CC_THISCALL S4R_ByteKeyTreeInsert408610(uintptr_t entryEcx)
 {
-    void *const tree = InsertEntryEcxBytes(kInsertFunction408E60, reinterpret_cast<uintptr_t>(&game::persistence::PersistenceRegistry()), entryEcx);
+    void *const tree = InsertEntryEcxBytes(reinterpret_cast<uintptr_t>(kInsertFunction408E60), reinterpret_cast<uintptr_t>(&game::persistence::PersistenceRegistry()), entryEcx);
     S4R_NO_TAIL_JUMP();
     return tree;
 }
 
 void *CC_THISCALL S4R_ByteKeyTreeInsert40BF60(uintptr_t entryEcx)
 {
-    void *const tree = InsertEntryEcxBytes(kInsertFunction40C560, reinterpret_cast<uintptr_t>(&game::persistence::CLoadedObjectMap::Tree()), entryEcx);
+    void *const tree = InsertEntryEcxBytes(reinterpret_cast<uintptr_t>(kInsertFunction40C560), reinterpret_cast<uintptr_t>(&game::persistence::CLoadedObjectMap::Tree()), entryEcx);
     S4R_NO_TAIL_JUMP();
     return tree;
 }

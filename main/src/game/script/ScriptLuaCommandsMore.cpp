@@ -29,6 +29,7 @@
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/ScriptLuaCommandsMore.hpp"
+#include "game/simulation/NearbyObjectIterator.hpp"
 
 #define lua_getparam   lua::Lua2C
 #define lua_tonumber   lua::GetNumber
@@ -271,7 +272,7 @@ void CC_CDECL S4R_LuaCommand_483D70(void)
     int result = 0;
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if (PlayerHasTeam(player) && (uint32_t)x < size && (uint32_t)y < size && radius > 0 && radius < 0x4B)
-        result = (int)(((Callee51CF60Fn)0x0051CF60u)(x, y, radius, player) & 0xFF);
+        result = (int)(((Callee51CF60Fn)(void *)&S4R_NearbyObjectIterator_HasObjectOfPlayerWithin) /* 0x51CF60 */(x, y, radius, player) & 0xFF);
 
     holder->Select();
     lua_pushnumber((double)result);

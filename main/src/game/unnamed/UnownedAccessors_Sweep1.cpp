@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/unnamed/UnownedAccessors_Sweep1.hpp"
+#include "io/CFile.hpp"
 
 namespace game::unnamed {
 
@@ -54,7 +55,7 @@ bool ReturnTrue(const void *self, uint32_t ignoredFirstArgument, uint32_t ignore
 /* 0x4075B0 (thiscall; ret 0; eax = (0x5890D0(self + 4) != 0)) */
 uint32_t IsFlagAtSecondBaseSet(void *self)
 {
-    const FlagWordTestFn testFlagWord = reinterpret_cast<FlagWordTestFn>(0x005890D0u);
+    const FlagWordTestFn testFlagWord = reinterpret_cast<FlagWordTestFn>(&S4R_CFile_IsEof); /* 0x5890D0 */
     const uint32_t flagWordTest = testFlagWord(static_cast<uint8_t *>(self) + 4);
     return flagWordTest != 0 ? 1u : 0u;
 }

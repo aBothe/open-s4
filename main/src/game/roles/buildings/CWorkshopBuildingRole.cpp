@@ -34,6 +34,7 @@
 #include "game/info/CPlayerInfo.hpp"
 #include "game/objects/VehicleTypeData.hpp"
 #include "game/CEffects.hpp"
+#include "game/simulation/AddToOwnerBucket.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -206,8 +207,8 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         FootprintPoint(obj, &a, &b);
         const uint32_t kind = static_cast<uint32_t>(ProductKindOfBuilding(obj));
         const uint32_t player = obj->Player();
-        const uint16_t result = reinterpret_cast<uint16_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(
-            0x0046BD00u)(static_cast<void *>(&game::simulation::OwnerTables::Instance()), a, b, player, currentKind, kind, 1u);
+        const uint16_t result = static_cast<uint16_t>(S4R_AddToOwnerBucket( /* 0x46BD00 */
+            &game::simulation::OwnerTables::Instance(), static_cast<uint32_t>(a), static_cast<uint32_t>(b), player, currentKind, kind, 1u));
         holderId = result;
         if (result != 0)
             AdjustField194(currentKind, -1);

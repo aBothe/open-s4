@@ -26,6 +26,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/CGameClock.hpp"
 #include "game/statistics/CStatistic.hpp"
+#include "game/ReleaseStubs_Sweep5.hpp"
 
 #define lua_getparam     lua::Lua2C
 #define lua_tonumber     lua::GetNumber
@@ -248,7 +249,7 @@ int CC_CDECL S4R_LuaCall4B77A0(void)
 }
 
 /* 0x4B7940 (cdecl, one player argument): a bare ret in this build, so the eax of its caller still holds the player */
-#define ScriptPlayerNumber ((void (CC_CDECL *)(int))0x004B7940u)
+#define ScriptPlayerNumber (&S4R_EmptyCdeclStub4B7940) /* 0x4B7940 */
 
 /* 0x485F00 (cdecl, arg1; plain ret; eax stays the player): 0x4B7940(arg1) */
 int CC_CDECL S4R_LuaCall4B7940(void)

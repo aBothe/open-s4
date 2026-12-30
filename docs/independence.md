@@ -25,19 +25,19 @@ instruction or a data word of the DLL holds (the hook table and the wipe tables 
 header). `--list <category>` prints the addresses with their source files, `--check` fails when a figure is above
 `tools/independence_baseline.json`, `--update` lowers the baseline. Each step runs `--update` and records its figures here.
 
-| Figure | step 0 | step 1 | step 2 | step 3 so far |
+| Figure | step 0 | step 1 | step 2 | now |
 |---|---|---|---|---|
-| code addresses | 4602 | 729 | 678 | 542 |
+| code addresses | 4602 | 729 | 678 | 0 |
 | vtable addresses | 351 | 351 | 351 | 0 |
 | data addresses written | 4294 | 3784 | 3776 | 0 |
 | data addresses only read | 445 | 442 | 440 | 0 |
 | data addresses only passed around | 1165 | 1162 | 1152 | 817 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 52 |
 | import slots | 410 | 410 | 408 | 347 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 1958 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 1415 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
-| msvcrt.dll imports (step 7) | not counted | not counted | not counted | 75 |
-| msvcp60.dll imports (step 7) | not counted | not counted | not counted | 113 |
+| msvcrt.dll imports (step 7) | not counted | not counted | not counted | 74 |
+| msvcp60.dll imports (step 7) | not counted | not counted | not counted | 112 |
 | wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) | 140 functions |
 
 The first move of step 3 raised `written` by 7, `read` by 5 and `constant` by 1 (after the second move: 2, 3 and 1; after the third only `constant` is up, by 1). The sources name no new address: with

@@ -83,13 +83,11 @@ namespace {
 int32_t MenuSetWord() { return *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(&game::CGameClock::Instance()) + 0x12C); }
 
 engine::IGuiEngine &Gui() { return *engine::IGuiEngine::Current(); }
-GuiDialogProc Proc(uintptr_t address) { return reinterpret_cast<GuiDialogProc>(address); }
 
 constexpr int BAR_DIALOG = 0x3B;
 constexpr int TOOLTIP_DIALOG = 0x39;
 constexpr int NOTICE_DIALOG = 0x48;
 constexpr int WAIT_DIALOG = 0x4A;
-const uintptr_t BAR_PROC = 0x0055E150u;
 
 /* GuiEngine2 entry points of the game's dialogs, on the GUI engine (members of engine::IGuiEngine) */
 void MoveDialog(int dialog, int x, int y)
@@ -607,7 +605,7 @@ uint8_t CGuiEventHandler::OnPanelClosed()
         SendLogic(0x1E2, 1);
     if (barDialog != -1)
         return 0;
-    Gui().OpenDialog(BAR_DIALOG, Proc(BAR_PROC));
+    Gui().OpenDialog(BAR_DIALOG, &S4R_BarDialog_MessageProc);
     barDialog = BAR_DIALOG;
     Redraw(1);
     return 0;
@@ -767,7 +765,7 @@ uint8_t CGuiEventHandler::OnBarClick(const engine::CEvn_Event &message)
     if (barDialog != -1)
         return 1;
     PlayGuiSound(4);
-    Gui().OpenDialog(BAR_DIALOG, Proc(BAR_PROC));
+    Gui().OpenDialog(BAR_DIALOG, &S4R_BarDialog_MessageProc);
     barDialog = BAR_DIALOG;
     Redraw(1);
     return 1;
@@ -878,7 +876,7 @@ uint8_t CC_STDCALL CGuiEventHandler::HandleEvent(const engine::CEvn_Event &messa
         if (menuDialog != -1) {
             Gui().CloseDialog(menuDialog);
             menuDialog = -1;
-            Gui().OpenDialog(BAR_DIALOG, Proc(BAR_PROC));
+            Gui().OpenDialog(BAR_DIALOG, &S4R_BarDialog_MessageProc);
             barDialog = BAR_DIALOG;
             Gui().SetImages(BAR_DIALOG, 0x37B, 0x148, 0x149);
             Redraw(1);

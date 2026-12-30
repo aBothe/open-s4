@@ -9,13 +9,14 @@
 #include "CInputProcessor.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/EvnEventType.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 
 void CC_CDECL S4R_CursorChangeTransportPriority4A1A60(uint32_t good, int32_t change)
 {
     void *const cursorObject = S4R_CursorObject4A1E10();
     if (cursorObject == nullptr)
         return;
-    ((void(CC_THISCALL *)(void *, uint32_t, int32_t))0x0049CCE0u)(cursorObject, good, change);
+    S4R_CEcoSector_ChangeTransportPriority(static_cast<game::ecosector::CEcoSector *>(cursorObject), static_cast<game::GoodKind>(good), change); /* 0x49CCE0 */
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelRefresh, 0, reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::Instance()));
     if (events != nullptr)

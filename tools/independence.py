@@ -48,6 +48,9 @@ EXCLUDED = {
     0x00505050: "grey",
     0x00606060: "grey",
     0x00A00000: "size",
+    0x0040E040: "green",
+    0x00480000: "zoom limit",
+    0x00500000: "bit flags",
 }
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

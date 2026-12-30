@@ -138,7 +138,9 @@ def hooked_call(function):
 
 
 def c_argument(value):
-    """a pushed constant: the text it points to, or the number"""
+    """a pushed constant: the rebuilt function at that address, the text it points to, or the number"""
+    if value in hooks:
+        return "(void *)&%s" % hooks[value]  # the exe's code is not mapped as executable: never pass its address
     if 0x5C1000 <= value < 0x682000:
         raw = image[value - base : image.find(b"\0", value - base)]
         if all(32 <= b < 127 for b in raw):

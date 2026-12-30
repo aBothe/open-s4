@@ -27,6 +27,19 @@
 #include "UnwindGuard.hpp"
 #include "BBSupportImports.h"
 #include "game/simulation/CreateVehicle.hpp"
+#include "util/BlockPool.hpp"
+#include "game/objects/CWarShip.hpp"
+#include "game/objects/CFerryShip.hpp"
+#include "game/objects/CTransportShip.hpp"
+#include "game/objects/CRomanCatapult.hpp"
+#include "game/objects/CVikingCatapult.hpp"
+#include "game/objects/CMayaCatapult.hpp"
+#include "game/objects/CTrojanCatapult.hpp"
+#include "game/objects/CCart.hpp"
+#include "game/objects/CRomanWarShip.hpp"
+#include "game/objects/CVikingWarShip.hpp"
+#include "game/objects/CMayaWarShip.hpp"
+#include "game/objects/CTrojanWarShip.hpp"
 
 namespace game::simulation {
 
@@ -66,60 +79,59 @@ struct Leaf {
     ReleaseFn release;
 };
 
-Leaf MakeLeaf(uint32_t size, uint32_t allocAddr, uint32_t ctorAddr, uint32_t releaseAddr)
+Leaf MakeLeaf(uint32_t size, AllocFn alloc, CtorFn ctor, ReleaseFn release)
 {
-    return Leaf{size, reinterpret_cast<AllocFn>(allocAddr), reinterpret_cast<CtorFn>(ctorAddr),
-                reinterpret_cast<ReleaseFn>(releaseAddr)};
+    return Leaf{size, alloc, ctor, release};
 }
 
 /* the leaf of a kind and a sub kind; false when the original has none (the default path) */
 bool FindLeaf(uint32_t kind, uint32_t sub, Leaf &leaf)
 {
-    const uint32_t kShipAlloc = 0x0046D100u;      /* the block pool of the warships (0xC4 bytes) */
-    const uint32_t kShipRelease = 0x0046D170u;
+    const AllocFn kShipAlloc = reinterpret_cast<AllocFn>(&S4R_BlockPool_AllocShipPool); /* 0x46D100: the block pool of the warships (0xC4 bytes) */
+    const ReleaseFn kShipRelease = reinterpret_cast<ReleaseFn>(&S4R_CWarShip_FreeBlock_46D170); /* 0x46D170 */
     switch (kind) {
     case 1:
         switch (sub) {
         case 0:
-            leaf = MakeLeaf(0xC4, kShipAlloc, 0x0046D800u, kShipRelease);
+            leaf = MakeLeaf(0xC4, kShipAlloc, reinterpret_cast<CtorFn>(&S4R_CRomanWarShip_Construct) /* 0x46D800 */, kShipRelease);
             return true;
         case 1:
-            leaf = MakeLeaf(0xC4, kShipAlloc, 0x0046D950u, kShipRelease);
+            leaf = MakeLeaf(0xC4, kShipAlloc, reinterpret_cast<CtorFn>(&S4R_CVikingWarShip_Construct) /* 0x46D950 */, kShipRelease);
             return true;
         case 2:
-            leaf = MakeLeaf(0xC4, kShipAlloc, 0x0046DB20u, kShipRelease);
+            leaf = MakeLeaf(0xC4, kShipAlloc, reinterpret_cast<CtorFn>(&S4R_CMayaWarShip_Construct) /* 0x46DB20 */, kShipRelease);
             return true;
         case 4:
-            leaf = MakeLeaf(0xC4, kShipAlloc, 0x0046DC80u, kShipRelease);
+            leaf = MakeLeaf(0xC4, kShipAlloc, reinterpret_cast<CtorFn>(&S4R_CTrojanWarShip_Construct) /* 0x46DC80 */, kShipRelease);
             return true;
         default:
             return false;
         }
     case 2:
-        leaf = MakeLeaf(0xD4, 0x00465330u, 0x00464E40u, 0x004653A0u);
+        leaf = MakeLeaf(0xD4, reinterpret_cast<AllocFn>(&S4R_BlockPool_AllocShipPool) /* 0x465330 */, reinterpret_cast<CtorFn>(&S4R_CFerryShip_Construct) /* 0x464E40 */, reinterpret_cast<ReleaseFn>(&S4R_BlockPool_FreeShipPool_4653A0) /* 0x4653A0 */);
         return true;
     case 3:
-        leaf = MakeLeaf(0x128, 0x004684A0u, 0x00467E40u, 0x00468510u);
+        leaf = MakeLeaf(0x128, reinterpret_cast<AllocFn>(&S4R_BlockPool_AllocShipPool) /* 0x4684A0 */, reinterpret_cast<CtorFn>(&S4R_CTransportShip_Construct) /* 0x467E40 */, reinterpret_cast<ReleaseFn>(&S4R_BlockPool_FreeShipPool_468510) /* 0x468510 */);
         return true;
     case 4:
         switch (sub) {
         case 0:
-            leaf = MakeLeaf(0xD4, 0x00464680u, 0x00464530u, 0x004646F0u);
+            leaf = MakeLeaf(0xD4, reinterpret_cast<AllocFn>(&S4R_BlockPool_AllocShipPool) /* 0x464680 */, reinterpret_cast<CtorFn>(&S4R_CRomanCatapult_Construct) /* 0x464530 */, reinterpret_cast<ReleaseFn>(&S4R_CRomanCatapult_FreeBlock_4646F0) /* 0x4646F0 */);
             return true;
         case 1:
-            leaf = MakeLeaf(0xD4, 0x00464890u, 0x00464730u, 0x00464900u);
+            leaf = MakeLeaf(0xD4, reinterpret_cast<AllocFn>(&S4R_BlockPool_AllocShipPool) /* 0x464890 */, reinterpret_cast<CtorFn>(&S4R_CVikingCatapult_Construct) /* 0x464730 */, reinterpret_cast<ReleaseFn>(&S4R_CVikingCatapult_FreeBlock_464900) /* 0x464900 */);
             return true;
         case 2:
-            leaf = MakeLeaf(0xD4, 0x00464B10u, 0x004649B0u, 0x00464B80u);
+            leaf = MakeLeaf(0xD4, reinterpret_cast<AllocFn>(&S4R_BlockPool_AllocShipPool) /* 0x464B10 */, reinterpret_cast<CtorFn>(&S4R_CMayaCatapult_Construct) /* 0x4649B0 */, reinterpret_cast<ReleaseFn>(&S4R_CMayaCatapult_FreeBlock_464B80) /* 0x464B80 */);
             return true;
         case 4:
-            leaf = MakeLeaf(0xD4, 0x00464D10u, 0x00464BC0u, 0x00464D80u);
+            leaf = MakeLeaf(0xD4, reinterpret_cast<AllocFn>(&S4R_BlockPool_AllocShipPool) /* 0x464D10 */, reinterpret_cast<CtorFn>(&S4R_CTrojanCatapult_Construct) /* 0x464BC0 */, reinterpret_cast<ReleaseFn>(&S4R_CTrojanCatapult_FreeBlock_464D80) /* 0x464D80 */);
             return true;
         default:
             return false;
         }
     case 5:
-        leaf = MakeLeaf(0x140, 0x00460980u, 0x0045F860u, 0x004609F0u);
+        leaf = MakeLeaf(0x140, reinterpret_cast<AllocFn>(&S4R_BlockPool_AllocShipPool) /* 0x460980 */, reinterpret_cast<CtorFn>(&S4R_CCart_ConstructCreated) /* 0x45F860 */, reinterpret_cast<ReleaseFn>(&S4R_BlockPool_FreeShipPool_4609F0) /* 0x4609F0 */);
         return true;
     default:
         return false;

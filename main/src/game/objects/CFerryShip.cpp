@@ -35,6 +35,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/jobs/CJobGate.hpp"
 #include "game/objects/CWheeler.hpp"
+#include "util/PointAcceptedForKind.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -326,9 +327,7 @@ uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip 
 
 namespace {
 
-/* the stdcall helper of KindCheck for a kind other than 1 (0x46C1F0: x, y, kind; ret 0xC; not rebuilt, called by address) */
-using KindRuleFn = uint8_t(CC_STDCALL *)(int32_t, int32_t, uint32_t);
-const uintptr_t kKindRule = 0x0046C1F0u;
+/* the stdcall helper of KindCheck for a kind other than 1 (0x46C1F0, util::PointAcceptedForKind: x, y, kind; ret 0xC; al) */
 /* the six layer offsets of the cell index (dwords at 0x681E20 + 4 * n, shared with the map code) */
 
 int32_t LayerOffset(uint32_t n)
@@ -361,7 +360,7 @@ bool game::simulation::CFerryShip::KindCheck(uint32_t kind, int32_t *x, int32_t 
                 continue;
             if (game::map::Landscape::Get().CellWords()[cell] != 0)
                 continue;
-        } else if (reinterpret_cast<KindRuleFn>(kKindRule)(sx, sy, kind) == 0) {
+        } else if (static_cast<uint8_t>(S4R_PointAcceptedForKind46C1F0(static_cast<uint32_t>(sx), static_cast<uint32_t>(sy), kind)) == 0) {
             continue;
         }
 

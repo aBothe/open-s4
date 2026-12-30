@@ -21,6 +21,10 @@
 
 namespace game {
 
+namespace buildings {
+struct CBuildingLists;
+}
+
 /* Where the handler names come from (the command numbers are the CEvn_Logic types that CNetInputProcessor::Process, 0x4B7BB0, receives):
    - Register*Info: the RTTI class of the static info object the handler registers (for example 0x794B58 CGroupSideBarInfo).
    - Trace strings of the receiver: 0x1389 ChangeWorkingAreaTo (SendWorkingArea), 0x138B SwitchBuildingStatus,
@@ -160,24 +164,24 @@ public:
     /* CLogic's command record: +4 the function, +8 the info object, +0xC the byte (the shared store of the register handlers) */
     static void SetPanelRefresh(const void *fn, const void *info, uint8_t flag);
     /* 0x4AB460 (table offset 176), 0x4AB4A0 (offset 180), 0x4AB4E0 (offset 184): each runs its register function (cdecl: the info
-       object, 0, the byte +0x69; original, boundary) and stores the command with SetPanelRefresh; returns false */
+       object, 0, the byte +0x69) and stores the command with SetPanelRefresh; returns false */
     bool RegisterSettlerStatisticInfo(int unused);
     bool RegisterFreeCarrierInfo(int unused);
     bool RegisterSettlerProductionInfo(int unused);
     /* 0x4AB520 (table offset 116): sends event 0x278 (wParam 0, lParam 0) to the event engine when there is one; returns false */
     bool SendEvent278(int unused);
-    /* 0x4AB5A0 (table offset 188): 0x4A1760 runs on 0x7946C0 (cdecl, the boundary); the command is stored; returns false */
+    /* 0x4AB5A0 (table offset 188): 0x4A1760 runs on 0x7946C0 (cdecl); the command is stored; returns false */
     bool RegisterGoodsStatisticInfo(int unused);
     /* 0x4AB5E0 (table offset 192): the argument's dword +8 goes to the global 0x7943D4; 0x4A18C0 runs on 0x794398 (cdecl, the
        boundary); the command is stored; returns false */
     bool RegisterGoodDistributionInfo(const engine::CEvn_Event &event);
-    /* 0x4ACCB0: 0x475090 runs on 0x794B58 (cdecl, the info object, 0, 0; original, boundary); CLogic's record at +0x10 = the
+    /* 0x4ACCB0: 0x475090 runs on 0x794B58 (cdecl, the info object, 0, 0); CLogic's record at +0x10 = the
        function, +0x14 = the info, +0x18 = 0; returns false */
     bool RegisterGroupInfo(int unused);
-    /* 0x4ACCE0: this's word +0x14 = -1; 0x4750B0 runs on 0x7941A8 (cdecl, 0, 0; original, boundary); the CLogic record as above
+    /* 0x4ACCE0: this's word +0x14 = -1; 0x4750B0 runs on 0x7941A8 (cdecl, 0, 0); the CLogic record as above
        with +0x18 = 0; returns false */
     bool RegisterMagicSpellInfo(int unused);
-    /* 0x4ACD20: 0x4268D0 runs on 0x7940F0 (cdecl, the info, 0, the first selected id; original, boundary); CLogic's record at
+    /* 0x4ACD20: 0x4268D0 runs on 0x7940F0 (cdecl, the info, 0, the first selected id); CLogic's record at
        +0x10 = the function, +0x14 = the info, +0x18 = the first selected id; returns false */
     bool RegisterAddSoldierInfo(int unused);
     /* the shared body of the first-selected registers (0x4ACD20, 0x4ACD70, 0x4ACDC0, 0x4ACE10): fn(info, 0, the first selected id)
@@ -194,7 +198,7 @@ public:
     /* 0x4ACEB0 (fn 0x426970, info 0x794078): false */
     bool RegisterStorageInfo(int unused);
     /* 0x4ACF00: the icon map's chains freed (all but the last of each, as the reset does), its counters +0x20 and +0x24 cleared;
-       0x426990 runs on 0x7943E0 (cdecl, info, 0, 0; original, boundary); CLogic's record at +0x18 = 0; false */
+       0x426990 runs on 0x7943E0 (cdecl, info, 0, 0); CLogic's record at +0x18 = 0; false */
     bool RegisterEyeCatcherInfo(int unused);
     /* 0x4AD000 (fn 0x426AB0, info 0x7945C0): false */
     bool RegisterAddVehicleInfo(int unused);
@@ -207,7 +211,7 @@ public:
     bool SendProduceOrder(const engine::CEvn_Event &event);
     bool SendRecruitSpecialist(const engine::CEvn_Event &event);
     bool SendTradeAmount(const engine::CEvn_Event &event);
-    /* 0x4AACA0: 0x4BA690 runs on 0x7949B0 (cdecl, info, 0, 1; original, boundary); CLogic's record with byte 1; true */
+    /* 0x4AACA0: 0x4BA690 runs on 0x7949B0 (cdecl, info, 0, 1); CLogic's record with byte 1; true */
     bool RegisterEconomyGameInfo(int unused);
     /* 0x4AAC60 (table entry, no slot name): the debug text "Handle internal error in InputProcessor" goes to OutputDebugStringA;
        returns false (thiscall, one stack argument; ret 4) */
@@ -216,7 +220,7 @@ public:
        boundary) gives a node; when it exists and the event engine is set, event 0x13 goes with wParam = the node's dword +0x18 high
        word (signed) and lParam = its low word; returns false */
     bool CenterViewOnBuilding(const engine::CEvn_Event &event);
-    /* 0x4AB630 (table entry): 0x4A19B0 runs on 0x7944C8 (cdecl, info, 0, the byte +0x69; original, boundary); CLogic's command
+    /* 0x4AB630 (table entry): 0x4A19B0 runs on 0x7944C8 (cdecl, info, 0, the byte +0x69); CLogic's command
        stored; returns false */
     bool RegisterTransportPriorityInfo(int unused);
     /* 0x4B0670 (table entry): sends type 0x13A6 to the session (wParam = the first selected id, lParam 0); then EmptySelection;
@@ -252,10 +256,10 @@ public:
        an empty selection, as SendFirstAndArgumentWords does); true */
     bool SendOrder138C(int unused);
     /* 0x4AE370 (table entry): event 0x260 (wParam 0, lParam 0) to the event engine when there is one; 0x46C500 runs on 0x794058
-       (cdecl, info, 0, the byte +0x69; original, boundary); CLogic's command stored; false */
+       (cdecl, info, 0, the byte +0x69); CLogic's command stored; false */
     bool SendEvent260AndRegister(int unused);
     /* 0x4ABBA0 (table entry): this+0x1C = 0; 0x427610 (thiscall on 0x6E4F80 with the low word and the high word of the argument's
-       dword +0xC, the local player, this+0x10 and 0; ret 0x14; original, boundary) decides; when it is positive, the type 0x13A1
+       dword +0xC, the local player, this+0x10 and 0; ret 0x14) decides; when it is positive, the type 0x13A1
        logic goes to the session (wParam = this+0x10, lParam = the argument's dword +0xC), NotifySelectionReset runs with the
        argument, and 0x59BB90(0x191, 0) runs; true */
     bool SendPlaceBuilding(const engine::CEvn_Event &event);
@@ -323,7 +327,9 @@ public:
        building list lookup 0x426090 (CBuildingLists::NextObject on 0x6E4F80) with the player and the key; a null node gives 0x59BB90(0x191, 0);
        else the node's word +8 is the building: PushBack, DispatchSelectedKind, flag 0x200, the building's role slot 12 (no arguments) and
        event 0x13 at its position. */
-    bool SelectNextBuilding(const engine::CEvn_Event &event, uint32_t lookupAddress);
+    /* S4R_CBuildingLists_NextObject or S4R_CBuildingLists_CurrentObject */
+    using BuildingLookup = uint8_t *(CC_THISCALL *)(buildings::CBuildingLists *self, int player, int kind);
+    bool SelectNextBuilding(const engine::CEvn_Event &event, BuildingLookup lookup);
     /* 0x426370 (stdcall, one argument: the object id; ret 4; static): the tile scan of an object's icon area. The object's packed
        position (+0x4C) gives the centre tile (0x420290); its record's high word is the object index o. The table row k = 83 * (the
        low nibble of +0x20) + the word +0xC gives the count n at 0x68D19C + 848 * k; steps 3 (or 4 when n > 5) rings split n: ring j

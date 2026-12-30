@@ -20,6 +20,7 @@
 #include "resources/CTextManager.hpp"
 #include "msvc6_crt.h"
 #include "msvc6_string.h"
+#include "game/info/CPlayerInfo.hpp"
 
 namespace game::statistics {
 
@@ -52,7 +53,7 @@ constexpr int32_t kImagePairs1C[16] = {
 };
 // END GENERATED FROM S4_Main.exe
 
-const uintptr_t kNameCopy = 0x0056ACF0u;
+const auto kNameCopy = &S4R_CPlayerInfo_CopyNameTo; /* 0x56ACF0 */
 
 constexpr uintptr_t kRecordPlayer = 0x14;
 constexpr int kRowCount = 8;

@@ -32,10 +32,7 @@ namespace dp = ::game::states::dialogproc;
 
 namespace {
 
-/* the original function the procedure calls at its address (not rebuilt yet) */
-using LobbyRedrawFn = void(CC_CDECL *)(); /* 0x5394C0 (cdecl, no arguments): the redraw of the settings dialog */
 
-const uintptr_t kLobbyRedrawAddr = 0x005394C0u;
 
 /* the dialog's controls (the page is CStateLobbyGameSettings::PageDialog) */
 constexpr unsigned kCtrlLocalToggle = 0x8C4;      /* the local player's toggle: the event 0x56 and the local index */
@@ -94,7 +91,7 @@ void Send(unsigned type, unsigned wParam, unsigned lParam)
 /* the redraw of the settings dialog (0x5394C0) */
 void Redraw()
 {
-    reinterpret_cast<LobbyRedrawFn>(kLobbyRedrawAddr)();
+    S4R_CStateLobbyGameSettings_RedrawDialog();
 }
 
 /* the GUI click sound */

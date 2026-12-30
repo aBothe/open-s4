@@ -632,17 +632,63 @@ void CC_THISCALL S4R_CGameHost_DestructBody(CGameHost *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x574290 (vtable slot 1): the (offset, address) pairs stored into the table at this+4, in the original's order */
-static const uint32_t kHandlerTableEntries[][2] = {
-    {0x88, 0x00579610u}, {0x04, 0x00575440u}, {0x08, 0x00577060u}, {0x0C, 0x00575430u}, {0x10, 0x005770A0u}, {0x40, 0x0057A310u},
-    {0x48, 0x0057A5C0u}, {0x4C, 0x0057A710u}, {0x5C, 0x0057A7A0u}, {0x60, 0x0057A960u}, {0x68, 0x0057A970u}, {0x70, 0x0057AA90u},
-    {0x74, 0x0057AAB0u}, {0x7C, 0x0057AB40u}, {0x80, 0x0057ACD0u}, {0x84, 0x0057ADC0u}, {0x00, 0x0057B080u}, {0x90, 0x00574500u},
-    {0x8C, 0x00577120u}, {0x98, 0x00577260u}, {0xA0, 0x00577540u}, {0x9C, 0x00577AD0u}, {0xA8, 0x00578220u}, {0xAC, 0x00578D10u},
-    {0xA4, 0x00577DB0u}, {0x18, 0x00577E50u}, {0xB0, 0x00577E60u}, {0x1C, 0x005793B0u}, {0x20, 0x00579260u}, {0x24, 0x00579350u},
-    {0xB4, 0x00578F10u}, {0xB8, 0x005778A0u}, {0xBC, 0x0057AF90u}, {0xC0, 0x00579D60u}, {0xC4, 0x00579DA0u}, {0xC8, 0x00577040u},
-    {0xCC, 0x00577080u}, {0xD0, 0x005783F0u}, {0xD4, 0x00578840u}, {0xE0, 0x00577D50u}, {0xE4, 0x00577970u}, {0xE8, 0x00577A20u},
-    {0xEC, 0x00577950u}, {0xF4, 0x00578D70u}, {0xF0, 0x005747F0u}, {0xF8, 0x0057B870u}, {0xFC, 0x0057B380u}, {0x100, 0x0057B400u},
-    {0x104, 0x0057AE70u}, {0x108, 0x0057AD40u}, {0x10C, 0x0057B4B0u},
+/* 0x574290 (vtable slot 1): the (offset, handler) pairs stored into the table at this+4, in the original's order */
+struct HandlerEntry {
+    uint32_t    offset;
+    const void *handler;
+};
+static const HandlerEntry kHandlerTableEntries[] = {
+    {0x88, reinterpret_cast<const void *>(&S4R_CGameHost_OnRejectIgnored)},
+    {0x04, reinterpret_cast<const void *>(&S4R_CGameHost_OnSetHostFlag)},
+    {0x08, reinterpret_cast<const void *>(&S4R_CGameHost_OnReadyFlagA)},
+    {0x0C, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnoredB)},
+    {0x10, reinterpret_cast<const void *>(&S4R_CGameHost_OnStartHostSearch)},
+    {0x40, reinterpret_cast<const void *>(&S4R_CGameHost_OnJoinRecordFromClient)},
+    {0x48, reinterpret_cast<const void *>(&S4R_CGameHost_OnStacksResetAndSend3F9)},
+    {0x4C, reinterpret_cast<const void *>(&S4R_CGameHost_OnEngineEventA)},
+    {0x5C, reinterpret_cast<const void *>(&S4R_CGameHost_OnJoinRecord)},
+    {0x60, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnoredC)},
+    {0x68, reinterpret_cast<const void *>(&S4R_CGameHost_OnStacksReset)},
+    {0x70, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendToEachClient3FA)},
+    {0x74, reinterpret_cast<const void *>(&S4R_CGameHost_OnEngineEventB)},
+    {0x7C, reinterpret_cast<const void *>(&S4R_CGameHost_OnGameInitFinished)},
+    {0x80, reinterpret_cast<const void *>(&S4R_CGameHost_OnSyncReportA)},
+    {0x84, reinterpret_cast<const void *>(&S4R_CGameHost_OnSingleEventRecord)},
+    {0x00, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnoredD)},
+    {0x90, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnored)},
+    {0x8C, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendGameSettings)},
+    {0x98, reinterpret_cast<const void *>(&S4R_CGameHost_OnMapCheckRecord)},
+    {0xA0, reinterpret_cast<const void *>(&S4R_CGameHost_OnNewHostRecord)},
+    {0x9C, reinterpret_cast<const void *>(&S4R_CGameHost_OnJoinRequest)},
+    {0xA8, reinterpret_cast<const void *>(&S4R_CGameHost_OnSettingsRecord)},
+    {0xAC, reinterpret_cast<const void *>(&S4R_CGameHost_OnSetSlotAddress)},
+    {0xA4, reinterpret_cast<const void *>(&S4R_CGameHost_OnClearListBAndPushState)},
+    {0x18, reinterpret_cast<const void *>(&S4R_CGameHost_OnRefreshSlots)},
+    {0xB0, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendPlayerAddresses)},
+    {0x1C, reinterpret_cast<const void *>(&S4R_CGameHost_OnPlayerCountRecord)},
+    {0x20, reinterpret_cast<const void *>(&S4R_CGameHost_OnReportPlayerClan)},
+    {0x24, reinterpret_cast<const void *>(&S4R_CGameHost_OnStartLobbyMsg)},
+    {0xB4, reinterpret_cast<const void *>(&S4R_CGameHost_OnChatLine)},
+    {0xB8, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage96A)},
+    {0xBC, reinterpret_cast<const void *>(&S4R_CGameHost_OnRecordEvent)},
+    {0xC0, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendLocalPlayerIndex)},
+    {0xC4, reinterpret_cast<const void *>(&S4R_CGameHost_StampPlayerStacks)},
+    {0xC8, reinterpret_cast<const void *>(&S4R_CGameHost_OnHostAnnounce)},
+    {0xCC, reinterpret_cast<const void *>(&S4R_CGameHost_OnReadyFlagB)},
+    {0xD0, reinterpret_cast<const void *>(&S4R_CGameHost_OnMapBlockRequest)},
+    {0xD4, reinterpret_cast<const void *>(&S4R_CGameHost_OnMapBlockArrived)},
+    {0xE0, reinterpret_cast<const void *>(&S4R_CGameHost_OnClientGone)},
+    {0xE4, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage96C)},
+    {0xE8, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage96E)},
+    {0xEC, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendToEachClient417)},
+    {0xF4, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendChatText)},
+    {0xF0, reinterpret_cast<const void *>(&S4R_CGameHost_OnSeatPlayers)},
+    {0xF8, reinterpret_cast<const void *>(&S4R_CGameHost_OnSlotChangeRequest)},
+    {0xFC, reinterpret_cast<const void *>(&S4R_CGameHost_OnRemoveSlot)},
+    {0x100, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage9BE)},
+    {0x104, reinterpret_cast<const void *>(&S4R_CGameHost_OnEventPacket)},
+    {0x108, reinterpret_cast<const void *>(&S4R_CGameHost_OnSyncReportB)},
+    {0x10C, reinterpret_cast<const void *>(&S4R_CGameHost_OnSwapSlots)},
 };
 
 /* 0x574290 (vtable slot 1; thiscall, no stack argument; plain ret; eax = the table pointer). The table pointer is read
@@ -652,7 +698,7 @@ void *CGameHost::InstallHandlerTable()
     const unsigned count = sizeof(kHandlerTableEntries) / sizeof(kHandlerTableEntries[0]);
     for (unsigned i = 0; i < count; ++i) {
         uint8_t *const table = handlerTable;
-        *reinterpret_cast<uint32_t *>(table + kHandlerTableEntries[i][0]) = kHandlerTableEntries[i][1];
+        *reinterpret_cast<const void **>(table + kHandlerTableEntries[i].offset) = kHandlerTableEntries[i].handler;
     }
     return handlerTable;
 }

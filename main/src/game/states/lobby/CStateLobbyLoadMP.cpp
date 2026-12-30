@@ -26,6 +26,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
 #include "msvc6_string.h"
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CStateLobbyLoadMP;
@@ -33,9 +34,9 @@ using ::game::states::lobby::RunFrame;
 
 /* boundary: the GameSettings body (0x4CD690, ret 0), entered by the body of the LoadMP dtor with its ECX */
 #define NET_GAME_TICK   S4R_CNetGame_Poll /* 0x57C860: CNetGame's per-frame poll (ret 0) */
-/* 0x5394C0 (cdecl, no arguments; RedrawDialog, rebuilt and hooked; called by address): the step run after the map record is
+/* 0x5394C0 (cdecl, no arguments; RedrawDialog, rebuilt and hooked; called directly): the step run after the map record is
  * filled (name by its place) */
-#define LobbyLoadStep ((void (CC_CDECL *)(void))0x005394C0u)
+#define LobbyLoadStep S4R_CStateLobbyGameSettings_RedrawDialog
 
 namespace game::states::lobby {
 

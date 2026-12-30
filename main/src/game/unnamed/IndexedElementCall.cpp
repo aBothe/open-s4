@@ -4,6 +4,8 @@
  */
 #include "s4.h"
 #include "game/unnamed/IndexedElementCall.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/map/CellObjectList.hpp"
 
 namespace {
 
@@ -31,14 +33,14 @@ uint32_t CallIndexedElement(void *self, uint32_t index, uint32_t secondArgument,
 
 uint32_t CC_THISCALL S4R_IndexedElementCall_4A0980(void *self, uint32_t index, uint32_t secondArgument, uint32_t thirdArgument)
 {
-    const uint32_t result = game::unnamed::CallIndexedElement(self, index, secondArgument, thirdArgument, 0x0049A730u);
+    const uint32_t result = game::unnamed::CallIndexedElement(self, index, secondArgument, thirdArgument, reinterpret_cast<uintptr_t>(&S4R_CEcoSector_Push)); /* 0x49A730 */
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_THISCALL S4R_IndexedElementCall_4A09A0(void *self, uint32_t index, uint32_t secondArgument, uint32_t thirdArgument)
 {
-    const uint32_t result = game::unnamed::CallIndexedElement(self, index, secondArgument, thirdArgument, 0x0049A9C0u);
+    const uint32_t result = game::unnamed::CallIndexedElement(self, index, secondArgument, thirdArgument, reinterpret_cast<uintptr_t>(&S4R_CellListInsertHead)); /* 0x49A9C0 */
     S4R_NO_TAIL_JUMP();
     return result;
 }

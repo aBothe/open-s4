@@ -59,36 +59,103 @@ CInputProcessor::~CInputProcessor()
     boxIds.end = NULL;
 }
 
-/* 0x4AA680 (see the header): (offset, value) pairs of the 84 dword stores into the block at +4 */
-static const uint32_t kBlockStores[] = {
-    0, 0x004AAC60u, 4, 0x004AF340u, 68, 0x004AF300u, 12, 0x004AAA70u,
-    16, 0x004AB330u, 20, 0x004ABBA0u, 24, 0x004AACD0u, 28, 0x004ABF00u,
-    32, 0x004ABCA0u, 36, 0x004ABCC0u, 40, 0x004ABDA0u, 44, 0x004ABE50u,
-    48, 0x004AAF40u, 52, 0x004AB0C0u, 60, 0x004AB240u, 56, 0x004AAD50u,
-    64, 0x004AB2F0u, 72, 0x004AC030u, 76, 0x004AC0E0u, 84, 0x004AC1A0u,
-    88, 0x004AC1E0u, 92, 0x004AC3D0u, 96, 0x004AC490u, 100, 0x004AC550u,
-    104, 0x004AC600u, 108, 0x004AC9C0u, 112, 0x004AC6D0u, 116, 0x004AC900u,
-    120, 0x004ADD40u, 124, 0x004AE250u, 128, 0x004ADB00u, 132, 0x004ADC30u,
-    136, 0x004AE010u, 140, 0x004AE1C0u, 144, 0x004AE230u, 148, 0x004AE1D0u,
-    152, 0x004AE1F0u, 160, 0x004AE430u, 164, 0x004AE260u, 80, 0x004AAC70u,
-    224, 0x004AACA0u, 156, 0x004AE370u, 192, 0x004AD640u, 196, 0x004AD470u,
-    168, 0x004ACB10u, 172, 0x004ACB20u, 296, 0x004AF2E0u, 176, 0x004AB460u,
-    180, 0x004AB4A0u, 184, 0x004AB4E0u, 188, 0x004AB520u, 200, 0x004AB5A0u,
-    204, 0x004AB630u, 208, 0x004AB5E0u, 216, 0x004AD160u, 212, 0x004AD070u,
-    272, 0x004ABA10u, 276, 0x004AB950u, 280, 0x004AB7F0u, 284, 0x004AB8A0u,
-    288, 0x004AB730u, 292, 0x004AB670u, 328, 0x004B0670u, 300, 0x004ABAD0u,
-    228, 0x004ACCE0u, 232, 0x004ACCB0u, 236, 0x004ACD20u, 240, 0x004ACD70u,
-    244, 0x004ACDC0u, 248, 0x004ACE10u, 252, 0x004ACE60u, 256, 0x004ACEB0u,
-    260, 0x004ACF00u, 264, 0x004AD000u, 268, 0x004AD050u, 304, 0x004AE540u,
-    308, 0x004AE710u, 312, 0x004AE620u, 316, 0x004AE7E0u, 320, 0x004AE900u,
-    324, 0x004B0560u, 8, 0x004AF330u, 332, 0x004B0760u, 336, 0x004B0770u
+/* 0x4AA680 (see the header): (offset, handler) pairs of the 84 dword stores into the block at +4 */
+struct HandlerStore {
+    uint32_t    offset;
+    const void *handler;
+};
+static const HandlerStore kBlockStores[] = {
+    {0, reinterpret_cast<const void *>(&S4R_CInputProcessor_InternalErrorReturnFalse)},
+    {4, reinterpret_cast<const void *>(&S4R_CInputProcessor_NotifySelectionReset)},
+    {68, reinterpret_cast<const void *>(&S4R_CInputProcessor_ClearIdsAndNotify)},
+    {12, reinterpret_cast<const void *>(&S4R_CInputProcessor_ReturnTrue)},
+    {16, reinterpret_cast<const void *>(&S4R_CInputProcessor_EnterBuildingPlacement)},
+    {20, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendPlaceBuilding)},
+    {24, reinterpret_cast<const void *>(&S4R_CInputProcessor_ShowWorkingArea)},
+    {28, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendWorkingArea)},
+    {32, reinterpret_cast<const void *>(&S4R_CInputProcessor_CallFirstSelectedObject)},
+    {36, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder138AOrDispatch)},
+    {40, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendSwitchBuildingStatus)},
+    {44, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder138C)},
+    {48, reinterpret_cast<const void *>(&S4R_CInputProcessor_SelectNextBuilding)},
+    {52, reinterpret_cast<const void *>(&S4R_CInputProcessor_SelectNextBuildingOrder_B0C0)},
+    {60, reinterpret_cast<const void *>(&S4R_CInputProcessor_CenterViewOnBuilding)},
+    {56, reinterpret_cast<const void *>(&S4R_CInputProcessor_SelectNextVehicle)},
+    {64, reinterpret_cast<const void *>(&S4R_CInputProcessor_SetLogicCallback)},
+    {72, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder13A7)},
+    {76, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder13A8)},
+    {84, reinterpret_cast<const void *>(&S4R_CInputProcessor_BeginTradeDestinationMode)},
+    {88, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendTradeDestination)},
+    {92, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendTradeAmount)},
+    {96, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder138F)},
+    {100, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder1390)},
+    {104, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder13BA)},
+    {108, reinterpret_cast<const void *>(&S4R_CInputProcessor_BeginBoxSelection)},
+    {112, reinterpret_cast<const void *>(&S4R_CInputProcessor_SelectPickedObject)},
+    {116, reinterpret_cast<const void *>(&S4R_CInputProcessor_SelectAtPosition)},
+    {120, reinterpret_cast<const void *>(&S4R_CInputProcessor_SelectGroup)},
+    {124, reinterpret_cast<const void *>(&S4R_CInputProcessor_ReturnFalse124)},
+    {128, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendStoreGroup)},
+    {132, reinterpret_cast<const void *>(&S4R_CInputProcessor_CenterViewOnSelection)},
+    {136, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendMoveOrder)},
+    {140, reinterpret_cast<const void *>(&S4R_CInputProcessor_ReturnFalse140)},
+    {144, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendMoveOrderWithoutPosition)},
+    {148, reinterpret_cast<const void *>(&S4R_CInputProcessor_BeginMoveWithModifier8Mode)},
+    {152, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendMoveOrderMode8)},
+    {160, reinterpret_cast<const void *>(&S4R_CInputProcessor_RemoveSelectedByHealth)},
+    {164, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendDismissSpecialists)},
+    {80, reinterpret_cast<const void *>(&S4R_CInputProcessor_SetRecordStatistics)},
+    {224, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterEconomyGameInfo)},
+    {156, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendEvent260AndRegister)},
+    {192, reinterpret_cast<const void *>(&S4R_CInputProcessor_ApplySelectionAction)},
+    {196, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder13A3AtCursor)},
+    {168, reinterpret_cast<const void *>(&S4R_CInputProcessor_SetOrderArgument)},
+    {172, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendCastSpell)},
+    {296, reinterpret_cast<const void *>(&S4R_CInputProcessor_ToggleInfoDetail)},
+    {176, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterSettlerStatisticInfo)},
+    {180, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterFreeCarrierInfo)},
+    {184, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterSettlerProductionInfo)},
+    {188, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendEvent278)},
+    {200, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterGoodsStatisticInfo)},
+    {204, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterTransportPriorityInfo)},
+    {208, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterGoodDistributionInfo)},
+    {216, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendSupplyPriorities)},
+    {212, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendTransportPriority)},
+    {272, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendRecruitSpecialist)},
+    {276, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendProduceOrder)},
+    {280, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder13AA)},
+    {284, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder13AB)},
+    {288, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendStorageAcceptance)},
+    {292, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendWorkshopOrder)},
+    {328, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendCancelWorkshopVehicle)},
+    {300, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder13AFAtCursor)},
+    {228, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterMagicSpellInfo)},
+    {232, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterGroupInfo)},
+    {236, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterAddSoldierInfo)},
+    {240, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterAddToolInfo)},
+    {244, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterWeaponInfo)},
+    {248, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterPortGoodsOutInfo)},
+    {252, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterPortGoodsTradeInfo)},
+    {256, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterStorageInfo)},
+    {260, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterEyeCatcherInfo)},
+    {264, reinterpret_cast<const void *>(&S4R_CInputProcessor_RegisterAddVehicleInfo)},
+    {268, reinterpret_cast<const void *>(&S4R_CInputProcessor_ClearSelectionRefresh)},
+    {304, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder1394OrEmpty)},
+    {308, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder1393AndEmpty)},
+    {312, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder1395OrClear)},
+    {316, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder1391ForEach)},
+    {320, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendOrder1392ForEach)},
+    {324, reinterpret_cast<const void *>(&S4R_CInputProcessor_SendDestroyVehicles)},
+    {8, reinterpret_cast<const void *>(&S4R_CInputProcessor_EmptySelectionReturnFalse)},
+    {332, reinterpret_cast<const void *>(&S4R_CInputProcessor_BeginCameraTargetMode)},
+    {336, reinterpret_cast<const void *>(&S4R_CInputProcessor_PickTileObjects)},
 };
 
 void *CInputProcessor::InstallHandlerTable()
 {
     uint8_t *const block = handlerTable;
-    for (size_t i = 0; i < sizeof(kBlockStores) / sizeof(kBlockStores[0]); i += 2) {
-        *reinterpret_cast<uint32_t *>(block + kBlockStores[i]) = kBlockStores[i + 1];
+    for (const HandlerStore &store : kBlockStores) {
+        *reinterpret_cast<const void **>(block + store.offset) = store.handler;
     }
     return block;
 }

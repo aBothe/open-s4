@@ -8,7 +8,7 @@ These are for testing. None is part of the original game.
 | Variable | What it does |
 |---|---|
 | `S4REBUILD=0` | Installs no hooks; the original code runs. |
-| `S4REBUILD_SKIP=name,name` | Leaves out the hooks with these full `kHooks` names; the original code runs for them. Short names skip nothing. |
+| `S4REBUILD_SKIP=name,name` | Leaves out the hooks with these full `kHooks` names; the original code runs for them. Short names skip nothing. Rebuilt code calls hooked functions directly, so only calls that come from exe code or through a wrapper reach the original. |
 | `S4REBUILD_GFXWIPE=0` | Keeps the original code of GfxEngine.dll. By default it is overwritten with `int3` after the hooks are installed (not with `S4REBUILD_SKIP`), so original code that still runs stops the game (`main/src/engine/gfxengine/README.md`). |
 | `S4REBUILD_GUIWIPE=0` | Keeps the original code of GuiEngine2.dll. By default it is overwritten with `int3` after the hooks are installed (not when `S4REBUILD_SKIP` leaves out a GuiEngine hook). The rebuilt code keeps the GUI state in its own variables, so a mix of rebuilt and original GuiEngine functions (`S4REBUILD_SKIP`) no longer shares state: compare against a whole `S4REBUILD=0` run. The game's `GuiEngine2.dll` imports are pointed at the rebuilt functions in memory (log: `34 of 34 redirected`); the wipe then fills those export entries too. Windows still loads the DLL, because the exe's import table names it. |
 | `S4REBUILD_TRAP=0` | Leaves out the trampolines that log assumed-unused hooks (see below). |
@@ -16,7 +16,6 @@ These are for testing. None is part of the original game.
 | `S4REBUILD_TICKMS=N` | Milliseconds per game tick (the original uses 71 ms at normal speed). |
 | `S4REBUILD_LOAD=<name>` | Loads the save `Save\<name>.exe` at startup, without the menus (`loadsave.ps1 -Save <name>`). The save is read in place, so it is not copied, changed or removed. |
 | `S4REBUILD_COUNT=1` | Counts the calls of every hook; the log gets a `hits <n> <name>` line for each hook that was called. |
-| `S4REBUILD_CALLERS=1` | Logs the callers of two original routines (debugging; `dllmain.cpp`). |
 | `S4REBUILD_WATCH=1` | A debug watch on soldiers (`CGameRun.cpp`, `CWarriorBehavior.cpp`). |
 | `S4REBUILD_QUIET=1` | Changes how message boxes are shown in test runs (`util\MessageBox.cpp`; the text is always logged). |
 | `S4REBUILD_LUACHECK=1` | A check of the Lua libraries after they are registered (`CGameScriptManager.cpp`). |

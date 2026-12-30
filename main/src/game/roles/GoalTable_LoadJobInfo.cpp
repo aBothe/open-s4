@@ -24,6 +24,7 @@
 #include "io/ReadWholeFile.hpp"
 #include "game/names/NameValueMapHolder.hpp"
 #include "game/roles/GoalTableConstruct.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game::roles {
 
@@ -50,7 +51,7 @@ void LoadJob(AdvXmlDocument *document, void *map, void *gfx, GoalTable *self, ui
     const char *jobPartText = JobText(document, job, "jobPart");
     const int32_t jobPart = GoalTableAnimValue(jobPartText);
     if (jobPart == -1) {
-        reinterpret_cast<goal_table_raw::PrintFn>(0x004F69B0u)(kJobDefineError, jobPartText);
+        reinterpret_cast<goal_table_raw::PrintFn>(&S4R_Trace)(kJobDefineError, jobPartText);
     }
 
     const int32_t x = GoalTableAtoi(JobText(document, job, "x"));
@@ -62,7 +63,7 @@ void LoadJob(AdvXmlDocument *document, void *map, void *gfx, GoalTable *self, ui
     const int32_t dir = GoalTableAtoi(JobText(document, job, "dir"));
     /* the clamped dir: 0 when it is -1 (the original's inc / neg / sbb / and) */
     const uint32_t clampedDir = dir == -1 ? 0u : static_cast<uint32_t>(dir);
-    const uint8_t lookupByte = reinterpret_cast<goal_table_raw::GfxByteFn>(0x00585FA0u)(gfx, kind, static_cast<uint32_t>(jobPart), clampedDir);
+    const uint8_t lookupByte = reinterpret_cast<goal_table_raw::GfxByteFn>(reinterpret_cast<void *>(&S4R_GfxSettlerFrames))(gfx, kind, static_cast<uint32_t>(jobPart), clampedDir);
 
     const int32_t duration = GoalTableAtoi(JobText(document, job, "duration"));
     const uint8_t durationByte = duration != 0 ? static_cast<uint8_t>(duration) : lookupByte;
@@ -132,7 +133,7 @@ bool ConstructLoadJobInfo(GoalTable *self)
         const char *raceText = AdvXml_Attribute(document, race, "id");
         const int32_t kind = GoalTableNameValue(map, raceText);
         if (kind == -1) {
-            reinterpret_cast<goal_table_raw::PrintFn>(0x004F69B0u)(kRaceError, raceText);
+            reinterpret_cast<goal_table_raw::PrintFn>(&S4R_Trace)(kRaceError, raceText);
         }
 
         for (int jobListIndex = 0;; ++jobListIndex) {
@@ -143,7 +144,7 @@ bool ConstructLoadJobInfo(GoalTable *self)
             const char *jobListText = AdvXml_Attribute(document, jobList, "id");
             const int32_t jobListValue = GoalTableAnimValue(jobListText);
             if (jobListValue == -1) {
-                reinterpret_cast<goal_table_raw::PrintFn>(0x004F69B0u)(kJobListError, jobListText);
+                reinterpret_cast<goal_table_raw::PrintFn>(&S4R_Trace)(kJobListError, jobListText);
             }
 
             for (int jobIndex = 0;; ++jobIndex) {

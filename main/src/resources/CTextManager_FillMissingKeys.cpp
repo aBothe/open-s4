@@ -2,12 +2,13 @@
 #include "msvc6.h"
 #include "msvc6_crt.h"
 #include "resources/CTextManager.hpp"
+#include "game/CTextMsgHandler.hpp"
 
 namespace resources {
 
 /* 0x4F5580 (thiscall, no arguments; ret 0; returns the table in eax). For each of the 0xEFC entries that is still null, the entry
    becomes a new copy of "<key>", the key being the config key name of the id: game::CTextMsgHandler::GetKey (0x4F3200, cdecl,
-   one argument). It is called by its address here, so that resources does not include a game header. The text is formatted into
+   one argument). The text is formatted into
    a 0x400-byte buffer (at most 0x3FF characters, with a zero at the end of the buffer), its length is taken, a block of length + 1
    bytes is allocated and stored in the entry, and the text is copied with its terminating zero. A null table gives null. The
    table is returned in eax on every path, as the original leaves it there. */
@@ -24,7 +25,7 @@ char **CTextManager::FillMissingWithKeyNames()
         if (strings[id] != nullptr)
             continue;
         char buffer[kBufferBytes];
-        const char *key = ((const char *(CC_CDECL *)(unsigned))0x004F3200u)(id);
+        const char *key = game::CTextMsgHandler::GetKey(id);
         crt_snprintf(buffer, kMaxFormattedBytes, "<%s>", key);
         buffer[kMaxFormattedBytes] = '\0';
         const uint32_t length = static_cast<uint32_t>(__builtin_strlen(buffer));

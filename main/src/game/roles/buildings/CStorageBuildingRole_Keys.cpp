@@ -14,12 +14,12 @@
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "UnownedFunctions_Sweep3.hpp"
 
 namespace {
 
-/* 0x49A950 (thiscall, no arguments; ret 0; returns bool): setne of the word slotHead[1] (+0xAC) of the sector. Not rebuilt yet; its name is
+/* 0x49A950 (thiscall, no arguments; ret 0; returns bool): setne of the word slotHead[1] (+0xAC) of the sector. Its name is
    not known. Called through this type with the sector as the object. */
-using SectorSlotOneHasEntryFunction = bool (CC_THISCALL *)(void *sector);
 
 }
 
@@ -48,7 +48,7 @@ void CStorageBuildingRole::ProduceForNextKey()
     const uint32_t sectorIndex = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
     game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
 
-    if (!reinterpret_cast<SectorSlotOneHasEntryFunction>(0x0049A950u)(sector))
+    if (!S4R_IsWordAtOffsetACNonZero_49A950(sector) /* 0x49A950 */)
         return;
 
     /* 0x43ABE0 (NextKeySet, thiscall, one argument; ret 4) moves the key */

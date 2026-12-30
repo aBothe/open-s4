@@ -6,6 +6,8 @@
 #include "game/map/Landscape.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
 #include "msvc6_vector.h"
+#include "game/animals/AnimalSpots.hpp"
+#include "game/animals/CAnimalManager.hpp"
 
 namespace game::unowned {
 
@@ -36,7 +38,7 @@ uint32_t ScanCellBlockForPlacement(void *self, int32_t animalKind, int32_t cellK
             if (static_cast<int32_t>(kindNibble) != cellKind) {
                 continue;
             }
-            const bool accepted = ((uint8_t(CC_THISCALL *)(void *, uint32_t))0x004177B0u)(self, cell) != 0;
+            const bool accepted = S4R_CellIsFree(static_cast<int>(cell)) /* 0x4177B0: self in ecx is not read */;
             if (!accepted) {
                 continue;
             }
@@ -48,7 +50,7 @@ uint32_t ScanCellBlockForPlacement(void *self, int32_t animalKind, int32_t cellK
             if (cellWords[cell] == 0) {
                 const uint32_t placeFirst = static_cast<uint32_t>(blockColumn) * 16u + column;
                 const uint32_t placeSecond = static_cast<uint32_t>(blockRow) * 16u + row;
-                return ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x00415890u)(
+                return reinterpret_cast<uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t)>(&S4R_CAnimalManager_PlaceAnimal)( /* 0x415890 */
                     self, static_cast<int32_t>(placeFirst), static_cast<int32_t>(placeSecond), animalKind);
             }
         }

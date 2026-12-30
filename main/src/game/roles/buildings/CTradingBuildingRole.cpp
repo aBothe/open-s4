@@ -123,7 +123,7 @@ static uint8_t *AllocLineNode()
     if ((guard & 1u) == 0) {
         util::TSparseMapU8::SparsePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
         S4R_BlockPool_InitWrapper4036E0(&pool, 0x10, 0u);
-        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
+        msvc6::AtExit(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit)); /* 0x4036C0 */
     }
     void *slot = pool.freeHead;
     if (slot == nullptr) {
@@ -474,7 +474,7 @@ void FreeIconNodeTrading(util::TSparseMapU8::Node *node)
         /* BlockPool::Init with the block size 12, perChunk 0x10, debug 0 */
         util::TSparseMapU8::Nodes().Init(12u, 0x10, 0);
         /* 0x5B0204 (cdecl atexit) with the pool's dtor 0x4036C0 */
-        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
+        msvc6::AtExit(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit)); /* 0x4036C0 */
     }
     util::TSparseMapU8::Nodes().FreeBlock(node);
 }
@@ -3301,7 +3301,7 @@ void game::roles::buildings::CTradingBuildingRole::DrawIconLinkTo(uint16_t word)
 
     /* 0x519F80 is game::astar::EnumeratePath (rebuilt; cdecl, four arguments: start, goal, the callback 0x43DA20, the mode) */
     game::astar::EnumeratePath(game::map::MapPosition(ownerPoint), game::map::MapPosition(targetPoint),
-                               reinterpret_cast<void *>(static_cast<uintptr_t>(0x0043DA20u)), mode);
+                               reinterpret_cast<void *>(&S4R_DrawPathCellLine_43DA20), mode);
 
     const int32_t targetPos = static_cast<int>(target->pos);
     S4R_DrawIconLine_4029C0(static_cast<int32_t>(game::roles::buildings::CTradingBuildingRole::IconLinkX()), game::roles::buildings::CTradingBuildingRole::IconLinkY(),

@@ -6,16 +6,11 @@
 #include "game/unnamed/UnownedBuildingInfoStatics_Sweep1.hpp"
 #include "game/names/NameValueMapHolder.hpp"
 #include "game/BuildingInfoOnce.hpp"
+#include "game/BuildingInfoRowsReset.hpp"
 
 uint32_t S4R_BuildingInfoOnceObject; /* 0x68CFAC in the original */
 
 namespace game::unnamed {
-
-/* 0x420970 is ResetBuildingInfoRows (hooked; thiscall, no argument) */
-typedef void(CC_THISCALL *ResetBuildingInfoRowsFn)(void *self);
-
-/* 0x420B10 is BuildingInfoOnce::Load (hooked; thiscall, one byte argument; ret 4) */
-typedef void(CC_THISCALL *BuildingInfoOnceLoadFn)(void *self, bool argument);
 
 namespace {
 
@@ -26,7 +21,7 @@ inline void *BuildingInfoOnceObject() { return &S4R_BuildingInfoOnceObject; }
 /* 0x420950 (thiscall; ret 0; eax = self) */
 void *ResetBuildingInfoRowsThenReturnSelf(void *self)
 {
-    reinterpret_cast<ResetBuildingInfoRowsFn>(0x00420970u)(self);
+    S4R_ResetBuildingInfoRows_420970(self); /* 0x420970 */
     return self;
 }
 
@@ -39,7 +34,7 @@ void ClearFlagByteAt6E4F74()
 /* 0x425D40 (ret 0): static object 0x68CFAC, argument false */
 void LoadStaticBuildingInfoOnceWithFalse()
 {
-    reinterpret_cast<BuildingInfoOnceLoadFn>(0x00420B10u)(BuildingInfoOnceObject(), false);
+    S4R_LoadBuildingInfoOnce_420B10(BuildingInfoOnceObject(), 0); /* 0x420B10 */
 }
 
 /* 0x423900 (ret 0): nothing */

@@ -10,6 +10,9 @@
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "game/ai/CursorEntryTails_Sweep10.hpp"
+#include "game/ai/CPlayerKindCursor.hpp"
+#include "game/ai/CKindHeadCursor.hpp"
+#include "game/ai/CBuildingKindCursor.hpp"
 
 namespace {
 
@@ -103,49 +106,49 @@ int32_t CC_THISCALL S4R_InitRangeCursor_50C1F0(void *self, int32_t firstArgument
 /* 0x50BD30 (thiscall, no arguments; ret 0): id at +0x4; if nonzero and not flagged 0x3000000, jumps to 0x50BCD0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50BD30(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x04, 0x0050BCD0u);
+    return TailWhenEntryNotFlagged(self, 0x04, reinterpret_cast<uintptr_t>(&S4R_CPlayerKindCursor_NextSettler) /* 0x50BCD0 */);
 }
 
 /* 0x50BE50 (thiscall, no arguments; ret 0): id at +0x18; if nonzero and not flagged 0x3000000, jumps to 0x50BDD0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50BE50(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x18, 0x0050BDD0u);
+    return TailWhenEntryNotFlagged(self, 0x18, reinterpret_cast<uintptr_t>(&S4R_CKindHeadCursor_NextSettler) /* 0x50BDD0 */);
 }
 
 /* 0x50BF00 (thiscall, no arguments; ret 0): id at +0x4; if nonzero and not flagged 0x3000000, jumps to 0x50BED0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50BF00(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x04, 0x0050BED0u);
+    return TailWhenEntryNotFlagged(self, 0x04, reinterpret_cast<uintptr_t>(&S4R_CPlayerKindCursor_SeekCountedAfterFound) /* 0x50BED0 */);
 }
 
 /* 0x50C000 (thiscall, no arguments; ret 0): id at +0x4; if nonzero and not flagged 0x3000000, jumps to 0x50BFA0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50C000(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x04, 0x0050BFA0u);
+    return TailWhenEntryNotFlagged(self, 0x04, reinterpret_cast<uintptr_t>(&S4R_CPlayerKindCursor_NextWordHead) /* 0x50BFA0 */);
 }
 
 /* 0x50C120 (thiscall, no arguments; ret 0): id at +0x18; if nonzero and not flagged 0x3000000, jumps to 0x50C0A0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50C120(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x18, 0x0050C0A0u);
+    return TailWhenEntryNotFlagged(self, 0x18, reinterpret_cast<uintptr_t>(&S4R_CKindHeadCursor_NextWordHead) /* 0x50C0A0 */);
 }
 
 /* 0x50C2D0 (thiscall, no arguments; ret 0): id at +0x4; if nonzero and not flagged 0x3000000, jumps to 0x50C270; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50C2D0(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x04, 0x0050C270u);
+    return TailWhenEntryNotFlagged(self, 0x04, reinterpret_cast<uintptr_t>(&S4R_CPlayerKindCursor_NextBuilding) /* 0x50C270 */);
 }
 
 /* 0x50C3F0 (thiscall, no arguments; ret 0): id at +0x18; if nonzero and not flagged 0x3000000, jumps to 0x50C370; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50C3F0(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x18, 0x0050C370u);
+    return TailWhenEntryNotFlagged(self, 0x18, reinterpret_cast<uintptr_t>(&S4R_CBuildingKindCursor_Next) /* 0x50C370 */);
 }
 
 /* 0x50BE70 (thiscall, no arguments; ret 0): id at +0x18; nonzero jumps to 0x50BDD0, zero jumps to 0x50BD90. */
 int32_t CC_THISCALL S4R_TailByFieldNonZero_50BE70(void *self)
 {
-    const int32_t result = TailByFieldNonZero(self, 0x0050BDD0u, 0x0050BD90u);
+    const int32_t result = TailByFieldNonZero(self, reinterpret_cast<uintptr_t>(&S4R_CKindHeadCursor_NextSettler) /* 0x50BDD0 */, reinterpret_cast<uintptr_t>(&S4R_CKindHeadCursor_BeginSettler) /* 0x50BD90 */);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -153,7 +156,7 @@ int32_t CC_THISCALL S4R_TailByFieldNonZero_50BE70(void *self)
 /* 0x50C140 (thiscall, no arguments; ret 0): id at +0x18; nonzero jumps to 0x50C0A0, zero jumps to 0x50C060. */
 int32_t CC_THISCALL S4R_TailByFieldNonZero_50C140(void *self)
 {
-    const int32_t result = TailByFieldNonZero(self, 0x0050C0A0u, 0x0050C060u);
+    const int32_t result = TailByFieldNonZero(self, reinterpret_cast<uintptr_t>(&S4R_CKindHeadCursor_NextWordHead) /* 0x50C0A0 */, reinterpret_cast<uintptr_t>(&S4R_CKindHeadCursor_BeginWordHead) /* 0x50C060 */);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -161,7 +164,7 @@ int32_t CC_THISCALL S4R_TailByFieldNonZero_50C140(void *self)
 /* 0x50C410 (thiscall, no arguments; ret 0): id at +0x18; nonzero jumps to 0x50C370, zero jumps to 0x50C330. */
 int32_t CC_THISCALL S4R_TailByFieldNonZero_50C410(void *self)
 {
-    const int32_t result = TailByFieldNonZero(self, 0x0050C370u, 0x0050C330u);
+    const int32_t result = TailByFieldNonZero(self, reinterpret_cast<uintptr_t>(&S4R_CBuildingKindCursor_Next) /* 0x50C370 */, reinterpret_cast<uintptr_t>(&S4R_CBuildingKindCursor_Begin) /* 0x50C330 */);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -189,10 +192,10 @@ int32_t CC_THISCALL S4R_StoreSecondAndZeroFirst_50C160(void *self, int32_t first
    the same cursor) runs and its eax is returned. The names of the two arguments are guesses. */
 int32_t CC_THISCALL S4R_FirstObjectThenSeekFound_50C180(void *self)
 {
-    const int32_t object = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t, int32_t)>(0x00426020u)(
-        static_cast<void *>(&game::buildings::CBuildingLists::Instance()), Field(self, 0x08), Field(self, 0x00));
+    const int32_t object = S4R_CBuildingLists_FirstObject( /* 0x426020 */
+        &game::buildings::CBuildingLists::Instance(), Field(self, 0x08), Field(self, 0x00));
     Field(self, 0x04) = object;
-    const int32_t result = CallThiscallEntry(0x0050C1D0u, self);
+    const int32_t result = CallThiscallEntry(reinterpret_cast<uintptr_t>(&S4R_CPlayerKindCursor_SeekFound) /* 0x50C1D0 */, self);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -201,6 +204,6 @@ int32_t CC_THISCALL S4R_FirstObjectThenSeekFound_50C180(void *self)
    (+0xC, first, second); the caller pops the three arguments. */
 int32_t CC_THISCALL S4R_CallCdeclWithField0xC_50C700(void *self, int32_t firstArgument, int32_t secondArgument)
 {
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t)>(0x00508AD0u)(Field(self, 0x0C), firstArgument,
-                                                                                    secondArgument);
+    return static_cast<int32_t>(S4R_CBuildingLists_CountFor( /* 0x508AD0 */
+        static_cast<uint32_t>(Field(self, 0x0C)), static_cast<uint32_t>(firstArgument), static_cast<uint32_t>(secondArgument)));
 }

@@ -4,7 +4,7 @@
  * every open slot in PlayerTeams. Called from 0x4E4924 (the caller does not read eax).
  *
  * Callees: 0x4F11C0 ResetPlayers (rebuilt), 0x4F00C0 the player's name (thiscall on the settings, the result, the slot;
- * ret 8, not rebuilt), 0x4F1220 the start setup of a slot (cdecl, seven arguments (see below); ret 0; not rebuilt; SEH-framed in the
+ * ret 8), 0x4F1220 the start setup of a slot (cdecl, seven arguments (see below); ret 0; SEH-framed in the
  * original), 0x4F13F0 Query (rebuilt), 0x4E5510 MarkTeams (rebuilt), 0x4E54D0 DecrementTeamsAbove (rebuilt),
  * 0x5183A0 PlayerTeams::Reset (rebuilt), 0x5183E0 PlayerTeams::SetPlayerTeam (rebuilt), 0x518470 PlayerTeams::BuildTeamLists
  * (rebuilt; cdecl, no arguments, bool in al; its result is not used here).
@@ -15,6 +15,8 @@
 #include "game/CGameSettings.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/PlayerTeams.hpp"
+#include "game/CGameSettings_PlayerName.hpp"
+#include "game/CGameSettings_StartSetup.hpp"
 
 namespace game {
 
@@ -27,8 +29,6 @@ using PlayerNameFn = msvc6::MsvcWString *(CC_THISCALL *)(CGameSettings *, void *
  * the player type is stored in the table's record. Both were checked in the listing of 0x4F1220 (the arguments at E+0x18
  * and E+0x28, E = its return address). */
 using StartSetupFn = void (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t, msvc6::Opaque<0x10>, int32_t);
-const uintptr_t kPlayerNameFn = 0x004F00C0u;
-const uintptr_t kStartSetupFn = 0x004F1220u;
 constexpr int32_t kMaxTeam = 8;
 } /* namespace */
 
@@ -54,10 +54,10 @@ void SetupPlayers()
         /* the original pushes the player type first, then builds the name in a frame temporary that is never destroyed */
         const int32_t playerType = CGameSettings::Current()->m_playerType[i];
         msvc6::Opaque<0x10> nameBuffer;
-        reinterpret_cast<PlayerNameFn>(kPlayerNameFn)(CGameSettings::Current(), &nameBuffer, i);
+        reinterpret_cast<PlayerNameFn>(&S4R_CGameSettings_PlayerName)(CGameSettings::Current(), &nameBuffer, i);
 
         const CGameSettings *s = CGameSettings::Current();
-        reinterpret_cast<StartSetupFn>(kStartSetupFn)(s->m_race[i], s->m_startX[i], s->m_startY[i], s->m_slot[i], s->m_address[i],
+        reinterpret_cast<StartSetupFn>(reinterpret_cast<void *>(&S4R_CGameSettings_StartSetup))(s->m_race[i], s->m_startX[i], s->m_startY[i], s->m_slot[i], s->m_address[i],
                                                       nameBuffer, playerType);
 
         const int32_t team = CGameSettings::Current()->m_team[i];

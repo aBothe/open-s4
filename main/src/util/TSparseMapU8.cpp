@@ -35,7 +35,7 @@ uint8_t *AllocInsertNode()
         TSparseMapU8::NodePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
         /* 0x4036E0 (boundary; thiscall on the pool, perChunk 0x10, debug 0) */
         pool.Init(12u, 0x10, 0u);
-        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
+        msvc6::AtExit(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit)); /* 0x4036C0 */
     }
     void *slot = pool.freeHead;
     if (slot == nullptr) {

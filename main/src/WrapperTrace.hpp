@@ -43,11 +43,11 @@ inline bool g_wrapperVirtual[kWrapperCount];
 #define S4R_WRAPPER_VIRTUAL(id) false
 #endif
 
-/* the address of the body of the wrapper's slot, and the wrapper's name for S4REBUILD_SKIP */
-inline uintptr_t WrapperTarget(int i)
+/* the hook name of the body of the wrapper's slot, and the wrapper's name for S4REBUILD_SKIP */
+inline const char *WrapperTarget(int i)
 {
-    static constexpr uintptr_t targets[kWrapperCount] = {
-#define S4R_WRAPPER_TARGET(id, address, name) address,
+    static constexpr const char *targets[kWrapperCount] = {
+#define S4R_WRAPPER_TARGET(id, target, name) target,
         S4R_WRAPPERS(S4R_WRAPPER_TARGET)
 #undef S4R_WRAPPER_TARGET
     };
@@ -57,7 +57,7 @@ inline uintptr_t WrapperTarget(int i)
 inline const char *WrapperName(int i)
 {
     static constexpr const char *names[kWrapperCount] = {
-#define S4R_WRAPPER_NAME(id, address, name) name,
+#define S4R_WRAPPER_NAME(id, target, name) name,
         S4R_WRAPPERS(S4R_WRAPPER_NAME)
 #undef S4R_WRAPPER_NAME
     };

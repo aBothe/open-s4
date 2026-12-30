@@ -14,18 +14,21 @@
 #include "s4.h"
 #include "game/NearbySiteSearch.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/simulation/PlaceSettlerNearBuilding.hpp"
 
 namespace {
 
-const uintptr_t kFlagCallee = 0x004262E0u;         /* cdecl (index): 1 for two building-kind codes, else 0 */
-const uintptr_t kProbeCallee = 0x00427610u;        /* thiscall (x, y, player, kindCode, delta), ret 0x14 */
-const uintptr_t kPlaceCallee = 0x00424750u;        /* thiscall (x, y, player, kindCode, zero), ret 0x14 */
-const uintptr_t kMarkCallee = 0x00426C20u;         /* thiscall (index, zero), ret 8 */
+const auto kFlagCallee = &S4R_CBuilding_StateTest; /* 0x4262E0: cdecl (index): 1 for two building-kind codes, else 0 */
+const auto kProbeCallee = &S4R_CBuildingLists_FindSite427610; /* 0x427610: thiscall (x, y, player, kindCode, delta), ret 0x14 */
+const auto kPlaceCallee = &S4R_CBuildingLists_PlaceBuilding424750; /* 0x424750: thiscall (x, y, player, kindCode, zero), ret 0x14 */
+const auto kMarkCallee = &S4R_PlaceSettlerNearBuilding; /* 0x426C20: stdcall (index, zero), ret 8; ecx is not read */
 
 typedef uint8_t (CC_CDECL *NearbyFlagFn)(int32_t index);
 typedef int32_t (CC_THISCALL *NearbyProbeFn)(void *self, int32_t x, int32_t y, int32_t player, int32_t kindCode, int32_t delta);
 typedef int32_t (CC_THISCALL *NearbyPlaceFn)(void *self, int32_t x, int32_t y, int32_t player, int32_t kindCode, int32_t zero);
-typedef void (CC_THISCALL *NearbyMarkFn)(void *self, int32_t index, int32_t zero);
+typedef void (CC_STDCALL *NearbyMarkFn)(uint32_t index, uint32_t zero);
 
 } /* namespace */
 
@@ -57,7 +60,7 @@ int32_t CC_THISCALL S4R_SearchNearbySites_424940(game::buildings::CBuildingLists
         if (reinterpret_cast<NearbyProbeFn>(kProbeCallee)(self, x, y, player, kindCode, delta) != 0) {
             const int32_t result = reinterpret_cast<NearbyPlaceFn>(kPlaceCallee)(self, x, y, player, kindCode, 0);
             if (flag) {
-                reinterpret_cast<NearbyMarkFn>(kMarkCallee)(self, result, 0);
+                reinterpret_cast<NearbyMarkFn>(kMarkCallee)(static_cast<uint32_t>(result), 0);
             }
             return result;
         }

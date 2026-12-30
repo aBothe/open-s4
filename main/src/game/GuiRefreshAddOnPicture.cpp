@@ -41,7 +41,7 @@ namespace {
 uint8_t &SpeechStarted() { return game::states::addons::CStateAOSplash::EscFlag(); }
 
 /* the error dialog procedure (0x53EF70) */
-GuiDialogProc ErrorDialogProc() { return reinterpret_cast<GuiDialogProc>(static_cast<uintptr_t>(0x0053EF70u)); }
+GuiDialogProc ErrorDialogProc() { return &S4R_InGameInfoDialog; }
 
 /* the first switch: the image of dialog 8 and the text of the picture index (idx = index + 1). Other values change nothing. */
 void SetPictureImageAndText(uint32_t idx)

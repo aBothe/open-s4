@@ -1,12 +1,14 @@
 /* game/persistence/UniqueStream_Sweep13.cpp - the stream functions of the unique id (sweep 13). Free functions: the owner class
  * (CUnique) has no header yet. The global at 0x626874 is named LastReadUniqueId (a guess from ReadUniqueIdIfGood).
  *
- * Callees by original address: 0x408BD0 (cdecl, one argument, returns the id), 0x408740 (thiscall, one argument), 0x40C090 (cdecl,
+ * Callees: 0x408BD0 (cdecl, one argument, returns the id), 0x408740 (thiscall, one argument), 0x40C090 (cdecl,
  * two arguments: the object and the id). The MSVCP60 operators come from the IAT (msvc6_msvcp.h). */
 #include "game/persistence/CUnique.hpp"
 #include "game/persistence/UniqueStream_Sweep13.hpp"
 
 #include "msvc6_msvcp.h"
+#include "game/persistence/CLoadedObjectMap.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::persistence {
 namespace {
@@ -14,21 +16,21 @@ namespace {
 /* 0x408BD0 (cdecl, one argument: the stream; ret 0): reads the id */
 uint32_t CallReadUniqueId(void *stream)
 {
-    return ((uint32_t(CC_CDECL *)(void *))0x00408BD0u)(stream);
+    return S4R_CLoadedObjectMap_ReadId(static_cast<msvc6::IStream *>(stream));
 }
 
 /* 0x40C090 (cdecl, two arguments; ret 0). The caller pushes the object first and the id last, so the callee's first parameter
  * (the last push) is the id and the second is the object. */
 void CallSetUnique(uint32_t id, void *self)
 {
-    ((void(CC_CDECL *)(uint32_t, void *))0x0040C090u)(id, self);
+    S4R_CLoadedObjectMap_Set(id, self);
 }
 
 /* 0x408740 (thiscall, one argument: the stream; ret 4): writes the stamp of the base record to the stream (CEntityEvent::Dump uses
  * the same call) */
 void CallWriteStamp(void *self, void *stream)
 {
-    ((void(CC_THISCALL *)(void *, void *))0x00408740u)(self, stream);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(&S4R_ObjectBase_WriteStamp)(self, stream);
 }
 
 /* the global 0x626874: the id last read by ReadUniqueIdIfGood (name is a guess) */

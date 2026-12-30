@@ -98,6 +98,7 @@
 #include "game/statistics/CStatistic.hpp"
 #include "game/CPlayerManager.hpp"
 #include "engine/CellKind.hpp"
+#include "game/unnamed/Sweep9_Helpers.hpp"
 
 using game::BuildingKind;
 
@@ -132,11 +133,9 @@ const uint32_t kSlot16Argument2 = 0x0F;
 /* slots 71 and 72: the vtable slot at +0x80 of the object argument, called with the vtable address as this (ecx, as the original sets it)
    and the object as the stack argument; then the helper at 0x4B9610 (slot 71) or 0x4B9660 (slot 72), thiscall on the global object at
    0x795938 with the result as its one stack argument */
-const uint32_t kSlot72Helper = 0x004B9660u;
 /* slot 39: the vtable call on the object (+0x80, this = the CEcoManager, as the original leaves ecx), the lookup at 0x426020 on the
    global object at 0x6E4F80 (thiscall, two stack arguments), the test at 0x4FBBB0 (thiscall on the object, one stack argument), the
    dword at +0x4 of the object compared with its result, and the word at +0x2A of the chain entry (the next id) */
-const uint32_t kSlot39Test = 0x004FBBB0u;
 const uint32_t kSlot39CompareOffset = 0x4;
 /* slot 40: the vector's begin and end (the vector's own pointers at +4 and +8), the insert helper of the vector at 0x42F6E0
    (thiscall on the vector, three stack arguments: the position, the count and a pointer to the value), and the flag mask tested
@@ -601,11 +600,10 @@ uint32_t CEcoManager::Slot39(void *object, uint32_t kind)
     const uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(kind)));
     if (first == 0)
         return 0;
-    typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
     const game::simulation::CBuilding *entry = KindEightObject(first);
     uint32_t count = 0;
     for (;;) {
-        const uint32_t result = reinterpret_cast<Test>(kSlot39Test)(object, entry);
+        const uint32_t result = S4R_CEcoManager_EntryRecordHighWord(entry);
         if (result == *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kSlot39CompareOffset))
             ++count;
         const uint32_t next = entry->nextInList;
@@ -629,12 +627,11 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t kind, void *vector)
     uint32_t current = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(kind)));
     if (current == 0)
         return 0;
-    typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
     uint32_t count = 0;
     for (;;) {
         const game::simulation::CBuilding *entry = KindEightObject(current);
         if (entry->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
-            const uint32_t result = reinterpret_cast<Test>(kSlot39Test)(object, entry);
+            const uint32_t result = S4R_CEcoManager_EntryRecordHighWord(entry);
             if (result == *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kSlot39CompareOffset)) {
                 S4R_DwordVector_InsertN_42F6E0(static_cast<util::DwordVector *>(vector), *reinterpret_cast<uint32_t **>(v + kVectorEndOffset), 1, &current);
                 ++count;
@@ -1158,8 +1155,8 @@ uint32_t CEcoManager::Slot71(void *object)
 uint32_t CEcoManager::Slot72(void *object)
 {
     const uint32_t result = static_cast<uint32_t>(static_cast<const CEcoManager *>(object)->Slot32());
-    typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value);
-    return reinterpret_cast<Helper>(kSlot72Helper)(&game::statistics::CStatistic::Instance(), result);
+    /* 0x4B9660 is stdcall: the statistics object the original loads into ecx is not read */
+    return static_cast<uint32_t>(S4R_CEcoSectorManager_ValueOfInstance(static_cast<int>(result)));
 }
 
 /* 0x4F8CB0 (slot 28, thiscall, two stack arguments: the object and the id; ret 8): calls the object's vtable slot at +0x6C
@@ -1652,10 +1649,10 @@ CEcoManager::CEcoManager(uint32_t sectorId, void *parent, void *items)
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_CEcoBlockQueue_Reset)),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
     msvc6::EhVectorConstructorIterator(base + kSecondArrayOffset, 0x10, kPlayerCount,
-                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7680u),
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_ResetSixteenByteRecord_4F7680)),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoListItemList_ReleaseStorage));
     msvc6::EhVectorConstructorIterator(base + kThirdArrayOffset, 0x10, kPlayerCount,
-                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F76A0u),
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_ResetSixteenByteRecord_4F76A0)),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
     *reinterpret_cast<void **>(base + kItemsOffset) = items;
     *reinterpret_cast<void **>(base + kParentOffset) = parent;

@@ -24,19 +24,17 @@ namespace game::ecosector {
 
 namespace {
 
-/* the original's helpers of one pair list (not rebuilt, called by address with their conventions) */
+/* the helpers of one pair list, with the original's conventions (the two on the vector are stdcall: they do not read ecx) */
 struct PairCallees {
-    uintptr_t copyPair;  /* cdecl (src, dst), copies one pair; ret 0 */
-    uintptr_t insertN;   /* thiscall on the vector (pos, count, value pointer); ret 0xC */
-    uintptr_t copyRange; /* thiscall on the vector (first, last, dest); ret 0xC */
+    uint32_t (CC_CDECL *copyPair)(uint32_t, uint32_t);              /* (src, dst), copies one pair; ret 0 */
+    uint32_t (CC_STDCALL *insertN)(uint32_t, uint32_t, uint32_t);   /* (pos, count, value pointer); ret 0xC */
+    uint32_t (CC_STDCALL *copyRange)(uint32_t, uint32_t, uint32_t); /* (first, last, dest); ret 0xC */
 };
 
 /* ownerKeyPairs (owner keys): 0x49FC70, 0x49EA10, 0x49E9D0 */
-const PairCallees kOwnerKeyCallees = {0x0049FC70u, 0x0049EA10u, 0x0049E9D0u};
+const PairCallees kOwnerKeyCallees = {S4R_EcoRecordCopy_CopyPair, S4R_EcoRecordCopy_FillPairs, S4R_EcoRecordCopy_CopyPairRange};
 /* ownerIdPairs (pairs): 0x49FC30, 0x49E910, 0x49E8D0 */
-const PairCallees kPairCallees = {0x0049FC30u, 0x0049E910u, 0x0049E8D0u};
-
-using VectorCall3 = void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
+const PairCallees kPairCallees = {S4R_EcoRecordCopy_CopyPair, S4R_EcoRecordCopy_FillPairs, S4R_EcoRecordCopy_CopyPairRange};
 
 /* the append of (first, second) at the end of vec (the shared body of 0x49B0D0 and 0x49AB10); returns al */
 bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCallees &cal)
@@ -50,11 +48,11 @@ bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCalle
     if (static_cast<uint32_t>(freeCount) >= 1u) {
         /* room: the position is the old end (the original's edi and eax are the same here) */
         const uint32_t pos = end;
-        reinterpret_cast<VectorCall3>(cal.copyRange)(&vec, pos, end, pos + 8u);
+        cal.copyRange(pos, end, pos + 8u);
 
         const uint32_t endNow = vec.end;
         const uint32_t count = 1u - static_cast<uint32_t>(static_cast<int32_t>(endNow - pos) >> 3);
-        reinterpret_cast<VectorCall3>(cal.insertN)(&vec, endNow, count, pairAddress);
+        cal.insertN(endNow, count, pairAddress);
 
         /* the pair is written over [pos, end) as it is after the insert; the original's loop compares with the end it reads here */
         const uint32_t endAfter = vec.end;
@@ -79,14 +77,14 @@ bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCalle
     /* the old pairs, from begin up to the old end, go to the new block */
     uint32_t cursor = block;
     for (uint32_t src = begin; src != end; src += 8u, cursor += 8u)
-        reinterpret_cast<void (CC_CDECL *)(uint32_t, uint32_t)>(cal.copyPair)(src, cursor);
+        cal.copyPair(src, cursor);
 
-    reinterpret_cast<VectorCall3>(cal.insertN)(&vec, cursor, 1u, pairAddress);
+    cal.insertN(cursor, 1u, pairAddress);
     cursor += 8u;
 
     /* the tail after the old position (empty here, as the position is the end) */
     const uint32_t endBeforeTail = vec.end;
-    reinterpret_cast<VectorCall3>(cal.copyRange)(&vec, end, endBeforeTail, cursor);
+    cal.copyRange(end, endBeforeTail, cursor);
 
     EcoRangeDestroy(&vec, vec.begin, vec.end); /* 0x49E760 / 0x49E780: a bare ret 8 in the original */
     msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(vec.begin)));

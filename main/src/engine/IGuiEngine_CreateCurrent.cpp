@@ -10,6 +10,8 @@
 #include "resources/CGfxManager.hpp"
 #include "util/MessageBox.hpp"
 #include "util/SAppGlobals.hpp"
+#include "game/states/campaigns/CStateMD2Briefing.hpp"
+#include "game/states/campaigns/CStateXMD3Briefing.hpp"
 
 namespace engine {
 
@@ -64,7 +66,7 @@ bool IGuiEngine::CreateCurrent(void *guiSet, GuiDialogProc proc)
 /* 0x4D70A0 (stdcall, one argument: the GUI set; ret 4; returns al) with the dialog procedure 0x543DB0 */
 bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc543DB0(void *guiSet)
 {
-    const bool created = engine::IGuiEngine::CreateCurrent(guiSet, reinterpret_cast<GuiDialogProc>(0x00543DB0u));
+    const bool created = engine::IGuiEngine::CreateCurrent(guiSet, &game::states::addons::CStateMD2Briefing::DialogProc /* 0x543DB0 */);
     S4R_NO_TAIL_JUMP();
     return created;
 }
@@ -72,7 +74,7 @@ bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc543DB0(void *guiSet)
 /* 0x4DF110 (stdcall, one argument: the GUI set; ret 4; returns al) with the dialog procedure 0x549870 */
 bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc549870(void *guiSet)
 {
-    const bool created = engine::IGuiEngine::CreateCurrent(guiSet, reinterpret_cast<GuiDialogProc>(0x00549870u));
+    const bool created = engine::IGuiEngine::CreateCurrent(guiSet, &game::states::addons::CStateXMD3Briefing::DialogProc /* 0x549870 */);
     S4R_NO_TAIL_JUMP();
     return created;
 }

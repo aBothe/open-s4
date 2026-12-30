@@ -43,6 +43,9 @@
 #include "game/states/CStateGame.hpp"
 #include "game/GameRunFlags.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/roles/GoalTableConstruct.hpp"
+#include "game/unnamed/UnownedBuildingInfoStatics_Sweep1.hpp"
+#include "game/UnownedFunctions_Sweep2.hpp"
 
 namespace game::states::game {
 
@@ -67,7 +70,7 @@ bool CStateGame::InitGameRun()
         if (blockA)
             game_delete(blockA);
     });
-    void *const objA = blockA ? reinterpret_cast<ThisCallCtor>(0x00473030u)(blockA) : nullptr;
+    void *const objA = blockA ? S4R_GoalTable_Construct(static_cast<::game::roles::GoalTable *>(blockA)) : nullptr;
     ::game::roles::GoalTable::Current() = static_cast<::game::roles::GoalTable *>(objA);
     guardA.Dismiss();
 
@@ -83,10 +86,10 @@ bool CStateGame::InitGameRun()
     guardB.Dismiss();
 
     /* the three setup steps before the objects C and D (they touch only their own globals) */
-    reinterpret_cast<ThisCallProc>(0x00456610u)(reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(::game::simulation::CSettlers::ByteAt(0x0))));
-    reinterpret_cast<void (*)(void)>(0x00425D40u)();
+    S4R_CSettlers_LoadXml(reinterpret_cast<::game::simulation::CSettlers *>(::game::simulation::CSettlers::ByteAt(0x0))); /* 0x456610 */
+    S4R_LoadStaticBuildingInfoOnceWithFalse_425D40(); /* 0x425D40 */
     ::game::simulation::CDecoObjects::Instance().EnsureObjectInfoLoaded();
-    reinterpret_cast<void (*)(void)>(0x0046C600u)();
+    S4R_Unowned_CallGlobalSlotZeroWithZeros_46C600(nullptr); /* 0x46C600: the object in ecx is not read */
 
     /* C: 0x63C bytes, the script manager constructor (0x47D740); the global at 0x7792A0 */
     void *blockC = game_new(0x63C);
@@ -98,7 +101,7 @@ bool CStateGame::InitGameRun()
         blockC ? S4R_CGameScriptManager_ctor(static_cast<::game::script::CGameScriptManager *>(blockC)) : nullptr;
     ::game::script::CGameScriptManager::OfGameRun() = objC;
     if (objC && ::game::CGameType::Current()->modeIndex == 3)
-        *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(objC) + 0x638) = reinterpret_cast<void *>(0x00485480u);
+        *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(objC) + 0x638) = reinterpret_cast<void *>(&S4R_CGameScriptManager_TimeLimitVictory);
     guardC.Dismiss();
 
     /* the AI manager's slot 2 (the original calls [vtable + 8] with no arguments) */

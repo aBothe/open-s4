@@ -53,9 +53,6 @@ namespace settlers {
 
 namespace {
 
-/* the walker's virtual slot 5, through the entity (0x47A050; thiscall, one argument: a cell; ret 4; al). Not rebuilt. */
-const uint32_t kWalkerSlot5Address = 0x0047A050u;
-
 /* the role ids of the soldiers that ConvertEnemySoldiers takes (CSettler's role, slot 18): the soldier and the squad
    leader (the leader's id comes from RoleCatalog, not from a rebuilt RoleId()) */
 constexpr uint32_t kSoldierRoleId = static_cast<uint32_t>(game::roles::SettlerRoleId::SOLDIER);
@@ -251,8 +248,8 @@ int32_t PriestSpellCast::TeleportEnemies()
         const int32_t targetX = unit->pos.X() - casterX + x;
         const int32_t targetY = unit->pos.Y() - casterY + y;
         ForEachCell(targetX, targetY, 4, [&](int32_t cellX, int32_t cellY, int32_t cell) {
-            using WalkerSlot5Fn = uint8_t (CC_THISCALL *)(void *, int32_t);
-            if (reinterpret_cast<WalkerSlot5Fn>(kWalkerSlot5Address)(unit, cell) == 0)
+            /* 0x47A050, the walker's virtual slot 5 called directly (al) */
+            if (static_cast<uint8_t>(S4R_MovingEntity_WalkerSlot5(static_cast<game::simulation::MovingEntity *>(unit), cell)) == 0)
                 return true;
             if (static_cast<uint8_t>(static_cast<game::simulation::MovingEntity *>(unit)->WalkerSlot6(cell)) == 0)
                 return true;

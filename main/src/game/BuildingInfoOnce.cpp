@@ -5,16 +5,11 @@
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "s4.h"
 #include "game/BuildingInfoOnce.hpp"
+#include "game/BuildingInfoRowsReset.hpp"
+#include "game/info/LoadBuildingInfoXml.hpp"
 
 namespace {
 
-const uintptr_t kInitCallee = 0x00420970u;      /* thiscall, ret 0 */
-const uintptr_t kLoadCallee = 0x00420B50u;      /* thiscall, ret 0: loads GameData\BuildingInfo.xml */
-
-void CallThiscallNoArgs(void *self, uintptr_t target)
-{
-    ((void(CC_THISCALL *)(void *))target)(self);
-}
 
 } /* namespace */
 
@@ -26,10 +21,10 @@ uint8_t &BuildingInfoLoadedFlag()
 void CC_THISCALL S4R_LoadBuildingInfoOnce_420B10(void *self, uint8_t flag)
 {
     if (flag != 0) {
-        CallThiscallNoArgs(self, kInitCallee);
+        S4R_ResetBuildingInfoRows_420970(self); /* 0x420970 */
     }
     if (BuildingInfoLoadedFlag() == 0) {
-        CallThiscallNoArgs(self, kLoadCallee);
+        game::info::S4R_LoadBuildingInfoXml_420B50(self); /* 0x420B50: loads GameData\BuildingInfo.xml */
         BuildingInfoLoadedFlag() = 1;
     }
 }

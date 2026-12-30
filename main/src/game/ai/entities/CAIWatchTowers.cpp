@@ -34,7 +34,8 @@ const int8_t kUpdateOffsets[19][2] = {
 };
 
 /* the no-op callback (0x5182B0, ret 8): the value the callback holds after Init and ResetCallback */
-const uint32_t kNoOpCallback = 0x005182B0u;
+/* a function: the address of ours is not a compile-time constant of type uint32_t */
+uint32_t NoOpCallbackValue() { return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&S4R_CAIWatchTowers_NoOpCallback)); }
 
 /* entry i of the tower list: 8 bytes at +0x10 + 8 * i; its first dword is -1 when it is free */
 uint8_t *EntryAt(CAIWatchTowers *self, uint32_t index)
@@ -56,7 +57,7 @@ CAIWatchTowers &CAIWatchTowers::Instance()
 CAIWatchTowers::CAIWatchTowers()
 {
     flag = 0;
-    callback = kNoOpCallback;
+    callback = NoOpCallbackValue();
 }
 
 /* 0x518180 (ret 0): slot 0, Init. Resets the entry array, then the flag, used, top and the cursor and counter. */
@@ -80,13 +81,13 @@ void CAIWatchTowers::ClearFlag()
 /* 0x5182C0 (ret 4): slot 2. A non-zero argument clears the callback; zero sets the no-op. */
 void CAIWatchTowers::SetCallbackSuppressed(uint32_t suppressed)
 {
-    this->callback = suppressed != 0 ? 0 : kNoOpCallback;
+    this->callback = suppressed != 0 ? 0 : NoOpCallbackValue();
 }
 
 /* 0x5182F0 (ret 0): slot 3. Sets the callback to the no-op. */
 void CAIWatchTowers::ResetCallback()
 {
-    this->callback = kNoOpCallback;
+    this->callback = NoOpCallbackValue();
 }
 
 /* 0x5181C0 (ret 0xC): slot 4. Allocates a new top entry, sets it from the three arguments and returns its index. */

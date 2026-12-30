@@ -10,7 +10,7 @@
  *          0x2EA: the click sound 2, the logic events 0x192 and 0x1AE (lParam 0).
  *          0x2EB: the statistic table (below), the click sound 2, the logic events 0x192 and 0x1AD (lParam 0).
  *          0x2EC: the click sound 2 and the logic event 0x192; then the handler's panel dialog (+0x1C) is closed when it is not
- *                 -1 (and set to -1), and dialog 0x1D is opened with the procedure 0x5674E0 (not rebuilt; called at its address)
+ *                 -1 (and set to -1), and dialog 0x1D is opened with the procedure 0x5674E0 (S4R_InGameDialog1D_MessageProc)
  *                 and set as the panel dialog. Nothing happens without the handler (CGuiEventHandler::Current()).
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  *   every other message returns true.
@@ -42,9 +42,8 @@ constexpr unsigned CONTROL_LAST = 0x2EC;
 constexpr unsigned CONTROL_TABLE = 0x2EB;
 constexpr unsigned CONTROL_CLOSE_AND_OPEN = 0x2EC;
 
-/* the dialog 0x1D that control 0x2EC opens (its procedure is 0x5674E0, not rebuilt here) */
+/* the dialog 0x1D that control 0x2EC opens (its procedure is 0x5674E0) */
 constexpr int DIALOG_1D = 0x1D;
-const uint32_t PROC_1D = 0x005674E0u;
 
 /* the statistic table: the header dword and the 8-byte entries (the key dword of entry i at 0x794890 + 8 * i) */
 /* the header dword of the table, and entry 31 (0x794988), both 0x1D (the dialog number, the value the original keeps in esi) */
@@ -123,7 +122,7 @@ void WriteStatisticTable()
  * nothing happens without the handler */
 void SwapToDialog1D()
 {
-    SwapPanelDialog(DIALOG_1D, reinterpret_cast<GuiDialogProc>(PROC_1D));
+    SwapPanelDialog(DIALOG_1D, &S4R_InGameDialog1D_MessageProc);
 }
 
 /* a click on a control: the sound 2 and the events of the control */

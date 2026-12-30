@@ -3,6 +3,7 @@
  * @brief CEcoPointerList::AggregateAt (0x4FE430), the one member of the list that the sweep K=9 found unnamed.
  */
 #include "game/ecosector/CEcoPointerList.hpp"
+#include "game/ecosector/CEcoTreeNode.hpp"
 
 namespace game::ecosector {
 
@@ -14,7 +15,7 @@ uint32_t CEcoPointerList::AggregateAt(int32_t index)
     const uint32_t element = At(index);
     if (element == 0)
         return 0;
-    return ((uint32_t(CC_THISCALL *)(void *))0x004FDA00u)(reinterpret_cast<void *>(element));
+    return reinterpret_cast<uint32_t(CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_CEcoTreeNode_Aggregate))(reinterpret_cast<void *>(element));
 }
 
 } /* namespace game::ecosector */

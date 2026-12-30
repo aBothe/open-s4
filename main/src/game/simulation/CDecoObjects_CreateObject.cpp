@@ -36,8 +36,6 @@ namespace {
 /* the allocators of the original: cdecl, one argument (the size), plain ret; each returns a block of its pool or 0 */
 using AllocFn = void *(CC_CDECL *)(int size);
 /* 0x586030 and 0x5860C0 (thiscall on the GfxManager, one argument, ret 4) */
-using KindCountFn = int32_t(CC_THISCALL *)(void *self, int kind);
-using CapacityFn = int32_t(CC_THISCALL *)(void *self, int value);
 
 /* the group of each kind (index kind - 1, kinds 1..255): 0 = kinds 1..22, 1 = 41 and 253, 2 = 124..136, 3 = 162, 209, 210, 211 and
  * 255, 4 = 212..214, 5 = 216, 6 = 217, 7 = the default (every other kind; kind 0 too, by the unsigned compare of the dispatch) */
@@ -62,9 +60,9 @@ constexpr uint8_t kGroupOfKindMinusOne[255] = {
 };
 
 
-void *Alloc(uint32_t address, int size)
+void *Alloc(AllocFn allocate, int size)
 {
-    return reinterpret_cast<AllocFn>(address)(size);
+    return allocate(size);
 }
 
 /* the type code of the group of kinds 162, 209, 210, 211 and 255 (the second dispatch sets ebx: 0x25, 0x10, 0x10, 1 and 0x2A); 0
@@ -90,8 +88,8 @@ int TypeCodeOfKind(int kind)
  * capacity of the kind's ring. extra is 3 for the pooled groups, 0 for the default group. The byte result is stored. */
 int8_t KindCapacity(int kind, int extra)
 {
-    const int32_t count = reinterpret_cast<KindCountFn>(0x00586030u)(static_cast<void *>(resources::CGfxManager::Current()), kind);
-    const int32_t value = reinterpret_cast<CapacityFn>(0x005860C0u)(static_cast<void *>(resources::CGfxManager::Current()), count + extra);
+    const int32_t count = static_cast<int32_t>(S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), kind));
+    const int32_t value = static_cast<int32_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), static_cast<unsigned>(count + extra)));
     return static_cast<int8_t>(value);
 }
 
@@ -163,7 +161,7 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
     DecoRing &ring = self.Ring(kind);
     if (pooled != 1) {
         /* 0x40F1F5: one object, no ring */
-        void *const obj = Alloc(0x00412E70u, 0x50);
+        void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
         if (id == 0) {
             if (obj != nullptr)
                 ::new (obj) CTree(x, y, kind, resultId, 0);
@@ -177,7 +175,7 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         ring.capacity = KindCapacity(kind, 3);
     if (ring.used < ring.capacity) {
         /* 0x40F06E: the ring has room; the object is stored in the ring and the cell gets the level 0x71 */
-        void *const obj = Alloc(0x00412E70u, 0x50);
+        void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
         if (id == 0) {
             if (obj != nullptr)
                 ::new (obj) CTree(x, y, kind, resultId, 3);
@@ -197,7 +195,7 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         SetCellLevel(x, y, 0x71);
         return;
     }
-    void *const obj = Alloc(0x00412E70u, 0x50);
+    void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
     /* a failed allocation leaves a null object, which the listing then reads (a fault, as in the original) */
     void *const built = (obj != nullptr) ? ::new (obj) CTree(*static_cast<msvc6::IStream *>(stream)) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
@@ -214,7 +212,7 @@ void GroupB(CDecoObjects &self, int x, int y, int kind, int variant, int id, voi
     uint32_t &slot = ring.ids[variant - 1];
     if (slot == 0) {
         /* 0x40F34E: the slot is empty: a new object (id 0) or a loaded one (id set) */
-        void *const obj = Alloc(0x004128F0u, 0x48);
+        void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x48);
         if (id == 0) {
             if (obj != nullptr)
                 ::new (obj) CStone(x, y, kind, variant, resultId);
@@ -233,7 +231,7 @@ void GroupB(CDecoObjects &self, int x, int y, int kind, int variant, int id, voi
         SetCellWord(x, y, static_cast<uint16_t>(slot));
     } else {
         /* 0x40F3DC: a stream: the loaded object decides the cell word */
-        void *const obj = Alloc(0x004128F0u, 0x48);
+        void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x48);
         const ObjectBase *const built = (obj != nullptr) ? static_cast<const ObjectBase *>(::new (obj) CStone(*static_cast<msvc6::IStream *>(stream))) : nullptr;
         if (BuildOverOf(built) != 0) {
             CObjectList::Instance().Delete(built->id);
@@ -259,7 +257,7 @@ void GroupC(CDecoObjects &self, int x, int y, int kind, int id, void *stream, in
     if (single == 0) {
         /* 0x40F281: the first object of the kind: a new one (id 0) is constructed, a loaded one is not built here */
         if (id == 0) {
-            void *const obj = Alloc(0x004128F0u, 0x48);
+            void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x48);
             if (obj != nullptr)
                 ::new (obj) CStone(x, y, 0x29, index, resultId);
         }
@@ -280,7 +278,7 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
     DecoRing &ring = self.Ring(kind);
     if (pooled != 1) {
         /* 0x40F5FE: one object; the stream decides between the constructor and the loader */
-        void *const obj = Alloc(0x00411D70u, 0x50);
+        void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
         if (stream == nullptr) {
             if (obj != nullptr)
                 ::new (obj) CPlant(x, y, kind, resultId, typeCode, 0);
@@ -294,7 +292,7 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         ring.capacity = KindCapacity(kind, 3);
     if (ring.used < ring.capacity) {
         /* 0x40F51B: the ring has room; the id is appended (tail D: no level byte) */
-        void *const obj = Alloc(0x00411D70u, 0x50);
+        void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
         if (id == 0) {
             if (obj != nullptr)
                 ::new (obj) CPlant(x, y, kind, resultId, typeCode, 3);
@@ -312,7 +310,7 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         SetCellWord(x, y, static_cast<uint16_t>(ring.ids[ring.cursor]));
         return;
     }
-    void *const obj = Alloc(0x00411D70u, 0x50);
+    void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
     void *const built = (obj != nullptr) ? ::new (obj) CPlant(*static_cast<msvc6::IStream *>(stream)) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
 }
@@ -323,7 +321,7 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
     DecoRing &ring = self.Ring(kind);
     if (pooled != 1) {
         /* 0x40F890: one object; the stream decides between the constructor and the loader */
-        void *const obj = Alloc(0x004116E0u, 0x50);
+        void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock_4116E0, 0x50);
         if (stream == nullptr) {
             if (obj != nullptr)
                 ::new (obj) CMushroom(x, y, kind, resultId, 0);
@@ -337,7 +335,7 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         ring.capacity = KindCapacity(kind, 3);
     if (ring.used < ring.capacity) {
         /* 0x40F711: the ring has room */
-        void *const obj = Alloc(0x004116E0u, 0x50);
+        void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock_4116E0, 0x50);
         if (id == 0) {
             if (obj != nullptr)
                 ::new (obj) CMushroom(x, y, kind, resultId, 3);
@@ -354,7 +352,7 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         SetCellWord(x, y, static_cast<uint16_t>(ring.ids[ring.cursor]));
         return;
     }
-    void *const obj = Alloc(0x004116E0u, 0x50);
+    void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock_4116E0, 0x50);
     void *const built = (obj != nullptr) ? ::new (obj) CMushroom(*static_cast<msvc6::IStream *>(stream)) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
 }
@@ -362,7 +360,7 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
 /* group F, kind 216 (0x40F66C): one object, no ring */
 void GroupF(int x, int y, int kind, int id, void *stream, int resultId)
 {
-    void *const obj = Alloc(0x00412360u, 0x50);
+    void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
     if (id == 0) {
         if (obj != nullptr)
             ::new (obj) CShadowHerb(x, y, kind, resultId, 0);
@@ -374,7 +372,7 @@ void GroupF(int x, int y, int kind, int id, void *stream, int resultId)
 /* group G, kind 217 (0x40F8F9): one object, no ring; the 0x54-byte block */
 void GroupG(int x, int y, int kind, int id, void *stream, int resultId)
 {
-    void *const obj = Alloc(0x00410E90u, 0x54);
+    void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock_410E90, 0x54);
     if (id == 0) {
         if (obj != nullptr)
             ::new (obj) CHive(x, y, kind, resultId, 0);
@@ -392,7 +390,7 @@ void GroupDefault(CDecoObjects &self, int x, int y, int kind, int id, void *stre
         ring.capacity = KindCapacity(kind, 0);
     if (ring.used < ring.capacity) {
         /* 0x40F99E: the ring has room */
-        void *const obj = Alloc(0x0040DCD0u, 0x50);
+        void *const obj = Alloc(&S4R_CDecoObjects_AllocBlock, 0x50);
         if (id == 0) {
             if (obj != nullptr)
                 ::new (obj) CDecoObject(x, y, kind, resultId, ring.used, self.Record(kind).objectFlag);

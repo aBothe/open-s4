@@ -12,8 +12,7 @@
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 
 namespace {
-/* not rebuilt: 0x4CF370 (thiscall, returns al); the GUI refresh 0x5394C0 is RedrawDialog (rebuilt, called by address) */
-using RefreshGuiFn = void (CC_CDECL *)(void);
+/* not rebuilt: 0x4CF370 (thiscall, returns al); the GUI refresh 0x5394C0 is RedrawDialog (called directly) */
 
 constexpr uint32_t kLoopbackAddress = 0x0100007F;
 constexpr int      kPlayerCount = 8, kNoValue = 6;
@@ -143,7 +142,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
 
     if (!refreshGui)
         return;
-    reinterpret_cast<RefreshGuiFn>(0x005394C0u)();
+    S4R_CStateLobbyGameSettings_RedrawDialog(); /* 0x5394C0 */
     if (::engine::IGfxEngine::Current()->GetCursorShape() == engine::CursorShape::Hourglass && summary.m_05c != 0) {
         const int local = ::game::CGameSettings::FindLocalPlayerIndex();
         if (::game::CGameSettings::Current()->m_1ac[local] == 0)

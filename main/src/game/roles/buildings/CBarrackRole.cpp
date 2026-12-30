@@ -32,6 +32,7 @@
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/CSettler.hpp"
 
 /* game globals and original functions */
 #define BARRACK_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
@@ -370,12 +371,6 @@ void StepPileCall(game::simulation::ObjectBase *pile, int32_t id, int32_t amount
     static_cast<game::simulation::CPile *>(static_cast<void *>(pile))->AddEntry(id, amount, flag);
 }
 
-/* 0x454770 and 0x454780 (thiscall, no arguments; ret 0): the settler's calls with the flag 3 and 4 */
-void StepSettlerCall(game::simulation::ObjectBase *settler, uintptr_t address)
-{
-    ((void(CC_THISCALL *)(void *))address)(settler);
-}
-
 /* the byte of the sector (game::ecosector::CEcoSector::bytes358 at +0x358, indexed by the slot; signed) */
 int8_t &StepSectorByte(void *sector, int32_t slot)
 {
@@ -519,11 +514,11 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     if (entries[bestIndex].gold > 0)
         StepPileCall(pileE, id, entries[bestIndex].gold, 3);
     else
-        StepSettlerCall(settler, 0x00454770u);
+        S4R_CSettler_ForwardToRoleWithArgument3(static_cast<game::simulation::CSettler *>(settler));
     if (entries[bestIndex].goodB != 0)
         StepPileCall(game::simulation::CObjectList::Instance()[goodBId], id, 1, 4);
     else
-        StepSettlerCall(settler, 0x00454780u);
+        S4R_CSettler_ForwardToRoleWithArgument4(static_cast<game::simulation::CSettler *>(settler));
     /* 0x454700 (thiscall, ret 4), rebuilt as ObjectBase::GiveOwnIdTo */
     settler->GiveOwnIdTo(static_cast<uint32_t>(obj->id));
     /* 0x49A8A0 (thiscall, ret 8), rebuilt as CEcoSector::MoveToSlot */

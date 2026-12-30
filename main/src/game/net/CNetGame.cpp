@@ -119,7 +119,6 @@ void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
  *   0x5754C0  THISCALL (1 arg): the netgame.ini reader, 0x1A2C-byte frame with the module file name
  *   CMessageStacks::Construct (0x57DCF0) is rebuilt in CMessageStacks.cpp; CGameHost::SendMessagePairA (0x574680) and
  *   SendMessagePairB (0x5795E0) are rebuilt in CGameHost.cpp; Start calls them */
-#define CGameHost_LoadIni_Original   ((void (CC_THISCALL *)(void *, const char *))0x005754C0u)
 
 /* 0x57C730 - NetGame::Start: the host is made on first use, then the session is set up from the arguments.
  * Its C++ exception frame (the original's cleanup) is not reproduced: the helpers do not throw in these paths. */
@@ -135,7 +134,7 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int messa
         return false;
 
     if (iniName) {
-        CGameHost_LoadIni_Original(host, iniName);
+        S4R_CGameHost_LoadIni(reinterpret_cast<game::net::CGameHost *>(host), iniName); /* 0x5754C0 */
         self->isHost = game::CGameSettings::Current()->isHost; /* the settings' flag, set by the INI reader */
         return true;
     }

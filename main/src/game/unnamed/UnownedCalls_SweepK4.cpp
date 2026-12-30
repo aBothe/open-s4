@@ -8,6 +8,9 @@
 #include "engine/IGfxEngine.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/unnamed/UnownedCalls_SweepK4.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
+#include "CInputProcessor.hpp"
+#include "game/roles/settlers/CPriestRole.hpp"
 
 namespace {
 
@@ -42,7 +45,7 @@ void CC_STDCALL S4R_UnownedCalls_CleanupFieldObject58(void *object, uint32_t unu
     if (object != nullptr)
     {
         void *fieldObject = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(object) + 0x58);
-        reinterpret_cast<FieldCleanupFn>(0x00441D30u)(fieldObject);
+        reinterpret_cast<FieldCleanupFn>(&S4R_CTradingBuildingRole_RefreshTradePiles)(fieldObject);
     }
     S4R_NO_TAIL_JUMP();
 }
@@ -53,7 +56,7 @@ bool CC_STDCALL S4R_UnownedCalls_KindEntryIsTwentyAt4(void *object)
 {
     uint32_t kindIndex = static_cast<uint32_t>(*(reinterpret_cast<uint8_t *>(object) + 0x20)) >> 4;
     void *const *kindTable = KindEntryTable();
-    void *entry = reinterpret_cast<KindLookupFn>(0x004B1BF0u)(kindTable[kindIndex], object);
+    void *entry = reinterpret_cast<KindLookupFn>(reinterpret_cast<void *>(&S4R_NodeLookup4B1BF0))(kindTable[kindIndex], object);
     uint32_t wordAtFour = *(reinterpret_cast<uint32_t *>(entry) + 1);
     bool isTwenty = (wordAtFour == 0x20u);
     S4R_NO_TAIL_JUMP();
@@ -64,7 +67,7 @@ bool CC_STDCALL S4R_UnownedCalls_KindEntryIsTwentyAt4(void *object)
 uint32_t CC_CDECL S4R_UnownedCalls_ClampedTableValue(uint32_t index, uint32_t second)
 {
     uint32_t tableValue = static_cast<uint32_t>(::game::CPlayerManager::Info(static_cast<int>(index)).race);
-    uint32_t result = reinterpret_cast<ClampFn>(0x004B6D30u)(tableValue, second);
+    uint32_t result = reinterpret_cast<ClampFn>(&S4R_CPriestRole_Threshold)(tableValue, second);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -76,7 +79,7 @@ uint32_t *CC_CDECL S4R_UnownedCalls_TableValuePair(uint32_t index, uint32_t *fir
     uint32_t count = static_cast<uint32_t>(game::CPlayerManager::NumPlayers());
     if (index - 1u < count)
         selected = static_cast<uint32_t>(::game::CPlayerManager::Info(static_cast<int>(index)).race);
-    uint32_t *result = reinterpret_cast<TablePairFn>(0x004B73E0u)(selected, firstOut, secondOut);
+    uint32_t *result = reinterpret_cast<TablePairFn>(&S4R_PriestSpellCast_GetConvertGoods)(selected, firstOut, secondOut);
     S4R_NO_TAIL_JUMP();
     return result;
 }

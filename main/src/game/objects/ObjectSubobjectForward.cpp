@@ -6,14 +6,22 @@
 #include "game/objects/ObjectSubobjectForward.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/info/SideBarRecordFill41E0B0.hpp"
+#include "game/info/SideBarRecordFill436E20.hpp"
+#include "game/info/SideBarRecordFill436FF0.hpp"
+#include "game/roles/buildings/CTradingBuildingRole_SendSideBarInfo.hpp"
+#include "game/roles/buildings/CTradingBuildingRole_FillSideBarRecord0D.hpp"
+#include "game/roles/buildings/CStorageBuildingRole.hpp"
 
 namespace {
 
-uint32_t ForwardToSubobject(uint32_t target, uint32_t a, uint32_t b, uint32_t id)
+/* the type the targets are called through: the eax they leave is the forwarder's result */
+using ForwardFn = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t);
+
+uint32_t ForwardToSubobject(ForwardFn target, uint32_t a, uint32_t b, uint32_t id)
 {
     const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[id]));
     const uint32_t sub = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(object) + 0x58u);
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))static_cast<uintptr_t>(target))(
+    return target(
         reinterpret_cast<void *>(static_cast<uintptr_t>(sub)), a, b);
 }
 
@@ -28,35 +36,40 @@ uint32_t CC_CDECL S4R_ObjectForward4268D0(uint32_t a, uint32_t b, uint32_t id)
 
 uint32_t CC_CDECL S4R_ObjectForward4268F0(uint32_t a, uint32_t b, uint32_t id)
 {
-    const uint32_t result = ForwardToSubobject(0x00436E20u, a, b, id);
+    const uint32_t result = ForwardToSubobject(reinterpret_cast<ForwardFn>(reinterpret_cast<void *>(&S4R_SideBarRecordFill_436E20)), /* 0x436E20 */
+        a, b, id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_CDECL S4R_ObjectForward426910(uint32_t a, uint32_t b, uint32_t id)
 {
-    const uint32_t result = ForwardToSubobject(0x00436FF0u, a, b, id);
+    const uint32_t result = ForwardToSubobject(reinterpret_cast<ForwardFn>(reinterpret_cast<void *>(&S4R_SideBarRecordFill_436FF0)), /* 0x436FF0 */
+        a, b, id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_CDECL S4R_ObjectForward426930(uint32_t a, uint32_t b, uint32_t id)
 {
-    const uint32_t result = ForwardToSubobject(0x0043D720u, a, b, id);
+    const uint32_t result = ForwardToSubobject(reinterpret_cast<ForwardFn>(reinterpret_cast<void *>(&game::roles::buildings::S4R_CTradingBuildingRole_SendSideBarInfo)), /* 0x43D720 */
+        a, b, id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_CDECL S4R_ObjectForward426950(uint32_t a, uint32_t b, uint32_t id)
 {
-    const uint32_t result = ForwardToSubobject(0x0043D5E0u, a, b, id);
+    const uint32_t result = ForwardToSubobject(reinterpret_cast<ForwardFn>(reinterpret_cast<void *>(&S4R_CTradingBuildingRole_FillSideBarRecord0D)), /* 0x43D5E0 */
+        a, b, id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_CDECL S4R_ObjectForward426970(uint32_t a, uint32_t b, uint32_t id)
 {
-    const uint32_t result = ForwardToSubobject(0x0043A630u, a, b, id);
+    const uint32_t result = ForwardToSubobject(reinterpret_cast<ForwardFn>(reinterpret_cast<void *>(&S4R_CStorageBuildingRole_SendSideBarInfo)), /* 0x43A630 */
+        a, b, id);
     S4R_NO_TAIL_JUMP();
     return result;
 }

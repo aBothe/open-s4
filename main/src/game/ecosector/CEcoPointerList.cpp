@@ -218,7 +218,7 @@ uint8_t CEcoPointerList::AddSite(uint32_t kind, uint32_t x, uint32_t y, CEcoSite
         index = static_cast<int32_t>(Size()) - 1;
     }
 
-    reinterpret_cast<NodeAddSitesFn>(0x004FDB80u)(reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(node)), x, y, candidates);
+    S4R_CEcoTreeNode_AddSiteCandidates(reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(node)), x, y, candidates);
     return static_cast<uint8_t>(index);
 }
 

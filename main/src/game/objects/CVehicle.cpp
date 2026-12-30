@@ -44,6 +44,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/movement/ship/CShipSearch.hpp"
 #include "UnwindGuard.hpp"
+#include "msvc6/MsvcListHead.hpp"
 
 using game::BuildingKind;
 
@@ -62,8 +63,6 @@ namespace game::simulation {
 #define VEHICLE_EVENT_SEND_SLOT 4
 /* the CVehicle vtable, the list erase (ecx = list, two stack arguments: the out iterator and the node; ret 8), the
    MovingEntity base destructor (0x479CD0) and the layout of the list and buffer fields of the destructor */
-#define VEHICLE_LIST_ERASE_ADDR     0x00420500u
-#define VEHICLE_BASE_DESTRUCT_ADDR  0x00479CD0u
 /* the health getter's virtual slot (0x28 / 4) */
 #define VEHICLE_GET_HEALTH_SLOT 10
 /* the table of the eight health frames of a vehicle (dwords; 0x51 .. 0x58 in the game) */
@@ -111,9 +110,8 @@ int CVehicle::HealthFrame()
 }
 
 /* 0x46A020: the motion of the vehicle by the clock. See CVehicle.hpp for the fields. */
-/* the helpers (thiscall; not rebuilt): 0x46A160 gets the time and returns the part of it that moves (eax); 0x479FF0
+/* the helpers (thiscall): 0x46A160 gets the time and returns the part of it that moves (eax); 0x479FF0
    gets the distance of the step */
-#define VEHICLE_HELPER_46A160 0x0046A160u
 
 void CVehicle::AdvanceMotion()
 {
@@ -124,7 +122,7 @@ void CVehicle::AdvanceMotion()
     }
     lastStepTick = clock;
     if (turnDistance != 0) {
-        delta = ((unsigned(CC_THISCALL *)(void *, uint32_t))(uintptr_t)VEHICLE_HELPER_46A160)(this, delta);
+        delta = reinterpret_cast<unsigned(CC_THISCALL *)(void *, uint32_t)>(&S4R_CVehicle_AdvanceTurn)(this, delta) /* 0x46A160 */;
         if (delta == 0) {
             return;
         }
@@ -168,7 +166,7 @@ void game::simulation::CVehicle::DestroyBase()
     while (node != sentinel) {
         void **next = (void **)node[0];
         void *out = nullptr;
-        ((void (CC_THISCALL *)(void *, void **, void **))(uintptr_t)VEHICLE_LIST_ERASE_ADDR)(&idList, (void **)&out, node);
+        reinterpret_cast<void (CC_THISCALL *)(void *, void **, void **)>(&msvc6::S4R_MsvcListHead_Erase)(&idList, (void **)&out, node);
         node = next;
     }
 
@@ -181,7 +179,7 @@ void game::simulation::CVehicle::DestroyBase()
     tasks.last = nullptr;
     tasks.end = nullptr;
 
-    ((void (CC_THISCALL *)(void *))(uintptr_t)VEHICLE_BASE_DESTRUCT_ADDR)(this);
+    reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_MovingEntity_Destruct)(this); /* 0x479CD0 */
 }
 
 /* 0x46AA80 (see CVehicle.hpp): the word at +0x6E, zero-extended */

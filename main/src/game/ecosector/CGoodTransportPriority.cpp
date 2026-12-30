@@ -12,6 +12,7 @@
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ecosector/TransportPriorityVars.hpp"
 #include "msvc6_msvcp.h"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::ecosector {
 
@@ -262,15 +263,14 @@ void CGoodTransportPriority::ChangePriority(Good good, int change)
 using game::ecosector::CGoodTransportPriority;
 
 /* 0x408740 (thiscall, one stack argument: the stream): the base record, the stamp of the object through its virtual
-   StampValue; not rebuilt */
-#define CGOODTRANSPORTPRIORITY_WRITE_STAMP_ADDR 0x00408740u
+   StampValue */
 
 /* 0x4A5700 (thiscall, ret 4; vtable slot 1): the base record (0x408740), then ' ' 1 ' ', ' ' ready ' ' (the bool, its
    low byte), ' ' count ' ' (int), ' ' 2 ' ', ' ' 43 ' ' (the goods, unsigned), and for each good ' ' priority ' '
    (uint16) */
 void CGoodTransportPriority::Save(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)CGOODTRANSPORTPRIORITY_WRITE_STAMP_ADDR)(this, &stream);
+    S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(this), &stream); /* 0x408740 */
 
     stream << ' ' << 1u << ' ';
     stream << ' ';

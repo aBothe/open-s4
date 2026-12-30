@@ -75,6 +75,7 @@
 #include "msvc6_msvcp.h"
 #include "CS4InvalidMapException.hpp"
 #include "thrown/CBBFileException.hpp"
+#include "game/simulation/OwnerTables.hpp"
 
 using msvc6::CatchAllFrame;
 using msvc6::MsvcString;
@@ -226,7 +227,7 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
  * international trader chunk is ignored (catch (...)); a file exception or an invalid map makes the result false.
  * ------------------------------------------------------------------------- */
 namespace {
-/* the loaders of managers that are not rebuilt (thiscall, the file; ret 4) */
+/* the loaders of two managers (thiscall, the file; ret 4) */
 using LoadMapObjectsFn = void (CC_THISCALL *)(game::simulation::CMapObjectMgr *, io::CMapFile *);
 using LoadVehiclesFn = void (CC_THISCALL *)(util::BlockPool *, io::CMapFile *);
 }
@@ -289,7 +290,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     BBSupportTracePrintF(1, "\tLoad LoadMap\t\tok");
     S4R_CEcoSectorManager_Load(&game::ecosector::CEcoSectorManager::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad EsMgr\t\tok");
-    reinterpret_cast<LoadMapObjectsFn>(0x00475A50u)(game::simulation::CMapObjectMgr::Current(), f);
+    reinterpret_cast<LoadMapObjectsFn>(&S4R_CMapObjectMgr_Load)(game::simulation::CMapObjectMgr::Current(), f);
     BBSupportTracePrintF(1, "\tLoad MapObjectMgr\t\tok");
     game::simulation::CPileManager::Instance()->Load(*f);
     BBSupportTracePrintF(1, "\tLoad PileMgr\t\tok");
@@ -303,7 +304,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     BBSupportTracePrintF(1, "\tLoad BuildingMrg\t\tok");
     game::simulation::CSettlers::Instance().Load(*f);
     BBSupportTracePrintF(1, "\tLoad SettlerMgr\t\tok");
-    reinterpret_cast<LoadVehiclesFn>(0x0046B990u)(&util::BlockPool::Instance(), f);
+    reinterpret_cast<LoadVehiclesFn>(&S4R_OwnerTables_LoadVehicles)(&util::BlockPool::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad VehicleMgr\t\tok");
     S4R_FlyingEntityBuckets_Load(&game::simulation::FlyingEntityBuckets::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad FlyingMgr\t\tok");

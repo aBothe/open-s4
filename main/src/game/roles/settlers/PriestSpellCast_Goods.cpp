@@ -54,11 +54,6 @@ namespace settlers {
 
 namespace {
 
-/* original member functions of building roles that are not rebuilt: CMineRole 0x435980 (thiscall, no argument; ret 0: fills
-   the mine's first pile up to eight) and CMilitaryBuildingRole 0x434860 (thiscall, one argument: the time; ret 4) */
-const uint32_t kMineFillPileAddress = 0x00435980u;
-const uint32_t kMilitaryShieldAddress = 0x00434860u;
-
 }
 
 int32_t PriestSpellCast::CreatePresents()
@@ -275,7 +270,7 @@ int32_t PriestSpellCast::FillMinePiles()
         game::simulation::CLogic::Current()->effects->PlaceResourceEntry(SPELL_EFFECT_MINE, 0x3B, building->pos.X(),
                                                                          building->pos.Y(), variant, 0, 0);
         using MineFillPileFn = void (CC_THISCALL *)(void *);
-        reinterpret_cast<MineFillPileFn>(kMineFillPileAddress)(mine);
+        reinterpret_cast<MineFillPileFn>(&S4R_CMineRole_FillFirstPile)(mine); /* 0x435980 */
         ++filled;
     }
     return filled;
@@ -301,7 +296,7 @@ int32_t PriestSpellCast::ShieldMilitaryBuildings()
         game::simulation::CLogic::Current()->effects->PlaceResourceEntry(SPELL_EFFECT_SHIELD, 0x62, building->pos.X(),
                                                                          building->pos.Y(), 5, 0, 1);
         using MilitaryShieldFn = void (CC_THISCALL *)(void *, int32_t);
-        reinterpret_cast<MilitaryShieldFn>(kMilitaryShieldAddress)(military, time);
+        reinterpret_cast<MilitaryShieldFn>(&S4R_CMilitaryBuildingRole_StartShield)(military, time); /* 0x434860 */
         if (++shielded >= amount)
             break;
     }

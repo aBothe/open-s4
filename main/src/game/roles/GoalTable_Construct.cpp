@@ -12,6 +12,7 @@
    The records and the list calls are the original's: see game/tasks/CEntityTask.hpp and GoalTableConstruct.hpp. */
 #include "s4.h"
 #include "game/roles/GoalTableConstruct.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game::roles {
 
@@ -95,7 +96,7 @@ GoalTable *ConstructGoalTable(GoalTable *self)
     /* 2. table A: kind outer, word 1..66 inner (the kind-0 cell of a word is the shared one) */
     for (uint32_t kind = 0; kind < static_cast<uint32_t>(GoalTable::kRows); ++kind) {
         for (uint32_t index = 1; index < kTableAEnd; ++index) {
-            const uint32_t lookup = reinterpret_cast<goal_table_raw::GfxLookupFn>(0x00585FC0u)(gfx, kind, index);
+            const uint32_t lookup = reinterpret_cast<goal_table_raw::GfxLookupFn>(&S4R_GfxSettlerFirstJob)(gfx, kind, index);
             uint32_t *row0 = GoalTableCell(self, 0, index);
             uint32_t *target = GoalTableCell(self, kind, index);
             if (lookup != 0 && *row0 == 0) {
@@ -103,7 +104,7 @@ GoalTable *ConstructGoalTable(GoalTable *self)
                 *target = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(list));
                 if (list != nullptr) {
                     GoalTableEraseAll(list);
-                    const uint8_t lookupByte = reinterpret_cast<goal_table_raw::GfxByteFn>(0x00585FA0u)(gfx, kind, lookup, kGfxByteThird);
+                    const uint8_t lookupByte = reinterpret_cast<goal_table_raw::GfxByteFn>(reinterpret_cast<void *>(&S4R_GfxSettlerFrames))(gfx, kind, lookup, kGfxByteThird);
                     const game::tasks::CEntityTask record = MakeTableARecord(lookupByte, lookup);
                     GoalTableInsertRecord(list, &record);
                 }
@@ -116,7 +117,7 @@ GoalTable *ConstructGoalTable(GoalTable *self)
     /* 3. table B: word index 1..65 outer, kind inner (the kind-0 cell at word 66 + index is the one tested) */
     for (uint32_t index = 1; index < kTableBEnd; ++index) {
         for (uint32_t kind = 0; kind < static_cast<uint32_t>(GoalTable::kRows); ++kind) {
-            const uint32_t lookup = reinterpret_cast<goal_table_raw::GfxLookupFn>(0x00585FC0u)(gfx, kind, index);
+            const uint32_t lookup = reinterpret_cast<goal_table_raw::GfxLookupFn>(&S4R_GfxSettlerFirstJob)(gfx, kind, index);
             uint32_t *row0 = GoalTableCell(self, 0, kTableBWordBase + index);
             uint32_t *target = GoalTableCell(self, kind, kTableBWordBase + index);
             if (lookup != 0 && *row0 == 0) {
@@ -124,7 +125,7 @@ GoalTable *ConstructGoalTable(GoalTable *self)
                 *target = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(list));
                 if (list != nullptr) {
                     GoalTableEraseAll(list);
-                    const uint8_t lookupByte = reinterpret_cast<goal_table_raw::GfxByteFn>(0x00585FA0u)(gfx, kind, lookup, kGfxByteThird);
+                    const uint8_t lookupByte = reinterpret_cast<goal_table_raw::GfxByteFn>(reinterpret_cast<void *>(&S4R_GfxSettlerFrames))(gfx, kind, lookup, kGfxByteThird);
                     const game::tasks::CEntityTask first = MakeTableBRecordFirst(lookupByte, lookup);
                     GoalTableInsertRecord(list, &first);
                     const game::tasks::CEntityTask second = MakeTableBRecordSecond(lookupByte, lookup);

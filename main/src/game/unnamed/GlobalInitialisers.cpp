@@ -4,6 +4,7 @@
 #include "msvc6.h"
 #include "game/CTextScroller.hpp"
 #include "game/unnamed/GlobalInitialisers.hpp"
+#include "game/CErrorMessages.hpp"
 
 namespace {
 
@@ -41,8 +42,7 @@ int32_t CC_CDECL S4R_NegativeOnePair_4F0830(void)
 /* 0x581BE0 (cdecl, no arguments; ret 0): the thiscall 0x4E3A20 takes one argument and pops it (ret 4) */
 void CC_CDECL S4R_NoCdFndInit_581BE0(void)
 {
-    using CdCheckFunction = void(CC_THISCALL *)(void *self, const char *name);
-    reinterpret_cast<CdCheckFunction>(0x004E3A20u)(reinterpret_cast<void *>(0x00A325ACu), "F_NO_CD_FND");
+    S4R_CErrorMessages_FindCode(reinterpret_cast<uint32_t *>(0x00A325ACu), "F_NO_CD_FND"); /* 0x4E3A20 */
     S4R_NO_TAIL_JUMP();
 }
 

@@ -106,7 +106,7 @@ public:
     /* 0x46A020 (thiscall, no arguments; ret 0): advances the vehicle's motion by the time since the last call (the clock is
        the dword at +0x20 of the object at 0xA32A04, kept at +0x2C of the vehicle). Only the kinds 6, 16 and 17 (the byte at
        +0x67) move: kind 16 keeps the remainder of its step counter at +0x24; kinds 6 and 17 step the position through
-       0x479FF0, after the move 0x46A160 (both not rebuilt) has run for a vehicle whose byte at +0x65 is set. The move of
+       0x479FF0, after the move 0x46A160 has run for a vehicle whose byte at +0x65 is set. The move of
        kinds 6 and 17 depends on the flag 0x40000 of the state dword at +0x14. */
     void AdvanceMotion();
 
@@ -131,9 +131,9 @@ public:
     void CallMoveByWalkResult(uint32_t walkResult) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 54))(this, walkResult); }
 
     /* 0x469250 (thiscall, no arguments; ret 0): the base destructor body of the vehicles (CVehicle vtable 0x5CA9AC). It
-       sets the vtable, erases every node of the list at +0x98 (the erase 0x420500 per node, not rebuilt; the sentinel at
+       sets the vtable, erases every node of the list at +0x98 (the erase 0x420500 per node; the sentinel at
        +0x9C, the size at +0xA0), frees the sentinel and the buffer at +0x8C (the free 0x5AFEF6), clears +0x8C..+0x96, and
-       then runs the MovingEntity base destructor (0x479CD0, not rebuilt). The original's SEH frame is left out: nothing in
+       then runs the MovingEntity base destructor (0x479CD0). The original's SEH frame is left out: nothing in
        the body throws. */
     void DestroyBase();
     /* 0x468F60 (thiscall, seven stack arguments; ret 0x1C; returns this): the base constructor of a new vehicle (CShip, CWheeler).

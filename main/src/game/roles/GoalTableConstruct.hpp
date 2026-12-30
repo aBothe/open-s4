@@ -3,8 +3,8 @@
    in GoalTable_LoadJobInfo.cpp (GameData\JobInfo.xml) and GoalTable_LoadJobSoundList.cpp (GameData\jobSoundList.xml).
 
    The table: entries[kind][word] (kind < GoalTable::kRows, word < GoalTable::kColumns) are dwords of the object, each a pointer to
-   a list object (0xC bytes: allocator byte, head pointer at +4, size at +8) of CEntityTask records. Callees that are not
-   rebuilt are called by address through the typedefs below; their argument order and cleanup follow the disassembly. */
+   a list object (0xC bytes: allocator byte, head pointer at +4, size at +8) of CEntityTask records. Some callees are called
+   through the typedefs below; their argument order and cleanup follow the disassembly. */
 #ifndef S4R_GOALTABLECONSTRUCT_HPP
 #define S4R_GOALTABLECONSTRUCT_HPP
 
@@ -16,17 +16,21 @@
 #include "game/tasks/CEntityTask.hpp"
 #include "resources/CGfxManager.hpp"
 #include "config/CConfigManager.hpp"
+#include "game/names/CNameValueMap.hpp"
+#include "msvc6/MsvcListNode.hpp"
+#include "UnownedFunctions_Sweep3.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 namespace game::roles {
 
-/* the callees of the constructor that are not rebuilt; called by address */
+/* the types the constructor calls some of its callees through (the original's conventions) */
 namespace goal_table_raw {
 /* 0x00585FC0 (thiscall, the GfxManager in ecx, two stack arguments: the kind, the index; ret 8): the lookup of a settler job */
 using GfxLookupFn = uint32_t(CC_THISCALL *)(void *gfx, uint32_t kind, uint32_t index);
 /* 0x00585FA0 (thiscall, three stack arguments: the kind, the lookup value, the third value; ret 0xC): returns a byte (al) */
 using GfxByteFn = uint8_t(CC_THISCALL *)(void *gfx, uint32_t kind, uint32_t value, uint32_t third);
-/* 0x004474D0 (thiscall, two stack arguments, both 0 here; ret 8): allocates a 0x20-byte list head and returns it (eax) */
-using ListNewFn = void *(CC_THISCALL *)(void *unused, uint32_t first, uint32_t second);
+/* 0x004474D0 (two stack arguments, both 0 here; ret 8; ecx is not read): allocates a 0x20-byte list head and returns it (eax) */
+using ListNewFn = void *(CC_STDCALL *)(uint32_t first, uint32_t second);
 /* 0x00474340 (thiscall, one stack argument: the out dword; ret 4): *out = the first node (head->next), returns out */
 using ListBeginFn = uint32_t *(CC_THISCALL *)(void *list, uint32_t *out);
 /* 0x00447470 (thiscall, three stack arguments: the out iterator, the position, the record; ret 0xC): inserts a copy of the record */
@@ -80,7 +84,7 @@ inline const char *GoalTableChildText(AdvXmlDocument *document, const AdvXmlElem
 /* the value of a name in the anim list names (0x005994E0 and its vfunc slot 8 at 0x20); -1 when the name is not one of them */
 inline int32_t GoalTableAnimValue(const char *text)
 {
-    void *defines = reinterpret_cast<goal_table_raw::AnimDefinesFn>(0x005994E0u)();
+    void *defines = reinterpret_cast<goal_table_raw::AnimDefinesFn>(&S4R_GetConfig)() /* 0x5994E0 */;
     return static_cast<config::CConfigManager *>(defines)->CallLookupValue(text);
 }
 
@@ -89,7 +93,7 @@ inline int32_t GoalTableNameValue(void *map, const char *text)
 {
     msvc6::MsvcString name;
     name.Init(text);
-    const int32_t value = reinterpret_cast<goal_table_raw::NameValueFn>(0x00496220u)(map, &name);
+    const int32_t value = reinterpret_cast<goal_table_raw::NameValueFn>(&::game::names::S4R_CNameValueMap_ValueByName)(map, &name) /* 0x496220 */;
     name.Free();
     return value;
 }
@@ -103,7 +107,7 @@ inline void *GoalTableNewList()
         return nullptr;
     }
     list[0] = 0;
-    *reinterpret_cast<void **>(list + 4) = reinterpret_cast<goal_table_raw::ListNewFn>(0x004474D0u)(list, 0u, 0u);
+    *reinterpret_cast<void **>(list + 4) = reinterpret_cast<goal_table_raw::ListNewFn>(reinterpret_cast<void *>(&msvc6::S4R_MsvcListNode_Construct))(0u, 0u);
     *reinterpret_cast<uint32_t *>(list + 8) = 0;
     return list;
 }
@@ -114,10 +118,10 @@ inline void *GoalTableNewList()
 inline void GoalTableEraseAll(void *list)
 {
     uint32_t firstNode = 0;
-    reinterpret_cast<goal_table_raw::ListBeginFn>(0x00474340u)(list, &firstNode);
+    reinterpret_cast<goal_table_raw::ListBeginFn>(&S4R_CopyWordThroughFieldPointer_474340)(list, &firstNode);
     const uint32_t head = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(list) + 4);
     uint32_t out[2] = {0, 0};
-    reinterpret_cast<goal_table_raw::ListEraseFn>(0x004598A0u)(list, out, firstNode, head);
+    reinterpret_cast<goal_table_raw::ListEraseFn>(reinterpret_cast<void *>(&S4R_EntityTaskList_EraseRange))(list, out, firstNode, head);
 }
 
 /* inserts a copy of the record at the end of the list (0x447470 with the list's head as the position) */
@@ -125,7 +129,7 @@ inline void GoalTableInsertRecord(void *list, const game::tasks::CEntityTask *re
 {
     const uint32_t head = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(list) + 4);
     uint32_t out[2] = {0, 0};
-    reinterpret_cast<goal_table_raw::ListInsertFn>(0x00447470u)(list, out, head, record);
+    reinterpret_cast<goal_table_raw::ListInsertFn>(reinterpret_cast<void *>(&S4R_EntityTaskList_Insert))(list, out, head, record);
 }
 
 } /* namespace game::roles */

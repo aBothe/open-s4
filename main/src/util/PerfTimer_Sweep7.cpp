@@ -5,14 +5,18 @@
  * @details
  *   0x59B030 keeps the frequency setup (0x59AEC0, through its hook) and then calls Reset; it returns this (eax).
  *   The two reports are written as inline asm: each is the original listing, copied line by line into a naked function, so
- *   the x87 steps and their 80-bit intermediates are the original's. The direct calls are made through eax (`mov eax, addr`
- *   then `call eax`), because an absolute call is not a PC-relative fixup in a DLL. The QueryPerformanceCounter and
+ *   the x87 steps and their 80-bit intermediates are the original's. The direct calls are made through eax (`mov eax, target`
+ *   then `call eax`). The QueryPerformanceCounter and
  *   _snprintf calls go through the game's import table as in the original. Both reports are display only (the frame
  *   statistics), and the buffers (0xA32B80, 0xA32BC8) are the original's.
  */
 
 #include "msvc6.h"
 #include "util/PerfTimer.hpp"
+
+/* 0x59B0D0, the callee of the two reports */
+extern "C" __attribute__((used)) const void *const s4r_target_59B0D0 __asm__("s4r_target_59B0D0") =
+    reinterpret_cast<const void *>(&S4R_PerfTimer_AverageLapMs);
 
 namespace util {
 
@@ -143,7 +147,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::Perf
         "fstp qword ptr [esp + 8]\n\t"
         "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp]\n\t"
-        "mov eax, 0x59B0D0\n\t"
+        "mov eax, dword ptr [s4r_target_59B0D0]\n\t"
         "call eax\n\t"
         "mov ecx, dword ptr [esi + 0xa0]\n\t"
         "sub esp, 8\n\t"
@@ -449,7 +453,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "fstp qword ptr [esp + 8]\n\t"
         "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp]\n\t"
-        "mov eax, 0x59B0D0\n\t"
+        "mov eax, dword ptr [s4r_target_59B0D0]\n\t"
         "call eax\n\t"
         "mov edx, dword ptr [esi + 0xa0]\n\t"
         "sub esp, 8\n\t"

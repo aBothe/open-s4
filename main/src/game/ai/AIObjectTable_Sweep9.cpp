@@ -6,6 +6,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/AIObjectTable_Sweep9.hpp"
+#include "game/objects/CBuilding.hpp"
 
 namespace game::ai {
 
@@ -60,7 +61,7 @@ bool ReplaceIdWithBuildingWord2A(int32_t *idPointer, uint32_t *result)
         object = nullptr;
     const uint32_t word = *reinterpret_cast<const uint16_t *>(reinterpret_cast<uintptr_t>(object) + 0x2A);
     *idPointer = static_cast<int32_t>(word);
-    *result = ((uint32_t(CC_THISCALL *)(void *))0x00420290u)(object);
+    *result = static_cast<uint32_t>(S4R_CBuilding_CellOfPoint4C(reinterpret_cast<game::simulation::CBuilding *>(object)));
     return true;
 }
 

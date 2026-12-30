@@ -42,6 +42,7 @@
 #include "game/simulation/CSettlers.hpp"
 #include "game/simulation/KindHeadTable.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/UnownedFunctions_Sweep2.hpp"
 
 #define lua_getparam   lua::Lua2C
 #define lua_tonumber   lua::GetNumber
@@ -146,7 +147,7 @@ int Callee424940(int x, int y, int player, int kind, int p5, int p6)
 /* 0x43CD00 (thiscall on the data pointer of an object; not named yet) */
 int Callee43CD00(void *data)
 {
-    return ((Callee43CD00Fn)0x0043CD00u)(data);
+    return ((Callee43CD00Fn)&S4R_Unowned_ReadWordAt17C_43CD00)(data) /* 0x43CD00 */;
 }
 
 /* the building lists object at 0x6E4F80 */
