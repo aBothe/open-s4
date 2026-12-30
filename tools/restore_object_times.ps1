@@ -12,7 +12,8 @@ $root = (Get-Location).Path
 $stampPath = Join-Path $root "build\main\obj\commit.txt"
 if (-not [IO.File]::Exists($stampPath)) { Write-Host "no cached objects"; exit 0 }
 $commit = [IO.File]::ReadAllText($stampPath).Trim()
-cmd /c "git cat-file -e $commit^{commit} 2>nul"
+# not through cmd /c: cmd takes the ^ as its escape character
+git rev-parse -q --verify "$commit^{commit}" | Out-Null
 if ($LASTEXITCODE -ne 0) { Write-Host "cached objects are from the unknown commit $commit"; exit 0 }
 # Both sides of a rename are listed; a deleted file makes its objects stale by being missing.
 $changed = @(git diff --name-only --no-renames $commit HEAD -- main dependencies)

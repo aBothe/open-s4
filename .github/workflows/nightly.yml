@@ -120,6 +120,14 @@ jobs:
           SHA: ${{ steps.check.outputs.head }}
         run: |
           set -e
+          # GitHub refuses (HTTP 403) to tag a commit whose workflow files differ from main's: the job's token cannot
+          # have the "workflows" permission. That happens when a workflow change is pushed during the build. Checked
+          # before the old nightly is deleted, so that it stays.
+          git fetch --no-tags origin "${GITHUB_REF_NAME}"
+          if ! git diff --quiet "$SHA" FETCH_HEAD -- .github/workflows; then
+            echo "::error::A workflow file changed on ${GITHUB_REF_NAME} during the build. Run the workflow again."
+            exit 1
+          fi
           date=$(date -u +%Y-%m-%d)
           # replace the old nightly (its tag is removed with it), then create it at the built commit
           gh release delete nightly --cleanup-tag --yes 2>/dev/null || true
