@@ -9,14 +9,5 @@
  "source literals": 234,
  "msvcrt imports": 70,
  "msvcp60 imports": 109,
- "unhooked calls": 0,
- "allow BB_Support.dll: thunk or stub": 5,
- "allow BB_Support.dll: game code not rebuilt yet": 4,
- "allow BB_Support.dll: import thunk": 4,
- "allow BB_Support.dll: C runtime": 2,
- "allow EconomyAI.dll: game code not rebuilt yet": 37,
- "allow EconomyAI.dll: thunk or stub": 7,
- "allow EconomyAI.dll: import thunk": 6,
- "allow EconomyAI.dll: C runtime": 4,
- "allow list total": 69
+ "unhooked calls": 0
 }

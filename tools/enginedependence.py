@@ -114,8 +114,7 @@ def main():
         rows = re.compile(r"\{\s*(0x1[0-9A-Fa-f]{7})[uU]?\s*,\s*\{[^}]*\}")
         hooked_rows.update(int(a, 16) for a in rows.findall(code))
         code = rows.sub("", code)
-        if name != "ExeWipe.cpp" and not name.startswith("DllStarts"):
-            values.extend(int(a, 16) for a in re.findall(r"\b0x([0-9A-Fa-f]{6,8})[uU]?\b", code))
+        values.extend(int(a, 16) for a in re.findall(r"\b0x([0-9A-Fa-f]{6,8})[uU]?\b", code))
         if not name.endswith(".def"):
             strings.extend(s for line in code.splitlines() if "S4R_Log" not in line
                            for s in re.findall(r'"((?:[^"\\\n]|\\.)*)"', line) if not line.lstrip().startswith("#include"))

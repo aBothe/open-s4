@@ -62,7 +62,7 @@ While editing:
 ## Replacing a DLL
 1. `tools\enginedependence.py <exe> --exports <DLL>` and the hook table in `main\src\engine\<dll>\`: what is used,
    what is rebuilt, what is open. `tools\dllfuncs.py <dll> --hooks <Hooks.cpp> --out <folder>` lists and dumps the
-   open functions; `tools\checkdllrets.py` checks the hooks.
+   open functions.
 2. Port every function that can be reached; data and resources inside the DLL move into the sources or are read
    from the file as data.
 3. Compare with the original: seed traces (simulation code), identical random maps and saves, screenshots

@@ -28,7 +28,7 @@ folder. The environment switches, the test maps, the chat cheats and the emulato
 1. **One short start first** (`loadsave.ps1` or one `seedrun.ps1`), then look for `CRASH` in `Exe\S4Rebuild.log`.
    Run the suite only if that start is clean, and stop it at the first crash.
 2. **The usual set** is `routes.ps1 -Tag name`: save, load, seed runs on Romans 1 and the dark test map, a random map and
-   the mouse test, with the wipe of the engine DLLs on. Then look at `build\test\nameload-game.png` and `selection-*.png`.
+   the mouse test. Then look at `build\test\nameload-game.png` and `selection-*.png`.
 3. A random map belongs in every suite run: it has shown a black map on builds that passed everything else.
 
 A change that leaves the compiled code identical needs no run.
@@ -97,11 +97,7 @@ build of an earlier commit. Make sure the two runs really are different programs
 the earlier run (the lobby rewrites `Logo\Current\HerFig_*.png`). The original can also lag behind: in Romans 1 its idle
 settler count takes about a minute to reach the value the rebuild shows within seconds.
 
-**Engine DLL hooks** can still be left out (`-Skip`, `S4REBUILD_SKIP`, full hook name; check the `left out` line, a short
-name skips nothing and the run compares the rebuild with itself).
-- After porting part of a DLL, compare seed traces with **all** hooks of that DLL off, not only the new ones, over a few
-  thousand ticks and on several maps with computer players. An older wrong port has shown only this way.
-- On a difference, bisect by halves, and start again from the whole set after each fix: one fault can hide another.
+To find a fault, compare with a build of an earlier commit and bisect over the commits.
 - For a large drawing function, a temporary shadow run (original and port on the same memory, then compare what was
   written) finds what reading misses. Count what was written so that a match is not empty, and warn the user if it paints
   the screen.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the function starts of S4_Main.exe for the wipe test (main/src/engine/ExeWipe.cpp).
+"""Writes the function starts of S4_Main.exe (read by independence.py and gen_initialisers.py).
 
 usage: funcstarts.py <S4_Main.exe 2.50.1516> <output Starts1516.inc>
 

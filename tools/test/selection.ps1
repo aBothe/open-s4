@@ -2,9 +2,7 @@
 # group, move order, building select, working area markers, building placement, demolish. Each stage takes
 # a screenshot build\test\selection-<n>-<stage>.png: look at them, the script only checks that the game
 # stays alive and leaves its main loop normally.
-#   -Skip   names of engine DLL hooks, comma-separated: the original code of the DLL runs for them
 # The click positions are for the in-game screen size 1280x1024 and the camera at the mission start.
-param([string]$Skip = "")
 . "$PSScriptRoot\common.ps1"
 if (Test-GameRunning) { Write-Output "the game is running - not starting a test"; exit 2 }
 
@@ -21,7 +19,6 @@ $Stages = @(
 )
 
 $failed = ""
-if ($Skip) { $env:S4REBUILD_SKIP = $Skip }
 try {
     & "$PSScriptRoot\run.ps1" -KeepRunning -Map "Campaign\roman01.map" -WaitFor "starting the game" -TimeoutSec 5 | Select-String "wait for"
     Start-Sleep -Seconds 3
@@ -35,9 +32,7 @@ try {
 } finally {
     Stop-Game
     Restore-Config
-    Remove-Item Env:S4REBUILD_SKIP -ErrorAction SilentlyContinue
 }
-if ($Skip) { Select-String -Path $Log -Pattern "left out" | ForEach-Object { ($_.Line -split "=")[0] } }
 if (-not $failed -and (Count-LogLines "main loop left, normal exit") -eq 0) { $failed = "no normal exit of the main loop" }
 if ($failed) { Write-Output "selection: FAILED - $failed"; exit 1 }
 "selection: passed ($($Stages.Count) stages; check build\test\selection-*.png)"

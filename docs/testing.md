@@ -11,16 +11,13 @@ the game in the same folder; `S4REBUILD_GAMEDIR` makes the scripts use another i
 
 | Variable | What it does |
 |---|---|
-| `S4REBUILD_SKIP=name,name` | Leaves out the hooks of the engine DLLs with these names (no DLL is hooked at present). The `kHooks` entries cannot be left out: the program calls the rebuilt functions directly. |
 | `S4REBUILD_TRACESEED=N` | Logs the random seed, the random counter and checksums of two map layers, of the statistics object and of the player colours every N game ticks. |
 | `S4REBUILD_TICKMS=N` | Milliseconds per game tick (the original uses 71 ms at normal speed). |
 | `S4REBUILD_LOAD=<name>` | Loads the save `Save\<name>.exe` at startup, without the menus (`loadsave.ps1 -Save <name>`). The save is read in place, so it is not copied, changed or removed. |
-| `S4REBUILD_WIPE=1` or `learn` | The wipe test of the hooked engine DLLs (`independence.md`, "Wipe test"). |
 | `S4REBUILD_NETLOG=1` | Network log (`DEVELOPMENT.md`, "Network log"). |
 | `S4REBUILD_AUDIOTRACE=1` | Logs every effect that is played. |
 | `S4REBUILD_MAPLOG=1` | Logs the results of all queries of every map opened (`game/MapReadingLog.cpp`). |
 | `S4REBUILD_TRACEMAPGEN=1`, `S4REBUILD_MAPGENSEED=N` | Hashes of the map generator's blocks; a fixed seed for random maps (`CRandomMaps.cpp`). |
-| `S4REBUILD_COUNT=1` | Counts the calls of the engine DLL hooks; the log gets a `hits <n> <name>` line for each hook that was called. |
 | `S4REBUILD_WATCH=1` | A debug watch on soldiers (`CGameRun.cpp`, `CWarriorBehavior.cpp`). |
 | `S4REBUILD_QUIET=1` | Changes how message boxes are shown in test runs (`util\MessageBox.cpp`; the text is always logged). |
 | `S4REBUILD_LUACHECK=1` | A check of the Lua libraries after they are registered (`CGameScriptManager.cpp`). |

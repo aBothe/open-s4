@@ -18,10 +18,9 @@ Not exercised on this machine: `GfxDevice::InitCommon` (0x18C0C5C0). The render 
 flags and the colour class, in software and hardware mode: identical. Its error paths, the `isNT4` surface targets and
 the "already initialized" return have not run.
 
-`tools\test\emu\gfx_diff.py` and `tools\checkgfxrets.py` compared the functions with the original ones through the hook
-table of the time the DLL was loaded (`kGfxHooks`). The table is gone, so they only work on a build of commit ea5cc483 or
-earlier. There `gfx_diff.py` ran every hook twice in a CPU emulator from the same random state: the 73 hooks of the
-`RebuiltGfxEngine_*.cpp` files showed no difference (2026-12-23; no proof, the state is random and the callees stubs).
+The functions were compared with the original ones by an emulator test while the DLL was still loaded (2026-12-23, up to
+commit ea5cc483): the 73 hooks of the `RebuiltGfxEngine_*.cpp` files showed no difference (no proof, the state was random
+and the callees stubs).
 
 ## Target
 
@@ -49,7 +48,7 @@ earlier. There `gfx_diff.py` ran every hook twice in a CPU emulator from the sam
 | `landscape\VertexBuffer.cpp`, `landscape\VertexTemplates.cpp` | the vertex buffer 0x18C2BA60, the texture coordinate templates 0x18C27780 and the slot reset 0x18C27890 |
 | `delta\` | the landscape delta draw (0x18C25610), namespace `engine::gfxengine::delta`: `DeltaBody`, one file per address range; it redraws the cells with bit 0x40 of byte 3 set, in the row range [0x18C39080, 0x18C39084] |
 | `camera\` | the camera window draw (0x18C2C240), namespace `engine::gfxengine::camera`: `CameraDraw` and `CameraBody`, a copy of the landscape draw with its own globals and stack layout; it uses the landscape `TextureBatch`, `TileTriple` and `SoftwareTriangle` |
-| `GfxSurfaceVTables.cpp` | the two surface vtables, defined here: the wrappers no longer use the DLL's, so `S4REBUILD_SKIP` of a surface hook does not reach calls through a vtable |
+| `GfxSurfaceVTables.cpp` | the two surface vtables, defined here: the wrappers no longer use the DLL's |
 | `GfxSurface.cpp`, `GfxSurfaceNonNt4.*` | the two surface wrappers around the DirectDraw surface (vtables 0x18C33214 and 0x18C331C0; the second name is a guess) |
 | `GfxCacheManager.*`, `GfxRecordTable.*`, `GfxGlobalSetters.*` | the cache manager's entry and lock methods, the 16-byte record list at 0x18C60F28, and small global setters (the last two names are guesses) |
 | `objectdraw\` | the seven software object draws (0x18C160A0, 0x18C1D060, 0x18C1EF70, 0x18C17350, 0x18C1E790, 0x18C22550, 0x18C16B70; slots 0..6, namespace `engine::gfxengine::objectdraw`, `ObjectDrawSlot<n>`, names are guesses); the seven hardware draws (`ObjectDrawHardwareSlot<n>`); the helpers (`ObjectDrawHardwareCachedPicture`, `ObjectDrawHardwareBlit`, `ObjectDrawCacheEntry`) |

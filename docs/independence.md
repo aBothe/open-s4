@@ -61,6 +61,8 @@ The CD subdirectory string (empty in the GOG exe, "S4" in Gold+) and the build t
 - `EconomyAI.dll` is replaced: its classes are C++ and the program no longer loads it.
 - `RTComp.dll` is replaced by the logo compiler of the program; only GfxEngine and BB_Support are left.
 - `GfxEngine.dll` is not loaded any more; its cursors and bitmaps are read from the file, and `BB_Support.dll` is not loaded.
+- LAN test by the user (2026-12-30, commit 92521049): a game between two rebuilds and between the rebuild and the original exe both work.
+- Step 5: the DLL hook installer, the wipe test and their tools are removed (`kHooks` stays: it lists the rebuilt functions for the checks).
 <!-- notes: tools/independence_doc.py adds one line per step above this comment -->
 
 ## Rules for constants and globals
@@ -97,19 +99,11 @@ The program imports the MSVCRT and MSVCP60 functions it needs itself (`main/impo
 containers of the exe's STL instances are the `msvc6` templates (`msvc6::Vector<T>`, `msvc6/StringMap.hpp`,
 `msvc6_tree.h`), in VC6's layout.
 
-## Wipe test
+## Wipe test (removed)
 
-The wipe fills code that should no longer run with `int3`. For the exe it has done its job: while the exe still ran, a
-strict run (2026-12-29: `routes.ps1 -Wipe 1`, the saves of `tools/test/savegames` and tutorial 12) hit no trap and no
-function of the exe was on the allow list. It wipes hooked engine DLLs only, and no DLL is hooked any more.
-
-- `S4REBUILD_WIPE=1` traps every function of the hooked DLLs that is not on the allow list; `=learn` restores a function on
-  the first hit and logs it. `routes.ps1` runs in learn mode unless `-Wipe 1`.
-- `tools/dllstarts.py` writes the function starts (`engine/versions/StartsDll.inc`), `tools/wipeallow.py` the allow list
-  (`engine/versions/Allow1516.inc`, one reason per function).
-
-The wipe only shows what a route runs. The allow list still has rows of DLLs that are replaced by now; its entries marked
-`not rebuilt yet` in DLLs still hooked are candidates to port (the mark is mechanical, so some may be library code).
+The wipe filled code that should no longer run with `int3`. While the exe still ran, a strict run (2026-12-29: every route,
+the saves of `tools/test/savegames` and tutorial 12) hit no trap and no function of the exe was on the allow list. It
+was removed with the DLL hook installer on 2026-12-30: no engine DLL is loaded any more.
 
 ## Engine DLLs
 

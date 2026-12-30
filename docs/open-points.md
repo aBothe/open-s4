@@ -173,8 +173,6 @@ what would settle it. "Listing only" means it was compared with the disassembly 
     a fraction.
   - `CInstallationInfo::CheckGfx34` (0x4E19A0) writes `Gfx\34.gfx` as the original does; the file was unchanged after the
     test set.
-  - `tools/checkgfxrets.py` and `tools/test/emu/gfx_diff.py` need the hook table, which is gone; they work only on a
-    build of commit ea5cc483 or earlier.
 - **EconomyAI** (`engine/economyai`), replaced. Seed traces on three maps matched the last build with the DLL
   (2026-12-30). Probably not reached: vector growth, AI object slots 2 and 3, scoring branches that only some goals take.
   SEH frames are not reproduced. Class and member names are guesses; `EcoDecisionPlanner` and `EcoSectorPlanner` may be
@@ -314,7 +312,6 @@ Other unknown slots with pairs: 5 (BigTemple, DarkTemple, Residence; FarmBuildin
   tick 10; with this one the trace matches over 4,000 calls. Groups B, C, F, G and the pooled ring paths were not reviewed separately.
 - **Stale objects.** `build.cmd` recompiles by timestamp: a source restored with its old timestamp after a temporary edit keeps the edited
   object file. Delete the object or touch the source before a test run.
-- **Skip names.** `-Skip` and `S4REBUILD_SKIP` work for engine DLL hooks only, by full name; a short name skips nothing.
 - **C++ exception counts.** The walk test logs 25 lines with 0xE06D7363 (first chance); the random map logs 27. No baseline has been
   measured for these counts, so a change is not known to be harmless.
 - **Random map screenshot** is checked by eye, not by a script. The check screenshot of the decorative test shows the Game Settings

@@ -16,7 +16,6 @@
  */
 #include "GameStart.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
-#include "engine/ExeWipe.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"
 #include "game/roles/GoalTableConstruct.hpp"
 #include "game/astar/FindLandingForListedObject.hpp"
@@ -7974,10 +7973,7 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
     /* 0xE06D7363: a C++ throw (MSVC _CxxThrowException) that nothing catches, the one of the fatal error "Exception 0xe06d7363" */
     if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
         code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_STACK_OVERFLOW && code != EXCEPTION_INT_DIVIDE_BY_ZERO &&
-        code != 0xE06D7363 &&
-        /* an int3 in code wiped by S4REBUILD_WIPE ran */
-        !(code == EXCEPTION_BREAKPOINT &&
-          engine::ExeWipe::Contains(reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress))))
+        code != 0xE06D7363)
         return EXCEPTION_CONTINUE_SEARCH;
     if (count++ >= 200)
         return EXCEPTION_CONTINUE_SEARCH;

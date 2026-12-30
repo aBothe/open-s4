@@ -153,19 +153,6 @@ def table_ranges():
     while rva + 12 in relocated and rva + 16 in relocated and in_exe(dll_dword(rva)):
         rva += 24
     ranges.append((first, rva))
-    # the allow list: {start, reason *}
-    with open(os.path.join(SOURCES, "engine", "versions", "Allow1516.inc")) as include:
-        first_start = int(re.search(r"\{0x([0-9A-F]{8}), \"", include.read()).group(1), 16)
-    # the same number stands in other tables: the one followed by the reason's pointer
-    pattern_bytes = struct.pack("<I", first_start)
-    rva = dll_image.find(pattern_bytes)
-    while rva >= 0 and not (rva + 4 in relocated and rva + 12 in relocated):
-        rva = dll_image.find(pattern_bytes, rva + 1)
-    assert rva >= 0, "table not found in the DLL: Allow1516"
-    first = rva
-    while rva + 4 in relocated:
-        rva += 8
-    ranges.append((first, rva))
     return ranges
 
 
@@ -287,34 +274,8 @@ def category(value):
 
 with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as include:
     function_starts = {int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", include.read())}
-def exe_references():
-    """what the exe's own static initializers use, as long as the program runs them (the allow list names them):
-    porting one moves its addresses into the DLL, which must not look like a rise"""
-    with open(os.path.join(SOURCES, "engine", "versions", "Allow1516.inc")) as include:
-        running = [int(a, 16) for a in re.findall(r'\{0x([0-9A-F]{8}), "static initializer', include.read())]
-    starts = sorted(function_starts)
-    plain = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-    plain.detail = True
-    for address in running:
-        end = starts[bisect.bisect_right(starts, address)]
-        for instruction in plain.disasm(exe_image[address - exe_base : end - exe_base], address):
-            if instruction.mnemonic in ("nop", "int3"):
-                break
-            for operand in instruction.operands:
-                if operand.type == capstone.x86.X86_OP_MEM:
-                    value = operand.mem.disp & 0xFFFFFFFF
-                    how = None if instruction.mnemonic == "lea" else written if operand.access & capstone.CS_AC_WRITE else read
-                elif operand.type == capstone.x86.X86_OP_IMM:
-                    value, how = operand.imm & 0xFFFFFFFF, None
-                else:
-                    continue
-                if in_exe(value):
-                    use(value, how)
-
-
 with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as include:
     function_starts = {int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", include.read())}
-exe_references()
 
 # a number in the range of .text that is no function start and that the sources do not write is arithmetic
 numbers = {value for value in uses if value < text_end and value not in function_starts and value not in literals}
@@ -360,12 +321,6 @@ for runtime in ("msvcrt", "msvcp60"):
     figures[runtime + " imports"] = own_imports[name] + sum(
         1 for slot in by_category["import"] if runtime_slots.get(slot) == name)
 figures["unhooked calls"] = len(unhooked)
-with open(os.path.join(SOURCES, "engine", "versions", "Allow1516.inc")) as include:
-    reasons = collections.Counter(re.findall(r'\{0x[0-9A-F]{8}, "(.*)"\},', include.read()))
-for reason, count in reasons.items():
-    figures["allow " + reason] = count
-figures["allow list total"] = sum(reasons.values())
-
 width = max(map(len, figures))
 baseline = {}
 if os.path.exists(BASELINE):
