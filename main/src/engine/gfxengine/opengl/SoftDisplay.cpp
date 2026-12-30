@@ -108,7 +108,10 @@ void SoftDisplay::CoverScreen()
 {
     if (window == NULL || !fullscreen || !active)
         return;
-    SetWindowLongA(window, GWL_STYLE, static_cast<LONG>(WS_POPUP | WS_VISIBLE));
+    /* a hidden window stays hidden here and is shown by SetWindowPos: a window made visible by its style bits alone
+       gets no taskbar button */
+    const LONG visible = GetWindowLongA(window, GWL_STYLE) & WS_VISIBLE;
+    SetWindowLongA(window, GWL_STYLE, static_cast<LONG>(WS_POPUP) | visible);
     SetWindowPos(window, HWND_TOPMOST, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN),
                  SWP_FRAMECHANGED | SWP_SHOWWINDOW);
 }
