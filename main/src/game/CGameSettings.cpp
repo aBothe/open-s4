@@ -34,6 +34,7 @@
 using io::CFile;
 #include "game/CGameSettings.hpp"
 #include "game/CMapCheck.hpp"
+#include "game/MapReadingLog.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "UnwindGuard.hpp"
@@ -45,13 +46,14 @@ using io::CFile;
 #include "game/states/CStateEndStatistic.hpp"
 #include "CRandomMaps.hpp"
 #include "BBSupportImports.h"
-#include "MapAccessImports.h"
+#include "engine/mapaccess/MapReader.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
 #include "game/RaceKind.hpp"
 
 game::CGameSettings game::CGameSettings::s_instance;
+using engine::mapaccess::MapReader;
 using game::CGameSettings;
 
 
@@ -385,17 +387,18 @@ bool CGameSettings::CheckMap(const msvc6::MsvcString &name, int checksum)
     wchar_t wpath[0x400];
     MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, path.CStr(), -1, wpath, 0x200);
     int id = 0, err = 0;
-    MA_OpenMapFile(wpath, &id, &err, 1);
+    MapReader::Open(wpath, &id, &err, 1);
+    ::game::MapReadingLog::AfterOpen(wpath, 1, id, err);
     if (err) {
         S4R_Trace("CGameType.cpp: Unable to open Map via Mapreader. Reported error %d", err);
         path.Free();
         return false;
     }
     int players = 0, size = 0, a = 0, b = 0, c = 0, d = 0;
-    MA_GetNumberOfPlayers(&players);
-    MA_GetMapData(&size, &a, &b, &c, &d);
+    MapReader::GetNumberOfPlayers(&players);
+    MapReader::GetMapData(&size, &a, &b, &c, &d);
     int sum = MapChecksum(id, players, size, a, b);
-    MA_CloseMapFile();
+    MapReader::Close();
     bool ok = checksum == sum;
     path.Free();
     return ok;
@@ -421,16 +424,17 @@ void CGameSettings::ReadMapFileChecksum(const msvc6::MsvcString &name)
     wchar_t wpath[0x200];
     MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, path.CStr(), -1, wpath, 0x200);
     int err = 0;
-    MA_OpenMapFile(wpath, &m_mapId, &err, 1);
+    MapReader::Open(wpath, &m_mapId, &err, 1);
+    ::game::MapReadingLog::AfterOpen(wpath, 1, m_mapId, err);
     if (err != 0) {
         m_mapId = 0;
         return;
     }
     int players = 0, mapSize = 0, mapType = 0, mapFlags = 0, dataTwentyEight = 0, dataTwentyFour = 0;
-    MA_GetNumberOfPlayers(&players);
-    MA_GetMapData(&mapSize, &mapType, &mapFlags, &dataTwentyEight, &dataTwentyFour);
+    MapReader::GetNumberOfPlayers(&players);
+    MapReader::GetMapData(&mapSize, &mapType, &mapFlags, &dataTwentyEight, &dataTwentyFour);
     m_mapChecksum = MapChecksum(m_mapId, players, mapSize, mapType, mapFlags);
-    MA_CloseMapFile();
+    MapReader::Close();
 }
 
 /* the description of a map in the current language: $NAME$ stands for the texts NAME_DESC and NAME_TIPS of the
@@ -441,7 +445,7 @@ static void ReadDescription(char *desc, char *tips)
     memset(tips, 0, 0x4000);
     wchar_t *text  = NULL;
     bool     token = false;
-    MA_GetDescriptionText(0, &text);
+    MapReader::GetDescriptionText(0, &text);
     if (text) {
         char name[0x80];
         memset(name, 0, sizeof(name));
@@ -491,11 +495,11 @@ static void ReadDescription(char *desc, char *tips)
     /* the description and the tips are texts 0 and 1 (German) or 2 and 3 */
     int base = ::config::CConfigManager::Language() != 1 ? 2 : 0;
     text     = NULL;
-    MA_GetDescriptionText(base, &text);
+    MapReader::GetDescriptionText(base, &text);
     if ((int)crt_wcstombs(desc, text, 0x3FFE) <= 0)
         memset(desc, 0, 0x4000);
     winapi::oleaut32::SysFreeString(text);
-    MA_GetDescriptionText(base + 1, &text);
+    MapReader::GetDescriptionText(base + 1, &text);
     if ((int)crt_wcstombs(tips, text, 0x3FFE) <= 0)
         memset(tips, 0, 0x4000);
     winapi::oleaut32::SysFreeString(text);
@@ -596,7 +600,8 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         wchar_t wpath[0x400];
         MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, m_mapFile.CStr(), -1, wpath, 0x200);
         int err = 0;
-        MA_OpenMapFile(wpath, &m_mapId, &err, preview & 0xFF);
+        MapReader::Open(wpath, &m_mapId, &err, preview & 0xFF);
+        ::game::MapReadingLog::AfterOpen(wpath, preview & 0xFF, m_mapId, err);
         if (err) {
             S4R_Trace("CGameType.cpp: Unable to open Map via Mapreader. Reported error %d", err);
             save.Free();
@@ -604,7 +609,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
             return false;
         }
         int sum1 = 0, sum2 = 0, v = 0;
-        MA_GetDataChecksums(&sum1, &sum2);
+        MapReader::GetDataChecksums(&sum1, &sum2);
         if ((uint8_t)checksums) {
             m_checksum2 = sum1;
             m_checksum1 = sum2;
@@ -612,15 +617,15 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
             m_checksum2 = 0;
             m_checksum1 = 0;
         }
-        MA_IsCampaignMap(&v);
+        MapReader::IsCampaignMap(&v);
         m_campaignMap = v != 0;
-        MA_IsEditorMap(&v);
+        MapReader::IsEditorMap(&v);
         m_editorMap = v != 0;
-        MA_GetMapProperty(1, &v);
+        MapReader::GetMapProperty(1, &v);
         m_4ae = v != 0;
-        MA_GetMapProperty(2, &v);
+        MapReader::GetMapProperty(2, &v);
         m_4af = v != 0;
-        MA_GetMapData(&m_mapSize, &mapType, &flags, reinterpret_cast<int *>(&m_startResourceLevel), &m_mapData24);
+        MapReader::GetMapData(&m_mapSize, &mapType, &flags, reinterpret_cast<int *>(&m_startResourceLevel), &m_mapData24);
         m_30c = (mapType & 2) ? 2 : 1;
         if (m_30c == 2)
             m_314 = 1;
@@ -653,8 +658,8 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         if (tips[0])
             m_tipsText.Assign(tips);
 
-        MA_GetNumberOfSetups(&m_setupCount);
-        MA_GetNumberOfPlayers(&m_playerCount);
+        MapReader::GetNumberOfSetups(&m_setupCount);
+        MapReader::GetNumberOfPlayers(&m_playerCount);
         m_316 = (flags & map::MAP_FLAG_316) && m_mapData24 == 1;
         m_317 = (flags & map::MAP_FLAG_317) != 0;
         m_318 = !(flags & map::MAP_FLAG_318) && m_mapData24 == 1;
@@ -669,7 +674,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         for (int i = 0; i < m_playerCount; i++) {
             wchar_t *pname = NULL, *ptext = NULL;
             int      type = 0, unused = 0, team = 0;
-            MA_GetPlayerData(i + 1, setup, &m_race[i], &m_startX[i], &m_startY[i], &pname, &ptext, &type, &unused, &team);
+            MapReader::GetPlayerData(i + 1, setup, &m_race[i], &m_startX[i], &m_startY[i], &pname, &ptext, &type, &unused, &team);
             if (team < 0 || team > 8)
                 team = 0;
             m_team[i] = team;
@@ -742,7 +747,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
                 m_preview = NULL;
             }
             VARIANT image;
-            MA_GetPreviewMapRawData(&m_previewW, &m_previewH, &image);
+            MapReader::GetPreviewMapRawData(&m_previewW, &m_previewH, &image);
             void *pixels = *(void **)((char *)&image + 8);
             if (pixels) {
                 /* quirk of the original kept: the VARIANT is not cleared */
@@ -751,7 +756,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
                 memcpy(m_preview, pixels, bytes);
             }
         }
-        MA_CloseMapFile();
+        MapReader::Close();
 
         /* the size of the map file */
         CFile f;

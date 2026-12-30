@@ -9,14 +9,16 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameSettings_PlayerName.hpp"
+#include "game/MapReadingLog.hpp"
 #include "config/CConfigManager.hpp"
 #include "util/SAppGlobals.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
-#include "MapAccessImports.h"
+#include "engine/mapaccess/MapReader.hpp"
 #include "UnwindGuard.hpp"
 using game::CGameSettings;
+using engine::mapaccess::MapReader;
 using game::CGameStateHandler;
 
 namespace {
@@ -41,7 +43,8 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
     wchar_t wpath[0x400];
     MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, path.CStr(), -1, wpath, 0x400);
     int mapId = 0, err = 0;
-    MA_OpenMapFile(wpath, &mapId, &err, 0);
+    MapReader::Open(wpath, &mapId, &err, 0);
+    MapReadingLog::AfterOpen(wpath, 0, mapId, err);
     if (err) {
         S4R_Trace("GameStateHandler.cpp: Unable to open Map via Mapreader. Reported error %d", err);
         MessageBoxA(util::SAppGlobals::MainWindow(), "Unable to open map file!", "S4", MB_ICONWARNING);
@@ -50,9 +53,9 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
 
     CGameSettings *settings = CGameSettings::Current();
     int            mapType = 0, flags = 0; /* MA_GetMapData's second and third value, not used here */
-    MA_GetMapData(&settings->m_mapSize, &mapType, &flags, reinterpret_cast<int *>(&settings->m_startResourceLevel), &settings->m_mapData24);
+    MapReader::GetMapData(&settings->m_mapSize, &mapType, &flags, reinterpret_cast<int *>(&settings->m_startResourceLevel), &settings->m_mapData24);
     int players = 0;
-    MA_GetNumberOfPlayers(&players);
+    MapReader::GetNumberOfPlayers(&players);
     CGameSettings::Current()->m_playerCount = players;
 
     int maxTeam = 0;
@@ -60,7 +63,7 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
         settings = CGameSettings::Current();
         wchar_t *name = NULL, *text = NULL;
         int      type = 0, unused = 0;
-        MA_GetPlayerData(i + 1, 0, &settings->m_race[i], &settings->m_startX[i], &settings->m_startY[i], &name, &text, &type,
+        MapReader::GetPlayerData(i + 1, 0, &settings->m_race[i], &settings->m_startX[i], &settings->m_startY[i], &name, &text, &type,
                          &unused, &settings->m_team[i]);
         settings = CGameSettings::Current();
         if (settings->m_race[i] == 0xFF)
@@ -120,7 +123,7 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
         settings->m_slot[i] = (int)i;
     for (uint32_t i = 0; i < (uint32_t)settings->m_sessionPlayerCount; i++)
         settings->m_158[i] = (int)i; /* as CGameSettings::Reset */
-    MA_CloseMapFile();
+    MapReader::Close();
 
     HANDLE file = CreateFileA(path.CStr(), GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
     CGameSettings::Current()->m_mapFileSize = (int)GetFileSize(file, NULL);

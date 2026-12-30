@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES = os.path.join(HERE, "..", "main")
 BASELINE = os.path.join(HERE, "enginedependence_baseline.json")
 # replaced by the rebuild and no longer loaded (launcher/launcher.cpp): no function of theirs is left to port
-REPLACED = ["SoundEngine", "VideoEngine", "EventEngine", "MapGenerator"]
+REPLACED = ["SoundEngine", "VideoEngine", "EventEngine", "MapGenerator", "MapAccess"]
 # figures that no step may raise ("hooked" only grows)
 FALLING = ["imports", "open", "addresses", "slots", "names"]
 

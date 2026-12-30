@@ -46,12 +46,12 @@
  "MapAccess": {
   "imports": 12,
   "functions": 150,
-  "hooked": 71,
-  "open": 84,
+  "hooked": 0,
+  "open": 0,
   "data": 5392,
   "resources": 0,
-  "addresses": 346,
-  "slots": 12,
+  "addresses": 262,
+  "slots": 0,
   "names": 0
  },
  "GuiEngine2": {

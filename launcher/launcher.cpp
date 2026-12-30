@@ -120,13 +120,14 @@ extern "C" int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR args, 
         return 1;
     }
 
-    /* the video and event engines and the map generator are part of S4Rebuild.dll: VideoEngine.dll, EventEngine.dll and
-     * MapGenerator.dll are not loaded (the original sound engine, when it is kept, still imports EventEngine.dll;
-     * S4Rebuild.dll redirects its calls) */
+    /* the video and event engines, the map generator and the map reader are part of S4Rebuild.dll: VideoEngine.dll,
+     * EventEngine.dll, MapGenerator.dll and MapAccess.dll are not loaded (the original sound engine, when it is kept, still
+     * imports EventEngine.dll; S4Rebuild.dll redirects its calls) */
     if (!Flag("S4REBUILD", '0')) {
         RemoveImport(pi.hProcess, exe, "VideoEngine.dll");
         RemoveImport(pi.hProcess, exe, "EventEngine.dll");
         RemoveImport(pi.hProcess, exe, "MapGenerator.dll");
+        RemoveImport(pi.hProcess, exe, "MapAccess.dll");
     }
 
     if (WantsOwnSound() && !RemoveImport(pi.hProcess, exe, "SoundEngine.dll"))

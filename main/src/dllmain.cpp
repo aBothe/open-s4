@@ -654,7 +654,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "engine/guiengine/GuiEngineHooks.hpp"
 #include "engine/soundengine/SoundEngineHooks.hpp"
 #include "engine/bbsupport/BBSupportHooks.hpp"
-#include "engine/mapaccess/MapAccessHooks.hpp"
 #include "engine/economyai/EconomyAIHooks.hpp"
 #include "game/persistence/LoadFactories.hpp"
 #include "io/OpenFileList.hpp"
@@ -8254,7 +8253,6 @@ static void InstallHooks()
     S4R_InstallGuiEngineHooks();
     S4R_InstallSoundEngineHooks();
     engine::bbsupport::S4R_InstallBBSupportHooks();
-    engine::mapaccess::S4R_InstallMapAccessHooks();
     engine::economyai::S4R_InstallEconomyAIHooks();
     InstallCallerTraps();
     if (g_trapping)
