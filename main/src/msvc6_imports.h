@@ -40,6 +40,11 @@ S4R_IMPORT_SLOT(cp_strstreambuf_init);
 S4R_IMPORT_SLOT(cp_locale_init);
 S4R_IMPORT_SLOT(cp_locale_global); /* data */
 
+S4R_IMPORT_SLOT(cp_ios_init);
+S4R_IMPORT_SLOT(cp_ios_init_dtor);
+S4R_IMPORT_SLOT(cp_winit);
+S4R_IMPORT_SLOT(cp_winit_dtor);
+
 #undef S4R_IMPORT_SLOT
 
 #endif

@@ -31,10 +31,10 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 | vtable addresses | 351 | 351 | 351 | 0 |
 | data addresses written | 4294 | 3784 | 3776 | 0 |
 | data addresses only read | 445 | 442 | 440 | 0 |
-| data addresses only passed around | 1165 | 1162 | 1152 | 817 |
-| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 52 |
-| import slots | 410 | 410 | 408 | 347 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 1415 |
+| data addresses only passed around | 1165 | 1162 | 1152 | 29 |
+| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 50 |
+| import slots | 410 | 410 | 408 | 343 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 621 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
 | msvcrt.dll imports (step 7) | not counted | not counted | not counted | 74 |
 | msvcp60.dll imports (step 7) | not counted | not counted | not counted | 112 |

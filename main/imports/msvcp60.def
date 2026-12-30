@@ -21,3 +21,7 @@ s4r_cp_strstreambuf_imbue == ?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@st
 s4r_cp_strstreambuf_init == ?_Init@strstreambuf@std@@IAEXHPAD0H@Z
 s4r_cp_locale_init == ?_Init@locale@std@@CAPAV_Locimp@12@XZ
 s4r_cp_locale_global == ?_Global@_Locimp@locale@std@@0PAV123@A DATA
+s4r_cp_ios_init == ??0Init@ios_base@std@@QAE@XZ
+s4r_cp_ios_init_dtor == ??1Init@ios_base@std@@QAE@XZ
+s4r_cp_winit == ??0_Winit@std@@QAE@XZ
+s4r_cp_winit_dtor == ??1_Winit@std@@QAE@XZ

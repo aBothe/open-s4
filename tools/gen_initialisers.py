@@ -246,6 +246,7 @@ functions = []  # destructor functions of this file
 calls = []  # the body of RunStaticInitialisers
 custom = []
 kinds = collections.Counter()
+constructed = set()
 
 
 def destructor_of(address):
@@ -302,10 +303,13 @@ def emit(entry):
             kinds["library object"] += 1
             released = re.fullmatch(r"mov ecx, (0x\w+) ; jmp dword ptr \[(0x\w+)\]", " ; ".join("%s %s" % i for i in body(destructor)))
             assert released and released[1] == imported[1], "%X: destructor not understood" % entry
-            return [
-                "startup::ConstructImported<0x%08Xu, 0x%08Xu, 0x%08Xu>(); // %s"
-                % (int(imported[1], 16), int(imported[2], 16), int(released[2], 16), imports[int(imported[2], 16)])
-            ]
+            name = imports[int(imported[2], 16)]
+            function = "ConstructIosInit" if "Init@ios_base" in name else "ConstructWideInit"
+            assert "Init@ios_base" in name or "_Winit" in name, "%X: unknown library object %s" % (entry, name)
+            if function in constructed:
+                return []  # it only counts references: one object of each is enough
+            constructed.add(function)
+            return ["startup::%s();" % function]
         written = translate(instructions)
         if written is not None:
             kinds["translated"] += 1

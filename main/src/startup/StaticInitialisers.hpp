@@ -24,17 +24,29 @@ inline Result CallStandard(Result (CC_STDCALL *function)(Parameters...), Argumen
     return function((Parameters)arguments...);
 }
 
-template <uint32_t kObject, uint32_t kDestroySlot> void CC_CDECL DestroyImported()
+/* msvcp60's two start-up objects, std::ios_base::Init and std::_Winit. They only count how many exist, and the exe has
+   one of each in 395 translation units: one of each does the same. */
+inline void DestroyLibraryObject(void *destructor, uint8_t &object)
 {
-    ((void (CC_THISCALL *)(void *))IAT_PTR(kDestroySlot))(reinterpret_cast<void *>(kObject));
+    ((void (CC_THISCALL *)(void *))destructor)(&object);
 }
 
-/* a static object of a C++ library class (std::ios_base::Init, std::_Winit): constructed by the import in
-   kConstructSlot, destroyed at exit by the one in kDestroySlot */
-template <uint32_t kObject, uint32_t kConstructSlot, uint32_t kDestroySlot> void ConstructImported()
+inline uint8_t g_iosInit;
+inline uint8_t g_wideInit;
+
+inline void CC_CDECL DestroyIosInit() { DestroyLibraryObject(s4r_slot_cp_ios_init_dtor, g_iosInit); }
+inline void CC_CDECL DestroyWideInit() { DestroyLibraryObject(s4r_slot_cp_winit_dtor, g_wideInit); }
+
+inline void ConstructIosInit()
 {
-    ((void (CC_THISCALL *)(void *))IAT_PTR(kConstructSlot))(reinterpret_cast<void *>(kObject));
-    msvc6::AtExit(&DestroyImported<kObject, kDestroySlot>);
+    ((void (CC_THISCALL *)(void *))s4r_slot_cp_ios_init)(&g_iosInit);
+    msvc6::AtExit(&DestroyIosInit);
+}
+
+inline void ConstructWideInit()
+{
+    ((void (CC_THISCALL *)(void *))s4r_slot_cp_winit)(&g_wideInit);
+    msvc6::AtExit(&DestroyWideInit);
 }
 
 /* VC6's guard of a static object shared by several translation units: true once per bit of the byte at guard */

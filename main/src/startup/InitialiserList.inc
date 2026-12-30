@@ -986,8 +986,8 @@ static void CC_CDECL Destroy_0059BC30()
 
 static void RunStaticInitialisers()
 {
-    startup::ConstructImported<0x00681DF9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00681DF8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
+    startup::ConstructIosInit();
+    startup::ConstructWideInit();
     startup::CallThis(S4R_CWorldManager_Construct, reinterpret_cast<uintptr_t>(&game::map::LandscapeState::Instance().worldManagerVtable));
     msvc6::AtExit(Destroy_004010B0);
     S4R_KindFlagTableAt681CF8_Init();
@@ -1009,202 +1009,38 @@ static void RunStaticInitialisers()
     msvc6::AtExit(S4R_CWorldManager_ReleaseAtExit_4014E0);
     S4R_CWorldManager_ZeroGlobal_401530();
     msvc6::AtExit(S4R_CWorldManager_ReleaseAtExit_401550);
-    startup::ConstructImported<0x006829B1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x006829B0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_Crc32_InitTable();
-    startup::ConstructImported<0x006829C9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x006829C8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x006829CDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x006829CCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_Crc32_InitTable();
-    startup::ConstructImported<0x006829D1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x006829D0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x006829D9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x006829D8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ByteKeyTreeInsert408610(0);
     msvc6::AtExit(Destroy_00408640);
-    startup::ConstructImported<0x006829FDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x006829FCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00682A01u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00682A00u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00682A19u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00682A18u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ByteKeyTreeInsert40BF60(0);
     msvc6::AtExit(Destroy_0040BF90);
-    startup::ConstructImported<0x00682A25u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00682A24u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00682A29u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00682A28u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00682A2Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00682A2Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00682A31u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00682A30u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CDecoObjects_Construct, reinterpret_cast<uintptr_t>(&game::simulation::CDecoObjects::Instance()));
     msvc6::AtExit(Destroy_0040DF70);
-    startup::ConstructImported<0x0068C97Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068C97Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068C981u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068C980u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068C985u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068C984u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068C989u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068C988u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068C98Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068C98Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068C991u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068C990u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068C995u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068C994u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068C999u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068C998u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CC71u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CC70u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CAnimalManager_Construct, reinterpret_cast<uintptr_t>(&game::animals::CAnimalManager::s_instance));
     msvc6::AtExit(Destroy_00414C70);
-    startup::ConstructImported<0x0068CF41u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF40u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF45u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF44u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF49u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF48u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF4Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF4Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF51u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF50u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF59u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF58u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CPileManager_Construct, reinterpret_cast<uintptr_t>(game::simulation::CPileManager::Instance()));
     msvc6::AtExit(Destroy_0041AD10);
-    startup::ConstructImported<0x0068CF81u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF80u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF85u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF84u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF89u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF88u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF8Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF8Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF95u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF94u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF99u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF98u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF9Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CF9Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0068CFA1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0068CFA0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x006E2E61u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x006E2E60u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_ResetBuildingInfoRowsThenReturnSelf_420950, reinterpret_cast<uintptr_t>(&S4R_BuildingInfoOnceObject));
     msvc6::AtExit(Destroy_004205F0);
     startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(&game::buildings::BuildingInfoMemory::Instance()), 848, 415, (void *)&S4R_NineEmptyVectors_Construct4206B0, (void *)&S4R_Lists4207C0_Release);
     msvc6::AtExit(S4R_BuildingFootprint_DestroyTableAtExit);
-    startup::ConstructImported<0x006E4F79u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x006E4F78u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CBuildingLists_Construct, reinterpret_cast<uintptr_t>(&game::buildings::CBuildingLists::s_instance));
     msvc6::AtExit(Destroy_00423E20);
-    startup::ConstructImported<0x0072C27Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C279u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C285u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C284u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C289u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C288u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C2E1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C2E0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C328u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C327u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C349u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C348u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C34Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C34Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C351u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C350u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C355u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C354u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C36Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C36Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigInt_RegisterDTManakopterRequiredMana();
     msvc6::AtExit(S4R_CAIConfigInt_OnceGuardManakopterRequiredMana);
     S4R_CAIConfigInt_RegisterDTManakopterRequiredBoards();
     msvc6::AtExit(S4R_CAIConfigInt_OnceGuardManakopterRequiredBoards);
     S4R_CAIConfigInt_RegisterDTManakopterRequiredIron();
     msvc6::AtExit(S4R_CAIConfigInt_OnceGuardManakopterRequiredIron);
-    startup::ConstructImported<0x0072C38Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C38Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C391u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C390u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C395u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C394u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C399u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C398u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C39Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C39Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3A1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3A0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3A5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3A4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3A9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3A8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3ADu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3ACu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3B9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3B8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3BDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3BCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3C1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3C0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3C5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3C4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3C9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3C8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3CDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3CCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3D1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3D0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3D9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3D8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_0();
-    startup::ConstructImported<0x0072C3EDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3ECu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3F1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3F0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3F5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3F4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3F9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C3F8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C401u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C400u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CHJBMgr_StaticInit();
-    startup::ConstructImported<0x0072C421u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C420u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C425u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C424u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C429u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C428u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C42Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C42Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C431u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C430u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C435u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C434u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C439u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C438u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C43Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C43Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072C441u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072C440u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0072E0B1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0072E0B0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CSettlers_Construct, reinterpret_cast<uintptr_t>(&game::simulation::CSettlers::s_instance));
     msvc6::AtExit(Destroy_004548F0);
     S4R_StoreRangeConstants_454900();
     GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(&game::roles::SettlerTables::Instance().sabotageChance)) = 0xC000u;
     startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::roles::SettlerTables::Instance().entries), 44, 350, (void *)&S4R_PairedBufferRecord_Construct, (void *)&S4R_PairedBufferRecord_Destroy);
     msvc6::AtExit(S4R_PairedBufferRecord_DestroyArrayAtExit);
-    startup::ConstructImported<0x00731D91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731D90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00731DDDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731DDCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigInt_RegisterDTManaCostRot();
     msvc6::AtExit(S4R_CAIConfigInt_OnceGuardManaCostRot);
     S4R_CAIConfigInt_RegisterDTManaCostTeleport();
@@ -1213,107 +1049,35 @@ static void RunStaticInitialisers()
     msvc6::AtExit(S4R_CAIConfigInt_OnceGuardManaCostEnslave);
     S4R_CAIConfigInt_RegisterDTShamanManaPool();
     msvc6::AtExit(S4R_CAIConfigInt_OnceGuardShamanManaPool);
-    startup::ConstructImported<0x00731DE1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731DE0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CSlaveRole_ConstructReleaseList();
     msvc6::AtExit(S4R_CSlaveRole_ClearReleaseList);
-    startup::ConstructImported<0x00731DFAu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731DF9u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_1();
     S4R_ConfigVarInit_2();
-    startup::ConstructImported<0x00731E1Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731E1Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00731E21u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731E20u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00731E35u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731E34u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_3();
     S4R_ConfigVarInit_4();
     S4R_ConfigVarInit_5();
-    startup::ConstructImported<0x00731E8Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731E8Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_6();
     S4R_ConfigVarInit_7();
     S4R_ConfigVarInit_8();
     S4R_ConfigVarInit_9();
     S4R_ConfigVarInit_10();
     S4R_ConfigVarInit_11();
-    startup::ConstructImported<0x00731EBDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731EBCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00731EC1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731EC0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00731EC9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731EC8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_12();
-    startup::ConstructImported<0x00731EE1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731EE0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_13();
-    startup::ConstructImported<0x00731EF6u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00731EF5u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007320C5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007320C4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_OwnerTables_Construct, reinterpret_cast<uintptr_t>(&game::simulation::OwnerTables::Instance()));
     msvc6::AtExit(Destroy_0046B5D0);
-    startup::ConstructImported<0x00732B91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732B90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CVehicleInfoMgr_SetVtableOnly();
-    startup::ConstructImported<0x00732B9Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732B9Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00732BA1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732BA0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_14();
-    startup::ConstructImported<0x00732BB5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732BB4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00732BB9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732BB8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_FlyingEntityBuckets_ClearGlobal();
-    startup::ConstructImported<0x00732C6Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732C6Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigInt_RegisterDTManakopterHitpoints();
     msvc6::AtExit(S4R_CAIConfigInt_OnceGuardManakopterHitpoints);
     S4R_CAIConfigInt_RegisterDTManakopterArmor();
     msvc6::AtExit(S4R_CAIConfigInt_OnceGuardManakopterArmor);
-    startup::ConstructImported<0x00732C7Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732C7Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00732C81u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732C80u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00732C95u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732C94u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00732F6Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732F6Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00732F71u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732F70u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00732F79u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00732F78u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00733AF9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00733AF8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CGroupMgr_InitializeInstance();
-    startup::ConstructImported<0x00778A4Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00778A4Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00778A59u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00778A58u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00778A5Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00778A5Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00778A61u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00778A60u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CWarriorBehavior_InitRecordTable();
-    startup::ConstructImported<0x0077929Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0077929Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007792A9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007792A8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007792C5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007792C4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ZeroDwordPairAt7792C8();
-    startup::ConstructImported<0x007792E5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007792E4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007792E9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007792E8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007792F1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007792F0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     Initialise_00487E80();
     msvc6::AtExit(Destroy_00487EE0);
-    startup::ConstructImported<0x007795D1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007795D0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CSupplyPriorityVar_InitCoalWeaponsmith();
     msvc6::AtExit(S4R_ConfigVarOnceGuardAt779818);
     S4R_CSupplyPriorityVar_InitCoalToolsmith();
@@ -1384,27 +1148,11 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_0048C2C0);
     S4R_CSupplyPriorityVar_InitFishStonemine();
     msvc6::AtExit(Destroy_0048C330);
-    startup::ConstructImported<0x00779869u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00779868u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CDarkTribe_SetVtableOnly();
-    startup::ConstructImported<0x00779872u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00779871u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00779889u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00779888u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0078995Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0078995Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CEcoSectorManager_Construct, reinterpret_cast<uintptr_t>(&game::ecosector::CEcoSectorManager::s_instance));
     msvc6::AtExit(Destroy_0049FD40);
-    startup::ConstructImported<0x00789961u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00789960u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00789C39u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00789C38u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CEndStatistic_Construct, reinterpret_cast<uintptr_t>(&game::CEndStatistic::Instance()));
     msvc6::AtExit(Destroy_004A4070);
-    startup::ConstructImported<0x007937CDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007937CCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00793B0Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00793B0Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_15();
     S4R_ConfigVarInit_16();
     S4R_ConfigVarInit_17();
@@ -1522,8 +1270,6 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_129();
     S4R_ConfigVarInit_130();
     S4R_ConfigVarInit_131();
-    startup::ConstructImported<0x007943DDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007943DCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     game::info::CInfoExchangeEx::ConstructInstance();
     game::info::CInfoExchangeInt::ConstructInstance();
     game::info::CBuildingInfoEx::ConstructInstance();
@@ -1560,21 +1306,13 @@ static void RunStaticInitialisers()
     game::info::CEyeCatcherBarInfo::ConstructInstance();
     game::info::CStorageSideBarInfo::ConstructInstance();
     game::info::CAddVehicleBarInfo::ConstructInstance();
-    startup::ConstructImported<0x00794C05u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00794C04u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CInputProcessor_Construct, reinterpret_cast<uintptr_t>(&game::CInputProcessor::Instance()));
     msvc6::AtExit(Destroy_004A9680);
     S4R_StaticStringInit_4A96A0(0);
     msvc6::AtExit(S4R_CInputProcessor_ReleaseSelectionIds);
-    startup::ConstructImported<0x00794F1Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00794F19u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_InitTables4B0AA0(0);
     msvc6::AtExit(S4R_ReleaseTables4B0AD0);
-    startup::ConstructImported<0x00794F51u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00794F50u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_PerfTimer_InitCounters, reinterpret_cast<uintptr_t>(&game::simulation::CLogic::StartupTimer()));
-    startup::ConstructImported<0x00795405u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00795404u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_SpellConfigs_InitEffectsRoman();
     msvc6::AtExit(Destroy_004B30E0);
     S4R_SpellConfigs_InitSoundEffectsRoman();
@@ -1706,178 +1444,52 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_160();
     S4R_ConfigVarInit_161();
     S4R_ConfigVarInit_162();
-    startup::ConstructImported<0x00795925u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00795924u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CNetInputProcessor_SetVtableOnly();
-    startup::ConstructImported<0x00795929u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00795928u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00795931u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00795930u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CStatistic_Construct, reinterpret_cast<uintptr_t>(&game::statistics::CStatistic::Instance()));
     S4R_ConfigVarInit_163();
     S4R_ConfigVarInit_164();
-    startup::ConstructImported<0x007B3F91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B3F90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CStatisticArchive_Init, reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::Instance()));
     msvc6::AtExit(Destroy_004BA950);
-    startup::ConstructImported<0x007B3F95u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B3F94u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B3FA5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B3FA4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     game::CTutorial::ConstructInstance();
-    startup::ConstructImported<0x007B42ADu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B42ACu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B42B1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B42B0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B42B9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B42B8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     Initialise_004BCB40();
     msvc6::AtExit(Destroy_004BCD70);
     Initialise_004BCDA0();
     msvc6::AtExit(Destroy_004BCFD0);
-    startup::ConstructImported<0x007B438Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B4389u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B438Eu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B438Du, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B4399u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B4398u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B43A5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B43A4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B43ADu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B43ACu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B43B2u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B43B1u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B43B9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B43B8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B43C6u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B43C5u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B4429u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B4428u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_StaticStringsAt7B43D8_Construct, reinterpret_cast<uintptr_t>(&game::unnamed::StaticStringsAt7B43D8::Instance()));
     msvc6::AtExit(Destroy_004C0D80);
     ::game::states::campaigns::CStateBriefing::InitMapFormats();
     msvc6::AtExit(Destroy_004C10F0);
     ::game::states::campaigns::CStateBriefing::InitSpeechFormats();
     msvc6::AtExit(Destroy_004C12F0);
-    startup::ConstructImported<0x007B455Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B4559u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B4562u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B4561u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B4569u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B4568u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B4575u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B4574u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B4589u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B4588u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B4595u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B4594u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_165();
     S4R_ConfigVarInit_166();
-    startup::ConstructImported<0x007B65C9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B65C8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B6615u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B6614u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     Initialise_004CABC0();
     msvc6::AtExit(Destroy_004CAC00);
-    startup::ConstructImported<0x007B75C1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B75C0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B75D2u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B75D1u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_StaticStringsAt7B75D8_Construct, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().connectNameLimit));
     msvc6::AtExit(Destroy_004CBE40);
-    startup::ConstructImported<0x007B76CDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B76CCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_StaticStringsAt7B7618_Construct, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().summaryRecord));
     msvc6::AtExit(Destroy_004CCF10);
-    startup::ConstructImported<0x007B76DDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B76DCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B872Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B872Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_StaticStringsAt7B76E8_Construct, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().mapScreenObject));
     msvc6::AtExit(Destroy_004D1790);
     startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().singleText), 16, 3, IAT_PTR(0x005C14CCu), IAT_PTR(0x005C1530u));
     msvc6::AtExit(Destroy_004D18C0);
-    startup::ConstructImported<0x007B8739u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8738u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8751u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8750u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8756u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8755u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8769u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8768u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_StaticStringInit_4D6280();
     msvc6::AtExit(Destroy_004D63E0);
-    startup::ConstructImported<0x007B87B9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B87B8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8829u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8828u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     game::states::addons::CStateMDBriefing::InitMapFormats();
     msvc6::AtExit(game::states::addons::CStateMDBriefing::DestroyMapFormats);
-    startup::ConstructImported<0x007B8831u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8830u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8835u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8834u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B883Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B883Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8849u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8848u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8855u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8854u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B885Bu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B885Au, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8919u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8918u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8925u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8924u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B892Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8929u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8949u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8948u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_StaticStringInit_4DCF20();
     msvc6::AtExit(S4R_StaticString_4DD010);
-    startup::ConstructImported<0x007B8955u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8954u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B895Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B895Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8966u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8965u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_StaticStringInit_4DE410();
     msvc6::AtExit(Destroy_004DE570);
-    startup::ConstructImported<0x007B89A9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B89A8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B89C5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B89C4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CCDDrive_ctor, 0x007B89B0u);
-    startup::ConstructImported<0x007B89C9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B89C8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B89DDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B89DCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_167();
-    startup::ConstructImported<0x007B89E5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B89E4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     game::info::CInstallationInfo::ConstructInstance();
-    startup::ConstructImported<0x007B8A05u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8A04u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8A11u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8A10u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8A15u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8A14u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CClipboard_ConstructInstance();
-    startup::ConstructImported<0x007B8A23u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8A22u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_StaticStringsAt7B8AD8_Construct, reinterpret_cast<uintptr_t>(&util::SSystemInfo::Block()));
     msvc6::AtExit(S4R_SSystemInfo_ReleaseStrings);
     S4R_SSystemInfo_ConstructOsNames();
     msvc6::AtExit(Destroy_004E2A40);
-    startup::ConstructImported<0x007B8B41u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8B40u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     CErrorMessages::ConstructInstance();
-    startup::ConstructImported<0x007B8B49u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8B48u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8B5Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8B5Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B8CBDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8CBCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_168();
     S4R_ConfigVarInit_169();
     S4R_ConfigVarInit_170();
@@ -1925,8 +1537,6 @@ static void RunStaticInitialisers()
     msvc6::AtExit(S4R_StaticString_4E83D0);
     S4R_ConfigVarInit_197();
     S4R_Crc32_InitTable();
-    startup::ConstructImported<0x007B8EC1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B8EC0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_StaticString_Construct_4E9BB0, reinterpret_cast<uintptr_t>(&game::trace::TraceText::Current()));
     msvc6::AtExit(S4R_OnceGuard_4E9BE0);
     startup::CallThis(S4R_StaticString_Construct_4E9BB0, reinterpret_cast<uintptr_t>(&game::trace::FrameStatisticsLine::StatisticsText()));
@@ -1935,86 +1545,36 @@ static void RunStaticInitialisers()
     msvc6::AtExit(S4R_OnceGuard_4E9D90);
     S4R_StaticStringInit_4E9DC0();
     msvc6::AtExit(S4R_StaticString_4E9EB0);
-    startup::ConstructImported<0x007B93C1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B93C0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     game::S4R_StateList_Initialize();
     msvc6::AtExit(game::StateList::Clear);
     startup::CallThis(S4R_CGameSettings_ctor, reinterpret_cast<uintptr_t>(&game::CGameSettings::s_instance));
     msvc6::AtExit(Destroy_004EAB80);
-    startup::ConstructImported<0x007B93EDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B93ECu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007B93F1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007B93F0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CMapCheck_FillTable();
     game::CMapCheck::ConstructInstance();
-    startup::ConstructImported<0x007C5401u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007C5400u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_NegativeOnePair_4F0810();
     S4R_NegativeOnePair_4F0830();
-    startup::ConstructImported<0x007D14B9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D14B8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_MinimapColorConfigs_InitRed();
     msvc6::AtExit(Destroy_004F0990);
     S4R_MinimapColorConfigs_InitGreen();
     msvc6::AtExit(Destroy_004F09F0);
     S4R_MinimapColorConfigs_InitBlue();
     msvc6::AtExit(Destroy_004F0A50);
-    startup::ConstructImported<0x007D19A1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D19A0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D19ABu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D19AAu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CPlayerManager_SetVtableOnly();
     startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::CPlayerManager::Instance().players), 48, 9, (void *)&S4R_CPlayerInfo_Construct, (void *)&S4R_CPlayerInfo_Destroy);
     msvc6::AtExit(Destroy_004F0EF0);
     startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::CPlayerManager::Instance().gameData), 144, 9, (void *)&S4R_CPlayerGameData_Construct, (void *)&S4R_CPlayerGameData_FreeSlotList);
     msvc6::AtExit(Destroy_004F1010);
-    startup::ConstructImported<0x007D2085u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D2084u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D209Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D209Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CRandomMaps_InitializeFields, 0x007D2088u);
     msvc6::AtExit(Destroy_004F2F90);
-    startup::ConstructImported<0x007D20A5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D20A4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CRegistry_SetVtableOnly();
-    startup::ConstructImported<0x007D20A9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D20A8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D20ADu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D20ACu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D20B1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D20B0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D20CDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D20CCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_198();
     S4R_StaticStringInit_4F5790(0);
     msvc6::AtExit(S4R_FlagByteAndBufferTripleAt7D20B8_ReleaseOnce);
     S4R_CTextMsgHandler_SetVtableOnly();
-    startup::ConstructImported<0x007D2731u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D2730u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     Initialise_004F6890();
     msvc6::AtExit(Destroy_004F68B0);
-    startup::ConstructImported<0x007D27F5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D27F4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D27F9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D27F8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D2801u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D2800u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D2809u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D2808u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D280Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D280Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D2811u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D2810u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D281Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D2819u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigInt_RegisterDTMaxSoldiersPerTaskForce();
     msvc6::AtExit(S4R_OnceGuard_501AE0);
-    startup::ConstructImported<0x007D282Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D282Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D2831u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D2830u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D2875u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D2874u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigInt_RegisterDTBowmanToSwordsmanRatio256();
     msvc6::AtExit(Destroy_005042B0);
     S4R_CAIConfigInt_RegisterDTFightersMin();
@@ -2039,33 +1599,13 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_005045D0);
     S4R_CAIConfigInt_RegisterDTShamanMax();
     msvc6::AtExit(Destroy_00504620);
-    startup::ConstructImported<0x007D28F5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D28F4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D28F9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D28F8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D28FDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D28FCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D290Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D290Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigInt_RegisterSquadMinFighters();
     msvc6::AtExit(Destroy_00506D20);
     S4R_CAIConfigInt_RegisterSquadMinExtraFighters();
     msvc6::AtExit(Destroy_00506D70);
     S4R_CAIConfigInt_RegisterSquadMaxRecruits();
     msvc6::AtExit(Destroy_00506DC0);
-    startup::ConstructImported<0x007D292Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D292Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D2931u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D2930u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIEcoSectorAIEx_InitPool();
-    startup::ConstructImported<0x007D893Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D893Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D8946u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D8945u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D8955u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D8954u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D8F95u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D8F94u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigInt_RegisterDTCostMushroomFarmer();
     msvc6::AtExit(Destroy_0050A2F0);
     S4R_CAIConfigInt_RegisterDTCostDarkGardener();
@@ -2078,29 +1618,13 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_0050A430);
     S4R_CAIConfigInt_RegisterDTMushroomFarmDelay();
     msvc6::AtExit(Destroy_0050A480);
-    startup::ConstructImported<0x007D8FD9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D8FD8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CAIMain_Ctor, reinterpret_cast<uintptr_t>(S4R_AIMainStorage));
     msvc6::AtExit(Destroy_0050ADD0);
-    startup::ConstructImported<0x007D9069u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D9068u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007D906Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007D906Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007DA8C9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007DA8C8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIPlayerAI_InitPool();
-    startup::ConstructImported<0x007DA8D1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007DA8D0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007DA8D5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007DA8D4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x007DA921u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x007DA920u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_199();
     S4R_ConfigVarInit_200();
     S4R_ConfigVarInit_201();
     startup::CallThis(S4R_PerfTimer_InitCounters, reinterpret_cast<uintptr_t>(game::ai::CAIResourceMap::State().timer));
-    startup::ConstructImported<0x00806D21u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00806D20u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigIntEx_RegisterAttackMode();
     msvc6::AtExit(Destroy_0050ED40);
     S4R_CAIConfigIntEx_RegisterAttackDelay();
@@ -2148,12 +1672,6 @@ static void RunStaticInitialisers()
     S4R_CAIConfigIntEx_RegisterDTAttackCheckDelay();
     msvc6::AtExit(Destroy_0050F420);
     S4R_CAIScripting_InitGlobal();
-    startup::ConstructImported<0x00806FDDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00806FDCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00806FE1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00806FE0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00807005u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00807004u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigInt_RegisterProtectPorts();
     msvc6::AtExit(Destroy_00512140);
     S4R_CAIConfigInt_RegisterPortTowerMaxDist();
@@ -2166,13 +1684,7 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_00512280);
     S4R_CAIConfigInt_RegisterUseWarMachines();
     msvc6::AtExit(Destroy_005122D0);
-    startup::ConstructImported<0x00807065u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00807064u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIShaman_SetVtableOnly();
-    startup::ConstructImported<0x00807279u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00807278u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x008072BDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x008072BCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceAttack();
     msvc6::AtExit(Destroy_005156B0);
     S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceDefence();
@@ -2205,297 +1717,39 @@ static void RunStaticInitialisers()
     msvc6::AtExit(Destroy_00515B10);
     S4R_CAIConfigInt_RegisterTrojanMilitarySpellChanceNone();
     msvc6::AtExit(Destroy_00515B60);
-    startup::ConstructImported<0x008076BDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x008076BCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIWatchTowers_ConstructGlobal();
-    startup::ConstructImported<0x008076C1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x008076C0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0081FDFDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0081FDFCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAStar64Normal_Construct();
     S4R_CAStar64Worker_Construct();
     S4R_CAStar64Catapult_Construct();
     S4R_CAStar64Ship_Construct();
     S4R_CAStar64_ResetOpen_5194A0();
-    startup::ConstructImported<0x0081FE99u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0081FE98u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CFogging_ctor, 0x0081FE48u);
     msvc6::AtExit(Destroy_0051A240);
-    startup::ConstructImported<0x0081FE9Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0081FE9Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0081FEA2u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0081FEA1u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x008348A9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x008348A8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x008348ADu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x008348ACu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x008348B1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x008348B0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x008348B5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x008348B4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x0086AD79u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x0086AD78u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CTiling_SetVtableOnly();
     S4R_CTiling_ResetBlockTable(reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(game::map::CTilingState::Instance().sectorSlots)));
     S4R_CTilingBlock_ClearLists();
     S4R_TileWalkQueue_ResetInstance();
-    startup::ConstructImported<0x009A4159u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x009A4158u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_DwordQuadAt9A4160_Clear, 0x009A4160u);
-    startup::ConstructImported<0x009A4171u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x009A4170u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x009F8CB2u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x009F8CB1u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ShipRegistry_IncCounter(0x00A094B4);
     msvc6::AtExit(Destroy_005261A0);
-    startup::ConstructImported<0x00A094CEu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094CDu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094D2u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094D1u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094D5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094D4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094D9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094D8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094DEu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094DDu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094E6u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094E5u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094EEu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094EDu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094F3u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094F2u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094F6u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094F5u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094FAu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094F9u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A094FEu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A094FDu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09505u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09504u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A0950Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09509u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A0950Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A0950Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09511u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09510u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09515u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09514u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D09u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D08u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_TextScrollerInit_52FB30();
-    startup::ConstructImported<0x00A09D0Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D0Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D11u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D10u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D15u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D14u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D19u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D18u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D1Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D1Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D21u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D20u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D25u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D24u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D29u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A09D28u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CStateAOCampaignViking_InitScroller();
     S4R_StaticString_532600();
     msvc6::AtExit(S4R_StaticString_5326F0);
-    startup::ConstructImported<0x00A0A535u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A0A534u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A0A53Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A0A53Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A0A541u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A0A540u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CStateBriefing_InitBodyScroller();
-    startup::ConstructImported<0x00A0AD45u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A0AD44u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_StaticString_Construct_4E9BB0, reinterpret_cast<uintptr_t>(&game::states::menus::CStateCredits::UnusedString()));
     msvc6::AtExit(Destroy_00534A60);
-    startup::ConstructImported<0x00A0AD69u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A0AD68u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A0AD71u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A0AD70u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::states::menus::StatDetailEntry::Table()), 36, 100, (void *)&S4R_StatDetailEntry_Construct, (void *)&S4R_StatDetailEntry_ReleaseStrings);
     msvc6::AtExit(Destroy_00535A40);
-    startup::ConstructImported<0x00A15859u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A15858u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CLineList_InitializeFields, reinterpret_cast<uintptr_t>(&game::CLineList::Shared()));
-    startup::ConstructImported<0x00A15869u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A15868u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A15871u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A15870u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A15875u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A15874u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A15879u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A15878u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A15889u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A15888u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_SErrorDialogText_Init();
     msvc6::AtExit(S4R_SErrorDialogText_Release);
-    startup::ConstructImported<0x00A158A1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A158A0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A161ADu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A161ACu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A161B1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A161B0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A161B6u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A161B5u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A161B9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A161B8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A161C1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A161C0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CStateMD2Briefing_InitScroller();
-    startup::ConstructImported<0x00A169B9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A169B8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A169C1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A169C0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     game::states::addons::CStateMDBriefing::InitScroller();
     msvc6::AtExit(game::states::addons::CStateMDBriefing::DestroyScroller);
-    startup::ConstructImported<0x00A171B9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A171B8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A171BDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A171BCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A171C1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A171C0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A171C5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A171C4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A171C9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A171C8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A171D2u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A171D1u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A17295u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17294u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A17299u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17298u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CStateXMD3Briefing_InitScroller();
-    startup::ConstructImported<0x00A17A91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17A90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A17A99u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17A98u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A17A9Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17A9Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A17AA6u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17AA5u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A17B59u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17B58u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A17B69u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17B68u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A17B75u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17B74u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A17E4Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A17E49u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A1812Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18129u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18135u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18134u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18139u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18138u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18142u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18141u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18156u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18155u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18205u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18204u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18209u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18208u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A1820Eu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A1820Du, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18212u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18211u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18216u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18215u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A1821Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18219u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A1821Eu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A1821Du, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18222u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18221u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18226u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18225u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A1822Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A1822Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18231u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18230u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18239u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18238u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18251u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18250u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18255u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18254u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A1825Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A1825Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18261u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18260u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A18275u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A18274u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30C89u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30C88u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(S4R_CMenuItemList_InitializeFields, reinterpret_cast<uintptr_t>(&CMenuItemList::s_instance));
-    startup::ConstructImported<0x00A30C96u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30C95u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30C99u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30C98u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30C9Eu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30C9Du, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CA2u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CA1u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CA6u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CA5u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CAAu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CA9u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CADu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CACu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CB5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CB4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CBEu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CBDu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CD5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30CD4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30D1Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30D1Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30D75u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30D74u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30D9Eu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30D9Du, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E29u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E28u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E2Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E2Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E31u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E30u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E35u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E34u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E3Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E39u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E3Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E3Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E41u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E40u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E45u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E44u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E49u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E48u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E4Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E4Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E51u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E50u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E59u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A30E58u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A3125Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A3125Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A31265u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A31264u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A31269u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A31268u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A3126Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A3126Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A316BDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A316BCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_202();
-    startup::ConstructImported<0x00A31B75u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A31B74u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_ConfigVarInit_203();
     S4R_ConfigVarInit_204();
     S4R_ConfigVarInit_205();
@@ -2512,39 +1766,7 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_216();
     S4R_ConfigVarInit_217();
     S4R_ConfigVarInit_218();
-    startup::ConstructImported<0x00A31BF5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A31BF4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A31C01u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A31C00u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A31C05u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A31C04u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A31C09u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A31C08u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A32441u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A32440u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A3259Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A3259Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A325A1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A325A0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A32615u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A32614u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_NoCdFndInit_581BE0();
-    startup::ConstructImported<0x00A326BDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A326BCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A326D1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A326D0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A329F9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A329F8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A32A01u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A32A00u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A32A45u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A32A44u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A32A49u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A32A48u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A32A4Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A32A4Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A32B5Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A32B5Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(&game::COwnedObjectList::NoneToken())) = 0xA32AC8u;
     /* 0058E3B0: dropped, a static object of the old XML parser */
     /* 0058E4D0: dropped, a static object of the old XML parser */
@@ -2552,18 +1774,8 @@ static void RunStaticInitialisers()
     /* 0058E760: dropped, a static object of the old XML parser */
     /* 0058E940: dropped, a static object of the old XML parser */
     /* 00590FD0: dropped, a static object of the old XML parser */
-    startup::ConstructImported<0x00A32B69u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A32B68u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A32D09u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A32D08u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::CallThis(io::archive::S4R_CLibraryArchive_Init, 0x00A32D10u, 4);
     msvc6::AtExit(Destroy_0059BC30);
     S4R_Crc32_InitTable();
-    startup::ConstructImported<0x00A340D9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A340D8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     Initialise_0059EBF0();
-    startup::ConstructImported<0x00A340DDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A340DCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::ConstructImported<0x00A340E1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
-    startup::ConstructImported<0x00A340E0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
 }
