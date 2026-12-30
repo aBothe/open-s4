@@ -98,7 +98,7 @@ bool COwnedObjectList::FindNamed(const char *name, void *argument, void ***posit
 {
     while (*position < end) {
         void *const element = **position;
-        if (msvcp_string_equals_cstr(ElementName(element), name)) {
+        if (*(ElementName(element)) == name) {
             if (reinterpret_cast<ElementMatchFn>(VFUNC(element, kElementSlotMatch))(element, argument) != 0) {
                 return true;
             }

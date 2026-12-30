@@ -45,17 +45,17 @@ SLobbyPlayerSlot *SLobbyPlayerSlot::Construct()
     if (name.ptr != nullptr && WideBufferCount(name) != 0 && WideBufferCount(name) != 0xFF) {
         if (length == 0) {
             --WideBufferCount(name);
-            msvcp_wstring_tidy(&name, false);
+            name.Tidy(false);
             copyText = false;
         } else {
-            msvcp_wstring_copy(&name, length);
+            name.Copy(length);
         }
     } else if (length == 0) {
-        msvcp_wstring_tidy(&name, true);
+        name.Tidy(true);
         copyText = false;
     } else if (name.res > 0x1F || name.res < length) {
-        msvcp_wstring_tidy(&name, true);
-        msvcp_wstring_copy(&name, length);
+        name.Tidy(true);
+        name.Copy(length);
     }
 
     if (copyText) {

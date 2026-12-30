@@ -47,7 +47,7 @@ void CPlayerInfo::Reset() {
     homeCellY = 0;
     netAddress = 0;
     colour = 0;
-    MSVCP60_WAssign(&name, L"", 0);
+    name.Assign(L"", 0);
 }
 
 /* 0x4F0F20: the name's buffer is released through its count (the inlined release of the original), then ptr, len and res

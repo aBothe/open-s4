@@ -3,7 +3,7 @@
  * @brief config::CConfigVarString text slots: Value (0x5997F0, slot 2), SetString (0x5999E0, slot 5), SetText (0x599930, slot 6)
  * @details
  *   The three functions act on the std::string at +8 (m_text). The original inlines the library string code; the
- *   copy, assign and length calls here are the library imports (MSVCP60), which run the same code on the same object.
+ *   copy, assign and length calls here are the members of MsvcString (msvc6_string.cpp), which do the same on the same object.
  *   The same three addresses are also slots 12, 15 and 16 of the float variable vtable 0x604E34, where they act on the
  *   same memory, so the bodies do not depend on the vtable.
  */

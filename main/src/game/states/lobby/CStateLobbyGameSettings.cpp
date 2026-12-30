@@ -47,11 +47,8 @@ using ::game::states::lobby::RunFrame;
 
 /* the MSVCP60 append of a string (basic_string::append(const char *, size), thiscall) */
 /* the MSVCP60 assign that the listing of ClearTexts calls (basic_string::_Copy(unsigned), thiscall, one argument) */
-/* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
 /* boundary: the element constructor of a player record (SLobbyPlayerSlot, 0x4D0550, thiscall, ret 0) */
 #define GS_RECORD_CTOR          (reinterpret_cast<void(CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_SLobbyPlayerSlot_Construct)))
-/* the MSVCP60 default constructor of std::string (0x5C14CC, the element constructor of the listing's vector construction) */
-#define GS_STRING_DEFAULT_CTOR  ((void(CC_THISCALL *)(void *))s4r_slot_cp_string_default_ctor)
 
 namespace game::states::lobby {
 
@@ -222,7 +219,7 @@ void CStateLobbyGameSettings::ClearTexts()
                 s.res = 0;
                 continue;
             }
-            msvcp_string_copy_buffer(&s, len);
+            s.Copy(len);
         } else {
             if (len == 0) {
                 s.Free();
@@ -230,7 +227,7 @@ void CStateLobbyGameSettings::ClearTexts()
             }
             if (s.res > 0x1Fu || s.res < len) {
                 s.Free();
-                msvcp_string_copy_buffer(&s, len);
+                s.Copy(len);
             }
         }
         __builtin_memcpy(s.ptr, text, len);
@@ -260,7 +257,7 @@ void CStateLobbyGameSettings::DtorBody()
         ApplyChange(0, 0);
     engine::IGuiEngine::Current()->CloseDialog(m_dialog);
     ClearTexts();
-    msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), (int32_t)(sizeof(m_texts) / sizeof(m_texts[0])), msvcp_string_dtor);
+    msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), (int32_t)(sizeof(m_texts) / sizeof(m_texts[0])), msvc6::MsvcString::DestroyElement);
     msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
 }
 
@@ -269,7 +266,7 @@ static void AssignLogoDir(msvc6::MsvcString &s)
 {
     static const char kLogoDir[] = "Logo\\Current";
     unsigned n = (unsigned)(sizeof(kLogoDir) - 1);
-    if (MSVCP60_Grow(&s, n, true)) {
+    if (s.Grow(n, true)) {
         memcpy(s.ptr, kLogoDir, n);
         s.len = n;
         s.ptr[n] = '\0';
@@ -282,7 +279,7 @@ static void AppendInline(msvc6::MsvcString &s, const char *text, unsigned n)
     if (n == 0)
         return;
     unsigned len = s.len;
-    if (MSVCP60_Grow(&s, len + n, false)) {
+    if (s.Grow(len + n, false)) {
         memcpy(s.ptr + len, text, n);
         s.len = len + n;
         s.ptr[len + n] = '\0';
@@ -344,9 +341,9 @@ CStateLobbyGameSettings::CStateLobbyGameSettings(int flag)
     msvc6::UnwindGuard destroyRecords([this] {
         msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
     });
-    msvc6::EhVectorConstructorIterator(m_texts, sizeof(m_texts[0]), textCount, GS_STRING_DEFAULT_CTOR, msvcp_string_dtor);
+    msvc6::EhVectorConstructorIterator(m_texts, sizeof(m_texts[0]), textCount, msvc6::MsvcString::ConstructElement, msvc6::MsvcString::DestroyElement);
     msvc6::UnwindGuard destroyTexts([this] {
-        msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), textCount, msvcp_string_dtor);
+        msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), textCount, msvc6::MsvcString::DestroyElement);
     });
     ConstructTail(flag);
     destroyTexts.Dismiss();
@@ -436,7 +433,7 @@ void CStateLobbyGameSettings::ApplyChange(int a, int b)
         for (int k = 0; k < 8; k++) {
             crt_sprintf(buf, "\\HerFig_%d.png", k);
             AssignLogoDir(path);
-            msvcp_string_append(&path, buf, (unsigned)strlen(buf));
+            path.Append(buf, (unsigned)strlen(buf));
             const char *from = m_texts[settings->m_158[k]].CStr();
             const char *to = path.CStr();
             if (CopyFileA(from, to, FALSE) == 0)

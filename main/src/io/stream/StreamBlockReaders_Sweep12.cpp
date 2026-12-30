@@ -68,7 +68,7 @@ msvc6::MsvcString *ReadQuotedStringValue(msvc6::MsvcString *result, msvc6::IStre
     result->ptr = nullptr;
     result->len = 0;
     result->res = 0;
-    MSVCP60_AssignStr(result, &token, 0u, MSVCP60_npos);
+    result->Assign(token, 0u, msvc6::MsvcString::npos);
     return result;
 }
 

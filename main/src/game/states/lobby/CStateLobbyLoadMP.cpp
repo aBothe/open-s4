@@ -161,8 +161,8 @@ void CStateLobbyLoadMP::FillMapRecord(Record *rec, const msvc6::MsvcString *titl
     msvc6::MsvcString text;
     ::game::net::CNetGame::Current()->AddressText(&text, (unsigned)settings->m_hostAddress);
     unsigned n = text.len;
-    if (MSVCP60_npos < n)
-        n = MSVCP60_npos;
+    if (msvc6::MsvcString::npos < n)
+        n = msvc6::MsvcString::npos;
     const char *src = text.CStr();
     if (n != 0 && n == text.len && (uint8_t)src[-1] < 0xFE) {
         rec->m_text24.ReleaseShared();
@@ -170,7 +170,7 @@ void CStateLobbyLoadMP::FillMapRecord(Record *rec, const msvc6::MsvcString *titl
         rec->m_text24.len = text.len;
         rec->m_text24.res = text.res;
         ((uint8_t *)src)[-1]++;
-    } else if (MSVCP60_Grow(&rec->m_text24, n, true)) {
+    } else if (rec->m_text24.Grow(n, true)) {
         memcpy(rec->m_text24.ptr, src, n);
         rec->m_text24.len = n;
         rec->m_text24.ptr[n] = '\0';

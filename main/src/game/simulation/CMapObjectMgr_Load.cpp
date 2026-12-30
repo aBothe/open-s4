@@ -190,7 +190,7 @@ void CMapObjectMgr::Load(io::CMapFile &file)
     /* the text: its first byte is the flag (the original stores it before _Tidy(false)), then the chunk's C string */
     msvc6::MsvcString text;
     text.allocator = flag;
-    msvc6::StringOps<char>::Tidy(&text, false);
+    text.Tidy(false);
     msvc6::UnwindGuard freeText([&] { text.Free(); });
     const char *chunkText = reinterpret_cast<const char *>(data);
     text.Assign(chunkText, static_cast<unsigned>(__builtin_strlen(chunkText)));

@@ -50,13 +50,13 @@ int CrtAtoi(const char *text)
 /* std::string::find(character, 0) == 0: the first character of the text is the character */
 bool StartsWithCharacter(const MsvcString *text, char character)
 {
-    return static_cast<int32_t>(msvcp_string_find(text, &character, 0, 1)) == 0;
+    return static_cast<int32_t>(text->Find(&character, 0, 1)) == 0;
 }
 
 /* std::string::find(character, 0) found the character somewhere in the text */
 bool ContainsCharacter(const MsvcString *text, char character)
 {
-    return static_cast<int32_t>(msvcp_string_find(text, &character, 0, 1)) >= 0;
+    return static_cast<int32_t>(text->Find(&character, 0, 1)) >= 0;
 }
 
 /* the temporary of ReadNextLine: the A and B loops release it with _Tidy (Free), the kind 2 loop with the inlined ReleaseShared */

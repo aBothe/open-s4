@@ -110,7 +110,7 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
     copy.ptr = NULL;
     copy.len = 0;
     copy.res = 0;
-    MSVCP60_AssignStr(&copy, &line, 0, MSVCP60_npos);
+    copy.Assign(line);
     Command(copy);
     return true;
 }
@@ -209,33 +209,33 @@ void ChatCheats::SpawnManacopter()
 /* 0x4C70D0: "!win" sends event 0x37 with the local player's team */
 void ChatCheats::Command(MsvcString text)
 {
-    if (MSVCP60_EqCStr(&text, "!win")) {
+    if (text == "!win") {
         CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer()), 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
-    } else if (MSVCP60_EqCStr(&text, "!holymoly")) {
+    } else if (text == "!holymoly") {
         /* not in the original */
         ::game::statistics::CStatistic::AddMana(static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer()), kHolyMolyMana);
         CTextMsgHandler::ShowText("Mana received!", 9, 0, 0, 0);
-    } else if (MSVCP60_EqCStr(&text, "!marcopolo")) {
+    } else if (text == "!marcopolo") {
         /* not in the original */
         ::game::map::CFogging *const fog = ::game::map::CFogging::Current();
         const bool lift = !fog->IsLifted();
         fog->SetLifted(lift ? ::game::map::CFogging::FogLift::On : ::game::map::CFogging::FogLift::Off);
         CTextMsgHandler::ShowText(lift ? "Fog of war lifted!" : "Fog of war restored!", 9, 0, 0, 0);
-    } else if (MSVCP60_EqCStr(&text, "!cornucopia")) {
+    } else if (text == "!cornucopia") {
         /* not in the original */
         ::game::buildings::CBuildingLists::Instance().FillGoodPiles(::game::CPlayerManager::LocalPlayer());
         CTextMsgHandler::ShowText("Good stacks filled!", 9, 0, 0, 0);
-    } else if (MSVCP60_EqCStr(&text, "!tugurium")) {
+    } else if (text == "!tugurium") {
         /* not in the original */
         s_instantBuilding = !s_instantBuilding;
         CTextMsgHandler::ShowText(s_instantBuilding ? "Instant building activated!" : "Instant building deactivated!", 9, 0, 0, 0);
-    } else if (MSVCP60_EqCStr(&text, "!god")) {
+    } else if (text == "!god") {
         /* not in the original */
         s_godMode = !s_godMode;
         CTextMsgHandler::ShowText(s_godMode ? "God mode activated!" : "God mode deactivated!", 9, 0, 0, 0);
 #if S4R_PLAYER_MANACOPTERS
-    } else if (MSVCP60_EqCStr(&text, "!manacopter")) {
+    } else if (text == "!manacopter") {
         /* not in the original */
         SpawnManacopter();
 #endif

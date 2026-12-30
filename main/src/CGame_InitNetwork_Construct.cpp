@@ -53,7 +53,7 @@ CGame_InitNetwork *CGame_InitNetwork::Construct(const char *iniName)
     config::CConfigManager::Current()->GetString(&modeValue, "COMMANDLINE", "gamemode", &defaultMode);
     msvc6::UnwindGuard releaseValue([&modeValue] { modeValue.Free(); });
 
-    const bool modeIsNormal = MSVCP60_EqStr(&modeValue, &expectedMode);
+    const bool modeIsNormal = modeValue == expectedMode;
     releaseValue.Dismiss();
     modeValue.Free();
     releaseDefault.Dismiss();

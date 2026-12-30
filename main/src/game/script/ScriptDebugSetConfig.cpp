@@ -63,7 +63,7 @@ const uint8_t kArrayVarType = 2; /* the type byte (+5) of CConfigVarArray; the o
 void AppendText(msvc6::MsvcString &s, const char *text)
 {
     if (text != nullptr)
-        msvcp_string_append(&s, text, static_cast<unsigned>(strlen(text)));
+        s.Append(text, static_cast<unsigned>(strlen(text)));
 }
 
 /* the config manager's slot 11 (0x598F30): true when the section has the key (bool in al) */

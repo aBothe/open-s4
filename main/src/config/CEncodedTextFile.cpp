@@ -19,8 +19,8 @@ config::CEncodedTextFile *config::CEncodedTextFile::Construct(const char *pathTe
     path.ptr       = nullptr;
     path.len       = 0;
     path.res       = 0;
-    const unsigned pathLength = msvc6::StringOps<char>::Length(pathText);
-    if (msvcp_string_grow(&path, pathLength, true)) {
+    const unsigned pathLength = msvc6::MsvcString::Length(pathText);
+    if (path.Grow(pathLength, true)) {
         __builtin_memcpy(path.ptr, pathText, pathLength);
         path.len         = pathLength;
         path.ptr[pathLength] = 0;

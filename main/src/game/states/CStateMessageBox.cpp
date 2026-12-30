@@ -33,7 +33,7 @@ CStateMessageBox::CStateMessageBox(int param)
 {
     SetGuiModeIfNeeded();
     const char *text = param >= 0xEFC ? (const char *)(uintptr_t)param : resources::CTextManager::Current()->GetText(param);
-    MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
+    (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
     S4R_Log("error dialog: %s", text); /* test diagnostic: the in-game message box text goes to the log too */
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);

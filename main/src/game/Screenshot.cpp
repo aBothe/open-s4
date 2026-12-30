@@ -157,7 +157,7 @@ void CC_CDECL S4R_SaveJpegScreenshot(msvc6::MsvcString name)
         {
             msvc6::MsvcString empty;
             empty.Init("");
-            named = msvcp_string_differs(&name, &empty);
+            named = name != empty;
             empty.Free();
         }
         if (named)

@@ -371,7 +371,7 @@ static bool StartMapFile(const char *path, int campaign, int mission, bool fromC
     }
     if (found) {
         MsvcString arg; /* by value: the callee destroys it */
-        MSVCP60_CopyCtor(&arg, &file);
+        arg.InitCopy(file);
         loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, ::game::CGameSettings::ChosenAILevel(), -1, 0, 0);
     }
     if (!loaded) {

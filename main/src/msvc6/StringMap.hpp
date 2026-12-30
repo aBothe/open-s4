@@ -30,8 +30,8 @@ template <void **NilWord, int *NilReferencesWord> struct StringMap {
 
     /* the policy of msvc6_tree.h */
     static int &Color(Node *node) { return node->color; }
-    static bool Less(const Value &value, const Node *node) { return msvcp_string_less(&value.key, &node->element.key); }
-    static bool Less(const Node *node, const Value &value) { return msvcp_string_less(&node->element.key, &value.key); }
+    static bool Less(const Value &value, const Node *node) { return value.key < node->element.key; }
+    static bool Less(const Node *node, const Value &value) { return node->element.key < value.key; }
     static void Construct(Node *node, const Value &value)
     {
         node->element.key.allocator = value.key.allocator;
@@ -82,7 +82,7 @@ template <void **NilWord, int *NilReferencesWord> struct StringMap {
     static Node *Find(Map &map, const MsvcString &key)
     {
         Node *const bound = LowerBound(map, key);
-        return bound == map.head || msvcp_string_less(&key, &bound->element.key) ? map.head : bound;
+        return bound == map.head || (key < bound->element.key) ? map.head : bound;
     }
 
     static void Next(Node *&node) { TreeNext<StringMap>(node); }

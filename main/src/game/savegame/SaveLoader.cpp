@@ -101,7 +101,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
 
     /* the wide name of the save into m_name (kept when it cannot be grown) */
     unsigned nameLen = crt_wcslen((const wchar_t *)(s + 0x24));
-    if (MSVCP60_WGrow(&gs->m_name, nameLen, true)) {
+    if (gs->m_name.Grow(nameLen, true)) {
         CopyWide(gs->m_name.ptr, (const wchar_t *)(s + 0x24), nameLen);
         gs->m_name.len        = nameLen;
         gs->m_name.ptr[nameLen] = 0;
@@ -125,7 +125,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
         tmp.InitEmpty();
         const wchar_t *pname = (const wchar_t *)(pl + 4);
         unsigned       len   = crt_wcslen(pname);
-        if (MSVCP60_WGrow(&tmp, len, true)) {
+        if (tmp.Grow(len, true)) {
             CopyWide(tmp.ptr, pname, len);
             tmp.len      = len;
             tmp.ptr[len] = 0;
@@ -152,7 +152,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
     map.InitEmpty();
     const char *mapName = s + 0x64;
     unsigned    mapLen  = strlen(mapName);
-    if (MSVCP60_Grow(&map, mapLen, true)) {
+    if (map.Grow(mapLen, true)) {
         for (unsigned i = 0; i < mapLen; i++)
             map.ptr[i] = mapName[i];
         map.len      = mapLen;
@@ -254,10 +254,10 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     resources::CGfxManager::Current()->DisableGfxFile(1);
 
     MsvcString tmp;
-    game_operator_plus(&tmp, "Save\\", &name); /* name = "Save\\" + name + ".exe" */
+    msvc6::MsvcString::Concatenate(&tmp, "Save\\", &name); /* name = "Save\\" + name + ".exe" */
     name.Assign(tmp);
     tmp.Free();
-    game_operator_plus_sc(&tmp, &name, ".exe");
+    msvc6::MsvcString::Concatenate(&tmp, &name, ".exe");
     name.Assign(tmp);
     tmp.Free();
 

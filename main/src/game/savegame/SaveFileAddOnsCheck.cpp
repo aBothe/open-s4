@@ -16,7 +16,6 @@
 
 using msvc6::CatchAllFrame;
 using msvc6::MsvcString;
-using msvc6::StringOps;
 
 /* 0x4E6750 (the owner is a guess; a static member, no this) */
 bool game::map::CMapHeader::CheckSaveFileAddOns(const char *name, void *header)
@@ -33,7 +32,7 @@ bool game::map::CMapHeader::CheckSaveFileAddOns(const char *name, void *header)
         MsvcString separator;
         separator.InitEmpty();
         separator.Assign("\\");
-        msvcp_string_append_substr(&fileName, &separator, 0, StringOps<char>::Npos());
+        fileName.Append(separator);
         separator.Free();
     }
     {
@@ -41,7 +40,7 @@ bool game::map::CMapHeader::CheckSaveFileAddOns(const char *name, void *header)
         leaf.InitEmpty();
         msvc6::UnwindGuard freeLeaf([&] { leaf.ReleaseShared(); });
         leaf.Assign(name);
-        msvcp_string_append_substr(&fileName, &leaf, 0, StringOps<char>::Npos());
+        fileName.Append(leaf);
     }
 
     /* the map file object of the original (0x480 bytes): constructed with flag 0, opened with mode 1, no check */

@@ -21,15 +21,15 @@ const char kStatisticsFormat[] = " - FPS: %3.2f Total: %3.0f%% Logic: %3.0f%% AI
  * grown to the new size without keeping the old buffer and terminated there. Nothing is done for count 0. */
 void EraseLeadingCount(msvc6::MsvcString *text)
 {
-    const unsigned npos = msvc6::StringOps<char>::Npos();
+    const unsigned npos = msvc6::MsvcString::npos;
     const unsigned size = text->len;
     const unsigned count = size < npos ? size : npos;
     if (count == 0)
         return;
     const unsigned newSize = size - count;
     crt_memmove(text->ptr, text->ptr + count, newSize);
-    if (msvcp_string_grow(text, newSize, false))
-        msvcp_string_eos(text, newSize);
+    if (text->Grow(newSize, false))
+        text->Eos(newSize);
 }
 
 /* A shared buffer (the count byte before it is 1..0xFE) is unshared before it is changed: the reference is dropped (_Tidy(true))
@@ -42,8 +42,8 @@ void UnshareBuffer(msvc6::MsvcString *text)
     if (count == 0 || count == 0xFF)
         return;
     const char *oldBuffer = text->ptr;
-    msvc6::StringOps<char>::Tidy(text, true);
-    text->Assign(oldBuffer, msvc6::StringOps<char>::Length(oldBuffer));
+    text->Tidy(true);
+    text->Assign(oldBuffer, msvc6::MsvcString::Length(oldBuffer));
 }
 
 } // namespace
@@ -78,10 +78,10 @@ void FrameStatisticsLine::Update(float fps, float total, float logic, float ai, 
     msvc6::MsvcString formatted;
     formatted.InitEmpty();
     msvc6::UnwindGuard onThrowFormatted([&formatted] { formatted.Free(); });
-    formatted.Assign(buffer, msvc6::StringOps<char>::Length(buffer));
+    formatted.Assign(buffer, msvc6::MsvcString::Length(buffer));
 
     msvc6::MsvcString copy;
-    msvcp_string_substr_ctor(&copy, &formatted, 0, msvc6::StringOps<char>::Npos(), &formatted.allocator);
+    copy.InitSubstring(formatted, 0, msvc6::MsvcString::npos, formatted.allocator);
     msvc6::UnwindGuard onThrowCopy([&copy] { copy.Free(); });
     statistics.Assign(copy);
     onThrowCopy.Dismiss();
@@ -92,7 +92,7 @@ void FrameStatisticsLine::Update(float fps, float total, float logic, float ai, 
 
     StatisticsText().Assign(statistics);
 
-    msvcp_string_split(&statistics);
+    statistics.Split();
     EraseLeadingCount(&statistics);
     onThrowStatistics.Dismiss();
     statistics.Free();

@@ -32,7 +32,7 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
     {
         msvc6::MsvcString mapName;
         config::CConfigManager::Current()->GetString(&mapName, "COMMANDLINE", "map", &mapDefault);
-        MSVCP60_AssignStr(&CGameSettings::Current()->m_mapFile, &mapName, 0, MSVCP60_npos);
+        CGameSettings::Current()->m_mapFile.Assign(mapName);
         mapName.Free();
     }
     mapDefault.Free();
@@ -102,7 +102,7 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
         {
             msvc6::MsvcWString current;
             S4R_CGameSettings_PlayerName(CGameSettings::Current(), &current, (int)i);
-            const bool unnamed = msvcp_wstring_equals_cstr(&current, L"");
+            const bool unnamed = current == L"";
             current.ReleaseShared();
             if (unnamed)
                 break;

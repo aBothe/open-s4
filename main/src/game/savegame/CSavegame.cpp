@@ -203,7 +203,7 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
             hasDir = memcmp(name->ptr + i, "Save\\", 5) == 0;
     if (!hasDir)
         path.Assign("Save\\");
-    msvcp_string_append_substr(&path, name, 0, MSVCP60_npos);
+    path.Append(*name);
 
     game::savegame::SaveLocals l;
     l.fileAlive    = false;
@@ -274,7 +274,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
         prefix.InitEmpty();
         msvc6::UnwindGuard freePrefix([&] { prefix.Free(); });
         prefix.Assign("Save\\");
-        msvc6::OperatorPlusString(&joined, &prefix, path);
+        msvc6::MsvcString::Concatenate(&joined, &prefix, path);
         msvc6::UnwindGuard freeJoined([&] { joined.Free(); });
         fileName.Assign(joined);
     }

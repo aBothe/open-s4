@@ -100,8 +100,8 @@ void OptionNameAndEvent40()
     if (::AddOnFlags::Bits() != 0 && ::GuiRefreshRandomMapParameters::Byte76EC() != 0) {
         msvc6::MsvcWString temp;
         temp.InitEmpty();
-        msvcp_wstring_concat_cstr(&temp, L"(Troja) ", &CStateMDRandomMapParameters::GameName());
-        MSVCP60_WAssignStr(&CStateMDRandomMapParameters::GameName(), &temp, 0, MSVCP60_Wnpos);
+        msvc6::MsvcWString::Concatenate(&temp, L"(Troja) ", &CStateMDRandomMapParameters::GameName());
+        CStateMDRandomMapParameters::GameName().Assign(temp);
         temp.Free();
     }
 
@@ -114,7 +114,7 @@ void OptionNameAndEvent40()
             buf[0x1F] = 0;
             name.Assign(buf, 0x20);
         } else {
-            MSVCP60_WErase(&name, 0x20, MSVCP60_Wnpos);
+            name.Erase(0x20, msvc6::MsvcWString::npos);
         }
     }
     S4R_GuiSound(SOUND_CLICK_2);

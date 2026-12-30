@@ -83,7 +83,7 @@ static bool CommandLineStringEquals(const char *key, const char *def, const char
         cmpStr.Init(compareTo);
     defStr.Init(def);
     config::CConfigManager::Current()->GetString(&value, "COMMANDLINE", key, &defStr);
-    equal = compareAsString ? MSVCP60_EqStr(&value, &cmpStr) : MSVCP60_EqCStr(&value, compareTo);
+    equal = compareAsString ? (value == cmpStr) : (value == compareTo);
     value.Free();
     defStr.Free();
     if (compareAsString)

@@ -7,7 +7,7 @@
  *
  * Listing notes: the three std::string locals are the directory "Logo\\" (dir), the search pattern (path) and the entry name
  * (fileName). The loop body releases fileName with the inline release of the listing (msvc6::MsvcString::ReleaseShared),
- * which keeps the same reference rule as the original. The unwind guards call the library destructor (msvcp_string_dtor) for
+ * which keeps the same reference rule as the original. The unwind guards call the library destructor (~basic_string) for
  * the exception path, as the original's unwind map does: state 0 destroys dir, state 1 path, state 2 fileName (the funclets
  * at 0x5B7DF0, 0x5B7DFC and 0x5B7E08, frame base EBP = the entry ESP).
  */
@@ -45,9 +45,9 @@ unsigned TextLength(const char *text)
 void AssignLiteral(MsvcString &text, const char *literal)
 {
     const unsigned length = TextLength(literal);
-    if (msvcp_string_grow(&text, length, true)) {
+    if (text.Grow(length, true)) {
         __builtin_memcpy(text.ptr, literal, length);
-        msvcp_string_eos(&text, length);
+        text.Eos(length);
     }
 }
 
@@ -60,15 +60,15 @@ bool CStateLobbyGameSettings::CollectLogoFiles()
 
     MsvcString directory;
     directory.InitEmpty();
-    msvc6::UnwindGuard freeDirectory([&directory] { msvcp_string_dtor(&directory); });
+    msvc6::UnwindGuard freeDirectory([&directory] { directory.Free(); });
     AssignLiteral(directory, kLogoDirectory);
 
     MsvcString path;
     path.InitEmpty();
-    msvc6::UnwindGuard freePath([&path] { msvcp_string_dtor(&path); });
-    MSVCP60_AssignStr(&path, &directory, 0, MSVCP60_npos);
-    msvcp_string_append(&path, kSearchAll, TextLength(kSearchAll));
-    msvcp_string_append(&path, kPngExtension, TextLength(kPngExtension));
+    msvc6::UnwindGuard freePath([&path] { path.Free(); });
+    path.Assign(directory);
+    path.Append(kSearchAll, TextLength(kSearchAll));
+    path.Append(kPngExtension, TextLength(kPngExtension));
 
     msvc6::MsvcFindData findData;
     int32_t width = 0;
@@ -80,23 +80,23 @@ bool CStateLobbyGameSettings::CollectLogoFiles()
             /* fileName = directory + the entry name */
             MsvcString fileName;
             fileName.InitEmpty();
-            msvc6::UnwindGuard freeFileName([&fileName] { msvcp_string_dtor(&fileName); });
-            MSVCP60_AssignStr(&fileName, &directory, 0, MSVCP60_npos);
+            msvc6::UnwindGuard freeFileName([&fileName] { fileName.Free(); });
+            fileName.Assign(directory);
             const unsigned nameLength = TextLength(findData.name);
-            if (MSVCP60_npos - fileName.len <= nameLength)
+            if (msvc6::MsvcString::npos - fileName.len <= nameLength)
                 msvcp_xlen(); /* std::length_error: the append does not fit */
             if (nameLength > 0) {
                 const unsigned newLength = fileName.len + nameLength;
-                if (msvcp_string_grow(&fileName, newLength, false)) {
+                if (fileName.Grow(newLength, false)) {
                     __builtin_memcpy(fileName.ptr + fileName.len, findData.name, nameLength);
-                    msvcp_string_eos(&fileName, newLength);
+                    fileName.Eos(newLength);
                 }
             }
 
             /* the probe reads the file; only a file of the expected size and depth becomes an entry */
             const bool accepted = resources::logos::LogoCompiler::ProbeImage(fileName.CStr(), width, height, depth);
             if (accepted && width == kLogoEdge && height == kLogoEdge && depth == kLogoDepth) {
-                MSVCP60_AssignStr(&m_texts[m_41c8], &fileName, 0, MSVCP60_npos);
+                m_texts[m_41c8].Assign(fileName);
                 m_41c8++;
             }
 

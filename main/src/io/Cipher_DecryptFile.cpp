@@ -26,7 +26,7 @@ namespace io {
  * (the original sets failbit and the loop finds nothing to read). */
 void CBlockCipher::DecryptFileWithKey(const MsvcString *keyText, const MsvcString *path)
 {
-    const char *name = path->ptr ? path->ptr : MsvcString_Nullstr;
+    const char *name = path->CStr();
     io::MsvcFile *file = crt_fopen(name, "r+b");
     SetKey(keyText);
     if (!file)

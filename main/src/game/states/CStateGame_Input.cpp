@@ -184,7 +184,7 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
     ::game::info::CPlayerInfo &pl = ::game::CPlayerManager::Info(ev->wParam);
     pl.type = 2;
     MsvcWString prefixed;
-    MSVCP60_WConcat(&prefixed, L"(AI) ", &pl.name);
+    msvc6::MsvcWString::Concatenate(&prefixed, L"(AI) ", &pl.name);
     pl.name.Assign(prefixed);
     prefixed.Free();
     CTextMsgHandler::ShowMessageFmt(0x8D2, ::game::CPlayerManager::Info(ev->wParam).colour, 0, 1, name);
@@ -977,13 +977,13 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             /* name += ".exe", as VC6 inlines it */
             const char *exe = ".exe";
             unsigned    add = (unsigned)strlen(exe);
-            if (MSVCP60_npos - name.len <= add)
+            if (msvc6::MsvcString::npos - name.len <= add)
                 msvcp_xlen();
             if (add) {
                 unsigned len = name.len + add;
-                if (MSVCP60_Grow(&name, len, false)) {
+                if (name.Grow(len, false)) {
                     memcpy(name.ptr + name.len, exe, add);
-                    msvcp_string_eos(&name, len);
+                    name.Eos(len);
                 }
             }
             path.Free();
@@ -992,7 +992,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         }
     } else {
         MsvcString full;
-        msvcp_string_concat_cstr(&full, &game::states::menus::SaveListGlobals::Instance().saveName, ".exe" /* ".exe" */);
+        msvc6::MsvcString::Concatenate(&full, &game::states::menus::SaveListGlobals::Instance().saveName, ".exe" /* ".exe" */);
         name.Assign(full);
         full.Free();
     }

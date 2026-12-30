@@ -33,12 +33,8 @@
 
 #define LOAD_ROWS       18
 
-#define game_operator_plus_sc     msvc6::OperatorPlusCStr /* string + "text" */
-
 /* MSVCRT, through the game's IAT */
-#define MSVCP60_AppendN msvcp_string_append
-
-static inline void Append(msvc6::MsvcString &s, const char *text) { MSVCP60_AppendN(&s, text, (unsigned)strlen(text)); }
+static inline void Append(msvc6::MsvcString &s, const char *text) { s.Append(text, (unsigned)strlen(text)); }
 
 /* delete g_gameSettings (inlined: ~game::CGameSettings + operator delete) */
 static inline void DeleteGameSettings()

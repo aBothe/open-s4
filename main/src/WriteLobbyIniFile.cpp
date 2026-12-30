@@ -69,9 +69,9 @@ void AppendText(MsvcString *text, const char *appended)
 {
     const unsigned count     = static_cast<unsigned>(strlen(appended));
     const unsigned newLength = text->len + count;
-    if (!(*msvcp_string_npos - text->len > count))
+    if (!(msvc6::MsvcString::npos - text->len > count))
         msvcp_xlen();
-    if (count == 0 || !msvcp_string_grow(text, newLength, false))
+    if (count == 0 || !text->Grow(newLength, false))
         return;
     __builtin_memcpy(text->ptr + text->len, appended, count);
     text->len            = newLength;

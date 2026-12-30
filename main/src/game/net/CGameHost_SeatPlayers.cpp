@@ -47,7 +47,7 @@ bool game::net::CGameHost::OnSeatPlayers(const void *)
         /* the local player: the name of the configuration, the host address, player type 1 in slot 0 */
         msvc6::MsvcWString localName;
         config::CConfigManager::CopyPlayerName(&localName);
-        const wchar_t *localText = localName.ptr != nullptr ? localName.ptr : MsvcWString_Nullstr;
+        const wchar_t *localText = localName.CStr();
         crt_wcsncpy(joiningPlayer.name, localText, kNameUnits);
         localName.ReleaseShared();
 
@@ -72,7 +72,7 @@ bool game::net::CGameHost::OnSeatPlayers(const void *)
         joiningPlayer.address = 0; /* no network address: the listing clears the record's +0x41 */
         msvc6::MsvcWString slotName;
         S4R_CGameSettings_PlayerName(settings, &slotName, slot);
-        const wchar_t *slotText = slotName.ptr != nullptr ? slotName.ptr : MsvcWString_Nullstr;
+        const wchar_t *slotText = slotName.CStr();
         crt_wcsncpy(joiningPlayer.name, slotText, kNameUnits);
         slotName.ReleaseShared();
         joiningPlayer.name[31] = 0; /* the listing stores a zero word at the record's unit 31 before SeatJoiningPlayer */

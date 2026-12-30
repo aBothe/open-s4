@@ -168,8 +168,6 @@ int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter)
     return index;
 }
 
-/* MSVCP60 std::string _Copy(n) (thiscall, one argument; import 0x5C155C), not in msvc6_string.h */
-
 /* The store at the end of FindOnDrive (0x4E01B3..0x4E0257 and 0x4E0320..0x4E03C6, the same code twice): copies the n bytes at
  * src into the string, reusing its buffer when the reference count byte in front of it allows it. Returns nothing; the caller
  * returns its own al. */
@@ -182,7 +180,7 @@ static void StoreFoundPath(msvc6::MsvcString *out, const char *src, unsigned n)
             if (n == 0) {
                 /* the buffer is shared: give up one reference and reset the string without freeing */
                 --*count;
-                MSVCP60_Tidy(out, false);
+                out->Tidy(false);
                 return;
             }
             /* a shared buffer with bytes to store: _Copy(n) at once, without the size check */
@@ -190,15 +188,15 @@ static void StoreFoundPath(msvc6::MsvcString *out, const char *src, unsigned n)
         }
     }
     if (copyNow) {
-        msvcp_string_copy_buffer(out, n);
+        out->Copy(n);
     } else {
         if (n == 0) {
-            MSVCP60_Tidy(out, true);
+            out->Tidy(true);
             return;
         }
         if (out->res > 0x1F || out->res < n) {
-            MSVCP60_Tidy(out, true);
-            msvcp_string_copy_buffer(out, n);
+            out->Tidy(true);
+            out->Copy(n);
         }
     }
     __builtin_memcpy(out->ptr, src, n);

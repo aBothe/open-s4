@@ -124,7 +124,7 @@ bool CGameHost::OnNewHostRecord(uint32_t index)
     S4R_FileTitle(&title, &name);
     msvc6::UnwindGuard releaseTitle([&] { title.ReleaseShared(); });
     name.Free();
-    msvcp_string_append(&title, ".exe", 4);
+    title.Append(".exe", 4);
 
     game::savegame::CGameChunkGeneral probe;
     CRandomMaps *const fileManager = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());

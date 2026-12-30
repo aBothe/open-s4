@@ -12,7 +12,7 @@
 msvc6::MsvcString *CC_CDECL ConcatStringsCopy(msvc6::MsvcString *out, const msvc6::MsvcString *left, const msvc6::MsvcString *right)
 {
     msvc6::MsvcString temp;
-    msvc6::MsvcString *const sum = msvc6::OperatorPlusString(&temp, left, right);
+    msvc6::MsvcString *const sum = msvc6::MsvcString::Concatenate(&temp, left, right);
     msvc6::UnwindGuard onThrow([sum] { sum->ReleaseShared(); });
     out->allocator = sum->allocator;
     out->ptr = nullptr;

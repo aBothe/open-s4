@@ -14,7 +14,7 @@
  *     +0x34 = settings.m_2bc; +0x38 = settings.m_2c0; +0x68..+0x6E = the 7 bytes at settings.m_2d4
  *     isLadderGame = settings.isLadderGame
  *   The settings object is CGameSettings::Current() (0x7B65C0). The string assignments are the listing's inline
- *   _Grow + copy + _Eos, done here by MSVCP60's assign through MsvcString::Assign.
+ *   _Grow + copy + _Eos, done here by MsvcString::Assign.
  *   Unwind: when an assignment throws, the original releases the two names (the caller's clock guard is not yet armed).
  */
 #include "s4.h"

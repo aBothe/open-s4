@@ -241,8 +241,8 @@ then compare the built vtable with the original's, slot by slot.
   places use the imported constructor `??0CEvn_Event@@QAE@IIIE@Z` instead (`CEvn_Logic::FromImport`).
 - Large structs passed by value work as POD structs: clang copies them to the stack and the thiscall callee pops them.
 - `std::string` = `MsvcString` {allocator byte, ptr, len, res}, 16 bytes; refcount byte at `ptr[-1]`. `std::wstring` =
-  `MsvcWString` (same layout). Drive them only through the MSVCP60 imports in the game's IAT (`MsvcString_Construct`,
-  `MsvcString_Destroy`, `MSVCP60_*`).
+  `MsvcWString` (same layout). Drive them through their members (`msvc6_string.h`; our own code, built from the listings of
+  MSVCP60.DLL, no string imports). Only the streams and `_Xlen` / `_Xran` still come from MSVCP60.
 - A function returning `std::string` takes a hidden out pointer: declare it explicitly as the first argument. A string by
   value: pass the struct; clang copies it to the stack as MSVC does; the callee destroys it.
 - C++ exception frames: an unwind action is a `msvc6::UnwindGuard` (`Dismiss()` on success for a half-built object), a

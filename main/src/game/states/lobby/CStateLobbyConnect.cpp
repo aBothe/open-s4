@@ -288,10 +288,10 @@ void CStateLobbyConnect::RefreshDialog()
     if (Sessions() != nullptr) {
         char buf[0x100];
         const wchar_t *wide = WideName().ptr;
-        crt_wcstombs(buf, wide != nullptr ? wide : MsvcWString_Nullstr, sizeof buf);
+        crt_wcstombs(buf, wide != nullptr ? wide : msvc6::MsvcWString::Nullstr(), sizeof buf);
         engine::IGuiEngine::Current()->SetText(2, 0x908, buf);
         const char *narrow = Name().ptr;
-        engine::IGuiEngine::Current()->SetText(2, 0x909, narrow != nullptr ? narrow : MsvcString_Nullstr);
+        engine::IGuiEngine::Current()->SetText(2, 0x909, narrow != nullptr ? narrow : msvc6::MsvcString::Nullstr());
         S4R_UpdateLobbyList();
     }
 }

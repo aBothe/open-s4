@@ -661,7 +661,7 @@ void CStateLobbyMapSettings::RefreshList()
         const CMapEntry *const e = Cursor()[index];
         const int font = index == SelectedIndex() ? 2 : 1;
         const char *const name = e->strA.ptr;
-        gui->SetText(dialog, ctrl[0], name != nullptr ? name : MsvcString_Nullstr);
+        gui->SetText(dialog, ctrl[0], name != nullptr ? name : msvc6::MsvcString::Nullstr());
         gui->SetControlVisibility(dialog, ctrl[0], true);
         gui->SetFontTemplate(dialog, ctrl[0], font);
 
@@ -706,7 +706,7 @@ void CStateLobbyMapSettings::RefreshDialog()
 {
     char buf[0x100];
     const wchar_t *const gameName = ::game::states::addons::CStateMDRandomMapParameters::GameName().ptr;
-    crt_wcstombs(buf, gameName != nullptr ? gameName : MsvcWString_Nullstr, sizeof buf);
+    crt_wcstombs(buf, gameName != nullptr ? gameName : msvc6::MsvcWString::Nullstr(), sizeof buf);
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     const int dialog = ::game::states::menus::CStateMainMenu::CurrentDialog();
     gui->SetText(dialog, 0x994, buf);
@@ -744,9 +744,9 @@ void CStateLobbyMapSettings::RefreshDialog()
         gui->SetText(dialog, 0x9B4, resources::CTextManager::Current()->GetText(cycleText));
 
     const char *const selected = SelectedText().ptr;
-    gui->SetText(dialog, 0x9B6, selected != nullptr ? selected : MsvcString_Nullstr);
+    gui->SetText(dialog, 0x9B6, selected != nullptr ? selected : msvc6::MsvcString::Nullstr());
     const char *const edit = EditText().ptr;
-    gui->SetText(dialog, 0x9BE, edit != nullptr ? edit : MsvcString_Nullstr);
+    gui->SetText(dialog, 0x9BE, edit != nullptr ? edit : msvc6::MsvcString::Nullstr());
 
     const ::game::CGameSettings *const settings = ::game::CGameSettings::Current();
     if (settings->m_4ae != 0) {

@@ -6,8 +6,8 @@
  * tables, __thiscall member functions and name decoration follow the same rules
  * as the original. What still needs glue is listed here:
  *   - calling conventions of functions at fixed addresses or in the game's IAT
- *   - std::basic_string<char> / <unsigned short> from MSVCP60.DLL, driven through
- *     the game's IAT so the very same library code runs on the very same objects
+ *   - std::basic_string<char> / <unsigned short> as VC6 lays them out: msvc6_string.h, the program's own code
+ *     after MSVCP60.DLL's (only the streams still come from that library)
  *   - the data structures behind MSVC C++ exceptions (throw info, type descriptors);
  *     the rebuild is compiled without C++ exceptions, see winmain.cpp and CConfigManager.cpp
  * No C++ standard library is used (its std::string is not VC6's).

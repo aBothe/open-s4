@@ -428,7 +428,7 @@ void CC_CDECL S4R_RefreshDialog23Texts(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     gui->SetText(0x23, 0x171, texts->GetText(0x370));
     const char *const extra = ::game::savegame::SaveGameWriter::Dialog23ExtraText();
-    gui->SetText(0x23, 0x172, extra != nullptr ? extra : MsvcString_Nullstr);
+    gui->SetText(0x23, 0x172, extra != nullptr ? extra : msvc6::MsvcString::Nullstr());
 }
 
 /* 0x55EE80 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the labels of dialog 1 are
@@ -465,7 +465,7 @@ void CC_CDECL S4R_RefreshInGameSaveRows(void)
         if (i < game::states::menus::SaveListGlobals::Instance().count) {
             const game::states::menus::SaveEntry *const entry =
                 game::states::menus::SaveListGlobals::Instance().list[game::savegame::LoadMenuGlobals::DialogScroll() + i];
-            const char *const name = entry->name.ptr != nullptr ? entry->name.ptr : MsvcString_Nullstr;
+            const char *const name = entry->name.CStr();
             gui->SetText(0x21, ctrl, name);
             gui->SetControlVisibility(0x21, ctrl, true);
         } else {

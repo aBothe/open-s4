@@ -28,7 +28,6 @@ namespace game {
 namespace {
 
 using MsvcWString = msvc6::MsvcWString;
-using WStringOps = msvc6::StringOps<wchar_t>;
 
 /* the release inlined in the original (0x4F12DC, 0x4F13C2): the count byte before the buffer is decremented; a count of 0 or
  * 0xFF frees the block, which starts two bytes before the buffer. A null buffer does nothing. */
@@ -48,7 +47,7 @@ int32_t StartSetup(int32_t race, int32_t startX, int32_t startY, int32_t colour,
                    int32_t playerType)
 {
     if (CPlayerManager::ResetDone() == 0) {
-        WStringOps::Tidy(&name, true);
+        name.Tidy(true);
         return 0;
     }
     if (CPlayerManager::QueryDone() != 0) {

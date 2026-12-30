@@ -33,11 +33,11 @@ inline void AssignLiteralByImport(msvc6::MsvcString &string, const char *text)
  * when _Grow fails, as the original does. */
 inline void AssignLiteralThroughGrow(msvc6::MsvcString &string, const char *text)
 {
-    const unsigned n = msvc6::StringOps<char>::Length(text);
+    const unsigned n = msvc6::MsvcString::Length(text);
     ClearStringFields(string);
-    if (msvcp_string_grow(&string, n, true)) {
+    if (string.Grow(n, true)) {
         __builtin_memcpy(string.ptr, text, n);
-        msvcp_string_eos(&string, n);
+        string.Eos(n);
     }
 }
 
@@ -45,10 +45,10 @@ inline void AssignLiteralThroughGrow(msvc6::MsvcString &string, const char *text
  * original always takes this path: _Tidy(true), _Copy(n), the copy, len = n, and the terminator at ptr[n]. */
 inline void AssignLiteralInlined(msvc6::MsvcString &string, const char *text)
 {
-    const unsigned n = msvc6::StringOps<char>::Length(text);
+    const unsigned n = msvc6::MsvcString::Length(text);
     ClearStringFields(string);
-    msvcp_string_tidy(&string, true);
-    msvcp_string_copy_buffer(&string, n);
+    string.Tidy(true);
+    string.Copy(n);
     __builtin_memcpy(string.ptr, text, n);
     string.len = n;
     string.ptr[n] = 0;

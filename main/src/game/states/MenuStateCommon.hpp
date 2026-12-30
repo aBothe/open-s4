@@ -100,7 +100,7 @@ static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->Set
 /* the error dialog of the start screens (0x14) in place of `dialog`, with `text` */
 static inline void ShowError(int dialog, const char *text)
 {
-    MSVCP60_Assign(game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
+    game::SErrorDialogText::Text()->Assign(text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(dialog);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }

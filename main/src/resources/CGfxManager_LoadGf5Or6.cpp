@@ -41,14 +41,14 @@ static MsvcString CopyNameString(const MsvcString &s)
 {
     MsvcString copy;
     char       alloc = 0;
-    msvcp_string_substr_ctor(&copy, &s, 0, (unsigned)-1, &alloc);
+    copy.InitSubstring(s, 0, (unsigned)-1, alloc);
     return copy;
 }
 
 /* s.erase(0, npos); ~s (the same as EraseAndFree in CGfxManager.cpp) */
 static void EraseNameAndFree(MsvcString *s)
 {
-    msvcp_string_erase(s, 0, MSVCP60_npos);
+    s->Erase(0, msvc6::MsvcString::npos);
     s->Free();
 }
 

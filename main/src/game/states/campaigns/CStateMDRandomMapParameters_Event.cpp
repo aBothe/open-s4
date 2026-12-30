@@ -322,7 +322,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     int address = static_cast<int>(S4R_CNetGame_HostAddress(::game::net::CNetGame::Current()));   /* 0x4DB549 */
     int human = (self->m_flag == 0) ? 1 : 0;       /* 0x4DB54E: sete on the flag */
     MsvcString copy;
-    MSVCP60_CopyCtor(&copy, &name);                /* 0x4DB56B: the name is copied by value for LoadMap */
+    copy.InitCopy(name);                /* 0x4DB56B: the name is copied by value for LoadMap */
     /* 0x4DB577: LoadMap(name, human, address, 1, 1, 1, aiLevel, -1, 1, 1) on the settings */
     Settings()->LoadMap(copy, human, address, 1, 1, 1, aiLevel, -1, 1, 1);
 
@@ -339,17 +339,17 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
         MsvcWString *dst = &set->m_name;
         const MsvcWString &src = CStateMDRandomMapParameters::GameName();
         unsigned count = src.len;
-        if (MSVCP60_Wnpos < count)
-            count = MSVCP60_Wnpos;
+        if (msvc6::MsvcWString::npos < count)
+            count = msvc6::MsvcWString::npos;
         bool done = false;
         if (dst == (MsvcWString *)&CStateMDRandomMapParameters::GameName()) {
             /* the original's self-assignment branch (0x4DB5F9): never taken, the settings are on the heap */
             done = true;
         } else if (count > 0 && count == src.len) {   /* 0x4DB614-0x4DB61A */
-            const wchar_t *p = (src.ptr != nullptr) ? src.ptr : MsvcWString_Nullstr;   /* 0x4DB61C */
+            const wchar_t *p = (src.ptr != nullptr) ? src.ptr : msvc6::MsvcWString::Nullstr();   /* 0x4DB61C */
             if (((const uint8_t *)p)[-1] < 0xFE) {  /* 0x4DB62A: the shared buffer of the source is taken */
-                MSVCP60_WTidy(dst, true);          /* 0x4DB630 */
-                p = (src.ptr != nullptr) ? src.ptr : MsvcWString_Nullstr;
+                dst->Tidy(true);          /* 0x4DB630 */
+                p = (src.ptr != nullptr) ? src.ptr : msvc6::MsvcWString::Nullstr();
                 dst->ptr = (wchar_t *)p;
                 dst->len = src.len;
                 dst->res = src.res;
@@ -358,8 +358,8 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
             }
         }
         if (!done) {                               /* 0x4DB667: grow and copy */
-            if (MSVCP60_WGrow(dst, count, true)) {
-                const wchar_t *p = (src.ptr != nullptr) ? src.ptr : MsvcWString_Nullstr;
+            if (dst->Grow(count, true)) {
+                const wchar_t *p = (src.ptr != nullptr) ? src.ptr : msvc6::MsvcWString::Nullstr();
                 S4R_SaveLoader_CopyWide(dst->ptr, p, count); /* 0x4C1EB0, returns dst (not used here) */
                 dst->len = count;
                 dst->ptr[count] = 0;               /* 0x4DB698: the terminator (bx = 0) */

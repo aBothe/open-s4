@@ -72,8 +72,8 @@ CSimpleNet::CSimpleNet()
         msvc6::MsvcString literalCopy;
         literalCopy.InitEmpty();
         msvc6::UnwindGuard freeLiteralCopy([&literalCopy] { literalCopy.Free(); });
-        const unsigned length = msvc6::StringOps<char>::Length(kLiteralText);
-        if (MSVCP60_Grow(&literalCopy, length, true)) {
+        const unsigned length = msvc6::MsvcString::Length(kLiteralText);
+        if (literalCopy.Grow(length, true)) {
             __builtin_memcpy(literalCopy.ptr, kLiteralText, length);
             literalCopy.len = length;
             literalCopy.ptr[length] = 0;

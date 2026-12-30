@@ -93,7 +93,7 @@ void CC_CDECL Destroy_004D18C0()
 {
     if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&::game::LobbyScreenState::Instance().stringsDestroyed), 0x01))
         return;
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(&::game::LobbyScreenState::Instance().singleText), 16, 3, msvcp_string_dtor);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(&::game::LobbyScreenState::Instance().singleText), 16, 3, msvc6::MsvcString::DestroyElement);
 }
 
 /* 0x004E2A40 (cdecl, no arguments; ret 0): once per run, 11 std::string elements of 16 bytes at 0x7B8A28 are destroyed */
@@ -102,7 +102,7 @@ void CC_CDECL Destroy_004E2A40()
     static uint8_t destroyed = 0; /* 0x7B8A20 */
     if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&destroyed), 0x01))
         return;
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(util::SSystemInfo::OsNames()), 16, 11, msvcp_string_dtor);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(util::SSystemInfo::OsNames()), 16, 11, msvc6::MsvcString::DestroyElement);
 }
 
 /* 0x004E8040 (cdecl, no arguments; ret 0): once per run, 9 std::wstring elements of 16 bytes at 0x7B8BA8 are destroyed */
@@ -111,7 +111,7 @@ void CC_CDECL Destroy_004E8040()
     static uint8_t destroyed = 0; /* bit 0x40 of 0x7B8B73 */
     if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&destroyed), 0x40))
         return;
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(config::CConfigManager::AiNames()), 16, 9, msvcp_wstring_dtor);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(config::CConfigManager::AiNames()), 16, 9, msvc6::MsvcWString::DestroyElement);
 }
 
 /* 0x004F1010 (cdecl, no arguments; ret 0): once per run, 9 CPlayerGameData elements of 0x90 bytes at 0x7D1B60 are destroyed */

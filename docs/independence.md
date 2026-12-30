@@ -63,6 +63,7 @@ The CD subdirectory string (empty in the GOG exe, "S4" in Gold+) and the build t
 - `GfxEngine.dll` is not loaded any more; its cursors and bitmaps are read from the file, and `BB_Support.dll` is not loaded.
 - LAN test by the user (2026-12-30, commit 92521049): a game between two rebuilds and between the rebuild and the original exe both work.
 - Step 5: the DLL hook installer, the wipe test and their tools are removed (`kHooks` stays: it lists the rebuilt functions for the checks).
+- Step 6, strings: std::string and std::wstring are members of `msvc6::BasicString`, written after MSVCP60.DLL's listings (no difference from the DLL in 2.9 million random operations). msvcp60 imports 109 to 66; the streams are left.
 <!-- notes: tools/independence_doc.py adds one line per step above this comment -->
 
 ## Rules for constants and globals

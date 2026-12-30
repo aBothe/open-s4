@@ -20,24 +20,23 @@ void CC_THISCALL S4R_MsvcString_ClearAndRelease(msvc6::MsvcString *self)
     if (buffer != 0) {
         uint8_t count = (uint8_t)buffer[-1];
         if (count != 0 && count != 0xFF) {
-            msvcp_string_tidy(self, true);
-            unsigned bufferLength = msvc6::StringOps<char>::Length(buffer);
-            if (msvcp_string_grow(self, bufferLength, false)) {
+            self->Tidy(true);
+            unsigned bufferLength = msvc6::MsvcString::Length(buffer);
+            if (self->Grow(bufferLength, false)) {
                 __builtin_memcpy(self->ptr, buffer, bufferLength);
-                msvcp_string_eos(self, bufferLength);
+                self->Eos(bufferLength);
             }
         }
     }
 
     /* 2. erase(0, npos): the count is min(len, npos); the tail moves to the front */
-    unsigned npos = *msvcp_string_npos;
+    const unsigned npos = msvc6::MsvcString::npos;
     unsigned erased = self->len < npos ? self->len : npos;
     if (erased != 0) {
         unsigned remaining = self->len - erased;
         __builtin_memmove(self->ptr, self->ptr + erased, remaining);
-        if (msvcp_string_grow(self, remaining, false)) {
-            self->len = remaining;
-            self->ptr[remaining] = 0;
+        if (self->Grow(remaining, false)) {
+            self->Eos(remaining);
         }
     }
 

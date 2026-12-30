@@ -312,7 +312,7 @@ bool CStateMDBriefing::HandleEvent(const CEvn_Event *ev)
    CD's main screen opens, then the error dialog (0x14) over it */
 static void ShowMissionCdError(const char *text)
 {
-    MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
+    (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG);
     ::addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MD_MAIN_SCREEN_PROC);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
@@ -342,7 +342,7 @@ static void StartMissionMap(int campaign, int mission)
     bool loaded = false;
     if (::io::CFileSystem::Current()->FindFile(&file, path, 0x300008)) {
         MsvcString arg; /* by value: the callee destroys it */
-        MSVCP60_CopyCtor(&arg, &file);
+        arg.InitCopy(file);
         loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, ::game::CGameSettings::ChosenAILevel(), campaign, 0, 0);
     }
     if (!loaded) {

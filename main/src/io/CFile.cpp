@@ -66,11 +66,11 @@ static void AppendLiteral(MsvcString *text, const char *literal)
     unsigned literalLength = 0;
     while (literal[literalLength] != 0)
         ++literalLength;
-    if (!(*msvcp_string_npos - text->len > literalLength))
+    if (!(msvc6::MsvcString::npos - text->len > literalLength))
         msvcp_xlen();
     if (literalLength == 0)
         return;
-    if (!msvcp_string_grow(text, text->len + literalLength, false))
+    if (!text->Grow(text->len + literalLength, false))
         return;
     __builtin_memcpy(text->ptr + text->len, literal, literalLength);
     text->len += literalLength;
@@ -392,8 +392,8 @@ io::CFile::CFile(const char *fileName, int32_t mode)
         temporary.name.Free();
     } else {
         /* _Grow(5, keep) then copy the delimiters, as the listing does */
-        const unsigned delimiterLength = msvc6::StringOps<char>::Length(" /\n\r\t");
-        if (msvcp_string_grow(&delimiters, delimiterLength, true)) {
+        const unsigned delimiterLength = msvc6::MsvcString::Length(" /\n\r\t");
+        if (delimiters.Grow(delimiterLength, true)) {
             __builtin_memcpy(delimiters.ptr, " /\n\r\t", delimiterLength);
             delimiters.len = delimiterLength;
             delimiters.ptr[delimiterLength] = 0;

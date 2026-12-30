@@ -21,7 +21,7 @@ using msvc6::MsvcString;
 int32_t CConfigManager::LookupDelimitedValue(MsvcString *name)
 {
     /* the count of the piece: up to the first '>' (exclusive), or to the end when there is none */
-    uint32_t count = MSVCP60_npos - 1;
+    uint32_t count = msvc6::MsvcString::npos - 1;
     for (uint32_t index = 0; index < name->len; ++index) {
         if (name->ptr[index] == '>') {
             count = index - 1;
@@ -31,7 +31,7 @@ int32_t CConfigManager::LookupDelimitedValue(MsvcString *name)
 
     /* name = name.substr(1, count): the piece is a temporary, released after the assign (a refcount release, as the original does) */
     MsvcString piece;
-    msvcp_string_substr(name, &piece, 1, count);
+    name->Substring(&piece, 1, count);
     msvc6::UnwindGuard releasePiece([&piece] { piece.ReleaseShared(); });
     name->Assign(piece);
     releasePiece.Dismiss();

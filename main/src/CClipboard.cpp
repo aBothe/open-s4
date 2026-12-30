@@ -5,7 +5,7 @@
 
 /*
  * CClipboard.cpp - SetFromString (0x4E2350), SetText (0x4E22D0) and GetText (0x4E2370). The imports are the original's
- * (USER32, KERNEL32, MSVCP60, MSVCRT), called through their IAT slots as the original does.
+ * (USER32, KERNEL32, MSVCRT), called through their IAT slots as the original does.
  */
 #include "s4.h"
 #include "CClipboard.hpp"
@@ -14,8 +14,6 @@
 #include "msvc6_msvcp.h"
 
 /* USER32 / KERNEL32 imports (IAT slots) */
-/* MSVCRT memmove (cdecl) and MSVCP60 std::string internals not in msvc6_string.h */
-
 namespace {
 
 /* the length of a C string (the original's repne scasb) */
@@ -34,7 +32,7 @@ int32_t CClipboard::SetFromString(const msvc6::MsvcString *text)
 {
     if (text->len == 0u)
         return static_cast<int32_t>(reinterpret_cast<uintptr_t>(text));
-    const char *const s = (text->ptr != nullptr) ? text->ptr : MsvcString_Nullstr;
+    const char *const s = (text->ptr != nullptr) ? text->ptr : msvc6::MsvcString::Nullstr();
     return SetText(s);
 }
 
@@ -83,7 +81,7 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
     if (maxLen < 0 || maxLen > 0x4000)
         maxLen = 0x4000;
     /* out = "" (Grow to 0, keep the buffer) */
-    if (MSVCP60_Grow(out, 0u, true)) {
+    if (out->Grow(0u, true)) {
         out->len = 0;
         out->ptr[0] = '\0';
     }
@@ -101,14 +99,14 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
 
     if (out->len < count) {
         /* out is shorter: grow it to count and zero the new characters */
-        const uint32_t npos = MSVCP60_npos;
+        const uint32_t npos = msvc6::MsvcString::npos;
         const uint32_t room = npos - out->len;
         const uint32_t need = count - out->len;
         if (!(room > need))
             msvcp_xlen();  /* does not return */
-        if (need != 0u && MSVCP60_Grow(out, count, false)) {
+        if (need != 0u && out->Grow(count, false)) {
             __builtin_memset(out->ptr + out->len, 0, need);
-            msvcp_string_eos(out, count);
+            out->Eos(count);
         }
     } else {
         /* out is at least as long: detach its shared buffer, then cut it to count */
@@ -116,11 +114,11 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
         if (shared != nullptr) {
             const uint8_t refs = static_cast<uint8_t>(shared[-1]);
             if (refs != 0 && refs != 0xFF) {
-                MSVCP60_Tidy(out, true);
-                MSVCP60_Assign(out, shared, CStringLength(shared));
+                out->Tidy(true);
+                out->Assign(shared, CStringLength(shared));
             }
         }
-        const uint32_t npos = MSVCP60_npos;
+        const uint32_t npos = msvc6::MsvcString::npos;
         uint32_t rest = out->len - count;
         if (rest >= npos)
             rest = npos;
@@ -128,8 +126,8 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
             char *const ptr = out->ptr;
             crt_memmove(ptr + count, ptr + rest + count, out->len - rest - count);
             const uint32_t newLen = out->len - rest;
-            if (MSVCP60_Grow(out, newLen, false))
-                msvcp_string_eos(out, newLen);
+            if (out->Grow(newLen, false))
+                out->Eos(newLen);
         }
     }
 
@@ -138,11 +136,11 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
         do {
             char *dst;
             if (out->len < i || out->ptr == nullptr) {
-                dst = const_cast<char *>(MsvcString_Nullstr);
+                dst = const_cast<char *>(msvc6::MsvcString::Nullstr());
             } else {
                 const uint8_t refs = static_cast<uint8_t>(out->ptr[-1]);
                 if (refs != 0 && refs != 0xFF)
-                    MSVCP60_Grow(out, out->len, false);
+                    out->Grow(out->len, false);
                 if (out->ptr != nullptr)
                     out->ptr[-1] = static_cast<char>(0xFF);
                 dst = out->ptr + i;

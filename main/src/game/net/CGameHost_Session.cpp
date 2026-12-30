@@ -195,7 +195,7 @@ CGameHost *CGameHost::Construct(bool async)
             MsvcString text;
             MsvcString *const r = static_cast<game::net::CSimpleNet *>(engine)->CopyBufferTo(&text);
             BBSupportTracePrintF(3, "GameHost.cpp: %s!",
-                                 r->ptr ? r->ptr : msvc6::StringOps<char>::Nullstr());
+                                 r->CStr());
             text.Free();
             refusesStart = 1;
             return this;
@@ -220,7 +220,7 @@ bool CGameHost::Poll()
     if (!static_cast<game::net::CSimpleNet *>(engine)->PollNodes()) {
         MsvcString text;
         MsvcString *const r = static_cast<game::net::CSimpleNet *>(engine)->CopyBufferTo(&text);
-        S4R_Trace("GameHost.cpp: %s!", r->ptr ? r->ptr : msvc6::StringOps<char>::Nullstr());
+        S4R_Trace("GameHost.cpp: %s!", r->CStr());
         text.Free();
     }
 
@@ -567,9 +567,9 @@ void CGameHost::WaitForPlayers(uint32_t mask)
             waitStamp = now;
             MsvcWString        first, second;
             const MsvcWString *a  = S4R_CGameSettings_PlayerName(game::CGameSettings::Current(), &first, static_cast<int>(i));
-            const wchar_t     *wa = a->ptr ? a->ptr : msvcp_wstring_nullstr;
+            const wchar_t     *wa = a->CStr();
             const MsvcWString *b  = S4R_CGameSettings_PlayerName(game::CGameSettings::Current(), &second, static_cast<int>(i));
-            const wchar_t     *wb = b->ptr ? b->ptr : msvcp_wstring_nullstr;
+            const wchar_t     *wb = b->CStr();
             /* the original's buffer is 0x24 bytes and unchecked; the byte before it takes the 0 when wcstombs gives -1 */
             struct {
                 char before;

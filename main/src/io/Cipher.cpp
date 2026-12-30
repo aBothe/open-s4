@@ -78,13 +78,13 @@ void CBlockCipher::SetKey(const MsvcString *keyText)
 
     MsvcString seed;
     seed.allocator = key.allocator;
-    MSVCP60_Tidy(&seed, false);
+    seed.Tidy(false);
     seed.Assign(key);
 
     if (seed.len == 0) {
         static const char defaultSeed[] = "Default Seed";
         const unsigned n = sizeof(defaultSeed) - 1;
-        if (MSVCP60_Grow(&seed, n, true)) {
+        if (seed.Grow(n, true)) {
             __builtin_memcpy(seed.ptr, defaultSeed, n);
             seed.len    = n;
             seed.ptr[n] = 0;
@@ -96,30 +96,30 @@ void CBlockCipher::SetKey(const MsvcString *keyText)
         if (seed.ptr) {
             uint8_t count = (uint8_t)seed.ptr[-1];
             if (count != 0 && count != 0xFF)
-                MSVCP60_Grow(&seed, seed.len, false);
+                seed.Grow(seed.len, false);
         }
         if (seed.ptr)
             seed.ptr[-1] = (char)0xFF;
     };
 
     for (unsigned i = 0; seed.len < 12; i++) {
-        const char *s = MsvcString_Nullstr;
+        const char *s = msvc6::MsvcString::Nullstr();
         if (seed.len >= i && seed.ptr) {
             freeze();
             s = seed.ptr + i;
         }
         char c = *s;
-        if (MSVCP60_npos - seed.len <= 1)
+        if (msvc6::MsvcString::npos - seed.len <= 1)
             msvcp_xlen();
         unsigned n = seed.len + 1;
-        if (MSVCP60_Grow(&seed, n, false)) {
+        if (seed.Grow(n, false)) {
             seed.ptr[seed.len] = c;
-            msvcp_string_eos(&seed, n);
+            seed.Eos(n);
         }
     }
 
     for (int i = 8; i - 8 < 4; i++) {
-        const char *s = MsvcString_Nullstr;
+        const char *s = msvc6::MsvcString::Nullstr();
         w[0] <<= 8;
         if (seed.len >= (unsigned)(i - 8) && seed.ptr) {
             freeze();
@@ -127,18 +127,18 @@ void CBlockCipher::SetKey(const MsvcString *keyText)
         }
         w[0] |= (uint32_t)(int32_t)(signed char)*s;
 
-        s = MsvcString_Nullstr;
+        s = msvc6::MsvcString::Nullstr();
         w[1] <<= 8;
         if (seed.len >= (unsigned)(i - 4) && seed.ptr) {
-            msvcp_string_freeze(&seed);
+            seed.Freeze();
             s = seed.ptr + (i - 4);
         }
         w[1] |= (uint32_t)(int32_t)(signed char)*s;
 
-        s = MsvcString_Nullstr;
+        s = msvc6::MsvcString::Nullstr();
         w[2] <<= 8;
         if (seed.len >= (unsigned)i && seed.ptr) {
-            msvcp_string_freeze(&seed);
+            seed.Freeze();
             s = seed.ptr + i;
         }
         w[2] |= (uint32_t)(int32_t)(signed char)*s;

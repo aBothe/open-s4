@@ -135,7 +135,7 @@ uint32_t Case19(const uint8_t *)
     msvc6::MsvcString value; /* the out buffer: the callee constructs it */
     msvc6::MsvcString *valuePointer =
         config->GetString(&value, "COMMANDLINE", "netgame", &defaultText);
-    const bool differs = MSVCP60_NeStr(valuePointer, &compareText);
+    const bool differs = *valuePointer != compareText;
 
     value.ReleaseShared();
     defaultText.ReleaseShared();

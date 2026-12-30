@@ -27,11 +27,11 @@ msvc6::MsvcString *TraceText::Assign(const char *text)
             uint8_t &count = reinterpret_cast<uint8_t *>(line->ptr)[-1];
             if (count != 0 && count != 0xFF) {
                 --count;
-                msvc6::StringOps<char>::Tidy(line, false);
+                line->Tidy(false);
                 return line;
             }
         }
-        msvc6::StringOps<char>::Tidy(line, true);
+        line->Tidy(true);
         return line;
     }
 
@@ -40,11 +40,11 @@ msvc6::MsvcString *TraceText::Assign(const char *text)
     source.ptr = nullptr;
     source.len = 0;
     source.res = 0;
-    const unsigned count = msvc6::StringOps<char>::Length(text);
+    const unsigned count = msvc6::MsvcString::Length(text);
     msvc6::UnwindGuard onThrow([&source] { source.ReleaseShared(); });
-    if (msvcp_string_grow(&source, count, true)) {
+    if (source.Grow(count, true)) {
         __builtin_memcpy(source.ptr, text, count);
-        msvcp_string_eos(&source, count);
+        source.Eos(count);
     }
     line->Assign(source);
     onThrow.Dismiss();
@@ -61,10 +61,10 @@ msvc6::MsvcString *TraceText::Assign(const char *text)
 void TraceText::AssignFrom(const msvc6::MsvcString &source)
 {
     if (&source == &value) {
-        msvcp_string_split(&value);
+        value.Split();
         return;
     }
-    const unsigned npos = msvc6::StringOps<char>::Npos();
+    const unsigned npos = msvc6::MsvcString::npos;
     const unsigned count = source.len < npos ? source.len : npos;
     if (count != 0 && count == source.len && source.ptr != nullptr) {
         uint8_t &sharedCount = reinterpret_cast<uint8_t *>(source.ptr)[-1];
@@ -77,9 +77,9 @@ void TraceText::AssignFrom(const msvc6::MsvcString &source)
             return;
         }
     }
-    if (msvcp_string_grow(&value, count, true)) {
+    if (value.Grow(count, true)) {
         __builtin_memcpy(value.ptr, source.CStr(), count);
-        msvcp_string_eos(&value, count);
+        value.Eos(count);
     }
 }
 

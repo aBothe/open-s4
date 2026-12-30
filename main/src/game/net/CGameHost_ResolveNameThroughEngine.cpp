@@ -21,19 +21,19 @@ uint32_t game::net::CGameHost::ResolveNameThroughEngine(msvc6::MsvcString name)
     text.res       = 0;
 
     unsigned count = name.len;
-    if (msvc6::StringOps<char>::Npos() < count)
-        count = msvc6::StringOps<char>::Npos();
+    if (msvc6::MsvcString::npos < count)
+        count = msvc6::MsvcString::npos;
 
     const uint8_t sharedCount = count != 0 && count == name.len ? static_cast<uint8_t>(name.ptr[-1]) : 0xFF;
     if (count != 0 && count == name.len && sharedCount < 0xFE) {
-        msvcp_string_tidy(&text, true);
+        text.Tidy(true);
         text.ptr = name.ptr;
         text.len = name.len;
         text.res = name.res;
         ++*reinterpret_cast<uint8_t *>(name.ptr - 1);
-    } else if (msvcp_string_grow(&text, count, true)) {
+    } else if (text.Grow(count, true)) {
         __builtin_memcpy(text.ptr, name.CStr(), count);
-        msvcp_string_eos(&text, count);
+        text.Eos(count);
     }
 
     const uint32_t result = static_cast<game::net::CSimpleNet *>(engine)->ConvertAddressString(text.allocator, text.ptr, text.len, text.res);

@@ -45,7 +45,7 @@ void S4R_InGameInfoDialog_UpdateTexts()
     engine::IGuiEngine::Current()->SetText(INFO_DIALOG, INFO_TEXT_SECOND, texts->GetText(TEXT_ID_SECOND));
     const char *bottom = BottomLineText();
     if (!bottom)
-        bottom = msvc6::StringOps<char>::Nullstr();   /* the C library's empty string (its import slot) */
+        bottom = msvc6::MsvcString::Nullstr();   /* the C library's empty string (its import slot) */
     engine::IGuiEngine::Current()->SetText(INFO_DIALOG, INFO_TEXT_BOTTOM, bottom);
 }
 

@@ -123,7 +123,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
         engine::IGuiEngine::Current()->SelectControl(DLG_EXTRAS, 0x3A0, true);
         CStateGame::ExtrasEconomyGame() = *(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3;
         /* the mission goals button: only with a briefing text, or in an economy game */
-        if (!MSVCP60_NeCStr(&::game::states::campaigns::CStateBriefing::SubtitleText(), engine::IGuiEngine::EmptyText()) && !CStateGame::ExtrasEconomyGame())
+        if (!(::game::states::campaigns::CStateBriefing::SubtitleText() != engine::IGuiEngine::EmptyText()) && !CStateGame::ExtrasEconomyGame())
             engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, false);
         else
             engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, true);

@@ -93,7 +93,7 @@ CGameState *CC_CDECL CStateXMD3Briefing::Create(int param) { return new CStateXM
    the error dialog (0x14) over it */
 static void ShowMissionCd3Error(const char *text)
 {
-    MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
+    (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(XMD3B_DLG);
     ::addons::CMissionCD3::Current()->ShowMainScreen(0, (int)(uintptr_t)XMD3B_MAIN_SCREEN_PROC);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
@@ -115,7 +115,7 @@ static void PreloadMissionMap3(int campaign, int mission)
     bool loaded = false;
     if (::io::CFileSystem::Current()->FindFile(&file, path, XMD3B_FILE_FLAGS)) {
         MsvcString arg; /* by value: the callee destroys it */
-        MSVCP60_CopyCtor(&arg, &file);
+        arg.InitCopy(file);
         loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, ::game::CGameSettings::ChosenAILevel(), campaign, 0, 0);
     }
     if (!loaded) {

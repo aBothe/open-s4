@@ -373,7 +373,7 @@ static const char *SoundName(unsigned id) { return id < SOUND_FX_COUNT ? kSoundN
 static void StrAppend(MsvcString *s, const char *text)
 {
     MsvcString tmp;
-    MSVCP60_Concat(&tmp, s, text);
+    msvc6::MsvcString::Concatenate(&tmp, s, text);
     s->Assign(tmp);
     tmp.Free();
 }
@@ -800,16 +800,16 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
     section.InitEmpty();
     fadeSection.InitEmpty();
     file.InitEmpty();
-    MSVCP60_Concat(&tmp, &raceName, "SOUNDTRACKS");
+    msvc6::MsvcString::Concatenate(&tmp, &raceName, "SOUNDTRACKS");
     sectionBase.Assign(tmp);
     tmp.Free();
     for (int list = 0; list < 6; list++) {
-        MSVCP60_Concat(&tmp2, &sectionBase, "_");
-        MSVCP60_Concat(&tmp, &tmp2, kPlaylistNames[list]);
+        msvc6::MsvcString::Concatenate(&tmp2, &sectionBase, "_");
+        msvc6::MsvcString::Concatenate(&tmp, &tmp2, kPlaylistNames[list]);
         section.Assign(tmp);
         tmp.Free();
         tmp2.Free();
-        MSVCP60_Concat(&tmp, &section, "_FADETIME");
+        msvc6::MsvcString::Concatenate(&tmp, &section, "_FADETIME");
         fadeSection.Assign(tmp);
         tmp.Free();
         int count = config::CConfigManager::Current()->GetKeyCount(section.CStr());
@@ -819,13 +819,13 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
         for (int i = 0; i < count; i++) {
             char num[12];
             crt_sprintf(num, "%d", i);
-            MSVCP60_Concat(&tmp, &raceName, num);
+            msvc6::MsvcString::Concatenate(&tmp, &raceName, num);
             key.Assign(tmp);
             tmp.Free();
             config::CConfigManager::Current()->GetString(&tmp, section.CStr(), key.CStr(), &empty);
             file.Assign(tmp);
             tmp.Free();
-            if (!MSVCP60_NeCStr(&file, engine::IGuiEngine::EmptyText()))
+            if (!(file != engine::IGuiEngine::EmptyText()))
                 continue;
 
             CFile f;

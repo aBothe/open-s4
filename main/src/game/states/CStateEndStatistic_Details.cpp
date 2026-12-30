@@ -24,7 +24,7 @@ namespace {
 #define ESD_ROWS   10   /* rows (and control pairs) of the dialog */
 
 /* the text of an entry's string: its buffer pointer, or the empty text when the string has no buffer (the original's test) */
-const char *TextOf(const msvc6::MsvcString &text) { return text.ptr != nullptr ? text.ptr : MsvcString_Nullstr; }
+const char *TextOf(const msvc6::MsvcString &text) { return text.CStr(); }
 
 } /* namespace */
 

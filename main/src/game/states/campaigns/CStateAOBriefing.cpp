@@ -179,12 +179,12 @@ static void AOBriefingStartMap(int campaign, int mission)
     bool loaded = false;
     if (::io::CFileSystem::Current()->FindFile(&file, path, AOBRIEF_FILE_FLAGS)) {
         MsvcString arg; /* by value: the callee destroys it */
-        MSVCP60_CopyCtor(&arg, &file);
+        arg.InitCopy(file);
         loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, ::game::CGameSettings::ChosenAILevel(), campaign, 0, 0);
     }
     if (!loaded) {
         const char *text = resources::CTextManager::Current()->GetText(AOBRIEF_TEXT_NOT_FOUND);
-        MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
+        (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
         engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
         ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
         engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
@@ -199,7 +199,7 @@ static void AOBriefingStartMap(int campaign, int mission)
     if (!gs[0x361] || gs[0x360] == 1) {
         /* bug of the original kept: an English text in the dialog, not one of the text table */
         const char *text = "Error reading Campaign Map File!";
-        MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
+        (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
         engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
         ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
         engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);

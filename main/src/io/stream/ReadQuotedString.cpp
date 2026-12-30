@@ -20,7 +20,7 @@ namespace {
 void PushBack(msvc6::MsvcString &s, char ch)
 {
     const unsigned size = s.len;
-    if (*msvcp_string_npos - size <= 1)
+    if (msvc6::MsvcString::npos - size <= 1)
         msvcp_xlen();
     const unsigned newSize = size + 1;
     if (newSize > 0xFFFFFFFDu)
@@ -32,7 +32,7 @@ void PushBack(msvc6::MsvcString &s, char ch)
                      && static_cast<uint8_t>(s.ptr[-1]) != 0
                      && static_cast<uint8_t>(s.ptr[-1]) != 0xFF;
     if (shared || s.res < newSize)
-        msvcp_string_copy_buffer(&s, newSize); /* _Copy(newSize) */
+        s.Copy(newSize); /* _Copy(newSize) */
 
     s.ptr[size] = ch;
     s.len = newSize;
@@ -51,7 +51,7 @@ void ReadQuotedString(msvc6::IStream &stream, msvc6::MsvcString &out)
     }
 
     /* out = "": the empty literal (length 0). A failed _Grow leaves out as it is, as in the listing. */
-    if (msvcp_string_grow(&out, 0, true)) {
+    if (out.Grow(0, true)) {
         out.len = 0;
         out.ptr[0] = 0;
     }

@@ -55,24 +55,6 @@ inline void *RTDynamicCast(const void *object, long fromOffset, const void *from
         const_cast<void *>(object), fromOffset, fromType, toType, isReference);
 }
 
-/* std::operator+(const std::string &, const std::string &) (0x5B00C4, cdecl, the result buffer first) */
-inline MsvcString *OperatorPlusString(MsvcString *result, const MsvcString *left, const MsvcString *right)
-{
-    return ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const MsvcString *))s4r_slot_cp_concat)(result, left, right);
-}
-
-/* std::operator+(const std::string &, const char *) (0x5B0118, cdecl, the result buffer first) */
-inline MsvcString *OperatorPlusCStr(MsvcString *result, const MsvcString *left, const char *right)
-{
-    return ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))s4r_slot_cp_concat_text)(result, left, right);
-}
-
-/* std::operator+(const char *, const std::string &) (0x5B013C, cdecl, the result buffer first) */
-inline MsvcString *OperatorPlusCStrLeft(MsvcString *result, const char *left, const MsvcString *right)
-{
-    return ((MsvcString * (CC_CDECL *)(MsvcString *, const char *, const MsvcString *))s4r_slot_cp_concat_text_left)(result, left, right);
-}
-
 } /* namespace msvc6 */
 
 #endif

@@ -16,8 +16,8 @@ uint32_t game::net::CNetGame::ResolveHostName(msvc6::MsvcString name)
     text.ptr       = nullptr;
     text.len       = 0;
     text.res       = 0;
-    const unsigned length = msvc6::StringOps<char>::Length(name.CStr());
-    if (msvcp_string_grow(&text, length, true)) {
+    const unsigned length = msvc6::MsvcString::Length(name.CStr());
+    if (text.Grow(length, true)) {
         __builtin_memcpy(text.ptr, name.CStr(), length);
         text.len         = length;
         text.ptr[length] = 0;

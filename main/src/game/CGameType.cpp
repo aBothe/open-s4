@@ -21,13 +21,13 @@ bool CC_THISCALL S4R_CGameType_Flag67(CGameType *self) { return self->Flag67(); 
 /* 0x4C50F0 and 0x4C4FB0: the original inlines std::string's copy constructor, so the library's one is used */
 msvc6::MsvcString *CGameType::CopyTypeName(msvc6::MsvcString *result) const
 {
-    msvcp_string_copy_ctor(result, &typeName);
+    result->InitCopy(typeName);
     return result;
 }
 
 msvc6::MsvcString *CGameType::CopyModeName(msvc6::MsvcString *result) const
 {
-    msvcp_string_copy_ctor(result, &modeName);
+    result->InitCopy(modeName);
     return result;
 }
 

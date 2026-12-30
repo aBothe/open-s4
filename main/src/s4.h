@@ -126,7 +126,6 @@ bool CC_CDECL S4R_InGameInfoDialog(int msg, int wParam, int lParam); /* 0x53EF70
 #define MainScreenErrorDialogProc           ((GuiDialogProc)S4R_InGameInfoDialog)
 
 /* configuration manager internals (CConfigManager.cpp): config::CConfigManager's PlayerNameW(), AiNames(), AiNamesEnd(), URLs */
-#define game_operator_plus      msvc6::OperatorPlusCStrLeft
 
 /* ===================================================================== */
 /* Rebuilt functions                                                      */

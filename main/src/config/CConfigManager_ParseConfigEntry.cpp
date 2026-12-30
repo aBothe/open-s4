@@ -36,7 +36,7 @@ constexpr uint8_t kSharedCountLimit = 0xFE; /* a buffer whose count is this or m
 /* std::string::find(literal, position, length): the index, or npos as a signed -1 */
 int32_t FindText(const MsvcString *text, const char *literal, uint32_t length, uint32_t position)
 {
-    return static_cast<int32_t>(msvcp_string_find(text, literal, position, length));
+    return static_cast<int32_t>(text->Find(literal, position, length));
 }
 
 int32_t FindCharacter(const MsvcString *text, char character, uint32_t position)
@@ -93,9 +93,9 @@ const char *FindCharacterMemchr(const MsvcString *text, char character)
 void AssignSubstring(MsvcString *target, const MsvcString *source, uint32_t offset, uint32_t count, bool freeTemporary)
 {
     MsvcString temporary;
-    msvcp_string_substr(source, &temporary, offset, count);
+    source->Substring(&temporary, offset, count);
     msvc6::UnwindGuard releaseTemporary([&temporary] { temporary.Free(); });
-    MSVCP60_AssignStr(target, &temporary, 0, MSVCP60_npos);
+    target->Assign(temporary);
     releaseTemporary.Dismiss();
     if (freeTemporary)
         temporary.Free();
@@ -145,7 +145,7 @@ int32_t CC_STDCALL CConfigManager::ParseConfigEntry(MsvcString *line, MsvcString
         if (quote != nullptr) {
             /* a quoted value: the text between the quotes replaces the operand when it is not empty */
             MsvcString unquoted;
-            msvcp_string_substr(operand, &unquoted, 1, operand->len - 2);
+            operand->Substring(&unquoted, 1, operand->len - 2);
             const uint32_t count = unquoted.len;
             if (count > 0 && *(reinterpret_cast<uint8_t *>(unquoted.ptr) - 1) < kSharedCountLimit) {
                 /* share the buffer: the operand takes it over, and the count of the buffer goes up */
@@ -155,7 +155,7 @@ int32_t CC_STDCALL CConfigManager::ParseConfigEntry(MsvcString *line, MsvcString
                 operand->res = unquoted.res;
                 ++*(reinterpret_cast<uint8_t *>(unquoted.ptr) - 1);
             } else {
-                if (msvcp_string_grow(operand, count, true)) {
+                if (operand->Grow(count, true)) {
                     const char *source = unquoted.CStr();
                     for (uint32_t index = 0; index < count; ++index)
                         operand->ptr[index] = source[index];

@@ -269,7 +269,7 @@ uint32_t CSimpleNet::ConvertAddressString(uint32_t unused1, const char *text, ui
     (void)unused1;
     (void)unused2;
     (void)unused3;
-    const char *const buffer = text ? text : MsvcString_Nullstr;
+    const char *const buffer = text ? text : msvc6::MsvcString::Nullstr();
     const uint32_t result = S4R_WINSOCK_inet_addr(buffer);
     if (text)
         ReleaseShared(reinterpret_cast<uint8_t *>(const_cast<char *>(text)));
@@ -296,7 +296,7 @@ msvc6::MsvcString *CSimpleNet::CopyBufferTo(msvc6::MsvcString *out)
     out->len = 0;
     out->res = 0;
 
-    const unsigned npos = MSVCP60_npos;
+    const unsigned npos = msvc6::MsvcString::npos;
     const unsigned n = (npos < src->len) ? npos : src->len;
 
     if (out == src) {
@@ -304,26 +304,26 @@ msvc6::MsvcString *CSimpleNet::CopyBufferTo(msvc6::MsvcString *out)
         if (n > 0) {
             msvcp_xran();
         }
-        msvcp_string_split(out);
+        out->Split();
         const unsigned rest = out->len - n;
         const unsigned count = (rest < npos) ? rest : npos;
         if (count > 0) {
             crt_memmove(out->ptr + n, out->ptr + n + count, out->len - count);
             const unsigned newLen = out->len - count;
-            if (MSVCP60_Grow(out, newLen, false)) {
-                msvcp_string_eos(out, newLen);
+            if (out->Grow(newLen, false)) {
+                out->Eos(newLen);
             }
         }
-        msvcp_string_split(out);
+        out->Split();
         return out;
     }
 
     /* a whole, non-empty source whose buffer count is below 0xFE is shared (refcount + 1) */
     if (n > 0 && n == src->len) {
-        const char *buffer = src->ptr ? src->ptr : MsvcString_Nullstr;
+        const char *buffer = src->CStr();
         if (static_cast<uint8_t>(buffer[-1]) < 0xFE) {
-            MSVCP60_Tidy(out, true);
-            buffer = src->ptr ? src->ptr : MsvcString_Nullstr;
+            out->Tidy(true);
+            buffer = src->CStr();
             out->ptr = const_cast<char *>(buffer);
             out->len = src->len;
             out->res = src->res;
@@ -333,8 +333,8 @@ msvc6::MsvcString *CSimpleNet::CopyBufferTo(msvc6::MsvcString *out)
     }
 
     /* otherwise out grows to n bytes and gets a copy, then the terminator */
-    if (MSVCP60_Grow(out, n, true)) {
-        const char *buffer = src->ptr ? src->ptr : MsvcString_Nullstr;
+    if (out->Grow(n, true)) {
+        const char *buffer = src->CStr();
         crt_memmove(out->ptr, buffer, n);
         out->len = n;
         static_cast<char *>(out->ptr)[n] = 0;
@@ -366,9 +366,9 @@ msvc6::MsvcString *CSimpleNet::CopyEmbeddedTextTo(msvc6::MsvcString *out)
         msvcp_xlen();
     }
 
-    MSVCP60_Tidy(out, true);
+    out->Tidy(true);
     if (n > 0) {
-        msvcp_string_copy_buffer(out, n);
+        out->Copy(n);
         crt_memmove(out->ptr, text, n);
         out->len = n;
         static_cast<char *>(out->ptr)[n] = 0;
@@ -395,28 +395,28 @@ void CSimpleNet::SetMessage(const char *text, bool flag)
     while (text[n] != 0) {
         ++n;
     }
-    if (MSVCP60_Grow(&tmp, n, true)) {
+    if (tmp.Grow(n, true)) {
         crt_memmove(tmp.ptr, text, n);
         tmp.len = n;
         static_cast<char *>(tmp.ptr)[n] = 0;
     }
 
     /* the message (+0xD0) takes the temporary: the first min(npos, length) bytes */
-    const uint32_t npos = MSVCP60_npos;
+    const uint32_t npos = msvc6::MsvcString::npos;
     const uint32_t m = (npos < tmp.len) ? npos : tmp.len;
     msvc6::MsvcString *const out = &message;
-    const char *const buffer = tmp.ptr ? tmp.ptr : MsvcString_Nullstr;
+    const char *const buffer = tmp.CStr();
     if (m > 0 && m == tmp.len && static_cast<uint8_t>(buffer[-1]) < 0xFE) {
-        MSVCP60_Tidy(out, true);
-        const char *const shared = tmp.ptr ? tmp.ptr : MsvcString_Nullstr;
+        out->Tidy(true);
+        const char *const shared = tmp.CStr();
         out->ptr = const_cast<char *>(shared);
         out->len = tmp.len;
         out->res = tmp.res;
         ++*reinterpret_cast<uint8_t *>(const_cast<char *>(shared) - 1);
-    } else if (MSVCP60_Grow(out, m, true)) {
-        const char *const src = tmp.ptr ? tmp.ptr : MsvcString_Nullstr;
+    } else if (out->Grow(m, true)) {
+        const char *const src = tmp.CStr();
         crt_memmove(out->ptr, src, m);
-        msvcp_string_eos(out, m);
+        out->Eos(m);
     }
 
     if (tmp.ptr) {

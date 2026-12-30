@@ -25,7 +25,7 @@ namespace {
  * terminator. When the grow fails the string is left as it is. */
 void AssignNarrow(msvc6::MsvcString *s, const char *text, unsigned n)
 {
-    if (!msvcp_string_grow(s, n, true))
+    if (!s->Grow(n, true))
         return;
     __builtin_memcpy(s->ptr, text, n);
     s->len = n;
@@ -35,7 +35,7 @@ void AssignNarrow(msvc6::MsvcString *s, const char *text, unsigned n)
 /* std::wstring::assign(text, n) as the original inlines it (n characters of two bytes): same steps as AssignNarrow */
 void AssignWide(msvc6::MsvcWString *s, const wchar_t *text, unsigned n)
 {
-    if (!msvcp_wstring_grow(s, n, true))
+    if (!s->Grow(n, true))
         return;
     __builtin_memcpy(s->ptr, text, n * sizeof(wchar_t));
     s->len = n;
@@ -69,7 +69,7 @@ void CStateLobbyConnect::RebuildSessionList()
         const ::game::net::SListBRecord *const rec = reinterpret_cast<const ::game::net::SListBRecord *>(&node->key);
 
         const char *const mapName = reinterpret_cast<const char *>(rec->mapName);
-        const unsigned mapNameLen = msvc6::StringOps<char>::Length(mapName);
+        const unsigned mapNameLen = msvc6::MsvcString::Length(mapName);
 
         s->sessionPlayerCountCopy = rec->sessionPlayerCountCopy;
         s->sessionPlayerCount = rec->sessionPlayerCount;
@@ -89,7 +89,7 @@ void CStateLobbyConnect::RebuildSessionList()
         char fname[0x100];
         char ext[0x100];
         crt_splitpath(path, drive, dir, fname, ext);
-        AssignNarrow(&s->file, fname, msvc6::StringOps<char>::Length(fname));
+        AssignNarrow(&s->file, fname, msvc6::MsvcString::Length(fname));
 
         const wchar_t *const wideName = reinterpret_cast<const wchar_t *>(rec->wideName);
         AssignWide(&s->name, wideName, static_cast<unsigned>(crt_wcslen(wideName)));

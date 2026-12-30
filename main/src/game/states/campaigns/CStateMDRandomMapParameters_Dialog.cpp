@@ -84,23 +84,6 @@ unsigned CharLength(const char *text)
     return length;
 }
 
-/* the reference count byte in front of a shared buffer of a string (the same byte that ReleaseShared reads) */
-uint8_t &ReferenceCount(const void *buffer)
-{
-    return *(reinterpret_cast<uint8_t *>(const_cast<void *>(buffer)) - 1);
-}
-
-/* the operations of the wide name that the original inlines or calls through the import table */
-void WStringCopy(MsvcWString *string, unsigned count) /* _Copy(count) (0x5C14B4) */
-{
-    ((void (CC_THISCALL *)(MsvcWString *, unsigned))s4r_slot_cp_wstring_copy)(string, count);
-}
-
-void WStringAppendFill(MsvcWString *string, unsigned count, wchar_t character) /* append(count, character) (0x5C1474) */
-{
-    ((MsvcWString * (CC_THISCALL *)(MsvcWString *, unsigned, wchar_t))s4r_slot_cp_wstring_append_chars)(string, count, character);
-}
-
 /* the map code of the screen (0x548F1F and 0x549240): CRandomMaps::ParseSettings (slot 5, static) reads the code and fills the
    state block (0x7B8860; returns false when the code is not valid). */
 bool ParseCodeIntoBlock(const char *code)
@@ -163,18 +146,17 @@ void StartButtonCommand()
 {
     if (CStateMDRandomMapParameters::ButtonFlags() != 0 && ::GuiRefreshRandomMapParameters::Byte76EC() != 0) {
         MsvcWString prefixed; /* the temporary at esp+0x288 */
-        msvc6::UnwindGuard freePrefixed([&prefixed] { MSVCP60_WTidy(&prefixed, true); });
-        ((MsvcWString * (CC_CDECL *)(MsvcWString *, const wchar_t *, const MsvcWString *))s4r_slot_cp_concat_wide_text_left)(
-            &prefixed, NamePrefix(), &CStateMDRandomMapParameters::GameName());
-        MSVCP60_WAssignStr(&CStateMDRandomMapParameters::GameName(), &prefixed, 0, MSVCP60_Wnpos);
+        msvc6::UnwindGuard freePrefixed([&prefixed] { prefixed.Tidy(true); });
+        MsvcWString::Concatenate(&prefixed, NamePrefix(), &CStateMDRandomMapParameters::GameName());
+        CStateMDRandomMapParameters::GameName().Assign(prefixed);
     }
     MsvcWString &name = CStateMDRandomMapParameters::GameName();
     const unsigned length = name.len;
     if (length >= 0x1F) {
         if (length < 0x20)
-            WStringAppendFill(&name, 0x20 - length, 0);
+            name.AppendRepeated(0x20 - length, 0);
         else
-            MSVCP60_WErase(&name, 0x20, MSVCP60_Wnpos);
+            name.Erase(0x20, msvc6::MsvcWString::npos);
     }
     S4R_GuiSound(2);
     SendEvent(kEventStart, 0);
@@ -222,7 +204,7 @@ void PasteCodeCommand()
     code.res = 0;
     msvc6::UnwindGuard releaseCode([&code] { code.ReleaseShared(); });
     static_cast<CClipboard *>(::game::states::menus::CStateEndStatistic::Obj653FA8())->GetText(&code, 8);
-    const char *text = code.ptr != nullptr ? code.ptr : msvcp_string_nullstr;
+    const char *text = code.CStr();
     if (text == nullptr)
         return;
     const unsigned length = CharLength(text);
@@ -288,23 +270,23 @@ bool SeedTextChangedCommand()
 void SetGameNameWide(const wchar_t *source, unsigned length)
 {
     MsvcWString &name = CStateMDRandomMapParameters::GameName();
-    if (name.ptr != nullptr && ReferenceCount(name.ptr) != 0 && ReferenceCount(name.ptr) != 0xFF) {
+    if (name.ptr != nullptr && name.ReferenceCount() != 0 && name.ReferenceCount() != 0xFF) {
         if (length == 0) {
-            --ReferenceCount(name.ptr);
+            --name.ReferenceCount();
             name.ptr = nullptr;
             name.len = 0;
             name.res = 0;
             return;
         }
-        WStringCopy(&name, length);
+        name.Copy(length);
     } else {
         if (length == 0) {
-            MSVCP60_WTidy(&name, true);
+            name.Tidy(true);
             return;
         }
         if (name.res > 0x1F || name.res < length) {
-            MSVCP60_WTidy(&name, true);
-            WStringCopy(&name, length);
+            name.Tidy(true);
+            name.Copy(length);
         }
     }
     wchar_t *destination = name.ptr;

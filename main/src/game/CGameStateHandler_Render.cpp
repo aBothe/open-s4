@@ -56,8 +56,6 @@ static SGfxRenderConfiguration &RenderConfig()
 {
     return ::game::CGameStateHandler::RenderConfiguration();
 }
-/* std::string::append(const char *, size_t) of MSVCP60 */
-
 /* CGfxManager (CGfxManager.cpp): the graphics files; file n is loaded when its images are */
 static bool GfxSetLoaded(int set) { return resources::CGfxManager::Current()->gfx[set].data != NULL; }
 static void GfxUnloadIfLoaded(int set)
@@ -257,9 +255,9 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
             S4R_Trace("ERROR: GfxEngine could not be initialized: SWError %d, HWError %d!", softwareError, hardwareError);
             const char *sw = IsDirectXError(softwareError) ? SwDirectXMessage() : SwErrorMessage();
             const char *hw = IsDirectXError(hardwareError) ? HwDirectXMessage() : HwErrorMessage();
-            msvcp_string_append(&text, sw, (unsigned)strlen(sw));
-            msvcp_string_append(&text, "\n\n", 2);
-            msvcp_string_append(&text, hw, (unsigned)strlen(hw));
+            text.Append(sw, (unsigned)strlen(sw));
+            text.Append("\n\n", 2);
+            text.Append(hw, (unsigned)strlen(hw));
             Fatal(text.CStr());
             crt_exit(0);
         }

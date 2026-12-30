@@ -129,8 +129,9 @@ def c_string(address):
     return '"%s"' % text
 
 
-# the DLL's own import slot (msvc6_imports.h) for each import slot of the exe whose function a stub passes on
-IMPORT_SLOTS = {0x005C139C: "cp_wstring_ctor", 0x005C1410: "cp_wstring_dtor", 0x005C14CC: "cp_string_default_ctor", 0x005C1530: "cp_string_dtor"}
+# what a stub passes on for an import slot of the exe: the element constructor or destructor of msvc6::BasicString
+IMPORT_SLOTS = {0x005C139C: "MsvcWString::ConstructElement", 0x005C1410: "MsvcWString::DestroyElement",
+                0x005C14CC: "MsvcString::ConstructElement", 0x005C1530: "MsvcString::DestroyElement"}
 
 
 def signed(value):
@@ -192,7 +193,7 @@ def translate(instructions):
             if number(parts[1]) is not None:
                 registers[low.get(parts[0], parts[0])] = number(parts[1])
             elif imported and int(imported[1], 16) in imports:
-                registers[parts[0]] = "s4r_slot_" + IMPORT_SLOTS[int(imported[1], 16)]
+                registers[parts[0]] = "reinterpret_cast<void *>(&msvc6::%s)" % IMPORT_SLOTS[int(imported[1], 16)]
             else:
                 return None
         elif mnemonic in ("call", "jmp") and target in hooks:

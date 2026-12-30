@@ -115,7 +115,7 @@ void CC_CDECL S4R_RefreshAddOnPicture(void)
         const char *text = resources::CTextManager::Current()->GetText(0x184);
         msvc6::MsvcString *errorText = game::SErrorDialogText::Text();
         const unsigned len = static_cast<unsigned>(strlen(text));
-        if (MSVCP60_Grow(errorText, len, true)) {
+        if (errorText->Grow(len, true)) {
             memcpy(errorText->ptr, text, len);
             errorText->len = len;
             errorText->ptr[len] = 0;

@@ -322,14 +322,14 @@ static void ShowErrorDialog()
  * constructor; here the import does it). The result is the hidden out pointer, the function is CDECL with ret 0. */
 MsvcString *CC_CDECL S4R_GetManualPath(MsvcString *out)
 {
-    MSVCP60_CopyCtor(out, config::CConfigManager::ManualUrl());
+    out->InitCopy(*config::CConfigManager::ManualUrl());
     return out;
 }
 
 /* 0x4D5800 - the tips' URL: a copy of the global string config::CConfigManager::TipsUrl(), as S4R_GetManualPath */
 MsvcString *CC_CDECL S4R_GetTipsPath(MsvcString *out)
 {
-    MSVCP60_CopyCtor(out, config::CConfigManager::TipsUrl());
+    out->InitCopy(*config::CConfigManager::TipsUrl());
     return out;
 }
 
@@ -369,7 +369,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
     case CMD_MULTIPLAYER:
         if (!util::SSystemInfo::HasWinsock2()) {
             static const char kText[] = "Netzwerkfehler! Bitte \xfc" "berpr\xfc" "fen Sie die Netzwerkkonfiguration!";
-            MSVCP60_Assign(game::SErrorDialogText::Text(), kText, sizeof kText - 1);
+            game::SErrorDialogText::Text()->Assign(kText, sizeof kText - 1);
             ShowErrorDialog();
             return true;
         }
@@ -552,7 +552,7 @@ void CC_CDECL S4R_UpdateLobbyList()
         int        idx = ::game::states::lobby::CStateLobbyConnect::Scroll() + i;
         if (i < ::game::states::lobby::CStateLobbyConnect::SessionCount() && ::game::states::lobby::CStateLobbyConnect::Sessions()) {
             const wchar_t *name = SESSION_NAME(SESSION(idx));
-            crt_wcstombs(buf, name ? name : MsvcWString_Nullstr, sizeof buf);
+            crt_wcstombs(buf, name ? name : msvc6::MsvcWString::Nullstr(), sizeof buf);
             engine::IGuiEngine::Current()->SetText(DLG_LOBBY, row[0], buf);
             engine::IGuiEngine::Current()->SetControlVisibility(DLG_LOBBY, row[0], true);
             engine::IGuiEngine::Current()->EnableControl(DLG_LOBBY, row[0],
@@ -561,7 +561,7 @@ void CC_CDECL S4R_UpdateLobbyList()
                 engine::IGuiEngine::Current()->EnableControl(DLG_LOBBY, row[0], !(SESSION_NEEDS_ADDON(SESSION(idx)) & 1));
 
             const char *map = SESSION_MAP(SESSION(idx));
-            engine::IGuiEngine::Current()->SetText(DLG_LOBBY, row[1], map ? map : MsvcString_Nullstr);
+            engine::IGuiEngine::Current()->SetText(DLG_LOBBY, row[1], map ? map : msvc6::MsvcString::Nullstr());
             engine::IGuiEngine::Current()->SetControlVisibility(DLG_LOBBY, row[1], true);
 
             wsprintfA(buf, " %d - %d", SESSION_PLAYERS(SESSION(idx)), SESSION_MAX_PLAYERS(SESSION(idx)));

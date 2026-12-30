@@ -232,10 +232,8 @@ void ConfigSection::StoreIntArray(const MsvcString *key, const int32_t *values, 
 void ConfigSection::SetVariableIfMissing(const MsvcString *key, CConfigVar *variable)
 {
     ValueNode *lower = LowerBoundKeyNode(this, key);
-    /* operator< of std::string (cdecl, the import the lookup of CConfigManager uses) */
-    const auto less = reinterpret_cast<bool (CC_CDECL *)(const MsvcString *, const MsvcString *)>(s4r_slot_cp_string_less);
     ValueNode *const head = KeyMapHead(this);
-    ValueNode *found = (lower != head && !less(key, &lower->element.key)) ? lower : head;
+    ValueNode *found = (lower != head && !(*key < lower->element.key)) ? lower : head;
     if (found != head && ElementOf(found) != nullptr)
         return;
 

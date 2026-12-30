@@ -125,7 +125,7 @@ void CC_CDECL S4R_LoadConfigFiles()
     path.res       = 0;
     bool found = ::io::CFileSystem::Current()->FindFile(&path, "Config\\MiscData1.cfg", 0x100002);
     if (found)
-        CConfigManager::Current()->LoadFile(path.ptr ? path.ptr : MsvcString_Nullstr, "MISCDATA1");
+        CConfigManager::Current()->LoadFile(path.CStr(), "MISCDATA1");
     path.Free();
     S4R_Log("%d of %u config variables constructed by the rebuilt initializers; ADVGAMESETTINGS.ShowVideos = %d",
             g_configVarsConstructed, g_configVarCount, ::config::CConfigManager::PlayIntro());
@@ -181,7 +181,7 @@ MsvcWString *CC_CDECL CConfigManager::CopyPlayerName(MsvcWString *out)
     out->ptr                = NULL;
     out->len                = 0;
     out->res                = 0;
-    MSVCP60_WAssignStr(out, name, 0, MSVCP60_Wnpos);
+    out->Assign(*name);
     return out;
 }
 
@@ -195,9 +195,9 @@ MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(MsvcWString *out)
 /* 0x4E90A0 - the player name (by value; destroyed here, as the callee does in VC6) */
 void CC_CDECL S4R_SetPlayerName(MsvcWString name)
 {
-    MSVCP60_WAssignStr(CConfigManager::PlayerNameW(), &name, 0, MSVCP60_Wnpos);
+    CConfigManager::PlayerNameW()->Assign(name);
 
-    const wchar_t *w = name.ptr ? name.ptr : MsvcWString_Nullstr;
+    const wchar_t *w = name.CStr();
     char           buf[256];
     size_t         n = crt_wcstombs(buf, w, crt_wcslen(w));
     buf[n]           = '\0';
@@ -209,7 +209,7 @@ void CC_CDECL S4R_SetPlayerName(MsvcWString name)
     value.Free();
 
     S4R_SaveGameSettings();
-    MSVCP60_WTidy(&name, true);
+    name.Tidy(true);
 }
 
 /* 0x4E9220 - names of the computer players: "(AI) " + AINAMES.Player1..9 */
@@ -224,15 +224,15 @@ void CC_CDECL S4R_LoadAINames()
         def.Init("AI Player");
         CConfigManager::Current()->GetString(&name, "AINAMES", key, &def);
         def.Free();
-        game_operator_plus(&tmp, "(AI) ", &name);
-        MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
+        msvc6::MsvcString::Concatenate(&tmp, "(AI) ", &name);
+        name.Assign(tmp);
         tmp.Free();
 
-        const char *src = name.ptr ? name.ptr : MsvcString_Nullstr;
+        const char *src = name.CStr();
         wchar_t     wide[64];
         size_t      n = crt_mbstowcs(wide, src, strlen(src));
         wide[n]       = 0;
-        MSVCP60_WAssign(dst, wide, crt_wcslen(wide));
+        dst->Assign(wide, crt_wcslen(wide));
         name.Free();
     }
 }
@@ -243,12 +243,12 @@ static void ReadUrl(MsvcString *dst, const char *section, const char *key, const
     MsvcString def, value, empty;
     def.Init("");
     CConfigManager::Current()->GetString(&value, section, key, &def);
-    MSVCP60_AssignStr(dst, &value, 0, MSVCP60_npos);
+    dst->Assign(value);
     value.Free();
     def.Free();
 
     empty.Init("");
-    bool isEmpty = MSVCP60_EqStr(checked, &empty);
+    bool isEmpty = *checked == empty;
     empty.Free();
     if (isEmpty)
         S4R_Trace(missing);
@@ -270,29 +270,29 @@ void CC_CDECL S4R_ReadSettings()
     name.Init("");
     def.Init("Player1");
     CConfigManager::Current()->GetString(&tmp, "GAMESETTINGS", "PlayerName", &def);
-    MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
+    name.Assign(tmp);
     tmp.Free();
     def.Free();
-    if (MSVCP60_CompareCStr(&name, 0, name.len, "Player1", 7) == 0) {
+    if (name.Compare(0, name.len, "Player1", 7) == 0) {
         char  user[256];
         DWORD size = sizeof user;
         memset(user, 0, sizeof user);
         GetUserNameA(user, &size);
         if (strlen(user) != 0)
-            MSVCP60_Assign(&name, user, strlen(user));
+            name.Assign(user, strlen(user));
     }
     CConfigManager::Current()->GetString(&tmp, "COMMANDLINE", "playername", &name);
-    MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
+    name.Assign(tmp);
     tmp.Free();
 
-    const char *src = name.ptr ? name.ptr : MsvcString_Nullstr;
+    const char *src = name.CStr();
     wchar_t     wide[256];
     size_t      n = crt_mbstowcs(wide, src, strlen(src));
     wide[n]       = 0;
     MsvcWString wname;
     wname.allocator = 0;
-    MSVCP60_WTidy(&wname, false);
-    MSVCP60_WAssign(&wname, wide, crt_wcslen(wide));
+    wname.Tidy(false);
+    wname.Assign(wide, crt_wcslen(wide));
     S4R_SetPlayerName(wname); /* takes ownership */
 
     S4R_LoadAINames();

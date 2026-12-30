@@ -127,14 +127,14 @@ CConfigVar::~CConfigVar()
 
 /* 0x431180 (slot 2): the default value of the variable is the empty string at 0x6829C4, so the original's copy of n bytes
  * (n = 0) and its grow and throw paths are not reached. Here: the out string is cleared, then tidied with keep = true
- * (MSVCP60 _Tidy, the import 0x5C153C), the same calls in the same order as the original. */
+ * (_Tidy, the import 0x5C153C in the original), the same calls in the same order as the original. */
 msvc6::MsvcString *CConfigVar::StringValue(msvc6::MsvcString *out)
 {
     out->allocator = (uint8_t)(uintptr_t)out; /* quirk of the original kept: the low byte of the out pointer */
     out->ptr = 0;
     out->len = 0;
     out->res = 0;
-    MSVCP60_Tidy(out, true);
+    out->Tidy(true);
     return out;
 }
 

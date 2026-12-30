@@ -25,7 +25,7 @@ constexpr char kLessThan = '<';
 /* std::string::find(character, position, 1): the index of the character, or npos (a signed -1 when it is not there) */
 int32_t FindCharacter(const MsvcString *text, char character, uint32_t position)
 {
-    return static_cast<int32_t>(msvcp_string_find(text, &character, position, 1));
+    return static_cast<int32_t>(text->Find(&character, position, 1));
 }
 
 /* msvcrt memchr (import 0x5C174C) and atoi (import 0x5C176C), both cdecl */
@@ -49,8 +49,8 @@ void CConfigManager::ParseIntList(const MsvcString *text, int32_t *values, int32
     MsvcString element;
     element.InitEmpty();
     msvc6::UnwindGuard freeElement([&element] { element.Free(); });
-    if (msvcp_string_grow(&element, 0, true))
-        msvcp_string_eos(&element, 0);
+    if (element.Grow(0, true))
+        element.Eos(0);
 
     int32_t comma = FindCharacter(text, kComma, 0);
     int32_t delimiter = -1; /* the comma that ends the previous element; -1 before the first */
@@ -60,9 +60,9 @@ void CConfigManager::ParseIntList(const MsvcString *text, int32_t *values, int32
 
         /* element = text.substr(start, comma - start), released as its own temporary */
         MsvcString token;
-        msvcp_string_substr(text, &token, start, static_cast<uint32_t>(comma) - start);
+        text->Substring(&token, start, static_cast<uint32_t>(comma) - start);
         msvc6::UnwindGuard freeToken([&token] { token.Free(); });
-        MSVCP60_AssignStr(&element, &token, 0, MSVCP60_npos);
+        element.Assign(token);
         freeToken.Dismiss();
         token.ReleaseShared();
 

@@ -44,7 +44,7 @@ ConfigSection *ConfigSection::ConstructWithName(const MsvcString *sectionName)
     keys.multi = 0;
 
     /* state 0 of the original's frame: a throw releases the name (it has no buffer yet) */
-    msvc6::UnwindGuard releaseName([this] { msvcp_string_dtor(&name); });
+    msvc6::UnwindGuard releaseName([this] { name.Free(); });
 
     msvc6::SectionKeyMap::Init(keys);
 
@@ -52,7 +52,7 @@ ConfigSection *ConfigSection::ConstructWithName(const MsvcString *sectionName)
     msvc6::UnwindGuard eraseKeyMap([this] { msvc6::SectionKeyMap::Destroy(keys); });
 
     /* name.assign(*sectionName, 0, npos): the count is the argument's length, or npos when that is smaller */
-    const unsigned npos = MSVCP60_npos;
+    const unsigned npos = msvc6::MsvcString::npos;
     const unsigned sourceLength = sectionName->len;
     unsigned count = sourceLength;
     if (npos < sourceLength)
@@ -60,15 +60,15 @@ ConfigSection *ConfigSection::ConstructWithName(const MsvcString *sectionName)
 
     if (&name == sectionName) {
         /* assigning the string to itself: keep its first count characters */
-        msvcp_string_erase(&name, count, npos);
-        msvcp_string_erase(&name, 0, 0);
+        name.Erase(count, npos);
+        name.Erase(0, 0);
     } else {
         bool assigned = false;
         if (count != 0 && count == sourceLength) {
             /* the whole argument: share its buffer when its reference count (the byte before the buffer) is below 0xFE */
             uint8_t *sourceReferences = reinterpret_cast<uint8_t *>(const_cast<char *>(sectionName->CStr())) - 1;
             if (*sourceReferences < 0xFE) {
-                msvcp_string_tidy(&name, true);
+                name.Tidy(true);
                 name.ptr = const_cast<char *>(sectionName->CStr());
                 name.len = sectionName->len;
                 name.res = sectionName->res;
@@ -76,7 +76,7 @@ ConfigSection *ConfigSection::ConstructWithName(const MsvcString *sectionName)
                 assigned = true;
             }
         }
-        if (!assigned && msvcp_string_grow(&name, count, true)) {
+        if (!assigned && name.Grow(count, true)) {
             __builtin_memcpy(name.ptr, sectionName->CStr(), count);
             name.len = count;
             name.ptr[count] = 0;

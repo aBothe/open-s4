@@ -114,12 +114,12 @@ void CC_CDECL S4R_RefreshRandomMapParameterValues(void)
     engine::IGuiEngine::Current()->SelectControl(CStateMainMenu::CurrentDialog(), 0x7D6, ::GuiRefreshRandomMapParameters::Byte17290() != 0);
 
     /* 0x547BEC: the narrow text of the screen (control 0x7D3); the empty text when it is null */
-    SetDialogText(0x7D3, NarrowText7740() != nullptr ? NarrowText7740() : MsvcString_Nullstr);
+    SetDialogText(0x7D3, NarrowText7740() != nullptr ? NarrowText7740() : msvc6::MsvcString::Nullstr());
 
     /* 0x547C0F-0x547C49: the game name (the wide GameName, state of the screen) as narrow text on control 0x7C1 */
     {
         char buf[0x100];
-        const wchar_t *wide = CStateMDRandomMapParameters::GameName().ptr != nullptr ? CStateMDRandomMapParameters::GameName().ptr : MsvcWString_Nullstr;
+        const wchar_t *wide = CStateMDRandomMapParameters::GameName().CStr();
         crt_wcstombs(buf, wide, 0x100);
         SetDialogText(0x7C1, buf);
     }

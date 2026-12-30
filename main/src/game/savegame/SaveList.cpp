@@ -196,7 +196,7 @@ void CC_CDECL S4R_SelectSaveRow(int row)
         return;
     const char *text = game::states::menus::SaveListGlobals::Instance().list[i]->name.ptr;
     if (!text)
-        text = MsvcString_Nullstr;
+        text = msvc6::MsvcString::Nullstr();
     engine::IGuiEngine::Current()->SetText(0x21, 0x392, text);
     /* the original's inline std::string assign: the same value (the buffer may differ) */
     game::states::menus::SaveListGlobals::Instance().saveName.Assign(text);

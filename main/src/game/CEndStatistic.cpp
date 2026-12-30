@@ -74,7 +74,7 @@ static msvc6::MsvcWString *CopyWString(msvc6::MsvcWString *out, const msvc6::Msv
     out->ptr       = NULL;
     out->len       = 0;
     out->res       = 0;
-    MSVCP60_WAssignStr(out, src, 0, MSVCP60_Wnpos);
+    out->Assign(*src);
     return out;
 }
 
@@ -96,7 +96,7 @@ CEndStatistic::CEndStatistic()
     mapName.ptr       = NULL;
     mapName.len       = 0;
     mapName.res       = 0;
-    S4R_EhVectorConstructorIterator(names, sizeof(msvc6::MsvcWString), 9, msvcp_wstring_ctor, msvcp_wstring_dtor);
+    S4R_EhVectorConstructorIterator(names, sizeof(msvc6::MsvcWString), 9, msvc6::MsvcWString::ConstructElement, msvc6::MsvcWString::DestroyElement);
     Clear();
 }
 
@@ -110,8 +110,8 @@ CEndStatistic *CEndStatistic::Construct()
 /* 0x4A4080 */
 void CEndStatistic::Destruct()
 {
-    S4R_EhVectorDestructorIterator(names, sizeof(msvc6::MsvcWString), 9, msvcp_wstring_dtor);
-    MSVCP60_Tidy(&mapName, true);
+    S4R_EhVectorDestructorIterator(names, sizeof(msvc6::MsvcWString), 9, msvc6::MsvcWString::DestroyElement);
+    mapName.Tidy(true);
     mapName.ptr = NULL;
     mapName.len = 0;
     mapName.res = 0;
@@ -144,14 +144,14 @@ void CEndStatistic::Store(game::statistics::StatisticSnapshot stats)
     numPlayers = game::CPlayerManager::NumPlayers();
     char *gameType = (char *)CGameType::Current();
     gameTime = *(int *)gameType;
-    MSVCP60_AssignStr(&mapName, &CGameSettings::Current()->m_mapFile, 0, MSVCP60_npos);
+    mapName.Assign(CGameSettings::Current()->m_mapFile);
     hasGameInfo = (uint8_t)((char *)CGameType::Current())[0x34];
     if (hasGameInfo)
         gameInfo = *(int *)((char *)CGameType::Current() + 0x38);
     for (int p = 1; p <= numPlayers; p++) {
         msvc6::MsvcWString playerName;
         S4R_PlayerRecordName(&playerName, p);
-        MSVCP60_WAssignStr(&names[p], &playerName, 0, MSVCP60_Wnpos);
+        names[p].Assign(playerName);
         playerName.Free();
         race[p]  = game::CPlayerManager::Info(p).race;
         color[p] = static_cast<int>(game::CPlayerManager::Info(p).colour);
@@ -160,7 +160,7 @@ void CEndStatistic::Store(game::statistics::StatisticSnapshot stats)
 }
 
 /* 0x4A45A0 */
-const char *CEndStatistic::MapName() { return mapName.ptr ? mapName.ptr : MsvcString_Nullstr; }
+const char *CEndStatistic::MapName() { return mapName.CStr(); }
 
 /* 0x4A45B0 (ret 8) */
 msvc6::MsvcWString *CEndStatistic::PlayerName(msvc6::MsvcWString *out, int player) { return CopyWString(out, &names[player]); }

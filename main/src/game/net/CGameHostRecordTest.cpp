@@ -47,7 +47,7 @@ extern "C" bool CC_THISCALL S4R_CGameHost_RecordTest(void *self, const uint8_t *
 
     CRandomMaps *const files = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
     files->CallResolveMapName(&title);
-    msvcp_string_append(&title, ".exe", 4);
+    title.Append(".exe", 4);
 
     ::game::savegame::CGameChunkGeneral probe;
 

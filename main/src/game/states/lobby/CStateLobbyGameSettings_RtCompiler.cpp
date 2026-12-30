@@ -19,7 +19,7 @@
 namespace {
 constexpr int kExtensionCount = 11; /* the last one is the empty string that ends the loops */
 
-void Append(msvc6::MsvcString &s, const char *text) { msvcp_string_append(&s, text, static_cast<unsigned>(strlen(text))); }
+void Append(msvc6::MsvcString &s, const char *text) { s.Append(text, static_cast<unsigned>(strlen(text))); }
 
 void MakeWritable(const msvc6::MsvcString &file)
 {
@@ -91,7 +91,7 @@ int32_t CStateLobbyGameSettings::CheckRtCompiler()
         BBSupportTracePrintF(3, message);
         for (const msvc6::MsvcString *extension = extensions; extension->CStr()[0] != '\0'; extension++) {
             msvc6::MsvcString file;
-            msvc6::OperatorPlusString(&file, &logoPath, extension);
+            msvc6::MsvcString::Concatenate(&file, &logoPath, extension);
             msvc6::UnwindGuard freeFile([&] { file.Free(); });
             MakeWritable(file);
             Remove(file);
@@ -101,10 +101,10 @@ int32_t CStateLobbyGameSettings::CheckRtCompiler()
 
     for (const msvc6::MsvcString *extension = extensions; extension->CStr()[0] != '\0'; extension++) {
         msvc6::MsvcString source;
-        msvc6::OperatorPlusString(&source, &logoPath, extension);
+        msvc6::MsvcString::Concatenate(&source, &logoPath, extension);
         msvc6::UnwindGuard freeSource([&] { source.Free(); });
         msvc6::MsvcString target;
-        msvc6::OperatorPlusString(&target, &gfxPath, extension);
+        msvc6::MsvcString::Concatenate(&target, &gfxPath, extension);
         msvc6::UnwindGuard freeTarget([&] { target.Free(); });
         MakeWritable(target);
         if (!CopyFileA(source.CStr(), target.CStr(), FALSE))

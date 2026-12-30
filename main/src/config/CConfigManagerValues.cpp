@@ -145,7 +145,7 @@ MsvcString *CConfigManager::GetStringValue(MsvcString *out, const char *sec, con
     }
     if (section == nullptr) {
         out->InitEmpty();
-        MSVCP60_AssignStr(out, def, 0, MSVCP60_npos);
+        out->Assign(*def);
         return out;
     }
 
@@ -174,7 +174,7 @@ MsvcString *CConfigManager::GetStringValue(MsvcString *out, const char *sec, con
     out->ptr       = nullptr;
     out->len       = 0;
     out->res       = 0;
-    MSVCP60_AssignStr(out, def, 0, MSVCP60_npos);
+    out->Assign(*def);
     return out;
 }
 
@@ -361,7 +361,7 @@ MsvcString *CConfigManager::GetStringIfPresent(MsvcString *out, const char *sec,
     out->ptr       = nullptr;
     out->len       = 0;
     out->res       = 0;
-    MSVCP60_AssignStr(out, def, 0, MSVCP60_npos);
+    out->Assign(*def);
     return out;
 }
 

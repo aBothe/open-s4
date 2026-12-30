@@ -2,7 +2,7 @@
  * section (virtual slot 10, 0x598E50). The section objects are ConfigSection (ConfigSection.hpp).
  *
  * The list is the manager's std::list at +0x14 (msvc6::List<uint32_t>: a node is next, prev, value; the value is the section
- * pointer). The string operator== is MSVCP60 (msvc6_msvcp.h). The section constructor is ConfigSection::ConstructWithName (0x595370, ConfigSection_Construct.cpp). */
+ * pointer). The string operator== is the one of msvc6_string.h. The section constructor is ConfigSection::ConstructWithName (0x595370, ConfigSection_Construct.cpp). */
 #include "s4.h"
 #include "msvc6_crt.h"
 #include "msvc6_string.h"
@@ -26,7 +26,7 @@ ConfigSection *CConfigManager::FindSection(const MsvcString *name, bool create)
     ListNode<uint32_t> *const sentinel = list.head;
     for (ListNode<uint32_t> *node = sentinel->next; node != sentinel; node = node->next) {
         ConfigSection *section = reinterpret_cast<ConfigSection *>(static_cast<uintptr_t>(node->value));
-        if (MSVCP60_EqStr(name, &section->name))
+        if (*name == section->name)
             return section;
     }
     if (!create)

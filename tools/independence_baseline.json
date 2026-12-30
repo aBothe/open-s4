@@ -8,6 +8,6 @@
  "dll import": 0,
  "source literals": 234,
  "msvcrt imports": 70,
- "msvcp60 imports": 109,
+ "msvcp60 imports": 66,
  "unhooked calls": 0
 }

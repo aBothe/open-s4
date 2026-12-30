@@ -19,9 +19,9 @@ static void FreezeTextForWrite(MsvcString *text)
 {
     uint8_t count = (uint8_t)text->ptr[-1];
     if (count != 0 && count != 0xFF) {
-        if (text->len > MSVCP60_npos - 2)
+        if (text->len > msvc6::MsvcString::npos - 2)
             msvcp_xlen();
-        msvcp_string_copy_buffer(text, text->len);
+        text->Copy(text->len);
     }
     if (text->ptr)
         text->ptr[-1] = (char)0xFF;
@@ -37,7 +37,7 @@ int32_t CBlockCipher::XorStringWithKey(const MsvcString *key, MsvcString *text)
     SetKey(key);
     const int32_t length = (int32_t)text->len;
     for (int32_t i = 0; i < length; i++) {
-        uint8_t *element = (uint8_t *)MsvcString_Nullstr;
+        uint8_t *element = (uint8_t *)msvc6::MsvcString::Nullstr();
         if (text->len >= (uint32_t)i && text->ptr) {
             FreezeTextForWrite(text);
             element = (uint8_t *)text->ptr + i;

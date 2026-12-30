@@ -29,13 +29,13 @@ namespace {
 /* std::string::append(const char *, unsigned) (0x5C13BC) */
 void AppendText(MsvcString &target, const char *text, unsigned count)
 {
-    msvcp_string_append(&target, text, count);
+    target.Append(text, count);
 }
 
 /* std::string::append(const std::string &, 0, npos) (0x5C14AC): the whole line break */
 void AppendLineBreak(MsvcString &target, const MsvcString &lineBreak)
 {
-    msvcp_string_append_substr(&target, &lineBreak, 0, msvc6::StringOps<char>::Npos());
+    target.Append(lineBreak);
 }
 
 } /* namespace */

@@ -108,13 +108,12 @@ uint32_t KeyLength(const char *key)
     return length;
 }
 
-/* the text of a MsvcString for a call: its buffer, else the CRT's empty string (the listing's Nullstr global, then 0x6829C4) */
+/* the text of a MsvcString for a call: its buffer, else the empty string of std::string */
 const char *TextOrEmpty(const char *text)
 {
     if (text != nullptr)
         return text;
-    const char *nullStr = static_cast<const char *>(s4r_slot_cp_string_nullstr);
-    return nullStr != nullptr ? nullStr : "";
+    return msvc6::MsvcString::Nullstr();
 }
 
 /* releases a wide string when the scope ends: the listing's gameNameText ([ebp-0x30]) is released at every exit of the function */
@@ -304,7 +303,7 @@ bool CGameHost::LoadIni(const char *iniName)
         /* the savegame branch (0x575B4D): the file title of the map line is the save's name: "Save\" + title + ".exe" */
         S4R_FileTitle(&mapLine, &mapNameText);      /* FileTitle(out, path): the listing pushes -0x44 as out, -0x54 as path */
         msvc6::MsvcString titleWithExe;             /* the title + ".exe" (the listing appends in place to -0x44) */
-        msvc6::OperatorPlusCStr(&titleWithExe, &mapLine, ".exe"); /* ".exe" */
+        msvc6::MsvcString::Concatenate(&titleWithExe, &mapLine, ".exe"); /* ".exe" */
         mapLine.ReleaseShared();
 
         /* the header object (the rest is filled by the reader) */
@@ -320,7 +319,7 @@ bool CGameHost::LoadIni(const char *iniName)
         msvc6::MsvcString saveFolder;               /* [ebp-0x140]: "Save\" */
         saveFolder.Init("Save\\");
         msvc6::MsvcString savePath;                 /* [ebp-0x150] */
-        msvc6::OperatorPlusString(&savePath, &saveFolder, &titleWithExe);
+        msvc6::MsvcString::Concatenate(&savePath, &saveFolder, &titleWithExe);
         S4R_ReadSaveSettings(&savePath, game::CGameSettings::Current(), &saveHeader);
         savePath.ReleaseShared();
         saveFolder.ReleaseShared();
@@ -658,9 +657,7 @@ bool CGameHost::LoadIni(const char *iniName)
         gameRecord[0x04] = 1;
         StoreAt<uint32_t>(gameRecord, 0x05, timeGetTime());
         /* the game name as wide characters (0x40 of them) from m_name, and the map file as bytes (0x100) from m_mapFile */
-        const uint16_t *gameNameSource = reinterpret_cast<const uint16_t *>(settings->m_name.ptr != nullptr
-                                                                          ? settings->m_name.ptr
-                                                                          : s4r_slot_cp_wstring_nullstr);
+        const uint16_t *gameNameSource = reinterpret_cast<const uint16_t *>(settings->m_name.CStr());
         util::BoundedCopy::Chars(reinterpret_cast<char *>(gameRecord + 0x49), TextOrEmpty(settings->m_mapFile.ptr), 0x100);
         util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(gameRecord + 0x09), gameNameSource, 0x40);
         StoreAt<int32_t>(gameRecord, 0x149, settings->m_mapChecksum);

@@ -185,14 +185,14 @@ static MsvcString CopyString(const MsvcString &s)
 {
     MsvcString copy;
     char       alloc = 0;
-    msvcp_string_substr_ctor(&copy, &s, 0, (unsigned)-1, &alloc);
+    copy.InitSubstring(s, 0, (unsigned)-1, alloc);
     return copy;
 }
 
 /* s.erase(0, npos); ~s (as the original ends the life of its strings) */
 static void EraseAndFree(MsvcString *s)
 {
-    msvcp_string_erase(s, 0, MSVCP60_npos);
+    s->Erase(0, msvc6::MsvcString::npos);
     s->Free();
 }
 
@@ -204,16 +204,16 @@ extern "C" MsvcString *CC_CDECL S4R_GfxConcat(MsvcString *out, const MsvcString 
         out->ptr       = NULL;
         out->len       = 0;
         out->res       = 0;
-        MSVCP60_AssignStr(out, a, 0, (unsigned)-1);
+        out->Assign(*a);
         return out;
     }
     MsvcString tmp;
-    MSVCP60_Concat(&tmp, a, b);
+    msvc6::MsvcString::Concatenate(&tmp, a, b);
     out->allocator = tmp.allocator;
     out->ptr       = NULL;
     out->len       = 0;
     out->res       = 0;
-    MSVCP60_AssignStr(out, &tmp, 0, MSVCP60_npos);
+    out->Assign(tmp);
     tmp.Free();
     return out;
 }
@@ -224,7 +224,7 @@ static void ShowFileError(CGfxManager *self, const char *intro, const MsvcString
     self->m_error.Assign(intro);
     MsvcString tail;
     S4R_GfxConcat(&tail, &name, "\"!");
-    msvcp_string_append_substr(&self->m_error, &tail, 0, MSVCP60_npos);
+    self->m_error.Append(tail);
     EraseAndFree(&tail);
     self->ShowError(CopyString(self->m_error));
 }

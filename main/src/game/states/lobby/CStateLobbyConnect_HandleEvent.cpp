@@ -128,7 +128,7 @@ void AppendExtension(msvc6::MsvcString &title)
     constexpr unsigned kExtensionLength = 4;
     const unsigned oldLength = title.len;
     const unsigned newLength = oldLength + kExtensionLength;
-    if (msvcp_string_grow(&title, newLength, false)) {
+    if (title.Grow(newLength, false)) {
         __builtin_memcpy(title.ptr + oldLength, ".exe", kExtensionLength);
         title.len = newLength;
         title.ptr[newLength] = 0;
@@ -223,7 +223,7 @@ void CStateLobbyConnect::JoinSession()
 
         /* bug of the original kept: the index is not checked against SESSION_COUNT */
         msvc6::MsvcString mapName;
-        msvcp_string_copy_ctor(&mapName, &SelectedSession(*this).mapFile);
+        mapName.InitCopy(SelectedSession(*this).mapFile);
         const bool loaded = S4R_CGameSettings_LoadMap(game::CGameSettings::Current(), mapName,
                                                       0,                                             /* human */
                                                       SelectedSession(*this).hostAddress,            /* host address: the session's key */

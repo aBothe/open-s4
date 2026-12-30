@@ -340,7 +340,7 @@ msvc6::MsvcWString *CGameSettings::CopyPlayerName2(msvc6::MsvcWString *out, int 
     msvc6::MsvcWString temp;
     temp.allocator = 0;
     *reinterpret_cast<uint8_t *>(&temp.ptr) = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(out));
-    msvc6::StringOps<wchar_t>::Tidy(&temp, false);
+    temp.Tidy(false);
     msvc6::UnwindGuard releaseTemp([&temp] { temp.ReleaseShared(); });
 
     if (m_usePlayerName2) {
@@ -704,7 +704,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
                 else
                     m_playerType[i] = 1;
             }
-            if ((m_playerType[i] == 2 || m_playerType[i] == 3) && msvcp_wstring_equals_cstr(&m_playerName[i], EmptyName())) {
+            if ((m_playerType[i] == 2 || m_playerType[i] == 3) && m_playerName[i] == EmptyName()) {
                 msvc6::MsvcWString ai;
                 AIPlayerName(&ai, i);
                 m_playerName[i].Assign(ai);
@@ -804,13 +804,13 @@ extern "C" bool CC_CDECL S4R_ShowHtml(msvc6::MsvcString file, msvc6::MsvcString 
     msvc6::MsvcString target;
     target.InitEmpty();
     target.Assign("");
-    msvcp_string_append_substr(&target, &file, 0, MSVCP60_npos);
+    target.Append(file);
     HINSTANCE r;
     if (params.len) {
         r = winapi::shell32::ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), params.CStr(), NULL, SW_SHOW);
         /* bug of the original kept: the address of std::string::c_str is printed instead of the parameters */
         BBSupportTracePrintF(1, "ShowHtml: <%s, %u>, <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len,
-                             msvcp_string_c_str, params.len, r);
+                             reinterpret_cast<const char *>(&msvc6::MsvcString::DestroyElement), params.len, r);
     } else {
         r = winapi::shell32::ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), NULL, NULL, SW_SHOW);
         BBSupportTracePrintF(1, "ShowHtml: <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len, r);

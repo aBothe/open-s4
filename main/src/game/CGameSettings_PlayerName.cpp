@@ -23,7 +23,6 @@ namespace game {
 namespace {
 
 using MsvcWString = msvc6::MsvcWString;
-using WStringOps = msvc6::StringOps<wchar_t>;
 
 /* the wide literal (0x65D4E0) that the second part of the name is followed by */
 const wchar_t *LiteralSuffix()
@@ -68,7 +67,7 @@ void AppendChars(MsvcWString *s, const wchar_t *src, unsigned n, unsigned npos)
         return;
     const unsigned oldLen = s->len;
     const unsigned newLen = oldLen + n;
-    if (!msvcp_wstring_grow(s, newLen, false))
+    if (!s->Grow(newLen, false))
         return;
     CopyWideChars(s->ptr + oldLen, src, n);
     SetLengthEos(s, newLen);
@@ -91,19 +90,19 @@ MsvcWString *PlayerNameOf(CGameSettings *self, MsvcWString *out, int32_t slot)
     const MsvcWString &name2 = self->m_playerName2[slot];
     MsvcWString        temp;
     temp.allocator           = name2.allocator;
-    WStringOps::Tidy(&temp, false);
+    temp.Tidy(false);
     msvc6::UnwindGuard onThrow([&temp] { ReleaseWide(&temp); });
 
-    const unsigned npos = WStringOps::Npos();
+    const unsigned npos = msvc6::MsvcWString::npos;
     temp.Assign(name2);
 
     /* the literal is appended first */
-    AppendChars(&temp, LiteralSuffix(), WStringOps::Length(LiteralSuffix()), npos);
+    AppendChars(&temp, LiteralSuffix(), msvc6::MsvcWString::Length(LiteralSuffix()), npos);
 
     /* then the first name: min(its length, npos) characters, or the empty string when it has no buffer */
     const MsvcWString &name1 = self->m_playerName[slot];
     const unsigned     take  = (name1.len < npos) ? name1.len : npos;
-    const wchar_t     *src   = name1.ptr ? name1.ptr : WStringOps::Nullstr();
+    const wchar_t     *src   = name1.CStr();
     AppendChars(&temp, src, take, npos);
 
     out->allocator = temp.allocator;
