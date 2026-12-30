@@ -99,7 +99,7 @@ These cheats do not work in multiplayer games.
 
 ## Installation
 
-You need **The Settlers IV Gold, version 2.50.1516** (for example the GOG release).
+You need **The Settlers IV Gold, version 2.50.1516** (for example the GOG release), and Windows 10 or newer, or Windows 7 with the Universal C Runtime update [KB2999226](https://support.microsoft.com/kb/2999226).
 
 **Please buy the original game**, for example on [GOG](https://www.gog.com).
 

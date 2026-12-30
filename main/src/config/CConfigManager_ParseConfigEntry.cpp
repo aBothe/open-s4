@@ -78,12 +78,12 @@ const char *FindCharacterMemchr(const MsvcString *text, char character)
     if (remaining < 1)
         return nullptr;
     const char *found = static_cast<const char *>(
-        ((void *(CC_CDECL *)(const void *, int, size_t))s4r_slot_crt_memchr)(cursor, character, remaining));
+        (reinterpret_cast<void *(CC_CDECL *)(const void *, int, size_t)>(&memchr))(cursor, character, remaining));
     while (found != nullptr && *found != character) {
         remaining -= static_cast<uint32_t>(found + 1 - cursor);
         cursor = found + 1;
         found = static_cast<const char *>(
-            ((void *(CC_CDECL *)(const void *, int, size_t))s4r_slot_crt_memchr)(cursor, character, remaining));
+            (reinterpret_cast<void *(CC_CDECL *)(const void *, int, size_t)>(&memchr))(cursor, character, remaining));
     }
     return found;
 }

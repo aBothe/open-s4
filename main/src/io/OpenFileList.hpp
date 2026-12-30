@@ -7,6 +7,7 @@
 #include "io/FileCommon.hpp"
 #include "io/OpenFileEntry.hpp"
 #include "s4.h"
+#include "io/MsvcFile.hpp"
 
 namespace io {
 

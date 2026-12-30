@@ -2,6 +2,7 @@
    UnownedFunctions_Wave11.hpp. The naked bodies are the original listing as inline asm: jump targets are local labels, direct
    calls and jumps go through the table of original addresses below, absolute memory operands and IAT calls stay as in the
    listing. */
+#include "crt/Msvcrt.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/UnownedFunctions_Wave11.hpp"
 #include "msvc6.h"
@@ -124,7 +125,7 @@ __attribute__((naked)) void CC_THISCALL S4R_ProcessBlocks_57D810(void *self)
         "push ebx\n"
         "push 0x28\n"
         "mov byte ptr [esp + 0xc], al\n"
-        "call dword ptr [__imp__s4r_crt_new]\n"
+        "call _S4R_OperatorNew\n"
         "xor ebx, ebx\n"
         "mov dword ptr [eax], eax\n"
         "mov dword ptr [eax + 4], eax\n"

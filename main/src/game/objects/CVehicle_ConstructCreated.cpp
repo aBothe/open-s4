@@ -76,7 +76,7 @@ void game::simulation::CVehicle::InitialiseCreated(int32_t x, int32_t y, uint32_
     /* the object list at +0x98: its first byte, then the sentinel (self-linked, as the list's constructor 0x46ACB0 makes it), count 0 */
     *reinterpret_cast<uint8_t *>(&idList.unused0) = finishedByte;
     using AllocFn = void *(CC_CDECL *)(uint32_t);
-    const AllocFn allocate = reinterpret_cast<AllocFn>(s4r_slot_crt_new);
+    const AllocFn allocate = msvc6::OperatorNew;
     ObjectIdList::Node *const sentinelNode = static_cast<ObjectIdList::Node *>(allocate(12u));
     sentinelNode->next = sentinelNode;
     sentinelNode->prev = sentinelNode;

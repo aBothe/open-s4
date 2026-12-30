@@ -26,6 +26,7 @@
 #include "game/names/NameValueMapHolder.hpp"
 #include "game/objects/VehicleTypeData.hpp"
 #include "game/info/CVehicleInfoMgr.hpp"
+#include "crt/Msvcrt.hpp"
 
 namespace game::info {
 
@@ -48,8 +49,7 @@ constexpr const char kWalkStepsName[] = "WalkSteps";
 /* the C library's atoi, through the import slot 0x5C176C (cdecl) */
 int32_t Atoi(const char *text)
 {
-    using AtoiFn = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFn)s4r_slot_crt_atoi)(text);
+    return crt::Atoi(text);
 }
 
 /* one integer field of a record: when the child's text is not empty, atoi of it is stored at target (halved, signed, when

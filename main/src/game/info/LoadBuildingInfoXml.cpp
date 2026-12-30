@@ -30,6 +30,7 @@
 #include "game/ecosector/EcoVector.hpp"
 #include "game/roles/KindEntry.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"
+#include "crt/Msvcrt.hpp"
 
 namespace game::info {
 
@@ -61,8 +62,7 @@ const char *RunTimeName()
 /* the C library's atoi, through the import slot 0x5C176C (cdecl) */
 int32_t Atoi(const char *text)
 {
-    using AtoiFn = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFn)s4r_slot_crt_atoi)(text);
+    return crt::Atoi(text);
 }
 
 /* the config manager's virtual slot 8 (0x5994E0 gives the object; slot 8 is vtable +0x20) for a name: the config value */

@@ -14,6 +14,9 @@
  * not rebuilt are hooked here. kHooks is constant data and must not need a dynamic initializer: a C++ initializer of this
  * program would run before the game's start-up.
  */
+#include <float.h>
+#include <process.h>
+#include <stdlib.h>
 #include "GameStart.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"
@@ -867,16 +870,10 @@ extern "C" IMAGE_DOS_HEADER __ImageBase; /* S4Rebuild.exe */
    static initializers of the C++ table at 0x625000 run by us (the C table at 0x626504 is empty). Ends the process. */
 static void CC_CDECL S4R_EntryPoint()
 {
-    ((void (CC_CDECL *)(int))s4r_slot_crt_set_app_type)(2); /* _GUI_APP */
-    ((uint32_t (CC_CDECL *)(uint32_t, uint32_t))s4r_slot_crt_controlfp)(0x10000u, 0x30000u); /* x87 precision 53 bits */
+    _set_app_type(_crt_gui_app);
+    _controlfp(0x10000u, 0x30000u); /* x87 precision 53 bits */
     RunStaticInitialisers();
-    int argumentCount;
-    char **arguments;
-    char **environment;
-    int startupInfo = 0;
-    ((int (CC_CDECL *)(int *, char ***, char ***, int, int *))s4r_slot_crt_getmainargs)(
-        &argumentCount, &arguments, &environment, 0, &startupInfo);
-    char *commandLine = *static_cast<char **>(s4r_slot_crt_acmdln);
+    char *commandLine = GetCommandLineA(); /* msvcrt's _acmdln */
     if (*commandLine == '"') { /* skip the program's name */
         do
             ++commandLine;
@@ -894,7 +891,7 @@ static void CC_CDECL S4R_EntryPoint()
     GetStartupInfoA(&info);
     const int show = info.dwFlags & STARTF_USESHOWWINDOW ? info.wShowWindow : SW_SHOWDEFAULT;
     const int result = S4R_WinMain(GetModuleHandleA(nullptr), nullptr, commandLine, show);
-    ((void (CC_CDECL *)(int))s4r_slot_crt_exit)(result);
+    crt::Exit(result);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -2072,6 +2069,7 @@ static const hooks::Hook kHooks[] = {
     {thunk, {S4R_UNPAREN bytes}, (void *)S4R_ConfigVarInit_##n, "init " section "." key},
 #include "config/configvars.inc"
 #include "game/roles/SettlerTables.hpp"
+#include "crt/Msvcrt.hpp"
 #undef CONFIG_VAR
     /* walking objects (game/movement): the constructors of the four kinds, the factory, the cell registry and
        the influence of the walkers on the cells */
@@ -8026,14 +8024,10 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-extern "C" void __cdecl _cexit(void); /* our own C runtime: runs its atexit list and returns */
-
-/* the C runtime of the game (MSVCRT) ends the process: at its exit, what a DLL would do at detach runs, the counts and the
-   destructors this program registered with its own C runtime */
+/* at the exit of the game, after its destructors: what a DLL would do at detach */
 static void CC_CDECL RunOwnAtExit()
 {
     DumpWrapperCounts();
-    _cexit();
 }
 
 int S4R_RunGame(const char *gameExePath)
@@ -8046,7 +8040,7 @@ int S4R_RunGame(const char *gameExePath)
         S4R_Log("%s is not V2.50.1516", gameExePath);
         return 1;
     }
-    /* first of MSVCRT's list, so it runs last, after the game's destructors */
+    /* first of the list, so it runs last, after the game's destructors */
     game_atexit(&RunOwnAtExit);
     game::movement::WalkKinds::RegisterBuiltin();
     game::movement::ship::CWalkingShip::RegisterKind();

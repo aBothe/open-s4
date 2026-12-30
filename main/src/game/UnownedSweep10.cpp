@@ -7,7 +7,6 @@ namespace unowned {
 namespace {
 
 /* 0x5AFEF6 (cdecl, one argument: the block; ret 0; returns eax of its own free call): the game's operator delete wrapper */
-using BlockDeleteFn = uint32_t(CC_CDECL *)(void *);
 
 /* Reads or writes the dword at a byte offset of an object whose type is not known yet. */
 uint32_t &DwordAt(void *object, uintptr_t offset)
@@ -20,7 +19,7 @@ uint32_t &DwordAt(void *object, uintptr_t offset)
 void ReleaseAndZeroBody(void *object)
 {
     uint32_t block = DwordAt(object, 4);
-    reinterpret_cast<BlockDeleteFn>(s4r_slot_crt_free)(reinterpret_cast<void *>(static_cast<uintptr_t>(block)));
+    msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(block)));
     DwordAt(object, 4) = 0;
     DwordAt(object, 8) = 0;
     DwordAt(object, 0xC) = 0;
@@ -92,10 +91,10 @@ uint32_t CC_STDCALL S4R_ReturnsSecondArgument_581200(uint32_t first, uint32_t se
 }
 
 /* 0x59F400 (thiscall; ret 0): frees the block whose pointer is the first dword of this. */
-uint32_t CC_THISCALL S4R_FreeFirstDword_59F400(void *self)
+void CC_THISCALL S4R_FreeFirstDword_59F400(void *self)
 {
     uint32_t block = *static_cast<uint32_t *>(self);
-    return reinterpret_cast<BlockDeleteFn>(s4r_slot_crt_free)(reinterpret_cast<void *>(static_cast<uintptr_t>(block)));
+    msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(block)));
 }
 
 /* 0x594270 (thiscall; ret 0; eax is 0 at the ret). */

@@ -1,11 +1,14 @@
-/* msvc6_runtime.hpp - the C runtime functions the game code uses, by name.
- *
- * Each function calls MSVCRT through the DLL's own import (msvc6_imports.h), so the same library code runs on
- * the same objects and heap as in the original. The address in a comment is the exe's thunk for it. Included from msvc6.h. */
+/* msvc6_runtime.hpp - the C runtime functions the game code uses, by name: the UCRT's, or crt/Msvcrt.hpp where MSVCRT.DLL
+ * behaved differently. The address in a comment is the exe's thunk for it. Included from msvc6.h. */
 #ifndef S4R_MSVC6_RUNTIME_HPP
 #define S4R_MSVC6_RUNTIME_HPP
 
-#include "msvc6_imports.h"
+#include <stdlib.h>
+
+#include "crt/Msvcrt.hpp"
+
+/* the UCRT's _CxxThrowException, by its name: the compiler has its own declaration of it */
+extern "C" void __stdcall S4R_CxxThrowException(void *object, const void *throwInfo) __asm__("__CxxThrowException@8");
 
 namespace msvc6 {
 
@@ -16,43 +19,36 @@ typedef BasicString<char> MsvcString;
 /* operator delete (0x5AFEF6, cdecl, the block) */
 inline void OperatorDelete(void *block)
 {
-    ((void (CC_CDECL *)(void *))s4r_slot_crt_free)(block);
+    free(block);
 }
 
 /* operator new (0x5B0242, cdecl, the byte count): the block */
 inline void *OperatorNew(uint32_t bytes)
 {
-    return ((void *(CC_CDECL *)(uint32_t))s4r_slot_crt_new)(bytes);
+    return crt::OperatorNew(bytes);
 }
 
 /* operator new (0x5B0242) for code that keeps the block as an integer address */
 inline uint32_t OperatorNewAddress(uint32_t bytes)
 {
-    return ((uint32_t(CC_CDECL *)(uint32_t))s4r_slot_crt_new)(bytes);
+    return reinterpret_cast<uint32_t>(crt::OperatorNew(bytes));
 }
 
-/* atexit (0x5B0204 in the exe): registers a function, or a destructor address, to run at exit (MSVCRT's _onexit) */
-inline int AtExit(void *destructor)
-{
-    return ((void *(CC_CDECL *)(void *))s4r_slot_crt_onexit)(destructor) ? 0 : -1;
-}
-
+/* atexit (0x5B0204 in the exe): registers a function, or a destructor address, to run at exit */
 inline int AtExit(void (CC_CDECL *function)(void))
 {
-    return AtExit(reinterpret_cast<void *>(function));
+    return crt::AtExit(function);
+}
+
+inline int AtExit(void *destructor)
+{
+    return crt::AtExit(reinterpret_cast<void (CC_CDECL *)(void)>(destructor));
 }
 
 /* _CxxThrowException (0x5B0280, stdcall, the exception object and its ThrowInfo): does not return */
 inline void CxxThrowException(void *object, const void *throwInfo)
 {
-    ((void(CC_STDCALL *)(void *, const void *))s4r_slot_crt_throw)(object, throwInfo);
-}
-
-/* __RTDynamicCast (0x5B03B0, cdecl): the object as the target type, or null */
-inline void *RTDynamicCast(const void *object, long fromOffset, const void *fromType, const void *toType, int isReference)
-{
-    return ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))s4r_slot_crt_dynamic_cast)(
-        const_cast<void *>(object), fromOffset, fromType, toType, isReference);
+    S4R_CxxThrowException(object, throwInfo);
 }
 
 } /* namespace msvc6 */

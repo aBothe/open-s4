@@ -20,6 +20,7 @@
 #include "msvc6/MsvcListNode.hpp"
 #include "UnownedFunctions_Sweep3.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "crt/Msvcrt.hpp"
 
 namespace game::roles {
 
@@ -71,8 +72,7 @@ inline void *GoalTableGfxManager()
 /* the C library's atoi, through the import slot 0x005C176C (cdecl) */
 inline int32_t GoalTableAtoi(const char *text)
 {
-    using AtoiFn = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFn)s4r_slot_crt_atoi)(text);
+    return crt::Atoi(text);
 }
 
 /* the text of a child (its first child of the name), "" when the child is missing */

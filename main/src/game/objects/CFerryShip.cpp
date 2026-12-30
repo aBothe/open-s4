@@ -84,7 +84,7 @@ namespace game::simulation {
 CFerryShip::~CFerryShip()
 {
     using FreeFn = void(CC_CDECL *)(void *);
-    reinterpret_cast<FreeFn>(s4r_slot_crt_free)(entries.first);
+    msvc6::OperatorDelete(entries.first);
     entries.first = nullptr;
     entries.last = nullptr;
     entries.end = nullptr;

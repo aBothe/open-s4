@@ -13,6 +13,7 @@
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
 #include "config/CConfigManager.hpp"
+#include "crt/Msvcrt.hpp"
 
 using config::CConfigManager;
 using msvc6::MsvcString;
@@ -31,12 +32,12 @@ int32_t FindCharacter(const MsvcString *text, char character, uint32_t position)
 /* msvcrt memchr (import 0x5C174C) and atoi (import 0x5C176C), both cdecl */
 void *CrtMemchr(const void *block, int value, size_t count)
 {
-    return ((void *(CC_CDECL *)(const void *, int, size_t))s4r_slot_crt_memchr)(block, value, count);
+    return (reinterpret_cast<void *(CC_CDECL *)(const void *, int, size_t)>(&memchr))(block, value, count);
 }
 
 int CrtAtoi(const char *text)
 {
-    return ((int(CC_CDECL *)(const char *))s4r_slot_crt_atoi)(text);
+    return crt::Atoi(text);
 }
 
 } /* namespace */

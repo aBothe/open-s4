@@ -170,7 +170,7 @@ long CC_THISCALL S4R_CFile_GetSize(CFile *self)
 /* 0x5890D0: end of file (_IOEOF) */
 int CC_THISCALL S4R_CFile_IsEof(CFile *self)
 {
-    return FileFp(self)->flag & 0x10;
+    return feof(FileFp(self)) ? 0x10 : 0;
 }
 
 /* 0x5890E0: close; removes the file from BaseLib's list of open files first */

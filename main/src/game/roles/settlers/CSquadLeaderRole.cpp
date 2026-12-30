@@ -32,6 +32,7 @@
 #include "game/states/CStateGame.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CSettler.hpp"
+#include "util/Ftol.hpp"
 
 /* the squad leader's type id (slot 0, 0x44E500 reads it) */
 /* the squad leader's kind number (slot 18, 0x44E480): the SQUAD_LEADER role id (0x17) */
@@ -157,7 +158,6 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
     }
     const uint32_t walkFlags = (Mixin().flags & (1u << 21)) != 0 ? 0x200000u : 0x100000u;
     int32_t radius = 0;
-    void *const &kFtol = s4r_slot_crt_ftol;
     __asm__ volatile("fildl %[n]\n\t"
                      "fsqrt\n\t"
                      "fmull %[k]\n\t"

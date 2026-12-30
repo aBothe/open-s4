@@ -20,6 +20,7 @@
 #include "resources/CSoundManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "UnwindGuard.hpp"
+#include "util/Ftol.hpp"
 
 namespace game {
 
@@ -226,7 +227,7 @@ float X87NumeratorDividedByInt(float numerator, int32_t denominator)
 /* the value on the x87 stack goes through the CRT's _ftol (0x5B043E, truncation); the result is its low dword in eax */
 int32_t X87TruncateToInt(float value)
 {
-    void *ftolAddress = s4r_slot_crt_ftol;
+    void *ftolAddress = kFtol;
     int32_t result;
     __asm__ __volatile__("flds %1\n\tcall *%2"
                          : "=a"(result)

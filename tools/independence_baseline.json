@@ -7,7 +7,7 @@
  "dll constant": 0,
  "dll import": 0,
  "source literals": 234,
- "msvcrt imports": 70,
- "msvcp60 imports": 66,
+ "msvcrt imports": 0,
+ "msvcp60 imports": 0,
  "unhooked calls": 0
 }

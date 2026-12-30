@@ -209,7 +209,7 @@ CThiefRole *CThiefRole::ScalarDelete(unsigned flags)
 void CThiefRole::DtorBody()
 {
     typedef void (CC_CDECL *FreeFn)(void *);
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);
+    const FreeFn freeBlock = msvc6::OperatorDelete;
     game::tasks::EntityTaskNode *const head = queue.sentinel;
     game::tasks::EntityTaskNode *node = *reinterpret_cast<game::tasks::EntityTaskNode **>(head);
     while (node != head) {

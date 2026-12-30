@@ -27,6 +27,7 @@
 #include "io/xml/AdvXmlBridge.h"
 #include "config/CConfigManager.hpp"
 #include "game/simulation/CDecoObjects.hpp"
+#include "crt/Msvcrt.hpp"
 
 namespace game::simulation {
 
@@ -49,8 +50,7 @@ constexpr int32_t kKindLimit = 0x123;
 /* the C library's atoi, through the import slot 0x5C176C (cdecl) */
 int32_t Atoi(const char *text)
 {
-    using AtoiFn = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFn)s4r_slot_crt_atoi)(text);
+    return crt::Atoi(text);
 }
 
 /* true when the element's name is exactly the text (the original's operator== of its std::string name) */

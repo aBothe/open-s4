@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "io/FileCommon.hpp"
+#include "io/MsvcFile.hpp"
 
 namespace io {
 

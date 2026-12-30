@@ -12,7 +12,7 @@ State of 2026-12-30; measure again with the tools named in [docs/independence.md
 - **`S4_Main.exe`:** no code, data address or constant of it is used, and no rebuilt code calls a function of it that is not rebuilt.
 - **Replaced DLLs:** EventEngine, GuiEngine2, MapAccess, MapGenerator, SoundEngine, VideoEngine (over `binkw32.dll`). BB_Support is still mapped, for one import of GfxEngine.
 - **DLLs still used:** GfxEngine (most of it rebuilt as hooks), and BB_Support for it.
-- **Open:** the two DLLs above and the three small ones, the imports of `msvcrt.dll`, class clean-up.
+- **Open:** the two DLLs above and the three small ones, class clean-up.
 - **Works end to end:** menus, campaigns into a mission and back over the statistics, the running game, save and load, random maps. What no run has reached: [docs/open-points.md](docs/open-points.md).
 
 ## Documentation
@@ -66,7 +66,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 
 Folders under `main\src`: `engine\` holds the engine DLL interfaces (`IEventEngine`, `IGfxEngine`, `IGuiEngine`, `ISoundEngine`), `io\` the files (`CFile`, `CFileEx`, `CFileSystem`) and the packed format, `config\` the config manager and variables, `resources\` the text, graphics and sound managers, `addons\` the extra CD add-on, `startup\` the static initializers and `atexit` destructors the rebuild runs in place of the exe's (`InitialiserList.inc`, written by `tools\gen_initialisers.py`), `game\` the game classes and `game\states\` the game states. Map and coordinate types live in `game\map\`, the chat cheats in `game\cheats\`. The AI is split by responsibility: `game\ai\agents\`, `game\ai\darktribe\` and `game\ai\taskforce\`. Headers include each other by their path from `src`.
 
-`msvc6.h` and `msvc6_*.{h,hpp,cpp}` hold the MSVC6 ABI glue. The program's own imports from the game's runtime libraries are in `main\imports\*.def` and `msvc6_imports.h`; the game's import slots are named in `msvc6_crt.h` (MSVCRT), `BBSupportImports.h`, `Win32Imports.h` and `GameDllImports.h`, the engine DLL calls are members of the classes in `engine\`, and `lua\LuaCore.hpp` is the Lua API (upstream Lua 3.2.1 from `dependencies\lua-3.2.1`, which replaces the exe's statically linked copy). `EntryPoint.cpp` has `WinMain`, `GameStart.cpp` the start of the game and the table of rebuilt functions; `launcher\` holds the resources of the exe and `S4Rebuild-netlog.cmd`.
+`msvc6.h` and `msvc6_*.{h,hpp,cpp}` hold the MSVC6 ABI glue. The C runtime is the Universal CRT, linked dynamically; `msvc6_crt.h` names its functions as the game imported them, and `crt\` holds those in which `msvcrt.dll` behaved differently. The game's other import slots are named in `BBSupportImports.h`, `Win32Imports.h` and `GameDllImports.h`, the engine DLL calls are members of the classes in `engine\`, and `lua\LuaCore.hpp` is the Lua API (upstream Lua 3.2.1 from `dependencies\lua-3.2.1`, which replaces the exe's statically linked copy). `EntryPoint.cpp` has `WinMain`, `GameStart.cpp` the start of the game and the table of rebuilt functions; `launcher\` holds the resources of the exe and `S4Rebuild-netlog.cmd`.
 
 Rules for types: one type per header; a new header is named after its type (`CellKind.hpp`). Some headers outside `src\game` still hold several types.
 

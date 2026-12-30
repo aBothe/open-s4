@@ -18,6 +18,7 @@
 #include "game/trace/TraceText.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/ai/darktribe/DarkTribeModeDispatch.hpp"
+#include "crt/Msvcrt.hpp"
 
 namespace game::map {
 
@@ -179,7 +180,7 @@ const uint16_t &WarMapEntityWordAt(uint32_t index) { return *reinterpret_cast<co
 /* _strnicmp of the game's C runtime import (cdecl) */
 int StrNiCmp(const char *a, const char *b, size_t count)
 {
-    return ((int(CC_CDECL *)(const char *, const char *, size_t))s4r_slot_crt_strnicmp)(a, b, count);
+    return crt::CompareNoCaseCount(a, b, count);
 }
 
 /* 0x581450 (thiscall on the global string at 0x7B8E90, one argument: the text; ret 4): the original's string store, called */
@@ -667,7 +668,7 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
                 if (static_cast<int32_t>(row->cycleLength) > 0) {
                     char buffer[0x400];
                     __builtin_memset(buffer, 0, sizeof buffer);
-                    ((int(CC_CDECL *)(char *, size_t, const char *, ...))s4r_slot_crt_snprintf)(
+                    crt::Snprintf(
                         buffer, 0x3FFu, "%s (%i)", row->name, counter);
                     LogLine(buffer);
                 } else {

@@ -20,13 +20,13 @@ namespace game::tasks {
 static EntityTaskNode *AllocateNode()
 {
     using AllocFn = void *(CC_CDECL *)(size_t);
-    return static_cast<EntityTaskNode *>(reinterpret_cast<AllocFn>(s4r_slot_crt_new)(sizeof(EntityTaskNode)));
+    return static_cast<EntityTaskNode *>(msvc6::OperatorNew(sizeof(EntityTaskNode)));
 }
 
 static void FreeNode(EntityTaskNode *node)
 {
     using FreeFn = void(CC_CDECL *)(void *);
-    reinterpret_cast<FreeFn>(s4r_slot_crt_free)(node);
+    msvc6::OperatorDelete(node);
 }
 
 /* 0x447470 */

@@ -1755,7 +1755,7 @@ game::simulation::CCart::~CCart()
     /* the original destroys each slot here (0x463660 with flag 0: nothing to do) */
     garrisonSlots.last = garrisonSlots.first;
 
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);
+    const FreeFn freeBlock = msvc6::OperatorDelete;
     freeBlock(garrisonPlans.first);
     garrisonPlans.first = nullptr;
     garrisonPlans.last = nullptr;

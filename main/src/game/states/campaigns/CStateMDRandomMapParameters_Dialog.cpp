@@ -36,6 +36,7 @@
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/AddOnFlags.hpp"
+#include "crt/Msvcrt.hpp"
 
 using game::states::addons::CStateMDRandomMapParameters;
 using msvc6::MsvcString;
@@ -258,7 +259,7 @@ bool SeedTextChangedCommand()
     S4R_GuiSound(2);
     const char *text = Gui()->GetText(CurrentDialog(), kControlSeedText);
     CStateMDRandomMapParameters::Block().seed =
-        text != nullptr ? static_cast<uint32_t>(((int (CC_CDECL *)(const char *))s4r_slot_crt_atoi)(text)) : 0;
+        text != nullptr ? static_cast<uint32_t>(crt::Atoi(text)) : 0;
     ::GuiRefreshRandomMapParameters::Byte171D0() = 1;
     S4R_RefreshRandomMapParameterValues();
     S4R_GuiSound(2);

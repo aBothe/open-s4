@@ -14,6 +14,7 @@
 #include "game/states/CStateEndStatistic.hpp"
 #include "CRandomMaps.hpp"
 #include "msvc6_crt.h"
+#include "util/Ftol.hpp"
 
 using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
@@ -50,7 +51,7 @@ static uint32_t SecondsOfTicks(uint32_t ticks)
 {
     const uint64_t milliseconds = (uint32_t)(ticks * 71u);
     uint32_t low, high;
-    void *ftol = s4r_slot_crt_ftol;
+    void *ftol = kFtol;
     __asm__ __volatile__("fildq %3\n\t"
                          "fmuls %4\n\t"
                          "call *%2"

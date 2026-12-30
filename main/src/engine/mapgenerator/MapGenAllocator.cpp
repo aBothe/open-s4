@@ -1,6 +1,6 @@
 /*
- * MapGenAllocator.cpp - MSVCRT's allocation functions, through the DLL's own import slots (main/imports/msvcrt.def). MSVCRT's operator
- * new is its malloc plus the new handler, so it serves where the original calls malloc.
+ * MapGenAllocator.cpp - operator new and delete for the map generator. MSVCRT's operator new was its malloc plus the new
+ * handler, so it serves where the original calls malloc.
  */
 #include "msvc6.h"
 #include "engine/mapgenerator/MapGenAllocator.hpp"
@@ -10,12 +10,12 @@ namespace mapgenerator {
 
 void *MapGenAllocator::Allocate(unsigned size)
 {
-    return reinterpret_cast<void *(CC_CDECL *)(unsigned)>(s4r_slot_crt_new)(size);
+    return msvc6::OperatorNew(size);
 }
 
 void MapGenAllocator::Free(void *block)
 {
-    reinterpret_cast<void(CC_CDECL *)(void *)>(s4r_slot_crt_free)(block);
+    msvc6::OperatorDelete(block);
 }
 
 void *MapGenAllocator::MallocBytes(unsigned size)

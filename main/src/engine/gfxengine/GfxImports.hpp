@@ -1,6 +1,6 @@
 /*
  * GfxImports.hpp - the functions of other DLLs that the rebuilt GfxEngine calls, looked up here instead of through the
- * import table of GfxEngine.dll. rand and srand must be msvcrt's: the object draws seed and read its generator.
+ * import table of GfxEngine.dll. rand and srand must be the game's C runtime's: the object draws seed and read its generator.
  */
 #ifndef S4R_ENGINE_GFXENGINE_GFXIMPORTS_HPP
 #define S4R_ENGINE_GFXENGINE_GFXIMPORTS_HPP
@@ -15,7 +15,7 @@ public:
     /* BBSupportTracePrintF (BB_Support.dll): level, format, ... */
     static inline void(CC_CDECL *trace)(unsigned level, const char *fmt, ...);
     static inline uint32_t(CC_STDCALL *directDrawCreate)(void *guid, void **directDraw, void *outer);
-    /* MSVCRT: operator new, free, rand, srand, _controlfp */
+    /* the C runtime: operator new, free, rand, srand, _controlfp */
     static inline void *(CC_CDECL *operatorNew)(uint32_t size);
     static inline void(CC_CDECL *free)(void *block);
     static inline int32_t(CC_CDECL *rand)();

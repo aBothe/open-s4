@@ -83,12 +83,11 @@ void CC_CDECL Destroy_004F0EF0()
    three entries of the open file list (0x24 bytes each; the list's count starts at 3) */
 void CC_CDECL Initialise_0059EBF0()
 {
-    const uintptr_t streams = reinterpret_cast<uintptr_t>(s4r_slot_crt_iob); /* MSVCRT _iob, 0x20 bytes per stream */
     io::OpenFileEntry *entries = io::OpenFileList::Table();
-    entries[0] = {reinterpret_cast<io::MsvcFile *>(streams), "(stdin)", const_cast<char *>("r"), -99,
+    entries[0] = {stdin, "(stdin)", const_cast<char *>("r"), -99,
                   const_cast<char *>("(internal)"), 0, 1, 0, 3};
-    entries[1] = {reinterpret_cast<io::MsvcFile *>(streams + 0x20u), "(stdout)", const_cast<char *>("w"), -99,
+    entries[1] = {stdout, "(stdout)", const_cast<char *>("w"), -99,
                   const_cast<char *>("(internal)"), 0, 2, 0, 3};
-    entries[2] = {reinterpret_cast<io::MsvcFile *>(streams + 0x40u), "(stderr)", const_cast<char *>("w"), -99,
+    entries[2] = {stderr, "(stderr)", const_cast<char *>("w"), -99,
                   const_cast<char *>("(internal)"), 0, 2, 0, 3};
 }

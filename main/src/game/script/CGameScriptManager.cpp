@@ -452,6 +452,7 @@ struct NameTableEntry {
 static_assert(sizeof(NameTableEntry) == 8, "a name table entry is eight bytes");
 /* the 0xEFC entries of the name table (0x5CC9D8 in the exe), copied from the exe into the generated include */
 #include "game/script/ScriptNameTable.inc"
+#include "util/Ftol.hpp"
 }
 
 /* the value of a name that is not in the name table, which holds as many entries: 0xEFC */
@@ -603,7 +604,6 @@ const uint32_t kCountedKindsOffset = 0x68;
 const uint32_t kCountedKindCount = 7;
 /* one dword per player (player 1 first) at 0x8076E0: 1 is side A, any other value side B */
 /* _ftol (the CRT thunk the original calls) */
-void *const &kFtol = s4r_slot_crt_ftol; 
 /* the whole seconds of the game time: _ftol(tick * SecondsPerTick()), the product in x87 extended precision as the original
    computes it (fild of the tick as an unsigned dword, fmul by the float 0.071 at 0x5D6548, call _ftol) */
 int32_t SecondsOfTicks(uint32_t tick)

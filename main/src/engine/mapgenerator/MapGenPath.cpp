@@ -8,6 +8,7 @@
 #include "engine/mapgenerator/MapGenPath.hpp"
 #include "engine/mapgenerator/MapGenRandomSource.hpp"
 #include "engine/mapgenerator/TerrainPasses.hpp"
+#include "util/Ftol.hpp"
 
 #define MAPGEN_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
@@ -58,7 +59,7 @@ int32_t MapGenPath::SquaredDistance(int32_t first, int32_t second)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [pow] "m"(s4r_slot_crt_cipow), [ftol] "m"(s4r_slot_crt_ftol)
+                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [pow] "m"(kCIpow), [ftol] "m"(kFtol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -79,8 +80,8 @@ int32_t MapGenPath::QuarterDistance(int32_t first, int32_t second)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [quarter] "m"(kQuarter), [pow] "m"(s4r_slot_crt_cipow),
-                       [ftol] "m"(s4r_slot_crt_ftol)
+                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [quarter] "m"(kQuarter), [pow] "m"(kCIpow),
+                       [ftol] "m"(kFtol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -99,7 +100,7 @@ int32_t MapGenPath::RoundCoordinate(const Ext80 &slope, int32_t base, int32_t k)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [k] "m"(k), [base] "m"(base), [slope] "r"(slope.Bytes), [half] "m"(kHalf), [ftol] "m"(s4r_slot_crt_ftol)
+                     : [k] "m"(k), [base] "m"(base), [slope] "r"(slope.Bytes), [half] "m"(kHalf), [ftol] "m"(kFtol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }

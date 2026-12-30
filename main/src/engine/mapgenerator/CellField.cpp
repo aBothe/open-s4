@@ -4,6 +4,7 @@
 #include "engine/mapgenerator/CellField.hpp"
 #include "engine/mapgenerator/MapGenAllocator.hpp"
 #include "engine/mapgenerator/TerrainPasses.hpp"
+#include "util/Ftol.hpp"
 
 #define MAPGEN_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
@@ -50,7 +51,7 @@ int32_t CellField::TruncSum(int32_t value, double addend)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(value), [p] "m"(addend), [ftol] "m"(s4r_slot_crt_ftol)
+                     : [a] "m"(value), [p] "m"(addend), [ftol] "m"(kFtol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -64,7 +65,7 @@ int32_t CellField::TruncScaled(int32_t value)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(value), [k] "m"(ThresholdFactor()), [ftol] "m"(s4r_slot_crt_ftol)
+                     : [a] "m"(value), [k] "m"(ThresholdFactor()), [ftol] "m"(kFtol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -79,7 +80,7 @@ int32_t CellField::TruncPow(int32_t n)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [n] "m"(n), [c] "m"(DistanceExponent()), [pow] "m"(s4r_slot_crt_cipow), [ftol] "m"(s4r_slot_crt_ftol)
+                     : [n] "m"(n), [c] "m"(DistanceExponent()), [pow] "m"(kCIpow), [ftol] "m"(kFtol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -93,7 +94,7 @@ double CellField::PowDouble(int32_t n)
                      "calll  *%[pow]\n\t"
                      "fstpl  %[result]\n\t"
                      : [result] "=m"(result)
-                     : [n] "m"(n), [c] "m"(DistanceExponent()), [pow] "m"(s4r_slot_crt_cipow)
+                     : [n] "m"(n), [c] "m"(DistanceExponent()), [pow] "m"(kCIpow)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -109,7 +110,7 @@ int32_t CellField::TruncCount(int32_t extent, int32_t sq, int32_t n)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [e] "m"(extent), [f] "m"(CountFactor()), [sq] "m"(sq), [n] "m"(n), [ftol] "m"(s4r_slot_crt_ftol)
+                     : [e] "m"(extent), [f] "m"(CountFactor()), [sq] "m"(sq), [n] "m"(n), [ftol] "m"(kFtol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -123,7 +124,7 @@ int32_t CellField::TruncScaledInt(int32_t value, float factor)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [v] "m"(value), [f] "m"(factor), [ftol] "m"(s4r_slot_crt_ftol)
+                     : [v] "m"(value), [f] "m"(factor), [ftol] "m"(kFtol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -140,7 +141,7 @@ int32_t CellField::TruncCountScaled(int32_t extent, int32_t sq, int32_t n, float
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [e] "m"(extent), [f] "m"(CountFactor()), [sq] "m"(sq), [n] "m"(n), [s] "m"(scale), [ftol] "m"(s4r_slot_crt_ftol)
+                     : [e] "m"(extent), [f] "m"(CountFactor()), [sq] "m"(sq), [n] "m"(n), [s] "m"(scale), [ftol] "m"(kFtol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }

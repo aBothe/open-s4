@@ -13,6 +13,7 @@
 
 #include "msvc6.h"
 #include "util/PerfTimer.hpp"
+#include "crt/Msvcrt.hpp"
 
 /* 0x59B0D0, the callee of the two reports */
 extern "C" __attribute__((used)) const void *const s4r_target_59B0D0 __asm__("s4r_target_59B0D0") =
@@ -156,7 +157,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::Perf
         "lea eax, %[lapSummaryFormat]\n\t" "push eax\n\t"
         "push 0x40\n\t"
         "lea eax, %[lapSummaryText]\n\t" "push eax\n\t"
-        "call dword ptr [__imp__s4r_crt_snprintf]\n\t"
+        "call _S4R_Snprintf\n\t"
         "add esp, 0x28\n\t"
         "lea eax, %[lapSummaryText]\n\t"
         "pop esi\n\t"
@@ -462,7 +463,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "lea eax, %[lapHistoryFormat]\n\t" "push eax\n\t"
         "push 0x100\n\t"
         "lea eax, %[lapHistoryText]\n\t" "push eax\n\t"
-        "call dword ptr [__imp__s4r_crt_snprintf]\n\t"
+        "call _S4R_Snprintf\n\t"
         "add esp, 0xa8\n\t"
         "lea eax, %[lapHistoryText]\n\t"
         "pop esi\n\t"

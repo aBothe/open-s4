@@ -2,6 +2,7 @@
  * (Intel syntax); the comment after an instruction is its address in S4_Main.exe. The stack offsets are those at entry: no
  * push comes before the first use of an argument.
  */
+#include "crt/Msvcrt.hpp"
 #include "util/FloatPairFunctions.hpp"
 
 /* 0.0f (0x5C5168 of the original), read by the inline asm below */
@@ -100,12 +101,12 @@ __attribute__((naked)) float S4R_HexDistanceFloat(float, float)
         "push ecx\n\t"                           /* 0051bcd0 */
         "fld dword ptr [esp + 8]\n\t"            /* 0051bcd1 */
         "push esi\n\t"                           /* 0051bcd5 */
-        "mov eax, dword ptr [__imp__s4r_crt_ftol]\n\t"                  /* 0051bcd6 (call of the stub 0x5b043e = _ftol; the stub is loaded into eax first, as the
+        "mov eax, offset _S4R_Ftol\n\t"                  /* 0051bcd6 (call of the stub 0x5b043e = _ftol; the stub is loaded into eax first, as the
                                                     direct absolute call crashes the assembler here; _ftol reads st0 only) */
         "call eax\n\t"                           /* 0051bcd6 (_ftol: the truncated first argument, in eax) */
         "fld dword ptr [esp + 0x10]\n\t"         /* 0051bcdb */
         "mov esi, eax\n\t"                       /* 0051bcdf */
-        "mov eax, dword ptr [__imp__s4r_crt_ftol]\n\t"                  /* 0051bce1 (the stub 0x5b043e = _ftol, as above) */
+        "mov eax, offset _S4R_Ftol\n\t"                  /* 0051bce1 (the stub 0x5b043e = _ftol, as above) */
         "call eax\n\t"                           /* 0051bce1 (_ftol: the truncated second argument, in eax) */
         "fld dword ptr [esp + 0xc]\n\t"          /* 0051bce6 */
         "fabs\n\t"                               /* 0051bcea */

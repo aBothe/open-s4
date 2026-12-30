@@ -9,21 +9,9 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "thrown/CBBFileException.hpp"
+#include "io/MsvcFile.hpp"
 
 
-/* the MSVCRT FILE (its _flag at +0x0C) */
-namespace io {
-struct MsvcFile {
-    char *ptr;
-    int   cnt;
-    char *base;
-    int   flag;
-};
-}
-
-#define SEEK_SET 0
-#define SEEK_CUR 1
-#define SEEK_END 2
 
 /* ------------------------------------------------------------------------ */
 /* original code that is still called                                       */

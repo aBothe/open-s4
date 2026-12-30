@@ -10,9 +10,9 @@
  *
  * The rebuild is compiled for the MSVC ABI but linked against MinGW's C startup
  * code, and without a C++ standard library. What the compiler needs is here:
- *   - operator new / delete: the game's own (0x5B0242 / 0x5AFEF6, MSVCRT through
- *     the game's IAT), so objects can be freed by either side;
- *   - _purecall: the game's (0x5B037A), for pure virtual slots of abstract classes;
+ *   - operator new / delete: the game's own (0x5B0242 / 0x5AFEF6), on the UCRT's
+ *     heap like every allocation of the program;
+ *   - _purecall: for pure virtual slots of abstract classes;
  *   - __chkstk: called for stack frames over 4 KB to touch each new stack page;
  *   - _fltused.
  */
@@ -27,7 +27,12 @@ void  operator delete[](void *p) noexcept { game_delete(p); }
 void  operator delete(void *p, size_t) noexcept { game_delete(p); }
 void  operator delete[](void *p, size_t) noexcept { game_delete(p); }
 
-extern "C" int CC_CDECL _purecall() { return game_purecall(); }
+/* a pure virtual slot was called: MSVCRT reported R6025 and aborted */
+extern "C" int CC_CDECL _purecall(void)
+{
+    S4R_Log("pure virtual function call");
+    abort();
+}
 
 /* the MSVC ABI marks objects that use floating point with a reference to _fltused (CSoundManager.cpp) */
 extern "C" int _fltused = 0;
@@ -56,7 +61,7 @@ __asm__(".text\n"
         "  ret\n");
 
 /* C++ exception support (build.cmd: -fexceptions). type_info's vtable: the compiler's catch records refer to it; the handler
- * (__CxxFrameHandler3 of MSVCRT) matches types by their names only. */
+ * (__CxxFrameHandler3 of the UCRT) matches types by their names only. */
 __asm__(".section .rdata,\"dr\"\n"
         ".globl \"??_7type_info@@6B@\"\n"
         "\"??_7type_info@@6B@\":\n"

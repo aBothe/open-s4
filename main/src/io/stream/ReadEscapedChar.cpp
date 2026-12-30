@@ -1,6 +1,7 @@
 /* io/stream/ReadEscapedChar.cpp - 0x40BC30 (cdecl: istream &, char *, bool; plain ret), the escaped character reader of the
  * text saves. The calls and their order are those of the listing: the character reads, the MSVCRT isxdigit (0x5C1694) and
  * toupper (0x5C1690), and the reader's blank skipping, which is off while the read runs when the flag is false. */
+#include <ctype.h>
 #include "s4.h"
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -11,12 +12,12 @@ namespace {
 /* MSVCRT isxdigit and toupper (cdecl, int) */
 int CrtIsXDigit(int c)
 {
-    return ((int(CC_CDECL *)(int))s4r_slot_crt_isxdigit)(c);
+    return isxdigit(c);
 }
 
 int CrtToUpper(int c)
 {
-    return ((int(CC_CDECL *)(int))s4r_slot_crt_toupper)(c);
+    return toupper(c);
 }
 
 /* the value of an upper-case hex digit: '0'..'9' and 'A'..'F' (the listing subtracts 0x30 or 0x37) */

@@ -35,9 +35,8 @@ uint32_t CC_STDCALL S4R_ReturnsFirstArgument_5811F0(uint32_t first, uint32_t sec
 /* 0x581200 (two stack arguments; ret 8; returns eax = the second argument) */
 uint32_t CC_STDCALL S4R_ReturnsSecondArgument_581200(uint32_t first, uint32_t second);
 
-/* 0x59F400 (thiscall, no argument; ret 0): frees the block whose pointer is the first dword of this; returns the
-   eax of the free call */
-uint32_t CC_THISCALL S4R_FreeFirstDword_59F400(void *self);
+/* 0x59F400 (thiscall, no argument; ret 0): frees the block whose pointer is the first dword of this */
+void CC_THISCALL S4R_FreeFirstDword_59F400(void *self);
 
 /* 0x594270 and 0x5942A0 (thiscall, no argument; ret 0): frees the block at this + 4, then zeroes the dwords at
    this + 4, + 8 and + 0xC; eax is 0 at the ret */

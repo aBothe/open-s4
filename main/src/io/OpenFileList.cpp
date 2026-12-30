@@ -30,7 +30,6 @@ const char kNullFileText[] = "FILE* pointer passed to `%s' is NULL";
 const char kNotOpenedText[] = "FILE* pointer passed to `%s' was not previously opened";
 
 /* the size of one FILE struct of the C runtime: the three standard streams are the first three of _iob */
-constexpr uintptr_t kMsvcFileSize = 0x20;
 
 }  // namespace
 
@@ -95,13 +94,9 @@ void RemoveOpenFile(OpenFileEntry *entry)
 /* 0x59F120 (cdecl, the entry as its one argument; ret 0) */
 void OpenFileEntry::ReleaseStrings()
 {
-    /* the three standard streams are the first three FILE structs of _iob: their entries keep their strings */
-    const uintptr_t self = reinterpret_cast<uintptr_t>(file);
-    const uintptr_t stdStreams = reinterpret_cast<uintptr_t>(crt_iob);
-    for (uintptr_t i = 0; i < 3; ++i) {
-        if (self == stdStreams + i * kMsvcFileSize)
-            return;
-    }
+    /* the three standard streams keep the strings of their entries */
+    if (file == stdin || file == stdout || file == stderr)
+        return;
     /* the order of the original: the +0x10 string, the name, then the +0x08 string */
     util::Free(sourceFile);
     util::Free(const_cast<char *>(name));

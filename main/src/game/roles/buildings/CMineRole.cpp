@@ -80,7 +80,7 @@ CMineRole *CMineRole::ScalarDeleting(unsigned flags)
 CMineRole::~CMineRole()
 {
     typedef void (CC_CDECL *FreeFn)(void *);
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);
+    const FreeFn freeBlock = msvc6::OperatorDelete;
     freeBlock(ids2Begin);
     ids2Begin = nullptr;
     ids2End = nullptr;

@@ -76,12 +76,12 @@
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
+#include "util/Ftol.hpp"
 
 namespace game::script {
 
 namespace {
 
-void *const &kFtol = s4r_slot_crt_ftol; /* _ftol (the CRT thunk the original calls) */
 
 const float kRandomScale = 1.52587890625e-05f; /* 1/65536, the float at 0x5D6534 */
 const double kLowerLimit = 1.0;                /* the double at 0x5D6540 */

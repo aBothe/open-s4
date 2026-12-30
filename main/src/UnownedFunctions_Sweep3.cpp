@@ -128,7 +128,7 @@ void *CC_THISCALL S4R_ReleaseStringAndDeleteIfFlagged_497500(void *self, uint32_
     typedef void (CC_CDECL *OperatorDeleteFunction)(void *block);
     static_cast<msvc6::MsvcString *>(self)->ReleaseShared();
     if ((flags & 1u) != 0)
-        reinterpret_cast<OperatorDeleteFunction>(s4r_slot_crt_free)(self);
+        msvc6::OperatorDelete(self);
     return self;
 }
 

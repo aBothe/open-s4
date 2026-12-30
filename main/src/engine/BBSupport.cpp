@@ -7,13 +7,18 @@
 #include "s4.h"
 #include "thrown/CBBMemoryException.hpp"
 
+/* <new.h> declares these for C++ with <exception>, which is not there */
+using NewHandler = int(__cdecl *)(size_t);
+extern "C" int __cdecl _set_new_mode(int mode);
+extern "C" NewHandler __cdecl _set_new_handler(NewHandler handler);
+
 namespace engine {
 
 using msvc6::CatchAllFrame;
 
 namespace {
 
-/* 0x18007B2C: the reserve freed on out-of-memory, on MSVCRT's heap */
+/* 0x18007B2C: the reserve freed on out-of-memory, on the C runtime's heap */
 void *g_memoryReserve;
 
 /* 0x18001B4D */
@@ -26,7 +31,7 @@ void ReleaseMemoryReserve()
     }
 }
 
-/* 0x18001B1D: MSVCRT's new handler */
+/* 0x18001B1D: the new handler */
 int CC_CDECL ThrowMemoryError(size_t size)
 {
     ReleaseMemoryReserve();
@@ -87,13 +92,10 @@ void BBSupport::CreateLogDirectory()
 /* 0x18001AED */
 void BBSupport::ActivateNewHandler()
 {
-    using NewHandler = int(CC_CDECL *)(size_t);
-    const auto setNewMode = reinterpret_cast<int(CC_CDECL *)(int)>(crt_proc("?_set_new_mode@@YAHH@Z"));
-    const auto setNewHandler = reinterpret_cast<NewHandler(CC_CDECL *)(NewHandler)>(crt_proc("?_set_new_handler@@YAP6AHI@ZP6AHI@Z@Z"));
-    setNewMode(0);
+    _set_new_mode(0);
     if (g_memoryReserve == nullptr)
         g_memoryReserve = crt_malloc(0x400);
-    setNewHandler(&ThrowMemoryError);
+    _set_new_handler(&ThrowMemoryError);
 }
 
 /* 0x18001FD0: the string at 0x18005238 */

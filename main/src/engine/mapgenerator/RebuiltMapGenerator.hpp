@@ -9,6 +9,7 @@
 #ifndef S4R_ENGINE_MAPGENERATOR_REBUILTMAPGENERATOR_HPP
 #define S4R_ENGINE_MAPGENERATOR_REBUILTMAPGENERATOR_HPP
 
+#include <float.h>
 #include "msvc6.h"
 #include "engine/mapgenerator/CellField.hpp"
 #include "engine/mapgenerator/MapGenDiamondD.hpp"
@@ -59,7 +60,7 @@ public:
     /* MSVCRT's _controlfp, which sets the x87 and the SSE control words */
     static unsigned ControlFp(unsigned newValue, unsigned mask)
     {
-        return reinterpret_cast<unsigned(CC_CDECL *)(unsigned, unsigned)>(s4r_slot_crt_controlfp)(newValue, mask);
+        return _controlfp(newValue, mask);
     }
 
 private:

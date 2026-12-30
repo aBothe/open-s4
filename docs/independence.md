@@ -23,7 +23,7 @@ exe it reads). Exe addresses are compiled in as they are. Support for the unpatc
 | 4 | Real C++ classes with `virtual` methods | no exe vtable address left; slot calls, raw vtable reads and offset arithmetic remain |
 | 5 | Constants in the code | done for the exe: none is read |
 | 6 | `S4Rebuild.exe` is the game's process and never maps `S4_Main.exe` as a program | done |
-| 7 | UCRT only, linked dynamically: no import of `msvcrt.dll` or `msvcp60.dll` (minimum Windows 7 with KB2999226, or Windows 10) | open; after the DLLs, as far as they share memory or strings with us |
+| 7 | UCRT only, linked dynamically: no import of `msvcrt.dll` or `msvcp60.dll` (minimum Windows 7 with KB2999226, or Windows 10) | done (2026-12-30) |
 | DLLs | Replace the game's own DLLs, smallest first | open: see "Engine DLLs" |
 
 ## What is still taken from the exe
@@ -45,8 +45,8 @@ its figures here with `tools/independence_doc.py`.
 | import slots | 410 | 410 | 408 | 0 |
 | addresses the sources write as literals | 5413 | 5413 | 5359 | 234 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
-| msvcrt.dll imports (step 7) | not counted | not counted | not counted | 70 |
-| msvcp60.dll imports (step 7) | not counted | not counted | not counted | 109 |
+| msvcrt.dll imports (step 7) | not counted | not counted | not counted | 0 |
+| msvcp60.dll imports (step 7) | not counted | not counted | not counted | 0 |
 | wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) | 140 functions |
 
 The data figures count every field the compiler folded into an address, so they are higher than the number of globals. A
@@ -65,6 +65,7 @@ The CD subdirectory string (empty in the GOG exe, "S4" in Gold+) and the build t
 - Step 5: the DLL hook installer, the wipe test and their tools are removed (`kHooks` stays: it lists the rebuilt functions for the checks).
 - Step 6, strings: std::string and std::wstring are members of `msvc6::BasicString`, written after MSVCP60.DLL's listings (no difference from the DLL in 2.9 million random operations). msvcp60 imports 109 to 66; the streams are left.
 - Step 7, streams: the program's own `io::stream::TextReader` and `TextWriter`, `msvc6::ContainerLock` and the two string exceptions replace the rest of MSVCP60.DLL, which is not imported any more (no difference from the DLL's streams in 3.4 million read operations and 3.4 MB of written text).
+- Step 7, C runtime: `msvcrt.dll` is not imported any more; the Universal CRT is the only C runtime.
 <!-- notes: tools/independence_doc.py adds one line per step above this comment -->
 
 ## Rules for constants and globals
@@ -97,9 +98,31 @@ original copies from unwritten memory; seed traces of roman01 and dark-test were
 
 ## Runtime imports (step 2)
 
-The program imports the MSVCRT functions it needs itself (`main/imports/*.def`, `msvc6_imports.h`). The
+The program uses the Universal CRT only (see "The C runtime (step 7)"). The
 containers of the exe's STL instances are the `msvc6` templates (`msvc6::Vector<T>`, `msvc6/StringMap.hpp`,
 `msvc6_tree.h`), in VC6's layout.
+
+## The C runtime (step 7)
+
+One C runtime and one heap: the Universal CRT, linked dynamically, for the program, Lua, the XML parser and the mixer
+(`mss32.dll` and `binkw32.dll` keep their own heaps). C++ exceptions use the UCRT's `__CxxFrameHandler3` and
+`_CxxThrowException`; `vcruntime140.dll` is not needed. `msvc6_crt.h` keeps the `crt_` names. Where MSVCRT.DLL behaved
+differently, `main/src/crt` has its behaviour, written from its listing:
+
+| What | msvcrt behaviour kept |
+|---|---|
+| `qsort`, `bsearch` | the order of equal elements (seeds and saves depend on it) |
+| `%e`, `%f`, `%g` | 17 significant digits from its approximate conversion, rounded half up (`DecimalDigits`); text saves hold them |
+| `_ftol`, `_CIpow` for n^2 and n^3 | rounding under the caller's x87 precision |
+| `atoi`, `atof`, `strtoul` | wrapping overflow, `d` exponents, no hexadecimal or `inf`, 1 for a negative overflow |
+| `_stricmp`, `_strnicmp` | the result is -1, 0 or 1 |
+| `fopen` | after the first letter `a` and `w` are ignored (`rw` opens as `r`), a repeated flag ends the reading, any other unknown letter (`r` too) fails |
+| `operator new`, the exit list | the new handler loop; the game's `atexit` functions run before the runtime's own |
+
+Each was compared with `msvcrt.dll` in a temporary differential program (2026-12-30): no difference, with all 2^32
+floats for `%.18g` and for reading that text back. Not reproduced: `fseek` to a position before the start leaves another
+file position, `localtime` differs for some times of the last day before 2038, `atof` can differ in the last bit of
+the double (not of the float every caller takes), and a pure virtual call aborts without msvcrt's R6025 box.
 
 ## Wipe test (removed)
 

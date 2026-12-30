@@ -88,12 +88,10 @@ rem S4Rebuild.exe, the game's process; linked as C++ so libc++ (for the XML pars
 rem Its base 0x10000000 is above the addresses of S4_Main.exe.
 rem The icon and version resource (launcher\launcher.rc) holds the commit; build\generated is written by tools\compile.ps1
 :linkGame
-rem the program's own imports from MSVCRT (main\imports\*.def, src\msvc6_imports.h)
-%ZIG% dlltool -m i386 -d main\imports\msvcrt.def -l build\obj\msvcrt_game.lib || exit /b 1
 rem LineDDA is not in Zig's gdi32 import library
 %ZIG% dlltool -m i386 -d main\imports\gdi32.def -l build\obj\gdi32_game.lib || exit /b 1
 %ZIG% rc /:auto-includes none /i build\generated /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
-%ZIG% c++ %LDFLAGS% -Wl,--subsystem,windows -Wl,--image-base=0x10000000 -o build\S4Rebuild.exe @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\launcher.res build\obj\msvcrt_game.lib ^
+%ZIG% c++ %LDFLAGS% -Wl,--subsystem,windows -Wl,--image-base=0x10000000 -o build\S4Rebuild.exe @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\launcher.res ^
     build\obj\gdi32_game.lib ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32 -lshell32 || exit /b 1
 rem the header fields of S4_Main.exe that the linker does not set (no DEP, 1 MB stack, not large-address-aware)
