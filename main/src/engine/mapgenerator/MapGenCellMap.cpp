@@ -1,14 +1,15 @@
 /*
- * MapGenCellMap.cpp - the accessor of the DLL's cell array (global 0x1A80905C).
+ * MapGenCellMap.cpp - the accessor of the DLL's cell array (the primary grid).
  */
 #include "engine/mapgenerator/MapGenCellMap.hpp"
+#include "engine/mapgenerator/TerrainPasses.hpp"
 
 namespace engine {
 namespace mapgenerator {
 
 MapGenCellMap::Cell *MapGenCellMap::Cells()
 {
-    return *reinterpret_cast<Cell **>(static_cast<uintptr_t>(0x1A80905Cu));
+    return reinterpret_cast<Cell *>(TerrainPasses::PrimaryGrid());
 }
 
 } /* namespace mapgenerator */

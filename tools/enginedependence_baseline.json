@@ -68,12 +68,12 @@
  "MapGenerator": {
   "imports": 3,
   "functions": 89,
-  "hooked": 66,
-  "open": 23,
+  "hooked": 0,
+  "open": 0,
   "data": 32180,
   "resources": 0,
-  "addresses": 176,
-  "slots": 3,
+  "addresses": 103,
+  "slots": 0,
   "names": 0
  },
  "EconomyAI": {

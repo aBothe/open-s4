@@ -20,8 +20,3 @@ MapGenRecord *MapGenRecord::Construct(int32_t key, uint8_t kind)
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-engine::mapgenerator::MapGenRecord *CC_THISCALL MapGenHook_MapGenRecord_Construct(engine::mapgenerator::MapGenRecord *self, int32_t key, uint8_t kind)
-{
-    return self->Construct(key, kind);
-}

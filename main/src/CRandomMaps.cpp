@@ -11,7 +11,8 @@
 #include "CRandomMaps.hpp"
 #include "io/CMapFile.hpp"
 #include "game/CMapGeneratorHost.hpp"
-#include "GameDllImports.h"
+#include "engine/mapgenerator/RebuiltMapGenerator.hpp"
+#include "engine/mapgenerator/RandomMapParams.hpp"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
 
@@ -64,8 +65,8 @@ const char *StringPointerAt4(const void *s)
     return *reinterpret_cast<const char *const *>(reinterpret_cast<const uint8_t *>(s) + 4);
 }
 
-/* Test aid for the MapGenerator.dll port: with S4REBUILD_TRACEMAPGEN set, logs an FNV-1a hash of a block the generator
-   read or wrote, so two runs (hooks on and left out) can be compared. */
+/* Test aid for the map generator (it replaces MapGenerator.dll): with S4REBUILD_TRACEMAPGEN set, logs an FNV-1a hash of a block the generator
+   read or wrote, so two runs (for example with a build that still calls the original DLL) can be compared. */
 void TraceMapGen(const char *what, const void *data, uint32_t size)
 {
     char value[8];
@@ -130,13 +131,10 @@ void CRandomMaps::Init(void *params)
         newMapFile = S4R_CMapFile_ctor(static_cast<io::CMapFile *>(mapFileMemory), 0);
     mapFile = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(newMapFile));
 
-    /* InitRandomMap(host, params) and then CreatePreview(host, buffer, 0xA0) of MapGenerator.dll (both stdcall) */
+    /* InitRandomMap(host, params) and then CreatePreview(host, buffer, 0xA0) (exports of MapGenerator.dll in the original) */
     TraceMapGen("params", params, 0x2E * 4);
-    mapgenerator_InitRandomMap(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(mapGeneratorHost)), params);
-    mapgenerator_CreatePreview(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(mapGeneratorHost)),
-        reinterpret_cast<void *>(static_cast<uintptr_t>(previewBuffer)), 0xA0);
+    engine::mapgenerator::RebuiltMapGenerator::InitRandomMap(host, static_cast<engine::mapgenerator::RandomMapParams *>(params));
+    engine::mapgenerator::RebuiltMapGenerator::CreatePreview(host, static_cast<uint16_t *>(buffer), 0xA0);
     TraceMapGen("preview", buffer, 0xC800);
 
     /* the flag byte at +4 of the CMapFile is set to 1 by 0x4043D0 (S4R_CMapFile_SetClosedFlag; thiscall, no arguments; ret 0) */
@@ -174,18 +172,20 @@ void CRandomMaps::ReleaseOwned()
     }
 }
 
-/* 0x4F1EE0 (thiscall, no arguments; ret 0; slot 2): the host at +0x08 is passed to MapGenerator.dll (stdcall, the
- * import slot 0x5C17D8); then the host's method WriteBlocks (0x4F1C60) runs with the dword at +0x10 (its result is not read). */
+/* 0x4F1EE0 (thiscall, no arguments; ret 0; slot 2): the host at +0x08 is passed to the map generator
+ * (GenerateRandomMap; the original calls MapGenerator.dll through the import slot 0x5C17D8); then the host's method WriteBlocks (0x4F1C60) runs with the dword at +0x10 (its result is not read). */
 bool CRandomMaps::RunGenerator()
 {
     if (isInitialized == 0)
         return false;
-    void *const host = reinterpret_cast<void *>(static_cast<uintptr_t>(mapGeneratorHost));
-    mapgenerator_GenerateRandomMap(host);
-    const CMapGeneratorHost &generated = *static_cast<const CMapGeneratorHost *>(host);
+    CMapGeneratorHost *const host = reinterpret_cast<CMapGeneratorHost *>(static_cast<uintptr_t>(mapGeneratorHost));
+    engine::mapgenerator::RebuiltMapGenerator::GenerateRandomMap(host);
+    const CMapGeneratorHost &generated = *host;
     TraceMapGen("cells138", generated.cells138, static_cast<uint32_t>(generated.cellCount) * 4);
     TraceMapGen("cells13C", generated.cells13C, static_cast<uint32_t>(generated.cellCount) * 4);
-    reinterpret_cast<CMapGeneratorHost *>(host)->WriteBlocks(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(mapFile)));
+    /* the rest that WriteBlocks saves: the sub-block at +0xC4 (with the start positions) and the six dwords at +0x120 */
+    TraceMapGen("blocks", &generated.subBlockSize, 0x138 - 0xC4);
+    host->WriteBlocks(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(mapFile)));
     return true;
 }
 

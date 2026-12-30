@@ -256,13 +256,5 @@ void MapGenPointList::WalkSegments()
     }
 }
 
-/* ---- thunk: original calling convention and ret N ---- */
-
-void CC_THISCALL MapGenHook_MapGenPointList_ReleaseArrays(MapGenPointList *self) { self->ReleaseArrays(); }
-void CC_THISCALL MapGenHook_MapGenPointList_WalkSegments(MapGenPointList *self) { self->WalkSegments(); }
-MapGenPointList *CC_THISCALL MapGenHook_MapGenPointList_InitPair(MapGenPointList *self, int32_t x, int32_t y) { return self->InitPair(x, y); }
-MapGenPointList *CC_THISCALL MapGenHook_MapGenPointList_InitPath(MapGenPointList *self, int32_t x, int32_t y, int32_t n) { return self->InitPath(x, y, n); }
-int32_t CC_STDCALL MapGenHook_MapGenPointList_FindClearCell(int32_t x, int32_t y) { return MapGenPointList::FindClearCell(x, y); }
-
 } /* namespace mapgenerator */
 } /* namespace engine */

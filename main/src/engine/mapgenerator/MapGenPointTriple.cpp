@@ -50,13 +50,3 @@ void MapGenPointTriple::GetThird(int32_t *x, int32_t *y) const
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-void CC_THISCALL MapGenHook_MapGenPointTriple_SetFirst(engine::mapgenerator::MapGenPointTriple *self, int32_t x, int32_t y) { self->SetFirst(x, y); }
-void CC_THISCALL MapGenHook_MapGenPointTriple_GetFirst(engine::mapgenerator::MapGenPointTriple *self, int32_t *x, int32_t *y) { self->GetFirst(x, y); }
-void CC_THISCALL MapGenHook_MapGenPointTriple_GetSecond(engine::mapgenerator::MapGenPointTriple *self, int32_t *x, int32_t *y) { self->GetSecond(x, y); }
-void CC_THISCALL MapGenHook_MapGenPointTriple_SetSecond(engine::mapgenerator::MapGenPointTriple *self, int32_t x, int32_t y) { self->SetSecond(x, y); }
-void CC_THISCALL MapGenHook_MapGenPointTriple_SetThird(engine::mapgenerator::MapGenPointTriple *self, int32_t x, int32_t y) { self->SetThird(x, y); }
-void CC_THISCALL MapGenHook_MapGenPointTriple_GetThird(engine::mapgenerator::MapGenPointTriple *self, int32_t *x, int32_t *y) { self->GetThird(x, y); }
-

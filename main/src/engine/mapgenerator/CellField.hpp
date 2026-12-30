@@ -17,7 +17,6 @@ namespace mapgenerator {
 
 class CellField {
 public:
-    void     *vtable; /* +0: 0x1A80805C */
     MapGenGrid Grid; /* +4 */
     int       Extent; /* +0xC */
 
@@ -29,19 +28,22 @@ public:
      * further point i < count (byte 0x1A809038) the field's weights A (per column) and B (per row) are raised by the distance
      * curve, the nearest minima of A and B are taken, both are refined (X, then Y) against the earlier points, and the point
      * is stored. Finally Extent*0.01*side*side - count cells (by the float at 0x1A808060) are set to 1 from random starts. */
-    void PlacePoints();
+    virtual void PlacePoints(); /* +0 is the vtable */
 
     /* 0x1A806380 (thiscall, ret 0xC): draws a pair (*first, *second) inside the side. The mode byte 0x1A809054 chooses the
      * variant (bit 0 and bit 1); flag (the third argument) chooses the first draw's range. Each draw is NextDraw. */
     void PickPair(int32_t *first, int32_t *second, uint8_t flag);
 
-    /* the DLL globals the generator reads (references or values, read at every use, as the original does) */
-    static uint8_t PickMode() { return *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x1A809054u)); }
-    static uint8_t PointCount() { return *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x1A809038u)); }
-    static MapGenPointTriple **PointList() { return *reinterpret_cast<MapGenPointTriple ***>(static_cast<uintptr_t>(0x1A809068u)); }
-    static double &ThresholdFactor() { return *reinterpret_cast<double *>(static_cast<uintptr_t>(0x1A808068u)); }
-    static double &DistanceExponent() { return *reinterpret_cast<double *>(static_cast<uintptr_t>(0x1A808070u)); }
-    static float &CountFactor() { return *reinterpret_cast<float *>(static_cast<uintptr_t>(0x1A808060u)); }
+    /* the generator's globals that the field reads: the pick mode (a dword, read here as its low byte), the point count
+     * and the point list */
+    static int32_t &PickModeWord() { static int32_t mode; return mode; }
+    static uint8_t PickMode() { return static_cast<uint8_t>(PickModeWord()); }
+    static uint8_t &PointCount() { static uint8_t count; return count; }
+    static MapGenPointTriple **&PointList() { static MapGenPointTriple **list; return list; }
+    /* the DLL's constants: 0x1A808068, 0x1A808070 and 0x1A808060 */
+    static const double &ThresholdFactor() { static const double factor = 0.4; return factor; }
+    static const double &DistanceExponent() { static const double exponent = 3.0; return exponent; }
+    static const float &CountFactor() { static const float factor = 0.01f; return factor; }
 
     /* one draw of the generator state at 0x1A80907C: calls++; state = state * 0x6C078965 + 1; returns (state >> 16) % divisor */
     static uint32_t NextDraw(uint32_t divisor);
@@ -49,10 +51,6 @@ public:
     static int32_t TruncScaledInt(int32_t value, float factor);
 
 protected:
-    /* the DLL's import slots that the float steps call through: _ftol (0x1A808004) and _CIpow (0x1A808008) */
-    static void *&FtolSlot();
-    static void *&PowSlot();
-
     /* ftol(double(value) + addend), the sum done on the x87 stack as the original does */
     static int32_t TruncSum(int32_t value, double addend);
     /* ftol(double(value) * ThresholdFactor()) */
@@ -67,19 +65,11 @@ protected:
     static int32_t TruncCountScaled(int32_t extent, int32_t sq, int32_t n, float scale);
 };
 
-static_assert(offsetof(CellField, vtable) == 0x0, "CellField::vtable");
 static_assert(offsetof(CellField, Grid) == 0x4, "CellField::Grid");
 static_assert(offsetof(CellField, Extent) == 0xC, "CellField::Extent");
 static_assert(sizeof(CellField) == 0x10, "CellField size");
 
 } // namespace mapgenerator
 } // namespace engine
-
-/* hook thunk (the replacement installed at 0x1A801000) */
-engine::mapgenerator::CellField *CC_THISCALL MapGenHook_CellField_Construct(engine::mapgenerator::CellField *self, int size, int extent);
-/* hook thunk (the replacement installed at 0x1A801030, vtable slot 0 of CellField) */
-void CC_THISCALL MapGenHook_CellField_PlacePoints(engine::mapgenerator::CellField *self);
-/* hook thunk (the replacement installed at 0x1A806380, thiscall, ret 0xC) */
-void CC_THISCALL MapGenHook_CellField_PickPair(engine::mapgenerator::CellField *self, int32_t *first, int32_t *second, uint8_t flag);
 
 #endif

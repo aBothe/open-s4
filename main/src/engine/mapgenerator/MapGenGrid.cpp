@@ -1,6 +1,5 @@
 /*
- * MapGenGrid.cpp - the byte grid of MapGenerator.dll. The thunks at the bottom keep the calling convention and the ret N
- * of each original entry; the bodies follow the listing (loop order, bounds checks, signed compares).
+ * MapGenGrid.cpp - the byte grid of MapGenerator.dll.
  */
 #include "msvc6.h"
 #include "engine/mapgenerator/MapGenAllocator.hpp"
@@ -184,19 +183,6 @@ bool MapGenGrid::FloodFindNearest(int32_t *x, int32_t *y, int32_t value, uint8_t
     }
     return false;
 }
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-bool CC_THISCALL MapGenHook_MapGenGrid_FloodFindNearest(MapGenGrid *self, int32_t *x, int32_t *y, int32_t value, uint8_t onlyNonZero)
-{
-    return self->FloodFindNearest(x, y, value, onlyNonZero);
-}
-
-MapGenGrid *CC_THISCALL MapGenHook_MapGenGrid_Allocate(MapGenGrid *self, int32_t sideLength) { return self->Allocate(sideLength); }
-void CC_THISCALL MapGenHook_MapGenGrid_Release(MapGenGrid *self) { self->Release(); }
-int32_t CC_THISCALL MapGenHook_MapGenGrid_CellAt(MapGenGrid *self, int32_t x, int32_t y) { return self->CellAt(x, y); }
-void CC_THISCALL MapGenHook_MapGenGrid_SetCell(MapGenGrid *self, int32_t x, int32_t y, uint8_t value) { self->SetCell(x, y, value); }
-int32_t CC_THISCALL MapGenHook_MapGenGrid_RawAt(MapGenGrid *self, int32_t index) { return self->RawAt(index); }
 
 } /* namespace mapgenerator */
 } /* namespace engine */

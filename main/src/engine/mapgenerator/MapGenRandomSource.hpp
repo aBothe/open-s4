@@ -32,12 +32,18 @@ public:
      * pairs (b, c) with c < b ordered by a distance; the loop variables live in the object (+0x7D08 .. +0x7D1C). */
     MapGenRandomSource *Build();
 
-    /* 0x1A8075D0: cdecl, ret 0. Builds the table of the global source at 0x1A809080 (Global()). The original jumps into
-     * Build, so eax is the global source (returned) when it returns. */
-    static MapGenRandomSource *BuildGlobalTable();
-
-    /* the global source of the generator (the object itself lives at 0x1A809080) */
-    static MapGenRandomSource &Global() { return *reinterpret_cast<MapGenRandomSource *>(0x1A809080u); }
+    /* the global source of the generator (was at 0x1A809080). Its table is built on the first use; the original DLL built
+     * it when it was loaded (0x1A8075D0, run by the CRT), which is the same table: Build uses integers only. */
+    static MapGenRandomSource &Global()
+    {
+        static MapGenRandomSource source;
+        static bool built;
+        if (!built) {
+            built = true;
+            source.Build();
+        }
+        return source;
+    }
 
     int32_t Position() const { return position; }
     int32_t Phase() const { return phase; }
@@ -65,15 +71,6 @@ static_assert(offsetof(MapGenRandomSource, genC) == 0x7D1C, "MapGenRandomSource:
 static_assert(sizeof(MapGenRandomSource) == 0x7D20, "MapGenRandomSource size");
 static_assert(sizeof(MapGenRandomSource::Entry) == 4, "MapGenRandomSource::Entry size");
 
-} /* namespace mapgenerator */
-} /* namespace engine */
-
-namespace engine {
-namespace mapgenerator {
-void CC_THISCALL MapGenHook_MapGenRandomSource_Reset(MapGenRandomSource *self);
-int32_t CC_THISCALL MapGenHook_MapGenRandomSource_NextValue(MapGenRandomSource *self);
-MapGenRandomSource *CC_THISCALL MapGenHook_MapGenRandomSource_Build(MapGenRandomSource *self);
-MapGenRandomSource *CC_CDECL MapGenHook_MapGenRandomSource_BuildGlobalTable();
 } /* namespace mapgenerator */
 } /* namespace engine */
 

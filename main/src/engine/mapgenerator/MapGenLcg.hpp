@@ -36,7 +36,4 @@ static_assert(sizeof(MapGenLcg) == 0x8, "MapGenLcg size");
 } /* namespace mapgenerator */
 } /* namespace engine */
 
-/* hook thunk (the replacement installed at 0x1A801B90) */
-int32_t CC_STDCALL MapGenHook_MapGenLcg_PickBranch(int32_t a, int32_t b);
-
 #endif

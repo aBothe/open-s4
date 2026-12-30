@@ -21,17 +21,17 @@ namespace mapgenerator {
 
 class MapGenDiamond {
 public:
+    /* The virtual functions in the order of the original vtables: Flood, MarkCell, VisitCell (pure in the base). */
+
     /* 0x1A801630 (thiscall, ret 0x20): sets the vtable and the grid, clears the grid (WordGrid::Clear on grid), then places
      * the rectangle: each side is either its argument or a random point (see the .cpp). Returns this. */
     MapGenDiamond *Construct(int32_t left, int32_t top, int32_t right, int32_t bottom,
                              int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid);
 
-    /* 0x1A801620 (thiscall, plain ret; returns this in eax): stores the vtable 0x1A808078 and nothing else. Guessed to be
-     * the base constructor that a derived constructor runs before it sets its own fields (the listing has no other store). */
-    MapGenDiamond *SetVTableOnly();
-
     /* 0x1A801C60 (thiscall, ret 8; vtable slot 1): Grid->Set(x - OriginX, y - OriginY, 1) */
-    void MarkCell(int32_t x, int32_t y);
+    virtual void Flood(int32_t x, int32_t y); /* slot 0, defined below */
+    virtual void MarkCell(int32_t x, int32_t y);
+    virtual void VisitCell(int32_t x, int32_t y) = 0; /* slot 2 */
 
     /* 0x1A8017E0 (thiscall, ret 0): walks the four diamond edges (MarkCell along each, via the vtable), then calls the
      * vtable slot 0 (Flood) from the centre of the rectangle. Returns at once when the rectangle is under 14 wide or high. */
@@ -40,14 +40,10 @@ public:
     /* 0x1A801A40 (thiscall, ret 8; vtable slot 0): breadth-first flood from (x, y) over the 512-entry ring queue on the stack.
      * The start cell is passed to vtable slot 2 (Bump / MarkCell of the derived class) at once. Each of the six
      * neighbour steps (cur-Side-1, cur-Side, cur-1, cur+1, cur+Side, cur+Side+1; rejected when below 0 or at/above the
-     * cell count) is entered as cell 0 when it is rejected, and is queued and passed to slot 2 when Grid->Get is zero. */
-    void Flood(int32_t x, int32_t y);
+     * cell count) is entered as cell 0 when it is rejected, and is queued and passed to slot 2 when Grid->Get is zero.
+     * (Declared above as slot 0.) */
 
-    /* the vtable slot number of MarkCell and Flood (the object's own vtable is read on each call) */
-    static const unsigned kSlotFlood = 0;
-    static const unsigned kSlotMarkCell = 1;
-
-    void *vtable;       /* +0x00: 0x1A808078 */
+    /* +0x00: the vtable */
     int32_t PaintValue;  /* +0x04: what the shape paints: a CellKind on the map (its group in E), a colour word in D */
     int32_t RectHeight; /* +0x08: the margin argument (the rectangle is clamped to it); the name is a guess */
     int32_t Side;       /* +0x0C */
@@ -60,7 +56,6 @@ public:
     int32_t OriginY;    /* +0x28 */
 };
 
-static_assert(offsetof(MapGenDiamond, vtable) == 0x00, "MapGenDiamond::vtable");
 static_assert(offsetof(MapGenDiamond, PaintValue) == 0x04, "MapGenDiamond::PaintValue");
 static_assert(offsetof(MapGenDiamond, RectHeight) == 0x08, "MapGenDiamond::RectHeight");
 static_assert(offsetof(MapGenDiamond, Side) == 0x0C, "MapGenDiamond::Side");
@@ -75,13 +70,5 @@ static_assert(sizeof(MapGenDiamond) == 0x2C, "MapGenDiamond size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-/* hook thunks (the replacements installed at the original entries) */
-engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_Construct(engine::mapgenerator::MapGenDiamond *self,
-    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t paintValue, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid);
-void CC_THISCALL MapGenHook_MapGenDiamond_MarkCell(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y);
-void CC_THISCALL MapGenHook_MapGenDiamond_DrawEdges(engine::mapgenerator::MapGenDiamond *self);
-void CC_THISCALL MapGenHook_MapGenDiamond_Flood(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y);
-engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_SetVTableOnly(engine::mapgenerator::MapGenDiamond *self);
 
 #endif

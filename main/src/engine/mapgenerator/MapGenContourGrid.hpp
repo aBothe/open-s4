@@ -40,11 +40,4 @@ static_assert(sizeof(MapGenContourGrid) == 0x54, "MapGenContourGrid size");
 } /* namespace mapgenerator */
 } /* namespace engine */
 
-namespace engine {
-namespace mapgenerator {
-/* hook thunk (the replacement installed at 0x1A801DC0) */
-void CC_THISCALL MapGenHook_MapGenContourGrid_Trace(MapGenContourGrid *self);
-} /* namespace mapgenerator */
-} /* namespace engine */
-
 #endif

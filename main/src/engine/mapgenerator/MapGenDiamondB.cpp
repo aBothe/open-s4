@@ -11,7 +11,6 @@ namespace mapgenerator {
 MapGenDiamondB *MapGenDiamondB::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, WordGrid *grid)
 {
     MapGenDiamond::Construct(left, top, right, bottom, 0, margin, side, grid);
-    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A808094u));
     const int32_t dx[6] = {-1, 0, 1, 1, 0, -1};
     const int32_t dy[6] = {0, 1, 1, 0, -1, -1};
     for (int k = 0; k < 6; ++k) {
@@ -45,17 +44,6 @@ void MapGenDiamondB::RelaxCell(int32_t x, int32_t y)
 
     cells[centre].Value = (best >= 0xFA) ? best : static_cast<uint8_t>(best + 1);
 }
-
-namespace {
-typedef void (CC_THISCALL *PairSlotFn)(void *self, int32_t first, int32_t second);
-
-/* the function in slot `index` of the object's own vtable (the first dword of the object) */
-void *SlotOf(const void *self, unsigned index)
-{
-    void *const *vt = *reinterpret_cast<void *const *const *>(self);
-    return vt[index];
-}
-} /* namespace */
 
 /* 0x1A802BB0 (thiscall, ret 8; frame 0x20 bytes, no buffers passed by address). The listing's stack slots map to these
  * locals: [esp+0x10] = stepValue (1 at entry, raised by each move and each Set), [esp+0x14] = scanCount (0..7),
@@ -132,7 +120,7 @@ D33:
         goto D33;
 
     /* 1A802CC3 (CC3): slot 2 on the current cell, then Set with the step value, the step value goes up */
-    reinterpret_cast<PairSlotFn>(SlotOf(this, 2))(this, cellX, cellY);
+    VisitCell(cellX, cellY);
     previousStepValue = stepValue;
     stepValue = previousStepValue + 1;
     Grid->Set(cellX - OriginX, cellY - OriginY, static_cast<uint16_t>(previousStepValue));
@@ -200,7 +188,7 @@ DE6:
 E1A:
     if (scanCount >= 7)
         goto EXIT;
-    reinterpret_cast<PairSlotFn>(SlotOf(this, 2))(this, cellX, cellY);
+    VisitCell(cellX, cellY);
     previousStepValue = stepValue;
     stepValue = previousStepValue + 1;
     Grid->Set(cellX - OriginX, cellY - OriginY, static_cast<uint16_t>(previousStepValue));
@@ -215,19 +203,3 @@ EXIT:
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-engine::mapgenerator::MapGenDiamondB *CC_THISCALL MapGenHook_MapGenDiamondB_Construct(engine::mapgenerator::MapGenDiamondB *self,
-    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
-{
-    return self->Construct(left, top, right, bottom, margin, side, grid);
-}
-
-void CC_THISCALL MapGenHook_MapGenDiamondB_RelaxCell(engine::mapgenerator::MapGenDiamondB *self, int32_t x, int32_t y)
-{
-    self->RelaxCell(x, y);
-}
-
-void CC_THISCALL MapGenHook_MapGenDiamondB_Trace(engine::mapgenerator::MapGenDiamondB *self, int32_t x, int32_t y)
-{
-    self->Trace(x, y);
-}

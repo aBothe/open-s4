@@ -30,7 +30,4 @@ static_assert(sizeof(MapGenRecord) == 0x20, "MapGenRecord size");
 } /* namespace mapgenerator */
 } /* namespace engine */
 
-/* hook thunk (the replacement installed at 0x1A8069D0) */
-engine::mapgenerator::MapGenRecord *CC_THISCALL MapGenHook_MapGenRecord_Construct(engine::mapgenerator::MapGenRecord *self, int32_t key, uint8_t kind);
-
 #endif

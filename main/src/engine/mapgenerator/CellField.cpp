@@ -5,8 +5,6 @@
 #include "engine/mapgenerator/MapGenAllocator.hpp"
 #include "engine/mapgenerator/TerrainPasses.hpp"
 
-#define MAPGEN_VT_CELLFIELD 0x1A80805Cu /* CellField vtable in .rdata */
-
 #define MAPGEN_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
 namespace {
@@ -23,20 +21,15 @@ int32_t Abs32(int32_t value)
 namespace engine {
 namespace mapgenerator {
 
-/* 0x1A801000: mov eax,[esp+4]; push esi; mov esi,ecx; push eax; lea ecx,[esi+4]; call 0x1A802A40 (MapGenGrid::Allocate);
- * mov ecx,[esp+0xC]; mov [esi],0x1A80805C; mov [esi+0xC],ecx; mov eax,esi; pop esi; ret 8 */
+/* 0x1A801000 (thiscall, ret 8): MapGenGrid::Allocate(size), then the extent (the original also stores the vtable here) */
 CellField *CellField::Construct(int size, int extent)
 {
     Grid.Allocate(size);
-    Extent  = extent;
-    vtable  = reinterpret_cast<void *>(static_cast<uintptr_t>(MAPGEN_VT_CELLFIELD));
+    Extent = extent;
     return this;
 }
 
-/* ---- the DLL's import slots and the x87 steps (inline, as the original runs them; _ftol and _CIpow of MapGenerator.dll) ---- */
-
-void *&CellField::FtolSlot() { return *reinterpret_cast<void **>(static_cast<uintptr_t>(0x1A808004u)); }
-void *&CellField::PowSlot() { return *reinterpret_cast<void **>(static_cast<uintptr_t>(0x1A808008u)); }
+/* ---- the x87 steps (inline, as the original runs them, with MSVCRT's _ftol and _CIpow) ---- */
 
 /* one LCG draw: calls++; state = state * 0x6C078965 + 1; the high word of the new state modulo divisor */
 uint32_t CellField::NextDraw(uint32_t divisor)
@@ -57,7 +50,7 @@ int32_t CellField::TruncSum(int32_t value, double addend)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(value), [p] "m"(addend), [ftol] "m"(FtolSlot())
+                     : [a] "m"(value), [p] "m"(addend), [ftol] "m"(s4r_slot_crt_ftol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -71,7 +64,7 @@ int32_t CellField::TruncScaled(int32_t value)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(value), [k] "m"(ThresholdFactor()), [ftol] "m"(FtolSlot())
+                     : [a] "m"(value), [k] "m"(ThresholdFactor()), [ftol] "m"(s4r_slot_crt_ftol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -86,7 +79,7 @@ int32_t CellField::TruncPow(int32_t n)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [n] "m"(n), [c] "m"(DistanceExponent()), [pow] "m"(PowSlot()), [ftol] "m"(FtolSlot())
+                     : [n] "m"(n), [c] "m"(DistanceExponent()), [pow] "m"(s4r_slot_crt_cipow), [ftol] "m"(s4r_slot_crt_ftol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -100,7 +93,7 @@ double CellField::PowDouble(int32_t n)
                      "calll  *%[pow]\n\t"
                      "fstpl  %[result]\n\t"
                      : [result] "=m"(result)
-                     : [n] "m"(n), [c] "m"(DistanceExponent()), [pow] "m"(PowSlot())
+                     : [n] "m"(n), [c] "m"(DistanceExponent()), [pow] "m"(s4r_slot_crt_cipow)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -116,7 +109,7 @@ int32_t CellField::TruncCount(int32_t extent, int32_t sq, int32_t n)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [e] "m"(extent), [f] "m"(CountFactor()), [sq] "m"(sq), [n] "m"(n), [ftol] "m"(FtolSlot())
+                     : [e] "m"(extent), [f] "m"(CountFactor()), [sq] "m"(sq), [n] "m"(n), [ftol] "m"(s4r_slot_crt_ftol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -130,7 +123,7 @@ int32_t CellField::TruncScaledInt(int32_t value, float factor)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [v] "m"(value), [f] "m"(factor), [ftol] "m"(FtolSlot())
+                     : [v] "m"(value), [f] "m"(factor), [ftol] "m"(s4r_slot_crt_ftol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -147,7 +140,7 @@ int32_t CellField::TruncCountScaled(int32_t extent, int32_t sq, int32_t n, float
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [e] "m"(extent), [f] "m"(CountFactor()), [sq] "m"(sq), [n] "m"(n), [s] "m"(scale), [ftol] "m"(FtolSlot())
+                     : [e] "m"(extent), [f] "m"(CountFactor()), [sq] "m"(sq), [n] "m"(n), [s] "m"(scale), [ftol] "m"(s4r_slot_crt_ftol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -350,18 +343,3 @@ void CellField::PlacePoints()
 
 } // namespace mapgenerator
 } // namespace engine
-
-engine::mapgenerator::CellField *CC_THISCALL MapGenHook_CellField_Construct(engine::mapgenerator::CellField *self, int size, int extent)
-{
-    return self->Construct(size, extent);
-}
-
-void CC_THISCALL MapGenHook_CellField_PlacePoints(engine::mapgenerator::CellField *self)
-{
-    self->PlacePoints();
-}
-
-void CC_THISCALL MapGenHook_CellField_PickPair(engine::mapgenerator::CellField *self, int32_t *first, int32_t *second, uint8_t flag)
-{
-    self->PickPair(first, second, flag);
-}

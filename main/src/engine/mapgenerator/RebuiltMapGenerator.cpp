@@ -10,7 +10,6 @@
  * point loop overwrites it; the scan state and the walk field take n (scan: n, walk: n / 2). The slot E+8 (arg2 slot)
  * is only a temporary in the listing (side - 100, then the record / field / walk / scan pointers), never read as a size.
  */
-#include <float.h>
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -22,6 +21,7 @@
 #include "engine/mapgenerator/MapGenGrid.hpp"
 #include "engine/mapgenerator/MapGenRecord.hpp"
 #include "engine/mapgenerator/MapGenScanState.hpp"
+#include "engine/mapgenerator/MapGenContourGrid.hpp"
 #include "engine/mapgenerator/MapGenWalkField.hpp"
 #include "engine/mapgenerator/MapGenPath.hpp"
 #include "engine/mapgenerator/MapGenPointList.hpp"
@@ -42,23 +42,9 @@ const unsigned kControlMask = 0x30F031F;
 int32_t Ftol(double value) { return static_cast<int32_t>(value); }
 int32_t FtolF(float value) { return static_cast<int32_t>(value); }
 
-/* the DLL's operator new / free (MapGenAllocator: 0x1A807CEC / 0x1A807CE0) */
+/* operator new / free of MSVCRT (MapGenAllocator: 0x1A807CEC / 0x1A807CE0) */
 void *Alloc(unsigned size) { return MapGenAllocator::Allocate(size); }
 void Release(void *block) { MapGenAllocator::Free(block); }
-
-/* typed call of the original 0x1A801DC0 (thiscall with ecx = the scan state, ret 0; not ported yet) */
-typedef void (CC_THISCALL *ThisCall0)(void *self);
-void CallScanOriginal(void *scan)
-{
-    reinterpret_cast<ThisCall0>(0x1A801DC0u)(scan);
-}
-
-/* virtual slot 0 of a CellField-family object (PlacePoints for CellField 0x1A801030, the walk field's own for 0x1A8060A0) */
-void CallSlot0(void *obj)
-{
-    void **vtable = *reinterpret_cast<void ***>(obj);
-    reinterpret_cast<ThisCall0>(vtable[0])(obj);
-}
 
 /* the palette: the three bytes of an entry, scaled by 31/255 (float 0x3DF8F8F9, read from the DLL) into 5-bit values */
 float ColorScale()
@@ -105,7 +91,7 @@ void DrawShape(int32_t left, int32_t top, int32_t right, int32_t bottom, uint16_
  * positions in the host; _controlfp restore. */
 int32_t RebuiltMapGenerator::InitRandomMap(IMapGeneratorHost *host, RandomMapParams *params)
 {
-    const unsigned saved = _controlfp(kControlSet, kControlMask);
+    const unsigned saved = ControlFp(kControlSet, kControlMask);
 
     /* free the previous map */
     if (FieldObject() != nullptr) {
@@ -188,18 +174,18 @@ int32_t RebuiltMapGenerator::InitRandomMap(IMapGeneratorHost *host, RandomMapPar
     /* the field: a CellField when Mode & 3 is 0, a walk field otherwise; both take n / 2 (listing 0x1A803455 / 0x1A80348C:
      * the value at E+4 is n, not the record or field pointer) */
     if ((PickMode() & 3) == 0) {
-        CellField *field = static_cast<CellField *>(Alloc(0x10));
-        FieldObject() = (field != nullptr) ? field->Construct(gridSide / 2, FieldExtent()) : nullptr;
+        CellField *field = static_cast<CellField *>(Alloc(sizeof(CellField)));
+        FieldObject() = (field != nullptr) ? (new (field) CellField)->Construct(gridSide / 2, FieldExtent()) : nullptr;
     } else {
-        MapGenWalkField *walk = static_cast<MapGenWalkField *>(Alloc(0x10));
-        FieldObject() = (walk != nullptr) ? reinterpret_cast<CellField *>(walk->Construct(gridSide / 2, FieldExtent())) : nullptr;
+        MapGenWalkField *walk = static_cast<MapGenWalkField *>(Alloc(sizeof(MapGenWalkField)));
+        FieldObject() = (walk != nullptr) ? (new (walk) MapGenWalkField)->Construct(gridSide / 2, FieldExtent()) : nullptr;
     }
-    CallSlot0(FieldObject());
+    FieldObject()->PlacePoints();
 
     /* the scan state: its constructor 0x1A801D70 takes n (listing 0x1A8034CB reads E+4), not a pointer */
     MapGenScanState *scan = static_cast<MapGenScanState *>(Alloc(0x54));
     MapGenGrid::Current() = (scan != nullptr) ? reinterpret_cast<MapGenGrid *>(scan->Construct(gridSide)) : nullptr;
-    CallScanOriginal(MapGenGrid::Current());
+    static_cast<MapGenContourGrid *>(MapGenGrid::Current())->Trace();
 
     /* the points: scale the field's (x, y) points into the host (SetTablePair index i + 1) */
     if (PointCount() != 0) {
@@ -224,7 +210,7 @@ int32_t RebuiltMapGenerator::InitRandomMap(IMapGeneratorHost *host, RandomMapPar
         }
     }
 
-    return static_cast<int32_t>(_controlfp(saved, kControlMask));
+    return static_cast<int32_t>(ControlFp(saved, kControlMask));
 }
 
 /* 0x1A8035C0 (stdcall, ret 0xC)
@@ -236,7 +222,7 @@ int32_t RebuiltMapGenerator::InitRandomMap(IMapGeneratorHost *host, RandomMapPar
 int32_t RebuiltMapGenerator::CreatePreview(void *unused, uint16_t *out, int32_t width)
 {
     (void)unused;
-    const unsigned saved = _controlfp(kControlSet, kControlMask);
+    const unsigned saved = ControlFp(kControlSet, kControlMask);
 
     TerrainPasses::Random()->State = Seed();
     TerrainPasses::Random()->Calls = 0;
@@ -368,35 +354,8 @@ int32_t RebuiltMapGenerator::CreatePreview(void *unused, uint16_t *out, int32_t 
     }
     Release(buffer);
 
-    return static_cast<int32_t>(_controlfp(saved, kControlMask));
-}
-
-/* 0x1A803180 (stdcall, ret 0xC; returns 1): the DllMain body; the module handle goes to 0x1A809040 for every reason */
-int32_t RebuiltMapGenerator::StoreModuleHandle(void *module, uint32_t reason, void *reserved)
-{
-    (void)reason;
-    (void)reserved;
-    ModuleHandle() = module;
-    return 1;
+    return static_cast<int32_t>(ControlFp(saved, kControlMask));
 }
 
 } // namespace mapgenerator
 } // namespace engine
-
-int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_StoreModuleHandle(void *module, uint32_t reason, void *reserved)
-{
-    int32_t result = engine::mapgenerator::RebuiltMapGenerator::StoreModuleHandle(module, reason, reserved);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_InitRandomMap(engine::mapgenerator::IMapGeneratorHost *host,
-                                                                engine::mapgenerator::RandomMapParams *params)
-{
-    return engine::mapgenerator::RebuiltMapGenerator::InitRandomMap(host, params);
-}
-
-int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_CreatePreview(void *unused, uint16_t *out, int32_t width)
-{
-    return engine::mapgenerator::RebuiltMapGenerator::CreatePreview(unused, out, width);
-}

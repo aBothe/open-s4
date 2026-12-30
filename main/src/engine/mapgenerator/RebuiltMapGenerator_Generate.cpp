@@ -109,14 +109,6 @@ void WalkAndRelease(MapGenPointList &points)
     points.WalkSegments();
 }
 
-typedef unsigned (CC_CDECL *ControlFpFn)(unsigned newValue, unsigned mask);
-
-/* the DLL's _controlfp, through its import slot */
-unsigned ControlFp(unsigned newValue, unsigned mask)
-{
-    return reinterpret_cast<ControlFpFn>(IAT_PTR(0x1A808010))(newValue, mask);
-}
-
 const unsigned kControlMask = 0x30F031F;
 
 } /* namespace */
@@ -140,7 +132,7 @@ int32_t RebuiltMapGenerator::GenerateRandomMap(IMapGeneratorHost *host)
     FinishTerrain();
     ClearStartAreas();
 
-    static_cast<IMapGeneratorHost *>(TerrainPasses::MapObject())->MarkCellsByKindTable(); /* slot 2 */
+    TerrainPasses::MapObject()->MarkCellsByKindTable(); /* slot 2 */
 
     if (Flags44() == 0)
         PlaceObjects(state);
@@ -336,13 +328,13 @@ void RebuiltMapGenerator::ConvertBorderKinds()
     TerrainPasses::ReplaceKindInside(kMarkFirst, KindArg(CellKind::Beach));
 
     /* test al,al: only the low byte of the slot's result */
-    const bool shore = static_cast<uint8_t>(static_cast<IMapGeneratorHost *>(TerrainPasses::MapObject())->ReturnFalse()) != 0;
+    const bool shore = static_cast<uint8_t>(TerrainPasses::MapObject()->ReturnFalse()) != 0;
     TerrainPasses::ReplaceKindInside(kMarkSecond, KindArg(shore ? CellKind::Shore : CellKind::Beach));
 
     TerrainPasses::ConvertEdgeKind(KindArg(CellKind::Rock), KindArg(CellKind::Grass), KindArg(CellKind::GrassStony));
     TerrainPasses::ConvertEdgeKind(KindArg(CellKind::Rock), KindArg(CellKind::GrassStony), KindArg(CellKind::RockDark));
 
-    const bool shore2 = static_cast<uint8_t>(static_cast<IMapGeneratorHost *>(TerrainPasses::MapObject())->ReturnFalse()) != 0;
+    const bool shore2 = static_cast<uint8_t>(TerrainPasses::MapObject()->ReturnFalse()) != 0;
     TerrainPasses::ConvertEdgeKind(KindArg(CellKind::Water7), KindArg(shore2 ? CellKind::Shore : CellKind::Beach), kMarkFirst);
 
     TerrainPasses::ExpandKindRandomly(KindArg(CellKind::Water7), kMarkFirst, KindArg(CellKind::Water1));
@@ -644,8 +636,3 @@ void RebuiltMapGenerator::ReleaseGenerator()
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_GenerateRandomMap(engine::mapgenerator::IMapGeneratorHost *host)
-{
-    return engine::mapgenerator::RebuiltMapGenerator::GenerateRandomMap(host);
-}

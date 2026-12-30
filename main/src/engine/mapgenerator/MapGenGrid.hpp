@@ -28,8 +28,8 @@ public:
      * to *x and *y, and true is returned. False (nothing written) when no such cell exists. */
     bool FloodFindNearest(int32_t *x, int32_t *y, int32_t value, uint8_t onlyNonZero);
 
-    /* the grid the DLL's functions work on: global at 0x1A809070 (read and written through the reference, as the original does) */
-    static MapGenGrid *&Current() { return *reinterpret_cast<MapGenGrid **>(static_cast<uintptr_t>(0x1A809070u)); }
+    /* the grid the DLL's functions work on: was the global at 0x1A809070 (read and written through the reference, as the original does) */
+    static MapGenGrid *&Current() { static MapGenGrid *grid; return grid; }
 
     int32_t Side() const { return side; }
 
@@ -42,17 +42,6 @@ static_assert(offsetof(MapGenGrid, cells) == 0x00, "MapGenGrid::cells");
 static_assert(offsetof(MapGenGrid, side) == 0x04, "MapGenGrid::side");
 static_assert(sizeof(MapGenGrid) == 0x08, "MapGenGrid size");
 
-} /* namespace mapgenerator */
-} /* namespace engine */
-
-namespace engine {
-namespace mapgenerator {
-bool CC_THISCALL MapGenHook_MapGenGrid_FloodFindNearest(MapGenGrid *self, int32_t *x, int32_t *y, int32_t value, uint8_t onlyNonZero);
-MapGenGrid *CC_THISCALL MapGenHook_MapGenGrid_Allocate(MapGenGrid *self, int32_t sideLength);
-void CC_THISCALL MapGenHook_MapGenGrid_Release(MapGenGrid *self);
-int32_t CC_THISCALL MapGenHook_MapGenGrid_CellAt(MapGenGrid *self, int32_t x, int32_t y);
-void CC_THISCALL MapGenHook_MapGenGrid_SetCell(MapGenGrid *self, int32_t x, int32_t y, uint8_t value);
-int32_t CC_THISCALL MapGenHook_MapGenGrid_RawAt(MapGenGrid *self, int32_t index);
 } /* namespace mapgenerator */
 } /* namespace engine */
 

@@ -13,8 +13,21 @@ namespace mapgenerator {
 MapGenDiamondC *MapGenDiamondC::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, WordGrid *grid)
 {
     MapGenDiamondB::Construct(left, top, right, bottom, margin, side, grid);
-    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A8080DCu));
     return this;
+}
+
+/* 0x1A806610 (thiscall, ret 8):
+ *   edx = y * [+0xC] + x (the cell index); cell = cells[idx] (4 bytes);
+ *   if (kind == 0x10 || kind == 7) { kind = 0x10; value += 5 (byte add) }
+ *   then Set (0x1A801D10) on the grid at [+0x20] with x - [+0x24], y - [+0x28], v = 1. */
+void MapGenDiamondC::MarkCell(int32_t x, int32_t y)
+{
+    MapGenCellMap::Cell *cell = &MapGenCellMap::Cells()[y * Side + x];
+    if (cell->Kind == engine::CellKind::Grass || cell->Kind == engine::CellKind::Water7) {
+        cell->Kind = engine::CellKind::Grass;
+        cell->Value = static_cast<uint8_t>(cell->Value + 5);
+    }
+    Grid->Set(x - OriginX, y - OriginY, 1);
 }
 
 /* 0x1A806680 (thiscall, ret 8). Listing: ebx = x, ecx = y; the six neighbour steps use the tables at +0x2C (dx) and +0x44 (dy)
@@ -47,14 +60,3 @@ void MapGenDiamondC::Settle(int32_t x, int32_t y)
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-void CC_THISCALL MapGenHook_MapGenDiamondC_Settle(engine::mapgenerator::MapGenDiamondC *self, int32_t x, int32_t y)
-{
-    self->Settle(x, y);
-}
-
-engine::mapgenerator::MapGenDiamondC *CC_THISCALL MapGenHook_MapGenDiamondC_Construct(engine::mapgenerator::MapGenDiamondC *self,
-    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
-{
-    return self->Construct(left, top, right, bottom, margin, side, grid);
-}

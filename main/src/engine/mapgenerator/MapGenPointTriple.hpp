@@ -46,12 +46,4 @@ static_assert(sizeof(MapGenPointTriple) == 0x18, "MapGenPointTriple size");
 } /* namespace mapgenerator */
 } /* namespace engine */
 
-/* hook thunks (the replacements installed at the original entries) */
-void CC_THISCALL MapGenHook_MapGenPointTriple_SetFirst(engine::mapgenerator::MapGenPointTriple *self, int32_t x, int32_t y);
-void CC_THISCALL MapGenHook_MapGenPointTriple_GetFirst(engine::mapgenerator::MapGenPointTriple *self, int32_t *x, int32_t *y);
-void CC_THISCALL MapGenHook_MapGenPointTriple_GetSecond(engine::mapgenerator::MapGenPointTriple *self, int32_t *x, int32_t *y);
-void CC_THISCALL MapGenHook_MapGenPointTriple_SetSecond(engine::mapgenerator::MapGenPointTriple *self, int32_t x, int32_t y);
-void CC_THISCALL MapGenHook_MapGenPointTriple_SetThird(engine::mapgenerator::MapGenPointTriple *self, int32_t x, int32_t y);
-void CC_THISCALL MapGenHook_MapGenPointTriple_GetThird(engine::mapgenerator::MapGenPointTriple *self, int32_t *x, int32_t *y);
-
 #endif

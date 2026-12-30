@@ -35,8 +35,3 @@ MapGenScanState *MapGenScanState::Construct(int32_t side)
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-engine::mapgenerator::MapGenScanState *CC_THISCALL MapGenHook_MapGenScanState_Construct(engine::mapgenerator::MapGenScanState *self, int32_t side)
-{
-    return self->Construct(side);
-}

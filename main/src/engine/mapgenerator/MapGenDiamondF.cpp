@@ -26,7 +26,6 @@ MapGenDiamondF *MapGenDiamondF::Construct(int32_t left, int32_t top, int32_t rig
 {
     MapGenDiamond::Construct(left, top, right, bottom, paintValue, margin, side, grid);
     Flag = static_cast<uint8_t>(flag);
-    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A8080A4u));
 
     const int32_t width = X1 - X0;
     const int32_t height = Y1 - Y0;
@@ -52,7 +51,7 @@ MapGenDiamondF *MapGenDiamondF::Construct(int32_t left, int32_t top, int32_t rig
  *   if ((int)cell.Kind != PaintValue) cell.Kind = (byte)PaintValue; cell.Value++ (byte) */
 void MapGenDiamondF::Stamp(int32_t x, int32_t y)
 {
-    MarkCell(x, y);
+    MapGenDiamond::MarkCell(x, y);
     MapGenCellMap::Cell *cell = &MapGenCellMap::Cells()[y * Side + x];
     if (static_cast<int32_t>(cell->Kind) != PaintValue)
         cell->Kind = static_cast<engine::CellKind>(PaintValue);
@@ -120,19 +119,3 @@ void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-engine::mapgenerator::MapGenDiamondF *CC_THISCALL MapGenHook_MapGenDiamondF_Construct(engine::mapgenerator::MapGenDiamondF *self,
-    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t flag, int32_t paintValue, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
-{
-    return self->Construct(left, top, right, bottom, flag, paintValue, margin, side, grid);
-}
-
-void CC_THISCALL MapGenHook_MapGenDiamondF_Stamp(engine::mapgenerator::MapGenDiamondF *self, int32_t x, int32_t y)
-{
-    self->Stamp(x, y);
-}
-
-void CC_THISCALL MapGenHook_MapGenDiamondF_ShadeCell(engine::mapgenerator::MapGenDiamondF *self, int32_t x, int32_t y)
-{
-    self->ShadeCell(x, y);
-}

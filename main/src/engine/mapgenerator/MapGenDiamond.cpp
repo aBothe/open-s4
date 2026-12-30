@@ -9,15 +9,6 @@ namespace mapgenerator {
 
 namespace {
 
-typedef void (CC_THISCALL *VoidPairSlot)(void *self, int32_t first, int32_t second);
-
-/* the function stored in slot `index` of the object's own vtable (the first dword of the object) */
-void *VTableSlot(const void *self, unsigned index)
-{
-    void *const *vt = *reinterpret_cast<void *const *const *>(self);
-    return vt[index];
-}
-
 int32_t AbsOf(int32_t value)
 {
     return value < 0 ? -value : value;
@@ -46,7 +37,6 @@ int32_t RandomOffset(int32_t margin)
 MapGenDiamond *MapGenDiamond::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom,
                                         int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid)
 {
-    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A808078u));
     Grid = grid;
     grid->Clear();
     PaintValue = paintValue;
@@ -158,7 +148,7 @@ void MapGenDiamond::DrawEdges()
             goto case3Common;
         y += 1;
         dy -= 1;
-        reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotMarkCell))(this, x, y);
+        MarkCell(x, y);
         goto loopHead;
 
     case3Common: /* listing 0x1A8018EE */
@@ -170,7 +160,7 @@ void MapGenDiamond::DrawEdges()
             goto markOnly;
         x += 1;
         dx -= 1;
-        reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotMarkCell))(this, x, y);
+        MarkCell(x, y);
         goto loopHead;
 
     case3Left: /* listing 0x1A80198C: nx < x */
@@ -180,7 +170,7 @@ void MapGenDiamond::DrawEdges()
             goto markOnly;
         y -= 1;
         dy += 1;
-        reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotMarkCell))(this, x, y);
+        MarkCell(x, y);
         goto loopHead;
 
     case1: /* listing 0x1A8019CE: the x steps only */
@@ -204,7 +194,7 @@ void MapGenDiamond::DrawEdges()
             if (y < Side - 1) {
                 y += 1;
                 dy -= 1;
-                reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotMarkCell))(this, x, y);
+                MarkCell(x, y);
                 goto loopHead;
             }
         }
@@ -221,7 +211,7 @@ void MapGenDiamond::DrawEdges()
         dx -= 1;
         y += 1;
         dy -= 1;
-        reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotMarkCell))(this, x, y);
+        MarkCell(x, y);
         goto loopHead;
 
     case2Common: /* listing 0x1A801988 (the 0x1A801984 entry falls in here with ny reloaded) */
@@ -233,7 +223,7 @@ void MapGenDiamond::DrawEdges()
             goto markOnly;
         y -= 1;
         dy += 1;
-        reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotMarkCell))(this, x, y);
+        MarkCell(x, y);
         goto loopHead;
 
     case2Left: /* listing 0x1A8019AA: nx <= x */
@@ -247,16 +237,16 @@ void MapGenDiamond::DrawEdges()
         dx += 1;
         y -= 1;
         dy += 1;
-        reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotMarkCell))(this, x, y);
+        MarkCell(x, y);
         goto loopHead;
 
     markOnly: /* listing 0x1A8019EE */
-        reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotMarkCell))(this, x, y);
+        MarkCell(x, y);
         goto loopHead;
     }
 
     /* listing 0x1A801A10: Flood (vtable slot 0) from the centre of the rectangle */
-    reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotFlood))(this, midX, midY);
+    Flood(midX, midY);
 }
 
 /* 0x1A801A40 (thiscall, ret 8; 0x814-byte frame). Frame map (ESP after the four pushes, E = entry ESP):
@@ -278,7 +268,7 @@ void MapGenDiamond::Flood(int32_t x, int32_t y)
     int32_t tail = 1;
 
     queue[0] = side * y + x;
-    reinterpret_cast<VoidPairSlot>(VTableSlot(this, 2))(this, x, y);
+    VisitCell(x, y);
 
     do {
         const int32_t cur = queue[head];
@@ -330,46 +320,11 @@ void MapGenDiamond::Flood(int32_t x, int32_t y)
             if (Grid->Get(nx - OriginX, ny - OriginY) == 0) {
                 queue[tail] = cand;
                 tail = (tail + 1) & 0x1FF;
-                reinterpret_cast<VoidPairSlot>(VTableSlot(this, 2))(this, nx, ny);
+                VisitCell(nx, ny);
             }
         }
     } while (head != tail);
 }
 
-/* 0x1A801620 (thiscall, plain ret): mov eax,ecx; mov [eax],0x1A808078; ret. Returns this in eax, as the listing does. */
-MapGenDiamond *MapGenDiamond::SetVTableOnly()
-{
-    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A808078u));
-    return this;
-}
-
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-/* ---- thunks: original calling convention and ret N ---- */
-
-engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_Construct(engine::mapgenerator::MapGenDiamond *self,
-    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t paintValue, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
-{
-    return self->Construct(left, top, right, bottom, paintValue, margin, side, grid);
-}
-
-void CC_THISCALL MapGenHook_MapGenDiamond_MarkCell(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y)
-{
-    self->MarkCell(x, y);
-}
-
-void CC_THISCALL MapGenHook_MapGenDiamond_DrawEdges(engine::mapgenerator::MapGenDiamond *self)
-{
-    self->DrawEdges();
-}
-
-void CC_THISCALL MapGenHook_MapGenDiamond_Flood(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y)
-{
-    self->Flood(x, y);
-}
-
-engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_SetVTableOnly(engine::mapgenerator::MapGenDiamond *self)
-{
-    return self->SetVTableOnly();
-}

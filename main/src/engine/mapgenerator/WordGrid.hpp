@@ -39,11 +39,4 @@ static_assert(sizeof(WordGrid) == 0xC, "WordGrid size");
 } // namespace mapgenerator
 } // namespace engine
 
-/* hook thunks (the replacements installed at the original entries) */
-engine::mapgenerator::WordGrid *CC_THISCALL MapGenHook_WordGrid_Construct(engine::mapgenerator::WordGrid *self, int size);
-void CC_THISCALL MapGenHook_WordGrid_Free(engine::mapgenerator::WordGrid *self);
-uint16_t CC_THISCALL MapGenHook_WordGrid_Get(engine::mapgenerator::WordGrid *self, int x, int y);
-void CC_THISCALL MapGenHook_WordGrid_Set(engine::mapgenerator::WordGrid *self, int x, int y, uint16_t v);
-void CC_THISCALL MapGenHook_WordGrid_Clear(engine::mapgenerator::WordGrid *self);
-
 #endif

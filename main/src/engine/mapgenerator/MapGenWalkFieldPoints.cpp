@@ -132,8 +132,3 @@ void MapGenWalkField::PlaceMirroredPoints()
 
 } // namespace mapgenerator
 } // namespace engine
-
-void CC_THISCALL MapGenHook_MapGenWalkField_PlaceMirroredPoints(engine::mapgenerator::MapGenWalkField *self)
-{
-    self->PlaceMirroredPoints();
-}

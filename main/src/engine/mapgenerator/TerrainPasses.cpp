@@ -4,6 +4,7 @@
  * Listing references are the original addresses in MapGenerator.dll.
  */
 #include "engine/mapgenerator/TerrainPasses.hpp"
+#include "engine/mapgenerator/IMapGeneratorHost.hpp"
 
 namespace {
 
@@ -28,8 +29,7 @@ namespace mapgenerator {
 
 int TerrainPasses::SideFromMapObject()
 {
-    void *obj = MapObject();
-    return ((int(CC_THISCALL *)(void *))VFUNC(obj, 3))(obj);
+    return MapObject()->Side();
 }
 
 unsigned TerrainPasses::NextRandomStep()
@@ -221,39 +221,3 @@ void TerrainPasses::ApplyThresholdFlag(int index)
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-/* ---- the thunks ---- */
-unsigned CC_CDECL MapGenHook_TerrainPasses_GetRandomMapGeneratorInterfaceVersion()
-{
-    return engine::mapgenerator::TerrainPasses::GetRandomMapGeneratorInterfaceVersion();
-}
-
-void CC_CDECL MapGenHook_TerrainPasses_ConvertEdgeKind(unsigned fromKind, unsigned nearKind, unsigned toKind)
-{
-    engine::mapgenerator::TerrainPasses::ConvertEdgeKind(fromKind, nearKind, toKind);
-}
-
-void CC_CDECL MapGenHook_TerrainPasses_ExpandKindRandomly(unsigned fromKind, unsigned nearKind, unsigned toKind)
-{
-    engine::mapgenerator::TerrainPasses::ExpandKindRandomly(fromKind, nearKind, toKind);
-}
-
-void CC_CDECL MapGenHook_TerrainPasses_ReplaceKindInside(unsigned fromKind, unsigned toKind)
-{
-    engine::mapgenerator::TerrainPasses::ReplaceKindInside(fromKind, toKind);
-}
-
-void CC_CDECL MapGenHook_TerrainPasses_TransposeGridsAboveDiagonal()
-{
-    engine::mapgenerator::TerrainPasses::TransposeGridsAboveDiagonal();
-}
-
-void CC_CDECL MapGenHook_TerrainPasses_MirrorGridsAntiDiagonal()
-{
-    engine::mapgenerator::TerrainPasses::MirrorGridsAntiDiagonal();
-}
-
-void CC_CDECL MapGenHook_TerrainPasses_SmoothHeights()
-{
-    engine::mapgenerator::TerrainPasses::SmoothHeights();
-}

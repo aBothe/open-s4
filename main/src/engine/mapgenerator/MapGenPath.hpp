@@ -29,9 +29,9 @@ public:
     static_assert(sizeof(Ext80) == 10, "MapGenPath::Ext80 size");
 
     /* the divisor of the generator's random draw (byte at 0x1A809030) */
-    static uint8_t &Divisor() { return *reinterpret_cast<uint8_t *>(0x1A809030u); }
+    static uint8_t &Divisor() { static uint8_t divisor; return divisor; }
     /* the number of tries of Trace (dword at 0x1A80812C) */
-    static int32_t &TryCount() { return *reinterpret_cast<int32_t *>(0x1A80812Cu); }
+    static int32_t TryCount() { return 91; }
 
     /* 0x1A807080 (thiscall, ret 0x10): walks from (x1, y1) towards (x2, y2): each step is one of the six neighbours chosen by the
      * distances, the cells on the way get their kinds, and Trace is called when the walk is stuck. The this pointer is unused. */
@@ -44,10 +44,6 @@ public:
     static int32_t CountFreeNeighbours(int32_t x, int32_t y, int32_t index);
 
 private:
-    /* the DLL's import slots that the float helpers call through: _ftol (0x1A808004) and _CIpow (0x1A808008) */
-    static void *&FtolSlot();
-    static void *&PowSlot();
-
     /* the generator's random state: one LCG step (the state and the number of draws), returns the new state */
     static uint32_t StepState();
     /* the remainder of the high word of a new state by the divisor (the draw of the walk and the trace) */
@@ -63,15 +59,6 @@ private:
     static void StoreRatio(Ext80 &out, int32_t num, int32_t den);
 };
 
-} /* namespace mapgenerator */
-} /* namespace engine */
-
-/* ---- thunks: the original calling convention and ret N of each entry (used by the hook table) ---- */
-namespace engine {
-namespace mapgenerator {
-void CC_THISCALL MapGenHook_MapGenPath_Walk(void *self, int32_t x1, int32_t y1, int32_t x2, int32_t y2);
-void CC_CDECL MapGenHook_MapGenPath_Trace(int32_t x, int32_t y);
-int32_t CC_CDECL MapGenHook_MapGenPath_CountFreeNeighbours(int32_t x, int32_t y, int32_t index);
 } /* namespace mapgenerator */
 } /* namespace engine */
 

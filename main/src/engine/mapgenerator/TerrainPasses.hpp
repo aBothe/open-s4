@@ -23,6 +23,8 @@
 namespace engine {
 namespace mapgenerator {
 
+class IMapGeneratorHost;
+
 class TerrainPasses {
 public:
     /* one grid cell (4 bytes): the height in byte 0, the kind in byte 1, two more bytes */
@@ -47,12 +49,12 @@ public:
     static_assert(offsetof(RandomState, Calls) == 4, "TerrainPasses::RandomState::Calls");
 
     /* ---- the globals: references, so every use reads the current value as the original does ---- */
-    static int &MapSide() { return *reinterpret_cast<int *>(0x1A809034u); }
-    static void *&MapObject() { return *reinterpret_cast<void **>(0x1A809058u); }
-    static Cell *&PrimaryGrid() { return *reinterpret_cast<Cell **>(0x1A80905Cu); }
-    static Cell *&SecondaryGrid() { return *reinterpret_cast<Cell **>(0x1A809060u); }
-    static uint8_t &HeightThreshold() { return *reinterpret_cast<uint8_t *>(0x1A809020u); }
-    static RandomState *&Random() { return *reinterpret_cast<RandomState **>(0x1A80907Cu); }
+    static int &MapSide() { static int side; return side; }
+    static IMapGeneratorHost *&MapObject() { static IMapGeneratorHost *host; return host; }
+    static Cell *&PrimaryGrid() { static Cell *cells; return cells; }
+    static Cell *&SecondaryGrid() { static Cell *cells; return cells; }
+    static uint8_t &HeightThreshold() { static uint8_t height = 0x6E; return height; }
+    static RandomState *&Random() { static RandomState *state; return state; }
 
     /* the side length the size pass uses: vtable slot 3 of the map object (thiscall, no arguments) */
     static int SideFromMapObject();
@@ -84,14 +86,5 @@ private:
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-/* ---- the thunks: each keeps the calling convention and the ret N of its original entry (used by the hook table) ---- */
-unsigned CC_CDECL MapGenHook_TerrainPasses_GetRandomMapGeneratorInterfaceVersion();
-void CC_CDECL MapGenHook_TerrainPasses_ConvertEdgeKind(unsigned fromKind, unsigned nearKind, unsigned toKind);
-void CC_CDECL MapGenHook_TerrainPasses_ExpandKindRandomly(unsigned fromKind, unsigned nearKind, unsigned toKind);
-void CC_CDECL MapGenHook_TerrainPasses_ReplaceKindInside(unsigned fromKind, unsigned toKind);
-void CC_CDECL MapGenHook_TerrainPasses_TransposeGridsAboveDiagonal();
-void CC_CDECL MapGenHook_TerrainPasses_MirrorGridsAntiDiagonal();
-void CC_CDECL MapGenHook_TerrainPasses_SmoothHeights();
 
 #endif

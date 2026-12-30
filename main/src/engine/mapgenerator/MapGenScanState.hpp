@@ -47,7 +47,4 @@ static_assert(sizeof(MapGenScanState) == 0x54, "MapGenScanState size");
 } /* namespace mapgenerator */
 } /* namespace engine */
 
-/* hook thunk (the replacement installed at 0x1A801D70) */
-engine::mapgenerator::MapGenScanState *CC_THISCALL MapGenHook_MapGenScanState_Construct(engine::mapgenerator::MapGenScanState *self, int32_t side);
-
 #endif

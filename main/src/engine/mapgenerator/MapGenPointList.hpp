@@ -30,7 +30,7 @@ public:
      * Returns the index of the first newly reached cell whose terrain kind byte is 0, or -1 when there is none. */
     static int32_t FindClearCell(int32_t x, int32_t y);
     /* the float scale of the coordinate conversion: global at 0x1A809050 (a float, set at run time) */
-    static float &Scale() { return *reinterpret_cast<float *>(static_cast<uintptr_t>(0x1A809050u)); }
+    static float &Scale() { static float scale; return scale; }
 
     int32_t count; /* +0x00 */
     int32_t *xs;   /* +0x04 */
@@ -41,16 +41,6 @@ static_assert(offsetof(MapGenPointList, count) == 0x00, "MapGenPointList::count"
 static_assert(offsetof(MapGenPointList, xs) == 0x04, "MapGenPointList::xs");
 static_assert(offsetof(MapGenPointList, ys) == 0x08, "MapGenPointList::ys");
 
-} /* namespace mapgenerator */
-} /* namespace engine */
-
-namespace engine {
-namespace mapgenerator {
-void CC_THISCALL MapGenHook_MapGenPointList_ReleaseArrays(MapGenPointList *self);
-void CC_THISCALL MapGenHook_MapGenPointList_WalkSegments(MapGenPointList *self);
-MapGenPointList *CC_THISCALL MapGenHook_MapGenPointList_InitPair(MapGenPointList *self, int32_t x, int32_t y);
-MapGenPointList *CC_THISCALL MapGenHook_MapGenPointList_InitPath(MapGenPointList *self, int32_t x, int32_t y, int32_t n);
-int32_t CC_STDCALL MapGenHook_MapGenPointList_FindClearCell(int32_t x, int32_t y);
 } /* namespace mapgenerator */
 } /* namespace engine */
 

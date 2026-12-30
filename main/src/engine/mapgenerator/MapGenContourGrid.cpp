@@ -323,12 +323,3 @@ void MapGenContourGrid::Trace()
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-namespace engine {
-namespace mapgenerator {
-void CC_THISCALL MapGenHook_MapGenContourGrid_Trace(MapGenContourGrid *self)
-{
-    self->Trace();
-}
-} /* namespace mapgenerator */
-} /* namespace engine */

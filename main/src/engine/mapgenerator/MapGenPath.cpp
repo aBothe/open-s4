@@ -22,11 +22,6 @@ const float kHalf = 0.5f;     /* 0x1A80808C */
 namespace engine {
 namespace mapgenerator {
 
-/* ---- the DLL's import slots (the thunks jump through them): _ftol and _CIpow ---- */
-
-void *&MapGenPath::FtolSlot() { return *reinterpret_cast<void **>(0x1A808004u); }
-void *&MapGenPath::PowSlot() { return *reinterpret_cast<void **>(0x1A808008u); }
-
 /* ---- random ---- */
 
 /* the draw of the generator state at 0x1A80907C (the first draw of 0x1A8071A8 and the state step of 0x1A807251):
@@ -63,7 +58,7 @@ int32_t MapGenPath::SquaredDistance(int32_t first, int32_t second)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [pow] "m"(PowSlot()), [ftol] "m"(FtolSlot())
+                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [pow] "m"(s4r_slot_crt_cipow), [ftol] "m"(s4r_slot_crt_ftol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -84,8 +79,8 @@ int32_t MapGenPath::QuarterDistance(int32_t first, int32_t second)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [quarter] "m"(kQuarter), [pow] "m"(PowSlot()),
-                       [ftol] "m"(FtolSlot())
+                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [quarter] "m"(kQuarter), [pow] "m"(s4r_slot_crt_cipow),
+                       [ftol] "m"(s4r_slot_crt_ftol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -104,7 +99,7 @@ int32_t MapGenPath::RoundCoordinate(const Ext80 &slope, int32_t base, int32_t k)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [k] "m"(k), [base] "m"(base), [slope] "r"(slope.Bytes), [half] "m"(kHalf), [ftol] "m"(FtolSlot())
+                     : [k] "m"(k), [base] "m"(base), [slope] "r"(slope.Bytes), [half] "m"(kHalf), [ftol] "m"(s4r_slot_crt_ftol)
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -386,21 +381,6 @@ void MapGenPath::Trace(int32_t x, int32_t y)
             xPrev = roundedX;
         }
     }
-}
-
-/* ---- thunks: the original calling convention and ret N ---- */
-
-void CC_THISCALL MapGenHook_MapGenPath_Walk(void *self, int32_t x1, int32_t y1, int32_t x2, int32_t y2)
-{
-    (void)self;
-    MapGenPath::Walk(x1, y1, x2, y2);
-}
-
-void CC_CDECL MapGenHook_MapGenPath_Trace(int32_t x, int32_t y) { MapGenPath::Trace(x, y); }
-
-int32_t CC_CDECL MapGenHook_MapGenPath_CountFreeNeighbours(int32_t x, int32_t y, int32_t index)
-{
-    return MapGenPath::CountFreeNeighbours(x, y, index);
 }
 
 } /* namespace mapgenerator */

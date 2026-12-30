@@ -2,13 +2,14 @@
  * MapGenLcg.cpp - the generator step and the branch picker of MapGenerator.dll (0x1A801B90).
  */
 #include "engine/mapgenerator/MapGenLcg.hpp"
+#include "engine/mapgenerator/TerrainPasses.hpp"
 
 namespace engine {
 namespace mapgenerator {
 
 MapGenLcg *MapGenLcg::Current()
 {
-    return *reinterpret_cast<MapGenLcg **>(static_cast<uintptr_t>(0x1A80907Cu));
+    return reinterpret_cast<MapGenLcg *>(TerrainPasses::Random());
 }
 
 uint32_t MapGenLcg::Next()
@@ -71,8 +72,3 @@ int32_t MapGenLcg::PickBranch(int32_t a, int32_t b)
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-int32_t CC_STDCALL MapGenHook_MapGenLcg_PickBranch(int32_t a, int32_t b)
-{
-    return engine::mapgenerator::MapGenLcg::PickBranch(a, b);
-}
