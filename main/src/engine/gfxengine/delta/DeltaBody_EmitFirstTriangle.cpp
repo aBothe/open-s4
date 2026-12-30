@@ -23,6 +23,7 @@
  */
 #include <string.h>
 
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -153,10 +154,10 @@ emitFirstTriangle:
     if (eax == edx)
         goto writeTextureCoords;                                    /* je 0x18c26731 */
     /* 0x18C263CB..0x18C26419: the hardware path (jg after test: the landscape hardware bit) or the software triangles */
-    eax = (int32_t)Rd32((uint32_t)edi);                    /* mov eax,[edi] runs before the jg */
+    eax = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;                    /* mov eax,[edi] runs before the jg */
     if (GraphicsFlagsByte() & 1)
         goto flushHardware;                                    /* test byte [0x18c38fcc],1; jg 0x18c26641 */
-    eax = (int32_t)Rd32((uint32_t)edi);                    /* mov eax,[edi]: the vertex buffer */
+    eax = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;                    /* mov eax,[edi]: the vertex buffer */
     S[6] = (uint32_t)eax;                                  /* mov [esp+0x18],eax */
     if ((uint32_t)eax >= (uint32_t)esi)
         goto batchFlushed;                                    /* cmp eax,esi; jae 0x18c266ec */
@@ -213,10 +214,10 @@ secondCopy:
     if (eax == edx)
         goto writeTextureCoords;                                    /* je 0x18c26731 */
     /* 0x18C26504..0x18C26515: the same choice of path as at 0x18C263CB */
-    eax = (int32_t)Rd32((uint32_t)edi);                    /* mov eax,[edi] runs before the jg */
+    eax = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;                    /* mov eax,[edi] runs before the jg */
     if (GraphicsFlagsByte() & 1)
         goto copy2FlushHardware;                                    /* test; jg 0x18c2654f (the flag is read after the mov below) */
-    eax = (int32_t)Rd32((uint32_t)edi);                    /* mov eax,[edi] */
+    eax = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;                    /* mov eax,[edi] */
     S[6] = (uint32_t)eax;                                  /* mov [esp+0x18],eax */
     if ((uint32_t)eax >= (uint32_t)esi)
         goto copy2BatchFlushed;                                    /* cmp eax,esi; jae 0x18c265fa */
@@ -257,8 +258,8 @@ copy2AddOriginLoop:
 
 copy2SubmitHardware:
     /* 0x18C265C2..0x18C265F5: DrawPrimitive of the batch from [edi] to the vertex end */
-    ecx = (int32_t)Rd32((uint32_t)edi);                    /* mov ecx,[edi] */
-    eax = (int32_t)Rd32((uint32_t)edi + 0x14u);            /* mov eax,[edi+0x14] */
+    ecx = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;   /* mov ecx,[edi] */
+    eax = (int32_t)static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GfxDevice::FromWord((uint32_t)edi)->landscapeRenderer));            /* mov eax,[edi+0x14] */
     esi = landscape::Sub32(esi, ecx);                      /* sub esi,ecx */
     /* push 0; mov edx,[eax]; sar esi,5; push esi; push ecx; push 0x1c4; push 4; push eax; call [edx+0x64] */
     edx = (int32_t)Rd32((uint32_t)eax);                    /* mov edx,[eax] (the device's vtable) */
@@ -279,7 +280,7 @@ copy2SoftwareDrawn:
 copy2BatchFlushed:
     /* 0x18C265FA..0x18C26615: the batch's vertex end and slot are stored; the hardware bit picks the next block */
     edx = landscape::SetLow8(edx, GraphicsFlagsByte());    /* mov dl,[0x18c38fcc] */
-    esi = (int32_t)Rd32((uint32_t)edi);                    /* mov esi,[edi] */
+    esi = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;                    /* mov esi,[edi] */
     eax = (int32_t)S[5];                                   /* mov eax,[esp+0x14] */
     landscape::VertexEnd() = (uint32_t)esi;                /* mov [0x18ca11d8],esi */
     landscape::TextureSlot() = eax;                        /* mov [0x18ca11cc],eax (after test dl,1; flags kept) */
@@ -317,8 +318,8 @@ addOriginLoop:
 
 submitHardware:
     /* 0x18C266B4..0x18C266E7: DrawPrimitive of the batch from [edi] to the vertex end */
-    ecx = (int32_t)Rd32((uint32_t)edi);                    /* mov ecx,[edi] */
-    eax = (int32_t)Rd32((uint32_t)edi + 0x14u);            /* mov eax,[edi+0x14] */
+    ecx = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;   /* mov ecx,[edi] */
+    eax = (int32_t)static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GfxDevice::FromWord((uint32_t)edi)->landscapeRenderer));            /* mov eax,[edi+0x14] */
     esi = landscape::Sub32(esi, ecx);                      /* sub esi,ecx */
     edx = (int32_t)Rd32((uint32_t)eax);                    /* mov edx,[eax] */
     esi = esi >> 5;                                        /* sar esi,5 */
@@ -337,7 +338,7 @@ softwareDrawn:
 batchFlushed:
     /* 0x18C266EC..0x18C2670B: the vertex end and the slot again; the hardware bit picks the bind of the texture */
     edx = landscape::SetLow8(edx, GraphicsFlagsByte());   /* mov dl,[0x18c38fcc] */
-    esi = (int32_t)Rd32((uint32_t)edi);                    /* mov esi,[edi] */
+    esi = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;                    /* mov esi,[edi] */
     eax = (int32_t)S[5];                                   /* mov eax,[esp+0x14] */
     landscape::VertexEnd() = (uint32_t)esi;                /* mov [0x18ca11d8],esi */
     landscape::TextureSlot() = eax;                        /* mov [0x18ca11cc],eax */
@@ -347,15 +348,11 @@ batchFlushed:
 setDeviceTexture:
     /* 0x18C2670C..0x18C26730: the texture wrapper of the slot (device+0x48) is bound: slot 0x44 gives the surface, which the
      * renderer takes as its texture (the original: SetTexture of the device) */
-    ecx = (int32_t)Rd32((uint32_t)edi + (uint32_t)eax * 4u + 0x48u);  /* mov ecx,[edi+eax*4+0x48] */
+    ecx = (int32_t)static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GfxDevice::FromWord((uint32_t)edi)->landscapeTextures[eax]));  /* mov ecx,[edi+eax*4+0x48] */
     {
-        /* call [wrapper vtable+0x44]: thiscall, ecx = the wrapper, no arguments; the wrapped surface */
-        const uint32_t wrapper = (uint32_t)ecx;
-        typedef void *(CC_THISCALL *WrapperGetFn)(void *self);
-        const uint32_t slot44 = Rd32(Rd32(wrapper) + 0x44u);
-        void *surface = reinterpret_cast<WrapperGetFn>(static_cast<uintptr_t>(slot44))(
-            reinterpret_cast<void *>(static_cast<uintptr_t>(wrapper)));
-        reinterpret_cast<opengl::TriangleRenderer *>(static_cast<uintptr_t>(Rd32((uint32_t)edi + 0x14u)))
+        /* call [wrapper vtable+0x44]: GfxSurface::Inner, the wrapped surface */
+        void *surface = reinterpret_cast<GfxSurface *>(static_cast<uintptr_t>(static_cast<uint32_t>(ecx)))->Inner();
+        reinterpret_cast<opengl::TriangleRenderer *>(static_cast<uintptr_t>(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GfxDevice::FromWord((uint32_t)edi)->landscapeRenderer))))
             ->SetTexture(surface);
     }
     esi = (int32_t)landscape::VertexEnd();         /* mov esi,[0x18ca11d8] */

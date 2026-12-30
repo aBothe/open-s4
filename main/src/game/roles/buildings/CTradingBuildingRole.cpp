@@ -462,7 +462,7 @@ namespace {
 uint8_t s_iconNodePoolGuard;
 inline uint8_t &IconNodePoolGuardByte() { return s_iconNodePoolGuard; }
 /* the pair table of the trade piles (the ids and values of slot 10 and 15) at 0x794674 */
-inline uint8_t *TradePairTable() { return reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x14u)); }
+inline ::game::info::SlotValuePair *TradePairTable() { return ::game::info::CPortInfo::Instance().pairs; }
 
 /* the pool of the icon nodes (0xA34540) for slot 12 and slot 3: the guard is bit 0 of the byte at 0xA340FD (the walk of
  * TSparseMapU8 uses 0xA340FC, so the two pools are not initialised by each other). The first free runs the pool init 0x4036E0
@@ -558,15 +558,15 @@ void CTradingBuildingRole::Slot6(game::simulation::CBuilding *building)
     const int32_t cell = static_cast<int32_t>(building->CellIndex());
     for (int j = 0; j < fp->tradePileCount; ++j) {
         /* the record j: the offsets of the cell (+0x3C, +0x3D) and its fields at +0x3F, +0x40, +0x41, +0x44 and +0x48 */
-        const uint8_t *const rec = reinterpret_cast<const uint8_t *>(fp) + 0x3C + 16 * j;
-        const int32_t x = cell % width + static_cast<int8_t>(rec[0]);
-        const int32_t y = cell / width + static_cast<int8_t>(rec[1]);
+        const ::game::buildings::BuildingPileRecord &rec = fp->Pile(j);
+        const int32_t x = cell % width + rec.xOffset;
+        const int32_t y = cell / width + rec.yOffset;
 
         /* 0x41B1D0 (the pile manager; thiscall, nine stack arguments): the pile kind 0 and the amount 0 */
-        const int pileIndex = game::simulation::CPileManager::Instance()->Create(x, y, 0, 0, static_cast<unsigned>(static_cast<int8_t>(rec[3])), static_cast<uint8_t>(rec[4]), static_cast<uint8_t>(rec[5]), static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 8)), static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 12)));
+        const int pileIndex = game::simulation::CPileManager::Instance()->Create(x, y, 0, 0, static_cast<unsigned>(static_cast<int8_t>(rec.type)), rec.appearance, rec.patch, static_cast<uint16_t>(static_cast<uint32_t>(rec.xPixelOffset)), static_cast<uint16_t>(static_cast<uint32_t>(rec.yPixelOffset)));
         game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileIndex];
         GivePileToOwner(pile, building->id);
-        if (rec[5] == 1) {
+        if (rec.patch == 1) {
             pile->RemoveFlag(game::simulation::ObjectFlags::Visible);
         }
         InsertOneWord(&pileIdsAlloc, pileEnd, pileIndex);
@@ -2968,14 +2968,14 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
     }
 
     /* the trade piles (the ids at +0x264 to +0x268): slot 10 of a pile is the test; both values are kept in the pairs */
-    uint8_t *const pairs = TradePairTable();
+    ::game::info::SlotValuePair *const pairs = TradePairTable();
     for (uint32_t i = 0; pileIds != nullptr && i < TradingListCount(pileIds, pileEnd); ++i) {
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileIds[i]];
         game::simulation::CPile *const trade = static_cast<game::simulation::CPile *>(pile);
         if (trade->GetAmountByte() == 0)
             continue;
-        pairs[2 * i + 1] = static_cast<uint8_t>(trade->GetAmountByte());
-        pairs[2 * i] = static_cast<uint8_t>(trade->GetPileKind());
+        pairs[i].slot10 = static_cast<uint8_t>(trade->GetAmountByte());
+        pairs[i].slot15 = static_cast<uint8_t>(trade->GetPileKind());
     }
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794660; wParam 0 */

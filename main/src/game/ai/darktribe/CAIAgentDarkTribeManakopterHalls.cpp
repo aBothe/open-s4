@@ -70,9 +70,9 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t budget)
         return 0;
     uint32_t timeValue = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t q = timeValue / AI_DT_HALLS_TIME_DIVISOR;
-    uint8_t *record = AIPlayerRecord(p);
+    const CAIPlayerSettings &record = AIPlayerSettings(p);
     int32_t diff = static_cast<int32_t>(q) - static_cast<int32_t>(this->stamp);
-    if (diff <= *reinterpret_cast<int32_t *>(record + 0x50))
+    if (diff <= record.darkTribeManakopterDelay)
         return 0;
     void *role = static_cast<game::simulation::CBuilding *>(building)->role;
     if (!static_cast<game::roles::buildings::CManakopterHallRole *>(role)->CheckBuilding(static_cast<game::simulation::ObjectBase *>(building))) {
@@ -80,7 +80,7 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t budget)
         return 0;
     }
     this->stamp = q;
-    uint32_t p50 = *reinterpret_cast<uint32_t *>(record + 0x50);
+    uint32_t p50 = static_cast<uint32_t>(record.darkTribeManakopterDelay);
     return (p50 * 7u) << 13;
 }
 

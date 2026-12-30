@@ -8,6 +8,10 @@
 #include "msvc6.h"
 #include "engine/guiengine/GuiEngineConstants.hpp"
 
+namespace resources {
+class CGfxManager;
+}
+
 namespace engine::guiengine {
 
 struct GuiControl;
@@ -25,7 +29,7 @@ inline GuiDialogCallback DialogProcTable[kDialogCount]; /* 0x18811588: indexed b
 inline GuiStatusCallback StatusCallback;        /* 0x18811BD0: null when none is set */
 inline uint8_t *GuiSetBase;                     /* 0x18811B08: the dialog set (the object the exports work on) */
 inline void *GuiHandle;                         /* 0x18811BC8: the gfx engine that owns the surfaces; non-null before any lookup */
-inline void *GuiOwner;                          /* 0x18811BCC: the owner object; non-null before any lookup */
+inline resources::CGfxManager *GuiOwner;         /* 0x18811BCC: the owner object; non-null before any lookup */
 inline uint8_t RedrawFlag;                      /* 0x18811BC4: set to 1 by every change that needs a redraw */
 inline uint8_t EventInputFlag;                  /* 0x18811B28: stored as !enable by EnableEventInput */
 inline int32_t FontVariantFlag;                 /* 0x18811BD4: set to 1 by Init for font kind 12 only (guess) */

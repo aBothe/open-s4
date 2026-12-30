@@ -22,24 +22,27 @@
 #include "s4.h"
 #include "msvc6_vector.h"
 #include "game/tasks/KeyPairList.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
 
 namespace {
 
-struct KeyPair
+using game::roles::buildings::CTradingBuildingRole;
+/* a record is {id = the key, kind = the value, flag8} */
+using KeyPair = CTradingBuildingRole::Entry2A0;
+
+CTradingBuildingRole &Trading(void *self)
 {
-    uint32_t key;
-    uint32_t value;
-    uint32_t extra;
-};
+    return *static_cast<CTradingBuildingRole *>(self);
+}
 
 KeyPair *Begin(void *self)
 {
-    return *reinterpret_cast<KeyPair **>(static_cast<uint8_t *>(self) + 0x2A0);
+    return Trading(self).entries2A0;
 }
 
 KeyPair *End(void *self)
 {
-    return *reinterpret_cast<KeyPair **>(static_cast<uint8_t *>(self) + 0x2A4);
+    return Trading(self).entries2A4;
 }
 
 }
@@ -55,7 +58,7 @@ bool KeyPairContains(void *self, unsigned key, unsigned value)
     KeyPair *end = End(self);
     for (KeyPair *p = begin; p != end; ++p)
     {
-        if (p->key == key && p->value == value)
+        if (static_cast<uint32_t>(p->id) == key && static_cast<uint32_t>(p->kind) == value)
             return true;
     }
     return false;
@@ -73,7 +76,7 @@ bool KeyPairRemove(void *self, unsigned key, unsigned value)
     KeyPair *target = begin;
     for (KeyPair *p = begin; p != end; ++p)
     {
-        if (p->key == key)
+        if (static_cast<uint32_t>(p->id) == key)
         {
             target = p;
             break;
@@ -81,7 +84,7 @@ bool KeyPairRemove(void *self, unsigned key, unsigned value)
     }
     KeyPair *last = end - 1;
     *target = *last;
-    *reinterpret_cast<KeyPair **>(static_cast<uint8_t *>(self) + 0x2A4) = last;
+    Trading(self).entries2A4 = last;
     return true;
 }
 
@@ -94,8 +97,9 @@ bool KeyPairAdd(void *self, unsigned key, unsigned value, unsigned flag)
     if (KeyPairContains(self, key, value))
         return false;
 
-    auto *vec = reinterpret_cast<msvc6::Vector<KeyPair> *>(static_cast<uint8_t *>(self) + 0x29C);
-    KeyPair rec{key, value, flag & 0xFF};
+    /* the role's entry vector starts at its allocator byte */
+    auto *vec = reinterpret_cast<msvc6::Vector<KeyPair> *>(&Trading(self).entriesAlloc);
+    KeyPair rec{static_cast<int32_t>(key), static_cast<int32_t>(value), static_cast<uint8_t>(flag), {}};
     vec->PushBack(rec);
     return true;
 }
@@ -108,10 +112,10 @@ void RemoveKindPair(void *self, uint32_t id, uint32_t kind)
         return;
     KeyPairRemove(self, id, kind);
     if (kind == 2) {
-        uint8_t *o = static_cast<uint8_t *>(self);
-        *reinterpret_cast<uint32_t *>(o + 0x284) = 0;
-        *(o + 0x288) = 0;
-        *reinterpret_cast<uint32_t *>(o + 0x28C) = 0;
+        CTradingBuildingRole &role = Trading(self);
+        role.donkeyTargetId = 0;
+        role.hasDonkeyTarget = 0;
+        role.secondDonkeyTargetId = 0;
     }
 }
 

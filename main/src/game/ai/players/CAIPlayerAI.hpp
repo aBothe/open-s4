@@ -40,8 +40,14 @@ public:
     static uintptr_t PoolBase() { return reinterpret_cast<uintptr_t>(Pool().nodes); }
     static uintptr_t PoolAddress(int32_t index) { return PoolBase() + static_cast<uintptr_t>(index) * kPoolStride; }
     static void *PoolObject(int32_t index) { return reinterpret_cast<void *>(PoolAddress(index)); }
-    static int32_t &PoolPrev(int32_t index) { return *reinterpret_cast<int32_t *>(PoolAddress(index)); }
-    static int32_t &PoolNext(int32_t index) { return *reinterpret_cast<int32_t *>(PoolAddress(index) + 4u); }
+    /* the two link dwords at the start of a node */
+    struct PoolLinks {
+        int32_t previous;   /* +0x00 */
+        int32_t next;       /* +0x04 */
+    };
+    static_assert(sizeof(PoolLinks) == 8, "CAIPlayerAI::PoolLinks size");
+    static int32_t &PoolPrev(int32_t index) { return static_cast<PoolLinks *>(PoolObject(index))->previous; }
+    static int32_t &PoolNext(int32_t index) { return static_cast<PoolLinks *>(PoolObject(index))->next; }
     /* 0x50C4C0 (cdecl, no arguments; ret 0): InitPool (the name is a guess). Builds the free list of the nodes (692 bytes each, from
      * 0x7D9074; the head at 0x7D9070 is 0): node 0 has field a -1 and next 1; nodes 1 to 7 have a = n - 1 and next = n + 1 (+0 and +4);
      * node 8, the last one, has a = 7 (0x7DA614) and next = -1 (0x7DA618). */

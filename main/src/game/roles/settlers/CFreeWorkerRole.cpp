@@ -171,7 +171,7 @@ void CFreeWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, game::r
     }
 
     if (ev->type == 1) {
-        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[ev->objectId];
         targetId = target->id;
         if (!CheckGoal(settler))
@@ -182,7 +182,7 @@ void CFreeWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, game::r
     }
 
     if (ev->type == 5) {
-        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
         if (!CheckGoal(settler))
             return;
         SetTarget(settler, static_cast<int>(ev->flags));
@@ -193,7 +193,7 @@ void CFreeWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, game::r
     }
 
     if (ev->type == 6) {
-        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
         if (!CheckGoal(settler))
             return;
         word2E = static_cast<uint16_t>(ev->entity);
@@ -232,10 +232,10 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
         /* the goal table record of the settler (the pointer at 0x72E154 + 44 * n, n = the entry of the kind and type) holds the
            signed x and y offsets of the deco object at +0xD and +0xE */
         const game::RaceKind kind = settler->Race();
-        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
-        uint8_t *record = *reinterpret_cast<uint8_t **>(entry + 0xC);
-        const int xOffset = static_cast<int8_t>(record[0xD]);
-        const int yOffset = static_cast<int8_t>(record[0xE]);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
+        const game::roles::SettlerSearchEntry *record = entry->Record();
+        const int xOffset = record[1].offsetX;
+        const int yOffset = record[1].offsetY;
         const int x = targetPos.X() - xOffset;
         const int y = targetPos.Y() - yOffset;
         game::simulation::CDecoObjects::Instance().ClearKindCells(x, y, static_cast<uint32_t>(word2E), 0u);
@@ -488,10 +488,10 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
             LogNotRegistered("LogicUpdateJob - Plant - not registered settler ", settler);
             return;
         }
-        uint8_t *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
-        uint8_t *record = *reinterpret_cast<uint8_t **>(entry + 0xC);
-        const int x = settler->pos.X() - static_cast<int8_t>(record[0xD]);
-        const int y = settler->pos.Y() - static_cast<int8_t>(record[0xE]);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
+        const game::roles::SettlerSearchEntry *record = entry->Record();
+        const int x = settler->pos.X() - record[1].offsetX;
+        const int y = settler->pos.Y() - record[1].offsetY;
         game::simulation::CDecoObjects::Instance().RemoveAt(x, y, static_cast<uint32_t>(word2E), 0, 0);
         word2E = 0;
         ReleaseStep(settler);
@@ -646,7 +646,7 @@ void ScanRingHeading(game::simulation::ObjectBase *settler)
 void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
-    mover.lastStepTick = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x20);
+    mover.lastStepTick = static_cast<uint32_t>(game::CGameType::Running().tick);
     SetCursor(settler, mover.task->record);
 
     const int st = static_cast<int>(static_cast<int8_t>(state));
@@ -766,7 +766,7 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
         const game::RaceKind race = settler->Race();
         S4R_Trace(FREE_WORKER_TEXT_ENTITY_DIFFERS, static_cast<unsigned>(settler->type), static_cast<unsigned>(race),
                   static_cast<unsigned>(word22Value));
-        uint8_t *entry = game::roles::GoalTable::Entry(race, settler->type);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(race, settler->type);
         SetTarget(settler, ObjectPoint48(game::simulation::CObjectList::Instance()[targetId]));
         /* the word is pushed first, as the second argument of the goal slot; the lookup 0x4742F0 pops only its own two */
         game::roles::GoalTable::Send(settler, race, game::roles::GoalTable::Word(entry, 0));

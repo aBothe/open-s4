@@ -88,11 +88,11 @@ public:
         return this->CDonkeyRole::Slot33(flag);
     } /* 33 */
 
-    static uint32_t &SnapshotSize() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x4u)); } /* the size record of the snapshot (0x18) */
-    static uint32_t &SnapshotField50() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x8u)); } /* snapshot of this +0x50 (see the comment at the use) */
-    static uint32_t &SnapshotFirst54() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0xCu)); } /* snapshot of entries[0].first (this +0x54) */
-    static uint32_t &SnapshotField5C() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x14u)); } /* snapshot of entries[0].field08 (this +0x5C) */
-    static uint32_t &SnapshotSecond60() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x18u)); } /* snapshot of entries[1].first (this +0x60) */
+    static uint32_t &SnapshotSize() { return ::game::info::CVehicleLoadInfo::Instance().firstDword; } /* the size record of the snapshot (0x18) */
+    static uint32_t &SnapshotField50() { return ::game::info::CVehicleLoadInfo::Instance().snapshotField50; } /* snapshot of this +0x50 (see the comment at the use) */
+    static uint32_t &SnapshotFirst54() { return ::game::info::CVehicleLoadInfo::Instance().snapshotFirst54; } /* snapshot of entries[0].first (this +0x54) */
+    static uint32_t &SnapshotField5C() { return ::game::info::CVehicleLoadInfo::Instance().snapshotField5C; } /* snapshot of entries[0].field08 (this +0x5C) */
+    static uint32_t &SnapshotSecond60() { return ::game::info::CVehicleLoadInfo::Instance().snapshotSecond60; } /* snapshot of entries[1].first (this +0x60) */
     static int &StoredValue() { return ::game::persistence::PersistentClassIds::donkeyRole; }
     /* 0x448050 (thiscall, no arguments; ret 0; returns this): the factory's constructor. The ISettlerRole constructor
        0x4586C0, then the vtable 0x5C6D18 and the fields zeroed. */

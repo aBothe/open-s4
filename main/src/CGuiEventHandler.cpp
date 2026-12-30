@@ -13,6 +13,7 @@
  * [esp+0x140], once before and once after its fourth register push. The EH frame only tracks the event objects, which have
  * no destructor, and is not reproduced.
  */
+#include "game/states/CStateGame.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "CMenuItemList.hpp"
@@ -80,7 +81,7 @@ int32_t CGuiEventHandler::ReturnZero()
 namespace {
 
 /* the word at +0x12C of the object at 0xA32A04: picks one of two menu dialog sets (meaning not known) */
-int32_t MenuSetWord() { return *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(&game::CGameClock::Instance()) + 0x12C); }
+int32_t MenuSetWord() { return ::game::states::game::CStateGame::Current()->Options()->extendedTooltip; }
 
 engine::IGuiEngine &Gui() { return *engine::IGuiEngine::Current(); }
 

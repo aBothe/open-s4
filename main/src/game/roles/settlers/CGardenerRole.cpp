@@ -351,7 +351,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
            local player; the target gets its slot 41; the settler's flags lose 0x2200; the object manager at 0x62C8DC gets its
            slot 7 with the settler's id; the manager gets 0x12, with the role's targetId read at that point. Otherwise the
            settler's flags gain 0x2000 and its own goal goes out. */
-        uint8_t *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[ev->objectId];
         const int answer = static_cast<int>(static_cast<game::simulation::CVehicle *>(target)->VirtualSlot35(
             1, static_cast<unsigned>(settler->id)));

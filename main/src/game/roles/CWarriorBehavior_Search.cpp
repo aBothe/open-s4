@@ -127,7 +127,7 @@ bool CWarriorBehavior::KeepsTargetOrPatient(ObjectBase *settler, uint32_t target
 int32_t CWarriorBehavior::FindNearTarget(ObjectBase *settler)
 {
     const uint32_t cell = settler->CellIndex();
-    const Record *const rec = reinterpret_cast<const Record *>(record);
+    const Record *const rec = record;
     const uint32_t recordMask = rec->refusedClasses;
     const uint32_t enemies = game::ai::AIMaskTables::SearchMasks()[settler->Player()];
     const int *const ring = game::movement::WalkTables::RingOffsets();
@@ -170,7 +170,7 @@ int32_t CWarriorBehavior::FindNearTarget(ObjectBase *settler)
    4 or more ends it 200 cells further on. -1 for none or without a minimum distance. */
 int32_t CWarriorBehavior::FindRangedTarget(ObjectBase *settler)
 {
-    const Record *const rec = reinterpret_cast<const Record *>(record);
+    const Record *const rec = record;
     const int32_t minRange = rec->level1C;
     if (minRange <= 0)
         return -1;
@@ -215,7 +215,7 @@ int32_t CWarriorBehavior::FindRangedOrFlyingTarget(ObjectBase *settler)
     const int32_t ranged = FindRangedTarget(settler);
     const int32_t x = settler->pos.X();
     const int32_t y = settler->pos.Y();
-    const Record *const rec = reinterpret_cast<const Record *>(record);
+    const Record *const rec = record;
     int32_t bestDistance = rec->range20;
     int32_t flying = -1;
     const uint32_t ownBit = PlayerBit(settler);
@@ -292,7 +292,7 @@ int32_t CWarriorBehavior::FindAdjacentBuilding(ObjectBase *settler)
    of the ring of the far range: the first accepted enemy, 0 for none. */
 int32_t CWarriorBehavior::FindFarTarget(ObjectBase *settler, uint32_t *outPos)
 {
-    const Record *const rec = reinterpret_cast<const Record *>(record);
+    const Record *const rec = record;
     const int32_t end = DiscCellCount(rec->farRange);
     const int32_t baseX = settler->pos.X();
     const int32_t baseY = settler->pos.Y();
@@ -323,7 +323,7 @@ int32_t CWarriorBehavior::FindFarOrFlyingTarget(ObjectBase *settler, uint32_t *o
     const int32_t ground = FindFarTarget(settler, outPos);
     const int32_t x = settler->pos.X();
     const int32_t y = settler->pos.Y();
-    int32_t bestDistance = reinterpret_cast<const Record *>(record)->farRange;
+    int32_t bestDistance = record->farRange;
     int32_t flying = -1;
     const uint32_t ownBit = PlayerBit(settler);
     if (game::CPlayerManager::NumPlayers() < 1)
@@ -363,7 +363,7 @@ int32_t CWarriorBehavior::FindFarPatientOrTarget(ObjectBase *settler, uint32_t *
     const int32_t baseY = settler->pos.Y();
     const uint32_t allyMask = game::ai::AIMaskTables::PlayerMasks()[settler->Player()];
     const uint32_t enemies = game::ai::AIMaskTables::SearchMasks()[settler->Player()];
-    const Record *const rec = reinterpret_cast<const Record *>(record);
+    const Record *const rec = record;
     const int32_t end = DiscCellCount(rec->farRange);
     const uint32_t recordMask = rec->refusedClasses;
     const bool helps = HelpsWoundedAllies(settler);
@@ -396,7 +396,7 @@ int32_t CWarriorBehavior::FindFarPatientOrTarget(ObjectBase *settler, uint32_t *
    has no enemy or the walk finds no cell; the ring's id otherwise. A ring count of 1 or less returns 0 before the draw. */
 int32_t CWarriorBehavior::FindSecondFarTarget(ObjectBase *settler, uint32_t *outPos)
 {
-    const Record *const rec = reinterpret_cast<const Record *>(record);
+    const Record *const rec = record;
     const int32_t ringCount = DiscCellCount(rec->level1C - 1);
     if (ringCount <= 1)
         return 0;

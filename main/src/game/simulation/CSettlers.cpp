@@ -207,10 +207,10 @@ CSettlers *CSettlers::Construct()
 
     uint8_t *const typeFlags = const_cast<uint8_t *>(TypeByteTable::Entries());
     uint8_t *const classBytes = game::roles::SettlerTables::Instance().classBytes;
-    uint32_t *const roles = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(game::roles::SettlerTables::Instance().entries));
+    auto *const roles = game::roles::SettlerTables::Instance().entries;
     __builtin_memset(typeFlags, 0, kByteTableSize);
     __builtin_memset(classBytes, 0, kByteTableSize);
-    __builtin_memset(roles, 0, kRoleTableDwords * sizeof(uint32_t));
+    __builtin_memset(static_cast<void *>(roles), 0, kRoleTableDwords * sizeof(uint32_t));
 
     /* a record is key, the type flag, the class byte, one unused byte; the walk stops at a key of zero */
     for (const uint8_t *record = kKeyedRecords[0]; record[0] != 0; record += 4) {
@@ -270,14 +270,21 @@ namespace {
 
 /* the two list words of an object (MovingEntity's previousListId at +0x28 and nextListId at +0x2A), read at the same offsets on any
    object: the original does the same for every type; a null object is written at the offset (a crash, as the original) */
+struct ListLinks {
+    uint8_t unnamed00[0x28];
+    uint16_t previousListId;
+    uint16_t nextListId;
+};
+static_assert(offsetof(ListLinks, previousListId) == 0x28 && offsetof(ListLinks, nextListId) == 0x2A, "ListLinks");
+
 uint16_t &PreviousListId(const void *object)
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uintptr_t>(object) + 0x28u);
+    return static_cast<ListLinks *>(const_cast<void *>(object))->previousListId;
 }
 
 uint16_t &NextListId(const void *object)
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uintptr_t>(object) + 0x2Au);
+    return static_cast<ListLinks *>(const_cast<void *>(object))->nextListId;
 }
 
 }
@@ -552,8 +559,7 @@ uint32_t CSettlers::TakeNearestForVehicle(uint32_t vehicleId, uint32_t settlerCl
     event.data0 = static_cast<int>(vehicleId);
     event.data1 = 0;
     event.data2 = 0;
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(taken);
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(vtable[20])(taken, &event);
+    taken->ReceiveEvent(&event);
     return best;
 }
 

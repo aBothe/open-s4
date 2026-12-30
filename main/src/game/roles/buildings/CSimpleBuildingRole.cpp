@@ -89,14 +89,14 @@ inline uint32_t SimpleRecordIndex(uint32_t type, uint32_t race)
     return type + 70u * race;
 }
 
-inline const uint8_t *SimpleRecordOf(uint32_t index)
+inline const game::roles::SettlerSearchEntry *SimpleRecordOf(uint32_t index)
 {
     return game::roles::SettlerTypeEntry::At(index).Record();
 }
 
-inline const uint8_t *SimpleEntryOf(uint32_t index)
+inline const game::roles::SettlerTypeEntry &SimpleEntryOf(uint32_t index)
 {
-    return reinterpret_cast<const uint8_t *>(&game::roles::SettlerTypeEntry::At(index));
+    return game::roles::SettlerTypeEntry::At(index);
 }
 
 inline uint32_t SimpleTeamOf(uint32_t player)
@@ -146,7 +146,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
             obj->RegisterForLogicUpdate(0x1F);
         return;
     case 2: {
-        const uint8_t limit = reinterpret_cast<const uint8_t *>(typeEntry)[0x1E0];
+        const uint8_t limit = typeEntry->productionDelay;
         if (flag05 > limit) {
             flag05 = 0;
             active = 3;
@@ -176,10 +176,10 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[targetId];
         const uint32_t race = static_cast<uint32_t>(pile->Race());
         const uint32_t pileIndex = SimpleRecordIndex(pile->type, race);
-        const uint8_t *record = SimpleRecordOf(pileIndex);
-        const int32_t offX = static_cast<int8_t>(record[0x0D]);
-        const int32_t offY = static_cast<int8_t>(record[0x0E]);
-        const uint32_t slotByte6 = SimpleEntryOf(pileIndex)[6];
+        const game::roles::SettlerSearchEntry *record = SimpleRecordOf(pileIndex);
+        const int32_t offX = record[1].offsetX;
+        const int32_t offY = record[1].offsetY;
+        const uint32_t slotByte6 = SimpleEntryOf(pileIndex).pileSlotArg;
         const int32_t cellY = (candidatePosition >> 16) - offY;
         const int32_t cellX = static_cast<int32_t>(candidatePosition & 0xFFFF) - offX;
         const int32_t cellWidth = game::map::Landscape::Get().Size();
@@ -214,11 +214,11 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
     const uint32_t candidateId = cellId != 0 ? game::simulation::CObjectList::KindOneIdOrZero(cellId) : 0u;
     if (candidateId != 0) {
         game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[candidateId];
-        const uint8_t *candidateEntry = SimpleEntryOf(SimpleRecordIndex(candidate->type, static_cast<uint32_t>(candidate->Race())));
+        const game::roles::SettlerTypeEntry &candidateEntry = SimpleEntryOf(SimpleRecordIndex(candidate->type, static_cast<uint32_t>(candidate->Race())));
         if (SimpleTeamOf(candidate->Player()) == SimpleTeamOf(obj->Player()) && candidate->FlagClass() != game::simulation::ObjectClass::Civilian) {
             const int32_t slot10 = static_cast<int32_t>(candidate->HitPoints());
-            if (slot10 < static_cast<int32_t>(candidateEntry[2])) {
-                const uint8_t *table2c4 = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
+            if (slot10 < static_cast<int32_t>(candidateEntry.maxHealth)) {
+                const uint8_t *table2c4 = typeEntry->byteList2C0.Bytes();
                 searchCooldown = 0;
                 game::tasks::CEntityEvent event(3, 0, 0, *table2c4, static_cast<int>(candidateId));
                 game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
@@ -255,13 +255,13 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         if (settlerId == 0)
             continue;
         game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[settlerId];
-        const uint8_t *settlerEntry = SimpleEntryOf(SimpleRecordIndex(settler->type, static_cast<uint32_t>(settler->Race())));
+        const game::roles::SettlerTypeEntry &settlerEntry = SimpleEntryOf(SimpleRecordIndex(settler->type, static_cast<uint32_t>(settler->Race())));
         if (settler->FlagClass() == game::simulation::ObjectClass::Civilian)
             continue;
         if (SimpleTeamOf(settler->Player()) != SimpleTeamOf(obj->Player()))
             continue;
         const int32_t slot10 = static_cast<int32_t>(settler->HitPoints());
-        if (slot10 >= static_cast<int32_t>(settlerEntry[2]))
+        if (slot10 >= static_cast<int32_t>(settlerEntry.maxHealth))
             continue;
         /* the settler's role (the settler's pointer at +0x64) and its state byte (+0x04) */
         const uint8_t roleState = static_cast<uint8_t>(static_cast<game::simulation::CSettler *>(settler)->role->state);
@@ -276,7 +276,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
 
     /* the word +0x14 moves on by the steps; at or above the entry's limit (the word table at 0x66E5BE, by the count at +0x1EC) it wraps */
     searchCursor0 = static_cast<uint16_t>(searchCursor0 + steps);
-    const uint32_t count = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(typeEntry) + 0x1EC);
+    const uint32_t count = static_cast<uint32_t>(typeEntry->workingAreaRadius);
     const uint16_t limit = SearchLimitWord(count);
     if (searchCursor0 >= limit)
         searchCursor0 = 0;
@@ -367,15 +367,15 @@ void CSimpleBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
     const game::RaceKind a = building->Race();
     uint32_t e = 83 * static_cast<unsigned>(a) + building->type;
-    typeEntry = game::roles::buildings::BuildingFootprintTable::Records() + 848 * e;
+    typeEntry = &::game::buildings::BuildingFootprint::At(e);
     if (building->buildingKind == BuildingKind::Healerhut) {
         candidateCallback = 0;
         return;
     }
-    int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
+    int32_t kind = static_cast<int8_t>(typeEntry->inhabitant);
     const uint32_t idx = static_cast<uint32_t>(kind + 70 * static_cast<int32_t>(a));
-    const uint32_t *record = reinterpret_cast<const uint32_t *>(game::roles::SettlerTypeEntry::At(idx).Record());
-    candidateCallback = record[2];
+    const game::roles::SettlerSearchEntry *record = game::roles::SettlerTypeEntry::At(idx).Record();
+    candidateCallback = record[1].callback;
 }
 
 }
@@ -492,29 +492,24 @@ namespace {
 
 /* the message record of slot 22: the two copies are at 0x794648 (building type 0x1B, kind 0) and 0x793F20 (other types, kind 2).
    Field names are guesses from the use. The fields +0x14 and +0x15 are written only by the second copy. */
-struct SimpleMessageRecord {
-    const void *vtbl;       /* +0x00: not written here */
-    uint32_t    kind;       /* +0x04: 0 or 2 */
-    uint8_t     type;       /* +0x08: the low byte of the object's type word */
-    uint8_t     race;       /* +0x09: the low nibble of the object's playerAndRace */
-    uint8_t     active;     /* +0x0A: the role's byte +0x1D */
-    uint8_t     one;        /* +0x0B: 1 */
-    uint8_t     flagBit;    /* +0x0C: bit 0x1000 of the object's flags, as 0 or 1 */
-    uint8_t     flagD;      /* +0x0D: 1 when the type entry's signed dword +0x1EC is above 0, else 0 */
-    uint8_t     pad0E;      /* +0x0E: not written here */
-    uint8_t     countNone;  /* +0x0F: CountOf(player, type, 0) */
-    uint8_t     countBuilt; /* +0x10: CountOf(player, type, 1) */
-    uint8_t     entryByte;  /* +0x11: the type entry's byte +0x1DE, written when the role's byte +0x1D is set */
-    uint8_t     pad12;      /* +0x12 */
-    uint8_t     pad13;      /* +0x13 */
-    uint8_t     pad14;      /* +0x14: zeroed by the second copy only */
-    uint8_t     pad15;      /* +0x15: zeroed by the second copy only */
-};
-static_assert(offsetof(SimpleMessageRecord, entryByte) == 0x11, "entryByte");
-static_assert(offsetof(SimpleMessageRecord, pad15) == 0x15, "pad15");
-
-/* the copy of the record at 0x793F20 (the other building types, kind 2) */
-inline SimpleMessageRecord &OtherTypeMessageRecord() { return *reinterpret_cast<SimpleMessageRecord *>(reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance())); }
+/* the fields slot 22 writes in both records (CBuildingInfoEx and CResourceCollectorInfo) */
+template <class Record>
+void FillSimpleMessage(Record &record, game::simulation::ObjectBase *obj, uint8_t hasTarget, const ::game::buildings::BuildingFootprint *footprint)
+{
+    record.typeLow = static_cast<uint8_t>(obj->type);
+    record.race = static_cast<uint8_t>(obj->Race());
+    record.hasTarget = hasTarget;
+    record.byte0B = 1;
+    record.working = obj->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
+    record.byte0D = 0;
+    if (footprint->workingAreaRadius > 0)
+        record.byte0D = 1;
+    const int player = static_cast<int>(obj->Player());
+    record.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
+    record.countBuilt = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
+    if (hasTarget != 0)
+        record.inhabitant = footprint->inhabitant;
+}
 
 }
 
@@ -526,25 +521,16 @@ inline SimpleMessageRecord &OtherTypeMessageRecord() { return *reinterpret_cast<
 void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
     const bool typeIs1B = obj->type == 0x1B;
-    SimpleMessageRecord &rec = typeIs1B ? *reinterpret_cast<SimpleMessageRecord *>(&game::info::CBuildingInfoEx::Instance())
-                                        : OtherTypeMessageRecord();
-    rec.kind = typeIs1B ? 0u : 2u;
-    rec.type = static_cast<uint8_t>(obj->type);
-    rec.race = static_cast<uint8_t>(obj->Race());
-    rec.active = hasTarget;
-    rec.one = 1;
-    rec.flagBit = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
-    rec.flagD = 0;
-    if (*reinterpret_cast<const int32_t *>(static_cast<const uint8_t *>(typeEntry) + 0x1EC) > 0)
-        rec.flagD = 1;
-    const int player = static_cast<int>(obj->Player());
-    rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
-    rec.countBuilt = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    if (hasTarget != 0)
-        rec.entryByte = static_cast<const uint8_t *>(typeEntry)[0x1DE];
-    if (!typeIs1B) {
-        rec.pad14 = 0;
-        rec.pad15 = 0;
+    if (typeIs1B) {
+        ::game::info::CBuildingInfoEx &record = ::game::info::CBuildingInfoEx::Instance();
+        record.kind = 0;
+        FillSimpleMessage(record, obj, hasTarget, typeEntry);
+    } else {
+        ::game::info::CResourceCollectorInfo &record = ::game::info::CResourceCollectorInfo::Instance();
+        record.firstDword = 2;
+        FillSimpleMessage(record, obj, hasTarget, typeEntry);
+        record.slot15Value = 0;
+        record.slot10Value = 0;
     }
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
@@ -592,7 +578,7 @@ bool game::roles::buildings::CSimpleBuildingRole::Slot19(game::simulation::Objec
     }
     settler.action = game::EntityAction::InPlace;
     settler.RemoveFlag(game::simulation::ObjectFlags::Visible);
-    if (reinterpret_cast<const uint8_t *>(typeEntry)[0x1E0] != 0) {
+    if (typeEntry->productionDelay != 0) {
         flag05 = 0;
         obj->RegisterForLogicUpdate(0x0E);
     } else {

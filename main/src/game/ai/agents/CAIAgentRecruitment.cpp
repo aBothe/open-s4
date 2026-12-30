@@ -53,7 +53,7 @@ namespace {
 /* the record of the player kind table: 95 dwords per entry, indexed by the player's value at +0xC (0x805F48) */
 uint32_t PlayerKindTable(uint32_t index)
 {
-    return *reinterpret_cast<uint32_t *>(reinterpret_cast<uintptr_t>(&game::ai::CAIPlayerSlotTable::Instance()) + index * 380u);
+    return game::ai::CAIPlayerSlotTable::Instance().slots[index].kind;
 }
 
 } /* namespace */
@@ -65,10 +65,10 @@ uint32_t CAIAgentRecruitment::Tick(uint32_t now, uint32_t budget)
 {
     (void)now;
     (void)budget;
-    uint8_t *player = this->owner->player;
+    const players::CAIPlayerAI *player = this->owner->player;
     uint32_t ownerField = this->owner->sectorNumber;
-    uint32_t playerValue = *reinterpret_cast<uint32_t *>(player + 0xC);
-    uint32_t playerKind = *reinterpret_cast<uint32_t *>(player + 0x10);
+    uint32_t playerValue = player->playerIndex;
+    uint32_t playerKind = player->race;
     uint32_t mode = PlayerKindTable(playerValue);
 
     int32_t count = static_cast<int32_t>(game::buildings::CBuildingLists::FirstFor(playerValue, 0x18));
@@ -94,7 +94,7 @@ uint32_t CAIAgentRecruitment::Tick(uint32_t now, uint32_t budget)
                 }
                 switch (playerKind) {
                 case 0: /* the owner's count at this+0x28 gates three posts */
-                    if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + 0x28) > 0) {
+                    if (static_cast<int32_t>(this->field28) > 0) {
                         CAIMain::SendRecruitEvent(playerValue, count, 0x23, 1);
                         CAIMain::SendRecruitEvent(playerValue, count, 0x24, 1);
                         CAIMain::SendRecruitEvent(playerValue, count, 0x25, 1);

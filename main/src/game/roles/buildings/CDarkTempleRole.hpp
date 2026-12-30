@@ -10,6 +10,7 @@
 #ifndef S4R_CDARKTEMPLEROLE_HPP
 #define S4R_CDARKTEMPLEROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -169,7 +170,7 @@ public:
     void NoOpSlot23(int a, int b);
 
     /* the fields after the base (IBuildingRole ends at 0x178) */
-    void     *typeEntry;        /* +0x178: the building type's entry of the table at 0x68CFB0 (set by SetTypeEntry) */
+    ::game::buildings::BuildingFootprint *typeEntry;        /* +0x178: the building type's entry of the table at 0x68CFB0 (set by SetTypeEntry) */
     uint32_t  typeKey;          /* +0x17C: the key from the building's first point (set by SetTypeEntry, see the .cpp) */
     int32_t   counters[6];      /* +0x180: six counters, cleared by slot 6 (not rebuilt); printed by the dump */
     /* the three ints below are named from the rebuilt code (the evidence is in the .cpp): the cursor of the six counters

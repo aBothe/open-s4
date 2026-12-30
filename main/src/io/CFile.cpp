@@ -257,11 +257,6 @@ public:
         game_purecall();
         return 0;
     }
-    int32_t CallSlot2OfArgument(void *) override
-    {
-        game_purecall();
-        return 0;
-    }
 };
 
 } /* namespace */
@@ -284,20 +279,6 @@ msvc6::MsvcString *io::CFile::ReturnNameAddress()
 msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(CFile *self)
 {
     msvc6::MsvcString *const result = self->CFile::ReturnNameAddress();
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x403B10 (virtual slot 5; thiscall, one argument: obj; ret 4): calls the virtual slot 2 of obj with this as its one argument,
- * and returns what that call leaves in eax */
-int32_t io::CFile::CallSlot2OfArgument(void *obj)
-{
-    return ((int32_t (CC_THISCALL *)(void *, void *))VFUNC(obj, 2))(obj, this);
-}
-
-int32_t CC_THISCALL S4R_CFile_Slot5(CFile *self, void *obj)
-{
-    const int32_t result = self->CFile::CallSlot2OfArgument(obj);
     S4R_NO_TAIL_JUMP();
     return result;
 }

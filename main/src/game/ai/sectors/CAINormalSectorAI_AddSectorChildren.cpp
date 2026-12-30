@@ -15,16 +15,14 @@ namespace game::ai::sectors {
    this as the parent), which is appended to kChildren. The walk stops at an id of zero or less. */
 void CAINormalSectorAI::AddSectorChildren()
 {
-    char *self = reinterpret_cast<char *>(this);
-    const uint32_t sectorNumber = *reinterpret_cast<const uint32_t *>(self + kSectorNumber);
+    const uint32_t sectorNumber = this->sectorNumber;
     int32_t id = S4R_FindSectorIdByKey(sectorNumber, -1);
     while (id > 0) {
         const uint32_t key = static_cast<uint32_t>(id);
         if (!HasChild(key) && OwnsSectorStrongly(key)) {
-            void *child = CAIEcoSectorAIEx::Create(this, key);
-            int32_t &count = *reinterpret_cast<int32_t *>(self + kChildCount);
-            reinterpret_cast<void **>(self + kChildren)[count] = child;
-            ++count;
+            CAIEcoSectorAIEx *child = CAIEcoSectorAIEx::Create(this, key);
+            children.items[children.count] = child;
+            ++children.count;
         }
         id = S4R_FindSectorIdByKey(sectorNumber, id);
     }

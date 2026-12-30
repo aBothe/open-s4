@@ -101,7 +101,7 @@ bool CStateGame::InitGameRun()
         blockC ? S4R_CGameScriptManager_ctor(static_cast<::game::script::CGameScriptManager *>(blockC)) : nullptr;
     ::game::script::CGameScriptManager::OfGameRun() = objC;
     if (objC && ::game::CGameType::Current()->modeIndex == 3)
-        *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(objC) + 0x638) = reinterpret_cast<void *>(&S4R_CGameScriptManager_TimeLimitVictory);
+        objC->callback = reinterpret_cast<void (*)()>(&S4R_CGameScriptManager_TimeLimitVictory);
     guardC.Dismiss();
 
     /* the AI manager's slot 2 */
@@ -120,7 +120,7 @@ bool CStateGame::InitGameRun()
     /* the group manager's slot 2 (no arguments), then the event tables of the input processor */
     CGroupMgr *const groupMgr = CGroupMgr::Current();
     groupMgr->CallClearEntries();
-    S4R_ResetEventTables4AA550(reinterpret_cast<uint8_t *>(reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x0))));
+    S4R_ResetEventTables4AA550(reinterpret_cast<uint8_t *>(&::game::CInputProcessor::Instance()));
 
     /* E: 0x1C bytes, the CLogicRingBuffer; its element buffer (0x8004 bytes) is built while E is being set up */
     void *blockE = game_new(sizeof(CLogicRingBuffer));

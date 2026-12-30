@@ -1,4 +1,5 @@
 /* game/unnamed/UnownedCalls_SweepK4.cpp - the free functions of UnownedCalls_SweepK4.hpp */
+#include "game/objects/CBuilding.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateSlideshow.hpp"
 #include "game/trade/CInternationalTrader.hpp"
@@ -23,12 +24,6 @@ using ClampFn = uint32_t(CC_CDECL *)(uint32_t value, uint32_t second);
 /* 0x4B73E0 (cdecl, three arguments; returns eax, the second out-pointer) */
 using TablePairFn = uint32_t *(CC_CDECL *)(uint32_t index, uint32_t *firstOut, uint32_t *secondOut);
 
-/* 0x794F24: the table of the kind entries, indexed by the high nibble of a kind byte */
-void *const *KindEntryTable()
-{
-    return *reinterpret_cast<void *const **>(reinterpret_cast<uint8_t *>(&::game::trade::CInternationalTrader::Table()) + 4);
-}
-
 /* 0x653E60: the GUI surface handle that CStateSlideshow::Surface names for the slides; this function destroys it */
 int32_t GuiSurfaceHandle()
 {
@@ -44,7 +39,7 @@ void CC_STDCALL S4R_UnownedCalls_CleanupFieldObject58(void *object, uint32_t unu
     (void)unusedThird;
     if (object != nullptr)
     {
-        void *fieldObject = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(object) + 0x58);
+        void *fieldObject = static_cast<game::simulation::CBuilding *>(object)->role;
         reinterpret_cast<FieldCleanupFn>(&S4R_CTradingBuildingRole_RefreshTradePiles)(fieldObject);
     }
     S4R_NO_TAIL_JUMP();
@@ -54,10 +49,9 @@ void CC_STDCALL S4R_UnownedCalls_CleanupFieldObject58(void *object, uint32_t unu
  * test the entry for null: a null entry faults there as well. */
 bool CC_STDCALL S4R_UnownedCalls_KindEntryIsTwentyAt4(void *object)
 {
-    uint32_t kindIndex = static_cast<uint32_t>(*(reinterpret_cast<uint8_t *>(object) + 0x20)) >> 4;
-    void *const *kindTable = KindEntryTable();
-    void *entry = reinterpret_cast<KindLookupFn>(reinterpret_cast<void *>(&S4R_NodeLookup4B1BF0))(kindTable[kindIndex], object);
-    uint32_t wordAtFour = *(reinterpret_cast<uint32_t *>(entry) + 1);
+    uint32_t kindIndex = static_cast<uint32_t>(static_cast<game::simulation::ObjectBase *>(object)->playerAndRace) >> 4;
+    void *entry = reinterpret_cast<KindLookupFn>(reinterpret_cast<void *>(&S4R_NodeLookup4B1BF0))(game::trade::CInternationalTrader::EntryAt(kindIndex), object);
+    uint32_t wordAtFour = static_cast<const game::trade::CInternationalTrader::Record *>(entry)->kind;
     bool isTwenty = (wordAtFour == 0x20u);
     S4R_NO_TAIL_JUMP();
     return isTwenty;

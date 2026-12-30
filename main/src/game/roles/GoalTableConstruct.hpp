@@ -59,8 +59,8 @@ void ConstructLoadJobSoundList(GoalTable *self);
 /* the table cell of a kind and a word: the dword at (kind * kColumns + word) * 4 from the object, computed in 32 bits as the original does */
 inline uint32_t *GoalTableCell(GoalTable *self, uint32_t kind, uint32_t word)
 {
-    const uint32_t offset = (kind * static_cast<uint32_t>(GoalTable::kColumns) + word) * 4u;
-    return reinterpret_cast<uint32_t *>(reinterpret_cast<uintptr_t>(self) + offset);
+    const uint32_t index = kind * static_cast<uint32_t>(GoalTable::kColumns) + word;
+    return reinterpret_cast<uint32_t *>(self->entries + index);
 }
 
 /* the GfxManager of the game (the global at 0x00A32A1C) */

@@ -919,7 +919,7 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
                             s->diggerClaimAmount = static_cast<int16_t>(s->diggerClaimAmount + static_cast<int16_t>(amount));
                         }
                         if (site->builderClaim != 0) {
-                            const int8_t amount = static_cast<const int8_t *>(site->tableEntry)[7];
+                            const int8_t amount = site->tableEntry->approachCount;
                             s->builderClaimCount = static_cast<int8_t>(s->builderClaimCount + 1);
                             s->builderClaimAmount = static_cast<int16_t>(s->builderClaimAmount + amount);
                         }

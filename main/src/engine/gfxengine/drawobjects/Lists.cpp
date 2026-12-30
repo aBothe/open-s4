@@ -27,6 +27,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/drawobjects/Frame.hpp"
+#include "engine/gfxengine/drawobjects/ObjectRecord.hpp"
 #include "engine/gfxengine/drawobjects/Pieces.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawCacheEntry.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
@@ -49,7 +50,6 @@ constexpr uint8_t kCacheFlag = 0x02;
 
 /* the info block of a top draw is built at ebp-0x368 (inside the column map: columnMap starts at ebp-0x498) */
 constexpr uint32_t kInfoBlockOffset = Frame::kColumns - 0x368;
-constexpr uint32_t kInfoFlagOffset = 0x16; /* ebp-0x352 */
 
 /* the 16 bytes of a palette row copy, the 0x180-byte copy of the palette source */
 constexpr uint32_t kSourceDwords = 0x60;
@@ -710,12 +710,12 @@ void Pieces::Lists(Frame &frame)
     }
 
     /* the top list (18C13FA6..18C13FF4): slot 1 with the info block at ebp-0x368 */
-    uint8_t *info = &frame.columnMap[kInfoBlockOffset];
+    ObjectRecord *const info = reinterpret_cast<ObjectRecord *>(&frame.columnMap[kInfoBlockOffset]); /* a record inside the frame */
     for (int32_t i = 0; i < frame.topCount; ++i) {
         const TopDraw &topDraw = frame.top[i];
-        WriteDword(info, topDraw.stream);
-        WriteDword(info + 4, topDraw.data);
-        info[kInfoFlagOffset] = 0;
+        info->stream = topDraw.stream;
+        info->data = topDraw.data;
+        info->unknown016 = 0; /* ebp-0x352 */
         TopDrawProc()(topDraw.shadeFactor, topDraw.xy << 16, topDraw.xy & 0xFFFF0000u, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
     }
 }

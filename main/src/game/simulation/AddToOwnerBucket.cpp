@@ -13,6 +13,7 @@
  *   through CStatistic::AddToTableB68AndB80 on the global at 0x795938.
  *   Not reproduced: the EH frame of the original is not present in 0x46BD00 (it has none). CreateVehicle (0x46BDC0) keeps its own frame.
  */
+#include "game/simulation/OwnerTables.hpp"
 #include "msvc6.h"
 #include "game/simulation/BucketUnlink.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
@@ -23,8 +24,7 @@ namespace game::simulation {
 
 namespace {
 
-/* the counter array of the table (uint16 words) starts at +0x1C; three weights per (kind, owner) pair */
-constexpr uint32_t kCounterArrayOffset = 0x1C;
+/* OwnerTables::counters: three weights per (kind, owner) pair */
 constexpr uint32_t kWeightsPerKind = 3;
 constexpr uint32_t kKindsPerOwner = 6;
 /* the caller's "no counter kind" value, and the kind it counts as */
@@ -45,7 +45,7 @@ uint32_t AddToOwnerBucket(void *self, uint32_t pairA, uint32_t pairB, uint32_t o
 
     const uint32_t weight = (static_cast<uint8_t>(weightFlag) != 0) ? 1u : 2u;
     const uint32_t index = kWeightsPerKind * (counterKind + kKindsPerOwner * owner) + weight;
-    uint16_t *counter = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + kCounterArrayOffset) + index;
+    uint16_t *counter = static_cast<OwnerTables *>(self)->counters + index;
     ++*counter;
 
     InsertIntoBucket(self, owner, counterKind, id);

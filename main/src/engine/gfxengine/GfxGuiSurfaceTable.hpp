@@ -22,7 +22,7 @@ public:
     static bool Draw();
 
     static GfxSurface *Slot(GfxDevice *device, int32_t index)
-    { return reinterpret_cast<GfxSurface **>(device->reserved110)[index]; }
+    { return device->guiSurfaces[index]; }
 
     static inline GfxGuiSurfaceEntry s_entries[kCount] = {};   /* 0x18C40A68 */
     static inline uint8_t s_visible[kCount] = {};              /* 0x18C40D50 */

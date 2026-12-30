@@ -77,16 +77,14 @@ void CCastleRole::Slot6(game::simulation::ObjectBase *object)
    names are a guess from this search. The original does not check the record index against the record count. */
 int32_t CCastleRole::FindEmptyIdSlot(uint32_t kind)
 {
-    constexpr uintptr_t kFirstRecordKindOffset = 0xE9;
-    constexpr uintptr_t kRecordStride = 0xC;
 
     int32_t slotCount = 0;
     if (idsBegin != nullptr)
         slotCount = static_cast<int32_t>(idsEnd - idsBegin);
-    const uint8_t *record = static_cast<const uint8_t *>(typeEntry) + kFirstRecordKindOffset;
-    for (int32_t slot = 0; slot < slotCount; ++slot, record += kRecordStride)
+    const ::game::buildings::BuildingSettlerRecord *record = &typeEntry->Settler(0);
+    for (int32_t slot = 0; slot < slotCount; ++slot, ++record)
     {
-        if (*record == static_cast<uint8_t>(kind) && idsBegin[slot] == 0)
+        if (record->top == static_cast<uint8_t>(kind) && idsBegin[slot] == 0)
             return slot;
     }
     return -1;

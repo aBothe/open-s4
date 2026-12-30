@@ -432,14 +432,13 @@ void CC_THISCALL S4R_CTransportShip_DrainIfAnyCount(game::simulation::CTransport
 void game::simulation::CTransportShip::SendCargoEvent(bool alt)
 {
     game::info::CVehicleLoadInfo &info = game::info::CVehicleLoadInfo::Instance();
-    uint8_t *record = reinterpret_cast<uint8_t *>(&info);
     /* 0x794389: the byte at record +0xF9, cleared first (its name is not known) */
-    record[0xF9] = 0;
+    info.unnamedF8[1] = 0;
     info.firstDword = 0x16;
     for (uint32_t k = 0; k < 8; ++k)
     {
-        *reinterpret_cast<uint32_t *>(record + 0x08 + 12 * k) = cargo[k].key;
-        *reinterpret_cast<uint32_t *>(record + 0x0C + 12 * k) = cargo[k].count;
+        info.goods[k].kind = static_cast<int32_t>(cargo[k].key);
+        info.goods[k].current = static_cast<int32_t>(cargo[k].count);
     }
     engine::IEventEngine *events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(alt ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));

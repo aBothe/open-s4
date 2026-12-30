@@ -141,9 +141,9 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
         }
     } else {
         /* the deco pool entry of the settler's kind (+0x20 low nibble) and its word at +0x0C; the table at 0x72E154 */
-        uint8_t *typeRecord = game::roles::SettlerTypeEntry::At(settler->type + 70u * (static_cast<unsigned>(settler->Race()))).Record();
-        int decoX = (static_cast<int>(settler->pos) & 0xFFFF) - static_cast<int8_t>(typeRecord[0x0D]);
-        int decoY = (static_cast<int>(settler->pos) >> 16) - static_cast<int8_t>(typeRecord[0x0E]);
+        const game::roles::SettlerSearchEntry *typeRecord = game::roles::SettlerTypeEntry::At(settler->type + 70u * (static_cast<unsigned>(settler->Race()))).Record();
+        int decoX = (static_cast<int>(settler->pos) & 0xFFFF) - typeRecord[1].offsetX;
+        int decoY = (static_cast<int>(settler->pos) >> 16) - typeRecord[1].offsetY;
         uint32_t plantedDecoId = dword2C;
         game::simulation::CDecoObjects::Instance().RemoveAt(decoX, decoY, plantedDecoId, 0, 0); /* 0x40E9A0, original */
         dword2C = 0;
@@ -384,7 +384,7 @@ void game::roles::settlers::CMushroomFarmerRole::HandleEvent(game::simulation::O
             MushroomReleaseToFinder(this, settler);
             return;
         }
-        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);
         /* type 2 sends the word at +2 when the event has an entity, otherwise the word at +0 (as type 1) */
@@ -395,7 +395,7 @@ void game::roles::settlers::CMushroomFarmerRole::HandleEvent(game::simulation::O
 
     if (ev->type == 6) {
         dword2C = ev->entity;
-        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
         SetTarget(settler, static_cast<int>(ev->flags));
         game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 4));
         return;

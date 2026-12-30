@@ -3,19 +3,20 @@
    checkrets 0 mismatches; romans1 identical (6 of 6); random-map runs through. */
 #include "s4.h"
 #include "game/simulation/ObjectFlag13D.hpp"
+#include "game/objects/CCart.hpp"
 
 namespace game::simulation {
 
 /* 0x462C80 (thiscall, one argument; ret 4) */
 void SetFlag13D(void *self, uint8_t value)
 {
-    *(static_cast<uint8_t *>(self) + 0x13D) = value;
+    static_cast<CCart *>(self)->flag13D = value;
 }
 
 /* 0x462C90 (thiscall, no arguments; ret 0) */
 void ClearFlag13D(void *self)
 {
-    *(static_cast<uint8_t *>(self) + 0x13D) = 0;
+    static_cast<CCart *>(self)->flag13D = 0;
 }
 
 }

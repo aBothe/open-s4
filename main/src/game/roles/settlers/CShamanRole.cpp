@@ -340,7 +340,7 @@ void CSoldierRole::BeginWalk(game::simulation::ObjectBase *settler)
     /* the second base's slot 0 with (settler, -1, 0); the callee pops its three arguments (ret 0xC) */
     VirtualInit(settler, -1, 0);
     state = ROLE_STATE_1B;
-    goalEntry = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GoalTable::Entry(settler->Race(), settler->type)));
+    goalEntry = GoalTable::Entry(settler->Race(), settler->type);
 }
 
 /* 0x45D010 (thiscall, two arguments: the settler, the value; ret 8). Returns 0 (the original's xor al, al). */
@@ -449,12 +449,12 @@ void game::roles::settlers::CSoldierRole::SetGoalEntry(game::simulation::ObjectB
         }
     }
     const game::RaceKind kind = settler->Race();
-    goalEntry = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::roles::GoalTable::Entry(kind, settler->type)));
+    goalEntry = game::roles::GoalTable::Entry(kind, settler->type);
     if (byte48 != 0) {
         const int result = game::roles::GoalTable::Lookup(
-            game::roles::GoalTable::Current(), kind, game::roles::GoalTable::Word(GoalEntryBytes(), 2));
-        const int32_t *target = *reinterpret_cast<int32_t *const *>(reinterpret_cast<uint8_t *>(result) + 4);
-        pendingJob = static_cast<uint32_t>(*target + 8);
+            game::roles::GoalTable::Current(), kind, game::roles::GoalTable::Word(goalEntry, 2));
+        const game::tasks::EntityTaskList *goalTasks = reinterpret_cast<const game::tasks::EntityTaskList *>(result);
+        pendingJob = &goalTasks->sentinel->next->record;
     } else {
         pendingJob = 0;
     }
@@ -464,12 +464,6 @@ void game::roles::settlers::CSoldierRole::SetGoalEntry(game::simulation::ObjectB
 namespace game::roles::settlers {
 }
 
-/* the field at a byte offset of a raw object, for the fields the rebuild has no names for yet (used by TakeJob only) */
-template <typename T>
-static T &TakeJobField(void *base, unsigned offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
 
 /* 0x4597F0 (slot 15, thiscall, one argument: the settler; ret 4; always returns 0): asks the own slot 16 (0x45D010)
    whether the settler is to be left alone (-1); when it is not, the settler's cell gives its record (the table at
@@ -489,7 +483,7 @@ uint8_t game::roles::ISettlerRole::StepSectorOfSettler(game::simulation::ObjectB
         return 0;
     }
 
-    const uint8_t sectorByte12 = *(static_cast<uint8_t *>(sector) + 0x12);
+    const uint8_t sectorByte12 = static_cast<const game::ecosector::CEcoSector *>(sector)->owner;
     if (sectorByte12 != (settler->Player())) {
         return 0;
     }
@@ -542,13 +536,13 @@ void game::roles::ISettlerRole::StepTarget(game::simulation::ObjectBase *settler
    7 to 9 move the walk to the next entry of a cell list (byte +0x24 gets the step count, the list is 0x474440's),
    10 sets the job flag and tests the cell (0x585FC0), 16 and 34 set the settler's byte +0x44 to the direction to the
    object at the job word (0x51BBE0), 17 runs the second base's step with -1, 24 unregisters and runs the object's step
-   by its kind; any other state traces the message. Fields without a name are read by TakeJobField at their offsets. */
+   by its kind; any other state traces the message. */
 void game::roles::settlers::CSoldierRole::TakeJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
     const uint16_t origWord26 = MovingOf(settler).gfxJob;
     const uint8_t origByte24 = mover->frame;
-    const int32_t argument = pendingJob != 0 ? static_cast<int32_t>(pendingJob) : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->record));
+    const int32_t argument = pendingJob != 0 ? static_cast<int32_t>(reinterpret_cast<uintptr_t>(pendingJob)) : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->record));
     S4R_ISettlerRole_SetCursor(static_cast<game::roles::ISettlerRole *>(this), settler,
                                reinterpret_cast<const game::tasks::CEntityTask *>(static_cast<uintptr_t>(argument)));
 
@@ -565,8 +559,8 @@ void game::roles::settlers::CSoldierRole::TakeJob(game::simulation::ObjectBase *
         } else {
             mover->frame = 1;
         }
-        const int32_t x = TakeJobField<int16_t>(this, 0x0E);
-        const int32_t y = TakeJobField<int16_t>(this, 0x10);
+        const int32_t x = stepX;
+        const int32_t y = stepY;
         goalFlags = static_cast<int8_t>(0x80);
         /* the cell list of TakeJob: its count, the index of the next cell (read here, then moved on), then the cells */
         CGroupMgr::CellList list = {};
@@ -575,8 +569,8 @@ void game::roles::settlers::CSoldierRole::TakeJob(game::simulation::ObjectBase *
         list.index = list.index < list.count ? list.index + 1 : 0;
         const int16_t high = static_cast<int16_t>(entry >> 16);
         const int16_t low = static_cast<int16_t>(entry & 0xFFFF);
-        TakeJobField<int16_t>(this, 0x10) = high;
-        TakeJobField<int16_t>(this, 0x0E) = low;
+        stepY = high;
+        stepX = low;
         const int32_t pos = static_cast<int32_t>(high) * 0x10000 + low;
         VirtualInit(settler, pos, static_cast<unsigned>(localArg));
         break;
@@ -824,16 +818,15 @@ uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::Ob
 {
     goalState -= game::roles::settlers::CShamanRole::SecondaryStateStep();
 
-    const uint16_t word = game::roles::GoalTable::Word(GoalEntryBytes(), 2);
+    const uint16_t word = game::roles::GoalTable::Word(goalEntry, 2);
     const int32_t lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),
                                                           settler->Race(), word);
-    const uint8_t *lookupEntry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(lookup)));
-    const uint32_t lookupTarget = *reinterpret_cast<const uint32_t *>(lookupEntry + 4);
-    pendingJob = (*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u);
-    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(pendingJob)) + 0x10) = static_cast<uint16_t>(targetId);
+    const game::tasks::EntityTaskList *goalTasks = reinterpret_cast<const game::tasks::EntityTaskList *>(static_cast<uintptr_t>(static_cast<uint32_t>(lookup)));
+    pendingJob = &goalTasks->sentinel->next->record;
+    pendingJob->word10 = static_cast<uint16_t>(targetId);
 
     LogicStep(settler);
-    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(pendingJob)) + 0x10) = 0;
+    pendingJob->word10 = 0;
 
     const game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
     const uint32_t targetSerial = target != nullptr ? static_cast<uint32_t>(target->serial) : 0u;

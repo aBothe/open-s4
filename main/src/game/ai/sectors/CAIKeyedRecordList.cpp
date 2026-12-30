@@ -11,11 +11,8 @@ namespace game::ai::sectors {
 /* 0x50B530 (thiscall, one stack argument: the key, ret 4): FindIndex. Records 1 to the count are compared in order. */
 int32_t CAIKeyedRecordList::FindIndex(uint32_t key)
 {
-    const char *base = reinterpret_cast<const char *>(this);
-    const int32_t count = *reinterpret_cast<const int32_t *>(base + kCount);
     for (int32_t index = 1; index <= count; ++index) {
-        const uint32_t recordKey = *reinterpret_cast<const uint32_t *>(base + kRecordBase + kRecordStride * index);
-        if (recordKey == key)
+        if (records[index].key == key)
             return index;
     }
     return 0;
@@ -25,14 +22,12 @@ int32_t CAIKeyedRecordList::FindIndex(uint32_t key)
    (three dwords each); then the count drops by one. With index = count the loop does nothing and only the count drops. */
 void CAIKeyedRecordList::EraseAt(int32_t index)
 {
-    char *base = reinterpret_cast<char *>(this);
-    int32_t &count = *reinterpret_cast<int32_t *>(base + kCount);
     for (int32_t m = index; m < count; ++m) {
-        uint32_t *dst = reinterpret_cast<uint32_t *>(base + kRecordBase + kRecordStride * m);
-        const uint32_t *src = reinterpret_cast<const uint32_t *>(reinterpret_cast<const char *>(dst) + kRecordStride);
-        dst[0] = src[0];
-        dst[1] = src[1];
-        dst[2] = src[2];
+        Record &dst = records[m];
+        const Record &src = records[m + 1];
+        dst.key = src.key;
+        dst.value = src.value;
+        dst.third = src.third;
     }
     --count;
 }
@@ -56,42 +51,38 @@ void CAIKeyedRecordList::Insert(uint32_t key, uint32_t third)
     if (value <= 0)
         return;
 
-    char *base = reinterpret_cast<char *>(this);
-    int32_t &countRef = *reinterpret_cast<int32_t *>(base + kCount);
-    auto record = [base](int32_t k) { return reinterpret_cast<uint32_t *>(base + kRecordBase + kRecordStride * k); };
-
-    if (countRef <= 0) {
-        countRef = 1;
-        uint32_t *r = record(1);
-        r[0] = key;
-        r[1] = static_cast<uint32_t>(value);
-        r[2] = third;
+    if (count <= 0) {
+        count = 1;
+        Record &r = records[1];
+        r.key = key;
+        r.value = static_cast<uint32_t>(value);
+        r.third = third;
         return;
     }
-    if (countRef >= 0x1F)
-        countRef = 0x1E;
+    if (count >= 0x1F)
+        count = 0x1E;
 
-    const int32_t count = countRef;
-    int32_t pos = count + 1;
-    /* the third field of record k is at record(k) + 8; record(0) is the unused head, as in the original. The fields are signed
-       (the caller passes a negated distance), so the compare is signed, as the original's jg. */
-    while (static_cast<int32_t>(third) > static_cast<int32_t>(record(pos - 1)[2]))
+    const int32_t oldCount = count;
+    int32_t pos = oldCount + 1;
+    /* record 0 is the unused head, as in the original. The third fields are signed (the caller passes a negated distance), so
+       the compare is signed, as the original's jg. */
+    while (static_cast<int32_t>(third) > static_cast<int32_t>(records[pos - 1].third))
         --pos;
 
-    if (count >= pos) {
-        for (int32_t m = count; m >= pos; --m) {
-            uint32_t *dst = record(m + 1);
-            const uint32_t *src = record(m);
-            dst[0] = src[0];
-            dst[1] = src[1];
-            dst[2] = src[2];
+    if (oldCount >= pos) {
+        for (int32_t m = oldCount; m >= pos; --m) {
+            Record &dst = records[m + 1];
+            const Record &src = records[m];
+            dst.key = src.key;
+            dst.value = src.value;
+            dst.third = src.third;
         }
     }
-    uint32_t *r = record(pos);
-    r[0] = key;
-    r[1] = static_cast<uint32_t>(value);
-    r[2] = third;
-    countRef = count + 1;
+    Record &r = records[pos];
+    r.key = key;
+    r.value = static_cast<uint32_t>(value);
+    r.third = third;
+    count = oldCount + 1;
 }
 
 } /* namespace game::ai::sectors */

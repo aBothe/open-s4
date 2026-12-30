@@ -47,7 +47,7 @@ void CMilitaryBuildingRole::ReleaseObjectSlot(game::simulation::ObjectBase *obj)
     if (landscape.CellWords()[cellIndex] != 0)
         return;
 
-    const int32_t entryCount = static_cast<const uint8_t *>(typeEntry)[0xDC];
+    const int32_t entryCount = typeEntry->settlerNumber;
     if (entryCount <= 0)
         return;
 

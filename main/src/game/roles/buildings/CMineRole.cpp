@@ -104,7 +104,7 @@ void CMineRole::SetTableEntry(game::simulation::ObjectBase *object)
         return;
     uint32_t kindPart = (uint32_t)(static_cast<unsigned>(object->Race()));
     uint32_t index = kindPart * kBuildingTypeKindStep + object->type;
-    tableEntry = BuildingTypeEntry(index);
+    tableEntry = &::game::buildings::BuildingFootprint::At(index);
 }
 
 /* 0x434B20 (thiscall, no arguments; ret 0) */
@@ -188,7 +188,7 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
         }
         return;
     case 2: {
-        uint8_t limit = static_cast<uint8_t *>(tableEntry)[0x1E0];
+        uint8_t limit = tableEntry->productionDelay;
         if (limit < 4)
             limit = 4;
         if (flag05 > limit) {
@@ -247,7 +247,7 @@ void CMineRole::RunWork(game::simulation::ObjectBase *obj)
         return;
     takeDelay = static_cast<uint8_t>(takeDelay - 1);
     if (MarkRandomCell(obj)) {
-        const uint8_t *kind = *reinterpret_cast<const uint8_t *const *>(static_cast<const char *>(tableEntry) + 0x2C4);
+        const uint8_t *kind = tableEntry->byteList2C0.Bytes();
         game::tasks::CEntityEvent event(3, 0, 0, static_cast<int>(*kind), 0);
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         target->CallPostEvent(&event);
@@ -310,18 +310,18 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
     const int32_t cell = static_cast<int32_t>(obj->CellIndex());
     for (int j = 0; j < fp->tradePileCount; ++j) {
         /* the record j at fp + 16 j + 0x3C (see the storage and trading setup: the same layout) */
-        const uint8_t *const rec = reinterpret_cast<const uint8_t *>(fp) + 0x3C + 16 * j;
-        const int32_t x = cell % width + static_cast<int8_t>(rec[0]);
-        const int32_t y = cell / width + static_cast<int8_t>(rec[1]);
+        const ::game::buildings::BuildingPileRecord &rec = fp->Pile(j);
+        const int32_t x = cell % width + rec.xOffset;
+        const int32_t y = cell / width + rec.yOffset;
 
         /* 0x41B1D0 (the pile manager; thiscall, nine stack arguments) */
-        const int pileIndex = game::simulation::CPileManager::Instance()->Create(x, y, static_cast<uint8_t>(rec[2]), 0, static_cast<unsigned>(static_cast<int8_t>(rec[3])), static_cast<uint8_t>(rec[4]), static_cast<uint8_t>(rec[5]), static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 8)), static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 12)));
+        const int pileIndex = game::simulation::CPileManager::Instance()->Create(x, y, rec.good, 0, static_cast<unsigned>(static_cast<int8_t>(rec.type)), rec.appearance, rec.patch, static_cast<uint16_t>(static_cast<uint32_t>(rec.xPixelOffset)), static_cast<uint16_t>(static_cast<uint32_t>(rec.yPixelOffset)));
         game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileIndex];
         GivePileToOwner(pile, obj->id);
-        if (rec[5] == 1) {
+        if (rec.patch == 1) {
             pile->RemoveFlag(ObjectFlags::Visible);
         }
-        const int8_t roleKind = static_cast<int8_t>(rec[3]);
+        const int8_t roleKind = static_cast<int8_t>(rec.type);
         if (roleKind == 0) {
             watchedObjectId = static_cast<uint16_t>(pileIndex);
         } else if (roleKind == 1) {
@@ -476,11 +476,11 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     game::roles::buildings::CMineRole::StatByteE() = static_cast<uint8_t>(AverageTable1A8());
 
     /* the id list (+0x18C to +0x190): both values of each listed object, no test (the pairs are written in full) */
-    uint8_t *const pairs = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x14u));
+    ::game::info::SlotValuePair *const pairs = ::game::info::CResourceUpgradeInfo::Instance().pairs;
     for (uint32_t i = 0; idsBegin != nullptr && i < MineListCount(idsBegin, idsEnd); ++i) {
         game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[idsBegin[i]];
-        pairs[2 * i + 1] = static_cast<uint8_t>(listed->CallGetHealth());
-        pairs[2 * i] = static_cast<uint8_t>(listed->CallSlot15());
+        pairs[i].slot10 = static_cast<uint8_t>(listed->CallGetHealth());
+        pairs[i].slot15 = static_cast<uint8_t>(listed->CallSlot15());
     }
 
     /* the object of word +0x17E: its slot 10 and slot 15 */

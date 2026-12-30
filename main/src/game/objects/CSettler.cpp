@@ -617,8 +617,7 @@ ObjectFlags CSettler::ReleaseFromWorld()
         const unsigned r = game::CGameType::Current()->random.Next();
         const int count = r < 0x547Au ? 1 : (r < 0xA8F5u ? 2 : 3);
         /* the event manager at 0xA32A28 holds the sender at +0x24 (the effects); its slot 5 is PlaceSettlerEntry */
-        void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(CLogic::Current()) + 0x24);
-        static_cast<game::CEffects *>(sender)->CallPlaceSettlerEntry(count, 0x29, pos.X(), pos.Y(), static_cast<int>(Player()), 0);
+        CLogic::Current()->effects->CallPlaceSettlerEntry(count, 0x29, pos.X(), pos.Y(), static_cast<int>(Player()), 0);
     }
 
     /* the settler manager (0x72C450) releases the object of the id (CSettlers::ReleaseById, 0x455570) */

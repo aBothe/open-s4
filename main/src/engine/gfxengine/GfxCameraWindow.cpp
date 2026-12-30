@@ -9,7 +9,7 @@
 #include "engine/gfxengine/GfxFrameCalls.hpp"
 #include "engine/gfxengine/GfxFrameState.hpp"
 #include "engine/gfxengine/GfxScrollState.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxViewState.hpp"
 #include "engine/gfxengine/GfxViewport.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
@@ -57,14 +57,14 @@ private:
         GfxSurface *surface = GfxDevice::Current()->landscapeSurface;
         uint32_t pitch = 0;
         uint16_t *bits = nullptr;
-        if (GfxSurfaceCalls::Lock(surface, &pitch, &bits, 1) != 0)
+        if (surface->Lock(&pitch, reinterpret_cast<void **>(&bits), 1) != 0)
             return false;
         for (int32_t row = 0; row < height; ++row) {
             uint16_t *line = reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(bits) + pitch * (top + row)) + left;
             uint16_t *keep = pixels + row * width;
             __builtin_memcpy(save ? keep : line, save ? line : keep, width * sizeof(uint16_t));
         }
-        GfxSurfaceCalls::Unlock(surface);
+        surface->Unlock();
         return true;
     }
 
@@ -116,7 +116,7 @@ bool GfxCameraWindow::Draw(uint32_t &status)
     }
 
     device = GfxDevice::Current();
-    status = GfxSurfaceCalls::Blit(device->finalRenderSurface, &window, device->landscapeSurface, &window, 0);
+    status = device->finalRenderSurface->Blit(&window, device->landscapeSurface, &window, 0);
     if (status != 0) {
         ReportError(status, "BlitNewCameraSurfaceToBuffer");
         GfxDevice::Current()->renderingStopped = 1;
@@ -130,11 +130,11 @@ bool GfxCameraWindow::Draw(uint32_t &status)
     GfxViewState::Swap(1);
     /* swapped: TriangleScaleBits() is now the camera's scale and CameraTriangleScaleBits() the main view's */
     device = GfxDevice::Current();
-    if (device != NULL && Field6FC(device) != 0)
+    if (device != NULL && device->pictureManagers[0] != NULL)
         CameraViewState::TriangleScaleCopy() = GfxViewState::TriangleScaleBits();
     GfxFrameCalls::DrawObjects(1);
     device = GfxDevice::Current();
-    if (device != NULL && Field6FC(device) != 0)
+    if (device != NULL && device->pictureManagers[0] != NULL)
         CameraViewState::TriangleScaleCopy() = GfxViewState::CameraTriangleScaleBits();
     GfxViewState::Swap(0);
     const int32_t screenHeight = RenderConfig().height;

@@ -845,7 +845,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
 
     case 24: {                                  /* 0x446328: the goal of the object of the event, when its checks pass */
         game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
-        uint8_t *goalEntry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
+        game::roles::SettlerTypeEntry *goalEntry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
         const int foundTarget = static_cast<int>(static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot35(
             static_cast<unsigned>(settler->kind), static_cast<unsigned>(settler->id)));
         if (foundTarget != 0 && obj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {

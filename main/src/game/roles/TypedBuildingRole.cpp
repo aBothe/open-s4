@@ -16,19 +16,19 @@ void TypedBuildingRole::MarkMaskCells(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(game::simulation::ObjectFlags::OutOfAction))
         return;
-    const uint8_t *rec = typeRecord;
-    if (rec == nullptr || rec[6] == 0)
+    const ::game::buildings::BuildingFootprint *rec = typeRecord;
+    if (rec == nullptr || rec->isWaterKind == 0)
         return;
 
     /* the first column (one before the object's x minus the record's byte 0) and the first row */
-    const int32_t x0 = obj->pos.X() - static_cast<int8_t>(rec[0]) - 1;
-    int32_t y = obj->pos.Y() - static_cast<int8_t>(rec[1]);
+    const int32_t x0 = obj->pos.X() - rec->dx - 1;
+    int32_t y = obj->pos.Y() - rec->dy;
 
     /* the first mask word: the list's first dword, or 0 when the list is empty */
     uint32_t mask = 0;
     {
-        const uint8_t *begin = *reinterpret_cast<const uint8_t *const *>(rec + 0x334);
-        const uint8_t *end = *reinterpret_cast<const uint8_t *const *>(rec + 0x338);
+        const uint8_t *begin = rec->mask330.Bytes();
+        const uint8_t *end = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(rec->mask330.end));
         const int32_t count = static_cast<int32_t>(end - begin) >> 2;
         if (begin != nullptr && count != 0)
             mask = *reinterpret_cast<const uint32_t *>(begin);
@@ -40,10 +40,10 @@ void TypedBuildingRole::MarkMaskCells(game::simulation::ObjectBase *obj)
         if (mask == 0) {
             /* the next non-zero row: each step moves one row down and back to x0 */
             for (;;) {
-                const uint8_t *begin = *reinterpret_cast<const uint8_t *const *>(rec + 0x334);
+                const uint8_t *begin = rec->mask330.Bytes();
                 if (begin == nullptr)
                     return;
-                const uint8_t *end = *reinterpret_cast<const uint8_t *const *>(rec + 0x338);
+                const uint8_t *end = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(rec->mask330.end));
                 const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(end - begin) >> 2);
                 if (row >= count)
                     return;

@@ -199,7 +199,7 @@ void CGroupMgr::FillGroupSideBar(void *exchange, uint8_t flag, uint32_t unused)
     const uint32_t player = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     /* the ten states follow the info's +8 dword by dword (zero from Reset when not set); the tenth lies past the record's 0x2C
        bytes (the original writes there too: bug of the original kept) */
-    uint32_t *state = reinterpret_cast<uint32_t *>(info->bytes08);
+    uint32_t *state = reinterpret_cast<uint32_t *>(info->states);
     for (uint32_t b = 1; b <= 10; ++b, ++state) {
         if (ValueAt68(player, b) <= 0) {
             continue;

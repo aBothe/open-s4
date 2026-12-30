@@ -25,7 +25,8 @@ public:
     static uint32_t &SetupA() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_SenderPort)); }
     static uint32_t &SetupB() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_ReceiverPort)); }
     uint8_t     isHost;     /* +0x04: first argument of Start (the local creator); the game's end statistic prints it as Host or Client */
-    uint8_t     pad05[2];   /* +0x05, +0x06: zeroed by the constructor */
+    uint8_t     pad05;      /* +0x05: zeroed by the constructor */
+    uint8_t     tickReady;  /* +0x06: zeroed by the constructor; CStateGame::Run keeps the host's TickReady(true) here while the tick runs */
     CGameHost  *host;       /* +0x08: the session's host (CGameHost), made by Start */
     uint8_t     usesNetwork; /* +0x0C: argument of the constructor; clear gives the loopback address 127.0.0.1 (a guess from HostAddress) */
     uint8_t     pad0D[3];
@@ -66,6 +67,7 @@ public:
      * lobby connect keeps as its error code. */
     uint32_t    ResolveHostName(msvc6::MsvcString name);
 };
+static_assert(offsetof(CNetGame, tickReady) == 0x06, "CNetGame::tickReady");
 static_assert(sizeof(CNetGame) == 0x18, "CNetGame: game_new(0x18) in the callers");
 static_assert(offsetof(CNetGame, isHost) == 0x04, "CNetGame::isHost");
 static_assert(offsetof(CNetGame, host) == 0x08, "CNetGame::host");

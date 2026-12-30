@@ -65,7 +65,7 @@ void CallDialogProc(const GuiControl *c, int32_t event, int32_t param)
 /* the record before c in the control array (the slider track of a knob): c - 0x24, so its dirty byte is c - 1 */
 GuiControl *ControlBefore(GuiControl *c)
 {
-    return reinterpret_cast<GuiControl *>(reinterpret_cast<uint8_t *>(c) - sizeof(GuiControl));
+    return c - 1;
 }
 
 /* state.redraw |= changed (the original ORs the result of SetFlag into the byte) */

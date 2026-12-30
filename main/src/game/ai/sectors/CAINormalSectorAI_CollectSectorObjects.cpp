@@ -65,23 +65,21 @@ uint32_t SectorOfObjectCell(uint32_t id)
    owner group and per player). The cursor's Next and Begin are the ported CBuildingKindCursor members. */
 void CAINormalSectorAI::CollectSectorObjects()
 {
-    const uint8_t *self = reinterpret_cast<const uint8_t *>(this);
-    const uint32_t sectorNumber = *reinterpret_cast<const uint32_t *>(self + kSectorNumber);
+    const uint32_t sectorNumber = this->sectorNumber;
     if (sectorNumber == 0)
         return;
 
-    auto *cursor = reinterpret_cast<game::ai::CBuildingKindCursor *>(const_cast<uint8_t *>(self) + 0xD74);
-    auto *list420 = reinterpret_cast<CAIKeyedRecordList *>(const_cast<uint8_t *>(self) + kPart420);
-    auto *list5AC = reinterpret_cast<CAIKeyedRecordList *>(const_cast<uint8_t *>(self) + kPart5AC);
-    auto *list738 = reinterpret_cast<CAIKeyedRecordList *>(const_cast<uint8_t *>(self) + kPart738);
+    CBuildingKindCursor *cursor = &searchCursor;
+    CAIKeyedRecordList *list420 = &KeyedList(2);
+    CAIKeyedRecordList *list5AC = &KeyedList(3);
+    CAIKeyedRecordList *list738 = &KeyedList(4);
     const uint32_t *teams = reinterpret_cast<const uint32_t *>(&game::CPlayerManager::Team(0));
 
     uint32_t cur = 0;
-    const uint32_t key = *reinterpret_cast<const uint32_t *>(self + 0xD8C);
+    const uint32_t key = searchCursor.found;
     bool startedFromKey = false;
     if (key != 0 && IsKindTwelveFlagged(key)) {
-        const uint8_t *sectorRef = *reinterpret_cast<const uint8_t *const *>(self + kSectorRef);
-        const uint32_t owner = *reinterpret_cast<const uint32_t *>(sectorRef + 0xC);
+        const uint32_t owner = player->playerIndex;
         if (teams[OwnerGroupOf(key)] != teams[owner]) {
             cur = key;
             startedFromKey = true;

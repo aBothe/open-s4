@@ -296,15 +296,15 @@ bool CAITaskForceEx::ScanPath()
     const game::map::MapPosition goal = game::ai::ObjectPackedPosition(member->id);
     const uint32_t start = this->objectId;
     const uint32_t flags = (this->flags & 0xFu) | 0xA0u;
-    uint8_t result[0x58];
-    if (S4R_AStarTiling_FindPath(start, goal, result, flags) == 0)
+    RouteResult result;
+    if (S4R_AStarTiling_FindPath(start, goal, reinterpret_cast<uint8_t *>(&result), flags) == 0)
         return false;
     const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[flags & 0xFu];
-    int32_t count = *reinterpret_cast<const int32_t *>(result + 0xC);
+    int32_t count = static_cast<int32_t>(result.count);
     if (count <= 0)
         return false;
-    int32_t index = *reinterpret_cast<const int32_t *>(result + 0x10);
-    const uint32_t *ring = reinterpret_cast<const uint32_t *>(result + 0x14);
+    int32_t index = static_cast<int32_t>(result.index);
+    const uint32_t *ring = result.ring;
     const int32_t stride = static_cast<int32_t>(game::map::CellStride());
     int32_t acc = 0;
     bool flagged = false;

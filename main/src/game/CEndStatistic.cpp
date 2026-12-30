@@ -141,12 +141,11 @@ void CEndStatistic::Store(game::statistics::StatisticSnapshot stats)
 {
     game::statistics::CStatistic::Assign(reinterpret_cast<game::statistics::CStatistic *>(&stats));
     numPlayers = game::CPlayerManager::NumPlayers();
-    char *gameType = (char *)CGameType::Current();
-    gameTime = *(int *)gameType;
+    gameTime = CGameType::Current()->tick;
     mapName.Assign(CGameSettings::Current()->m_mapFile);
-    hasGameInfo = (uint8_t)((char *)CGameType::Current())[0x34];
+    hasGameInfo = CGameType::Current()->settingsFlag34;
     if (hasGameInfo)
-        gameInfo = *(int *)((char *)CGameType::Current() + 0x38);
+        gameInfo = CGameType::Current()->settingsInt38;
     for (int p = 1; p <= numPlayers; p++) {
         msvc6::MsvcWString playerName;
         S4R_PlayerRecordName(&playerName, p);

@@ -44,13 +44,6 @@ CAIAgentMovingHome::~CAIAgentMovingHome()
 
 namespace {
 
-/* a field of the agent or of a member node at a byte offset */
-template <typename T>
-T &MHField(void *base, uint32_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
-
 /* the cell index of a packed position (x low word, y high word) on the grid of 0x7D8948 */
 game::map::CellIndex PackedCell(game::map::MapPosition packed)
 {
@@ -68,7 +61,7 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t now, uint32_t budget)
     (void)budget;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     if (owner.group.subtypeCounts[3] == 0)
-        return ((MHField<uint32_t>(this, 8) * 5) << 13) | 1;
+        return ((this->reserved08[0] * 5) << 13) | 1;
 
     game::ai::taskforce::CAITaskForce *entry = owner.group.lists[2];
     if (entry == nullptr)

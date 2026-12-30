@@ -36,7 +36,6 @@ public:
     long GetSize() override;
     /* 0x403B10 (virtual slot 5; thiscall, one argument: obj; ret 4): calls the virtual slot 2 of obj with this as its one argument,
      * and returns what that call leaves in eax */
-    int32_t CallSlot2OfArgument(void *obj) override;
 
     /* 0x588970 (thiscall, two arguments: the mode bits (low byte), the std::string to append to; ret 8): appends the fopen
      * mode letters of the bits (a 0x20, r 0x04, w 0x08, + 0x10, t 0x01, b 0x02); t and b set isTextMode to 1 and 0 */
@@ -84,7 +83,6 @@ void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused); /* 0x403A
 void CC_THISCALL S4R_CFile_SetVtableOnly(io::CFile *self);             /* 0x403AD0 */
 void CC_THISCALL S4R_CFile_AppendModeText(io::CFile *self, uint8_t mode, msvc6::MsvcString *text); /* 0x588970 */
 msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(io::CFile *self);
-int32_t CC_THISCALL S4R_CFile_Slot5(io::CFile *self, void *obj); /* 0x403B10 */
 io::CFile *CC_THISCALL S4R_CFile_ConstructNamedMode(io::CFile *self, const char *name, int32_t mode); /* 0x588C30 */
 io::CFile *CC_THISCALL S4R_CFile_ConstructDiscardingTemporary(io::CFile *self, const msvc6::MsvcString *name, int32_t mode); /* 0x588DF0 */
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...);

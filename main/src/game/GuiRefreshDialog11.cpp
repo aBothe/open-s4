@@ -14,15 +14,12 @@ namespace {
 const int32_t kDialog11 = 0x0B;
 const int32_t kSelectCtrl = 0x1CA;
 
-/* the ten records of 16 bytes at 0x793FB4: key, value1, value2 and one unused dword (the loop of 0x555CA0 ends at 0x794058) */
-const uint32_t kRowRecordBase = (reinterpret_cast<uintptr_t>(::game::info::SBuildingMenu::s_storage) + 0xCu);
-const uint32_t kRowRecordStride = 0x10;
 const uint32_t kRowRecordCount = 10;
 
-/* the record i of the row table: key (+0), value1 (+4) and value2 (+8) */
-int32_t RowKey(uint32_t index) { return GAME_VAR(int32_t, kRowRecordBase + index * kRowRecordStride); }
-int32_t RowValue1(uint32_t index) { return GAME_VAR(int32_t, kRowRecordBase + index * kRowRecordStride + 4u); }
-int32_t RowValue2(uint32_t index) { return GAME_VAR(int32_t, kRowRecordBase + index * kRowRecordStride + 8u); }
+/* the record i of the row table (SBuildingMenu::rows, 0x793FB4): key, value1, value2 */
+int32_t RowKey(uint32_t index) { return static_cast<int32_t>(::game::info::SBuildingMenu::Instance().rows[index].key); }
+int32_t RowValue1(uint32_t index) { return static_cast<int32_t>(::game::info::SBuildingMenu::Instance().rows[index].value1); }
+int32_t RowValue2(uint32_t index) { return static_cast<int32_t>(::game::info::SBuildingMenu::Instance().rows[index].value2); }
 
 } /* namespace */
 

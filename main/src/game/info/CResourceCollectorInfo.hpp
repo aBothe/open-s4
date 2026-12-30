@@ -35,13 +35,37 @@ public:
 
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
-    /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    uint8_t typeLow;  /* +0x08: the low byte of the object's type word */
+    uint8_t race;  /* +0x09: the object's race */
+    uint8_t hasTarget;  /* +0x0A: the role's hasTarget (guess) */
+    uint8_t byte0B;  /* +0x0B */
+    uint8_t working;  /* +0x0C: the object's working flag */
+    uint8_t byte0D;  /* +0x0D */
+    uint8_t byte0E;  /* +0x0E: 0xFF for the gatherers */
+    uint8_t countNone;  /* +0x0F: the count of mode 0 */
+    uint8_t countBuilt;  /* +0x10: the count of mode 1 */
+    uint8_t inhabitant;  /* +0x11: the footprint byte +0x1DE */
+    uint8_t unnamed12[0x2];
+    uint8_t slot15Value;  /* +0x14: the target's slot 15 (guess) */
+    uint8_t slot10Value;  /* +0x15: the target's slot 10 (guess) */
+    uint8_t unnamed16[0x2];
 };
 
 static_assert(sizeof(CResourceCollectorInfo) == CResourceCollectorInfo::kSize, "CResourceCollectorInfo is 0x18 bytes");
 static_assert(offsetof(CResourceCollectorInfo, firstDword) == 0x04, "CResourceCollectorInfo: +0x04");
-static_assert(offsetof(CResourceCollectorInfo, reserved) == 0x08, "CResourceCollectorInfo: rest of the record");
+
+static_assert(offsetof(CResourceCollectorInfo, typeLow) == 0x08, "CResourceCollectorInfo::typeLow");
+static_assert(offsetof(CResourceCollectorInfo, race) == 0x09, "CResourceCollectorInfo::race");
+static_assert(offsetof(CResourceCollectorInfo, hasTarget) == 0x0A, "CResourceCollectorInfo::hasTarget");
+static_assert(offsetof(CResourceCollectorInfo, byte0B) == 0x0B, "CResourceCollectorInfo::byte0B");
+static_assert(offsetof(CResourceCollectorInfo, working) == 0x0C, "CResourceCollectorInfo::working");
+static_assert(offsetof(CResourceCollectorInfo, byte0D) == 0x0D, "CResourceCollectorInfo::byte0D");
+static_assert(offsetof(CResourceCollectorInfo, byte0E) == 0x0E, "CResourceCollectorInfo::byte0E");
+static_assert(offsetof(CResourceCollectorInfo, countNone) == 0x0F, "CResourceCollectorInfo::countNone");
+static_assert(offsetof(CResourceCollectorInfo, countBuilt) == 0x10, "CResourceCollectorInfo::countBuilt");
+static_assert(offsetof(CResourceCollectorInfo, inhabitant) == 0x11, "CResourceCollectorInfo::inhabitant");
+static_assert(offsetof(CResourceCollectorInfo, slot15Value) == 0x14, "CResourceCollectorInfo::slot15Value");
+static_assert(offsetof(CResourceCollectorInfo, slot10Value) == 0x15, "CResourceCollectorInfo::slot10Value");
 
 } /* namespace game::info */
 

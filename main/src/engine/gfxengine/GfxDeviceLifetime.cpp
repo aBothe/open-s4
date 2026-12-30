@@ -17,7 +17,7 @@
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
 #include "engine/gfxengine/misc/PerformanceDisplayOverlay.hpp"
 #include "engine/gfxengine/GfxPixelState.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 
 namespace engine::gfxengine {
@@ -34,7 +34,7 @@ inline void DetachWindow(void *clipper)
 inline void DeleteSurface(GfxSurface *&surface)
 {
     if (surface != NULL) {
-        GfxSurfaceCalls::Destroy(surface);
+        surface->Destroy();
         GfxRuntime::Delete(surface);
         surface = NULL;
     }
@@ -60,8 +60,8 @@ inline void DeleteManager(void *&slot)
 GfxDevice *GfxDeviceLifetime::Construct(GfxDevice *gfxDevice)
 {
     GfxDeviceFields *device = GfxDeviceFields::Of(gfxDevice);
-    engine::gfxengine::S4R_GfxCursor_Construct(reinterpret_cast<engine::gfxengine::GfxCursor *>(device->moveCursor));
-    engine::gfxengine::S4R_GfxCursor_Construct(reinterpret_cast<engine::gfxengine::GfxCursor *>(device->zoomCursor));
+    engine::gfxengine::S4R_GfxCursor_Construct(&device->moveCursor);
+    engine::gfxengine::S4R_GfxCursor_Construct(&device->zoomCursor);
 
     device->unknown714 = 0x7D0;
     device->flipPending = 0;
@@ -191,8 +191,8 @@ void GfxDeviceLifetime::Destruct(GfxDevice *gfxDevice)
     DeleteSurface(device->moveCursorSurface);
     DeleteSurface(device->landscapeSurface);
     if (device->finalRenderSurface != NULL) {
-        if (!GfxSurfaceCalls::Slot50(device->finalRenderSurface))
-            GfxSurfaceCalls::Destroy(device->finalRenderSurface);
+        if (device->finalRenderSurface->Flag() == 0)
+            device->finalRenderSurface->Destroy();
         GfxRuntime::Delete(device->finalRenderSurface);
         device->finalRenderSurface = NULL;
     }

@@ -23,6 +23,7 @@
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
+#include "engine/gfxengine/drawobjects/ObjectRecord.hpp"
 #include "engine/gfxengine/AccessoryIcons.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -65,20 +66,14 @@ inline void CallObjectDraw1(uint32_t x, uint32_t y, void *info)
 inline void CallObjectDraw0(uint32_t x, uint32_t y, void *info)
 { objectdraw::ObjectDrawSlot0::Run(0xFF, x, y, reinterpret_cast<uint32_t>(info), 0, 0); }
 
-/* the wrapper's vtable slots: 0x1C is Lock(pitch, bits, flags) and 0x20 is Unlock() (both thiscall) */
-typedef uint32_t(CC_THISCALL *SurfaceLockFn)(GfxSurface *self, uint32_t *pitch, uint32_t *bits, uint32_t flags);
-typedef uint32_t(CC_THISCALL *SurfaceUnlockFn)(GfxSurface *self);
-
 uint32_t LockSurface(GfxSurface *surface, uint32_t *pitch, uint32_t *bits)
 {
-    void *const *slots = reinterpret_cast<void *const *>(surface->vtable);
-    return ((SurfaceLockFn)slots[0x1C / 4])(surface, pitch, bits, 1);
+    return surface->Lock(pitch, reinterpret_cast<void **>(bits), 1);
 }
 
 uint32_t UnlockSurface(GfxSurface *surface)
 {
-    void *const *slots = reinterpret_cast<void *const *>(surface->vtable);
-    return ((SurfaceUnlockFn)slots[0x20 / 4])(surface);
+    return surface->Unlock();
 }
 
 /* low dword of the 64-bit fistp of (int32 * float): fild, fmul, fistp qword, as the original's x87 code */
@@ -161,16 +156,6 @@ void ScaleFloatByFloat(float &target, float factor)
                      : "st", "memory");
 }
 
-/* the byte and dword fields of the info block, by their offsets */
-template <typename T>
-inline T &FieldAt(void *base, size_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
-
-/* the info block of RenderResource, as the original lays it out: +0 and +4 are the two pointers, +0x16 a byte (zero),
- * +0x2CA a byte (one); the callee reads it as an SGfxObjectInfo */
-constexpr size_t kResourceInfoSize = 0x2D0; /* the callees read past +0x2CA */
 
 } // namespace
 
@@ -230,19 +215,21 @@ bool RebuiltGfxEngine::RenderResource(int p1, int p2, void *p3, void *p4, void *
     int32_t offY = 0;
     GetScreenOffsetsByMapIndices(p1, p2, offX, offY);
 
-    /* the info block: +0 = p4, +4 = p3, +0x16 = 0, +0x2CA = 1 (the first draw) */
-    uint8_t info[kResourceInfoSize] = {};
-    FieldAt<uint32_t>(info, 0) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p4));
-    FieldAt<uint32_t>(info, 4) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p3));
-    FieldAt<uint8_t>(info, 0x16) = 0;
-    FieldAt<uint8_t>(info, 0x2CA) = 1;
-    CallObjectDraw1(static_cast<uint32_t>(offX) << 16, static_cast<uint32_t>(offY) << 16, info);
+    /* the info block, an object record (the callee reads it as an SGfxObjectInfo): stream = p4, data = p3, +0x16 = 0,
+     * visible = 1 (the first draw) */
+    drawobjects::ObjectRecord info;
+    __builtin_memset(&info, 0, sizeof info);
+    info.stream = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p4));
+    info.data = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p3));
+    info.unknown016 = 0;
+    info.visible = 1;
+    CallObjectDraw1(static_cast<uint32_t>(offX) << 16, static_cast<uint32_t>(offY) << 16, &info);
 
     /* the second draw: +0 = p5, +4 = the palette index, and the x offset less k */
     const int32_t k = LowDwordOfFloatTimesFloat(CameraViewState::TriangleScale(), ConstantC2());
-    FieldAt<uint32_t>(info, 0) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p5));
-    FieldAt<uint32_t>(info, 4) = AccessoryIcons::PaletteIndex();
-    CallObjectDraw1(static_cast<uint32_t>(offX - k) << 16, static_cast<uint32_t>(offY) << 16, info);
+    info.stream = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p5));
+    info.data = AccessoryIcons::PaletteIndex();
+    CallObjectDraw1(static_cast<uint32_t>(offX - k) << 16, static_cast<uint32_t>(offY) << 16, &info);
 
     /* restore the view pointer's value and the triangle scale */
     ViewWidthOver24() = oldView;
@@ -309,10 +296,11 @@ bool RebuiltGfxEngine::RenderObject(int p1, int p2, SGfxObjectInfo *info, int sc
 
     GetScreenOffsetsByMapIndices(p1, p2, offX, offY);
 
-    if (*reinterpret_cast<const uint32_t *>(info) == 0)
+    const drawobjects::ObjectRecord *const record = reinterpret_cast<const drawobjects::ObjectRecord *>(info);
+    if (record->stream == 0)
         return false; /* the original returns here without restoring the view and the scale */
 
-    const uint8_t kind = *(reinterpret_cast<const uint8_t *>(info) + 0x2C8);
+    const uint8_t kind = record->kind;
     if (kind == 1)
         CallObjectDraw0(static_cast<uint32_t>(offX) << 16, static_cast<uint32_t>(offY) << 16, info);
     else

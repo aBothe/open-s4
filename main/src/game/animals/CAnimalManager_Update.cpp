@@ -12,6 +12,7 @@
  * list and calls one of the placement functions (CAnimalManager_Place.cpp). The original's random draws are kept in
  * their order: the seed trace of a mission depends on them.
  */
+#include "game/animals/AnimalKind.hpp"
 #include "s4.h"
 #include "game/map/MapSector.hpp"
 #include "game/animals/CAnimalManager.hpp"
@@ -107,11 +108,11 @@ void CAnimalManager::Spawn(int x, int y)
             kind = KIND_REPLACEMENT;
     }
 
-    uint8_t *k = CAnimalManager::KindRecords() + kind * 40;
-    if (k[0] == 0) {
+    const AnimalKind &k = AnimalKind::Kinds()[kind];
+    if (k.huntable == 0) {
         if (nonHuntCount >= huntMax)
             return;
-        if (*(int *)(k + 0x10) >= 0 && *(int *)(k + 0x18) >= maxMystic)
+        if (k.race >= 0 && k.placed >= maxMystic)
             return;
     }
 

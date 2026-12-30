@@ -48,11 +48,7 @@ static uint32_t SendToLogic(uint32_t code, uint32_t x, uint32_t y)
    seed * 0x6C078965 + 1. Returns the new seed. */
 static uint32_t StepSeed()
 {
-    uint8_t *clock = reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current()));
-    *reinterpret_cast<uint32_t *>(clock + 0x50) += 1u;
-    uint32_t &seed = *reinterpret_cast<uint32_t *>(clock + 0x4C);
-    seed = seed * 0x6C078965u + 1u;
-    return seed;
+    return game::CGameType::Running().NextRandom();
 }
 
 /* the position of the settler (packed: x low word, y high word) sent with code 0x4C to the logic's sender; returns eax */

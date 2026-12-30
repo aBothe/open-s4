@@ -75,11 +75,10 @@ uint16_t *PixelsAt(uint32_t address)
     return reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(address));
 }
 
-/* the cache manager of the current device: the pointer at +0x700 of the device (no named field yet; inside
- * GfxDevice::reserved6FC) */
+/* the cache manager of the current device: the second picture manager (+0x700) */
 GfxCacheManager *CurrentCache()
 {
-    return *reinterpret_cast<GfxCacheManager **>(reinterpret_cast<uint8_t *>(GfxDevice::Current()) + 0x700);
+    return GfxDevice::Current()->pictureManagers[1];
 }
 
 /* writes value to the pixels x+1 .. x+count (inc edx; store loop; dec edx); returns the index of the last one.

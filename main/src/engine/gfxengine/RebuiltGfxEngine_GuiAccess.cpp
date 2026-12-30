@@ -15,6 +15,7 @@
  * The slots and the calls of the surface wrappers are in GuiSurfaceSlots, the DDBLTFX of the fills in DdBltFx.
  */
 #include "s4.h"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/DdBltFx.hpp"
 #include "engine/gfxengine/DeviceQueries.hpp"
@@ -40,7 +41,7 @@ uint32_t RebuiltGfxEngine::BeginWriteToSurface(int index, uint32_t lockArg)
     }
     /* the tail (0x18C08384): lock the surface at index */
     uint32_t out = (uint32_t)index;
-    uint32_t hr = GuiSurfaceSlots::Method<GuiSurfaceSlots::LockFn>(surface, 0x1C)(surface, lockArg, &out, 1);
+    uint32_t hr = surface->Lock(reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(lockArg)), reinterpret_cast<void **>(&out), 1);
     return hr == 0 ? out : 0;
 }
 
@@ -52,7 +53,7 @@ bool RebuiltGfxEngine::EndWriteToSurface(int index)
     GfxSurface *surface = GuiSurfaceSlots::Usable(dev, index);
     if (surface == NULL)
         return false;
-    GuiSurfaceSlots::Method<GuiSurfaceSlots::NoArgFn>(surface, 0x20)(surface);
+    surface->Unlock();
     return true;
 }
 
@@ -70,7 +71,7 @@ bool RebuiltGfxEngine::GetGuiSurfaceDC(int index, HDC *dc)
             return false;
     }
     /* the tail (0x18C08874): GetDC of the surface at index (the result is ignored) */
-    GuiSurfaceSlots::Method<GuiSurfaceSlots::OneArgFn>(surface, 0x24)(surface, (uint32_t)(uintptr_t)dc);
+    surface->GetDC(dc);
     return true;
 }
 
@@ -82,13 +83,13 @@ bool RebuiltGfxEngine::ReleaseGuiSurfaceDC(int index, HDC dc)
     GfxSurface *surface = GuiSurfaceSlots::Usable(dev, index);
     if (surface == NULL)
         return false;
-    uint32_t hr = GuiSurfaceSlots::Method<GuiSurfaceSlots::OneArgFn>(surface, 0x28)(surface, (uint32_t)(uintptr_t)dc);
+    uint32_t hr = surface->ReleaseDC(dc);
     return hr == 0;
 }
 
 /* 0x18C10720: SolidColorFillGuiSurface (stdcall, ret 0x14: this, index, r, g, b). Initializes its DDBLTFX once
  * (0x18C65E60, guard 0x18C65D60), packs the colour bytes (555 when GfxMode == 1, global
- * 0x18C39024), and calls Slot10 (+0x10) of the surface at index with the DDBLTFX. A failed HRESULT is reported
+ * 0x18C39024), and calls ColorFill (+0x10) of the surface at index with the DDBLTFX. A failed HRESULT is reported
  * as 'SetGuiSurfaceSolidColor' and the export returns FALSE. */
 bool RebuiltGfxEngine::SolidColorFillGuiSurface(int index, uint32_t red, uint32_t green, uint32_t blue)
 {
@@ -99,7 +100,7 @@ bool RebuiltGfxEngine::SolidColorFillGuiSurface(int index, uint32_t red, uint32_
     DdBltFx &fx = DdBltFx::GuiFill();
     fx.EnsureConstructed(DdBltFx::GuiFillGuard());
     fx.SetFillColor(red & 0xFF, green & 0xFF, blue & 0xFF, DeviceQueries::ColourClass() == 1);
-    uint32_t hr = surface->vtable->Slot10(surface, (uint32_t)(uintptr_t)&fx);
+    uint32_t hr = surface->ColorFill(&fx);
     if (hr != 0) {
         ReportError(hr, "SetGuiSurfaceSolidColor");
         return false;
@@ -121,7 +122,7 @@ bool RebuiltGfxEngine::SolidColorFillGuiSurfaceRect(int index, uint32_t red, uin
     DdBltFx &fx = DdBltFx::GuiRectFill();
     fx.EnsureConstructed(DdBltFx::GuiRectFillGuard());
     fx.SetFillColor(red & 0xFF, green & 0xFF, blue & 0xFF, DeviceQueries::ColourClass() == 1);
-    uint32_t hr = GuiSurfaceSlots::Method<GuiSurfaceSlots::FillRectFn>(surface, 0x0C)(surface, left, top, right, bottom, &fx);
+    uint32_t hr = surface->FillRect(left, top, right, bottom, &fx);
     if (hr != 0) {
         ReportError(hr, "SetGuiSurfaceSolidColor");
         return false;

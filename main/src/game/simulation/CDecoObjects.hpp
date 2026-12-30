@@ -70,12 +70,12 @@ public:
 
     /* the kinds 124..136 (group C of CreateObject): the id of each kind at +0x1358 (a dword per kind), the count of those
        objects at +0x1546 and the byte at +0x1544 that is set to 12 while the count is zero */
-    uint32_t &GroupCId(int kind) { return reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x1358)[kind]; }
-    uint8_t &GroupCCount() { return *(reinterpret_cast<uint8_t *>(this) + 0x1546); }
-    uint8_t &GroupCLimit() { return *(reinterpret_cast<uint8_t *>(this) + 0x1544); }
+    uint32_t &GroupCId(int kind) { return cellArea.groupC.ids[kind]; }
+    uint8_t &GroupCCount() { return cellArea.groupCBytes.count; }
+    uint8_t &GroupCLimit() { return cellArea.groupCBytes.limit; }
 
     /* the ring of the kind, at +0x20 + 0x84 * kind */
-    DecoRing &Ring(int kind) { return reinterpret_cast<DecoRing *>(reinterpret_cast<uint8_t *>(this) + 0x20)[kind]; }
+    DecoRing &Ring(int kind) { return cellArea.rings[kind]; }
 
     /* 0x40FC10 (thiscall, four arguments: x, y, the object's type and its slot-10 answer; ret 0x10): the cell marks of a deco
        object at (x, y). It deletes the object of the cell's word (DeleteCellObject), then RemoveAt (x, y, objectType, slot10Answer, 1).
@@ -100,7 +100,26 @@ public:
         uint8_t objectFlag; /* +7: the last constructor argument of the kinds outside the rings (0x4100E0 writes it) */
     };
 
-    KindRecord &Record(int kind) { return reinterpret_cast<KindRecord *>(reinterpret_cast<uint8_t *>(this) + 0x962C)[kind]; }
+    static constexpr unsigned kKindCount = 0x123;
+
+    /* +0x20 .. +0x962B: the cell arrays that ClearCells zeroes: a ring per kind, over which the group C values lie */
+    union CellArea {
+        uint32_t dwords[0x2583];
+        DecoRing rings[kKindCount];
+        struct {
+            uint8_t unnamed[0x1358 - 0x20];
+            uint32_t ids[(0x157C - 0x1358) / 4]; /* +0x1358: by kind */
+        } groupC;
+        struct {
+            uint8_t unnamed[0x1544 - 0x20];
+            uint8_t limit;    /* +0x1544 */
+            uint8_t unnamed1545;
+            uint8_t count;    /* +0x1546 */
+        } groupCBytes;
+    } cellArea;
+    KindRecord kindRecords[kKindCount]; /* +0x962C */
+
+    KindRecord &Record(int kind) { return kindRecords[kind]; }
 
     /* 0x40EAE0 (thiscall, four stack arguments: kind, the byte flag, the dword endA, the dword endB; ret 0x10): reads the record
        of kind: the flag byte, and endA and endB as dwords (each zero-extended) through the three pointers. */
@@ -157,6 +176,10 @@ static_assert(offsetof(CDecoObjects, pool) == 0x00, "pool");
 static_assert(offsetof(CDecoObjects, objectXmlVersion) == 0x18, "objectXmlVersion");
 static_assert(offsetof(CDecoObjects, isObjectInfoLoaded) == 0x1C, "isObjectInfoLoaded");
 static_assert(sizeof(CDecoObjects::KindRecord) == 8, "KindRecord is 8 bytes (the table at +0x962C)");
+static_assert(sizeof(CDecoObjects::CellArea) == 0x962C - 0x20, "the cell arrays");
+static_assert(offsetof(CDecoObjects, cellArea) == 0x20, "cellArea");
+static_assert(offsetof(CDecoObjects, kindRecords) == 0x962C, "kindRecords");
+static_assert(sizeof(CDecoObjects) == 0x9F44, "CDecoObjects");
 
 }
 

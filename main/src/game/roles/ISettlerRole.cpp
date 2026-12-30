@@ -602,7 +602,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     /* 0x458EAD: the flag nibble of the settler selects the logic flag (CLogic +0x34) */
     if ((1u << static_cast<uint32_t>(settler->FlagClass())) & 0x3C) {
         game::simulation::CLogic *logic = game::simulation::CLogic::Current();
-        *(int *)((uint8_t *)logic + 0x34) = 1;
+        logic->unknown34 = 1;
     }
 }
 
@@ -720,15 +720,13 @@ namespace roles {
 void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::tasks::EntityTaskList *walk,
                                   unsigned wordA, unsigned wordB, unsigned flags)
 {
-    uint8_t *w = reinterpret_cast<uint8_t *>(walk);
-
-    auto headOf = [w]() { return *reinterpret_cast<game::tasks::EntityTaskNode **>(w + 4); };
-    auto nextOf = [](game::tasks::EntityTaskNode *n) { return *reinterpret_cast<game::tasks::EntityTaskNode **>(n); };
-    auto prevOf = [](game::tasks::EntityTaskNode *n) { return *reinterpret_cast<game::tasks::EntityTaskNode **>(reinterpret_cast<uint8_t *>(n) + 4); };
+    auto headOf = [walk]() { return walk->sentinel; };
+    auto nextOf = [](game::tasks::EntityTaskNode *n) { return n->next; };
+    auto prevOf = [](game::tasks::EntityTaskNode *n) { return n->prev; };
     auto typeOf = [](game::tasks::EntityTaskNode *n) { return n->record.type; };
 
     /* the list is not empty: the cursor is the first task, or the last one is the walk's own (type 0x11) */
-    if (*reinterpret_cast<uint32_t *>(w + 8) != 0)
+    if (walk->size != 0)
     {
         game::tasks::EntityTaskNode *cursor = MovingOf(settler).task;
         if (typeOf(cursor) == 0x11 || !(flags & 2))
@@ -767,7 +765,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::t
     MovingOf(settler).word48 = 0xFFFF;
 
     /* a list of exactly two tasks: the cursor is its first task and the role's slot 10 runs with the settler */
-    if (*reinterpret_cast<uint32_t *>(w + 8) == 2)
+    if (walk->size == 2)
     {
         MovingOf(settler).task = nextOf(headOf());
         LogicStep(settler);

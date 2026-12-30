@@ -151,9 +151,9 @@ void CAIMain::StopPartGlobals()
    0x6829A8 is stored at 0x7D8948, the object's +0x4C at 0x7D894C, and 0 at 0x7D8950 (the tick) and 0x7D8940, in that order */
 void CAIMain::StartPartGlobals()
 {
-    uint8_t *object = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
+    game::states::game::CStateGame *object = game::states::game::CStateGame::Current();
     game::map::CellStride() = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    AIRandomRef() = reinterpret_cast<util::CRandom *>(object + 0x4C);
+    AIRandomRef() = &object->gameType.random;
     GameTick() = 0;
     SaveValue() = 0;
 }
@@ -304,11 +304,9 @@ static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
 
 namespace game::ai {
 
-/* the word at byte offset byteOffset + 2 * layer of a cell record (the layer words of the 0x2A-byte cell records) */
-static uint16_t &CellLayerWord(game::map::MapSector *cell, int layer, int byteOffset)
-{
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(cell) + byteOffset + 2 * layer);
-}
+/* the layer words of a cell record: word `layer` of the record, and word `layer` of its neighbourhood sums (+0x10) */
+static uint16_t &CellLayerWord(game::map::MapSector *cell, int layer) { return cell->Word(layer); }
+static uint16_t &CellSumWord(game::map::MapSector *cell, int layer) { return cell->Word(8 + layer); }
 
 /* 0x50E9A0 (cdecl, four arguments, ret 0): the event 2 move of the cell weights. x and y give the position (16 units a cell);
  * from and to are a layer (value >> 4) and an amount (value & 0xF) each. The own cell moves the amount from the word of the
@@ -327,12 +325,12 @@ void CAIMain::TransferCellWeight(int x, int y, int from, int to)
     const uint32_t limit = static_cast<uint32_t>(game::ai::CAIResourceMap::BlockCount());
 
     game::map::MapSector *own = game::map::MapSector::At(cellX, cellY);
-    if (CellLayerWord(own, fromLayer, 0) < fromAmount) {
+    if (CellLayerWord(own, fromLayer) < fromAmount) {
         UpdateCellNeighbourhood(static_cast<int>(cellX), static_cast<int>(cellY));
         return;
     }
-    CellLayerWord(own, fromLayer, 0) = static_cast<uint16_t>(CellLayerWord(own, fromLayer, 0) - fromAmount);
-    CellLayerWord(own, toLayer, 0) = static_cast<uint16_t>(CellLayerWord(own, toLayer, 0) + toAmount);
+    CellLayerWord(own, fromLayer) = static_cast<uint16_t>(CellLayerWord(own, fromLayer) - fromAmount);
+    CellLayerWord(own, toLayer) = static_cast<uint16_t>(CellLayerWord(own, toLayer) + toAmount);
 
     bool allEnough = true;
     for (int dy = -1; dy <= 1; ++dy) {
@@ -341,12 +339,12 @@ void CAIMain::TransferCellWeight(int x, int y, int from, int to)
             if (column >= limit)
                 continue;
             game::map::MapSector *cell = game::map::MapSector::At(column, cellY + static_cast<uint32_t>(dy));
-            if (CellLayerWord(cell, fromLayer, 0x10) < fromAmount) {
+            if (CellSumWord(cell, fromLayer) < fromAmount) {
                 allEnough = false;
                 break;
             }
-            CellLayerWord(cell, fromLayer, 0x10) = static_cast<uint16_t>(CellLayerWord(cell, fromLayer, 0x10) - fromAmount);
-            CellLayerWord(cell, toLayer, 0x10) = static_cast<uint16_t>(CellLayerWord(cell, toLayer, 0x10) + toAmount);
+            CellSumWord(cell, fromLayer) = static_cast<uint16_t>(CellSumWord(cell, fromLayer) - fromAmount);
+            CellSumWord(cell, toLayer) = static_cast<uint16_t>(CellSumWord(cell, toLayer) + toAmount);
         }
     }
     if (!allEnough)
@@ -650,13 +648,12 @@ void CC_CDECL S4R_CAIMain_TransferCellWeight(int x, int y, int from, int to)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
-/* 0x50B3C0 (slot 12): the record P of the player (a dword at 0x805F50 + player * 0x17C, AIPlayerRecordSlot); its word 11
+/* 0x50B3C0 (slot 12): the record P of the player (a dword at 0x805F50 + player * 0x17C, AIPlayerSettings); its word 11
  * (+0x2C) and the player go to 0x5096A0 (cdecl, two arguments: player, value). The field is not named yet. */
 void CAIMain::ForwardPlayerRecordField(int player)
 {
     const uint32_t index = static_cast<uint32_t>(player);
-    const uint32_t *record = AIPlayerRecordSlot(index);
-    const uint32_t value = record[11];
+    const uint32_t value = static_cast<uint32_t>(AIPlayerSettings(index).darkTribeManaPerSphere);
     AddToPlayerCounter(index, value);
 }
 

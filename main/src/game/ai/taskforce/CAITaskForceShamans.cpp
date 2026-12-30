@@ -42,7 +42,6 @@ namespace game::ai::taskforce {
    IAnimatedEntity */
 /* the vtable slot that takes a CEntityEvent (IAnimatedEntity, the slot 0x50 of the original) */
 /* the word at +0x0C of the animated-entity part, the kind word of the object (the same offset as ObjectBase::word0C) */
-#define SHAMANS_ANIMATED_KIND_OFF 0x0C
 
 /* subState values (the state step) */
 #define AI_TF_SHAMANS_STEP_A 0x6B
@@ -75,7 +74,7 @@ bool CAITaskForceShamans::SendEvent3IfKind36(uint32_t id, int32_t data0) {
     if (animated == nullptr) {
         return false;
     }
-    if (*reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(animated) + SHAMANS_ANIMATED_KIND_OFF) != 0x36) {
+    if (static_cast<const game::simulation::ObjectBase *>(animated)->type != 0x36) {
         return false;
     }
     game::tasks::CEntityEvent event(3, 0, data0, 0, 0);

@@ -8,6 +8,7 @@
 #ifndef S4R_CLOOKOUTTOWERROLE_HPP
 #define S4R_CLOOKOUTTOWERROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "io/stream/TextReader.hpp"
@@ -109,7 +110,7 @@ public:
     uint8_t Slot22(game::simulation::ObjectBase *obj, int flag);
 
     /* the fields after the building role's 0x178 bytes */
-    uint8_t  *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
+    ::game::buildings::BuildingFootprint *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
     uint8_t   enemySighted;    /* +0x17C: 1 while the tower has raised the alarm for an enemy in its area: set by RunState when it raises it, cleared by Start and when no enemy is in the area */
 };
 

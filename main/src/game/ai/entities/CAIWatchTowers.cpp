@@ -37,10 +37,10 @@ const int8_t kUpdateOffsets[19][2] = {
 /* a function: the address of ours is not a compile-time constant of type uint32_t */
 uint32_t NoOpCallbackValue() { return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&S4R_CAIWatchTowers_NoOpCallback)); }
 
-/* entry i of the tower list: 8 bytes at +0x10 + 8 * i; its first dword is -1 when it is free */
-uint8_t *EntryAt(CAIWatchTowers *self, uint32_t index)
+/* entry i of the tower list; its first dword is -1 when it is free */
+CAIWatchTowers::Entry *EntryAt(CAIWatchTowers *self, uint32_t index)
 {
-    return self->entries + 8 * index;
+    return &self->entries[index];
 }
 
 } /* namespace */
@@ -113,23 +113,23 @@ void CAIWatchTowers::Remove(uint32_t index)
    dword only; Init passes entry 0, so only that entry is marked. */
 void CAIWatchTowers::ResetEntry(void *entry)
 {
-    *reinterpret_cast<int32_t *>(entry) = -1;
+    static_cast<Entry *>(entry)->position = static_cast<uint32_t>(-1);
 }
 
 /* 0x517FD0 (thiscall: ecx = the entry; three stack arguments; ret 0xC): word 0 = a + (b << 16), word 4 = c << 24 (unsigned). */
 void CAIWatchTowers::SetEntry(void *entry, uint32_t a, uint32_t b, uint32_t c)
 {
-    uint32_t *words = reinterpret_cast<uint32_t *>(entry);
-    words[0] = a + (b << 16);
-    words[1] = c << 24;
+    Entry *const tower = static_cast<Entry *>(entry);
+    tower->position = a + (b << 16);
+    tower->kindAndValue = c << 24;
 }
 
 /* 0x517FB0 (thiscall: ecx = the entry; one stack argument; ret 4): the second dword becomes (its top byte) | value. The value is
    not masked, so a negative value also sets the top byte (as the original's or does). */
 void CAIWatchTowers::SetEntryValue(void *entry, uint32_t value)
 {
-    uint32_t *words = reinterpret_cast<uint32_t *>(entry);
-    words[1] = (words[1] & 0xFF000000u) | value;
+    Entry *const tower = static_cast<Entry *>(entry);
+    tower->kindAndValue = (tower->kindAndValue & 0xFF000000u) | value;
 }
 
 /* 0x518000 (thiscall: ecx = the entry, no stack arguments; ret 0; eax = the flags). The position x is the low word of the first
@@ -141,9 +141,9 @@ void CAIWatchTowers::SetEntryValue(void *entry, uint32_t value)
    use the same x (the low word), so the y of the entry is not read here. */
 uint32_t CAIWatchTowers::UpdateEntry(void *entry)
 {
-    const uint32_t *words = reinterpret_cast<const uint32_t *>(entry);
-    const int32_t x = static_cast<int32_t>(words[0] & 0xFFFFu);
-    const uint32_t second = words[1];
+    const Entry *const tower = static_cast<const Entry *>(entry);
+    const int32_t x = static_cast<int32_t>(tower->position & 0xFFFFu);
+    const uint32_t second = tower->kindAndValue;
     const uint32_t kind = second >> 24;
     const uint32_t stride = static_cast<uint32_t>(game::map::CellStride());
 
@@ -202,8 +202,8 @@ void CAIWatchTowers::Tick()
 void CAIWatchTowers::UpdateEntries()
 {
     for (int32_t i = 1; i <= this->top; ++i) {
-        uint8_t *entry = EntryAt(this, static_cast<uint32_t>(i));
-        if (*reinterpret_cast<const int32_t *>(entry) != -1)
+        Entry *entry = EntryAt(this, static_cast<uint32_t>(i));
+        if (static_cast<int32_t>(entry->position) != -1)
             UpdateEntry(entry);
     }
 }
@@ -231,11 +231,11 @@ uint32_t CAIWatchTowers::NextUsed(uint32_t from)
     int32_t i = static_cast<int32_t>(from);
     while (i < last) {
         ++i;
-        if (*reinterpret_cast<const int32_t *>(EntryAt(this, static_cast<uint32_t>(i))) != -1)
+        if (static_cast<int32_t>(EntryAt(this, static_cast<uint32_t>(i))->position) != -1)
             return static_cast<uint32_t>(i);
     }
     for (int32_t j = 2; j <= last; ++j) {
-        if (*reinterpret_cast<const int32_t *>(EntryAt(this, static_cast<uint32_t>(j))) != -1)
+        if (static_cast<int32_t>(EntryAt(this, static_cast<uint32_t>(j))->position) != -1)
             return static_cast<uint32_t>(j);
     }
     return 0;

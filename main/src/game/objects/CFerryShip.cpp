@@ -5,6 +5,7 @@
  * The ship step 0x467600 is called at its original address (not rebuilt yet). The state word at +0x14 is read after
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
+#include "util/CStdCargoCounter.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/objects/CastEntity.hpp"
 #include "game/RingStepTable.hpp"
@@ -190,7 +191,6 @@ void CFerryShip::NotifyUnflagged(uint32_t id)
    two pointers divided by 24; the begin pointer and the entry are read again on each step, as the original does. */
 void CFerryShip::ReportFlaggedEntries(void *target)
 {
-    using EntryFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
     FerryEntry *const begin0 = entries.first;
     int32_t count = 0;
     if (begin0 != nullptr) {
@@ -207,8 +207,7 @@ void CFerryShip::ReportFlaggedEntries(void *target)
         if (obj->HasNoFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             continue;
         }
-        void *const *const vtable = *reinterpret_cast<void *const *const *>(target);
-        reinterpret_cast<EntryFn>(vtable[0])(target, static_cast<uint32_t>(obj->kind), obj->type);
+        static_cast<CStdCargoCounter *>(target)->Count(static_cast<uint32_t>(obj->kind), obj->type);
     }
 }
 
@@ -734,7 +733,7 @@ void game::simulation::CFerryShip::ApplyEntries()
         ev.data2 = 0;
         static_cast<ObjectBase *>(object)->CallPostEvent(&ev);
         /* the original stores the event vtable value at +4 again after the call (kept) */
-        const uint32_t objectWord = *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(object) + 8);
+        const uint32_t objectWord = static_cast<const ObjectBase *>(object)->id;
         CallNotifyObjectReleased(objectWord);
     }
     /* the original's copy loop never runs (its compare is always equal), so the table is only emptied */
@@ -797,7 +796,7 @@ void game::simulation::CFerryShip::EraseEntry(uint32_t key)
     /* the original's shift: when the match is the last entry, the loop runs on past the table (kept; a bug of the original) */
     for (FerryEntry *q = match + 1; q != end; ++q)
         q[-1] = *q;
-    entries.last = reinterpret_cast<FerryEntry *>(reinterpret_cast<uint8_t *>(end) - 24);
+    entries.last = end - 1;
 }
 
 void CC_THISCALL S4R_CFerryShip_EraseEntry(game::simulation::CFerryShip *self, uint32_t key)
@@ -935,7 +934,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
             ev.data1 = 0;
             ev.data2 = 0;
             static_cast<ObjectBase *>(object)->CallPostEvent(&ev);
-            const uint32_t objectWord = *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(object) + 8);
+            const uint32_t objectWord = static_cast<const ObjectBase *>(object)->id;
             CallNotifyObjectReleased(objectWord);
         }
         /* the entry is spent: its counter goes down (kind 4 with subkind 4 or 5 counts five times) */

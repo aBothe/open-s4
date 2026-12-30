@@ -15,6 +15,7 @@
 #ifndef S4R_CBARRACKROLE_HPP
 #define S4R_CBARRACKROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CBarracksInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
@@ -52,16 +53,16 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(ReturnConstSlot28()); }
 
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794230: the event kind (7) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x8u)); } /* +8: low byte of the object's type word */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x9u)); } /* +9: the object's race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0xBu)); } /* +0xB: set to 1 */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0xCu)); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0xDu)); } /* +0xD: cleared */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0xFu)); } /* +0xF: CountOf(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x10u)); } /* +0x10: CountOf(player, type, 1) */
-    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE */
+    static uint32_t &StatKind() { return ::game::info::CBarracksInfo::Instance().kind; } /* +4 of the block at 0x794230: the event kind (7) */
+    static uint8_t &StatTypeLow() { return ::game::info::CBarracksInfo::Instance().typeLow; } /* +8: low byte of the object's type word */
+    static uint8_t &StatRace() { return ::game::info::CBarracksInfo::Instance().race; } /* +9: the object's race */
+    static uint8_t &StatByteA() { return ::game::info::CBarracksInfo::Instance().hasTarget; } /* +0xA: the hasTarget value (guess) */
+    static uint8_t &StatByteB() { return ::game::info::CBarracksInfo::Instance().byte0B; } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return ::game::info::CBarracksInfo::Instance().working; } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return ::game::info::CBarracksInfo::Instance().byte0D; } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return ::game::info::CBarracksInfo::Instance().countNone; } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return ::game::info::CBarracksInfo::Instance().countBuilt; } /* +0x10: CountOf(player, type, 1) */
+    static uint8_t &StatFootprint() { return ::game::info::CBarracksInfo::Instance().inhabitant; } /* +0x11: the footprint byte 0x1DE */
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::barrackRole; } /* the role's type id (slot 0) */
     /* 0x41D6E0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
@@ -200,7 +201,7 @@ public:
     static int32_t StepPriority(int32_t kind);
 
     /* the fields after the interface's 0x178 bytes */
-    uint8_t   *footprint;    /* +0x178: the footprint record of the object (slot 7) */
+    ::game::buildings::BuildingFootprint *footprint;    /* +0x178: the footprint record of the object (slot 7) */
     uint8_t    mode;         /* +0x17C: the state byte, 2 after the constructor (the name is a guess) */
     char       pad17D[3];
     uint8_t    idsAllocatorByte;      /* +0x180: the allocator byte of the id vector (the stream constructor 0x41D740 stores 0; never read) */

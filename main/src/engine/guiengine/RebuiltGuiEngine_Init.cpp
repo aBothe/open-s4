@@ -2,12 +2,14 @@
  * Checked against the listing: the jump table at 0x188077FC (14 entries, index = fontKind - 5, unsigned range check), the
  * font templates at 0x18809940 (stride 0x54), the call order, the stores and the early returns.
  * InitShadeTables and OpenDialog are called by name. */
+#include "engine/guiengine/GuiFontTemplate.hpp"
 #include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/WinApi.hpp"
 #include <stdint.h>
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiImports.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace engine::guiengine {
 
@@ -82,17 +84,17 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
 
     void **handles = FontHandles;
     for (int32_t i = 0; i < kFontCount; ++i) {
-        const uint8_t *t = kFontTemplates[i];
+        const GuiFontTemplate &t = *reinterpret_cast<const GuiFontTemplate *>(kFontTemplates[i]);
         if (handles[i] != nullptr)
             engine::winapi::gdi32::DeleteObject(handles[i]);
-        int32_t height = *reinterpret_cast<const int32_t *>(t + 0) + heightOffset;
+        int32_t height = t.height + heightOffset;
         if (scale)
             height = engine::winapi::kernel32::MulDiv(height, engine::winapi::gdi32::GetDeviceCaps(hdc, 0x5A) * 4, 0x176);
-        int32_t width = *reinterpret_cast<const int32_t *>(t + 4);
-        int32_t weight = *reinterpret_cast<const int32_t *>(t + 8);
-        uint32_t quality = t[0x20] != 0 ? 4u : 0u;
+        int32_t width = t.width;
+        int32_t weight = t.weight;
+        uint32_t quality = t.highQuality != 0 ? 4u : 0u;
         void *font = engine::winapi::gdi32::CreateFontA(height, width, 0, 0, weight, 0, 0, 0, static_cast<uint32_t>(charset), 0, 0, quality, 0,
-                                     reinterpret_cast<const char *>(t + 0x22));
+                                     t.faceName);
         handles[i] = font;
         if (font == nullptr)
             GUI_BBSupportTracePrintF(0, "GUI ENGINE: Cannot create font!");
@@ -101,7 +103,7 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
 
     GUI_SetWidthOfLeftGuiBorder(GuiHandle, 0xD4);
 
-    GuiOwner = mgr;
+    GuiOwner = static_cast<resources::CGfxManager *>(mgr);
     for (uint32_t i = 0; i < kDialogCount; ++i)
         OpenedDialogs[i] = 0;
     __builtin_memset(TextPool, 0, sizeof TextPool);

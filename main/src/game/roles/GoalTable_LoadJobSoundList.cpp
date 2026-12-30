@@ -64,20 +64,20 @@ void ConstructLoadJobSoundList(GoalTable *self)
         const AdvXmlElement *sound = AdvXml_Child(element, "sound", 0);
         const int32_t soundValue = GoalTableAnimValue(AdvXml_Attribute(document, sound, "id"));
 
-        uint8_t *record = reinterpret_cast<uint8_t *>(ISettlerRole::WalkTable()) + static_cast<uint32_t>(jobList) * 8u;
-        *reinterpret_cast<uint32_t *>(record) = soundValue == -1 ? 0u : static_cast<uint32_t>(soundValue);
+        ISettlerRole::WalkRecord *record = ISettlerRole::WalkTable() + static_cast<uint32_t>(jobList);
+        record->value = soundValue == -1 ? 0 : soundValue;
 
         /* frame: atoi of the text of the "frame" child of "sound" (low byte) */
         const AdvXmlElement *frameSound = AdvXml_Child(element, "sound", 0);
         const AdvXmlElement *frame = AdvXml_Child(frameSound, "frame", 0);
-        record[5] = static_cast<uint8_t>(GoalTableAtoi(AdvXml_Text(document, frame)));
+        record->flag = static_cast<uint8_t>(GoalTableAtoi(AdvXml_Text(document, frame)));
 
         /* random: atoi of the text of the "random" child of "sound" (low byte); 0 becomes 100 */
         const AdvXmlElement *randomSound = AdvXml_Child(element, "sound", 0);
         const AdvXmlElement *random = AdvXml_Child(randomSound, "random", 0);
-        record[4] = static_cast<uint8_t>(GoalTableAtoi(AdvXml_Text(document, random)));
-        if (record[4] == 0) {
-            record[4] = kDefaultRandom;
+        record->kind = static_cast<uint8_t>(GoalTableAtoi(AdvXml_Text(document, random)));
+        if (record->kind == 0) {
+            record->kind = kDefaultRandom;
         }
     }
 

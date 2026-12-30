@@ -6,6 +6,7 @@
 #ifndef S4R_ROLES_BUILDINGS_BUILDINGTYPETABLE_HPP
 #define S4R_ROLES_BUILDINGS_BUILDINGTYPETABLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include <stdint.h>
 #include "game/objects/ObjectBase.hpp"
@@ -26,10 +27,10 @@ inline uint8_t *BuildingTypeEntry(unsigned index)
 }
 
 /* the entry of an object's type: the index is 83 * (byte +0x20 & 0xF) + the word at +0x0C */
-inline uint8_t *BuildingTypeEntryOf(game::simulation::ObjectBase *obj)
+inline ::game::buildings::BuildingFootprint *BuildingTypeEntryOf(game::simulation::ObjectBase *obj)
 {
     uint32_t kind = static_cast<unsigned>(obj->Race());
-    return BuildingTypeEntry(kind * kBuildingTypeKindStep + obj->type);
+    return &::game::buildings::BuildingFootprint::At(kind * kBuildingTypeKindStep + obj->type);
 }
 
 }

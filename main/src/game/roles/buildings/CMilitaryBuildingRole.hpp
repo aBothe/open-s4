@@ -8,6 +8,7 @@
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
 #define S4R_CMILITARYBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
@@ -63,15 +64,15 @@ public:
     void VirtualSlot29(game::simulation::ObjectBase *object) override { Slot29(object); }
     void VirtualSlot31(game::simulation::ObjectBase *object, int32_t value) override { Slot31(object, value); }
 
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794250: the event kind (4) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x8u)); } /* +8: the type byte */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x9u)); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0xBu)); } /* +0xB: cleared */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0xCu)); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0xDu)); } /* +0xD: cleared */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0xFu)); } /* +0xF: MilitaryTableValue(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x10u)); } /* +0x10: MilitaryTableValue(player, type, 1) */
+    static uint32_t &StatKind() { return ::game::info::CMilitaryBuildingInfo::Instance().firstDword; } /* +4 of the block at 0x794250: the event kind (4) */
+    static uint8_t &StatTypeLow() { return ::game::info::CMilitaryBuildingInfo::Instance().typeLow; } /* +8: the type byte */
+    static uint8_t &StatRace() { return ::game::info::CMilitaryBuildingInfo::Instance().race; } /* +9: the race */
+    static uint8_t &StatByteA() { return ::game::info::CMilitaryBuildingInfo::Instance().hasTarget; } /* +0xA: the hasTarget value (guess) */
+    static uint8_t &StatByteB() { return ::game::info::CMilitaryBuildingInfo::Instance().byte0B; } /* +0xB: cleared */
+    static uint8_t &StatWorking() { return ::game::info::CMilitaryBuildingInfo::Instance().working; } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return ::game::info::CMilitaryBuildingInfo::Instance().byte0D; } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return ::game::info::CMilitaryBuildingInfo::Instance().countNone; } /* +0xF: MilitaryTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return ::game::info::CMilitaryBuildingInfo::Instance().countBuilt; } /* +0x10: MilitaryTableValue(player, type, 1) */
     static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x12u)); } /* the limit (fourth field) of the NeighbourWalk in SeekGarrisonTarget (guess) */
     static uint8_t &DebugTraceFlag() { return game::buildings::CBuildingLists::Instance().chunkRecordsLoading; } /* 0x6E7E4C: non-zero: ApproachSettler only marks the owned area */
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::militaryBuildingRole; } /* the role's type id (slot 0) */
@@ -395,7 +396,7 @@ public:
     static void UpdateTerritory(int32_t x, int32_t y);
 
     /* the fields after the IBuildingRole part (its size is 0x178) */
-    void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
+    ::game::buildings::BuildingFootprint *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
     /* the garrison counters: a slot counter (+0x17C class 3, +0x17D class 2) and a class counter (+0x17E class 3, +0x17F class 2)
        per building class; the capacities (+0x180 class 3, +0x181 class 2) are copied from the type entry by LoadBytesFromEntry

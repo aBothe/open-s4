@@ -8,6 +8,7 @@
 #ifndef S4R_CSMALLTEMPLEROLE_HPP
 #define S4R_CSMALLTEMPLEROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "io/stream/TextReader.hpp"
@@ -125,7 +126,7 @@ public:
     void NoOp23(int a, int b);
 
     /* the fields after the building role's 0x178 bytes */
-    uint8_t  *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
+    ::game::buildings::BuildingFootprint *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
     uint16_t  servedPileId;    /* +0x17C: the id of the object the role serves (its index in CObjectList), set by the state code */
     uint32_t  dword180;   /* +0x180: printed by the dump; written by the original state code (not rebuilt) */
 };

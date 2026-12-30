@@ -145,11 +145,11 @@ void RebuiltGfxEngine::RenderCursor()
     if (!dev)
         return;
 
-    uint32_t hr = GfxFrameCalls::BlitCursor(dev->cursor71C, dev->finalRenderSurface);
+    uint32_t hr = GfxFrameCalls::BlitCursor(dev->moveCursor, dev->finalRenderSurface);
     if (hr)
         ReportError(hr, "BlitMoveCursor");
 
-    hr = GfxFrameCalls::BlitCursor(dev->cursor744, dev->finalRenderSurface);
+    hr = GfxFrameCalls::BlitCursor(dev->zoomCursor, dev->finalRenderSurface);
     dev->reserved71B = 1;
     if (hr)
         ReportError(hr, "BlitZoomCursor");

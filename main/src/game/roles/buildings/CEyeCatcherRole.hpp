@@ -8,6 +8,7 @@
 #ifndef S4R_CEYECATCHERROLE_HPP
 #define S4R_CEYECATCHERROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CBuildingInfoEx.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
@@ -44,23 +45,23 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
 
-    static uint32_t &StatDword4() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x4u)); } /* +4 of the block at 0x794648: cleared */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xBu)); } /* +0xB of the block at 0x794648: cleared (guess) */
-    static uint8_t &StatByteC() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xCu)); } /* +0xC of the block at 0x794648: 1 (guess) */
-    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE */
-    static uint8_t &StatFreeCount() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x13u)); } /* +0x13: FreeCount() of the residence (guess) */
+    static uint32_t &StatDword4() { return ::game::info::CBuildingInfoEx::Instance().kind; } /* +4 of the block at 0x794648: cleared */
+    static uint8_t &StatByteB() { return ::game::info::CBuildingInfoEx::Instance().byte0B; } /* +0xB of the block at 0x794648: cleared (guess) */
+    static uint8_t &StatByteC() { return ::game::info::CBuildingInfoEx::Instance().working; } /* +0xC of the block at 0x794648: 1 (guess) */
+    static uint8_t &StatFootprint() { return ::game::info::CBuildingInfoEx::Instance().inhabitant; } /* +0x11: the footprint byte 0x1DE */
+    static uint8_t &StatFreeCount() { return ::game::info::CBuildingInfoEx::Instance().freeCount; } /* +0x13: FreeCount() of the residence (guess) */
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::eyeCatcherRole; } /* the role's type id (slot 0) */
 
     /* The statistics block of slot 22 (0x794648, the event's lParam); the names are guesses from the writes. Its dword +4 is the
        building info record: game::info::CBuildingInfoEx::Instance().field04. The bytes at 0x794AFB and 0x794AFC belong to the site
        (CBuildingSiteRole::StatFlagB and CBuildingSiteRole::StatOwnerBit12). */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x8u)); } /* +8: low byte of the object's type word */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x9u)); } /* +9: the object's race (low nibble of +0x20) */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xAu)); } /* +0xA: cleared */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xDu)); } /* +0xD: cleared */
-    static uint8_t &StatByteE() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xEu)); } /* +0xE: 0xFF */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xFu)); } /* +0xF: CountOf(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x10u)); } /* +0x10: CountOf(player, type, 1) */
+    static uint8_t &StatTypeLow() { return ::game::info::CBuildingInfoEx::Instance().typeLow; } /* +8: low byte of the object's type word */
+    static uint8_t &StatRace() { return ::game::info::CBuildingInfoEx::Instance().race; } /* +9: the object's race (low nibble of +0x20) */
+    static uint8_t &StatByteA() { return ::game::info::CBuildingInfoEx::Instance().hasTarget; } /* +0xA: cleared */
+    static uint8_t &StatByteD() { return ::game::info::CBuildingInfoEx::Instance().byte0D; } /* +0xD: cleared */
+    static uint8_t &StatByteE() { return ::game::info::CBuildingInfoEx::Instance().byte0E; } /* +0xE: 0xFF */
+    static uint8_t &StatCount0() { return ::game::info::CBuildingInfoEx::Instance().countNone; } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return ::game::info::CBuildingInfoEx::Instance().countBuilt; } /* +0x10: CountOf(player, type, 1) */
     /* the vtable of the class (RTTI CEyeCatcherRole); the load constructor stores it */
     /* 0x42F970 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) first, then the vptr and the version (must be 1). */
@@ -119,7 +120,7 @@ public:
     void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
 
     /* the fields after the base (IBuildingRole ends at 0x178) */
-    void *typeEntry;            /* +0x178: the building type's entry of the table at 0x68CFB0 (set by SetTypeEntry) */
+    ::game::buildings::BuildingFootprint *typeEntry;            /* +0x178: the building type's entry of the table at 0x68CFB0 (set by SetTypeEntry) */
 };
 
 static_assert(offsetof(CEyeCatcherRole, typeEntry) == 0x178, "typeEntry");

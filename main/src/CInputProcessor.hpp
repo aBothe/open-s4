@@ -18,6 +18,7 @@
 #include "msvc6_vector.h"
 #include "engine/IEventEngine.hpp"
 #include "game/SelectionMode.hpp"
+#include "game/EventStateMachine.hpp"
 
 namespace game {
 
@@ -461,7 +462,7 @@ public:
     uint16_t FirstSelectedId() const { return *selectedIds.first; }
 
     /* The layout (0x80 bytes). The names come from the methods that read and write each field. */
-    uint8_t    *stateMachine;      /* +0x08: the state list built by BuildEventList (state, next state, event type, handler) */
+    EventStateMachine *stateMachine; /* +0x08: the state list built by BuildEventList (state, next state, event type, handler) */
     uint32_t    field0C;           /* +0x0C: SelectAtPosition picks only while this is 0; no writer is rebuilt (meaning not known) */
     uint32_t    modeArgument;      /* +0x10: the lParam of the event that entered the mode; in the site scan the building kind
                                       given to the site search 0x427610 */

@@ -8,7 +8,7 @@
  * (the lift), cell (the screen y after a record is read), m24 (the flag), m44 (the height offset), m4C (the screen x),
  * listCount, mark, columnMap, list and delayed. Frame::top is not used here.
  *
- * The offsets of the record that ObjectRecord does not name yet are GUESSes (see the constants below).
+ * The names of the ObjectRecord fields are GUESSes.
  */
 #include "engine/gfxengine/ObjectProcSlot.hpp"
 #include "engine/gfxengine/GfxImports.hpp"
@@ -65,14 +65,6 @@ constexpr uint8_t kKindQueue = 2;
 constexpr uint8_t kKindList = 8;
 constexpr uint8_t kKindLayerTwoSkip = 0x10;
 
-/* the record bytes that ObjectRecord does not name (GUESS: the names come from their uses) */
-constexpr uint32_t kRecordDwordC = 0x0C;   /* cleared with the queued record */
-constexpr uint32_t kRecordByte14 = 0x14;   /* cleared with the queued record */
-constexpr uint32_t kRecordByte15 = 0x15;   /* cleared with the queued record */
-constexpr uint32_t kRecordByte16 = 0x16;   /* cleared with the queued record */
-constexpr uint32_t kRecordDword5C = 0x5C;  /* cleared with the queued record */
-constexpr uint32_t kRecordScaleX = 0x18;   /* int32: scaled into the x of the variant -1 draw */
-constexpr uint32_t kRecordScaleY = 0x1C;   /* int32: scaled into the y of the variant -1 draw */
 constexpr uint32_t kRecordZeroDwords = 0xB4; /* a draw that is done clears 0xB4 dwords of the record */
 
 /* the draw entries of the slots (cdecl, the caller removes the arguments). Slots 0 and 1 take four arguments, slot 3 six */
@@ -109,16 +101,11 @@ void ZeroRecord(ObjectRecord *info)
 void ClearQueuedRecord(ObjectRecord *info)
 {
     info->stream = 0;
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(info) + kRecordDwordC) = 0;
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(info) + kRecordDword5C) = 0;
-    *(reinterpret_cast<uint8_t *>(info) + kRecordByte14) = 0;
-    *(reinterpret_cast<uint8_t *>(info) + kRecordByte15) = 0;
-    *(reinterpret_cast<uint8_t *>(info) + kRecordByte16) = 0;
-}
-
-int32_t RecordDword(const ObjectRecord *info, uint32_t offset)
-{
-    return *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(info) + offset);
+    info->unknown00C = 0;
+    info->mode = 0;
+    info->unknown014 = 0;
+    info->unknown015 = 0;
+    info->unknown016 = 0;
 }
 
 /* the cell's flag (CellFlagTable::FlagOfCell: the low byte of the cell's table entry) */
@@ -162,47 +149,46 @@ int32_t ScaleTerm(int32_t value, int32_t factor)
     return static_cast<int32_t>(static_cast<uint32_t>(shifted) << 16);
 }
 
-/* the neighbour cell of a variant 0..5: the byte offset of its cell from this one, the object's x (nx) and y (ny) with
+/* the neighbour cell of a variant 0..5: the offset of its cell from this one in cells, the object's x (nx) and y (ny) with
  * the neighbour's height offset taken off. The neighbour's height goes through the cellIndex slot too */
 void NeighbourPoint(Frame &f, const GfxMapCell *cell, uint32_t variant, int32_t &nx, int32_t &ny)
 {
-    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(cell);
-    const int32_t rowBytes = f.stride * 4; /* one row of cells, 4 bytes each */
+    const int32_t row = f.stride; /* one row of cells */
     int32_t offset = 0;
     int32_t dy = 0; /* the y offset of the object from the screen y, before the neighbour's height offset */
     switch (variant) {
     case 0: /* the cell to the left */
-        offset = -4;
+        offset = -1;
         nx = f.screenX - f.viewWidth;
         dy = 0;
         break;
     case 1: /* the cell up and to the left */
-        offset = -rowBytes - 4;
+        offset = -row - 1;
         nx = f.screenX - f.halfViewWidth;
         dy = -f.viewHeight;
         break;
     case 2: /* the cell up */
-        offset = -rowBytes;
+        offset = -row;
         nx = f.screenX + f.halfViewWidth;
         dy = -f.viewHeight;
         break;
     case 3: /* the cell to the right */
-        offset = 4;
+        offset = 1;
         nx = f.screenX + f.viewWidth;
         dy = 0;
         break;
     case 4: /* the cell down and to the right */
-        offset = rowBytes + 4;
+        offset = row + 1;
         nx = f.screenX + f.halfViewWidth;
         dy = f.viewHeight;
         break;
     default: /* 5: the cell down */
-        offset = rowBytes;
+        offset = row;
         nx = f.screenX - f.halfViewWidth;
         dy = f.viewHeight;
         break;
     }
-    const uint8_t neighbourHeight = bytes[offset];
+    const uint8_t neighbourHeight = cell[offset].height;
     const int32_t ho = HeightOfCell(f, neighbourHeight);
     ny = f.screenY + dy - ho;
 }
@@ -229,8 +215,8 @@ void DrawVariant(Frame &f, GfxMapCell *cell, ObjectRecord *info, uint32_t flag, 
         return;
     }
     if (index == 0) {
-        const int32_t x = f.screenX + ScaleTerm(RecordDword(info, kRecordScaleX), f.m68);
-        const int32_t y = f.screenY + ScaleTerm(RecordDword(info, kRecordScaleY), f.viewHeight >> 16);
+        const int32_t x = f.screenX + ScaleTerm(info->scaleX, f.m68);
+        const int32_t y = f.screenY + ScaleTerm(info->scaleY, f.viewHeight >> 16);
         f.m4C = x;
         SetCellSlot(f, y);
         DrawFour(slot, flag, x, y - h, info);

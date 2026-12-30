@@ -343,7 +343,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
 
     case PIONEER_EVENT_GOAL: {
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        uint8_t *entry = GoalTable::Entry(kind, word0C);
+        game::roles::SettlerTypeEntry *entry = GoalTable::Entry(kind, word0C);
         int r = static_cast<int>(static_cast<game::simulation::CVehicle *>(target)->VirtualSlot35(static_cast<unsigned>(settler->kind), settler->id));
         if (r != 0 && target->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             SetTarget(settler, r);

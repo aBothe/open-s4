@@ -48,12 +48,31 @@ public:
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    /* one slot: with a non-zero flag (the key, 0x52F7C0 reads it as a flag) the value is shown on the slot's control */
+    struct Slot {
+        int32_t flag;
+        int32_t value;
+    };
+    static_assert(sizeof(Slot) == 8, "CSettlerStatisticInfo::Slot");
+
+    uint8_t selectFlag;  /* +0x08: when 0, control 0x546 of dialog 0x1F is selected */
+    uint8_t unnamed09[3];
+    int32_t value54B;    /* +0x0C: the dwords of dialog 0x1F (the names are guesses from the controls they fill) */
+    int32_t numerator;   /* +0x10 */
+    int32_t denominator; /* +0x14 */
+    int32_t value551;    /* +0x18 */
+    int32_t value552;    /* +0x1C */
+    int32_t firstValue;  /* +0x20 */
+    int32_t value54D;    /* +0x24 */
+    Slot slots[36];      /* +0x28 */
 };
 
 static_assert(sizeof(CSettlerStatisticInfo) == CSettlerStatisticInfo::kSize, "CSettlerStatisticInfo is 0x148 bytes");
+static_assert(offsetof(CSettlerStatisticInfo, selectFlag) == 0x08, "CSettlerStatisticInfo::selectFlag");
+static_assert(offsetof(CSettlerStatisticInfo, value54B) == 0x0C, "CSettlerStatisticInfo::value54B");
+static_assert(offsetof(CSettlerStatisticInfo, value54D) == 0x24, "CSettlerStatisticInfo::value54D");
+static_assert(offsetof(CSettlerStatisticInfo, slots) == 0x28, "CSettlerStatisticInfo::slots");
 static_assert(offsetof(CSettlerStatisticInfo, firstDword) == 0x04, "CSettlerStatisticInfo: +0x04");
-static_assert(offsetof(CSettlerStatisticInfo, reserved) == 0x08, "CSettlerStatisticInfo: rest of the record");
 
 } /* namespace game::info */
 

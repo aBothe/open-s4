@@ -36,9 +36,9 @@ void CAnimalManager::Remove(int id)
     int kind = obj->type;
     if (KindFlag(kind) == 0) {
         nonHuntCount = nonHuntCount - 1;
-        uint8_t *k = CAnimalManager::KindRecords() + kind * 40;
-        if (*(int *)(k + 0x10) >= 0)
-            *(int *)(k + 0x18) = *(int *)(k + 0x18) - 1;
+        AnimalKind &k = AnimalKind::Kinds()[kind];
+        if (k.race >= 0)
+            k.placed = k.placed - 1;
     }
     game::simulation::CMapObjectMgr::Current()->Kill(id, 0);
 }

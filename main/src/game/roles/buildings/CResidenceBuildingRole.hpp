@@ -7,6 +7,7 @@
 #ifndef S4R_CRESIDENCEBUILDINGROLE_HPP
 #define S4R_CRESIDENCEBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -109,7 +110,7 @@ public:
     int32_t FreeCount();
 
     /* the fields after the IBuildingRole part (its size is 0x178) */
-    void    *typeEntry;     /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
+    ::game::buildings::BuildingFootprint *typeEntry;     /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;         /* +0x17C: the residence's counter (compared with the entry's limit at +0x1F0 by the original code) */
     char     pad17D[0x180 - 0x17D];
 };

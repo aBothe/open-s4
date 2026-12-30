@@ -111,8 +111,8 @@ bool CWorkshopBuildingRole::TakeNextField194Kind()
    word of pos). */
 void CWorkshopBuildingRole::FootprintPoint(game::simulation::ObjectBase *obj, int32_t *x, int32_t *y)
 {
-    const int32_t dx = static_cast<int8_t>(static_cast<uint8_t *>(tableEntry)[0x2A]);
-    const int32_t dy = static_cast<int8_t>(static_cast<uint8_t *>(tableEntry)[0x2B]);
+    const int32_t dx = tableEntry->testDx;
+    const int32_t dy = tableEntry->testDy;
     *x = dx + obj->pos.X();
     *y = dy + obj->pos.Y();
 }
@@ -172,7 +172,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
             obj->RegisterForLogicUpdate(0x1F);
         return;
     case 2: {
-        const uint8_t limit = reinterpret_cast<const uint8_t *>(tableEntry)[0x1E0];
+        const uint8_t limit = tableEntry->productionDelay;
         if (flag05 > limit) {
             flag05 = 0;
             active = 3;
@@ -217,17 +217,17 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         return;
     }
 
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(tableEntry);
-    const int32_t count = static_cast<int8_t>(entry[0x39]);
+    const ::game::buildings::BuildingFootprint *entry = tableEntry;
+    const int32_t count = entry->tradePileCount;
     for (int32_t i = 0; i < count; ++i) {
-        const uint32_t kind = static_cast<uint32_t>(static_cast<int8_t>(entry[0x3E + 16 * i]));
+        const uint32_t kind = static_cast<uint32_t>(static_cast<int8_t>(entry->Pile(i).good));
         game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[holderId];
         if (!static_cast<game::simulation::CVehicle *>(holder)->IsCounterPending(kind))
             continue;
         const uint32_t id = CallSlot14(kind);
         auto *building = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
         if (static_cast<uint8_t>(building->byte45) > static_cast<uint8_t>(building->word46)) {
-            const uint8_t dataByte = (*reinterpret_cast<const uint8_t *const *>(entry + 0x2C4))[i];   /* +0x2C4: a pointer to the values */
+            const uint8_t dataByte = (entry->byteList2C0.Bytes())[i];   /* +0x2C4: a pointer to the values */
             game::tasks::CEntityEvent event(4, 0, 0, dataByte, holderId);
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             target->CallPostEvent(&event);
@@ -256,7 +256,7 @@ void game::roles::buildings::CWorkshopBuildingRole::StepAndDraw(game::simulation
     StoreLevelImage(record);
     StoreBaseImages(record, player);
     if (hasTarget == 1) /* the table entry is read only then; its signed byte +0x1DC picks the place */
-        StoreTargetImage(*(record.targets + static_cast<int8_t>(reinterpret_cast<const uint8_t *>(tableEntry)[0x1DC])));
+        StoreTargetImage(*(record.targets + static_cast<int8_t>(tableEntry->patchSettlerSlot)));
     game::simulation::DrawRecord::PileImage *next = record.piles;
     AddListedRecords(ids, idsEnd, next);
 }
@@ -416,14 +416,14 @@ void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
     const game::RaceKind kind = obj->Race();
     const uint32_t job = static_cast<game::simulation::CBuilding *>(obj)->buildingType;
     const uint32_t index = 83u * static_cast<unsigned>(kind) + job;
-    uint8_t *entry = game::roles::buildings::BuildingTypeEntry(index);
-    tableEntry = const_cast<uint8_t *>(entry);
-    if (entry[6] == 0)
+    ::game::buildings::BuildingFootprint *entry = &::game::buildings::BuildingFootprint::At(index);
+    tableEntry = entry;
+    if (entry->isWaterKind == 0)
         return;
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
     const int32_t x = (int32_t)(pos & 0xFFFFu);
     const int32_t y = (int32_t)pos >> 16;
-    const int32_t cell = (y + (int8_t)entry[0x2B]) * game::map::Landscape::Get().Size() + (int8_t)entry[0x2A] + x;
+    const int32_t cell = (y + (int8_t)static_cast<uint8_t>(entry->testDy)) * game::map::Landscape::Get().Size() + (int8_t)static_cast<uint8_t>(entry->testDx) + x;
     uint16_t *cells = game::map::Landscape::Get().ShipWords();
     if (cells[cell] < 0xC000)
         return;
@@ -589,7 +589,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot22(game::simulation::Obj
     info.countUnderConstruction = static_cast<uint8_t>(lists.CountOf(player, obj->type, 0));
     info.countFinished = static_cast<uint8_t>(lists.CountOf(player, obj->type, 1));
     if (hasTarget != 0)
-        info.tableByte = reinterpret_cast<const uint8_t *>(tableEntry)[0x1DE];
+        info.tableByte = tableEntry->inhabitant;
 
     WorkshopAnswer *answers = reinterpret_cast<WorkshopAnswer *>(info.answerBytes);
     for (uint32_t i = 0; ids != nullptr && i < WorkshopIdCount(ids, idsEnd); ++i) {
@@ -653,27 +653,27 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot6(game::simulation::Obje
     ResetState();
     active = 1;
 
-    const uint8_t *tbl = reinterpret_cast<const uint8_t *>(tableEntry);
-    int32_t count = static_cast<int8_t>(tbl[0x39]);
+    const ::game::buildings::BuildingFootprint *tbl = tableEntry;
+    int32_t count = tbl->tradePileCount;
     int32_t width = game::map::Landscape::Get().Size();
     for (int32_t i = 0; i < count; ++i) {
-        const uint8_t *item = tbl + 16 * i;
+        const ::game::buildings::BuildingPileRecord &item = tbl->Pile(i);
         int32_t cell = static_cast<int32_t>(obj->CellIndex());
         int32_t x = cell % width;
         int32_t y = cell / width;
         int id = game::simulation::CPileManager::Instance()->Create(
-            x + static_cast<int8_t>(item[0x3C]),
-            y + static_cast<int8_t>(item[0x3D]),
-            static_cast<uint8_t>(static_cast<int8_t>(item[0x3E])),
+            x + item.xOffset,
+            y + item.yOffset,
+            item.good,
             0,
-            static_cast<unsigned>(static_cast<int8_t>(item[0x3F])),
-            static_cast<uint8_t>(static_cast<int8_t>(item[0x40])),
-            static_cast<uint8_t>(static_cast<int8_t>(item[0x41])),
-            static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(item + 0x44)),
-            static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(item + 0x48)));
+            static_cast<unsigned>(static_cast<int8_t>(item.type)),
+            item.appearance,
+            item.patch,
+            static_cast<uint16_t>(static_cast<uint32_t>(item.xPixelOffset)),
+            static_cast<uint16_t>(static_cast<uint32_t>(item.yPixelOffset)));
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[id];
         GivePileToOwner(pile, ownerId);
-        if (item[0x41] == 1)
+        if (item.patch == 1)
             pile->RemoveFlag(game::simulation::ObjectFlags::Visible);
         InsertOneWord(&idsAllocator, idsEnd, id); /* the vector starts at +0x184 (its allocator byte), as in the original */
     }
@@ -684,8 +684,8 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot6(game::simulation::Obje
 
     game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(obj);
     uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
-    building->point50 = static_cast<int32_t>(pos) + static_cast<int8_t>(tbl[0x2A])
-                      + (static_cast<int32_t>(static_cast<int8_t>(tbl[0x2B])) << 16);
+    building->point50 = static_cast<int32_t>(pos) + tbl->testDx
+                      + (static_cast<int32_t>(tbl->testDy) << 16);
     S4R_RoleClearFields429A30(building->role);
 
     int32_t mark = building->CellOfPoint4C();

@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "msvc6.h"
+#include "engine/gfxengine/GfxPictureManager.hpp"
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
@@ -84,7 +85,7 @@ u32 ScaledRounded(i32 value, float factor)
 /* the cache manager of the current device: the pointer at +0x6FC (pictureManagers[0]) */
 GfxCacheManager *CurrentCache()
 {
-    return *reinterpret_cast<GfxCacheManager **>(reinterpret_cast<uint8_t *>(GfxDevice::Current()) + 0x6FC);
+    return GfxDevice::Current()->pictureManagers[0];
 }
 
 /* 0x18C0AC40 + the Append: the record of the entry (argument 3 is 0, argument 5 is the index) */
@@ -661,7 +662,7 @@ void ObjectDrawCacheEntry::Run(uint32_t key, uint16_t *rowBuf, const uint8_t *st
     engine::gfxengine::S4R_GfxCacheManager_UnlockSurface0(cache);
     cache = CurrentCache();
     const uint32_t keyCount = cache->keyCount;
-    Wr32(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cache)) + 0x820u + keyCount * 4u, key);
+    static_cast<GfxPictureManager *>(cache)->pictureKeys[keyCount - 1u] = key; /* mov [cache+keyCount*4+0x820] */
     AppendRecord(recordKey, x, y, static_cast<int32_t>(keyCount) - 1, entryFlag, drawFlags, recordFlag);
 }
 

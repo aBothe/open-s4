@@ -1762,7 +1762,7 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_217();
     S4R_ConfigVarInit_218();
     S4R_NoCdFndInit_581BE0();
-    GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(&game::COwnedObjectList::NoneToken())) = game::TypeTokens::Canonical();
+    /* 0058E390: dropped, the token of the old XML parser's static object 0xA32AC8 */
     /* 0058E3B0: dropped, a static object of the old XML parser */
     /* 0058E4D0: dropped, a static object of the old XML parser */
     /* 0058E5F0: dropped, a static object of the old XML parser */

@@ -34,10 +34,21 @@ public:
     uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: cleared by the constructor; named kind as in the sibling records, no writer of a kind was found */
-    uint8_t bytes08[0x15c];  /* +0x8: not named, no reader of these bytes was found */
+    /* one goods row of dialog 0x1B */
+    struct Pair {
+        int32_t key;   /* picks the control */
+        int32_t value; /* shown on it */
+    };
+    static_assert(sizeof(Pair) == 8, "CGoodsStatisticInfo::Pair");
+
+    uint8_t flag08;      /* +0x8: when 0, control 0x143 of dialog 0x1B is selected */
+    uint8_t unnamed09[3];
+    Pair pairs[43];      /* +0xC */
 };
 
 static_assert(sizeof(CGoodsStatisticInfo) == CGoodsStatisticInfo::kSize, "CGoodsStatisticInfo: size");
+static_assert(offsetof(CGoodsStatisticInfo, flag08) == 0x8, "CGoodsStatisticInfo::flag08");
+static_assert(offsetof(CGoodsStatisticInfo, pairs) == 0xC, "CGoodsStatisticInfo::pairs");
 static_assert(offsetof(CGoodsStatisticInfo, kind) == 0x4, "CGoodsStatisticInfo::kind");
 
 } /* namespace game::info */

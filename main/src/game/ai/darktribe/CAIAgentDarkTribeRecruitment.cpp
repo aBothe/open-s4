@@ -82,7 +82,7 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t unusedArg1, uint32_t unused
     if (count < AI_RECRUIT_PLAYER_MIN)
         return 1;
     uint32_t flags = AIPlayerSlotFlags(p);
-    uint8_t *record = AIPlayerRecord(p);
+    const CAIPlayerSettings &record = AIPlayerSettings(p);
     uint32_t kind1DCount = CAIMain::PlayerKindCount(p, 0x1D);
     uint32_t kind20Count = CAIMain::PlayerKindCount(p, 0x20);
     uint32_t kind34Count = CAIMain::PlayerKindCount(p, 0x34);
@@ -126,7 +126,7 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t unusedArg1, uint32_t unused
     CAIMain::SendKindValue(p, keyObjectId, 0x36, static_cast<uint32_t>(kind36Target));
 
     /* the record's P+0x14 bounds the tail (signed compare, the original's jge) */
-    int32_t recordBound = *reinterpret_cast<int32_t *>(record + 0x14);
+    int32_t recordBound = record.soldierLimitAbsolute;
     if (sum >= recordBound)
         return 0;
     if (static_cast<int32_t>(count) >= static_cast<int32_t>(AI_RECRUIT_COUNT_MIN)) {

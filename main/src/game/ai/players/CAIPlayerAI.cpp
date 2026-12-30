@@ -345,7 +345,7 @@ void CAIPlayerAI::InitPool()
 static bool AddWhenFree(game::ai::taskforce::CAITaskForce *slots, uint32_t id)
 {
     const game::ai::taskforce::CAITaskForceMember *record = game::ai::AttachRecord(id, 0);
-    if (record != nullptr && *reinterpret_cast<const uint32_t *>(reinterpret_cast<const char *>(record) + 8) != 0)
+    if (record != nullptr && record->owner != nullptr)
         return false;
     slots->AddCandidate(id, 0);
     return true;

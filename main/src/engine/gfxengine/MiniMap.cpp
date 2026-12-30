@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include <string.h>
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/MiniMap.hpp"
 #include "engine/gfxengine/FpuControl.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -135,7 +136,7 @@ bool MiniMap::DrawViewFrame()
         return false;
 
     GfxSurface *surface = dev->minimapAreaSurface;
-    uint32_t hr = surface->vtable->Slot10(surface, 0);
+    uint32_t hr = surface->ColorFill(NULL);
     if (hr != 0) {
         ReportError(hr, "Clear mini map surface");
         return false;
@@ -144,7 +145,7 @@ bool MiniMap::DrawViewFrame()
     uint32_t pitchBytes;
     uint16_t *pixels;
     surface = GfxDevice::Current()->minimapAreaSurface;
-    hr = reinterpret_cast<const LockFn *>(surface->vtable)[kLockSlot](surface, &pitchBytes, &pixels, 1);
+    hr = surface->Lock(&pitchBytes, reinterpret_cast<void **>(&pixels), 1);
     if (hr != 0) {
         ReportError(hr, "LockMiniMapAreaSurface");
         return false;
@@ -219,7 +220,7 @@ bool MiniMap::DrawViewFrame()
 
     FpuControl::ControlFp(oldControlWord, FpuControl::kRoundingMask);
     surface = GfxDevice::Current()->minimapAreaSurface;
-    hr = reinterpret_cast<const UnlockFn *>(surface->vtable)[kUnlockSlot](surface);
+    hr = surface->Unlock();
     if (hr != 0) {
         ReportError(hr, "UnlockMiniMapAreaSurface");
         return false;

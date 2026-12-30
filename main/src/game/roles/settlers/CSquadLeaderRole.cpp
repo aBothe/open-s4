@@ -182,7 +182,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
         if (id == selfId)
             continue;
         game::simulation::ObjectBase *member = game::simulation::CObjectList::Instance()[id];
-        if (member == nullptr || *(reinterpret_cast<const uint8_t *>(member) + 0x0A) != 1)
+        if (member == nullptr || member->kind != static_cast<game::simulation::ObjectKind>(1))
             member = nullptr;    /* then slot 30 is read from a null pointer, as the original does */
         game::roles::CWarriorBehavior *beh = reinterpret_cast<game::roles::CWarriorBehavior *>(
             static_cast<uintptr_t>(static_cast<game::simulation::CSettler *>(member)->RoleSlot22()));

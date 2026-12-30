@@ -36,12 +36,15 @@ public:
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    uint8_t byte08;
+    uint8_t playerRules[8]; /* +0x9: one per player: dialog 0x36 selects the player's control when it is not zero */
+    uint8_t rowRules[0x2B]; /* +0x11: one signed byte per row of dialog 0x36 (above 0: the row is active) */
 };
 
 static_assert(sizeof(CPortGoodsTradeBarInfo) == CPortGoodsTradeBarInfo::kSize, "CPortGoodsTradeBarInfo is 0x3C bytes");
+static_assert(offsetof(CPortGoodsTradeBarInfo, playerRules) == 0x09, "CPortGoodsTradeBarInfo::playerRules");
+static_assert(offsetof(CPortGoodsTradeBarInfo, rowRules) == 0x11, "CPortGoodsTradeBarInfo::rowRules");
 static_assert(offsetof(CPortGoodsTradeBarInfo, firstDword) == 0x04, "CPortGoodsTradeBarInfo: +0x04");
-static_assert(offsetof(CPortGoodsTradeBarInfo, reserved) == 0x08, "CPortGoodsTradeBarInfo: rest of the record");
 
 } /* namespace game::info */
 

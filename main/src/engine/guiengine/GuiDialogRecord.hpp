@@ -20,13 +20,15 @@ struct GuiDialogRecord {
     uint16_t controlCount;  /* +0x0C */
     uint8_t flags;          /* +0x0E: bit 1 (0x02) makes the whole dialog rectangle a hit (0x18806260) */
     uint8_t pad0F;
-    uint32_t pad10;         /* +0x10: first control starts here */
+    uint32_t controlData;   /* +0x10: the controls start here */
 
-    GuiControl *Controls() { return reinterpret_cast<GuiControl *>(reinterpret_cast<uint8_t *>(this) + 0x10); }
+    GuiControl *Controls() { return reinterpret_cast<GuiControl *>(&controlData); }
 };
 
 static_assert(offsetof(GuiDialogRecord, x) == 0x02, "x at +0x02");
 static_assert(offsetof(GuiDialogRecord, h) == 0x08, "h at +0x08");
+static_assert(offsetof(GuiDialogRecord, flags) == 0x0E, "flags at +0x0E");
+static_assert(offsetof(GuiDialogRecord, controlData) == 0x10, "controlData at +0x10");
 static_assert(offsetof(GuiDialogRecord, controlCount) == 0x0C, "controlCount at +0x0C");
 
 } /* namespace engine::guiengine */

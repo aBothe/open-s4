@@ -44,8 +44,6 @@ inline void RefreshStep()                                                       
 /* the bits of a float, as the original copies it (a dword move) */
 inline uint32_t FloatBits(float value) { return *reinterpret_cast<uint32_t *>(&value); }
 
-/* the device's dword at +0x6FC (not named in GfxDevice.hpp: a reserved word of the device object) */
-inline uint32_t &DeviceWord6FC(GfxDevice *dev) { return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(dev) + 0x6FC); }
 
 /* the fullscreen byte of the render configuration (0x18C38FC9), read as a byte as the original does */
 inline uint8_t FullscreenByte() { return *reinterpret_cast<const uint8_t *>(&RenderConfig().fullscreen); }
@@ -79,7 +77,7 @@ void RebuiltGfxEngine::SetCameraMode(int32_t mode)
 
 /* 0x18C05160: IGfxEngine::SetTriangleSize (stdcall, ret 8). this+0 holds the size (the field the constructor sets to -1).
  * An unchanged or out-of-range size is ignored. Otherwise the view size is set, the camera mode is re-applied with -1,
- * the scale floats and the twenty-fourth are computed, and the render steps run. The device's dword at +0x6FC gates a copy
+ * the scale floats and the twenty-fourth are computed, and the render steps run. The device's first picture manager (+0x6FC) gates a copy
  * of the scale bits into 0x18C407A0. */
 void RebuiltGfxEngine::SetTriangleSize(int32_t size)
 {
@@ -99,7 +97,7 @@ void RebuiltGfxEngine::SetTriangleSize(int32_t size)
     RefreshStep();
     HeightLiftTable::FillMain();
     GfxDevice *dev = GfxDevice::Current();
-    if (dev != NULL && DeviceWord6FC(dev) != 0)
+    if (dev != NULL && dev->pictureManagers[0] != NULL)
         CameraViewState::TriangleScaleCopy() = FloatBits(CameraViewState::TriangleScale());
 }
 

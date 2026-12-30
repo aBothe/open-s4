@@ -19,8 +19,8 @@ namespace game::simulation {
    the statistics object (0x795938) counts the same event */
 void CSettlers::CountSettler(int player, int kind)
 {
-    int *counts = (int *)((char *)this + 0x988);
-    counts[kind + player * 0x43] += 1;
+    static_assert(offsetof(CSettlers, grids) + sizeof(grids[0]) == 0x988, "the count table is the second grid");
+    grids[1][kind + player * 0x43] += 1;
     CStatistic::Instance().CountEvent(player, kind);
 }
 

@@ -48,13 +48,6 @@ using game::ai::agents::CAIAgentGlobalSuicideMission;
 /* the target record at the owner's +0x23C is a task force: slot 8 is the order, flagsStamp the time of the last change */
 using game::ai::taskforce::CAITaskForce;
 
-/* a field of an object at a byte offset (for the objects of the object list) */
-template <typename T>
-static T &AIField(void *base, uint32_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
-
 namespace game::ai::agents {
 /* 0x50CAE0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
 CAIAgentGlobalSuicideMission::~CAIAgentGlobalSuicideMission()

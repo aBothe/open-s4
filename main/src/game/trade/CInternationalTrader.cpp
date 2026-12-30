@@ -105,10 +105,10 @@ void CC_STDCALL CInternationalTrader::Load(void *stream)
             StreamRead(stream, &count, 4);
             for (int32_t j = 0; j < count; ++j) {
                 Record buffer;
-                __builtin_memset(buffer.bytes, 0, sizeof(buffer.bytes));
-                *reinterpret_cast<int32_t *>(buffer.bytes) = -1;
-                *reinterpret_cast<int32_t *>(buffer.bytes + 4) = 0;
-                StreamRead(stream, buffer.bytes, 0x160);
+                __builtin_memset(&buffer, 0, sizeof(buffer));
+                buffer.id = 0xFFFFFFFFu;
+                buffer.kind = 0;
+                StreamRead(stream, &buffer, 0x160);
                 InsertRecordLast(entry->first, buffer);
                 entry->first.size += 1;
             }
@@ -116,10 +116,10 @@ void CC_STDCALL CInternationalTrader::Load(void *stream)
             StreamRead(stream, &count, 4);
             for (int32_t j = 0; j < count; ++j) {
                 Record buffer;
-                __builtin_memset(buffer.bytes, 0, sizeof(buffer.bytes));
-                *reinterpret_cast<int32_t *>(buffer.bytes) = -1;
-                *reinterpret_cast<int32_t *>(buffer.bytes + 4) = 0;
-                StreamRead(stream, buffer.bytes, 0x160);
+                __builtin_memset(&buffer, 0, sizeof(buffer));
+                buffer.id = 0xFFFFFFFFu;
+                buffer.kind = 0;
+                StreamRead(stream, &buffer, 0x160);
                 InsertRecordLast(entry->second, buffer);
                 entry->second.size += 1;
             }
@@ -152,12 +152,12 @@ void CC_STDCALL CInternationalTrader::Save(void *stream)
         uint32_t sizeA = entry->first.size;
         StreamWrite(stream, &sizeA, 4);
         for (msvc6::ListNode<Record> *node = entry->first.head->next; node != entry->first.head; node = node->next)
-            StreamWrite(stream, node->value.bytes, 0x160);
+            StreamWrite(stream, &node->value, 0x160);
 
         uint32_t sizeB = entry->second.size;
         StreamWrite(stream, &sizeB, 4);
         for (msvc6::ListNode<Record> *node = entry->second.head->next; node != entry->second.head; node = node->next)
-            StreamWrite(stream, node->value.bytes, 0x160);
+            StreamWrite(stream, &node->value, 0x160);
     }
 }
 

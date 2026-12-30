@@ -482,9 +482,8 @@ void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self,
    function with three stack arguments that it cleans up (ret 0xC). */
 void game::simulation::CCatapult::Slot36()
 {
-    const uint8_t *counter = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
     const uint32_t base = CatapultTimerInterval();
-    const uint32_t currentTick = *reinterpret_cast<const uint32_t *>(counter + 0x20);
+    const uint32_t currentTick = static_cast<uint32_t>(game::states::game::CStateGame::Current()->gameType.tick);
     if (lastTickD0 + base < currentTick) {
         LoadFromNeighbourPile();
         const uint32_t id = FindNearbyWord0C17();

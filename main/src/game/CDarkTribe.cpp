@@ -4,6 +4,7 @@
  *        2 (0x0048F2D0), 4 (0x0048F640) and 6 (0x0048EE30).
  */
 
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/CEffects.hpp"
@@ -169,12 +170,12 @@ int32_t CDarkTribe::SearchNearestId(uint32_t id)
     while (candidate != 0) {
         ObjectBase *cand = CObjectList::Instance()[candidate];
         if (cand->HasFlag(ObjectFlags::Bit25)) {
-            const uint32_t pos2 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(cand) + 0x4C);
+            const game::simulation::CBuilding *const building = static_cast<const game::simulation::CBuilding *>(cand);
+            const uint32_t pos2 = static_cast<uint32_t>(building->point4C);
             const uint32_t objectX = pos2 & 0xFFFFu;
             const int32_t objectY = static_cast<int32_t>(pos2) >> 16;
             if (TileRecordKey(static_cast<uint32_t>(width * objectY) + objectX) == value) {
-                const uint8_t *role = *reinterpret_cast<const uint8_t *const *>(reinterpret_cast<const uint8_t *>(cand) + 0x58);
-                const int32_t count = *reinterpret_cast<const int32_t *>(role + 0x18C);
+                const int32_t count = static_cast<const game::roles::buildings::CMilitaryBuildingRole *>(building->role)->levelIndex;
                 const int32_t dx = static_cast<int32_t>(objectX) - static_cast<int32_t>(x);
                 const int32_t dy = objectY - y;
                 const int32_t dist = static_cast<int32_t>(game::map::HexDistance(dx, dy));
@@ -194,7 +195,7 @@ int32_t CDarkTribe::SearchNearestId(uint32_t id)
                 }
             }
         }
-        candidate = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(cand) + 0x2A);
+        candidate = static_cast<const game::simulation::CBuilding *>(cand)->nextInList;
     }
     return best;
 }
@@ -577,7 +578,7 @@ void CC_THISCALL S4R_CDarkTribe_SpreadDarkLand(CDarkTribe *self, uint32_t x, uin
 uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)
 {
     const int count = ((flag & 0xFF) != 0) ? 7 : 1;
-    util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
+    util::CRandom *rng = &game::states::game::CStateGame::Current()->gameType.random;
     const int8_t *offset = game::CellOffsetTable::Steps();
     for (int i = 0; i < count; ++i, offset += 4) {
         if (offset > game::CellOffsetTable::Steps() && offset != game::CellOffsetTable::Steps() + 24) {

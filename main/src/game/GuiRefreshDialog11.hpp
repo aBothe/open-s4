@@ -18,7 +18,7 @@ void CC_CDECL S4R_RefreshDialog11Rows(void);
 namespace GuiRefreshDialog11 {
 
 /* 0x00793FB1 */
-inline uint8_t &Byte793FB1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(::game::info::SBuildingMenu::s_storage) + 0x9u)); }
+inline uint8_t &Byte793FB1() { return ::game::info::SBuildingMenu::Instance().flag09; }
 
 } /* namespace GuiRefreshDialog11 */
 

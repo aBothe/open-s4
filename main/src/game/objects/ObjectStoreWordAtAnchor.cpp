@@ -16,8 +16,7 @@ uint16_t ObjectStoreWordAtAnchor(game::simulation::ObjectBase *obj)
 {
     const uint32_t race = static_cast<uint32_t>(obj->Race());
     const uint32_t recordIndex = 11u * (static_cast<uint32_t>(obj->type) + 70u * race);
-    const uint32_t recordAddress = game::roles::SettlerTables::Instance().entries[recordIndex / 11u].recordAddress;
-    const int32_t offset = static_cast<int8_t>(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(recordAddress))[0x0D]);
+    const int32_t offset = game::roles::SettlerTables::Instance().entries[recordIndex / 11u].RecordOffsetX();
 
     const int32_t x = obj->pos.X();
     const int32_t y = obj->pos.Y();

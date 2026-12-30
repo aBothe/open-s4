@@ -185,10 +185,19 @@ public:
     uint16_t  candidateValue;            /* +0x0C: printed by the dump; SearchCandidate sets it to the callback's value (0 when negative) */
     char      pad0E[0x10 - 0x0E];
     int32_t   candidatePosition;           /* +0x10: the packed position of the candidate found by SearchCandidate */
-    uint16_t  searchCursor0;            /* +0x14: pair 0 cursor of SearchCandidate (printed by the dump) */
-    uint16_t  searchLimit0;            /* +0x16: pair 0 limit of SearchCandidate (printed by the dump) */
-    uint16_t  searchCursor1;            /* +0x18: pair 1 cursor of SearchCandidate (printed by the dump) */
-    uint16_t  searchLimit1;            /* +0x1A: pair 1 limit of SearchCandidate (printed by the dump) */
+    struct SearchPair {
+        uint16_t cursor;
+        uint16_t limit;
+    };
+    union {
+        struct {
+            uint16_t  searchCursor0;            /* +0x14: pair 0 cursor of SearchCandidate (printed by the dump) */
+            uint16_t  searchLimit0;            /* +0x16: pair 0 limit of SearchCandidate (printed by the dump) */
+            uint16_t  searchCursor1;            /* +0x18: pair 1 cursor of SearchCandidate (printed by the dump) */
+            uint16_t  searchLimit1;            /* +0x1A: pair 1 limit of SearchCandidate (printed by the dump) */
+        };
+        SearchPair searchPairs[2];             /* the same words by pair */
+    };
     uint8_t   searchWrapPending;            /* +0x1C: printed by the dump as a bool; SearchCandidate's wrap flag */
     uint8_t   hasTarget;            /* +0x1D: cleared by Init; printed by the dump as a bool */
     char      pad1E[0x20 - 0x1E];

@@ -6,6 +6,7 @@
  * COM calls go through the vtable of the surface (IDirectDrawSurface slots: 5 Blt, 25 Lock, 27 Restore, 32 Unlock);
  * CheckSurfaces copies with BltFast (the original: IDirect3DDevice7::Load).
  */
+#include "engine/gfxengine/GfxPictureManager.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxCacheManager.hpp"
@@ -308,9 +309,8 @@ uint32_t GfxCacheManager::UnlockSurface4()
 }
 
 /*
- * 0x18C04360, ret 4. Index of `key` in the keys at kKeyTableOffset (keyCount of them), or -1. The keys lie past the
- * 0x824 bytes of this struct: the table belongs to a larger object of the same family (the 0x9A4-byte PictureManager),
- * so it is read as raw bytes here.
+ * 0x18C04360, ret 4. Index of `key` in the picture keys (keyCount of them), or -1. It is called on the device's
+ * picture managers only: the keys are GfxPictureManager::pictureKeys.
  */
 uint32_t GfxCacheManager::FindKey(uint32_t key)
 {
@@ -319,7 +319,7 @@ uint32_t GfxCacheManager::FindKey(uint32_t key)
     int32_t count = static_cast<int32_t>(keyCount);
     if (count <= 0)
         return 0xFFFFFFFFu;
-    const uint32_t *table = reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + kKeyTableOffset);
+    const uint32_t *table = static_cast<const GfxPictureManager *>(this)->pictureKeys;
     uint32_t index = 0;
     do {
         if (table[index] == key)

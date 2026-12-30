@@ -599,63 +599,63 @@ void CC_THISCALL S4R_CGameHost_DestructBody(CGameHost *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x574290 (vtable slot 1): the (offset, handler) pairs stored into the table at this+4, in the original's order */
+/* 0x574290 (vtable slot 1): the (index, handler) pairs stored into the table at this+4, in the original's order */
 struct HandlerEntry {
-    uint32_t    offset;
+    uint32_t    index;
     const void *handler;
 };
 static const HandlerEntry kHandlerTableEntries[] = {
-    {0x88, reinterpret_cast<const void *>(&S4R_CGameHost_OnRejectIgnored)},
-    {0x04, reinterpret_cast<const void *>(&S4R_CGameHost_OnSetHostFlag)},
-    {0x08, reinterpret_cast<const void *>(&S4R_CGameHost_OnReadyFlagA)},
-    {0x0C, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnoredB)},
-    {0x10, reinterpret_cast<const void *>(&S4R_CGameHost_OnStartHostSearch)},
-    {0x40, reinterpret_cast<const void *>(&S4R_CGameHost_OnJoinRecordFromClient)},
-    {0x48, reinterpret_cast<const void *>(&S4R_CGameHost_OnStacksResetAndSend3F9)},
-    {0x4C, reinterpret_cast<const void *>(&S4R_CGameHost_OnEngineEventA)},
-    {0x5C, reinterpret_cast<const void *>(&S4R_CGameHost_OnJoinRecord)},
-    {0x60, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnoredC)},
-    {0x68, reinterpret_cast<const void *>(&S4R_CGameHost_OnStacksReset)},
-    {0x70, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendToEachClient3FA)},
-    {0x74, reinterpret_cast<const void *>(&S4R_CGameHost_OnEngineEventB)},
-    {0x7C, reinterpret_cast<const void *>(&S4R_CGameHost_OnGameInitFinished)},
-    {0x80, reinterpret_cast<const void *>(&S4R_CGameHost_OnSyncReportA)},
-    {0x84, reinterpret_cast<const void *>(&S4R_CGameHost_OnSingleEventRecord)},
-    {0x00, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnoredD)},
-    {0x90, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnored)},
-    {0x8C, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendGameSettings)},
-    {0x98, reinterpret_cast<const void *>(&S4R_CGameHost_OnMapCheckRecord)},
-    {0xA0, reinterpret_cast<const void *>(&S4R_CGameHost_OnNewHostRecord)},
-    {0x9C, reinterpret_cast<const void *>(&S4R_CGameHost_OnJoinRequest)},
-    {0xA8, reinterpret_cast<const void *>(&S4R_CGameHost_OnSettingsRecord)},
-    {0xAC, reinterpret_cast<const void *>(&S4R_CGameHost_OnSetSlotAddress)},
-    {0xA4, reinterpret_cast<const void *>(&S4R_CGameHost_OnClearListBAndPushState)},
-    {0x18, reinterpret_cast<const void *>(&S4R_CGameHost_OnRefreshSlots)},
-    {0xB0, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendPlayerAddresses)},
-    {0x1C, reinterpret_cast<const void *>(&S4R_CGameHost_OnPlayerCountRecord)},
-    {0x20, reinterpret_cast<const void *>(&S4R_CGameHost_OnReportPlayerClan)},
-    {0x24, reinterpret_cast<const void *>(&S4R_CGameHost_OnStartLobbyMsg)},
-    {0xB4, reinterpret_cast<const void *>(&S4R_CGameHost_OnChatLine)},
-    {0xB8, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage96A)},
-    {0xBC, reinterpret_cast<const void *>(&S4R_CGameHost_OnRecordEvent)},
-    {0xC0, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendLocalPlayerIndex)},
-    {0xC4, reinterpret_cast<const void *>(&S4R_CGameHost_StampPlayerStacks)},
-    {0xC8, reinterpret_cast<const void *>(&S4R_CGameHost_OnHostAnnounce)},
-    {0xCC, reinterpret_cast<const void *>(&S4R_CGameHost_OnReadyFlagB)},
-    {0xD0, reinterpret_cast<const void *>(&S4R_CGameHost_OnMapBlockRequest)},
-    {0xD4, reinterpret_cast<const void *>(&S4R_CGameHost_OnMapBlockArrived)},
-    {0xE0, reinterpret_cast<const void *>(&S4R_CGameHost_OnClientGone)},
-    {0xE4, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage96C)},
-    {0xE8, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage96E)},
-    {0xEC, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendToEachClient417)},
-    {0xF4, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendChatText)},
-    {0xF0, reinterpret_cast<const void *>(&S4R_CGameHost_OnSeatPlayers)},
-    {0xF8, reinterpret_cast<const void *>(&S4R_CGameHost_OnSlotChangeRequest)},
-    {0xFC, reinterpret_cast<const void *>(&S4R_CGameHost_OnRemoveSlot)},
-    {0x100, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage9BE)},
-    {0x104, reinterpret_cast<const void *>(&S4R_CGameHost_OnEventPacket)},
-    {0x108, reinterpret_cast<const void *>(&S4R_CGameHost_OnSyncReportB)},
-    {0x10C, reinterpret_cast<const void *>(&S4R_CGameHost_OnSwapSlots)},
+    {34, reinterpret_cast<const void *>(&S4R_CGameHost_OnRejectIgnored)},
+    {1, reinterpret_cast<const void *>(&S4R_CGameHost_OnSetHostFlag)},
+    {2, reinterpret_cast<const void *>(&S4R_CGameHost_OnReadyFlagA)},
+    {3, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnoredB)},
+    {4, reinterpret_cast<const void *>(&S4R_CGameHost_OnStartHostSearch)},
+    {16, reinterpret_cast<const void *>(&S4R_CGameHost_OnJoinRecordFromClient)},
+    {18, reinterpret_cast<const void *>(&S4R_CGameHost_OnStacksResetAndSend3F9)},
+    {19, reinterpret_cast<const void *>(&S4R_CGameHost_OnEngineEventA)},
+    {23, reinterpret_cast<const void *>(&S4R_CGameHost_OnJoinRecord)},
+    {24, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnoredC)},
+    {26, reinterpret_cast<const void *>(&S4R_CGameHost_OnStacksReset)},
+    {28, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendToEachClient3FA)},
+    {29, reinterpret_cast<const void *>(&S4R_CGameHost_OnEngineEventB)},
+    {31, reinterpret_cast<const void *>(&S4R_CGameHost_OnGameInitFinished)},
+    {32, reinterpret_cast<const void *>(&S4R_CGameHost_OnSyncReportA)},
+    {33, reinterpret_cast<const void *>(&S4R_CGameHost_OnSingleEventRecord)},
+    {0, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnoredD)},
+    {36, reinterpret_cast<const void *>(&S4R_CGameHost_OnAcceptIgnored)},
+    {35, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendGameSettings)},
+    {38, reinterpret_cast<const void *>(&S4R_CGameHost_OnMapCheckRecord)},
+    {40, reinterpret_cast<const void *>(&S4R_CGameHost_OnNewHostRecord)},
+    {39, reinterpret_cast<const void *>(&S4R_CGameHost_OnJoinRequest)},
+    {42, reinterpret_cast<const void *>(&S4R_CGameHost_OnSettingsRecord)},
+    {43, reinterpret_cast<const void *>(&S4R_CGameHost_OnSetSlotAddress)},
+    {41, reinterpret_cast<const void *>(&S4R_CGameHost_OnClearListBAndPushState)},
+    {6, reinterpret_cast<const void *>(&S4R_CGameHost_OnRefreshSlots)},
+    {44, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendPlayerAddresses)},
+    {7, reinterpret_cast<const void *>(&S4R_CGameHost_OnPlayerCountRecord)},
+    {8, reinterpret_cast<const void *>(&S4R_CGameHost_OnReportPlayerClan)},
+    {9, reinterpret_cast<const void *>(&S4R_CGameHost_OnStartLobbyMsg)},
+    {45, reinterpret_cast<const void *>(&S4R_CGameHost_OnChatLine)},
+    {46, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage96A)},
+    {47, reinterpret_cast<const void *>(&S4R_CGameHost_OnRecordEvent)},
+    {48, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendLocalPlayerIndex)},
+    {49, reinterpret_cast<const void *>(&S4R_CGameHost_StampPlayerStacks)},
+    {50, reinterpret_cast<const void *>(&S4R_CGameHost_OnHostAnnounce)},
+    {51, reinterpret_cast<const void *>(&S4R_CGameHost_OnReadyFlagB)},
+    {52, reinterpret_cast<const void *>(&S4R_CGameHost_OnMapBlockRequest)},
+    {53, reinterpret_cast<const void *>(&S4R_CGameHost_OnMapBlockArrived)},
+    {56, reinterpret_cast<const void *>(&S4R_CGameHost_OnClientGone)},
+    {57, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage96C)},
+    {58, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage96E)},
+    {59, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendToEachClient417)},
+    {61, reinterpret_cast<const void *>(&S4R_CGameHost_OnSendChatText)},
+    {60, reinterpret_cast<const void *>(&S4R_CGameHost_OnSeatPlayers)},
+    {62, reinterpret_cast<const void *>(&S4R_CGameHost_OnSlotChangeRequest)},
+    {63, reinterpret_cast<const void *>(&S4R_CGameHost_OnRemoveSlot)},
+    {64, reinterpret_cast<const void *>(&S4R_CGameHost_OnShowMessage9BE)},
+    {65, reinterpret_cast<const void *>(&S4R_CGameHost_OnEventPacket)},
+    {66, reinterpret_cast<const void *>(&S4R_CGameHost_OnSyncReportB)},
+    {67, reinterpret_cast<const void *>(&S4R_CGameHost_OnSwapSlots)},
 };
 
 /* 0x574290 (vtable slot 1; thiscall, no stack argument; plain ret; eax = the table pointer). The table pointer is read
@@ -664,8 +664,8 @@ void *CGameHost::InstallHandlerTable()
 {
     const unsigned count = sizeof(kHandlerTableEntries) / sizeof(kHandlerTableEntries[0]);
     for (unsigned i = 0; i < count; ++i) {
-        uint8_t *const table = handlerTable;
-        *reinterpret_cast<const void **>(table + kHandlerTableEntries[i].offset) = kHandlerTableEntries[i].handler;
+        const void **const table = handlerTable;
+        table[kHandlerTableEntries[i].index] = kHandlerTableEntries[i].handler;
     }
     return handlerTable;
 }

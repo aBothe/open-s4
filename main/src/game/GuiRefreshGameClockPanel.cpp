@@ -88,9 +88,9 @@ int ColorImage(int value) { return kValueImages[value]; }
 int TeamImage(int value) { return kValueImages[7 + value]; }
 int RaceImage(int value) { return kValueImages[16 + value]; }
 /* the kind table: entries of 12 bytes { kind, value of team 1 (+4), value of team 2 (+8) } */
-int KindOf(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0x8u) + 12u * entry); }
-int TeamValue1(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0xCu) + 12u * entry); }
-int TeamValue2(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0x10u) + 12u * entry); }
+int KindOf(int entry) { return static_cast<int>(::game::info::CEconomyGameInfo::Instance().rows[entry].key); }
+int TeamValue1(int entry) { return static_cast<int>(::game::info::CEconomyGameInfo::Instance().rows[entry].sumA); }
+int TeamValue2(int entry) { return static_cast<int>(::game::info::CEconomyGameInfo::Instance().rows[entry].sumB); }
 /* the tooltips of a material kind */
 int KindTipA(int kind) { return game::MaterialTooltip::Of(kind).text; }
 int KindTipB(int kind) { return game::MaterialTooltip::Of(kind).text2; }

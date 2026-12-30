@@ -2,6 +2,7 @@
 #ifndef S4R_CGAMEHOST_HPP
 #define S4R_CGAMEHOST_HPP
 
+#include "game/EventStateMachine.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -25,7 +26,7 @@ public:
     uint8_t         b09;           /* +0x09 */
     uint8_t         deliverAsync;  /* +0x0A: send asynchronous messages to the other players */
     char            padB[1];
-    void           *sendTarget;    /* +0x0C: the object that the two message pairs go to (its class is not known yet) */
+    game::EventStateMachine *sendTarget; /* +0x0C: the state machine that the messages go to */
     CClientList    *clients;       /* +0x10 */
     CMessageStacks *stacks;        /* +0x14 */
     /* +0x18..+0x38: the time stamps (timeGetTime) and counters of Poll (names follow the traces) */
@@ -91,8 +92,8 @@ public:
     bool  FlushEventQueue();
     /* 0x579750 (thiscall, one stack argument: the player mask; ret 4): waits for or kicks the players of the mask */
     void  WaitForPlayers(uint32_t mask);
-    /* +8 of the send target (an event list): the state number that Poll tests */
-    int   SendState() const { return *reinterpret_cast<const int *>(static_cast<const uint8_t *>(sendTarget) + 8); }
+    /* the state of the send target: the state number that Poll tests */
+    int   SendState() const { return static_cast<int>(sendTarget->state); }
 
     bool  DropPlayer(unsigned addr);                       /* 0x579ab0 (ret 4): a player left the session */
     void  SendAsyncMessage(engine::CEvn_Logic *ev, uint8_t mask);  /* 0x57a0e0 (ret 8): to the players of the mask */

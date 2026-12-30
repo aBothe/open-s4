@@ -23,12 +23,11 @@ bool WalkNeighbourCallbacks(game::simulation::ObjectBase *target, game::simulati
 {
     const uint32_t race = static_cast<uint32_t>(source->Race());
     const uint32_t recordIndex = 11u * (static_cast<uint32_t>(source->type) + 70u * race);
-    const uint8_t *const record = reinterpret_cast<const uint8_t *>(
-        static_cast<uintptr_t>(game::roles::SettlerTables::Instance().entries[recordIndex / 11u].recordAddress));
-    const uint8_t *const entry = record + 8 * index;
-    const NeighbourCallback callback = *reinterpret_cast<const NeighbourCallback *>(entry);
-    const int32_t offsetX = static_cast<int8_t>(entry[0x05]);
-    const int32_t offsetY = static_cast<int8_t>(entry[0x06]);
+    const game::roles::SettlerSearchEntry &entry =
+        game::roles::SettlerTables::Instance().entries[recordIndex / 11u].Record()[index];
+    const NeighbourCallback callback = reinterpret_cast<NeighbourCallback>(static_cast<uintptr_t>(entry.callback));
+    const int32_t offsetX = entry.offsetX;
+    const int32_t offsetY = entry.offsetY;
 
     const int32_t x = source->pos.X();
     const int32_t y = source->pos.Y();

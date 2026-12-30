@@ -17,7 +17,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/GfxRuntime.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/drawobjects/Math.hpp"
@@ -27,10 +27,6 @@ namespace engine::gfxengine::drawobjects {
 
 namespace {
 
-/* the device field that has no name yet: the counter at +0x704 */
-constexpr uint32_t kDeviceCounterOffset = 0x704;
-/* vtable offset: the surface unlock (slot 8) */
-constexpr uint32_t kVtableOffsetEnd = 0x20;
 /* the texts of the original */
 constexpr const char *kTextEndFailed = "UnlockFinalObjectRenderSurface";
 constexpr const char *kTextCounter = "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1";
@@ -41,25 +37,6 @@ void TraceCount(const char *text, uint32_t value) { engine::gfxengine::GfxImport
 
 /* the original's (v - sign) >> 1 with the sign from cdq */
 int32_t HalfOf(int32_t value) { return (value - (value < 0 ? -1 : 0)) >> 1; }
-
-using ThiscallNoArgs = uint32_t(CC_THISCALL *)(void *);
-
-void *VTableEntry(void *object, uint32_t offset)
-{
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
-    return vtable[offset / sizeof(void *)];
-}
-
-/* call [vtable+offset] with ecx = object and no arguments (thiscall) */
-uint32_t CallThiscall(void *object, uint32_t offset)
-{
-    return reinterpret_cast<ThiscallNoArgs>(VTableEntry(object, offset))(object);
-}
-
-int32_t *CounterOf(GfxDevice *device)
-{
-    return reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(device) + kDeviceCounterOffset);
-}
 
 /* one row of the final loop (18C15754..18C15891): the row's icon select, then the cells from the start column */
 void FinalRow(Frame &f)
@@ -139,12 +116,12 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
      * surface is unlocked */
     GfxDevice *const device = GfxDevice::Current();
     if (device->initFlag6F5 != 0 && GfxHardwareState::ObjectHardwareActive() != 0) {
-        int32_t *const counter = CounterOf(device);
+        int32_t *const counter = &device->hardwareDrawCount;
         if (*counter > 1)
             TraceCount(kTextCounter, static_cast<uint32_t>(*counter));
         --*counter;
     } else {
-        const uint32_t hr = CallThiscall(device->finalRenderSurface, kVtableOffsetEnd);
+        const uint32_t hr = device->finalRenderSurface->Unlock();
         if (hr != 0) {
             GfxRuntime::ReportError(hr, kTextEndFailed);
             return Status::Failed;
@@ -178,7 +155,7 @@ void Pieces::DrawSelectionOutline()
     bottom = bottom > lastY ? lastY : bottom;
 
     IDirectDrawSurface7 *const surface =
-        static_cast<IDirectDrawSurface7 *>(GfxSurfaceCalls::Inner(GfxDevice::Current()->finalRenderSurface));
+        static_cast<IDirectDrawSurface7 *>(GfxDevice::Current()->finalRenderSurface->Inner());
     DDBLTFX fx = {};
     fx.dwSize = sizeof fx;
     fx.dwFillColor = CameraViewState::SelectionRectangleColour();

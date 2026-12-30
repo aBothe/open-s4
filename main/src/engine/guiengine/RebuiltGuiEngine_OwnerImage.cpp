@@ -13,6 +13,7 @@
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiEngineLookup.hpp"
 #include "engine/guiengine/GuiImports.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace engine::guiengine {
 
@@ -28,10 +29,6 @@ struct OwnerImageRef {
 };
 static_assert(sizeof(OwnerImageRef) == 0x2D0, "OwnerImageRef");
 
-/* owner lookup, slot 0 of the owner object (the game's CGfxManager, 0x585E30): thiscall, (out, key); the originals push the
- * key first, so out is the first argument. The callee pops both. */
-typedef void (CC_THISCALL *OwnerLookupFn)(void *owner, OwnerImageRef *out, uint32_t key);
-
 /* 0x18802150: blit of the owner image rows into the locked surface */
 void OwnerImageBlit(void *image, uint32_t recW, uint32_t ctrlX, uint32_t ctrlY, uint32_t ctrlW, uint32_t ctrlH,
                     uint16_t *pixels, uint32_t pitch, uint32_t ctrlX2, uint32_t ctrlY2, uint32_t extra)
@@ -46,9 +43,7 @@ void OwnerImageBlit(void *image, uint32_t recW, uint32_t ctrlX, uint32_t ctrlY, 
 /* the owner lookup: the owner's slot 0 with &out and key = the record's ownerKey */
 void LookupOwnerImage(uint16_t key, OwnerImageRef *out)
 {
-    void *owner = GuiOwner;
-    void **vtable = *static_cast<void ***>(owner);
-    reinterpret_cast<OwnerLookupFn>(vtable[0])(owner, out, key);
+    GuiOwner->GetGuiImage(reinterpret_cast<uintptr_t *>(out), key); /* slot 0 */
 }
 
 /* the trace of both functions when the owner returns no image (0x1880B044) */

@@ -23,7 +23,7 @@
 #include "engine/gfxengine/GfxPixelState.hpp"
 #include "engine/gfxengine/GfxViewState.hpp"
 #include "engine/gfxengine/EngineSettings.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
 
 namespace engine::gfxengine {
@@ -48,7 +48,6 @@ inline uint32_t Fullscreen() { return (uint8_t)RenderConfig().fullscreen; }
 inline bool NT4() { return (uint8_t)RenderConfig().isNT4 != 0; }
 /* the target of the surface creations: the DirectDraw object for NT4, else the device's surface at +0x34 */
 inline void *Target(GfxDevice *dev) { return NT4() ? (void *)dev->dd : (void *)dev->surface34; }
-inline GfxCursor *CursorAt(uint8_t *storage) { return reinterpret_cast<GfxCursor *>(storage); }
 
 } /* namespace */
 
@@ -148,18 +147,17 @@ bool GfxDevice::CreateRenderDevice()
     }
     uint32_t primaryFlag = (Fullscreen() != 0 && this->pageFlipping != 0) ? 1u : 0u;
     uint32_t landscapeOnPrimary = (Fullscreen() != 0 && LandscapeHardwareActive()) ? 1u : 0u;
-    hr = GfxSurfaceCalls::Create(this->primarySurface, Target(this), RenderConfig().width,
-                                                   RenderConfig().height, 1, landscapeOnPrimary, 0, GfxPixelState::IsClassOne(), 1, 0, primaryFlag);
+    hr = this->primarySurface->Create(Target(this), RenderConfig().width, RenderConfig().height, 1, landscapeOnPrimary, 0, GfxPixelState::IsClassOne(), 1, 0, primaryFlag);
     if (hr != 0) {
         ReportError(hr, "CreatePrimarySurface");
         return false;
     }
     if (Fullscreen() != 0)
-        GfxSurfaceCalls::Clear(this->primarySurface, 0); /* the result is not checked (original) */
+        this->primarySurface->ColorFill(NULL); /* the result is not checked (original) */
 
     /* the bit depth of the primary surface: 16 bits are needed */
     uint32_t bitDepth = 0;
-    hr = GfxSurfaceCalls::GetBitDepth(this->primarySurface, &bitDepth);
+    hr = this->primarySurface->GetBitDepth(&bitDepth);
     if (hr != 0) {
         ReportError(hr, "RetrieveBitDepth");
         return false;
@@ -171,7 +169,7 @@ bool GfxDevice::CreateRenderDevice()
 
     /* the pixel format: its low byte gives the colour class (1 or 2) */
     uint32_t pixelFormat = 0;
-    hr = GfxSurfaceCalls::GetPixelFormat(this->primarySurface, &pixelFormat);
+    hr = this->primarySurface->GetPixelFormat(reinterpret_cast<uint8_t *>(&pixelFormat));
     if (hr != 0) {
         ReportError(hr, "RetrievePixelFormatFromPrimarySurface");
         return false;
@@ -184,14 +182,13 @@ bool GfxDevice::CreateRenderDevice()
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    hr = GfxSurfaceCalls::Create(this->moveCursorSurface, Target(this), 0x20, 0x20, 1, 0, 0,
-                                                    GfxPixelState::IsClassOne(), 0, 0, Fullscreen());
+    hr = this->moveCursorSurface->Create(Target(this), 0x20, 0x20, 1, 0, 0, GfxPixelState::IsClassOne(), 0, 0, Fullscreen());
     if (hr != 0) {
         ReportError(hr, "CreateMoveCursorSurface");
         return false;
     }
-    CursorAt(this->cursor71C)->Load(GfxResources::kMoveCursorBitmap, this->moveCursorSurface, GfxPixelState::CursorKey());
-    GfxSurfaceCalls::SetColorKey(this->moveCursorSurface, 8, GfxPixelState::CursorKeyAddress()); /* colour key, result not checked */
+    this->moveCursor.Load(GfxResources::kMoveCursorBitmap, this->moveCursorSurface, GfxPixelState::CursorKey());
+    this->moveCursorSurface->SetColorKey(8, GfxPixelState::CursorKeyAddress()); /* colour key, result not checked */
 
     /* the zoom cursor surface (+0x14C) and its cursor object (+0x744) */
     this->zoomCursorSurface = NewSurface(NT4());
@@ -199,14 +196,13 @@ bool GfxDevice::CreateRenderDevice()
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    hr = GfxSurfaceCalls::Create(this->zoomCursorSurface, Target(this), 0x20, 0x20, 1, 0, 0,
-                                                    GfxPixelState::IsClassOne(), 0, 0, Fullscreen());
+    hr = this->zoomCursorSurface->Create(Target(this), 0x20, 0x20, 1, 0, 0, GfxPixelState::IsClassOne(), 0, 0, Fullscreen());
     if (hr != 0) {
         ReportError(hr, "CreateZoomCursorSurface");
         return false;
     }
-    CursorAt(this->cursor744)->Load(GfxResources::kZoomCursorBitmap, this->zoomCursorSurface, GfxPixelState::CursorKey());
-    GfxSurfaceCalls::SetColorKey(this->zoomCursorSurface, 8, GfxPixelState::CursorKeyAddress());
+    this->zoomCursor.Load(GfxResources::kZoomCursorBitmap, this->zoomCursorSurface, GfxPixelState::CursorKey());
+    this->zoomCursorSurface->SetColorKey(8, GfxPixelState::CursorKeyAddress());
 
     /* the minimap surface (+0x108), 240 x 160 */
     this->minimapSurface = NewSurface(NT4());
@@ -214,14 +210,13 @@ bool GfxDevice::CreateRenderDevice()
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    hr = GfxSurfaceCalls::Create(this->minimapSurface, Target(this), 0xF0, 0xA0, 1, 0, 0,
-                                                    GfxPixelState::IsClassOne(), 0, 0, Fullscreen());
+    hr = this->minimapSurface->Create(Target(this), 0xF0, 0xA0, 1, 0, 0, GfxPixelState::IsClassOne(), 0, 0, Fullscreen());
     if (hr != 0) {
         ReportError(hr, "CreateMiniMapSurface");
         return false;
     }
-    GfxSurfaceCalls::Clear(this->minimapSurface, 0);
-    GfxSurfaceCalls::SetColorKey(this->minimapSurface, 8, GfxPixelState::MiniMapKeyAddress());
+    this->minimapSurface->ColorFill(NULL);
+    this->minimapSurface->SetColorKey(8, GfxPixelState::MiniMapKeyAddress());
 
     /* the minimap area surface (+0x10C), 240 x 160 */
     this->minimapAreaSurface = NewSurface(NT4());
@@ -229,16 +224,15 @@ bool GfxDevice::CreateRenderDevice()
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    hr = GfxSurfaceCalls::Create(this->minimapAreaSurface, Target(this), 0xF0, 0xA0, 1, 0, 0,
-                                                    GfxPixelState::IsClassOne(), 0, 0, Fullscreen());
+    hr = this->minimapAreaSurface->Create(Target(this), 0xF0, 0xA0, 1, 0, 0, GfxPixelState::IsClassOne(), 0, 0, Fullscreen());
     if (hr != 0) {
         ReportError(hr, "CreateMiniMapAreaSurface");
         return false;
     }
-    hr = GfxSurfaceCalls::Clear(this->minimapAreaSurface, 0);
+    hr = this->minimapAreaSurface->ColorFill(NULL);
     if (hr != 0)
         ReportError(hr, "ClearMiniMapSurface"); /* the original goes on */
-    hr = GfxSurfaceCalls::SetColorKey(this->minimapAreaSurface, 8, GfxPixelState::MiniMapKeyAddress());
+    hr = this->minimapAreaSurface->SetColorKey(8, GfxPixelState::MiniMapKeyAddress());
     if (hr != 0)
         ReportError(hr, "SetMiniMapColorKey"); /* the original goes on */
 
@@ -251,9 +245,7 @@ bool GfxDevice::CreateRenderDevice()
         return false;
     }
     uint32_t landscapeFlag = LandscapeHardwareActive() ? 1u : 0u;
-    hr = GfxSurfaceCalls::Create(this->landscapeSurface, Target(this), RenderConfig().width,
-                                                   RenderConfig().height, 1, landscapeFlag, 0, GfxPixelState::IsClassOne(), 0, 0,
-                                                   Fullscreen());
+    hr = this->landscapeSurface->Create(Target(this), RenderConfig().width, RenderConfig().height, 1, landscapeFlag, 0, GfxPixelState::IsClassOne(), 0, 0, Fullscreen());
     if (hr != 0) {
         ReportError(hr, "CreateLandscapeSurface");
         return false;
@@ -267,16 +259,14 @@ bool GfxDevice::CreateRenderDevice()
     }
     if (this->pageFlipping != 0 && Fullscreen() != 0) {
         /* the back buffer of the primary surface is the final surface */
-        uint32_t backBuffer = GfxSurfaceCalls::BackBuffer(this->primarySurface);
-        GfxSurfaceCalls::SetInner(this->finalRenderSurface, backBuffer);
-        if (GfxSurfaceCalls::Inner(this->finalRenderSurface) == NULL) {
+        uint32_t backBuffer = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this->primarySurface->BackBuffer()));
+        this->finalRenderSurface->SetInner(reinterpret_cast<void *>(static_cast<uintptr_t>(backBuffer)));
+        if (this->finalRenderSurface->Inner() == NULL) {
             GFX_TRACE("GFX ENGINE: Cannot find backbuffer!");
             return false;
         }
     } else {
-        hr = GfxSurfaceCalls::Create(this->finalRenderSurface, Target(this), RenderConfig().width,
-                                                       RenderConfig().height, 1, landscapeFlag, 0, GfxPixelState::IsClassOne(), 0,
-                                                       landscapeFlag, 0);
+        hr = this->finalRenderSurface->Create(Target(this), RenderConfig().width, RenderConfig().height, 1, landscapeFlag, 0, GfxPixelState::IsClassOne(), 0, landscapeFlag, 0);
         if (hr != 0) {
             ReportError(hr, "CreateFinalRenderSurface");
             return false;
@@ -299,7 +289,7 @@ bool GfxDevice::CreateRenderDevice()
         ReportError(hr, "AssignClipper1");
         return false;
     }
-    hr = GfxSurfaceCalls::SetClipper(this->primarySurface, this->primaryClipper);
+    hr = this->primarySurface->SetClipper(this->primaryClipper);
     if (hr != 0) {
         ReportError(hr, "SetClipper1");
         return false;

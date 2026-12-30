@@ -3,6 +3,7 @@
  * 0x18C278C0, 0x18C27AE0 and in the body of the landscape draw (0x18C24210..0x18C2456E, 0x18C24C47..0x18C24F71,
  * 0x18C25300..0x18C25387 and 0x18C254D6..0x18C25552).
  */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
@@ -26,7 +27,6 @@ struct Vertex {
 static_assert(sizeof(Vertex) == 0x20, "Vertex");
 
 /* slot 0x44 of a texture wrapper (thiscall, the surface) */
-typedef void *(CC_THISCALL *GetTextureFn)(void *texture);
 
 /* the renderer of the hardware path (device +0x14), as the draw's 32-bit value */
 inline uint32_t Renderer(GfxDevice *device) { return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(device->landscapeRenderer)); }
@@ -35,8 +35,7 @@ void Bind(GfxDevice *device, int32_t slot)
 {
     if (LandscapeHardwareActive()) {
         /* the texture wrappers are the pointers from device +0x48 */
-        void *texture = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(device) + 0x48 + slot * 4);
-        device->landscapeRenderer->SetTexture(reinterpret_cast<GetTextureFn>(VTableOf(texture)[0x44 / 4])(texture));
+        device->landscapeRenderer->SetTexture(device->landscapeTextures[slot]->Inner());
     } else {
         TexturePixels() = TexturePixelTable(static_cast<uint32_t>(slot));
         TemplateWord() = (static_cast<uint32_t>(slot) << 11) + GfxDrawBuffers::LuminanceTables();

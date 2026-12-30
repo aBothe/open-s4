@@ -33,17 +33,17 @@ SLuaHolder *CurrentLuaHolder()
 /* the word tables of the command (0x731EF8, 0x731F14, 0x731F18; the names are guesses) */
 const uint16_t *AmountWordsA()
 {
-    return reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(&game::simulation::OwnerTables::Instance()) + 0x00);
+    return reinterpret_cast<const uint16_t *>(&game::simulation::OwnerTables::Instance().pool); /* the first words of the pool, as the original */
 }
 
 const uint16_t *AmountWordsB()
 {
-    return reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(&game::simulation::OwnerTables::Instance()) + 0x1C);
+    return reinterpret_cast<const uint16_t *>(game::simulation::OwnerTables::Instance().counters1C);
 }
 
 const uint16_t *AmountWordsC()
 {
-    return reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(&game::simulation::OwnerTables::Instance()) + 0x20);
+    return reinterpret_cast<const uint16_t *>(game::simulation::OwnerTables::Instance().counters1C + 4);
 }
 
 }

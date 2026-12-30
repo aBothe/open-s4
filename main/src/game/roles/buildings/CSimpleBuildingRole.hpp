@@ -7,6 +7,7 @@
 #ifndef S4R_CSIMPLEBUILDINGROLE_HPP
 #define S4R_CSIMPLEBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "io/stream/TextReader.hpp"
@@ -111,7 +112,7 @@ public:
     void SetType(game::simulation::ObjectBase *building);
 
     /* the fields after the base (0x178 bytes) */
-    void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */
+    ::game::buildings::BuildingFootprint *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */
     uint8_t  searchCooldown;       /* +0x17C: set to 10 when a neighbour search finds a settler, counted down by one per logic update
                                       (the search waits while it is not 0; the .cpp shows it) */
     char     pad17D[0x180 - 0x17D];

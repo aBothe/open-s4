@@ -18,7 +18,6 @@
    entry points to a table of words. GoalTable::Lookup indexes the object at game::roles::GoalTable::Current() with 267 * kind + word. */
 #define ROLE_GOAL_ENTRY_SIZE     44
 #define ROLE_GOAL_ENTRIES_KIND   70
-#define ROLE_GOAL_PTR_OFFSET     0x1C
 #define ROLE_GOAL_LOOKUP_KIND    267
 
 /* vtable slots of the roles (index = offset / 4) */

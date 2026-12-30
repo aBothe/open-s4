@@ -29,6 +29,7 @@
 #include "game/astar/AStarTiling.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CCart;
@@ -41,14 +42,14 @@ namespace game::tasks {
 /* 0x440920 (thiscall, three stack arguments; ret 0xC) */
 bool ArmTask(void *self, void *target, void *second, uint8_t flag)
 {
-    uint8_t *o = static_cast<uint8_t *>(self);
+    const auto &role = *static_cast<const game::roles::buildings::CTradingBuildingRole *>(self);
     /* the target is read as a building (its +0x4C point, as CellObjectIdOf reads it), the second object only as an ObjectBase */
     const CBuilding *t = static_cast<const CBuilding *>(target);
     const ObjectBase *s = static_cast<const ObjectBase *>(second);
 
     if (KeyPairCount(self, 3, flag) != 0)
         return false;
-    if (*reinterpret_cast<int32_t *>(o + 0x290) != 0)
+    if (role.cartTargetId != 0)
         return false;
 
     const bool pending = HasPendingOrCellIdFour(self, target);

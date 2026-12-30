@@ -12,17 +12,6 @@ uint32_t CC_THISCALL S4R_CellWordAtSelfRow_50C720(void *self, uint32_t column, u
     return result;
 }
 
-/* 0x50CCB0 (thiscall, no arguments; plain ret) */
-void CC_THISCALL S4R_CallSlot8OnListed_50CCB0(void *self)
-{
-    uint8_t *base = static_cast<uint8_t *>(self);
-    for (int32_t index = 0; index < *reinterpret_cast<const int32_t *>(base + 0x48); ++index) {
-        void *element = reinterpret_cast<void *const *>(base + 0x4C)[index];
-        ((void (CC_THISCALL *)(void *))VFUNC(element, 8))(element);
-    }
-    S4R_NO_TAIL_JUMP();
-}
-
 /* 0x5232C0 (thiscall, one stack argument; ret 4; returns eax) */
 int32_t CC_THISCALL S4R_CountBytesWithMask_5232C0(void *self, uint8_t mask)
 {

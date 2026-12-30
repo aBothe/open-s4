@@ -15,6 +15,7 @@
  * The trace texts are the original's, and they go to the trace of BB_Support with level 0 (the original pushes 0).
  */
 #include "s4.h"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/DeviceQueries.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -44,7 +45,7 @@ uint32_t CreateWrapper(GfxDevice *device, GfxSurface *wrapper, const GfxGuiSurfa
     /* the tenth argument is the fullscreen byte; the original loads only its low byte (mov dl,...), the rest of the
      * dword is not known, so it is passed zero-extended */
     const uint32_t fullscreen = RenderConfig().fullscreen ? 1u : 0u;
-    return wrapper->vtable->Create(wrapper, target, width, height, 1, 0, 0, colourClassOne, 0, 0, fullscreen);
+    return wrapper->Create(target, width, height, 1, 0, 0, colourClassOne, 0, 0, fullscreen);
 }
 
 /* the wrapper's Create failed: the wrapper is deleted, the slot cleared and the error reported ("CreateGuiSurface:") */
@@ -189,7 +190,7 @@ bool RebuiltGfxEngine::DestroyGuiSurface(int surface)
         return true;
     }
 
-    wrapper->vtable->Destroy(wrapper);
+    wrapper->Destroy();
     /* the slot is read again after the call, as the original does */
     GfxDelete(GuiSurfaceSlots::Of(GfxDevice::Current())[surface]);
     GuiSurfaceSlots::Of(GfxDevice::Current())[surface] = NULL;

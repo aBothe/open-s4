@@ -43,11 +43,11 @@ namespace buildings {
 namespace {
 
 /* the building-type entry of an object: index Y = 83 * kind + word0C (kind = the byte at +0x20 and 0xF), entry = table + 848 * Y */
-uint8_t *BigTempleEntryFor(game::simulation::ObjectBase *obj)
+::game::buildings::BuildingFootprint *BigTempleEntryFor(game::simulation::ObjectBase *obj)
 {
     const game::RaceKind kind = obj->Race();
     unsigned y = 83 * static_cast<unsigned>(kind) + obj->type;
-    return BuildingTypeEntry(y);
+    return &::game::buildings::BuildingFootprint::At(y);
 }
 
 }
@@ -95,7 +95,7 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
 
     unsigned state = active;
     if (state == 2) {
-        unsigned limit = entry[0x1E0];
+        unsigned limit = entry->productionDelay;
         if (flag05 > limit) {
             flag05 = 0;
             active = 3;
@@ -113,7 +113,7 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
         StartPlacement(obj);
     if (orders17C >= 10)
         return;
-    if (entry[0x1E0] != 0) {
+    if (entry->productionDelay != 0) {
         flag05 = 0;
         active = 2;
         obj->RegisterForLogicUpdate(BIGTEMPLE_TICKS_NEXT);
@@ -162,7 +162,7 @@ void CBigTempleRole::StartPlacement(game::simulation::ObjectBase *obj)
     int x = (int)(target & 0xFFFF);
     int y = (int)((int32_t)target >> 16);
     int player = obj->Player();
-    int entryValue = static_cast<int8_t>(entry[0x1DE]);
+    int entryValue = static_cast<int8_t>(entry->inhabitant);
     game::simulation::CSettlers::Instance().PlaceOrder(x, y, player, entryValue, 1, 2); /* 0x455370: the player, then the kind */
     orders17C = (uint8_t)(orders17C + 1);
 }

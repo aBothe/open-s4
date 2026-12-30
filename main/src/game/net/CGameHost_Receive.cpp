@@ -46,15 +46,6 @@ constexpr uint16_t kKindListFirst = 0x3E8; /* the list dispatch range: 0x3E8 up 
 constexpr uint16_t kKindListEnd = 0x421;
 constexpr uint16_t kKindReplySend = 0xC21; /* the id of the reply packet that the kind 4 reply is sent with */
 
-/* the send target (CGameHost +0x0C) as far as this step reads it: +8 is its state (0x11 blocks the 0x3E8 dispatch, 5 takes
- * the stamp of the ping reply). The class of the target is not known. */
-struct SSendTargetHead {
-    uint32_t word00;
-    uint32_t word04;
-    uint32_t state08;
-};
-static_assert(offsetof(SSendTargetHead, state08) == 8, "the send target's state");
-
 /* the kinds that are dispatched without the sender check (0x3E9, 0x3F5, 0x3FE, 0x3FF, 0x40E and 0x408) */
 bool IsDirectListKind(uint16_t kind)
 {
@@ -109,7 +100,7 @@ void AnswerPing(CGameHost *self, SPollMessage *msg)
         return;
     msg->kind = kKindStamp;
     Net(self)->SendPacket(CurrentSender(self->engine), kKindReplySend, msg, 6, 0, 1);
-    if (static_cast<const SSendTargetHead *>(self->sendTarget)->state08 == 5)
+    if (self->sendTarget->state == 5)
         self->unk24 = winapi::winmm::timeGetTime();
 }
 
@@ -165,7 +156,7 @@ void HandleMessage(CGameHost *self, SPollMessage *msg)
         return;
     if (kind == kKindListFirst) {
         /* 0x3E8: not while the flag at +9 is set, or while the target's state is 0x11 */
-        if (self->b09 || static_cast<const SSendTargetHead *>(self->sendTarget)->state08 == 0x11)
+        if (self->b09 || self->sendTarget->state == 0x11)
             return;
         Dispatch(self, msg, kind);
         return;

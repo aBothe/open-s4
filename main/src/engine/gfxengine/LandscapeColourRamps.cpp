@@ -76,8 +76,7 @@ void CC_THISCALL S4R_LandscapeColourRamps_Fill(LandscapeColourRamps *self)
 uint32_t LandscapeColourRamps::Lookup(uint32_t flag, uint32_t lowBits, uint32_t nextBits) const
 {
     const uint32_t index = nextBits + 8u * ((flag << 7) + lowBits);
-    const uint8_t *table = reinterpret_cast<const uint8_t *>(this) + kLookupTable;
-    return *reinterpret_cast<const uint32_t *>(table + 8u * index) & 0xFFu;
+    return (&shadeTable.entry[0][8][0][0])[index].diffuse & 0xFFu;
 }
 
 } // namespace engine::gfxengine

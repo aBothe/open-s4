@@ -21,7 +21,7 @@
 #include "engine/gfxengine/GfxGuiSurfaceTable.hpp"
 #include "engine/gfxengine/GfxScrollState.hpp"
 #include "engine/gfxengine/RenderModeLog.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxTemporaryText.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/misc/PerformanceDisplayOverlay.hpp"
@@ -162,7 +162,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     DeltaRows::Max() = -1;
     if ((hwByte & kFlagByteHardware) == 0 || blitWanted != 0) {
         GfxDevice *d = GfxDevice::Current();
-        status = GfxSurfaceCalls::Blit(d->finalRenderSurface, NULL, d->landscapeSurface, NULL, 0);
+        status = d->finalRenderSurface->Blit(NULL, d->landscapeSurface, NULL, 0);
         if (status != 0) {
             ReportError(status, "BlitLandscapeSurfaceToFinal");
             GfxDevice::Current()->renderingStopped = 1;
@@ -191,10 +191,10 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     /* 0x18C05BC2..0x18C05C39: the temporary text and the cursors */
     GfxTemporaryText::Draw();
     dev = GfxDevice::Current();
-    uint32_t hr = GfxFrameCalls::BlitCursor(dev->cursor71C, dev->finalRenderSurface);
+    uint32_t hr = GfxFrameCalls::BlitCursor(dev->moveCursor, dev->finalRenderSurface);
     if (hr != 0)
         ReportError(hr, "BlitMoveCursor");
-    hr = GfxFrameCalls::BlitCursor(dev->cursor744, dev->finalRenderSurface);
+    hr = GfxFrameCalls::BlitCursor(dev->zoomCursor, dev->finalRenderSurface);
     dev->reserved71B = 1;
     if (hr != 0)
         ReportError(hr, "BlitZoomCursor");

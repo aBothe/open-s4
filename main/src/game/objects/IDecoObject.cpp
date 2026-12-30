@@ -49,7 +49,7 @@ IDecoObject::IDecoObject(const uint8_t *record, int id, int x, int y) : IAnimate
     events.end = nullptr;
     buildOver = BuildOverRule::TooBig;
     kind = ObjectKind::DecoObject;
-    this->type = *reinterpret_cast<const uint16_t *>(record + 0x0C);
+    this->type = reinterpret_cast<const ObjectBase *>(record)->type;
     this->AddFlag(ObjectFlags::Visible);
     pos = game::map::MapPosition::Pack(x, y);
     ::game::map::Landscape::Get().ObjectStore()[x + y * game::map::Landscape::Get().Size()] = static_cast<uint16_t>(id);

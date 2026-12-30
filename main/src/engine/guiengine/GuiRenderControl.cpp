@@ -27,15 +27,11 @@
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiEngineLookup.hpp"
 #include "engine/guiengine/GuiImports.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace engine::guiengine {
 
 namespace {
-
-/* owner lookup of the owner object (slot 0, thiscall: out, key) and the second slot (slot 1, thiscall: out, key, 0). The
- * first argument is the owner (ecx); the callee pops its stack arguments. */
-typedef void (CC_THISCALL *OwnerSlot0Fn)(void *owner, GuiRenderControl::OwnerImageBlock *out, uint32_t key);
-typedef void (CC_THISCALL *OwnerSlot1Fn)(void *owner, GuiRenderControl::OwnerImageBlock *out, uint32_t key, uint32_t zero);
 
 /* a pointer as the 32-bit stack value the originals push */
 int32_t Addr(const void *p)
@@ -62,9 +58,7 @@ bool CC_CDECL GuiRenderControl::Draw(uint8_t *dst, int32_t stride, int32_t surfW
      * with the dialog's owner key (dialog + 0xA) */
     GuiDialogRecord *dialog = OwnerDialogOf(ctrl);
     OwnerImageBlock out = {};
-    void *owner = GuiOwner;
-    void **vtable = *static_cast<void ***>(owner);
-    reinterpret_cast<OwnerSlot0Fn>(vtable[0])(owner, &out, dialog->ownerKey);
+    GuiOwner->GetGuiImage(reinterpret_cast<uintptr_t *>(&out), dialog->ownerKey); /* slot 0 */
 
     uint8_t *image = reinterpret_cast<uint8_t *>(uintptr_t(out.image));
     const uint16_t *palette = reinterpret_cast<const uint16_t *>(uintptr_t(out.palette));
@@ -171,11 +165,9 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
                                  OwnerImageBlock *out)
 {
     /* 0x18804489 .. 0x188044CC: value -10 (0xF6): slot 1 with image + 1 (image < 8, unsigned), else out.image = 0 and trace */
-    void *owner = GuiOwner;
-    void **vtable = *static_cast<void ***>(owner);
     if (ctrl->value == static_cast<int8_t>(0xF6)) {
         if (ctrl->image < 8) {
-            reinterpret_cast<OwnerSlot1Fn>(vtable[1])(owner, out, static_cast<uint32_t>(ctrl->image) + 1, 0);
+            GuiOwner->GetGuiImage2(reinterpret_cast<uintptr_t *>(out), static_cast<int>(static_cast<uint32_t>(ctrl->image) + 1), 0);
         } else {
             out->image = 0;
             Trace(kMsgWrongGfxIndexUserLogo);
@@ -183,7 +175,7 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
     } else {
         /* 0x188044CE .. 0x188044F1: slot 0 with image2 when flags bit 0 is set, else image */
         const uint32_t key = (ctrl->flags & 1) ? ctrl->image2 : ctrl->image;
-        reinterpret_cast<OwnerSlot0Fn>(vtable[0])(owner, out, key);
+        GuiOwner->GetGuiImage(reinterpret_cast<uintptr_t *>(out), key);
     }
 
     /* 0x188044F1 .. 0x188044FD: no image: trace 0x1880B2A4, false */

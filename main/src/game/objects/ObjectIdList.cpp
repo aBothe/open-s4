@@ -3,6 +3,7 @@
  * @brief ObjectIdList
  */
 
+#include "game/simulation/INotifyFilter.hpp"
 #include "s4.h"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -83,9 +84,7 @@ void ObjectIdList::RemoveIdAndNotify(uint32_t id)
 {
     RemoveId(id);
     ObjectBase *const obj = CObjectList::Instance()[id];
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(obj);
-    using NotifyFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
-    reinterpret_cast<NotifyFn>(vtable[17])(obj, 0u, 0u);
+    obj->EntitySlot17(0, 0);
 }
 
 /* 0x47A240 (thiscall, one argument: the value; ret 4): every node's object gets virtual slot 20 with the value. The walk starts
@@ -96,9 +95,7 @@ void ObjectIdList::NotifyEach(uint32_t arg)
     Node *node = head->next;
     while (node != head) {
         ObjectBase *const obj = CObjectList::Instance()[node->id];
-        void *const *const vtable = *reinterpret_cast<void *const *const *>(obj);
-        using NotifyFn = void(CC_THISCALL *)(void *, uint32_t);
-        reinterpret_cast<NotifyFn>(vtable[20])(obj, arg);
+        obj->ReceiveEvent(reinterpret_cast<void *>(static_cast<uintptr_t>(arg)));
         node = node->next;
     }
 }
@@ -119,9 +116,7 @@ void ObjectIdList::AppendIdAndNotify(uint32_t value, uint32_t id)
     node->id = static_cast<uint16_t>(id);
     count = count + 1;
     ObjectBase *const obj = CObjectList::Instance()[id];
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(obj);
-    using NotifyFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
-    reinterpret_cast<NotifyFn>(vtable[17])(obj, 0u, value);
+    obj->EntitySlot17(0, static_cast<int>(value));
 }
 
 /* 0x47A270 (thiscall, two stack arguments: the value, then the filter; ret 8): the filter's slot 0 gets (filter, object) and
@@ -132,12 +127,8 @@ void ObjectIdList::NotifyWhere(uint32_t value, void *filter)
     Node *node = head->next;
     while (node != head) {
         ObjectBase *const obj = CObjectList::Instance()[node->id];
-        void *const *const filterVtable = *reinterpret_cast<void *const *const *>(filter);
-        using TestFn = bool(CC_THISCALL *)(void *, void *);
-        if (reinterpret_cast<TestFn>(filterVtable[0])(filter, obj)) {
-            void *const *const vtable = *reinterpret_cast<void *const *const *>(obj);
-            using NotifyFn = void(CC_THISCALL *)(void *, uint32_t);
-            reinterpret_cast<NotifyFn>(vtable[20])(obj, value);
+        if (static_cast<INotifyFilter *>(filter)->Filter(obj) != 0) {
+            obj->ReceiveEvent(reinterpret_cast<void *>(static_cast<uintptr_t>(value)));
         }
         node = node->next;
     }
@@ -154,9 +145,7 @@ void ObjectIdList::RemoveNotPilesAndNotify()
             obj = CObjectList::Instance()[node->id];
         }
         if (obj != nullptr && obj->kind != ObjectKind::Pile) {
-            void *const *const vtable = *reinterpret_cast<void *const *const *>(obj);
-            using NotifyFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
-            reinterpret_cast<NotifyFn>(vtable[17])(obj, 0u, 0u);
+            obj->EntitySlot17(0, 0);
             Node *const next = node->next;
             node->prev->next = node->next;
             node->next->prev = node->prev;

@@ -12,6 +12,8 @@
 #define S4R_AICONSTANTS_HPP
 
 #include "game/ai/AIEvaluationState.hpp"
+#include "game/ai/CAIEvaluationTable.hpp"
+#include "game/ai/CAIPlayerSettings.hpp"
 #include <stdint.h>
 #include "util/CRandom.hpp"
 #include "game/map/CellCoord.hpp"
@@ -23,22 +25,13 @@
 inline util::CRandom *&AIRandomRef() { static util::CRandom *value{}; return value; }
 static inline util::CRandom &AIRandom() { return *AIRandomRef(); }
 
-/* the per-player records of the AI: 0x805F50 + p * 0x17C is a dword pointer to a player record P (its fields are used
-   by the attack family): P[0] the count of attack objects (the attack does nothing below 1), P[1] a time limit (the
-   attack waits until the tick is above P[1] * 840), P[2] the chance percentage of the kind draw (scaled by 1 << 16),
-   P[3] and P[4] the strength percentages (P[3] for the mode 1 target, P[4] for the other modes). */
-#define AI_PLAYER_RECORD_STRIDE  0x17C
-#define AI_PLAYER_REC_COUNT      0      /* P[0] */
-#define AI_PLAYER_REC_TIME       1      /* P[1] (times 840, 0x348) */
-#define AI_PLAYER_REC_CHANCE     2      /* P[2] */
-#define AI_PLAYER_REC_STRENGTH1  3      /* P[3] (mode 1) */
-#define AI_PLAYER_REC_STRENGTH2  4      /* P[4] (other modes) */
-#define AI_PLAYER_TIME_FACTOR    0x348  /* 840: the factor of P[1] */
+/* the per-player settings of the AI: the dword at 0x805F50 + p * 0x17C points at the row in use of the player's slot
+   (CAIPlayerSettings; its fields are used by the attack family and the Dark Tribe) */
+#define AI_PLAYER_TIME_FACTOR    0x348  /* 840: the factor of attackDelay */
 
-/* the dword at 0x805F50 + p * 0x17C: a pointer to the player record P of player p (the table above) */
-static inline uint32_t *&AIPlayerRecordSlot(uint32_t p)
+static inline const game::ai::CAIPlayerSettings &AIPlayerSettings(uint32_t p)
 {
-    return game::ai::CAIPlayerSlotTable::Instance().slots[p].current;
+    return *reinterpret_cast<const game::ai::CAIPlayerSettings *>(game::ai::CAIPlayerSlotTable::Instance().slots[p].current);
 }
 
 /* per-player tables, a dword per player index: the team (0x8076DC: players are allied when their teams are equal, see
@@ -48,14 +41,11 @@ static inline uint32_t *&AIPlayerRecordSlot(uint32_t p)
 
 /* the search mask table (0x807724): a dword per player index (a node's flags & 0xF), the mask of that player's enemies: the players with a team that are not in 0x807700 (built with it); the mask of the search 0x51DA40 */
 
-/* the strength record of each kind (0x7D89B0 + k * 0x58): its first dword is the strength a kind needs */
-#define AI_KIND_RECORD_STRIDE    0x58
-
-/* the dword at `offset` of the strength record of kind k (0x7D89B0 + k * 0x58; offset 0 is the strength the kind needs) */
-static inline int32_t &AIKindRecordDword(uint32_t kind, uint32_t offset)
+/* the strength record of each kind (0x7D89B0 + k * 0x58): its first dword is the strength a kind needs. The records start
+   0x38 into the evaluation table: value 14 of its entry k. */
+static inline int32_t AIKindStrength(uint32_t kind)
 {
-    /* the kind records start 0x38 into the evaluation table (0x7D89B0) */
-    return *reinterpret_cast<int32_t *>(game::ai::AIEvaluationState::Instance().evaluation + 0x38u + AI_KIND_RECORD_STRIDE * kind + offset);
+    return static_cast<int32_t>(game::ai::CAIEvaluationTable::Instance().entries[kind].values[14]);
 }
 
 /* the fields of an object of the object list (CObjectList): the value at +4 (0x508230), the
@@ -65,17 +55,11 @@ static inline int32_t &AIKindRecordDword(uint32_t kind, uint32_t offset)
 /* the owner of an agent is its sector AI (game/ai/sectors/CAISectorAI.hpp and the two derived classes) */
 #define AI_OWNER_LIST_INDEX      2        /* the list of the attack family in the owner's task force group */
 
-/* the player's slot record (0x805F48 + p * 0x17C): dword +0 the count (read by 0x509690 in the Dark Tribe code), +4 the flags
-   (bit 26: a node's wait is cleared, bit 28 and 29: the recruitment's two counts are skipped, bit 30: the squad manager does
-   nothing), +8 a pointer to the player record P (0x805F50 + p * 0x17C, read at P+0x14, P+0x30, P+0x34, P+0x50) */
-#define AI_PLAYER_SLOT_STRIDE   0x17C
+/* the flags of the player's slot (CAIPlayerSlotTable): bit 26: a node's wait is cleared, bit 28 and 29: the recruitment's two
+   counts are skipped, bit 30: the squad manager does nothing */
 static inline uint32_t AIPlayerSlotFlags(uint32_t p)
 {
-    return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(&game::ai::CAIPlayerSlotTable::Instance()) + 4 + p * AI_PLAYER_SLOT_STRIDE));
-}
-static inline uint8_t *AIPlayerRecord(uint32_t p)
-{
-    return *reinterpret_cast<uint8_t **>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(&game::ai::CAIPlayerSlotTable::Instance()) + 8 + p * AI_PLAYER_SLOT_STRIDE));
+    return game::ai::CAIPlayerSlotTable::Instance().slots[p].flagBits;
 }
 
 /* the AI generator's draw of the Dark Tribe ticks: the upper half of the new seed under the mask */

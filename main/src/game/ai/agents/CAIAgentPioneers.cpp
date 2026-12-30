@@ -89,11 +89,6 @@ const int32_t *BlockRingOffsets()
     return offsets;
 }
 
-uint32_t Dword(const uint8_t *base, uint32_t offset)
-{
-    return *reinterpret_cast<const uint32_t *>(base + offset);
-}
-
 /* the cell's record: the word of the cell at 0x681DFC (a pointer to one word per cell: the record index), then the sector of
    that record */
 uint32_t CellRecordLow(game::map::CellIndex cell)
@@ -222,8 +217,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t now, uint32_t budget)
     const uint32_t player = owner.PlayerIndex();
 
     /* step 1: the player record's count (P+0x48) */
-    uint8_t *record = AIPlayerRecord(player);
-    if (static_cast<int32_t>(Dword(record, 0x48)) <= 0)
+    if (AIPlayerSettings(player).usePioneers <= 0)
         return (this->reserved08[0] << 14) | 1;
 
     /* step 2: pass 1 over the owner's list (kind 0x2F) */

@@ -32,7 +32,7 @@ namespace game::ai::agents {
    base vtable first, so this one stores its own vtable after it (the original's order). The index starts at 1. */
 CAIAgentEvaluation::CAIAgentEvaluation(void *entries) : CAIAgent(AI_EVAL_NAME)
 {
-    this->entries = static_cast<uint8_t *>(entries);
+    this->entries = static_cast<game::ai::CAIEvaluationTable::Entry *>(entries);
     this->index = 1;
 }
 } /* namespace game::ai::agents */
@@ -64,8 +64,8 @@ uint32_t CAIAgentEvaluation::Tick(uint32_t now, uint32_t budget)
     this->index = static_cast<uint32_t>(next);
     if (next > game::PlayerTeams::HighestPlayer())
         this->index = 1;
-    /* the entry of the player: entries + 0x58 * index (the original computes it as base + 11 * index * 8) */
-    reinterpret_cast<game::ai::CAIEvaluationTable::Entry *>(this->entries + 0x58 * this->index)->Evaluate(this->index);
+    /* the entry of the player (the original computes it as base + 11 * index * 8) */
+    this->entries[this->index].Evaluate(this->index);
 
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
         e->format = AI_EVAL_TRACE_FORMAT;

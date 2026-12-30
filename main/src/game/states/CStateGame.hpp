@@ -10,6 +10,7 @@
 #include "game/states/SGameOptions.hpp"
 #include "game/CPlayTimeReminder.hpp"
 #include "game/CGameClock.hpp"
+#include "game/CGameType.hpp"
 #include "game/net/CMessageStacks.hpp"
 
 /* The game result event (0x37): wParam = the winning team. It is the event that ends a game with a win: a victory
@@ -21,8 +22,8 @@ class CLogicRingBuffer;
 
 namespace game::states::game {
 /* The running game (state factory 0x4C4850, vtable 0x5D8FB0). Still original except the function that
- * ends the game (CStateGame_Run.cpp), the constructor (Construct) and the factory (Create, CStateGame_Create.cpp); the members are
- * reached through their offsets. */
+ * ends the game (CStateGame_Run.cpp), the constructor (Construct) and the factory (Create, CStateGame_Create.cpp); the accessors
+ * return the members at the end of the class. */
 class CStateGame final : public CGameState {
 public:
 
@@ -45,12 +46,12 @@ public:
        steps (CStateGame_InitGameRun.cpp). False when a save does not load. */
     static bool InitGameRun();
     /* members set or read by Construct and not decoded further (+0x24 to +0x58 lie in the clock object at +0x20) */
-    uint32_t &Clock24() { return *(uint32_t *)((char *)this + 0x24); } /* the engines get its address as the tick counter */
-    int     &MapSize28() { return *(int *)((char *)this + 0x28); }
-    uint8_t &Flag54() { return *((uint8_t *)this + 0x54); }           /* a game result is already known (guess) */
-    int     &FieldCC() { return *(int *)((char *)this + 0xCC); }
-    int     &FieldD0() { return *(int *)((char *)this + 0xD0); }
-    uint8_t &FieldD8() { return *((uint8_t *)this + 0xD8); }
+    uint32_t &Clock24() { return gameType.engineTickCounter; } /* the engines get its address as the tick counter */
+    int     &MapSize28() { return gameType.mapSize; }
+    uint8_t &Flag54() { return gameType.settingsFlag34; }           /* a game result is already known (guess) */
+    int     &FieldCC() { return m_fieldCC; }
+    int     &FieldD0() { return m_fieldD0; }
+    uint8_t &FieldD8() { return m_fieldD8; }
 
     static RECT &SelRect() { static RECT value{}; return value; }
     static int &ChatMask() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_ChatMessageFilter); } /* the players the chat goes to, bit n = player n + 1 */
@@ -82,36 +83,36 @@ public:
     static void ReleaseGuiObjects();
     /* the two strings (objects at +0x60 and +0x74, the buffer pointer at +4 of each) and the record array that the body
        releases; their members are not named yet */
-    msvc6::MsvcString &StringAt60() { return *reinterpret_cast<msvc6::MsvcString *>((char *)this + 0x60); }
-    msvc6::MsvcString &StringAt74() { return *reinterpret_cast<msvc6::MsvcString *>((char *)this + 0x74); }
-    void *Records158() { return (char *)this + 0x158; } /* 8 records of 0x1C bytes, each starting with a MsvcString */
+    msvc6::MsvcString &StringAt60() { return gameType.typeName; }
+    msvc6::MsvcString &StringAt74() { return gameType.modeName; }
+    void *Records158() { return options.players; } /* 8 records of 0x1C bytes, each starting with a MsvcString */
 
     /* members used by Run */
-    DWORD    &NextFrameTime() { return *(DWORD *)((char *)this + 0x04); }    /* when the next game tick is due */
-    DWORD    &RenderTime() { return *(DWORD *)((char *)this + 0x08); }       /* ms the last DrawGame took (CGameStateHandler_Render.cpp) */
-    unsigned &RenderHistory() { return *(unsigned *)((char *)this + 0x0C); } /* shift register, bit 31 = rendered */
-    int      &Field10() { return *(int *)((char *)this + 0x10); }
-    unsigned &SeedSyncTick() { return *(unsigned *)((char *)this + 0x14); }
-    int      &Field18() { return *(int *)((char *)this + 0x18); }
-    uint8_t  &CatchUp() { return *((uint8_t *)this + 0x1C); }  /* run up to 840 ticks in one frame */
-    uint8_t  &Timed() { return *((uint8_t *)this + 0x1D); }    /* 0: render only, no game ticks */
-    uint8_t  &NoTicks() { return *((uint8_t *)this + 0x1E); }
-    uint8_t  &RightDragScrolling() { return *((uint8_t *)this + 0xAA); } /* 1 while the right button scrolls the view (OnMouseMove, OnRightDown, OnRightUp) */
-    int      &Field70() { return *(int *)((char *)this + 0x70); }
-    uint8_t  &SendSync() { return *((uint8_t *)this + 0x84); } /* send the random seed and the 0xFA6 value */
-    uint8_t  &FrameDrawn() { return *((uint8_t *)this + 0x85); } /* set by DrawGame */
-    uint8_t  &CheatsActive() { return *((uint8_t *)this + 0xDA); } /* toggled by the chat line "!incubation2" (game/cheats) */
-    uint8_t  &Started() { return *((uint8_t *)this + 0xD9); }  /* the first frame has run */
-    unsigned &Tick0xDC() { return *(unsigned *)((char *)this + 0xDC); }
-    uint8_t  &SendFA8() { return *((uint8_t *)this + 0xE0); }
+    DWORD    &NextFrameTime() { return m_nextFrameTime; }    /* when the next game tick is due */
+    DWORD    &RenderTime() { return m_renderTime; }       /* ms the last DrawGame took (CGameStateHandler_Render.cpp) */
+    unsigned &RenderHistory() { return m_renderHistory; } /* shift register, bit 31 = rendered */
+    int      &Field10() { return m_field10; }
+    unsigned &SeedSyncTick() { return m_seedSyncTick; }
+    int      &Field18() { return m_field18; }
+    uint8_t  &CatchUp() { return m_catchUp; }  /* run up to 840 ticks in one frame */
+    uint8_t  &Timed() { return m_timed; }    /* 0: render only, no game ticks */
+    uint8_t  &NoTicks() { return m_noTicks; }
+    uint8_t  &RightDragScrolling() { return m_rightDragScrolling; } /* 1 while the right button scrolls the view (OnMouseMove, OnRightDown, OnRightUp) */
+    int      &Field70() { return gameType.modeIndex; }
+    uint8_t  &SendSync() { return gameType.notSinglePlayer; } /* send the random seed and the 0xFA6 value */
+    uint8_t  &FrameDrawn() { return gameType.unknown65; } /* set by DrawGame */
+    uint8_t  &CheatsActive() { return m_cheatsActive; } /* toggled by the chat line "!incubation2" (game/cheats) */
+    uint8_t  &Started() { return m_started; }  /* the first frame has run */
+    unsigned &Tick0xDC() { return m_tick0xDC; }
+    uint8_t  &SendFA8() { return m_sendFA8; }
 
     /* the view: the map's size in cells (0x2C, 0x30), the scroll offsets (0x34, 0x38) and the zoom, 16.16
        fixed point between 0xE0000 and 0x480000 (0x3C); the game's rectangle on the screen (0xBC..0xC8) */
-    int     &MapW() { return *(int *)((char *)this + 0x2C); }
-    int     &MapH() { return *(int *)((char *)this + 0x30); }
-    int     &ViewX() { return *(int *)((char *)this + 0x34); }
-    int     &ViewY() { return *(int *)((char *)this + 0x38); }
-    int     &Zoom() { return *(int *)((char *)this + 0x3C); }
+    int     &MapW() { return gameType.mapWidth; }
+    int     &MapH() { return gameType.mapHeight; }
+    int     &ViewX() { return gameType.viewX; }
+    int     &ViewY() { return gameType.viewY; }
+    int     &Zoom() { return gameType.zoom; }
     /* the scale of ZoomScale (about 1 / 38000; 0x5D8FA8 of the original) */
     static constexpr float kZoomScaleFactor = 0x1.b9611a0000000p-16f;
     static const float &ZoomScaleFactor() { return kZoomScaleFactor; }
@@ -119,20 +120,22 @@ public:
        the float of ZoomScaleFactor, computed in double, which holds the original's 80-bit product exactly in this range.
        CSoundManager::CalcVolume adds 20 to it and truncates. */
     double   ZoomScale() { return static_cast<double>(static_cast<uint32_t>(Zoom() - 0xE0000)) * static_cast<double>(ZoomScaleFactor()); }
-    int     *ViewRect() { return (int *)((char *)this + 0xBC); } /* left, top, right, bottom */
+    int     *ViewRect() { return m_viewRect; } /* left, top, right, bottom */
     void    UpdateView();                   /* 0x4ca8c0: keep the view on the map, hand it to GfxEngine */
     void    CenterOn(int mapX, int mapY);   /* 0x4caa30 (ret 8) */
     /* 0x4caaa0 (thiscall, no argument; ret 0): Timed = 1, the time stamp at +0xD4 = timeGetTime() (the name Begin is a guess),
        then the cursor shape is set to 0 with the cursor shown (IGfxEngine::SetCursorShape(true, 0)). */
     void    Begin();
-    DWORD   &StartTime() { return *(DWORD *)((char *)this + 0xD4); } /* timeGetTime() taken by Begin; its use is not known (guess) */
+    DWORD   &StartTime() { return m_startTime; } /* timeGetTime() taken by Begin; its use is not known (guess) */
     void    ZoomUp(int steps);              /* 0x4ca6c0: zoom value up (ret 4), sends event 0x25D */
     void    ZoomDown(int steps);            /* 0x4ca7c0: zoom value down (ret 4), sends event 0x25D */
     void    ZoomAt(int steps, int x, int y); /* zoom (steps > 0: up) with the map point under screen (x, y) kept there */
     void    BorderScroll();                 /* 0x4ca9b0: scroll by the speed while the mouse is at a screen border */
     void    ResetViewRect();                /* 0x4ca9f0: the game's rectangle = the screen right of the 210 pixel panel */
     uint8_t TogglePause();                  /* 0x4c6530: no game ticks and no input; returns the new NoTicks */
-    SGameOptions *Options() { return (SGameOptions *)((char *)this + 0xE4); }
+    SGameOptions *Options() { return &options; }
+    int     &BorderScrollX() { return m_borderScrollX; }
+    int     &BorderScrollY() { return m_borderScrollY; }
     void    FillOptions();                  /* 0x4c66f0: the options panels' values from the settings */
     void    ApplyOptions();                 /* 0x4c6ce0: write the panels' values to the settings and save them */
     void    ApplySoundOptions();            /* 0x4c7230: set the sound volumes and the music from the panels' values */
@@ -144,30 +147,81 @@ public:
     void    SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c); /* 0x4c65c0 (ret 0x18) */
     static bool ScreenToMinimap(const int *pt, int *out); /* 0x4c6690 (ret 8) */
     /* the ring of the logic events (+0xB0), built by InitGameRun and deleted with the game */
-    CLogicRingBuffer *&LogicRing() { return *reinterpret_cast<CLogicRingBuffer **>((char *)this + 0xB0); }
-    void    *Session20() { return (char *)this + 0x20; }       /* object tested by 0x5839F0 */
-    int     &ResultTeam() { return *(int *)((char *)this + 0x58); } /* compared with the local player's team */
-    uint8_t &EndRequested() { return *((uint8_t *)this + 0xDB); } /* set by HandleEvent on event 0x17 */
+    CLogicRingBuffer *&LogicRing() { return m_logicRing; }
+    void    *Session20() { return &gameType; }       /* object tested by 0x5839F0 */
+    int     &ResultTeam() { return gameType.settingsInt38; } /* compared with the local player's team */
+    uint8_t &EndRequested() { return m_endRequested; } /* set by HandleEvent on event 0x17 */
 
     /* mouse input state, written by the handlers of CStateGame_Input.cpp (OnLeftDown, OnLeftUp, OnRightDown, ...).
        The names come from the code that sets and reads each byte (guesses where marked). */
-    uint8_t &GuiInputEnabled() { return *((uint8_t *)this + 0x1F); } /* set with IGuiEngine::EnableEventInput by GuiInput */
-    uint8_t &LeftButtonDown() { return *((uint8_t *)this + 0xA8); }  /* 1 from the left press until its release */
-    uint8_t &RightButtonDown() { return *((uint8_t *)this + 0xA9); } /* 1 from the right press until its release */
-    uint8_t &CentreScrolling() { return *((uint8_t *)this + 0xAB); } /* both buttons: the cursor is fixed in the screen centre */
-    uint8_t &MinimapDragging() { return *((uint8_t *)this + 0xAC); } /* the press was on the minimap; cleared by the release */
+    uint8_t &GuiInputEnabled() { return m_guiInputEnabled; } /* set with IGuiEngine::EnableEventInput by GuiInput */
+    uint8_t &LeftButtonDown() { return m_leftButtonDown; }  /* 1 from the left press until its release */
+    uint8_t &RightButtonDown() { return m_rightButtonDown; } /* 1 from the right press until its release */
+    uint8_t &CentreScrolling() { return m_centreScrolling; } /* both buttons: the cursor is fixed in the screen centre */
+    uint8_t &MinimapDragging() { return m_minimapDragging; } /* the press was on the minimap; cleared by the release */
     /* 0x90/0x94 and 0x98/0x9C are reused: the centre scroll (both buttons) writes the left press point into 0x90/0x94
        and drag scrolling overwrites 0x98/0x9C with the cursor position, which OnRightUp restores. */
-    int     &MouseX() { return *(int *)((char *)this + 0x40); }       /* the cursor position of the last mouse move */
-    int     &MouseY() { return *(int *)((char *)this + 0x44); }
-    int     &LeftPressX() { return *(int *)((char *)this + 0x90); }   /* the left press point (the centre press in centre scroll) */
-    int     &LeftPressY() { return *(int *)((char *)this + 0x94); }
-    int     &RightPressX() { return *(int *)((char *)this + 0x98); }  /* the right press point; the cursor position once drag scrolling starts */
-    int     &RightPressY() { return *(int *)((char *)this + 0x9C); }
-    int     &ScrollCentreX() { return *(int *)((char *)this + 0xA0); } /* the screen centre the cursor is held at while scrolling */
-    int     &ScrollCentreY() { return *(int *)((char *)this + 0xA4); }
+    int     &MouseX() { return gameType.mouseX; }       /* the cursor position of the last mouse move */
+    int     &MouseY() { return gameType.mouseY; }
+    int     &LeftPressX() { return m_leftPressX; }   /* the left press point (the centre press in centre scroll) */
+    int     &LeftPressY() { return m_leftPressY; }
+    int     &RightPressX() { return m_rightPressX; }  /* the right press point; the cursor position once drag scrolling starts */
+    int     &RightPressY() { return m_rightPressY; }
+    int     &ScrollCentreX() { return m_scrollCentreX; } /* the screen centre the cursor is held at while scrolling */
+    int     &ScrollCentreY() { return m_scrollCentreY; }
+
+    /* the object's data; +0x00 is the vptr of CGameState. +0x20..+0x8F is the game's CGameType (clock, view, names) */
+    DWORD    m_nextFrameTime;      /* +0x04 */
+    DWORD    m_renderTime;         /* +0x08 */
+    unsigned m_renderHistory;      /* +0x0C */
+    int      m_field10;            /* +0x10 */
+    unsigned m_seedSyncTick;       /* +0x14 */
+    int      m_field18;            /* +0x18 */
+    uint8_t  m_catchUp;            /* +0x1C */
+    uint8_t  m_timed;              /* +0x1D */
+    uint8_t  m_noTicks;            /* +0x1E */
+    uint8_t  m_guiInputEnabled;    /* +0x1F */
+    ::game::CGameType gameType;    /* +0x20 */
+    int      m_leftPressX;         /* +0x90 */
+    int      m_leftPressY;         /* +0x94 */
+    int      m_rightPressX;        /* +0x98 */
+    int      m_rightPressY;        /* +0x9C */
+    int      m_scrollCentreX;      /* +0xA0 */
+    int      m_scrollCentreY;      /* +0xA4 */
+    uint8_t  m_leftButtonDown;     /* +0xA8 */
+    uint8_t  m_rightButtonDown;    /* +0xA9 */
+    uint8_t  m_rightDragScrolling; /* +0xAA */
+    uint8_t  m_centreScrolling;    /* +0xAB */
+    uint8_t  m_minimapDragging;    /* +0xAC */
+    uint8_t  m_unknownAD[3];
+    CLogicRingBuffer *m_logicRing; /* +0xB0 */
+    int      m_borderScrollX;      /* +0xB4: 2 right, other non-zero left */
+    int      m_borderScrollY;      /* +0xB8: 4 down, other non-zero up */
+    int      m_viewRect[4];        /* +0xBC: left, top, right, bottom */
+    int      m_fieldCC;            /* +0xCC */
+    int      m_fieldD0;            /* +0xD0 */
+    DWORD    m_startTime;          /* +0xD4 */
+    uint8_t  m_fieldD8;            /* +0xD8 */
+    uint8_t  m_started;            /* +0xD9 */
+    uint8_t  m_cheatsActive;       /* +0xDA */
+    uint8_t  m_endRequested;       /* +0xDB */
+    unsigned m_tick0xDC;           /* +0xDC */
+    uint8_t  m_sendFA8;            /* +0xE0 */
+    uint8_t  m_unknownE1[3];
+    SGameOptions options;          /* +0xE4: its players are the 8 records at +0x158 */
 };
+static_assert(offsetof(CStateGame, gameType) == 0x20, "CStateGame::gameType");
+static_assert(offsetof(CStateGame, m_leftPressX) == 0x90, "CStateGame::m_leftPressX");
+static_assert(offsetof(CStateGame, m_logicRing) == 0xB0, "CStateGame::m_logicRing");
+static_assert(offsetof(CStateGame, m_borderScrollX) == 0xB4, "CStateGame::m_borderScrollX");
+static_assert(offsetof(CStateGame, m_viewRect) == 0xBC, "CStateGame::m_viewRect");
+static_assert(offsetof(CStateGame, m_tick0xDC) == 0xDC, "CStateGame::m_tick0xDC");
+static_assert(offsetof(CStateGame, options) == 0xE4, "CStateGame::options");
+static_assert(offsetof(CStateGame, options) + offsetof(SGameOptions, players) == 0x158, "CStateGame::options.players");
+static_assert(sizeof(CStateGame) == 0x238, "CStateGame");
 }
+/* the CGameType that the running game embeds (the pointer at 0xA32A04 is NULL in the menus) */
+inline game::CGameType &game::CGameType::Running() { return game::states::game::CStateGame::Current()->gameType; }
 void CC_THISCALL S4R_CStateGame_OnGameEnd(::game::states::game::CStateGame *self);
 bool CC_THISCALL S4R_CStateGame_Run(::game::states::game::CStateGame *self);
 bool CC_THISCALL S4R_CStateGame_HandleEvent(::game::states::game::CStateGame *self, const engine::CEvn_Event *ev);

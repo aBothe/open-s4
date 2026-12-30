@@ -58,7 +58,7 @@ void GfxStaticInit::Run()
     GfxGlobalSetters::ScaledCA07F4();
     LandscapeColourRamps::Instance()->Fill();
     TileTransitionTable::Instance().Construct();
-    LandscapeShadeTable::Behind(*LandscapeColourRamps::Instance()).Construct(*LandscapeColourRamps::Instance());
+    LandscapeColourRamps::Instance()->shadeTable.Construct(*LandscapeColourRamps::Instance());
     __asm__ volatile("fldcw %0" : : "m"(saved));
 }
 

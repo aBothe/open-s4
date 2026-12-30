@@ -2,6 +2,7 @@
  * GfxDeviceCleanup.cpp - 0x18C01E90 of GfxEngine.dll.
  */
 #include "s4.h"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxDeviceCleanup.hpp"
 #include "engine/gfxengine/misc/PerformanceDisplayOverlay.hpp"
 #include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
@@ -11,7 +12,7 @@ namespace engine::gfxengine {
 void GfxDeviceCleanup::DestroyWrapper(GfxSurface *&wrapper)
 {
     if (wrapper != NULL) {
-        wrapper->vtable->Destroy(wrapper);
+        wrapper->Destroy();
         GfxDelete(wrapper);
         wrapper = NULL;
     }

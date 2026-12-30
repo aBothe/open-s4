@@ -4,6 +4,7 @@
  * original's order; the running cell position stays in extended precision, as in st(0) of the original.
  */
 #include "s4.h"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/MiniMapRenderer.hpp"
 #include "engine/gfxengine/DeviceQueries.hpp"
 #include "engine/gfxengine/EngineCallbacks.hpp"
@@ -129,20 +130,17 @@ inline uint32_t ChannelWord(int32_t v, const float &k)
     return static_cast<uint16_t>(static_cast<uint64_t>(result));
 }
 
-/* wrapper slots 7 (+0x1C) and 8 (+0x20), thiscall: lock (pitch in bytes, pixels, 1) and unlock */
-typedef uint32_t(CC_THISCALL *SurfaceLockFn)(GfxSurface *, uint32_t *, uint8_t **, uint32_t);
-typedef uint32_t(CC_THISCALL *SurfaceUnlockFn)(GfxSurface *);
-
+/* the mini map surface: lock (pitch in bytes, pixels, 1) and unlock */
 inline uint32_t LockMiniMap(uint32_t &pitch, uint8_t *&bits)
 {
     GfxSurface *surface = GfxDevice::Current()->minimapSurface;
-    return reinterpret_cast<SurfaceLockFn>((*reinterpret_cast<void *const *const *>(surface))[7])(surface, &pitch, &bits, 1);
+    return surface->Lock(&pitch, reinterpret_cast<void **>(&bits), 1);
 }
 
 inline uint32_t UnlockMiniMap()
 {
     GfxSurface *surface = GfxDevice::Current()->minimapSurface;
-    return reinterpret_cast<SurfaceUnlockFn>((*reinterpret_cast<void *const *const *>(surface))[8])(surface);
+    return surface->Unlock();
 }
 
 /* 0x18C06B60 (rebuilt: RebuiltGfxEngine::ConvertRgbToHicol, static stdcall, ret 0xC) */

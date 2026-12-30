@@ -3,6 +3,7 @@
  * constructor throws; it is not reproduced.
  */
 #include "engine/gfxengine/GfxSurfaceNonNt4.hpp"
+#include "engine/gfxengine/GfxSurfaceNt4.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxSurfaceFactory.hpp"
 #include "engine/gfxengine/GfxRuntime.hpp"
@@ -14,9 +15,9 @@ GfxSurface *GfxSurfaceFactory::Create(bool isNT4)
     void *block = GfxRuntime::New(0x10);
     if (block == NULL)
         return NULL;
-    GfxSurfaceNonNt4 *const surface = static_cast<GfxSurfaceNonNt4 *>(block);
-    return reinterpret_cast<GfxSurface *>(isNT4 ? S4R_GfxSurfaceNonNt4_ConstructNt4(surface)
-                                               : S4R_GfxSurfaceNonNt4_Construct(surface));
+    if (isNT4)
+        return new (block) GfxSurfaceNt4;
+    return new (block) GfxSurfaceNonNt4;
 }
 
 GfxSurface *CC_CDECL S4R_GfxSurfaceFactory_Create(uint8_t isNT4)

@@ -11,7 +11,7 @@
 
 namespace engine::gfxengine {
 
-struct GfxSurface;
+class GfxSurface;
 
 class MiniMap {
 public:
@@ -45,12 +45,6 @@ private:
     static float s_pixelsPerCell, s_cellsPerPixel, s_scale39FA0;
     static int32_t s_viewFrameWidth, s_viewFrameHeight;
     static CellCounts s_counts;
-
-    /* the slots of the surface wrapper that GfxSurface::VTable does not name (thiscall on the wrapper) */
-    typedef uint32_t(CC_THISCALL *LockFn)(GfxSurface *, uint32_t *pitchBytes, uint16_t **pixels, uint32_t arg3);
-    typedef uint32_t(CC_THISCALL *UnlockFn)(GfxSurface *);
-    static constexpr int kLockSlot = 0x1C / 4;
-    static constexpr int kUnlockSlot = 0x20 / 4;
 
     /* fild; fmul; fistp under the current control word */
     static int32_t ScaleToPixels(int32_t value, float scale);

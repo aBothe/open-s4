@@ -637,7 +637,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         const int result = static_cast<int>(static_cast<game::simulation::CVehicle *>(target)->VirtualSlot35(1, settler->id));
         if (result != 0 && target->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25)) {
-            uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+            game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
             SetTarget(settler, result);
             const uint16_t word = game::roles::GoalTable::Word(entry, 0);
             game::roles::GoalTable::Send(settler, kind, word);

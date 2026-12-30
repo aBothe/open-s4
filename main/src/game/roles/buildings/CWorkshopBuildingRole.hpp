@@ -12,6 +12,7 @@
 #ifndef S4R_CWORKSHOPBUILDINGROLE_HPP
 #define S4R_CWORKSHOPBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -198,7 +199,7 @@ public:
     uint32_t FillVehicleBarInfo(game::info::CAddVehicleBarInfo &info, uint8_t flag);
 
     /* the fields after the interface's 0x178 bytes (see the header comment) */
-    void     *tableEntry;  /* +0x178: the table entry (a 0x350-byte record), read by slot 5 at +0x1DC; set by slot 7 (SetTableEntry) */
+    ::game::buildings::BuildingFootprint *tableEntry;  /* +0x178: the table entry (a 0x350-byte record), read by slot 5 at +0x1DC; set by slot 7 (SetTableEntry) */
     uint8_t   currentKind;     /* +0x17C: the kind TakeNextField194Kind picked (1 to 5 from table 0x629460), 0 when none; printed by the dump (int) */
     uint8_t   kindCursor;      /* +0x17D: the round-robin index over the five kindShares bytes; printed by the dump (int) */
     uint16_t  holderId;        /* +0x17E: the id of the holder object (cleared by ReleaseHolder and the slot 11 release); printed by the dump */

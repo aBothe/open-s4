@@ -13,6 +13,7 @@
  *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
  *   reading and the gates; the removal may not run in romans1.
  */
+#include "game/simulation/OwnerTables.hpp"
 #include "msvc6.h"
 #include "game/simulation/BucketUnlink.hpp"
 #include "game/simulation/RemoveFromOwnerBucket.hpp"
@@ -36,13 +37,13 @@ ObjectBase *ObjectAt(uint32_t id)
 /* 0x4B96D0 (thiscall, three stack arguments; ret 0xC) */
 void SubtractStatTable5(void *stat, int player, uint32_t kind, int amount)
 {
-    uint8_t *block = static_cast<uint8_t *>(stat) + 0x1128u * static_cast<uint32_t>(player);
-    int32_t *count = reinterpret_cast<int32_t *>(block + 0xB68 + 4 * kind);
+    game::statistics::StatisticPlayerRecord &record = static_cast<game::statistics::CStatistic *>(stat)->players[player];
+    int32_t *count = record.tableB68 + kind;
     int32_t taken = amount;
     if (*count < taken)
         taken = *count;
     *count -= taken;
-    *reinterpret_cast<int32_t *>(block + 0xB80) -= taken;
+    record.tableB68Total -= static_cast<uint32_t>(taken);
 }
 
 /* 0x46C3A0 (thiscall, one stack argument; ret 4) */
@@ -61,7 +62,7 @@ void RemoveFromOwnerBucket(void *self, uint32_t id)
         weight = 1;
 
     const uint32_t index = 3 * (kind + 6 * owner) + weight;
-    uint16_t *counter = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0x1C) + index;
+    uint16_t *counter = static_cast<OwnerTables *>(self)->counters + index;
     if (*counter != 0)
         *counter -= 1;
 
@@ -74,10 +75,10 @@ void RemoveFromOwnerBucket(void *self, uint32_t id)
  * not known). Names are by offset. */
 void ClearOwnerTables(void *self)
 {
-    uint8_t *base = static_cast<uint8_t *>(self);
-    *reinterpret_cast<uint32_t *>(base + 0x18) = 0;
-    __builtin_memset(base + 0x1C, 0, 0x144);
-    __builtin_memset(base + 0x160, 0, 0x6C);
+    OwnerTables *const tables = static_cast<OwnerTables *>(self);
+    tables->counter18 = 0;
+    __builtin_memset(tables->counters, 0, sizeof(tables->counters));
+    __builtin_memset(tables->bucketHeads, 0, sizeof(tables->bucketHeads));
 }
 
 }

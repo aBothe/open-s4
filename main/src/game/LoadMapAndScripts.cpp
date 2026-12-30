@@ -45,7 +45,6 @@ namespace {
 constexpr uint32_t kMapFileBlockSize = 0x47C;   /* the operator new size of the map object */
 constexpr uint32_t kScriptChunkId = 0x10;       /* the chunk of the map that holds the script text */
 constexpr uint32_t kMinScriptLength = 4;        /* a shorter script text is dropped */
-constexpr uint32_t kStateGameValueOffset = 0x28; /* the dword at +0x28 of the current CStateGame (not named) */
 
 
 } // namespace
@@ -84,9 +83,7 @@ bool CC_CDECL S4R_LoadMapAndScripts_4E6360(const msvc6::MsvcString *name, uint32
     }
 
     S4R_MapProbeChunk1_4E7240(map);
-    const uint32_t stateGameValue = *reinterpret_cast<const uint32_t *>(
-        reinterpret_cast<const char *>(::game::states::game::CStateGame::Current()) + kStateGameValueOffset);
-    S4R_LoadMapCellMaps_402790(map, 0x0D, static_cast<int32_t>(stateGameValue));
+    S4R_LoadMapCellMaps_402790(map, 0x0D, ::game::states::game::CStateGame::Current()->gameType.mapSize);
     ::game::movement::WalkTables::Initialize();
 
     S4R_CBuildingLists_LoadChunkRecords426AD0(&::game::buildings::CBuildingLists::Instance(), map, 8);

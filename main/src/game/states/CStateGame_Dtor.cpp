@@ -66,13 +66,12 @@ namespace game::states::game {
 /* 0x4c4950 (thiscall, ret 4; returns this). The call of the empty method 0x4C7220 (xor al,al; ret 4) is left out. */
 CStateGame::CStateGame(int unused)
 {
-    ::game::CGameType *const clock = static_cast<::game::CGameType *>(Session20());
+    ::game::CGameType *const clock = &gameType;
     S4R_CGameType_Construct(clock);
     msvc6::UnwindGuard clockGuard([clock] { clock->Destruct(); });
     /* 8 records of 0x1C bytes, each starting with an empty string (element constructor 0x4C52E0) */
     for (int i = 0; i < 8; i++) {
-        msvc6::MsvcString *const record = reinterpret_cast<msvc6::MsvcString *>(static_cast<char *>(Records158()) + 0x1C * i);
-        record->InitEmpty();
+        options.players[i].name.InitEmpty();
     }
     msvc6::UnwindGuard recordGuard(
         [this] { msvc6::EhVectorDestructorIterator(Records158(), 0x1C, 8, CStateGame_ReleaseRecordString); });
@@ -114,7 +113,7 @@ CStateGame::CStateGame(int unused)
 
     CStateGame::Current()->Clock24() = ::game::net::CNetGame::Current()->host->Tick();
     const int tick = ::game::net::CNetGame::Current()->host->Tick2();
-    static_cast<::game::CGameType *>(CStateGame::Current()->Session20())->tick = tick;
+    CStateGame::Current()->gameType.tick = tick;
     ::engine::IGfxEngine::Current()->SetTickCounterAdress(&Clock24());
     ::engine::IEventEngine::Current()->tickCounter = reinterpret_cast<uint32_t *>(&Clock24());
     ::game::CTextMsgHandler::RegisterEventHandle();

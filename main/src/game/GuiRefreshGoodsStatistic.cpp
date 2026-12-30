@@ -15,24 +15,18 @@ constexpr int32_t kGoodsDialog = 1;
 /* 0x660A48 = "%u%%" (read-only data): the value and a percent sign */
 const char *UnsignedPercentFormat() { return "%u%%"; }
 
-/* the dword at an address of the goods statistic values (the addresses of kGoodsTexts) */
-int32_t &Int32At(uintptr_t address)
-{
-    return GAME_VAR(int32_t, address);
-}
-
-/* one text: its control, the address of the value dword and whether the format has the percent sign */
+/* one text: its control, the value dword and whether the format has the percent sign */
 struct GoodsText {
     int32_t ctrl;
-    uintptr_t valueAddress;
+    const uint32_t *value;
     bool percent;
 };
 
 /* the texts in the order of the original (each one is an independent SetText) */
 const GoodsText kGoodsTexts[] = {
-    {0x26E, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x10u), false}, {0x26F, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x14u), false}, {0x270, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x1Cu), false}, {0x271, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x18u), false},
-    {0x276, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x20u), false}, {0x277, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x8u), false}, {0x278, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0xCu), false}, {0x279, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x24u), false},
-    {0x27D, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x28u), true},  {0x27E, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x2Cu), true},  {0x27F, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x30u), false},
+    {0x26E, &::game::info::CExtendedMenuInfo::Instance().stat10, false}, {0x26F, &::game::info::CExtendedMenuInfo::Instance().stat14, false}, {0x270, &::game::info::CExtendedMenuInfo::Instance().stat1C, false}, {0x271, &::game::info::CExtendedMenuInfo::Instance().stat18, false},
+    {0x276, &::game::info::CExtendedMenuInfo::Instance().stat20, false}, {0x277, &::game::info::CExtendedMenuInfo::Instance().stat08, false}, {0x278, &::game::info::CExtendedMenuInfo::Instance().stat0C, false}, {0x279, &::game::info::CExtendedMenuInfo::Instance().stat24, false},
+    {0x27D, &::game::info::CExtendedMenuInfo::Instance().stat28, true},  {0x27E, &::game::info::CExtendedMenuInfo::Instance().stat2C, true},  {0x27F, &::game::info::CExtendedMenuInfo::Instance().stat30, false},
 };
 
 } /* namespace */
@@ -44,7 +38,7 @@ void CC_CDECL S4R_RefreshGoodsStatisticTexts(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     char text[0x34];
     for (const GoodsText &entry : kGoodsTexts) {
-        const int32_t value = Int32At(entry.valueAddress);
+        const int32_t value = static_cast<int32_t>(*entry.value);
         if (entry.percent)
             winapi::user32::wsprintfA(text, UnsignedPercentFormat(), value);
         else

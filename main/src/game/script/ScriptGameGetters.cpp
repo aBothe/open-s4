@@ -147,10 +147,7 @@ int CC_CDECL S4R_LuaIsAlmostAllLandExplored(void)
    counter (+0x50, GUESS). The seed becomes seed * 0x6C078965 + 1, and the value is (new seed >> 16) % 100, unsigned. */
 int CC_CDECL S4R_LuaRandom100(void)
 {
-    uint32_t *state = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
-    state[1] = state[1] + 1u;
-    uint32_t seed = state[0] * 0x6C078965u + 1u;
-    state[0] = seed;
+    const uint32_t seed = game::states::game::CStateGame::Current()->gameType.random.Step();
     int32_t value = (int32_t)((seed >> 16) % 100u);
     SLuaHolder *holder = CurrentHolder();
     int r = PushNumber(holder, (double)value);

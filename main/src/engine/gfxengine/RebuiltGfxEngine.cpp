@@ -8,6 +8,7 @@
  * The trace texts and the error codes are the original's. The SEH frames (fs:[0]) of the original are not reproduced:
  * they only restore the frame around the C++ calls, which do not throw here.
  */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/DisplayModeEnumerator.hpp"
 #include "engine/gfxengine/opengl/quirks/SoftwareOnlyQuirk.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -478,8 +479,8 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
         if (fix)
             return;
         SetCursorShape(true, unk08);
-        GfxCursorPlacement::Set(GfxCursorPlacement::From(dev->cursor71C), 0, 0, false);
-        GfxCursorPlacement::Set(GfxCursorPlacement::From(dev->cursor744), 0, 0, false);
+        GfxCursorPlacement::Set(dev->moveCursor, 0, 0, false);
+        GfxCursorPlacement::Set(dev->zoomCursor, 0, 0, false);
         GfxCursorState::CursorClipped() = 0;
         return;
     }
@@ -488,7 +489,7 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
     POINT pt = {0, 0};
     engine::winapi::user32::GetCursorPos(&pt);
     engine::winapi::user32::ScreenToClient(RenderConfig().hwnd, &pt);
-    GfxCursorPlacement::Set(GfxCursorPlacement::From(hide ? dev->cursor744 : dev->cursor71C), pt.x, pt.y, true);
+    GfxCursorPlacement::Set(hide ? dev->zoomCursor : dev->moveCursor, pt.x, pt.y, true);
     unk08 = GetCursorShape();
     SetCursorShape(false, unk08);
     GfxCursorState::CursorClipped() = 1;
@@ -529,9 +530,8 @@ bool RebuiltGfxEngine::ShowFrame()
     const int32_t y0 = RenderConfig().y;
     const RECT src = {0, 0, (LONG)w, (LONG)h};
     const RECT dst = {x0, y0, x0 + (LONG)w, y0 + (LONG)h};
-    void **vt = *(void ***)dev->primarySurface;
-    const uint32_t hr = ((uint32_t(CC_THISCALL *)(void *, const RECT *, void *, const RECT *, uint32_t, void *))vt[0x14 / 4])(
-        dev->primarySurface, &dst, dev->finalRenderSurface, &src, 0x200 /* DDBLT_WAIT */, GfxPresentState::BltFx());
+    const uint32_t hr = dev->primarySurface->Blit(
+        &dst, dev->finalRenderSurface, &src, 0x200 /* DDBLT_WAIT */, GfxPresentState::BltFx());
     if (hr != 0) {
         ReportError(hr, "BlitFinalRenderSurfaceToPrimary");
         return false;
@@ -564,14 +564,13 @@ bool RebuiltGfxEngine::EnumerateModesFor(engine::ScreenMode::Id mode)
     }
 
     uint32_t bpp = 16;
-    void **primVt = *(void ***)dev->primarySurface;
-    hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *))primVt[0x38 / 4])(dev->primarySurface, &bpp);
+    hr = dev->primarySurface->GetBitDepth(&bpp);
     if (hr != 0) {
         ReportError(hr, "GetBitDepthWhileResChecking");
         return false;
     }
     uint32_t w = 0, h = 0;
-    hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *, uint32_t *))primVt[0x3C / 4])(dev->primarySurface, &w, &h);
+    hr = dev->primarySurface->GetSize(&w, &h);
     if (hr != 0) {
         ReportError(hr, "GetSurfaceSizeWhileResChecking");
         return false;

@@ -442,7 +442,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::SetFrameTable(game::simulati
 {
     const game::RaceKind kind = source.Race();
     const uint32_t index = static_cast<unsigned>(kind) * 83u + static_cast<uint32_t>(source.type);
-    this->tableEntry = game::roles::buildings::BuildingTypeEntry(index);
+    this->tableEntry = &::game::buildings::BuildingFootprint::At(index);
     const uint32_t job = soundSlots[2].job;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const unsigned frames = S4R_GfxBuildingFrames(gfx, static_cast<int>(kind), job);
@@ -501,14 +501,14 @@ bool game::roles::buildings::CDarkMushroomFarmRole::FlagGate(game::simulation::O
 bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simulation::ObjectBase *obj)
 {
     const int32_t race = static_cast<int32_t>(obj->Race());
-    const uint8_t *entry = static_cast<const uint8_t *>(tableEntry);
-    const int32_t sb = static_cast<int8_t>(entry[0x1DE]);
+    const ::game::buildings::BuildingFootprint *entry = tableEntry;
+    const int32_t sb = static_cast<int8_t>(entry->inhabitant);
     const uint32_t typeIndex = static_cast<uint32_t>(sb + 70 * race);
-    const uint32_t callbackAddr = *reinterpret_cast<const uint32_t *>(game::roles::SettlerTypeEntry::At(typeIndex).Record());
+    const uint32_t callbackAddr = game::roles::SettlerTypeEntry::At(typeIndex).Record()[0].callback;
     if (callbackAddr == 0)
         return false;
 
-    const uint32_t limitRow = *reinterpret_cast<const uint32_t *>(entry + 0x1EC);
+    const uint32_t limitRow = static_cast<uint32_t>(entry->workingAreaRadius);
     const int32_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(::game::RingStepTable::Bytes(0x06u)) + 4u * limitRow);
     const uint32_t bound = static_cast<uint32_t>(game::map::Landscape::Get().Size());
 

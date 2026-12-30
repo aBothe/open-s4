@@ -6,6 +6,15 @@
 
 #include "msvc6.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
+#include "game/ai/CAIEventQueue.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeMushroomFarms.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeRecruitment.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeShamans.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeManakopters.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeSquadManager.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -59,25 +68,42 @@ public:
         void Insert(Entry16 *pos, uint32_t count, const Entry16 *value);
     };
 
-    /* the offsets of the embedded agents and task forces */
-    enum : uint32_t {
-        kEntries10 = 0x10,      /* a vector of Entry16 (Slot7 pushes to it through 0x511D70) */
-        kPart108 = 0x108, kPart14C = 0x14C, kPart174 = 0x174, kPart19C = 0x19C,
-        kPart1C4 = 0x1C4, kPart1EC = 0x1EC, kPart214 = 0x214, kPart240 = 0x240,
-        kPart26C = 0x26C, kPart2BC = 0x2BC, kPart30C = 0x30C, kPart35C = 0x35C, kPart3AC = 0x3AC,
-        kPart3FC = 0x3FC,       /* a CAIEventQueue, built by the constructor (its items are the vector at +0x404) */
-        kPart404 = 0x404,       /* a Entries16 (its begin at +4), released by 0x50A140 */
-        kPart414 = 0x414   /* the pointer to the sector's CAIDarkTribe (part414) */
-    };
-
-    /* the fields after the base; only the one the agents use is named */
-    uint8_t  pad108[0x414 - 0x108];
+    /* the agents. In unions: the constructor builds them in place and the destructor body destroys them */
+    union { darktribe::CAIAgentDarkTribeAttack attackAgent; };  /* +0x108 */
+    union { darktribe::CAIAgentDarkTribeDarkGardeners darkGardeners; };  /* +0x14C */
+    union { darktribe::CAIAgentDarkTribeMushroomFarms mushroomFarms; };  /* +0x174 */
+    union { darktribe::CAIAgentDarkTribeRecruitment recruitment; };  /* +0x19C */
+    union { darktribe::CAIAgentDarkTribeShamans shamans; };  /* +0x1C4 */
+    union { darktribe::CAIAgentDarkTribeManakopters manakopters; };  /* +0x1EC */
+    union { darktribe::CAIAgentDarkTribeSquadManager squadManager; };  /* +0x214 */
+    union { darktribe::CAIAgentDarkTribeManakopterHalls manakopterHalls; };  /* +0x240 */
+    Part part26C;  /* +0x26C */
+    Part part2BC;  /* +0x2BC */
+    Part part30C;  /* +0x30C */
+    Part part35C;  /* +0x35C */
+    Part part3AC;  /* +0x3AC */
+    union { CAIEventQueue secondQueue; };  /* +0x3FC: built by the constructor; its item vector is released by the destructor */
     darktribe::CAIDarkTribe *part414; /* +0x414: the sector's Dark Tribe object */
 };
 }
 
 static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, part414) == 0x414, "CAIDarkTribeSectorAI layout");
 static_assert(sizeof(game::ai::sectors::CAIDarkTribeSectorAI) == 0x418, "CAIDarkTribeSectorAI size");
+
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, attackAgent) == 0x108, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, darkGardeners) == 0x14C, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, mushroomFarms) == 0x174, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, recruitment) == 0x19C, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, shamans) == 0x1C4, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, manakopters) == 0x1EC, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, squadManager) == 0x214, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, manakopterHalls) == 0x240, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, part26C) == 0x26C, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, part2BC) == 0x2BC, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, part30C) == 0x30C, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, part35C) == 0x35C, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, part3AC) == 0x3AC, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, secondQueue) == 0x3FC, "CAIDarkTribeSectorAI layout");
 
 /* hook entry points (the rebuilt code of CAIDarkTribeSectorAI.cpp; stdcall with the object and the stream, ret 8) */
 static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI::Entries16, begin) == 0x04, "Entries16 layout");

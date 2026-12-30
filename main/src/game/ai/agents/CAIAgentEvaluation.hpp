@@ -5,6 +5,7 @@
 #ifndef S4R_CAIAGENTEVALUATION_HPP
 #define S4R_CAIAGENTEVALUATION_HPP
 
+#include "game/ai/CAIEvaluationTable.hpp"
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
@@ -12,7 +13,7 @@ namespace game::ai::agents {
 class CAIAgentEvaluation final : public CAIAgent {
 public:
     uint32_t        index;           /* +0x24: the player the tick evaluates now (1..count; the tick wraps to 1). CAIMain's Start sets it to 1 */
-    uint8_t        *entries;         /* +0x28: the array of the per-player entries, 0x58 bytes each, indexed by the player (entry p at entries + 0x58 * p). The constructor's argument (0x7D8978 for the manager's sub-object). The entries' class is not rebuilt */
+    game::ai::CAIEvaluationTable::Entry *entries; /* +0x28: the array of the per-player entries, 0x58 bytes each, indexed by the player. The constructor's argument (0x7D8978 for the manager's sub-object) */
 
     /* the rebuilt members; the hook thunks S4R_CAIAgentEvaluation_* below call these */
     CAIAgentEvaluation(void *entries);

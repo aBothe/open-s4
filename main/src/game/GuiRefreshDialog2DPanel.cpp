@@ -19,18 +19,12 @@ constexpr int32_t kTextCtrlB = 0x58E;
 constexpr int32_t kTextCtrlC = 0x5A8;
 
 /* the fixed rows and their controls: text 0x58D and slider 0x59C; text 0x5A2 and slider 0x5A3 */
-const uintptr_t kFixedRowA = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x74u);
-const uintptr_t kFixedRowB = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x80u);
 constexpr int32_t kFixedRowATextCtrl = 0x58D;
 constexpr int32_t kFixedRowASliderCtrl = 0x59C;
 constexpr int32_t kFixedRowBTextCtrl = 0x5A2;
 constexpr int32_t kFixedRowBSliderCtrl = 0x5A3;
 
 /* the three groups of rows: group k (k = 0..2) has rows at kRowBase + 12 k + the offsets below; the control pairs are eight bytes per group */
-const uintptr_t kGroupRowFirst = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x8u); /* row of the left column: the middle row minus 0x24 */
-const uintptr_t kGroupRowMid = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x2Cu);   /* middle row */
-const uintptr_t kGroupRowLast = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x50u);  /* row of the right column: the middle row plus 0x24 */
-constexpr uintptr_t kRowStride = 0x0C;
 constexpr uintptr_t kGroupCount = 3;
 /* 0x5FBE34: text and slider of the first row of each group (3 pairs; slider at +1), generated */
 const int32_t kPairsFirst[6] = {
@@ -57,9 +51,7 @@ const char *UnsignedFormat() { return "%u"; }
 /* the select flag (0xA09500): set by the percent rows, selects control 0x5A4 when set */
 
 /* a dword of the tables and of the counts */
-int32_t Dword(uintptr_t address) { return GAME_VAR(int32_t, address); }
 
-game::GuiPercentRow *Row(uintptr_t address) { return reinterpret_cast<game::GuiPercentRow *>(address); }
 
 /* the two messages sent when the pending flag is set */
 void SendPendingMessages()
@@ -81,15 +73,15 @@ void CC_CDECL S4R_RefreshDialog2DPanel(void)
         return;
 
     for (uintptr_t k = 0; k < kGroupCount; ++k) {
-        S4R_RefreshPercentRow2D(Row(kGroupRowFirst + kRowStride * k), kPairsFirst[2 * k], kPairsFirst[2 * k + 1]);
-        S4R_RefreshPercentRow2D(Row(kGroupRowMid + kRowStride * k), kPairsMid[2 * k], kPairsMid[2 * k + 1]);
-        S4R_RefreshPercentRow2D(Row(kGroupRowLast + kRowStride * k), kPairsLast[2 * k], kPairsLast[2 * k + 1]);
+        S4R_RefreshPercentRow2D(&::game::info::CSoldierInfo::Instance().leftRows[k], kPairsFirst[2 * k], kPairsFirst[2 * k + 1]);
+        S4R_RefreshPercentRow2D(&::game::info::CSoldierInfo::Instance().middleRows[k], kPairsMid[2 * k], kPairsMid[2 * k + 1]);
+        S4R_RefreshPercentRow2D(&::game::info::CSoldierInfo::Instance().rightRows[k], kPairsLast[2 * k], kPairsLast[2 * k + 1]);
     }
 
-    S4R_RefreshPercentRow2D(Row(kFixedRowA), kFixedRowATextCtrl, kFixedRowASliderCtrl);
-    S4R_RefreshPercentRow2D(Row(kFixedRowB), kFixedRowBTextCtrl, kFixedRowBSliderCtrl);
+    S4R_RefreshPercentRow2D(&::game::info::CSoldierInfo::Instance().fixedRowA, kFixedRowATextCtrl, kFixedRowASliderCtrl);
+    S4R_RefreshPercentRow2D(&::game::info::CSoldierInfo::Instance().fixedRowB, kFixedRowBTextCtrl, kFixedRowBSliderCtrl);
 
-    const game::GuiPercentRow *const rowB = Row(kFixedRowB);
+    const game::GuiPercentRow *const rowB = &::game::info::CSoldierInfo::Instance().fixedRowB;
     if (rowB->part == 0 && rowB->rest == 0) {
         if (::GuiRefreshDialog2DPanel::PendingMessageFlag() != 0) {
             SendPendingMessages();
@@ -102,13 +94,13 @@ void CC_CDECL S4R_RefreshDialog2DPanel(void)
     }
 
     char buf[0x40];
-    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(Dword((reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x8Cu))));
+    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(::game::info::CSoldierInfo::Instance().value8C));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlA, buf);
 
-    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(Dword((reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x90u))));
+    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(::game::info::CSoldierInfo::Instance().value90));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlB, buf);
 
-    winapi::user32::wsprintfA(buf, UnsignedFormat(), static_cast<uint32_t>(Dword((reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x94u))));
+    winapi::user32::wsprintfA(buf, UnsignedFormat(), static_cast<uint32_t>(::game::info::CSoldierInfo::Instance().value94));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlC, buf);
 
     if (::GuiRefreshDialog2DPanel::RowSelectFlag() != 0) {

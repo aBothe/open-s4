@@ -13,6 +13,7 @@
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/ai/sectors/IAISectorAI.hpp"
+#include "game/ai/players/CAIPlayerAI.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -58,7 +59,7 @@ public:
     void NotifyItemOfKind(uint32_t id);
     /* 0x510C90 (thiscall, one stack argument, the head node of an item chain; ret 4): NotifyChain. For each node of the chain (the
        object id word at +0, the next node at +0x10) it calls NotifyItem(id, KindNibble(id)). Returns 0. */
-    uint32_t NotifyChain(const void *head);
+    uint32_t NotifyChain(const taskforce::CAITaskForce *head);
     /* 0x510480 (thiscall, no arguments; ret 0): drains the event queue. Each item popped from events (0x509DD0, not rebuilt, called with
      * one stack argument 1) is passed to vtable slot 10 of this (thiscall, one argument), until the pop gives null. */
     void DrainEvents();
@@ -99,7 +100,7 @@ public:
        cell is (block y << 6) + block x */
     static uint8_t BlockMaskAt(uint32_t cell) { return game::map::CTiling::BlockOwnerByte(2 * cell); }
 
-    uint8_t *player;        /* +0x04: the constructor's argument, an object with the player index at +0xC (no class yet) */
+    players::CAIPlayerAI *player; /* +0x04: the constructor's argument */
     CAIEventQueue events;   /* +0x08: the sector's event queue, built by 0x509C10 */
     taskforce::CAITaskForce *items[0xF];     /* +0x20: fifteen task forces, made by the factory 0x515060 (the reservoirs) */
     /* +0x5C: the sector's task forces, built by 0x514C90. In a union so that the destructor body destroys it before it frees the
@@ -119,8 +120,14 @@ public:
     uint32_t cell;          /* +0x100: posX + posY * the grid stride */
     uint32_t sectorNumber;  /* +0x104: 0x5080F0 of the cell */
 
+    /* an embedded task force of a derived class without the last field: they are kept 0x50 bytes apart, and CAITaskForce is 0x54 */
+    struct Part {
+        uint8_t bytes[0x50];
+        taskforce::CAITaskForce &TaskForce() { return *reinterpret_cast<taskforce::CAITaskForce *>(this); }
+    };
+
     /* the index of the sector's player (player +0xC) */
-    uint32_t PlayerIndex() const { return *reinterpret_cast<const uint32_t *>(player + 0xC); }
+    uint32_t PlayerIndex() const { return player->playerIndex; }
 };
 }
 

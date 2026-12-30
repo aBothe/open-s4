@@ -6,6 +6,7 @@
 #include "s4.h"
 #include "game/tasks/ObjectTaskRelease.hpp"
 #include "game/tasks/KeyPairList.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
 
 namespace game::tasks {
 
@@ -13,10 +14,10 @@ namespace game::tasks {
 void ClearTaskPairTwo(void *self, unsigned id)
 {
     KeyPairRemove(self, id, 2);
-    uint8_t *s = static_cast<uint8_t *>(self);
-    *reinterpret_cast<uint32_t *>(s + 0x284) = 0;
-    s[0x288] = 0;
-    *reinterpret_cast<uint32_t *>(s + 0x28C) = 0;
+    auto &role = *static_cast<game::roles::buildings::CTradingBuildingRole *>(self);
+    role.donkeyTargetId = 0;
+    role.hasDonkeyTarget = 0;
+    role.secondDonkeyTargetId = 0;
 }
 
 /* 0x441140 (thiscall, the id; ret 4) */

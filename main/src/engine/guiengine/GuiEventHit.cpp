@@ -8,6 +8,7 @@
 #include "engine/guiengine/GuiDialogRecord.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiImports.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace engine::guiengine {
 
@@ -24,10 +25,6 @@ struct OwnerMaskBlock {
     uint8_t rest[0x2D0 - 8];
 };
 static_assert(sizeof(OwnerMaskBlock) == 0x2D0, "OwnerMaskBlock");
-
-/* owner lookup, slot 0 of the owner object: thiscall, (out, key). The originals push the key first, so out is the first
- * argument. The callee pops both. (Same as the lookup of RebuiltGuiEngine_OwnerImage.cpp.) */
-typedef void (CC_THISCALL *OwnerLookupFn)(void *owner, OwnerMaskBlock *out, uint32_t key);
 
 /* the open dialog of an open slot value (dialog index + 1): its record, read from the offset table at set + 0x10 + index * 4 */
 GuiDialogRecord *RecordOfOpened(uint8_t *set, int32_t opened)
@@ -58,12 +55,10 @@ bool ControlContains(const GuiDialogRecord *d, const GuiControl *c, int32_t x, i
     return InRect(x, y, d->x + c->x, d->y + c->y, c->w, c->h);
 }
 
-/* the owner lookup: the owner's slot 0 with &out and the key of the dialog */
+/* the owner lookup: the graphics manager's GetGuiImage with &out and the key of the dialog */
 void LookupOwnerMask(uint16_t key, OwnerMaskBlock *out)
 {
-    void *owner = GuiOwner;
-    void **vtable = *static_cast<void ***>(owner);
-    reinterpret_cast<OwnerLookupFn>(vtable[0])(owner, out, key);
+    GuiOwner->GetGuiImage(reinterpret_cast<uintptr_t *>(out), key); /* slot 0 */
 }
 
 } /* namespace */
@@ -259,10 +254,10 @@ bool GuiEventHit::InsertCharAt(char *s, int32_t maxLen, int32_t n, int32_t c)
     return true;
 }
 
-/* helper of OwnerMaskHit (0x18806260): the flags byte of the dialog record at +0x0E. Not a GuiDialogRecord field yet (guess). */
+/* helper of OwnerMaskHit (0x18806260): the flags byte of the dialog record */
 uint8_t GuiEventHit::DialogFlags(const GuiDialogRecord *d)
 {
-    return *(reinterpret_cast<const uint8_t *>(d) + 0x0E);
+    return d->flags;
 }
 
 } /* namespace engine::guiengine */

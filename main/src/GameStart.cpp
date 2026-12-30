@@ -45,7 +45,6 @@
 #include "game/unnamed/Request4A5400.hpp"
 #include "game/unnamed/Lists4207C0.hpp"
 #include "util/HexDigits.hpp"
-#include "game/unnamed/CountedPointerArray.hpp"
 #include "game/unnamed/GlobalInitialisers.hpp"
 #include "game/unnamed/OnceGuards.hpp"
 #include "game/unnamed/DwordQuadAt9A4160.hpp"
@@ -709,7 +708,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/GuiRefreshMenuMessage.hpp"
 #include "game/GuiRefreshDialog24Buttons.hpp"
 #include "game/states/lobby/LobbyPreviewRefresh.hpp"
-#include "game/TypeTokenCheck.hpp"
 #include "game/BuildingInfoOnce.hpp"
 #include "game/PointerCursorScan.hpp"
 #include "game/RangeConstants.hpp"
@@ -773,7 +771,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptPlayerLostNatives.hpp"
 #include "game/script/ScriptScreenNatives.hpp"
 #include "game/SettlerFrameCheck.hpp"
-#include "game/COwnedObjectList.hpp"
 #include "config/CConfigVarString.hpp"
 #include "game/roles/buildings/CTradingBuildingRole_SendSideBarInfo.hpp"
 #include "game/roles/buildings/CTradingBuildingRole_FillSideBarRecord0D.hpp"
@@ -856,7 +853,6 @@ void S4R_Log(const char *fmt, ...)
 #include "game/map/LandscapeState.hpp"
 #include "CRandomMaps.hpp"
 #include "engine/ExeFile.hpp"
-#include "game/TypeTokens.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/unnamed/DwordQuadAt9A4160.hpp"
 #include "io/CFileSystem.hpp"
@@ -1106,8 +1102,6 @@ static const hooks::Hook kHooks[] = {
     {0x0052FB30, {0x6A, 0x07, 0x6A, 0x0E, 0x6A}, (void *)S4R_TextScrollerInit_52FB30, "TextScroller init (0x52FB30; cdecl; ret 0)"},
     {0x00535A60, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StatDetailEntry_Construct, "StatDetailEntry::Construct (0x535A60)"},
     {0x00581BE0, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_NoCdFndInit_581BE0, "NoCdFnd init (0x581BE0; cdecl; ret 0)"},
-    {0x0050D6A0, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CountedPointerArray_ReleaseEachAndClear, "game::unnamed::CountedPointerArray::ReleaseEachAndClear (0x50D6A0; thiscall; no arguments; ret 0)"},
-    {0x00513F00, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CountedPointerArray_ReleaseEachAndClear, "game::unnamed::CountedPointerArray::ReleaseEachAndClear (0x513F00; thiscall; no arguments; ret 0)"},
     {0x00595810, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreIntArray, "config::ConfigSection::StoreIntArray (0x595810; thiscall; ret 0xC)"},
     {0x00595920, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreInt, "config::ConfigSection::StoreInt (0x595920; thiscall; ret 8)"},
     {0x00595A30, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreFloat, "config::ConfigSection::StoreFloat (0x595A30; thiscall; ret 8; float argument)"},
@@ -1116,7 +1110,6 @@ static const hooks::Hook kHooks[] = {
     {0x00595610, {0x6A, 0xFF, 0x68, 0x34, 0xFF}, (void *)S4R_ConfigSection_DestructBody, "config::ConfigSection::DestructBody (0x595610; thiscall; plain ret)"},
     {0x00596270, {0x6A, 0xFF, 0x68, 0x6E, 0x00}, (void *)S4R_CConfigManager_DestructBody, "config::CConfigManager::DestructBody (0x596270; thiscall; plain ret)"},
     {0x0059EB10, {0xA0, 0x04, 0x41, 0xA3, 0x00}, (void *)S4R_Crc32_InitTable, "util::Crc32::InitTable (the same code as 0x406A30; 0x59EB10; cdecl; ret)"},
-    {0x005A1A50, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)S4R_COwnedObjectList_CallElementsSlot5, "game::COwnedObjectList::CallElementsSlot5 (0x5A1A50; thiscall; ret 4)"},
     {0x005A1C50, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_WriteHexDigitsBackward, "util::WriteHexDigitsBackward (0x5A1C50; cdecl; plain ret)"},
     {0x005A01A0, {0x6A, 0xFF, 0x68, 0xF8, 0x05}, (void *)io::S4R_PackedCodeTable_Destruct, "io::PackedCodeTable::Destruct (0x5A01A0; thiscall; ret 0)"},
     {0x004207C0, {0x6A, 0xFF, 0x68, 0x4A, 0x23}, (void *)S4R_Lists4207C0_Release, "game::unnamed::Lists4207C0::Release (0x4207C0)"},
@@ -4994,7 +4987,6 @@ static const hooks::Hook kHooks[] = {
     {0x00407640, {0x2B, 0x49, 0xFC, 0xE9, 0x88}, (void *)S4R_CFileEx_Slot8, "CFileEx vtable slot 8 (0x407640; thunk)"},
     {0x00407650, {0x2B, 0x49, 0xFC, 0xE9, 0x58}, (void *)S4R_CFileEx_Slot9, "CFileEx vtable slot 9 (0x407650; thunk)"},
     {0x00403AE0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_IFSNode_ScalarDeleting, "io::IFSNode::ScalarDeleting (vtable slot 6; 0x403AE0)"},
-    {0x00403B10, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CFile_Slot5, "io::CFile::CallSlot2OfArgument (vtable slot 5; 0x403B10)"},
     {0x004B30A0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_TStaticConfigIntArray_DeletingDestructor, "TStaticConfigIntArray<7>::DeletingDestructor (slot 9; 0x4B30A0)"},
     {0x0048B410, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_TStaticConfigIntArray_DeletingDestructor, "TStaticConfigIntArray<5>::DeletingDestructor (slot 9; 0x48B410)"},
     {0x004F0950, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_TStaticConfigIntArray_DeletingDestructor, "TStaticConfigIntArray<3>::DeletingDestructor (slot 9; 0x4F0950)"},
@@ -6816,13 +6808,6 @@ static const hooks::Hook kHooks[] = {
     {0x00575490, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CKeyValueText_ParseInt, "CKeyValueText::ParseInt (0x575490; thiscall; two stack arguments; ret 8)"},
     {0x005773C0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CGameHost_QueueListB, "CGameHost::QueueListB (0x5773C0; thiscall; one stack argument; ret 4)"},
     {0x005774C0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CGameHost_ExpireListB, "CGameHost::ExpireListB (0x5774C0; thiscall; no arguments; plain ret)"},
-    {0x00590300, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_COwnedObjectList_FindValue, "COwnedObjectList::FindValue (0x590300; thiscall; ret 8)"},
-    {0x00590050, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_COwnedObjectList_EraseAt, "COwnedObjectList::EraseAt (0x590050; thiscall; ret 4)"},
-    {0x00590090, {0x51, 0x8B, 0x54, 0x24, 0x08}, (void *)S4R_COwnedObjectList_Remove, "COwnedObjectList::Remove (0x590090; thiscall; ret 4)"},
-    {0x005901F0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_COwnedObjectList_FindVirtual, "COwnedObjectList::FindVirtual (0x5901F0; thiscall; ret 8)"},
-    {0x00590340, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_COwnedObjectList_FindVirtualCopy, "COwnedObjectList::FindVirtualCopy (0x590340; thiscall; ret 8)"},
-    {0x00590290, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_COwnedObjectList_FindNamed, "COwnedObjectList::FindNamed (0x590290; thiscall; ret 0xC)"},
-    {0x005903E0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_COwnedObjectList_FindNamedCopy, "COwnedObjectList::FindNamedCopy (0x5903E0; thiscall; ret 0xC)"},
     {0x00599B40, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)S4R_CConfigVarString_DestructBody, "config::CConfigVarString::DestructBody (guess; 0x599B40; vtable 0x604E5C)"},
     {0x00599B20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CConfigVarString_DeletingDestructor, "config::CConfigVarString::DeletingDestructor (guess; 0x599B20; slot 9)"},
     /* XML cluster */
@@ -7201,7 +7186,6 @@ static const hooks::Hook kHooks[] = {
     {0x00526F00, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshBarracksStats, "GuiRefreshStatPanels::S4R_RefreshBarracksStats (0x526F00; cdecl; ret 0; barracks statistic dialog 0x16)"},
     {0x0052CA20, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshSelectionInfo, "game GUI refresh selection info dialog 0x14 (0x52CA20; cdecl; ret 0; free function)"},
     {0x0052C0B0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshWorkshopPanel, "S4R_RefreshWorkshopPanel (0x52C0B0; workshop panel dialog 0x18; GuiRefreshWorkshop.cpp)"},
-    {0x0058F720, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_COwnedObjectList_DeletingDestructor, "COwnedObjectList deleting destructor (vtable 0x604D18 slot 0; 0x58F720)"},
     {0x00481E20, {0xFF, 0x15, 0x48, 0x10, 0x5C}, (void *)game::simulation::S4R_CMapObjectMgr_DebugDumpOwnersIfDevelopment, "CMapObjectMgr::DebugDumpOwnersIfDevelopment (0x481E20; plain ret)"},
     {0x0059AE90, {0xA1, 0xF0, 0x2C, 0xA3, 0x00}, (void *)S4R_PerfTimer_InitCounters, "PerfTimer::InitCounters (0x59AE90)"},
     {0x0059B050, {0x56, 0x8B, 0xF1, 0x56, 0xFF}, (void *)S4R_PerfTimer_Reset, "PerfTimer::Reset (0x59B050)"},
@@ -7267,9 +7251,6 @@ static const hooks::Hook kHooks[] = {
     {0x00562110, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_HandleMenuMessage, "CGuiEventHandler::HandleMenuMessage (0x562110; thiscall; ret 4)"},
     {0x00564DD0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog24Buttons, "game GUI refresh dialog 0x24 buttons (0x564DD0; cdecl; ret 0; free function; guess owner)"},
     {0x0057D0B0, {0xA1, 0xD4, 0x93, 0x7B, 0x00}, (void *)S4R_LobbyPreviewRefresh_57D0B0, "LobbyPreviewRefresh (0x57D0B0)"},
-    {0x00410590, {0x81, 0xF9, 0x30, 0x2B, 0xA3}, (void *)S4R_IsKnownTypeToken_410590, "TypeTokenCheck::IsKnownTypeToken (0x410590; fastcall; ret 0)"},
-    {0x00423870, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_ResolveTypeToken_423870, "TypeTokenCheck::ResolveTypeToken (0x423870; thiscall; ret 8)"},
-    {0x004238B0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_ResolveTypeToken_4238B0, "TypeTokenCheck::ResolveTypeToken (0x4238B0; thiscall; ret 8; same body as 0x423870)"},
     {0x00420B10, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_LoadBuildingInfoOnce_420B10, "BuildingInfoOnce::Load (0x420B10; thiscall; ret 4)"},
     {0x00410A70, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_ScanUntilPredicate_410A70, "PointerCursorScan::ScanUntilPredicate (0x410A70; thiscall; ret 0)"},
     {0x00454900, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_StoreRangeConstants_454900, "RangeConstants::Store (0x454900; jmp to 0x454910; cdecl; ret 0)"},
@@ -7470,9 +7451,6 @@ static const hooks::Hook kHooks[] = {
     {0x00508E00, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_LookupCellWord, "game::LookupCellWord (0x508E00; guessed name)"},
     {0x00589AC0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CountedHandle_Release, "game::CountedHandle::Release (0x589AC0)"},
     {0x0050C1D0, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_CPlayerKindCursor_SeekFound, "game::ai::CPlayerKindCursor::SeekFound (0x50C1D0)"},
-    {0x0058F6E0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_COwnedObjectList_Construct, "COwnedObjectList::Construct (0x58F6E0; thiscall; two arguments; ret 8; returns this)"},
-    {0x0058F740, {0x6A, 0xFF, 0x68, 0x33, 0xF9}, (void *)S4R_COwnedObjectList_DestroyBody, "COwnedObjectList::DestroyBody (0x58F740; thiscall; ret 0; no unwind frame)"},
-    {0x0058F860, {0x53, 0x8B, 0xD9, 0x56, 0x8B}, (void *)S4R_COwnedObjectList_PushResultsTo, "COwnedObjectList::PushResultsTo (0x58F860; thiscall; ret 4; guessed name)"},
     {0x004E73E0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_CEvn_Logic_ConstructDefault, "engine::CEvn_Logic::ConstructDefault (0x4E73E0)"},
     {0x0040BBC0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_DumpQuotedString, "util::DumpQuotedString (0x40BBC0; cdecl; debug dump of a std::string in quotes)"},
     {0x0040BB60, {0x53, 0x8B, 0x1D, 0xE0, 0x14}, (void *)S4R_DumpQuotedCString, "util::DumpQuotedCString (0x40BB60; cdecl; debug dump of a char pointer in quotes)"},
@@ -7619,7 +7597,6 @@ static const hooks::Hook kHooks[] = {
     {0x0050C410, {0x8B, 0x41, 0x18, 0x85, 0xC0}, (void *)S4R_TailByFieldNonZero_50C410, "sweep10 field tail nonzero 0x50C370 zero 0x50C330 (0x50C410; thiscall; ret 0)"},
     {0x0050C700, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CallCdeclWithField0xC_50C700, "sweep10 cdecl 0x508AD0 with this+0xC (0x50C700; thiscall; ret 8)"},
     {0x0050C720, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CellWordAtSelfRow_50C720, "game::CellWordAtSelfRow (0x50C720; thiscall; free function, owner unknown)"},
-    {0x0050CCB0, {0x53, 0x8B, 0xD9, 0x56, 0x33}, (void *)S4R_CallSlot8OnListed_50CCB0, "game::CallSlot8OnListed (0x50CCB0; thiscall; free function, owner unknown)"},
     {0x0050DE40, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_WordsEqual21_50DE40, "util::WordsEqual21 (0x50DE40; cdecl)"},
     {0x005183C0, {0x57, 0xB9, 0xC2, 0x00, 0x00}, (void *)S4R_PlayerTeams_ResetClosed, "game::PlayerTeams::ResetClosed (0x5183C0; cdecl)"},
     {0x0051BA90, {0x8B, 0x44, 0x24, 0x08, 0x33}, (void *)S4R_SignedOrderCodeByte_51BA90, "util::SignedOrderCodeByte (0x51BA90; cdecl; table 0x5F7FF8)"},
@@ -7655,12 +7632,10 @@ static const hooks::Hook kHooks[] = {
     {0x0040C4E0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ConstructUniqueFromStream, "game::persistence::ConstructUniqueFromStream (0x40C4E0; thiscall; ret 4)"},
     {0x0040C520, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_WriteUniqueIdOfObject, "game::persistence::WriteUniqueIdOfObject (0x40C520; thiscall; ret 4)"},
     {0x00410C80, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_CHive_ConstructCopy, "game::simulation::CHive::ConstructCopy (0x410C80; thiscall; ret 0x10)"},
-    {0x00413A30, {0x8B, 0x44, 0x24, 0x04, 0x6A}, (void *)S4R_StoreRecordAndCallSlot32, "game::unowned::StoreRecordAndCallSlot32 (0x413A30; thiscall; ret 4)"},
     {0x00415B60, {0x83, 0xEC, 0x18, 0x89, 0x4C}, (void *)S4R_ScanCellBlockForPlacement, "game::unowned::ScanCellBlockForPlacement (0x415B60; thiscall; ret 0x10)"},
     {0x00416280, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_Landscape_FreeCellWithFreeNeighbour, "game::map::Landscape::FreeCellWithFreeNeighbour (0x416280; stdcall; ret 8)"},
     {0x00420490, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_InitEmptyVectorWithAllocatorByte, "game::unowned::InitEmptyVectorWithAllocatorByte (0x420490; thiscall; ret 4)"},
     {0x00420600, {0x83, 0xEC, 0x54, 0x53, 0x56}, (void *)S4R_DumpGridRowsIntoBuffer, "game::unowned::DumpGridRowsIntoBuffer (0x420600; thiscall; ret 4)"},
-    {0x0042E640, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_DecrementCounterAfterSlot16, "game::unowned::DecrementCounterAfterSlot16 (0x42E640; thiscall; ret 8)"},
     {0x00433260, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CMilitaryBuildingRole_ReturnFieldByIndex, "game::roles::buildings::CMilitaryBuildingRole::ReturnFieldByIndex (0x433260; thiscall; ret 4)"},
     {0x00443580, {0x53, 0x56, 0x57, 0x8B, 0xB9}, (void *)S4R_ScanIndexedRecordsWithinLimits, "game::unowned::ScanIndexedRecordsWithinLimits (0x443580; thiscall; ret 4)"},
     {0x00459770, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_ForwardToSlot20WhenNonNull, "game::unowned::ForwardToSlot20WhenNonNull (0x459770; thiscall; ret 4)"},

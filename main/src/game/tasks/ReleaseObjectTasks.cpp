@@ -32,7 +32,7 @@ namespace game::tasks {
 /* 0x469C70 (thiscall, no arguments; ret 0) */
 void ReleaseObjectTasks(MovingEntity *self)
 {
-    uint8_t *bytes = reinterpret_cast<uint8_t *>(self);   /* for the list at +0x98, past MovingEntity */
+    game::simulation::ObjectIdList &idList = static_cast<game::simulation::CVehicle *>(self)->idList; /* every caller is a vehicle */
 
     /* 0x526040 (cdecl, one argument): CWalking::UnregisterIfListed */
     S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(self));
@@ -47,8 +47,8 @@ void ReleaseObjectTasks(MovingEntity *self)
 
     CEntityEvent task(9, 0, static_cast<int>(id), self->byte25, 0);
 
-    NotifyObjectIdsSlot20(bytes + 0x98, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
-    NotifyObjectIdsAndClear(bytes + 0x98);
+    NotifyObjectIdsSlot20(&idList, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
+    NotifyObjectIdsAndClear(&idList);
 
     const int32_t slot = self->logicUpdateSlot;
     CMapObjectMgr::Current()->UnregisterFromLogicUpdate(slot, static_cast<int32_t>(id));

@@ -16,6 +16,7 @@
    Rebuilt also: slot 33 0x45ADB0 (SpiralStep, the spiral search for a building's site) and its helper 0x45B060 (ReserveCell).
    The flying entity case of ReleaseTarget calls IFlyingEntity::AddPassenger (0x470230, game/objects/IFlyingEntity.cpp).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
+#include "game/roles/TypedBuildingRole.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
@@ -489,9 +490,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 #define SLAVE_STATE_CALLED     0x11        /* the role's state of a called settler: type 5 needs it, type 25 sets it */
 #define CELL_FLAG_CLEAR_20     0xDF        /* the cell flag bit 0x20 that 0x45B090 clears */
 #define SPIRAL_STEPS           0x23        /* slot 33 tries 0x23 spiral cells per call (the cursor +0x34 moves by one per cell) */
-#define BUILDING_SITE_PTR      0x178       /* the building role's pointer to its site record (past the end of IBuildingRole; guess) */
-#define SITE_OFFSET_INDEX      0x1DE       /* the site's signed byte: the offset index of the spiral table (guess) */
-#define SITE_OFFSET_RADIUS     0x1EC       /* the site's dword: the radius of the spiral */
 #define RANDOM_ACCEPT_HIGH     0x20000000  /* a random draw is accepted when the high word of the new seed reaches this */
 
 /* the cell index of a packed position (y << 16 | x): y * the map width + x; the width is the global at 0x6829A8 */
@@ -597,12 +595,11 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     int32_t buildingPos = bld->point50;
     int bX = buildingPos & 0xFFFF;
     int bY = buildingPos >> 16;
-    uint8_t *site = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(bld->role) + BUILDING_SITE_PTR);
+    const game::buildings::BuildingFootprint *site = static_cast<const game::roles::TypedBuildingRole *>(bld->role)->typeRecord;
     const game::RaceKind kind = building->Race();
-    int offsetIndex = static_cast<int8_t>(site[SITE_OFFSET_INDEX]);
-    int radius = *reinterpret_cast<int32_t *>(site + SITE_OFFSET_RADIUS);
-    uint32_t siteRecord = game::roles::SettlerTypeEntry::At(offsetIndex + 70 * static_cast<unsigned>(kind)).recordAddress;
-    uint32_t callbackAddr = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(siteRecord));
+    int offsetIndex = static_cast<int8_t>(site->inhabitant);
+    int radius = site->workingAreaRadius;
+    uint32_t callbackAddr = game::roles::SettlerTypeEntry::At(offsetIndex + 70 * static_cast<unsigned>(kind)).Record()[0].callback;
     auto callback = reinterpret_cast<int(CC_CDECL *)(int, int, int)>(static_cast<uintptr_t>(callbackAddr));
     int limit = game::CellOffsetTable::LastStepOfRing(static_cast<uint32_t>(radius));
     int32_t startCursor = spiralCursor;
@@ -684,7 +681,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         SetTask(static_cast<int>(event->entity));
         {
             const game::RaceKind kind = settler->Race();
-            uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+            game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
             game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 2));
         }
         break;
@@ -735,7 +732,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
     case 28: /* 0x45AB91: a flying entity. A flying entity that is not kept gives the settler its position and goal. */
     {
         const game::RaceKind kind = settler->Race();
-        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+        game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *flying = game::simulation::FlyingEntityOfId(static_cast<int>(event->objectId));
         if (flying != nullptr && flying->HasNoFlag(ObjectFlags::OutOfAction)) {
             int32_t p = flying->pos;

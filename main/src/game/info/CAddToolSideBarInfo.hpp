@@ -29,10 +29,11 @@ public:
     uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: cleared by the constructor; named kind as in the sibling records, no writer of a kind was found */
-    uint8_t bytes08[0x8];  /* +0x8: not named, no reader of these bytes was found */
+    int8_t counts[8]; /* +0x8: the signed counts that dialog 0x2F shows on its controls 0xEA..0xF0 */
 };
 
 static_assert(sizeof(CAddToolSideBarInfo) == CAddToolSideBarInfo::kSize, "CAddToolSideBarInfo: size");
+static_assert(offsetof(CAddToolSideBarInfo, counts) == 0x08, "CAddToolSideBarInfo::counts");
 static_assert(offsetof(CAddToolSideBarInfo, kind) == 0x4, "CAddToolSideBarInfo::kind");
 
 } /* namespace game::info */

@@ -156,12 +156,6 @@ void CC_STDCALL S4R_CAIAgentAttack_Save(CAIAgentAttack *self, io::stream::CMemSt
 }
 
 
-/* the player record of an index (0x805F50 + p * 0x17C): a dword pointer to the record P (see AIConstants.hpp) */
-static uint32_t *PlayerRecordOf(uint32_t p)
-{
-    return AIPlayerRecordSlot(p);
-}
-
 namespace game::ai::agents {
 /* 0x504020 (slot 1, ret 8, thiscall; the two stack arguments are not read: the tick reads the game tick itself). The
    state machine of the attack, by the state of the agent:
@@ -179,19 +173,19 @@ uint32_t CAIAgentAttack::Tick(uint32_t now, uint32_t budget)
     (void)now;
     (void)budget;
     uint32_t p = this->owner->PlayerIndex();
-    uint32_t *rec = PlayerRecordOf(p);
+    const CAIPlayerSettings &rec = AIPlayerSettings(p);
     switch (this->state) {
     case 0: {
-        int32_t count = static_cast<int32_t>(rec[AI_PLAYER_REC_COUNT]);
+        int32_t count = rec.attackMode;
         if (count < 1)
             return 0;
         if (game::ai::CAIMain::GameTick() <= this->nextTime)
             return 0;
-        if (game::ai::CAIMain::GameTick() <= rec[AI_PLAYER_REC_TIME] * AI_PLAYER_TIME_FACTOR)
+        if (game::ai::CAIMain::GameTick() <= static_cast<uint32_t>(rec.attackDelay) * AI_PLAYER_TIME_FACTOR)
             return 0;
         if (AIRandom().Next() < this->chance) {
             const uint32_t draw = AIRandom().Next();
-            uint32_t threshold = (rec[AI_PLAYER_REC_CHANCE] << 16) / 100u;
+            uint32_t threshold = (static_cast<uint32_t>(rec.attackChancePartial) << 16) / 100u;
             uint32_t kind = (draw < threshold) ? 1u : 2u;
             if ((kind == 1 || count > 1) && FindTarget(0, kind) &&
                 AssignAttackers(kind == 1)) {

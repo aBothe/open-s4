@@ -9,6 +9,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "game/info/SlotValuePair.hpp"
 #include "game/info/CBuildingInfo.hpp"
 
 namespace game::info {
@@ -35,13 +36,33 @@ public:
 
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
-    /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    uint8_t typeLow;  /* +0x08: the low byte of the object's type word */
+    uint8_t race;  /* +0x09: the object's race */
+    uint8_t hasTarget;  /* +0x0A: the role's hasTarget (guess) */
+    uint8_t byte0B;  /* +0x0B */
+    uint8_t working;  /* +0x0C: the object's working flag */
+    uint8_t byte0D;  /* +0x0D */
+    uint8_t unnamed0E;
+    uint8_t countNone;  /* +0x0F: the count of mode 0 */
+    uint8_t countBuilt;  /* +0x10: the count of mode 1 */
+    uint8_t inhabitant;  /* +0x11: the footprint byte +0x1DE */
+    uint8_t unnamed12[0x2];
+    SlotValuePair pairs[10];  /* +0x14: one per listed object; the index is not checked */
 };
 
 static_assert(sizeof(CStorageInfo) == CStorageInfo::kSize, "CStorageInfo is 0x28 bytes");
 static_assert(offsetof(CStorageInfo, firstDword) == 0x04, "CStorageInfo: +0x04");
-static_assert(offsetof(CStorageInfo, reserved) == 0x08, "CStorageInfo: rest of the record");
+
+static_assert(offsetof(CStorageInfo, typeLow) == 0x08, "CStorageInfo::typeLow");
+static_assert(offsetof(CStorageInfo, race) == 0x09, "CStorageInfo::race");
+static_assert(offsetof(CStorageInfo, hasTarget) == 0x0A, "CStorageInfo::hasTarget");
+static_assert(offsetof(CStorageInfo, byte0B) == 0x0B, "CStorageInfo::byte0B");
+static_assert(offsetof(CStorageInfo, working) == 0x0C, "CStorageInfo::working");
+static_assert(offsetof(CStorageInfo, byte0D) == 0x0D, "CStorageInfo::byte0D");
+static_assert(offsetof(CStorageInfo, countNone) == 0x0F, "CStorageInfo::countNone");
+static_assert(offsetof(CStorageInfo, countBuilt) == 0x10, "CStorageInfo::countBuilt");
+static_assert(offsetof(CStorageInfo, inhabitant) == 0x11, "CStorageInfo::inhabitant");
+static_assert(offsetof(CStorageInfo, pairs) == 0x14, "CStorageInfo::pairs");
 
 } /* namespace game::info */
 

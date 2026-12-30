@@ -8,11 +8,6 @@
 
 namespace game::unowned {
 
-/* 0x413A30 (thiscall, one argument: the record; ret 4; eax = the result of the slot): stores the record at +0x58 of self and the dword
- * that the record's +4 pointer points to at +0x5C, then vtable slot 32 of self runs with 1. The owner is an animal (its name is not
- * confirmed). */
-uint32_t StoreRecordAndCallSlot32(void *self, void *record);
-
 /* 0x415B60 (thiscall, four arguments animalKind to blockRow; ret 0x10; eax result): scans a 14 by 14 block of the cell array: the block starts at
  * 16 * (width * blockColumn + cellKind) + width + 1 and moves by the width per row. A cell whose kind nibble equals cellKind, that 0x4177B0 (thiscall, one
  * argument: the cell) accepts, whose flag byte has bit 0x01 clear and whose word in the cell words is 0 is placed by 0x415890 (thiscall:
@@ -28,11 +23,6 @@ void *InitEmptyVectorWithAllocatorByte(void *self, const uint8_t *allocatorByte)
  * 80 byte buffer on the stack, row by row. The row index is not added to the buffer position, so each row overwrites the same buffer
  * (bug of the original kept). Nothing else is written; the result is 0x50. */
 uint32_t DumpGridRowsIntoBuffer(const uint8_t *grid, uint32_t unusedArgument);
-
-/* 0x42E640 (thiscall, two arguments: the target object and the value; ret 8; eax result): vtable slot 16 of the target runs with the value;
- * then the counter dword at +0x18C of self goes down by one when it is above zero. The result is the counter after that. The owner is
- * not confirmed (near the dark temple role). */
-uint32_t DecrementCounterAfterSlot16(void *self, void *target, uint32_t value);
 
 /* 0x443580 (thiscall, one unused argument; ret 4; bool in al): the vector of words at +0x188 (begin) and +0x18C (end) holds record ids
  * (the table at 0x738A4C of dword pointers). Returns false at the first record whose byte +0x45 is at most its byte +0x46 (unsigned
@@ -51,11 +41,9 @@ uint32_t ForwardAddToOwnerBucketKind406(void *self, uint32_t argument1, uint32_t
 }
 
 /* the hook thunks (binary signatures; ret sizes as above) */
-uint32_t CC_THISCALL S4R_StoreRecordAndCallSlot32(void *self, void *record);                                                 /* 0x413A30 (ret 4) */
 uint32_t CC_THISCALL S4R_ScanCellBlockForPlacement(void *self, int32_t animalKind, int32_t cellKind, int32_t blockColumn, int32_t blockRow);             /* 0x415B60 (ret 0x10) */
 void *CC_THISCALL S4R_InitEmptyVectorWithAllocatorByte(void *self, const uint8_t *allocatorByte);                             /* 0x420490 (ret 4) */
 uint32_t CC_THISCALL S4R_DumpGridRowsIntoBuffer(const uint8_t *grid, uint32_t unusedArgument);                               /* 0x420600 (ret 4) */
-uint32_t CC_THISCALL S4R_DecrementCounterAfterSlot16(void *self, void *target, uint32_t value);                              /* 0x42E640 (ret 8) */
 bool CC_THISCALL S4R_ScanIndexedRecordsWithinLimits(void *self, uint32_t unusedArgument);                                    /* 0x443580 (ret 4) */
 uint32_t CC_THISCALL S4R_ForwardToSlot20WhenNonNull(void *self, void *target);                                               /* 0x459770 (ret 4) */
 uint32_t CC_THISCALL S4R_ForwardAddToOwnerBucketKind406(void *self, uint32_t argument1, uint32_t argument2, uint32_t argument3, uint32_t argument4); /* 0x46BD90 (ret 0x10) */

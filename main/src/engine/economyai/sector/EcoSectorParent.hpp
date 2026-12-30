@@ -10,6 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "game/ecosector/IAIEcoManager.hpp"
+#include "game/ai/sectors/IAISectorAI.hpp"
 
 namespace engine::economyai {
 
@@ -25,8 +26,9 @@ public:
     uint32_t key14;
     /* +0x18: the eco manager of the exe; the records and the storage ask it about the map (its slots) */
     game::ecosector::IAIEcoManager *evaluatorObject;
-    /* +0x1C: not known */
-    uint8_t unknown1C[0x04];
+    /* +0x1C: EcoSectorAiObject's secondArgument, the manager's slot 83: the sector AI (CAINormalSectorAI) that the eco manager
+     * was made for */
+    game::ai::sectors::IAISectorAI *sectorAi;
     /* +0x20: EcoSectorAiObject's value */
     int32_t value;
 
@@ -37,6 +39,7 @@ public:
 static_assert(offsetof(EcoSectorParent, key0C) == 0x0C, "EcoSectorParent::key0C");
 static_assert(offsetof(EcoSectorParent, key14) == 0x14, "EcoSectorParent::key14");
 static_assert(offsetof(EcoSectorParent, evaluatorObject) == 0x18, "EcoSectorParent::evaluatorObject");
+static_assert(offsetof(EcoSectorParent, sectorAi) == 0x1C, "EcoSectorParent::sectorAi");
 static_assert(offsetof(EcoSectorParent, value) == 0x20, "EcoSectorParent::value");
 
 } /* namespace engine::economyai */

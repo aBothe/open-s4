@@ -147,11 +147,11 @@ void RebuiltGfxEngine::SetGfxObject(const uint32_t *info)
 {
     GfxObjectBlock &block = GfxObjectBlock::Instance();
     if (info == nullptr) {
-        block.dwords[0] = GfxObjectBlock::kNone;
+        block.id = GfxObjectBlock::kNone;
         return;
     }
     for (uint32_t i = 0; i < GfxObjectBlock::kDwords; ++i)
-        block.dwords[i] = info[i];
+        reinterpret_cast<uint32_t *>(&block)[i] = info[i];
 }
 
 /* 0x18C22F20: SetEffectSystemInterfacePtr (stdcall, this + 1 argument, ret 8). Stores the pointer at 0x18C7676C. */

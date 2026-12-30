@@ -50,12 +50,15 @@ CGameType *CGameType::Construct()
     });
 
     tick = 0;
-    for (uint8_t &byte : unknown04)
-        byte = 0;
-    unknown18 = 0;
-    unknown1C = 0x00180000u;
-    unknown20 = -1;
-    unknown24 = -1;
+    engineTickCounter = 0;
+    mapSize = 0;
+    mapWidth = 0;
+    mapHeight = 0;
+    viewX = 0;
+    viewY = 0;
+    zoom = 0x00180000;
+    mouseX = -1;
+    mouseY = -1;
     unknown28 = 0;
     random.seed = 0x00046F6Fu;
     random.counter = 0;

@@ -5,7 +5,7 @@
 #include "engine/gfxengine/GfxFramePresenter.hpp"
 #include "engine/gfxengine/GfxFrameState.hpp"
 #include "engine/gfxengine/GfxPresentState.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/MiniMapPlacement.hpp"
 #include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
 
@@ -26,7 +26,7 @@ uint32_t GfxFramePresenter::BlitToView(GfxDeviceFields *device, GfxSurface *sour
     dest.top = RenderConfig().y;
     dest.right = RenderConfig().width + RenderConfig().x;
     dest.bottom = RenderConfig().height + RenderConfig().y;
-    return GfxSurfaceCalls::Blit(device->primarySurface, &dest, source, NULL, kBltAsync, GfxPresentState::BltFx());
+    return device->primarySurface->Blit(&dest, source, NULL, kBltAsync, GfxPresentState::BltFx());
 }
 
 bool GfxFramePresenter::BlitMiniMap(GfxDeviceFields *device)
@@ -35,7 +35,7 @@ bool GfxFramePresenter::BlitMiniMap(GfxDeviceFields *device)
     RECT source = GfxPresentState::MiniMapSource();
     int32_t width, height;
     /* the original reads the primary surface through the global device pointer here */
-    GfxSurfaceCalls::GetSize(GfxDevice::Current()->primarySurface, &width, &height);
+    (GfxDevice::Current()->primarySurface)->GetSize(reinterpret_cast<uint32_t *>(&width), reinterpret_cast<uint32_t *>(&height));
     source.right -= source.left;
     source.bottom -= source.top;
     source.left = 0;
@@ -64,20 +64,19 @@ bool GfxFramePresenter::BlitMiniMap(GfxDeviceFields *device)
     uint32_t hr;
     /* original bug: the blits are skipped only when the minimap is below AND right of the screen */
     if (!(dest.top > height && dest.left > width)) {
-        hr = GfxSurfaceCalls::SetClipper(device->primarySurface, device->clipper2);
+        hr = device->primarySurface->SetClipper(device->clipper2);
         if (hr != 0) {
             ReportError(hr, "SetClipper2");
             return false;
         }
         GfxDevice *current = GfxDevice::Current();
-        hr = GfxSurfaceCalls::Blit(current->primarySurface, &dest, current->minimapSurface, &source, kBltKeySrc, NULL);
+        hr = current->primarySurface->Blit(&dest, current->minimapSurface, &source, kBltKeySrc, NULL);
         if (hr == 0) {
             current = GfxDevice::Current();
-            GfxSurfaceCalls::Blit(current->primarySurface, &dest, current->minimapAreaSurface, &source, kBltKeySrc,
-                                  NULL);
+            current->primarySurface->Blit(&dest, current->minimapAreaSurface, &source, kBltKeySrc, NULL);
         }
     }
-    hr = GfxSurfaceCalls::SetClipper(device->primarySurface, device->primaryClipper);
+    hr = device->primarySurface->SetClipper(device->primaryClipper);
     if (hr != 0) {
         ReportError(hr, "SetClipper1");
         return false;
@@ -100,7 +99,7 @@ bool GfxFramePresenter::CheckResult(GfxDeviceFields *device, uint32_t result)
     if (result == 0)
         return true;
     if (result == 0x887601C2u) { /* DDERR_SURFACELOST */
-        const uint32_t hr = GfxSurfaceCalls::Restore(device->primarySurface);
+        const uint32_t hr = device->primarySurface->Restore();
         if (hr != 0)
             ReportError(hr, "RestorePrimarySurface");
         if (hr != 0x8876024Bu) /* DDERR_WRONGMODE */
@@ -133,7 +132,7 @@ bool GfxFramePresenter::Present(GfxDevice *gfxDevice)
         if (RenderConfig().fullscreen && device->flipPrimary != 0) {
             if (device->flipPending == 0)
                 return true;
-            result = GfxSurfaceCalls::Flip(device->primarySurface);
+            result = device->primarySurface->Flip();
             device->flipPending = 0;
         } else {
             result = BlitToView(device, source);

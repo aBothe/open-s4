@@ -11,6 +11,7 @@
 #include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 #include "engine/economyai/sector/EcoStorageUpdate.hpp"
+#include "game/ai/CAIEventQueue.hpp"
 
 namespace engine::economyai {
 
@@ -19,7 +20,6 @@ namespace {
 using game::ecosector::IAIEcoManager;
 
 /* slot 2 of the manager's event queue (stdcall: queue, out event, count) */
-using NextEventFn = uint8_t(CC_STDCALL *)(void *queue, EcoStorageUpdate::ManagerEvent *event, int32_t count);
 
 /* the manager's event types that change records (the others only count as handled) */
 enum ManagerEventType : int32_t {
@@ -243,11 +243,12 @@ bool EcoStorageUpdate::GiveAmountsToUnit(EcoSectorStorage &storage, int32_t firs
 bool EcoStorageUpdate::ProcessManagerEvents(EcoSectorStorage &storage)
 {
     ManagerEvent event = {0, 0, 0, 0};
-    void *const queue = reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(Manager(storage)->Slot84())));
+    game::ai::CAIEventQueue *const queue =
+        reinterpret_cast<game::ai::CAIEventQueue *>(static_cast<uintptr_t>(static_cast<uint32_t>(Manager(storage)->Slot84())));
     bool handled = false;
     if (queue == nullptr)
         return false;
-    while (reinterpret_cast<NextEventFn>(VFUNC(queue, 2))(queue, &event, 1) != 0) {
+    while (queue->Front(reinterpret_cast<game::ai::CAIEventQueue::Item *>(&event), 1)) {
         if (HandleEvent(storage, event))
             handled = true;
     }

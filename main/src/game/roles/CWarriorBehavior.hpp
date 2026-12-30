@@ -130,7 +130,7 @@ public:
                                   int32_t *best, uint32_t *outPos);
 
     /* +0x00: the vtable pointer */
-    uint8_t *record;      /* +0x04: the record of the warrior state (100 bytes each, table 0x778A68) */
+    Record *record;       /* +0x04: the record of the warrior state (100 bytes each, table 0x778A68) */
     uint8_t mode;         /* +0x08: the mode (0 default, 1, 4, 5 special, 6, 7) */
     uint8_t stateFlags;   /* +0x09: zero after Init; Step sets kFarEnemy for a target from the far search */
     uint16_t enemyId;     /* +0x0A: the enemy Step found (0 none); the low word of the target in the special mode after Init */

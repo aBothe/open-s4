@@ -45,9 +45,6 @@ inline uint8_t TileByte(int32_t record, int offset)
     return ((const uint8_t *)(uintptr_t)(uint32_t)record)[offset];
 }
 
-/* the vtable of an object of the original */
-inline void **VTableOf(void *obj) { return *(void ***)obj; }
-
 } // namespace engine::gfxengine::landscape
 
 #endif

@@ -12,7 +12,7 @@
    The object of each id is read through CObjectList (no null test, as the original). */
 uint32_t game::simulation::OwnerTables::NearestOfBucket(int32_t player, int32_t type, int32_t x, int32_t y)
 {
-    const uint16_t *heads = reinterpret_cast<const uint16_t *>(tables160);
+    const uint16_t *heads = bucketHeads;
     uint32_t id = heads[type + 6 * player];
     if (id == 0)
         return 0;

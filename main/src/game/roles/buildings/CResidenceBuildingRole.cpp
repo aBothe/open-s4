@@ -50,27 +50,6 @@ namespace buildings {
 
 namespace {
 
-/* the limit of a type entry: the dword at +0x1F0 */
-int32_t EntryLimit(void *entry)
-{
-    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(entry) + 0x1F0);
-}
-
-}
-
-namespace {
-
-/* the byte at an offset of a building type entry (unsigned and signed reads) */
-uint8_t EntryU8(void *entry, uint32_t offset)
-{
-    return *(reinterpret_cast<uint8_t *>(entry) + offset);
-}
-
-int8_t EntryS8(void *entry, uint32_t offset)
-{
-    return *reinterpret_cast<int8_t *>(reinterpret_cast<uint8_t *>(entry) + offset);
-}
-
 /* the local player's number (the global at 0x7D2080) */
 int32_t LocalPlayerNumber()
 {
@@ -214,7 +193,7 @@ void CResidenceBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
    at +0x17C, computed as a signed 32-bit difference; a negative result gives 0 (jns). */
 int32_t CResidenceBuildingRole::FreeCount()
 {
-    const int32_t remaining = EntryLimit(typeEntry) - static_cast<int32_t>(count);
+    const int32_t remaining = typeEntry->dummyValue - static_cast<int32_t>(count);
     return remaining < 0 ? 0 : remaining;
 }
 
@@ -226,7 +205,7 @@ int32_t CResidenceBuildingRole::FreeCount()
    CStatistic::AddToRecordA04(group, -limit), group = the owner's byte +0x20 >> 4, limit = the dword at +0x1F0 of the type entry */
 bool game::roles::buildings::CResidenceBuildingRole::SubtractLimitFromStatistic()
 {
-    int32_t limit = EntryLimit(typeEntry);
+    int32_t limit = typeEntry->dummyValue;
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     int group = owner->Player();
     game::statistics::CStatistic::Instance().AddToRecordA04(group, -limit);
@@ -249,7 +228,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
 {
     RoleBaseInit(this, obj);
     active = 3;
-    int32_t limit = EntryLimit(typeEntry);
+    int32_t limit = typeEntry->dummyValue;
     int group = obj->Player();
     count = 0;
     game::statistics::CStatistic::Instance().AddToRecordA04(group, limit);
@@ -287,13 +266,13 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
         CallSlot22(obj, 1);
     if (active == 2)
     {
-        if (flag05 <= EntryU8(typeEntry, 0x1E0))
+        if (flag05 <= typeEntry->productionDelay)
         {
             flag05 = static_cast<uint8_t>(flag05 + 1);
             obj->RegisterForLogicUpdate(0xE);
             return;
         }
-        if (static_cast<int32_t>(count) >= EntryLimit(typeEntry))
+        if (static_cast<int32_t>(count) >= typeEntry->dummyValue)
             return;
         flag05 = 0;
         active = 3;
@@ -302,7 +281,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
     }
     if (active != 3)
         return;
-    const int32_t limit = EntryLimit(typeEntry);
+    const int32_t limit = typeEntry->dummyValue;
     if (static_cast<int32_t>(count) >= limit)
         return;
 
@@ -322,7 +301,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
         int32_t cellY = y;
         if (game::simulation::CSettlers::FindSettlerCell(&cellX, &cellY, ecoSector))
         {
-            const int32_t kind = EntryS8(typeEntry, 0x1DE);
+            const int32_t kind = static_cast<int8_t>(typeEntry->inhabitant);
             const uint32_t id = game::simulation::CSettlers::Instance().AddSettler(
                 static_cast<uint32_t>(cellX), static_cast<uint32_t>(cellY), static_cast<uint32_t>(group),
                 static_cast<uint32_t>(kind), 0);
@@ -344,7 +323,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
     }
 
     /* the tail: the next logic update */
-    if (EntryU8(typeEntry, 0x1E0) != 0)
+    if (typeEntry->productionDelay != 0)
     {
         flag05 = 0;
         obj->RegisterForLogicUpdate(0xE);

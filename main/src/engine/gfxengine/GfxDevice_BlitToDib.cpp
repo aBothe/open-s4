@@ -6,6 +6,7 @@
  * SRCCOPY) with the size in the globals 0x18C38FD8 / 0x18C38FDC, the wrapper's slot 0x28 (GUESS: ReleaseDC of the wrapper),
  * ReleaseDC(hwnd, window DC) and DeleteDC(memory DC), called directly as the Win32 functions (gdi32, user32).
  */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -21,9 +22,8 @@ constexpr uint32_t kSrcCopy = 0x00CC0020u;           /* SRCCOPY */
 bool GfxDevice::BlitToDib(HWND hwnd, uint32_t dib)
 {
     GfxSurface *const surface = finalRenderSurface;
-    void **const surfaceVtable = *reinterpret_cast<void ***>(surface);
     HDC surfaceDc = NULL;
-    uint32_t hr = ((uint32_t(CC_THISCALL *)(void *, HDC *))surfaceVtable[0x24 / 4])(surface, &surfaceDc);
+    uint32_t hr = surface->GetDC(&surfaceDc);
     if (hr == kDdErrSurfaceLost) {
         GFX_TRACE("GFX ENGINE: Blit to DIB failed! (Case 1)");
         return false;
@@ -41,7 +41,7 @@ bool GfxDevice::BlitToDib(HWND hwnd, uint32_t dib)
     if (copied == 0)
         GFX_TRACE("GFX ENGINE: Blit to DIB failed! (Case 3)");
 
-    ((uint32_t(CC_THISCALL *)(void *, HDC))surfaceVtable[0x28 / 4])(surface, surfaceDc);
+    surface->ReleaseDC(surfaceDc);
     engine::winapi::user32::ReleaseDC(hwnd, windowDc);
     engine::winapi::gdi32::DeleteDC(memoryDc);
     return true;

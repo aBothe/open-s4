@@ -6,6 +6,7 @@
  *   Draw::Run         the whole function: the two above, the surface call (0x18C23529..0x18C2354B, non-Direct3D path
  *                     only) and the body (Body.hpp)
  */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -21,10 +22,8 @@ namespace engine::gfxengine::landscape {
 namespace {
 
 /* thiscall, no stack arguments, HRESULT in eax: the surface wrapper's slot 2 (0x18C04EC0, calls IsLost) */
-typedef uint32_t(CC_THISCALL *SurfaceRetFn)(GfxSurface *self);
 
 /* thiscall with five stack arguments, callee cleans (ret 0x14): the surface wrapper's Blt, slot 5 (0x18C04B60) */
-typedef uint32_t(CC_THISCALL *SurfaceBltFn)(GfxSurface *self, void *dst, GfxSurface *src, void *srcRect, uint32_t flags, void *fx);
 
 /* the error the D3D path treats as "skip the landscape" (the value of the original's cmp at 0x18C2319A) */
 constexpr uint32_t kLandscapeSkipHr = 0x887601C2u;
@@ -38,7 +37,6 @@ inline int32_t Abs32(int32_t v) { return v < 0 ? (int32_t)(0u - (uint32_t)v) : v
 inline uint8_t &RowsEndTableByte(uint32_t rowsEnd) { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_rowMaxHeights) + 0x3) + rowsEnd); }
 
 /* thiscall, three stack arguments, callee cleans; the landscape surface wrapper's slot 7 (+0x1C), called at 0x18C23546 */
-typedef uint32_t(CC_THISCALL *SurfaceCall3Fn)(GfxSurface *self, void *firstOutPointer, void *secondOutPointer, uint32_t lockFlags);
 
 } // namespace
 
@@ -67,7 +65,7 @@ bool Draw::Prologue(bool &enterBody)
         if (device == NULL || device->initFlag6F5 == 0)
             return false; /* 0x18C2355B */
         GfxSurface *landscapeSurface = device->landscapeSurface;
-        uint32_t hr = ((SurfaceRetFn)VTableOf(landscapeSurface)[8 / 4])(landscapeSurface);
+        uint32_t hr = landscapeSurface->IsLost();
         if (hr == kLandscapeSkipHr)
             return false; /* 0x18C2355B */
     } else {
@@ -90,10 +88,9 @@ bool Draw::Prologue(bool &enterBody)
 int Draw::SetupView(uint32_t scrollY, ViewFrame &f)
 {
     /* 0x18C231A5..0x18C231F6: the view scale and the y/x offsets */
-    uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
     int32_t H = RenderConfig().width - MapViewGeometry::LeftGuiBorderWidth();   /* ebp: clip height minus view y */
     int32_t W = MapViewGeometry::ViewWidth();                  /* ebx: the viewport width */
-    VertexEnd() = *(uint32_t *)device;      /* the first dword of the device object */
+    VertexEnd() = GfxDevice::Current()->vertices;      /* the first dword of the device object */
 
     f.scaleX = (int32_t)((((uint32_t)H << 14) + (uint32_t)W) << 2) / W;   /* idiv: cdq, idiv ebx */
     int32_t offX = MapViewGeometry::ViewHeight();              /* esi = ecx (the name of 0x18C38FFC is the owner's: see the report) */
@@ -218,7 +215,7 @@ int Draw::SetupView(uint32_t scrollY, ViewFrame &f)
             f.dst[1] = dstTop;
             f.dst[2] = dstRight;
             f.dst[3] = dstBottom;
-            uint32_t hr = ((SurfaceBltFn)VTableOf(surface)[0x14 / 4])(surface, f.dst, surface, f.src, 0, NULL);
+            uint32_t hr = surface->Blit(f.dst, surface, f.src, 0, NULL);
             if (hr != 0) {
                 ReportError(hr, "DeltaScrollBlitError");
                 dstLeft = dstTop = dstRight = dstBottom = -1;
@@ -268,7 +265,7 @@ bool Draw::Run(uint32_t scrollX, uint32_t scrollY)
      * [P+0xFC] and [P+0xF0] and the flag 1. Pushes: 1, &[P+0xF0], &[P+0xFC] (the last one is the first argument). */
     GfxSurface *surface = GfxDevice::Current()->landscapeSurface;
     uint32_t *S = draw.State().S;
-    uint32_t hr = ((SurfaceCall3Fn)VTableOf(surface)[0x1C / 4])(surface, &S[0xFC / 4], &S[0xF0 / 4], 1u);
+    uint32_t hr = surface->Lock(&S[0xFC / 4], reinterpret_cast<void **>(&S[0xF0 / 4]), 1u);
     if (hr != 0) {
         ReportError(hr, "LockLandscapeSurfaceForSoftwareRendering");   /* 0x18C2354D */
         return false;                                       /* 0x18C2355B */

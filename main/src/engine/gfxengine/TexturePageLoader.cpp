@@ -1,4 +1,5 @@
 /* TexturePageLoader.cpp - see TexturePageLoader.hpp */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
@@ -28,12 +29,10 @@ bool TexturePageLoader::CopyPage(uint32_t index, const void *source, uint8_t har
     }
 
     /* hardware: lock the page's surface (slot 0x1C: pitch, bits; flags 0), copy into the bits, unlock (slot 0x20) */
-    void *const page = GfxDeviceFields::Of(GfxDevice::Current())->landscapeTextures[index];
-    void **const vtable = *reinterpret_cast<void ***>(page);
+    GfxSurface *const page = GfxDeviceFields::Of(GfxDevice::Current())->landscapeTextures[index];
     uint32_t pitch = 0;
     void *bits = NULL;
-    uint32_t hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *, void **, uint32_t))vtable[0x1C / 4])(page, &pitch, &bits,
-                                                                                                  0);
+    uint32_t hr = page->Lock(&pitch, &bits, 0);
     if (hr != 0) {
         GfxRuntime::ReportError(hr, "LockTextureSurfaceForContentLoad");
         return false;
@@ -43,7 +42,7 @@ bool TexturePageLoader::CopyPage(uint32_t index, const void *source, uint8_t har
     const uint32_t dwords = wide != 0 ? 0x8000u : 0x2000u;
     memcpy(bits, source, dwords * 4);
 
-    hr = ((uint32_t(CC_THISCALL *)(void *))vtable[0x20 / 4])(page);
+    hr = page->Unlock();
     if (hr != 0) {
         GfxRuntime::ReportError(hr, "UnlockTextureSurfaceForContentLoad");
         return false;

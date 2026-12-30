@@ -174,7 +174,7 @@ bool FogCellTest(int32_t x, int32_t y)
 /* the game's random generator: the CRandom at +0x4C of the CStateGame object at 0xA32A04 (the same as CMushroom) */
 util::CRandom &GameRandom()
 {
-    return *reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
+    return game::states::game::CStateGame::Current()->gameType.random;
 }
 
 } /* namespace */

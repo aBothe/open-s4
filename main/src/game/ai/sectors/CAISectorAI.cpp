@@ -145,8 +145,7 @@ void CAISectorAI::NotifyItem(uint32_t id, uint32_t value)
         return;
     }
     /* items is at +0x20; the original reads items[value] with no bound check */
-    uint8_t *base = reinterpret_cast<uint8_t *>(this);
-    taskforce::CAITaskForce *item = reinterpret_cast<taskforce::CAITaskForce **>(base + 0x20)[value];
+    taskforce::CAITaskForce *item = items[value];
     if (item == nullptr) {
         return;
     }
@@ -321,7 +320,7 @@ namespace game::ai::sectors {
 /* 0x510130: the base constructor (thiscall, one stack argument; ret 4; returns this). Its only callers are the two derived
    constructors, so it needs no hook. */
 CAISectorAI::CAISectorAI(uint8_t *secondary)
-    : player(secondary), group(*reinterpret_cast<const uint32_t *>(secondary + 0xC))
+    : player(reinterpret_cast<players::CAIPlayerAI *>(secondary)), group(reinterpret_cast<players::CAIPlayerAI *>(secondary)->playerIndex)
 {
     events.Construct();
     for (taskforce::CAITaskForce *&item : items)

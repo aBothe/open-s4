@@ -19,6 +19,7 @@
 #include "engine/guiengine/GuiDialogRecord.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiImports.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace engine::guiengine {
 
@@ -43,9 +44,6 @@ struct OwnerImageHeader {
 };
 static_assert(offsetof(OwnerImageHeader, flags8) == 0x8, "flags8 at +8");
 static_assert(offsetof(OwnerImageHeader, data) == 0xC, "data at +0xC");
-
-/* owner lookup, slot 0 of the owner object: thiscall, (out, key); the callee pops both (same as LockOwnerImage) */
-typedef void (CC_THISCALL *OwnerLookupFn)(void *owner, OwnerImageRef *out, uint32_t key);
 
 /* 0x188040E0: the draw of one dirty control into the surface */
 void DrawDirtyControl(uint16_t *pixels, uint32_t pitch, uint32_t w, uint32_t h, GuiControl *ctrl)
@@ -72,9 +70,7 @@ void *BeginWrite(void *gfx, uint16_t surface, uint32_t *pitch)
 
 void LookupOwnerImage(uint16_t key, OwnerImageRef *out)
 {
-    void *owner = GuiOwner;
-    void **vtable = *static_cast<void ***>(owner);
-    reinterpret_cast<OwnerLookupFn>(vtable[0])(owner, out, key);
+    GuiOwner->GetGuiImage(reinterpret_cast<uintptr_t *>(out), key); /* slot 0 */
 }
 
 /* one 0x54-byte text style record of the fonts: kTextStyles[font] */

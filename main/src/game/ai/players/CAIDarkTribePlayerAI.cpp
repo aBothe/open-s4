@@ -271,10 +271,10 @@ int32_t TruncatedSqrt(int32_t n)
     return static_cast<int32_t>(root);
 }
 
-const uint32_t kRecordA = 0x38;
-const uint32_t kRecordB = 0x3C;
-const uint32_t kRecordC = 0x40;
-const uint32_t kRecordD = 0x44;
+
+
+
+
 }
 
 /* 0x50DA20 (slot 2): see the header. */
@@ -316,11 +316,11 @@ void CC_STDCALL game::ai::players::CAIDarkTribePlayerAI::Update()
         return;
     }
 
-    const char *record = reinterpret_cast<const char *>(AIPlayerRecordSlot(playerIndex));
-    const int32_t a = *reinterpret_cast<const int32_t *>(record + kRecordA);
-    const int32_t b = *reinterpret_cast<const int32_t *>(record + kRecordB);
-    const int32_t c = *reinterpret_cast<const int32_t *>(record + kRecordC);
-    const int32_t d = *reinterpret_cast<const int32_t *>(record + kRecordD);
+    const CAIPlayerSettings &record = AIPlayerSettings(playerIndex);
+    const int32_t a = record.darkTribeExtraManaBaseAmount;
+    const int32_t b = record.darkTribeExtraManaAmountPerFarm;
+    const int32_t c = record.darkTribeExtraManaDelay;
+    const int32_t d = record.darkTribeExtraManaLimit;
 
     /* the cadence: the tick is a multiple of 14 * c (unsigned div, the remainder must be zero) */
     const bool cadence = (a > 0 || b > 0) && c > 0

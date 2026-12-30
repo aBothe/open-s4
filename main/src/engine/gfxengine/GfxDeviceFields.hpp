@@ -58,8 +58,8 @@ struct GfxDeviceFields {
     uint8_t textureHq;                /* +0x719 */
     uint8_t flipPrimary;              /* +0x71A the fullscreen primary surface flag */
     uint8_t flipPending;              /* +0x71B a frame waits for the flip */
-    uint8_t moveCursor[0x28];         /* +0x71C GfxCursor */
-    uint8_t zoomCursor[0x28];         /* +0x744 GfxCursor */
+    GfxCursor moveCursor;             /* +0x71C */
+    GfxCursor zoomCursor;             /* +0x744 */
 };
 
 static_assert(offsetof(GfxDeviceFields, viewport) == 0x1C, "viewport");

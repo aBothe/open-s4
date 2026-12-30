@@ -22,6 +22,7 @@
  * where a jump or the entry switch uses it. All variables are declared at the top, so no goto jumps over an
  * initialisation.
  */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -65,7 +66,6 @@ inline float FloatFromBits(uint32_t bits)
 }
 
 /* the COM and vtable calls of this range; the object is the first argument, as the original pushes it */
-typedef uint32_t(CC_THISCALL *Thiscall0Fn)(void *self);
 
 /* 0x18C2E4A5..0x18C2E544 and 0x18C2E6D7..0x18C2E776: the hardware flush when bit 0 of [0x18C38FCC] is set. The view
  * origin is added to x and y of the three vertices of every triangle of the batch, then the batch is drawn. Unlike
@@ -74,7 +74,8 @@ typedef uint32_t(CC_THISCALL *Thiscall0Fn)(void *self);
  * Returns the esi the original leaves: the draw's count (sub esi,ecx; sar esi,5), or the caller's esi when nothing is drawn. */
 uint32_t FlushHardwareWithOrigin(uint32_t device, uint32_t esi)
 {
-    uint32_t start = Mem32(device);                               /* mov eax,[ebx] */
+    GfxDevice *const gfxDevice = GfxDevice::FromWord(device);
+    uint32_t start = gfxDevice->vertices;                         /* mov eax,[ebx] */
     if (static_cast<int32_t>((esi - start) & 0xFFFFFFE0u) <= 0)   /* mov edx,esi; sub edx,eax; test edx,0xffffffe0; jle */
         return esi;
     if (start < esi) {                                            /* cmp eax,esi; jae (unsigned) */
@@ -93,9 +94,9 @@ uint32_t FlushHardwareWithOrigin(uint32_t device, uint32_t esi)
         } while (triangle < esi);                                 /* cmp eax,esi; jb (unsigned) */
     }
     /* 0x18C2E510: the draw of [start, VertexEnd) with the count (end - start) >> 5 */
-    start = Mem32(device);                                        /* mov ecx,[ebx] */
+    start = gfxDevice->vertices;                                  /* mov ecx,[ebx] */
     const int32_t count = static_cast<int32_t>(esi - start) >> 5; /* sub esi,ecx; sar esi,5 */
-    const uint32_t hr = DrawTriangles(Mem32(EA(device, 0x14)), start, static_cast<uint32_t>(count));
+    const uint32_t hr = DrawTriangles(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(gfxDevice->landscapeRenderer)), start, static_cast<uint32_t>(count));
     if (hr != 0) {                                                /* test eax,eax; je */
         ReportError(hr, "DrawPrimitive");                       /* 'DrawPrimitive' */
         DrawOk() = 0;                                             /* mov byte [0x18c3a504],0 */
@@ -505,7 +506,7 @@ flushCheck:
     if (al & 1)                                            /* test al,1; jg 0x18c2e4a5 */
         goto flushHardware;
     /* 0x18C2E46E: software: SoftwareTriangle on each triangle of the batch, no origin */
-    edi = Mem32((uint32_t)ebx);                            /* mov edi,[ebx] */
+    edi = GfxDevice::FromWord((uint32_t)ebx)->vertices;    /* mov edi,[ebx] */
     if ((uint32_t)edi >= (uint32_t)esi)                    /* cmp edi,esi; jae (unsigned) */
         goto flushDone;
     do {
@@ -526,7 +527,7 @@ flushHardware:
 
 /* 0x18C2E544: VertexEnd = the start of the device's batch (entered from the flushes and the jumps above) */
 flushDone:
-    esi = (int32_t)Mem32((uint32_t)ebx);                   /* mov esi,[ebx] */
+    esi = (int32_t)GfxDevice::FromWord((uint32_t)ebx)->vertices;                   /* mov esi,[ebx] */
     VertexEnd() = (uint32_t)esi;                           /* mov [0x18ca11d8],esi */
     /* falls into advanceColumn */
 
@@ -626,7 +627,7 @@ finish:
         goto finalFlushDone;
     }
     /* 0x18C2E69F: software: SoftwareTriangle on each triangle, no origin */
-    ebx = (int32_t)Mem32((uint32_t)edi);                   /* mov ebx,[edi] */
+    ebx = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;                   /* mov ebx,[edi] */
     if ((uint32_t)ebx >= (uint32_t)esi)                    /* cmp ebx,esi; jae (unsigned) */
         goto finalFlushDone;
     do {
@@ -642,7 +643,7 @@ finish:
 
 /* 0x18C2E776: the batch is empty again: the origin flag is cleared, VertexEnd = device->vertices */
 finalFlushDone:
-    eax = (int32_t)Mem32((uint32_t)edi);                   /* mov eax,[edi] */
+    eax = (int32_t)GfxDevice::FromWord((uint32_t)edi)->vertices;                   /* mov eax,[edi] */
     VerticesNeedOrigin() = 0;                              /* mov byte [0x18ca11fc],0 */
     /* falls into restoreCursor */
 
@@ -652,11 +653,9 @@ finalFlushDone:
     if (al & 1)                                            /* test al,1; jg */
         goto unlockDirect3D;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
-    ecx = (int32_t)Mem32(EA(ecx, 0x38));                   /* mov ecx,[ecx+0x38] */
-    edx = (int32_t)Mem32((uint32_t)ecx);
-    /* call [edx+0x20]: thiscall, ecx = the object, no arguments; the result is tested */
-    fn = Mem32(EA(edx, 0x20));
-    eax = (int32_t)((Thiscall0Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)ecx);
+    ecx = (int32_t)static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GfxDevice::FromWord((uint32_t)ecx)->landscapeSurface));   /* mov ecx,[ecx+0x38] */
+    /* mov edx,[ecx]; call [edx+0x20]: GfxSurface::Unlock, the result is tested */
+    eax = (int32_t)reinterpret_cast<gfxengine::GfxSurface *>(static_cast<uintptr_t>(static_cast<uint32_t>(ecx)))->Unlock();
     if (eax == 0)                                          /* test eax,eax; je 0x18C2E7FD */
         goto done;
     /* 0x18C2E79F: push 0x18c3a674; push eax; call ReportError; add esp,8; xor al,al; pop x4; add esp,0xf0; ret */
@@ -667,7 +666,7 @@ finalFlushDone:
 /* ---- 0x18C2E7BA: the trace of the count and the release of the object ---- */
 unlockDirect3D:
     esi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
-    eax = (int32_t)Mem32(EA(esi, 0x708));
+    eax = (int32_t)GfxDevice::FromWord((uint32_t)esi)->sceneCount;   /* [esi+0x708] */
     if (eax <= 1)                                          /* cmp eax,1; jle */
         goto endScene;
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0, caller cleans */
@@ -677,7 +676,7 @@ unlockDirect3D:
 endScene:
     /* the original calls EndScene of the Direct3D device here */
 
-    Mem32(EA(esi, 0x708)) = Mem32(EA(esi, 0x708)) - 1u;    /* dec dword [esi+0x708] */
+    GfxDevice::FromWord((uint32_t)esi)->sceneCount -= 1u;     /* dec dword [esi+0x708] */
     /* falls into done */
 
 /* ---- 0x18C2E7FD: the final value of al and the return of the draw ---- */

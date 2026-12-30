@@ -41,12 +41,29 @@ public:
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    /* one record: the row of dialog 0x1E it fills depends on the kind (0x2E to 0x32); the meaning of the values is not known */
+    struct Record {
+        int32_t kind;      /* +0x00 */
+        int32_t value1;    /* +0x04 */
+        int32_t value2;    /* +0x08 */
+        uint8_t flag;      /* +0x0C: picks the image of the row's button */
+        uint8_t pad0D[3];
+        int32_t value3;    /* +0x10 */
+        int32_t unknown14; /* +0x14 */
+    };
+    static_assert(sizeof(Record) == 0x18, "CSettlerProductionInfo::Record");
+
+    Record records[6];      /* +0x08 */
+    int32_t total;          /* +0x98 */
+    uint8_t buttonsEnabled; /* +0x9C */
+    uint8_t unnamed9D[3];
 };
 
 static_assert(sizeof(CSettlerProductionInfo) == CSettlerProductionInfo::kSize, "CSettlerProductionInfo is 0xA0 bytes");
+static_assert(offsetof(CSettlerProductionInfo, records) == 0x08, "CSettlerProductionInfo::records");
+static_assert(offsetof(CSettlerProductionInfo, total) == 0x98, "CSettlerProductionInfo::total");
+static_assert(offsetof(CSettlerProductionInfo, buttonsEnabled) == 0x9C, "CSettlerProductionInfo::buttonsEnabled");
 static_assert(offsetof(CSettlerProductionInfo, firstDword) == 0x04, "CSettlerProductionInfo: +0x04");
-static_assert(offsetof(CSettlerProductionInfo, reserved) == 0x08, "CSettlerProductionInfo: rest of the record");
 
 } /* namespace game::info */
 

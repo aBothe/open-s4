@@ -53,8 +53,6 @@ using game::tasks::CEntityTask;
 
 namespace game::simulation {
 
-/* the event manager (the global at 0xA32A28 holds its pointer; its +0x24 object is the sender, whose slot 4 sends) */
-#define VEHICLE_EVENT_SENDER_OFFSET 0x24
 /* the event sent when a vehicle's health reaches zero (its meaning is not named yet) */
 #define VEHICLE_ZERO_HEALTH_EVENT 0x5B
 /* the first argument of that event send (not named yet) */
@@ -86,10 +84,8 @@ void CVehicle::TakeDamage(int amount)
         return;
     }
     /* the original passes (pos >> 16) and (pos & 0xFFFF) as the third and fourth arguments */
-    void *manager = game::simulation::CLogic::Current();
-    void *sender = *(void **)((uint8_t *)manager + VEHICLE_EVENT_SENDER_OFFSET);
     /* seven arguments: the original pushes 0, 0, 0 and then the position words, the event and its first argument */
-    static_cast<game::CEffects *>(sender)->CallPlaceResourceEntry(VEHICLE_ZERO_HEALTH_EVENT_ARG, VEHICLE_ZERO_HEALTH_EVENT, pos0.X(), pos0.Y(), 0, 0, 0);
+    game::simulation::CLogic::Current()->effects->CallPlaceResourceEntry(VEHICLE_ZERO_HEALTH_EVENT_ARG, VEHICLE_ZERO_HEALTH_EVENT, pos0.X(), pos0.Y(), 0, 0, 0);
 }
 
 /* 0x467D30: the frame of the vehicle's sprite by its health; the eight frames of the game's table (see the header) */
@@ -445,7 +441,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
     this->RemoveFlag(ObjectFlags::UnderConstruction);
 
     /* the 6-byte record of the bucket (word0C + 6 * owner): counter A drops to zero, counter B rises */
-    uint16_t *counters = reinterpret_cast<uint16_t *>(game::simulation::OwnerTables::Instance().counters1C + 2); /* 0x731F16 */
+    uint16_t *counters = game::simulation::OwnerTables::Instance().counters + 1; /* 0x731F16 */
     uint16_t *countA = counters + 3 * (word0C + 6 * owner);
     if (*countA != 0)
         *countA = static_cast<uint16_t>(*countA - 1);

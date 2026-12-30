@@ -60,7 +60,7 @@ void ReserveWords(msvc6::Vector<uint16_t> &vector, uint32_t capacityWords)
 CInputProcessor *CInputProcessor::Construct()
 {
     ::new (this) CInputProcessor(KeepFields{});
-    handlerTable = static_cast<uint8_t *>(game_new(kHandlerBlockBytes));
+    handlerTable = static_cast<const void **>(game_new(kHandlerBlockBytes));
     msvc6::UnwindGuard freeHandlers([this] { game_delete(handlerTable); });
 
     boxFinishPending = 0;

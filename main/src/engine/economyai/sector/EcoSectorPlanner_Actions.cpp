@@ -9,17 +9,13 @@
 #include "engine/economyai/records/EcoTransportJob.hpp"
 #include "engine/economyai/sector/EcoSectorPlanner.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
+#include "engine/economyai/nodes/EcoNode.hpp"
 #include "engine/economyai/nodes/EcoNumberedNodeRegistry.hpp"
 
 namespace engine::economyai {
 
 namespace {
 
-using QueryPointFn = int32_t(CC_STDCALL *)(void *object, int32_t x, int32_t y, int32_t zero, int32_t *out);
-
-/* offsets into a node of the registry */
-constexpr uint32_t kNodePointOffset = 0x20u;
-constexpr uint32_t kNodeValueOffset = 0x28u;
 
 /* the request key for which the parent is asked about the point first, and the key it turns into */
 constexpr int32_t kQueryKey = 0x2E;
@@ -56,11 +52,11 @@ uint32_t FlagWord(const EcoSectorPlanner &planner, bool flag)
 double EcoSectorPlanner::ScoreNode(int32_t code, int32_t nodeId, int32_t otherNodeId, uint32_t flagWord)
 {
     EcoSectorPlanner &planner = *this;
-    const uint8_t *const node = reinterpret_cast<const uint8_t *>(Registry(planner)->LinkedNodeOfId(nodeId));
-    const int32_t value = *reinterpret_cast<const int8_t *>(node + kNodeValueOffset);
+    const EcoNode *const node = Registry(planner)->LinkedNodeOfId(nodeId);
+    const int32_t value = static_cast<int8_t>(node->flag28);
     const int32_t thirdPoint = planner.unknownAt44;
     const int32_t otherPoint = Registry(planner)->LinkedIdOfNode(otherNodeId);
-    const int32_t nodePoint = *reinterpret_cast<const int32_t *>(node + kNodePointOffset);
+    const int32_t nodePoint = node->linkedId; /* +0x20 */
     return Storage(planner)->ScoreCodeAtPoints(code, 1, nodePoint, otherPoint, thirdPoint, static_cast<int32_t>(flagWord),
                                                value);
 }
@@ -127,12 +123,16 @@ int32_t EcoSectorPlanner::ApplyStep(int32_t step, EcoListNode *part)
     }
 
     if (request->key == kQueryKey) {
-        void *const object = *reinterpret_cast<void **>(Storage(planner)->parent->unknown1C);
-        int32_t answer = 0; /* not initialised in the original; the object's slot 2 is expected to write it */
-        reinterpret_cast<QueryPointFn>(VFUNC(object, 2))(object, x, y, 0, &answer);
+        game::ai::sectors::IAISectorAI *const sectorAi = Storage(planner)->parent->sectorAi;
+        /* not initialised in the original. Slot 2 writes a pair (0, 0x20) through its last argument, so there is room for two. */
+        int32_t answer[2] = {0, 0};
+        /* the original pushes five dwords (the object, x, y, 0, &answer) for a thiscall slot of five arguments: the object is
+         * its first, unused argument (a bug of the original: ecx is not set for it, and the slot does not read it) */
+        sectorAi->Slot2(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sectorAi)), static_cast<uint32_t>(x), static_cast<uint32_t>(y), 0,
+                        reinterpret_cast<uint32_t *>(answer));
         /* the result of the search is not used */
         Storage(planner)->FindRecordById(planner.configuredValue);
-        if (answer != 0)
+        if (answer[0] != 0)
             request->key = kAnsweredKey;
         reinterpret_cast<EcoNodeRegistry *>(Storage(planner))->SetFieldsOfKindSevenChild(planner.configuredValue, request->key, x, y);
     }

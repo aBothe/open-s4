@@ -77,16 +77,16 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { Slot23(object, event); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(KindSlot28()); }
 
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794660: the event kind (5) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x8u)); } /* +8: the type byte */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x9u)); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xBu)); } /* +0xB: set to 1 */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xCu)); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xDu)); } /* +0xD: cleared */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xFu)); } /* +0xF: BuildingTableValue(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x10u)); } /* +0x10: BuildingTableValue(player, type, 1) */
-    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE, or 0 */
+    static uint32_t &StatKind() { return ::game::info::CPortInfo::Instance().firstDword; } /* +4 of the block at 0x794660: the event kind (5) */
+    static uint8_t &StatTypeLow() { return ::game::info::CPortInfo::Instance().typeLow; } /* +8: the type byte */
+    static uint8_t &StatRace() { return ::game::info::CPortInfo::Instance().race; } /* +9: the race */
+    static uint8_t &StatByteA() { return ::game::info::CPortInfo::Instance().hasTarget; } /* +0xA: the hasTarget value (guess) */
+    static uint8_t &StatByteB() { return ::game::info::CPortInfo::Instance().byte0B; } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return ::game::info::CPortInfo::Instance().working; } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return ::game::info::CPortInfo::Instance().byte0D; } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return ::game::info::CPortInfo::Instance().countNone; } /* +0xF: BuildingTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return ::game::info::CPortInfo::Instance().countBuilt; } /* +0x10: BuildingTableValue(player, type, 1) */
+    static uint8_t &StatFootprint() { return ::game::info::CPortInfo::Instance().inhabitant; } /* +0x11: the footprint byte 0x1DE, or 0 */
     static uint32_t &IconLinkX() { static uint32_t value{}; return value; } /* 0x72C3B0 */ /* the x of the icon line drawn by DrawIconLinkTo (guess) */
     static int32_t &IconLinkY() { static int32_t value{}; return value; }   /* 0x72C3B4 */ /* the y of the icon line drawn by DrawIconLinkTo (guess) */
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::tradingBuildingRole; } /* the role's type id (slot 0) */

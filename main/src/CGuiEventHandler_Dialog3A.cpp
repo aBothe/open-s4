@@ -30,18 +30,8 @@ constexpr unsigned kFlagControls = 8;
 constexpr unsigned kEventFlag = 0x23;
 constexpr unsigned kEventCommand = 0x24;
 
-/* the CStateGame bytes that the flag controls store (0x243 at 0x170, then 0x18C, 0x1A8, 0x1C4, 0x1E0, 0x1FC, 0x218, 0x234); the
- * names of the fields are not known */
-constexpr uint32_t kFlagOffset[kFlagControls] = {0x170, 0x18C, 0x1A8, 0x1C4, 0x1E0, 0x1FC, 0x218, 0x234};
-
 /* the busy flag of the refresh (0xA18220, set by S4R_RefreshDialog3ARows) and the opening flag (0xA18223) */
 uint8_t &OpeningFlag() { return ::game::InGameDialogState::Instance().dialog3AOpening; }
-
-/* the byte of CStateGame at the offset (the owner is read without a null check, as the original does) */
-uint8_t &StateByte(uint32_t offset)
-{
-    return *(reinterpret_cast<uint8_t *>(CStateGame::Current()) + offset);
-}
 
 /* a plain CEvn_Event of the type with the wParam (lParam 0), sent to the event engine */
 void SendEvent(unsigned type, unsigned wParam)
@@ -60,7 +50,7 @@ void OnClick(unsigned wParam)
     if (ctrl < kFirstEventControl) {
         if (::GuiRefreshDialog3A::Dialog3ABusyFlag() != 0)
             return;
-        StateByte(kFlagOffset[ctrl - kFirstControl]) = static_cast<uint8_t>(game::states::dialogproc::Bit16(wParam));
+        CStateGame::Current()->options.players[ctrl - kFirstControl].chatOn = static_cast<uint8_t>(game::states::dialogproc::Bit16(wParam));
         SendEvent(kEventFlag, 0);
     } else {
         SendEvent(kEventCommand, ctrl - kFirstEventControl);

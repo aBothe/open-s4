@@ -2,6 +2,8 @@
  * @file AIObjectTable_Sweep9.cpp
  * @brief Four lookups of the sweep K=9 in the object table (0x738A4C) and the sector table (0x7798A4); see AIObjectTable_Sweep9.hpp.
  */
+#include "game/objects/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
@@ -16,29 +18,28 @@ constexpr uint32_t kSectorTableIdLimit = 0x4000u;
 constexpr uint32_t kBuildingKind = 8u;
 
 /* the object (or sector entry) of an id, read from a pointer table at the address; null for a null entry */
-uint8_t *TableEntry(uintptr_t tableAddress, uint32_t id)
+game::simulation::ObjectBase *TableEntry(uintptr_t tableAddress, uint32_t id)
 {
-    return reinterpret_cast<uint8_t *const *>(tableAddress)[id];
+    return reinterpret_cast<game::simulation::ObjectBase *const *>(tableAddress)[id];
 }
 } /* namespace */
 
 /* 0x508490 (cdecl; plain ret): the entry is read without a check, as the original does. */
 void ReadObjectFieldsAt0A0C18(uint32_t id, uint32_t *byteField, uint32_t *wordField, uint32_t *dwordField)
 {
-    uint8_t *const object = TableEntry(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance().entries), id);
-    *byteField = *(object + 0x0A);
-    *wordField = *reinterpret_cast<const uint16_t *>(object + 0x0C);
-    *dwordField = *reinterpret_cast<const uint32_t *>(object + 0x18);
+    game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
+    *byteField = static_cast<uint8_t>(object->kind);
+    *wordField = object->type;
+    *dwordField = *reinterpret_cast<const uint32_t *>(&object->pos);
 }
 
 /* 0x508A80 (cdecl; plain ret): the building test is the byte at +0x0A equal to 8. */
 int32_t BuildingFlag1DOrMinusOne(uint32_t id)
 {
-    uint8_t *const object = TableEntry(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance().entries), id);
-    if (object == nullptr || *(object + 0x0A) != kBuildingKind)
+    game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
+    if (object == nullptr || static_cast<uint8_t>(object->kind) != kBuildingKind)
         return -1;
-    uint8_t *const list = *reinterpret_cast<uint8_t *const *>(object + 0x58);
-    return *(list + 0x1D) != 0 ? 1 : 0;
+    return static_cast<game::simulation::CBuilding *>(object)->role->hasTarget != 0 ? 1 : 0;
 }
 
 /* 0x509760 (cdecl; plain ret): the id is compared unsigned with 0x4000 (jae). */
@@ -56,8 +57,8 @@ bool ReplaceIdWithBuildingWord2A(int32_t *idPointer, uint32_t *result)
     const int32_t id = *idPointer;
     if (id <= 0)
         return false;
-    uint8_t *object = TableEntry(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance().entries), static_cast<uint32_t>(id));
-    if (object == nullptr || *(object + 0x0A) != kBuildingKind)
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(id)];
+    if (object == nullptr || static_cast<uint8_t>(object->kind) != kBuildingKind)
         object = nullptr;
     const uint32_t word = *reinterpret_cast<const uint16_t *>(reinterpret_cast<uintptr_t>(object) + 0x2A);
     *idPointer = static_cast<int32_t>(word);

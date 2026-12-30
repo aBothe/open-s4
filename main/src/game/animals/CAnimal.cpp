@@ -11,6 +11,7 @@
 /*
  * CAnimal.cpp - CAnimal (CAnimal.hpp): the constructor 0x413310, and the kind table count 0x586050.
  */
+#include "game/tasks/EntityTaskNode.hpp"
 #include "msvc6_list.h"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -41,8 +42,8 @@ namespace animals {
 /* 0x586050 (thiscall, one argument): (the entry at index of the table at +0x77C, minus 0x14) / 4 */
 uint32_t KindTableCount(void *obj, int index)
 {
-    int table = *(int *)((char *)obj + 0x77C);
-    uint32_t entry = *(uint32_t *)(table + 0x14 + index * 4);
+    /* the object is the graphics manager: the index list of the settler images of file 8 (+0x77C) */
+    const uint32_t entry = static_cast<uint32_t>(static_cast<resources::CGfxManager *>(obj)->sil[8].data[5 + index]);
     return (entry - 0x14U) >> 2;
 }
 
@@ -120,16 +121,16 @@ static uint8_t JobCount(int index)
    vtable; the count is then incremented. There is no null check on the new node, as in the original. */
 static void AppendTask(CAnimal *animal, const game::tasks::CEntityTask *task)
 {
-    uint8_t *list = (uint8_t *)animal->taskList;
-    RingNode *sentinel = *(RingNode **)(list + 4);
-    RingNode *tail = sentinel->prev;
-    RingNode *node = util::NewBytes<RingNode>(0x20);
+    game::tasks::EntityTaskList *const list = animal->taskList;
+    game::tasks::EntityTaskNode *const sentinel = list->sentinel;
+    game::tasks::EntityTaskNode *const tail = sentinel->prev;
+    game::tasks::EntityTaskNode *const node = util::NewBytes<game::tasks::EntityTaskNode>(0x20);
     node->next = (sentinel != 0) ? sentinel : node;
     node->prev = (tail != 0) ? tail : node;
     sentinel->prev = node;
     node->prev->next = node;
-    S4R_CEntityTask_Copy(reinterpret_cast<uint8_t *>(node) + 8, task); /* 0x413E30 */
-    *(int *)(list + 8) = *(int *)(list + 8) + 1;
+    S4R_CEntityTask_Copy(&node->record, task); /* 0x413E30 */
+    list->size = list->size + 1;
 }
 
 

@@ -3,6 +3,7 @@
  * rounds each channel to nearest with fistp (the control word at load time).
  */
 #include <math.h>
+#include "engine/gfxengine/LandscapeColourRamps.hpp"
 #include "engine/gfxengine/LandscapeShadeTable.hpp"
 
 namespace engine::gfxengine {

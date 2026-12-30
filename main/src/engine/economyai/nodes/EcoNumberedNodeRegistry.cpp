@@ -30,17 +30,6 @@ void FreeNodeList(EcoNodeList *list)
     }
 }
 
-/* the bytes of EcoNode that it does not name */
-void StoreValue1C(EcoNode *node, int32_t value)
-{
-    *reinterpret_cast<int32_t *>(node->unknown1C) = value;
-}
-
-void StoreFlag28(EcoNode *node, uint8_t value)
-{
-    node->unknown24[0x28 - 0x24] = value;
-}
-
 } /* namespace */
 
 /* 0x19809D10 (thiscall, ret 0; eax = this) */
@@ -69,8 +58,8 @@ int32_t EcoNumberedNodeRegistry::AddNumberedNode(int32_t id, int32_t kind, int32
         node->field18 = lastNumber;
         valueNodes->Append(reinterpret_cast<EcoListNode *>(node));
         node->linkedId = linkedId;
-        StoreFlag28(node, flag28);
-        StoreValue1C(node, value1C);
+        node->flag28 = flag28;
+        node->value1C = value1C;
     } else {
         void *block = operator new(0x34u);
         if (block != nullptr) {
@@ -78,9 +67,9 @@ int32_t EcoNumberedNodeRegistry::AddNumberedNode(int32_t id, int32_t kind, int32
         }
         lastNumber = static_cast<int32_t>(static_cast<uint32_t>(lastNumber) + 1u);
         node->field18 = lastNumber;
-        StoreFlag28(node, flag28);
+        node->flag28 = flag28;
         node->linkedId = linkedId;
-        StoreValue1C(node, value1C);
+        node->value1C = value1C;
         AppendNodeUnlessKeyFound(reinterpret_cast<EcoListNode *>(node), parentId);
 
         EcoKindNode *numberNode = nullptr;

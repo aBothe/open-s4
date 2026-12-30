@@ -54,6 +54,8 @@
  *   were not logged in any test run, so they are verified by reading and checkrets only. The ReleaseAndNotifyBuilding
  *   building branch may not run in romans1.
  */
+#include "game/objects/CSettler.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/map/TileRecord.hpp"
@@ -580,14 +582,11 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
    the slot 0x2C of the object at 0x65F01C is called with (0x12, byte at +0x20 >> 4, this id, the object's id). The name is a guess. */
 void CCart::HandleObjectReached(uint32_t objectId)
 {
-    using BoolFn = uint8_t(CC_THISCALL *)(void *, uint32_t);
-    using Four = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t);
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     ObjectBase *const obj = CObjectList::Instance()[objectId];
     if (obj == nullptr || (obj->kind != ObjectKind::VehicleAlt && obj->kind != ObjectKind::Vehicle)) {
         return;
     }
-    const uint32_t thisId = *reinterpret_cast<const uint16_t *>(base + 8);
+    const uint32_t thisId = id;
     const uint32_t packed = static_cast<CVehicle *>(obj)->VirtualSlot35(static_cast<uint8_t>(kind), thisId);
     packedA4 = packed;
     if (packed == 0u) {
@@ -595,12 +594,11 @@ void CCart::HandleObjectReached(uint32_t objectId)
     }
     const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * static_cast<uint32_t>(width) + (packed & 0xFFFFu);
-    void *const picker = static_cast<void *>(walker);
-    void *const *const pickerVtable = *reinterpret_cast<void *const *const *>(picker);
-    if (reinterpret_cast<BoolFn>(pickerVtable[0x14 / 4])(picker, cell) == 0) {
+    game::movement::CWalking *const picker = walker;
+    if (static_cast<uint8_t>(picker->CellFlagClear(static_cast<int>(cell))) == 0) {
         return;
     }
-    if (reinterpret_cast<BoolFn>(pickerVtable[0x18 / 4])(picker, cell) == 0) {
+    if (static_cast<uint8_t>(picker->CellClosed(static_cast<int>(cell))) == 0) {
         return;
     }
     const uint8_t flag = this->QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
@@ -611,9 +609,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(thisId));
     }
     this->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
-    void *const table = game::ai::CAIMain::Current();
-    void *const *const tableVtable = *reinterpret_cast<void *const *const *>(table);
-    reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, Player(), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
+    game::ai::CAIMain::Current()->Event(0x12, static_cast<game::map::MapPosition>(Player()), static_cast<int>(thisId), obj->id);
 }
 
 // BEGIN exe table kCartDirectionOffsets
@@ -634,10 +630,6 @@ static constexpr uint32_t kCartDirectionOffsets[6] = {
    unused and it has no other effect. The name is a guess. */
 void CCart::ApplyDirection(uint32_t flags)
 {
-    using VoidArgFn = void(CC_THISCALL *)(void *, uint32_t);
-    using BoolArgFn = uint8_t(CC_THISCALL *)(void *, uint32_t);
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
     uint32_t bits = flags;
     const uint32_t kind = bits & 0xFu;
     if (kind < 6u) {
@@ -646,15 +638,14 @@ void CCart::ApplyDirection(uint32_t flags)
         const int32_t width = game::map::Landscape::Get().Size();
         const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(newPos) >> 16) * static_cast<uint32_t>(width)
                               + (newPos & 0xFFFFu);
-        reinterpret_cast<VoidArgFn>(vtable[0xC8 / 4])(this, oldPos);
-        void *const object = static_cast<void *>(walker);
-        void *const *const objectVtable = *reinterpret_cast<void *const *const *>(object);
-        bool ok = reinterpret_cast<BoolArgFn>(objectVtable[0x14 / 4])(object, cell) != 0;
+        VirtualUnregisterCell(oldPos);
+        game::movement::CWalking *const object = walker;
+        bool ok = static_cast<uint8_t>(object->CellFlagClear(static_cast<int>(cell))) != 0;
         if (ok) {
-            ok = reinterpret_cast<BoolArgFn>(objectVtable[0x18 / 4])(object, cell) != 0;
+            ok = static_cast<uint8_t>(object->CellClosed(static_cast<int>(cell))) != 0;
         }
         if (ok) {
-            reinterpret_cast<VoidArgFn>(vtable[0xC4 / 4])(this, newPos);
+            VirtualRegisterCell(newPos);
             if (static_cast<int32_t>(kind) != static_cast<int8_t>(heading)) {
                 S4R_CVehicle_TurnToHeading(reinterpret_cast<game::simulation::CVehicle *>(this), static_cast<int>(kind));
             }
@@ -662,7 +653,7 @@ void CCart::ApplyDirection(uint32_t flags)
             S4R_MovingEntity_ClearByte45(reinterpret_cast<game::simulation::MovingEntity *>(this));
             S4R_CWalking_UpdateRegistration(reinterpret_cast<game::movement::CWalking *>(this), static_cast<int>(oldPos)); /* 0x526060 */
         } else {
-            reinterpret_cast<VoidArgFn>(vtable[0xC4 / 4])(this, oldPos);
+            VirtualRegisterCell(oldPos);
             bits |= 0x88u;
         }
     }
@@ -671,7 +662,7 @@ void CCart::ApplyDirection(uint32_t flags)
         if (index != 0u && static_cast<uint32_t>(static_cast<int>(pos)) == packedA4) {
             ObjectBase *const obj = CObjectList::Instance()[index];
             if (obj != nullptr && (obj->kind == ObjectKind::VehicleAlt || obj->kind == ObjectKind::Vehicle)) {
-                static_cast<CVehicle *>(obj)->VirtualSlot32(static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(base + 8)));
+                static_cast<CVehicle *>(obj)->VirtualSlot32(static_cast<uint32_t>(this->id));
                 objectIdA8 = 0u;
             }
         }
@@ -2076,14 +2067,14 @@ void game::simulation::CCart::Slot40()
     if (nearest != nullptr) {
         void *first = game::simulation::CastEntity(nearest, game::simulation::CastTarget::Settler);
         if (first != nullptr) {
-            void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(first) + 0x64);
+            game::roles::ISettlerRole *inner = static_cast<CSettler *>(first)->role;
             /* the original casts to CDonkeyRole at run time; the classes have no runtime type data, so the role id is compared */
-            auto *const role = static_cast<game::roles::ISettlerRole *>(inner);
+            auto *const role = inner;
             auto *const second = role != nullptr && static_cast<game::roles::SettlerRoleId>(role->VirtualRoleId()) == game::roles::SettlerRoleId::DONKEY
                 ? static_cast<game::roles::settlers::CDonkeyRole *>(role)
                 : nullptr;
             if (second != nullptr) {
-                const uint32_t firstId = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(first) + 8);
+                const uint32_t firstId = static_cast<CSettler *>(first)->id;
                 /* slot 57 (SearchFreeCellSecondRing, ret 8) takes two arguments: 1 and the first object's id. The original pushes
                    this cart's id as a third one, which the callee leaves on the stack; the next call (0x4490A0, ret 8, now
                    AssignWalk) takes it as its second argument, so it is passed there. */

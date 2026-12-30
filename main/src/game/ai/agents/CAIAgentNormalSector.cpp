@@ -17,7 +17,6 @@ namespace game::ai::agents {
 
 namespace {
 const char *const kNormalSectorName = "unknown normal sector";   /* 'unknown normal sector' */
-constexpr int kTailFieldCount = 4;                      /* four dwords after the base, zeroed by the constructor */
 } /* namespace */
 
 /* 0x505F10 (thiscall, no arguments; ret 0; returns this): the base constructor with the name above (the agent's own
@@ -26,9 +25,10 @@ CAIAgentPioneers *CAIAgentNormalSectorConstruct(CAIAgent *self)
 {
     CAIAgentPioneers *agent = ::new (static_cast<void *>(self)) CAIAgentPioneers(kNormalSectorName);
 
-    uint32_t *tail = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(agent) + sizeof(CAIAgent));
-    for (int i = 0; i < kTailFieldCount; ++i)
-        tail[i] = 0;
+    agent->owner = nullptr;
+    agent->cacheX = 0;
+    agent->cacheY = 0;
+    agent->cacheStamp = 0;
     return agent;
 }
 

@@ -6,7 +6,7 @@
 #include "engine/gfxengine/GfxCursor.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxResources.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 
 namespace engine::gfxengine {
 
@@ -34,7 +34,7 @@ void GfxCursor::Load(uint32_t resourceId, GfxSurface *cursorSurface, uint32_t ot
 
     uint32_t pitch = 0;
     uint16_t *row = NULL;
-    uint32_t hr = GfxSurfaceCalls::Lock(surface, &pitch, &row, 1);
+    uint32_t hr = surface->Lock(&pitch, reinterpret_cast<void **>(&row), 1);
     if (hr != 0) {
         ReportError(hr, "LockCursorSurface");
         engine::winapi::gdi32::SelectObject(dc, previous);
@@ -54,7 +54,7 @@ void GfxCursor::Load(uint32_t resourceId, GfxSurface *cursorSurface, uint32_t ot
         }
         row += pitch >> 1;
     }
-    hr = GfxSurfaceCalls::Unlock(surface);
+    hr = surface->Unlock();
     if (hr != 0)
         ReportError(hr, "UnlockCursorSurface");
     engine::winapi::gdi32::SelectObject(dc, previous);
@@ -78,11 +78,7 @@ uint32_t GfxCursor::Blit(GfxSurface *target)
     constexpr uint32_t kBltKeySrc = 0x8000; /* DDBLT_KEYSRC */
     if (visible == 0 || surface == nullptr || target == nullptr)
         return 0;
-    /* the wrapper's Blt is slot 0x14 (slot5To10[0]): thiscall, five stack arguments, callee cleans (ret 0x14) */
-    using BltProc = uint32_t(CC_THISCALL *)(GfxSurface *self, RECT *dst, GfxSurface *src, RECT *srcRect,
-                                            uint32_t flags, void *fx);
-    const BltProc blt = reinterpret_cast<BltProc>(target->vtable->slot5To10[0]);
-    return blt(target, &destination, surface, &source, kBltKeySrc, nullptr);
+    return target->Blit(&destination, surface, &source, kBltKeySrc, nullptr);
 }
 
 void CC_THISCALL S4R_GfxCursor_Load(GfxCursor *self, uint32_t resourceId, GfxSurface *cursorSurface,

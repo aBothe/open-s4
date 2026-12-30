@@ -22,6 +22,7 @@
  *   scaled U/C 2    18C1843F/186F7   top pointer        bottom ptr Yt1 row     yes
  * GUESSES: "bottom pointer" = [ebp+8] after its clamps; "top pointer" = [ebp+0x1C] after its clamps.
  */
+#include "engine/gfxengine/drawobjects/ObjectRecord.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "msvc6.h"
@@ -127,9 +128,9 @@ ObjectDrawSlot3::ModeExit ObjectDrawSlot3::DrawModeRecords(uint32_t info, int32_
                                                           GroupFrame &frame)
 {
     /* the info+0 record; when it is missing, the info+0x58 one (18C173C4 je 18C17B4A, ebx = [ebp-8] = info+0x58) */
-    uint32_t rec1 = Load32At(info);
+    uint32_t rec1 = drawobjects::ObjectRecord::FromWord(info)->stream;
     if (rec1 == 0)
-        rec1 = Load32At(info + 0x58);
+        rec1 = drawobjects::ObjectRecord::FromWord(info)->firstStream;
     if (rec1 == 0)
         return ModeExit::SecondDraw;                                  /* 18C17B4F je 18C1C8AC */
     const uint8_t *rec = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(rec1));
@@ -145,7 +146,7 @@ ObjectDrawSlot3::ModeExit ObjectDrawSlot3::DrawModeRecords(uint32_t info, int32_
     frame.w1 = w1;
     frame.left16 = left16;
     frame.top16 = top16;
-    const uint32_t mode = Load16At(info + 0x5C);                      /* 18C1736F and 0xFFFF (prologue) */
+    const uint32_t mode = static_cast<uint16_t>(drawobjects::ObjectRecord::FromWord(info)->mode);                      /* 18C1736F and 0xFFFF (prologue) */
     int32_t *sizes = ObjectDrawGlobals::Sizes();
 
     if (mode == 0) {

@@ -9,6 +9,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "game/info/SlotValuePair.hpp"
 #include "game/info/CBuildingInfo.hpp"
 
 namespace game::info {
@@ -35,13 +36,33 @@ public:
 
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
-    /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    uint8_t typeLow;  /* +0x08: the low byte of the object's type word */
+    uint8_t race;  /* +0x09: the object's race */
+    uint8_t hasTarget;  /* +0x0A: the role's hasTarget (guess) */
+    uint8_t byte0B;  /* +0x0B */
+    uint8_t working;  /* +0x0C: the object's working flag */
+    uint8_t byte0D;  /* +0x0D */
+    uint8_t unnamed0E;
+    uint8_t countNone;  /* +0x0F: the count of mode 0 */
+    uint8_t countBuilt;  /* +0x10: the count of mode 1 */
+    uint8_t inhabitant;  /* +0x11: the footprint byte +0x1DE */
+    uint8_t unnamed12[0x2];
+    SlotValuePair pairs[16];  /* +0x14: the trade piles; the index is not checked */
 };
 
 static_assert(sizeof(CPortInfo) == CPortInfo::kSize, "CPortInfo is 0x34 bytes");
 static_assert(offsetof(CPortInfo, firstDword) == 0x04, "CPortInfo: +0x04");
-static_assert(offsetof(CPortInfo, reserved) == 0x08, "CPortInfo: rest of the record");
+
+static_assert(offsetof(CPortInfo, typeLow) == 0x08, "CPortInfo::typeLow");
+static_assert(offsetof(CPortInfo, race) == 0x09, "CPortInfo::race");
+static_assert(offsetof(CPortInfo, hasTarget) == 0x0A, "CPortInfo::hasTarget");
+static_assert(offsetof(CPortInfo, byte0B) == 0x0B, "CPortInfo::byte0B");
+static_assert(offsetof(CPortInfo, working) == 0x0C, "CPortInfo::working");
+static_assert(offsetof(CPortInfo, byte0D) == 0x0D, "CPortInfo::byte0D");
+static_assert(offsetof(CPortInfo, countNone) == 0x0F, "CPortInfo::countNone");
+static_assert(offsetof(CPortInfo, countBuilt) == 0x10, "CPortInfo::countBuilt");
+static_assert(offsetof(CPortInfo, inhabitant) == 0x11, "CPortInfo::inhabitant");
+static_assert(offsetof(CPortInfo, pairs) == 0x14, "CPortInfo::pairs");
 
 } /* namespace game::info */
 

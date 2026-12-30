@@ -164,7 +164,7 @@ int CProductionBuildingRole::TypeId()
 void CProductionBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
     unsigned index = 83u * (static_cast<unsigned>(building->Race())) + building->type;
-    typeEntry = BuildingTypeEntry(index);
+    typeEntry = &::game::buildings::BuildingFootprint::At(index);
 }
 
 /* 0x436DC0 (thiscall, one argument: the kind; ret 4): virtual slot 13. Searches the second list only */
@@ -354,12 +354,12 @@ void game::roles::buildings::CProductionBuildingRole::Slot6(game::simulation::Ob
     active = 1;
 
     const int8_t *spiral = game::CellOffsetTable::Steps();
-    const uint8_t *tbl = reinterpret_cast<const uint8_t *>(typeEntry);
-    int32_t count = static_cast<int8_t>(tbl[0x39]);
+    const ::game::buildings::BuildingFootprint *tbl = typeEntry;
+    int32_t count = tbl->tradePileCount;
     game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(obj);
     for (int32_t i = 0; i < count; ++i) {
-        const uint8_t *item = tbl + 16 * i;
-        int8_t kind = static_cast<int8_t>(item[0x3F]);
+        const ::game::buildings::BuildingPileRecord &item = tbl->Pile(i);
+        int8_t kind = static_cast<int8_t>(item.type);
         int32_t x = 0;
         int32_t y = 0;
         if (kind == 0) {
@@ -368,14 +368,14 @@ void game::roles::buildings::CProductionBuildingRole::Slot6(game::simulation::Ob
             y = (point >> 16) + spiral[0];
         } else if (kind == 1) {
             uint32_t rawPos = *reinterpret_cast<const uint32_t *>(&obj->pos);
-            x = static_cast<int8_t>(item[0x3C]) + static_cast<int32_t>(static_cast<uint16_t>(rawPos));
-            y = static_cast<int8_t>(item[0x3D]) + (static_cast<int32_t>(rawPos) >> 16);
+            x = item.xOffset + static_cast<int32_t>(static_cast<uint16_t>(rawPos));
+            y = item.yOffset + (static_cast<int32_t>(rawPos) >> 16);
         } else {
             continue;
         }
         int id = game::simulation::CPileManager::Instance()->Create(
             x, y,
-            static_cast<uint8_t>(static_cast<int8_t>(item[0x3E])),
+            item.good,
             0,
             static_cast<unsigned>(kind),
             0, 0, 0, 0);
@@ -384,7 +384,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot6(game::simulation::Ob
 
         if (kind == 0) {
             InsertOneWord(&byte180, listAEnd, id);
-            uint8_t b = item[0x3E];
+            uint8_t b = item.good;
             InsertOneByte(&byte1A0, listCEnd, &b);
             spiral += 4;
         } else {
@@ -401,37 +401,8 @@ void game::roles::buildings::CProductionBuildingRole::Slot6(game::simulation::Ob
 
 namespace {
 
-/* the message record that slot 22 fills at 0x794AB8 (the info record that 0x4A95A0 resets; the fields after its vtable).
-   The names are guesses from the use. */
-struct ProductionMessageRecord {
-    const void *vtbl;       /* +0x00: the record's vtable, not written here */
-    uint32_t    kind;       /* +0x04: 3 */
-    uint8_t     type;       /* +0x08: the low byte of the object's type word */
-    uint8_t     race;       /* +0x09: the low nibble of the object's playerAndRace */
-    uint8_t     active;     /* +0x0A: the role's byte +0x1D */
-    uint8_t     one;        /* +0x0B: 1 */
-    uint8_t     flagBit;    /* +0x0C: bit 0x1000 of the object's flags, as 0 or 1 */
-    uint8_t     zero;       /* +0x0D: 0 */
-    uint8_t     pad0E;      /* +0x0E: not written by slot 22 */
-    uint8_t     countNone;  /* +0x0F: CountOf(player, type, 0) */
-    uint8_t     countBuilt; /* +0x10: CountOf(player, type, 1) */
-    uint8_t     entryByte;  /* +0x11: the type entry's byte +0x1DE, written when the role's byte +0x1D is set */
-};
-static_assert(offsetof(ProductionMessageRecord, entryByte) == 0x11, "entryByte");
-
-/* one listed object's pair of bytes: the slot 15 value, then the slot 10 value */
-struct ItemPair {
-    uint8_t slot15;
-    uint8_t slot10;
-};
-static_assert(sizeof(ItemPair) == 2, "ItemPair is two bytes");
-
-/* the pairs of list B start at 0x794ACC and the pairs of list A at 0x794AD6 (fixed bases, as the original writes them) */
-const uint32_t kPairsListB = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x14u);
-const uint32_t kPairsListA = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x1Eu);
-
 /* the virtual slots 10 and 15 of each listed object, stored as pairs from the base (slot 10 first, as the original calls) */
-void StoreItemPairs(const uint16_t *begin, const uint16_t *end, ItemPair *pairs)
+void StoreItemPairs(const uint16_t *begin, const uint16_t *end, ::game::info::SlotValuePair *pairs)
 {
     /* the original leaves the loop out when the begin pointer is null */
     if (begin == nullptr)
@@ -454,22 +425,22 @@ void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::O
 {
     game::info::CResourceUpgradeInfo &info = game::info::CResourceUpgradeInfo::Instance();
     info.Reset();
-    ProductionMessageRecord &rec = *reinterpret_cast<ProductionMessageRecord *>(&info);
-    rec.kind = 3;
+    ::game::info::CResourceUpgradeInfo &rec = info;
+    rec.firstDword = 3;
     rec.race = static_cast<uint8_t>(obj->Race());
-    rec.type = static_cast<uint8_t>(obj->type);
-    rec.one = 1;
-    rec.flagBit = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
-    rec.zero = 0;
+    rec.typeLow = static_cast<uint8_t>(obj->type);
+    rec.byte0B = 1;
+    rec.working = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
+    rec.byte0D = 0;
     const int player = static_cast<int>(obj->Player());
     rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
     rec.countBuilt = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    rec.active = hasTarget;
+    rec.hasTarget = hasTarget;
     if (hasTarget != 0)
-        rec.entryByte = static_cast<const uint8_t *>(typeEntry)[0x1DE];
+        rec.inhabitant = typeEntry->inhabitant;
 
-    StoreItemPairs(listB, listBEnd, reinterpret_cast<ItemPair *>(kPairsListB));
-    StoreItemPairs(listA, listAEnd, reinterpret_cast<ItemPair *>(kPairsListA));
+    StoreItemPairs(listB, listBEnd, &info.pairs[0]);
+    StoreItemPairs(listA, listAEnd, &info.pairs[5]);
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(type, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CResourceUpgradeInfo::Instance())));
@@ -496,7 +467,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
         else
             obj->RegisterForLogicUpdate(0x1F);
     } else if (active == 2) {
-        const uint8_t limit = static_cast<const uint8_t *>(typeEntry)[0x1E0];
+        const uint8_t limit = typeEntry->productionDelay;
         if (flag05 > limit) {
             flag05 = 0;
             active = 3;
@@ -511,7 +482,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
             && AllListBSlot10Hold()
             && PickListEntry();
         if (ready) {
-            const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
+            const uint8_t *valueSource = typeEntry->byteList2C0.Bytes();
             game::tasks::CEntityEvent rec(3, 0, 0, static_cast<int>(*valueSource), 0);
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             target->CallPostEvent(&rec);

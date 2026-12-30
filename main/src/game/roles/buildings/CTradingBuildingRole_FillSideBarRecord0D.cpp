@@ -29,14 +29,21 @@ int32_t PlayerCount()
 }
 
 /* the layout the original writes (the record's class is not known: a side bar record of kind 0x0D) */
+#pragma pack(push, 1)
 struct SideBarRecord0D {
     uint32_t head;      /* +0x00: not written by the original */
     uint32_t kind;      /* +0x04: 0x0D */
-    uint32_t word08;    /* +0x08: cleared */
-    uint32_t word0C;    /* +0x0C: cleared */
-    uint8_t  byte10;    /* +0x10: cleared */
+    union {
+        struct {
+            uint32_t word08;    /* +0x08: cleared */
+            uint32_t word0C;    /* +0x0C: cleared */
+            uint8_t  byte10;    /* +0x10: cleared */
+        };
+        uint8_t  fromPlayer[9]; /* +0x08: the same bytes: the flag of player i at index i */
+    };
     uint8_t  bytes11[0x2B];  /* +0x11 .. +0x3B: the owner's flags by index 0..42 */
 };
+#pragma pack(pop)
 
 static_assert(offsetof(SideBarRecord0D, kind) == 0x04, "kind");
 static_assert(offsetof(SideBarRecord0D, word08) == 0x08, "word08");
@@ -63,9 +70,8 @@ void CTradingBuildingRole::FillSideBarRecord0D(game::info::CInfoExchange *info, 
     record->byte10 = 0;
 
     const uint32_t player = owner->Player();
-    uint8_t *const fromPlayer = reinterpret_cast<uint8_t *>(&record->word08);
     for (int32_t i = 1; i <= PlayerCount(); ++i)
-        fromPlayer[i] = static_cast<uint8_t>(game::trade::CInternationalTrader::GetFlag(player, static_cast<uint32_t>(i)));
+        record->fromPlayer[i] = static_cast<uint8_t>(game::trade::CInternationalTrader::GetFlag(player, static_cast<uint32_t>(i)));
 
     for (uint32_t i = 0; i < 0x2B; ++i)
         record->bytes11[i] = static_cast<uint8_t>(S4R_ForwardSlotWord4B17C0(player, reinterpret_cast<uint8_t *>(owner), i));

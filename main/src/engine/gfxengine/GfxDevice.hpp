@@ -9,6 +9,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXDEVICE_HPP
 #define S4R_ENGINE_GFXENGINE_GFXDEVICE_HPP
 
+#include "engine/gfxengine/GfxCursor.hpp"
 #include "engine/ScreenMode.hpp"
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -26,12 +27,16 @@ class TriangleRenderer;
 
 namespace engine::gfxengine {
 
+struct GfxCacheManager;
+
 class GfxDevice {
 public:
     /* the object pointer of the engine (0x18C664F4); NULL when there is no device */
     static GfxDevice *&Current() { return GAME_VAR(GfxDevice *, (GFX_ADDR(S4R_objectRecords) + 0x628)); }
     /* the same dword as Current(), read as an integer (the delta prologue compares it as a number) */
     static int32_t &CurrentWord() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_objectRecords) + 0x628)); }
+    /* the device a register of a transliterated body holds (the draw bodies keep the pointer as a 32-bit word) */
+    static GfxDevice *FromWord(uint32_t word) { return reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(word)); }
     /* 0x18C3B378: a flag of CreateSoftware, cleared on entry (its meaning is not known; the name comes from its use) */
     static uint8_t &CreateFlag() { static uint8_t value = {}; return value; }
 
@@ -65,10 +70,12 @@ public:
     GfxSurface *finalRenderSurface; /* +0x3C wrapper: the final render surface; ShowFrame blits it to the primary */
     GfxSurface *testSurface;        /* +0x40 wrapper (test surface in CreateSoftware, released by the cleanup) */
     GfxSurface *primarySurface;     /* +0x44 primary surface wrapper */
-    uint8_t reserved48[0x108 - 0x48];
+    GfxSurface *landscapeTextures[44];      /* +0x48 the texture wrappers of the landscape */
+    GfxSurface *objectTextures[2];          /* +0xF8 */
+    GfxSurface *objectTexturesSystem[2];    /* +0x100 */
     GfxSurface *minimapSurface;     /* +0x108 minimap surface wrapper */
     GfxSurface *minimapAreaSurface; /* +0x10C minimap area surface wrapper */
-    uint8_t reserved110[0x148 - 0x110];
+    GfxSurface *guiSurfaces[14];    /* +0x110 the GUI surface wrappers; the last (+0x144) is the camera window's */
     GfxSurface *moveCursorSurface;  /* +0x148 move cursor surface wrapper */
     GfxSurface *zoomCursorSurface;  /* +0x14C zoom cursor surface wrapper */
     uint8_t reserved150[0x6F4 - 0x150];
@@ -76,13 +83,16 @@ public:
     uint8_t initFlag6F5;    /* +0x6F5 the same flag, checked by IsSoftwareRenderingAvailable */
     uint8_t resolutionPossible[engine::ScreenMode::kCount]; /* +0x6F6 per display mode 0..4: the mode can be set (filled by the mode enumeration) */
     uint8_t rebuiltSinceLastCheck;        /* +0x6FB set when the device is created or its surfaces are restored; read and cleared by IsGfxEngineRebuilded */
-    uint8_t reserved6FC[0x718 - 0x6FC];
+    GfxCacheManager *pictureManagers[2]; /* +0x6FC 0x9A4 bytes each; they begin with a GfxCacheManager */
+    int32_t hardwareDrawCount;           /* +0x704 counted by the object draw of the hardware path */
+    uint32_t sceneCount;                 /* +0x708 the lock count of the landscape scene */
+    uint8_t reserved70C[0x718 - 0x70C];
     uint8_t renderingStopped;        /* +0x718 rendering is stopped (a lost primary surface, exclusive mode gone); ShowFrame stops */
     uint8_t highTextureQuality;        /* +0x719 GraphicsFlags::HighTextureQuality; the software mode forces it */
     uint8_t pageFlipping;        /* +0x71A a fullscreen primary surface flips pages: not GraphicsFlags::ForceBlit */
     uint8_t reserved71B;
-    uint8_t cursor71C[0x28]; /* +0x71C the cursor object of the surface 0x148 (initialized by 0x18C10340) */
-    uint8_t cursor744[0x28]; /* +0x744 the cursor object of the surface 0x14C (initialized by 0x18C10340) */
+    GfxCursor moveCursor;            /* +0x71C the cursor object of the surface 0x148 (loaded by 0x18C10340) */
+    GfxCursor zoomCursor;            /* +0x744 the cursor object of the surface 0x14C (loaded by 0x18C10340) */
 };
 
 /* hook entries (0x18C01950 and 0x18C0C5C0, thiscall): the entry points of the DLL */
@@ -101,6 +111,11 @@ static_assert(offsetof(GfxDevice, landscapeSurface) == 0x38, "GfxDevice::landsca
 static_assert(offsetof(GfxDevice, finalRenderSurface) == 0x3C, "GfxDevice::finalRenderSurface");
 static_assert(offsetof(GfxDevice, testSurface) == 0x40, "GfxDevice::testSurface");
 static_assert(offsetof(GfxDevice, primarySurface) == 0x44, "GfxDevice::primarySurface");
+static_assert(offsetof(GfxDevice, landscapeTextures) == 0x48, "GfxDevice::landscapeTextures");
+static_assert(offsetof(GfxDevice, guiSurfaces) == 0x110, "GfxDevice::guiSurfaces");
+static_assert(offsetof(GfxDevice, pictureManagers) == 0x6FC, "GfxDevice::pictureManagers");
+static_assert(offsetof(GfxDevice, hardwareDrawCount) == 0x704, "GfxDevice::hardwareDrawCount");
+static_assert(offsetof(GfxDevice, sceneCount) == 0x708, "GfxDevice::sceneCount");
 static_assert(offsetof(GfxDevice, minimapSurface) == 0x108, "GfxDevice::minimapSurface");
 static_assert(offsetof(GfxDevice, minimapAreaSurface) == 0x10C, "GfxDevice::minimapAreaSurface");
 static_assert(offsetof(GfxDevice, moveCursorSurface) == 0x148, "GfxDevice::moveCursorSurface");
@@ -112,8 +127,8 @@ static_assert(offsetof(GfxDevice, rebuiltSinceLastCheck) == 0x6FB, "GfxDevice::r
 static_assert(offsetof(GfxDevice, renderingStopped) == 0x718, "GfxDevice::renderingStopped");
 static_assert(offsetof(GfxDevice, highTextureQuality) == 0x719, "GfxDevice::highTextureQuality");
 static_assert(offsetof(GfxDevice, pageFlipping) == 0x71A, "GfxDevice::pageFlipping");
-static_assert(offsetof(GfxDevice, cursor71C) == 0x71C, "GfxDevice::cursor71C");
-static_assert(offsetof(GfxDevice, cursor744) == 0x744, "GfxDevice::cursor744");
+static_assert(offsetof(GfxDevice, moveCursor) == 0x71C, "GfxDevice::moveCursor");
+static_assert(offsetof(GfxDevice, zoomCursor) == 0x744, "GfxDevice::zoomCursor");
 static_assert(sizeof(GfxDevice) == 0x76C, "GfxDevice size (operator new(0x76C) in the original)");
 
 } /* namespace engine::gfxengine */

@@ -66,7 +66,7 @@ void __attribute__((noinline)) ReadVehicle(OwnerTables &tables, io::stream::Text
     const unsigned owner = vehicle->Player();
     const unsigned kind = vehicle->type;
     const unsigned weight = vehicle->HasFlag(ObjectFlags::UnderConstruction) ? 1u : 2u;
-    ++reinterpret_cast<uint16_t *>(tables.counters1C)[3 * (kind + 6 * owner) + weight];
+    ++tables.counters[3 * (kind + 6 * owner) + weight];
 
     if (vehicle->kind == ObjectKind::Vehicle) {
         const unsigned cell = vehicle->CellIndex();

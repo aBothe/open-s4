@@ -11,12 +11,19 @@ namespace game::ai::sectors {
 
 class CAIKeyedRecordList {
 public:
-    /* the offset of the count dword and the stride of the records (12 bytes); record k starts at kRecordBase + kRecordStride * k */
-    enum : uint32_t {
-        kCount = 0x4,
-        kRecordBase = 0x8,
-        kRecordStride = 0xC
+    struct Record {
+        uint32_t key;    /* +0x00 */
+        uint32_t value;  /* +0x04 */
+        uint32_t third;  /* +0x08 */
     };
+
+    /* record 0 is the unused head; records 1 to count are in use */
+    static constexpr uint32_t kRecordCount = 32;
+
+    uint32_t dword00;                 /* +0x000: the vptr of the object the list is a view of (CAIGoalCache) */
+    int32_t  count;                   /* +0x004 */
+    Record   records[kRecordCount];   /* +0x008 */
+    uint32_t dword188;                /* +0x188: cleared by Reset; the squad lists keep their time here */
 
     /* 0x50B530 (thiscall, one stack argument: the key, ret 4): the 1-based index of the first record whose key is the argument,
        searched from record 1 to the count; 0 when there is none (also when the count is below 1). */
@@ -42,6 +49,10 @@ public:
        0x7FFFFFFF, and the dword at +0x188 becomes 0 (defined in CAIKeyedRecordList_Reset.cpp). */
     void Reset();
 };
+
+static_assert(offsetof(CAIKeyedRecordList, count) == 0x004, "CAIKeyedRecordList layout");
+static_assert(offsetof(CAIKeyedRecordList, records) == 0x008, "CAIKeyedRecordList layout");
+static_assert(offsetof(CAIKeyedRecordList, dword188) == 0x188, "CAIKeyedRecordList layout");
 
 }
 

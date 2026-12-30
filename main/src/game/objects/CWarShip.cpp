@@ -96,8 +96,7 @@ void game::simulation::CWarShip::Dump(io::stream::TextWriter &os)
 {
     reinterpret_cast<game::simulation::CShip *>(this)->Write(os);
     os << ' ' << 1u << ' ' << ' ';
-    const uint8_t *base = reinterpret_cast<const uint8_t *>(this);
-    const uint8_t byteC0 = base[0xC0];
+    const uint8_t byteC0 = mixin.loadFromPile;
     const int32_t dwordB4 = mixin.target;
     const uint32_t dwordB8 = mixin.flags;
     os.PutBoolByte(byteC0) << ' ' << ' ' << dwordB4 << ' ' << ' ' << dwordB8 << ' ';
@@ -125,12 +124,12 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CWarShip_StepAndDraw(game::simulat
 /* 0x46D1B0 (thiscall, one stack argument; ret 4): see CWarShip.hpp. */
 void game::simulation::CWarShip::Slot27(const uint8_t *object)
 {
-    if (object == nullptr || *reinterpret_cast<const uint32_t *>(object + 4) != 0x11u
-        || *reinterpret_cast<const uint32_t *>(object + 8) != 0xDu) {
+    const auto *const entityEvent = reinterpret_cast<const game::tasks::CEntityEvent *>(object);
+    if (entityEvent == nullptr || entityEvent->event != 0x11 || entityEvent->type != 0xD) {
         S4R_CShip_HandleEvent(reinterpret_cast<game::simulation::CShip *>(this), reinterpret_cast<const game::tasks::CEntityEvent *>(object)); /* 0x46A8F0 */
         return;
     }
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + 0x10);
+    const uint32_t packed = static_cast<uint32_t>(entityEvent->data1);
     const uint32_t x = packed & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const uint8_t found = ScanRingCells(x, y);
@@ -148,8 +147,7 @@ void CC_THISCALL S4R_CWarShip_Slot27(game::simulation::CWarShip *self, const uin
 /* 0x46D2C0 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
 void game::simulation::CWarShip::Slot36()
 {
-    uint8_t *counter = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
-    const uint32_t clock = *reinterpret_cast<const uint32_t *>(counter + 0x20);
+    const uint32_t clock = static_cast<uint32_t>(game::states::game::CStateGame::Current()->gameType.tick);
     const bool reached = clock >= readyAtTick;
     const uint8_t slotResult = static_cast<uint8_t>(VirtualHasByte6B());
     const uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);

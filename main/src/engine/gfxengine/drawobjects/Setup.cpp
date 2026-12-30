@@ -3,6 +3,7 @@
  * checks the preconditions, computes the grid metrics, locks the surface of the device (or counts the device's own
  * draw), gives the extra list the area to draw (vtable slot 0) and starts the row loop at the first row.
  */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -28,10 +29,6 @@ namespace engine::gfxengine::drawobjects {
 
 namespace {
 
-/* the device field that has no name yet: the counter at +0x704 */
-constexpr uint32_t kDeviceCounterOffset = 0x704;
-/* vtable offset of the surface lock (slot 7) */
-constexpr uint32_t kVtableOffsetLock = 0x1C;
 /* the message ids of the original (IAT 0x18C31000 texts and the error texts) */
 constexpr const char *kTextNoCells = "GFX ENGINE: Can't render objects without having a world!";
 constexpr const char *kTextCounter = "GFX ENGINE: WARNING: ObjectScene Lockcounter is %d instead of 0";
@@ -47,19 +44,10 @@ void TraceCount(const char *text, uint32_t value) { engine::gfxengine::GfxImport
 /* the original's (x + (x < 0 ? 1 : 0)) / 2 with the sign taken from cdq: (v - sign) >> 1 */
 int32_t HalfOf(int32_t value) { return (value - (value < 0 ? -1 : 0)) >> 1; }
 
-using ThiscallNoArgs = uint32_t(CC_THISCALL *)(void *);
-using ThiscallLock = uint32_t(CC_THISCALL *)(void *, uint32_t *, uint32_t *, uint32_t);
-
-void *VTableEntry(void *object, uint32_t offset)
+/* the surface lock: the out-parameters pushed in the order of the listing (height, width, 1) */
+uint32_t SurfaceLock(GfxSurface *surface, uint32_t *height, uint32_t *width)
 {
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
-    return vtable[offset / sizeof(void *)];
-}
-
-/* the surface lock: thiscall, the out-parameters pushed in the order of the listing (height, width, 1) */
-uint32_t SurfaceLock(void *surface, uint32_t *height, uint32_t *width)
-{
-    return reinterpret_cast<ThiscallLock>(VTableEntry(surface, kVtableOffsetLock))(surface, height, width, 1u);
+    return surface->Lock(height, reinterpret_cast<void **>(width), 1u);
 }
 
 /* fild value; fmul scale; fimul factor; fistp qword: the rounded product in the original's order (no C++ float math) */
@@ -74,11 +62,6 @@ int64_t RoundedProduct(const int32_t &value, const float &scale, const int32_t &
 }
 
 /* the device object at 0x18C664F4 (GfxDevice::Current) and the two fields that have no name yet */
-int32_t *CounterOf(GfxDevice *device)
-{
-    return reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(device) + kDeviceCounterOffset);
-}
-
 } /* namespace */
 
 Status Pieces::Setup(Frame &f)
@@ -143,7 +126,7 @@ Status Pieces::Setup(Frame &f)
     /* the device: either hardware drawing (counted at +0x704) or the surface lock with the surface globals */
     GfxDevice *const device = GfxDevice::Current();
     if (device->initFlag6F5 != 0 && GfxHardwareState::ObjectHardwareActive() != 0) {
-        int32_t *const counter = CounterOf(device);
+        int32_t *const counter = &device->hardwareDrawCount;
         if (*counter != 0) {
             TraceCount(kTextCounter, static_cast<uint32_t>(*counter));
             GfxRuntime::ReportError(0xFFFFFFFFu, kTextDrawFailed);

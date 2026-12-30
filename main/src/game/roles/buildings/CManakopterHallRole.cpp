@@ -78,7 +78,7 @@ void CManakopterHallRole::SetTableEntry(game::simulation::ObjectBase *object)
         return;
     uint32_t kindPart = (uint32_t)(static_cast<unsigned>(object->Race()));
     uint32_t index = kindPart * kBuildingTypeKindStep + object->type;
-    tableEntry = BuildingTypeEntry(index);
+    tableEntry = &::game::buildings::BuildingFootprint::At(index);
 }
 
 /* 0x4314E0 (thiscall, no arguments; ret 0) */

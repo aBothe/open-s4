@@ -3,6 +3,7 @@
  * @brief game::ai::FindNearestKeyedEntry (0x508BB0, cdecl; see NearestKeyedEntry.hpp). The name is a guess.
  */
 
+#include "game/map/TileRecord.hpp"
 #include "game/map/CTilingState.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -19,9 +20,6 @@ namespace {
 /* the list head lookup (thiscall on this object; two stack arguments; ret 8) */
 const auto kListHeadLookupAddr = &S4R_CBuildingLists_FirstObject; /* 0x426020 */
 /* the object table (one pointer per id) */
-/* the 20-byte records at 0x9040FC (table A, the tile id grid of pass 0, is CTiling::TileIdGrid(0)) */
-uint8_t *const kRecordBase = ::game::map::CTilingState::Instance().records + 4; /* 0x9040FC */
-constexpr uint32_t kRecordSize = 20u;
 /* the distance bound: an entry must measure below it */
 constexpr int32_t kDistanceBound = 0x4000;
 
@@ -46,7 +44,7 @@ uint8_t FindNearestKeyedEntry(uint32_t listArgument, uint32_t listSecondArgument
             const int32_t cellY = static_cast<int32_t>(entry->cell) >> 16;
             const uint32_t cell = static_cast<uint32_t>(cellY * width) + (entry->cell & 0xFFFFu);
             const uint16_t word = tableA[cell];
-            const uint32_t recordLow = *reinterpret_cast<const uint32_t *>(kRecordBase + kRecordSize * word) & 0xFFFFu;
+            const uint32_t recordLow = ::game::map::TileRecord::At(word).SectorDword() & 0xFFFFu;
             if (recordLow == key) {
                 const uint32_t anchorLow = entry->anchor & 0xFFFFu;
                 const int32_t dx = static_cast<int32_t>(anchorLow - x);

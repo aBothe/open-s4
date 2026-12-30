@@ -15,6 +15,7 @@
  */
 
 /* CInputProcessor_Selection.cpp - game::CInputProcessor, the selection: 0x4AF230 (RemoveId), 0x4B0240 (ClearIds) */
+#include "game/EventStateMachine.hpp"
 #include "s4.h"
 #include "CInputProcessor.hpp"
 #include "game/BuildSiteMarkers.hpp"
@@ -305,7 +306,7 @@ uint32_t game::CInputProcessor::AddId(int id)
     const uint16_t value = static_cast<uint16_t>(id);
     selectedIds.InsertN(selectedIds.last, 1, &value);
     /* 0x59BB90(0x1E4, 0), thiscall with the object at +8 of this (a boundary: the forwarder is not rebuilt) */
-    S4R_ListForward(*reinterpret_cast<void *const *>(reinterpret_cast<const char *>(this) + 8), 0x1E4u, 0u);
+    S4R_ListForward(stateMachine, 0x1E4u, 0u);
 
     if (obj->HasFlag(ObjectFlags::Selectable))
         obj->AddFlag(ObjectFlags::Selected);

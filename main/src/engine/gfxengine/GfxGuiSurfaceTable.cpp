@@ -6,7 +6,7 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxGuiSurfaceTable.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 
 namespace engine::gfxengine {
 
@@ -29,7 +29,7 @@ bool GfxGuiSurfaceTable::IsOffScreen(int32_t index)
 /* the wrapper's SetColorKey (slot 0x30) with 8 and the key at 0x18C38FC0; the result is not read */
 void GfxGuiSurfaceTable::SetKey(GfxSurface *surface)
 {
-    surface->vtable->SetColorKey(surface, 8, reinterpret_cast<void *>(uintptr_t((GFX_ADDR(S4R_cursorKeys) + 0x18))));
+    surface->SetColorKey(8, reinterpret_cast<void *>(uintptr_t((GFX_ADDR(S4R_cursorKeys) + 0x18))));
 }
 
 bool GfxGuiSurfaceTable::Fail(uint32_t hr)
@@ -46,7 +46,7 @@ bool GfxGuiSurfaceTable::DrawHardware()
     GfxSurface *target = Slot(device, 0);
     if (target == NULL || Visible(0) == 0 || IsOffScreen(0))
         return true;
-    uint32_t hr = GfxSurfaceCalls::Blit(target, &ScreenRect(0), device->finalRenderSurface, &SurfaceRect(0), 0);
+    uint32_t hr = target->Blit(&ScreenRect(0), device->finalRenderSurface, &SurfaceRect(0), 0);
     if (hr != 0)
         return Fail(hr);
 
@@ -59,12 +59,11 @@ bool GfxGuiSurfaceTable::DrawHardware()
     if (IsOffScreen(1))
         return true;    /* kept: reserved71B is not set here, although slot 0 was blitted */
     if (static_cast<uint8_t>(Entry(1).flags) == 0) {
-        hr = GfxSurfaceCalls::Blit(Slot(device, 0), &ScreenRect(1), second, &SurfaceRect(1), 0);
+        hr = Slot(device, 0)->Blit(&ScreenRect(1), second, &SurfaceRect(1), 0);
     } else {
         SetKey(second);
         device = GfxDevice::Current();
-        hr = GfxSurfaceCalls::Blit(Slot(device, 0), &ScreenRect(1), Slot(device, 1), &SurfaceRect(1),
-                                   GfxSurfaceCalls::kBlitKeySource);
+        hr = Slot(device, 0)->Blit(&ScreenRect(1), Slot(device, 1), &SurfaceRect(1), GfxSurface::kBlitKeySource);
     }
     if (hr != 0)
         return Fail(hr);
@@ -81,12 +80,11 @@ bool GfxGuiSurfaceTable::DrawSoftware()
             continue;
         uint32_t hr;
         if (static_cast<uint8_t>(Entry(i).flags) == 0) {
-            hr = GfxSurfaceCalls::Blit(device->finalRenderSurface, &ScreenRect(i), surface, &SurfaceRect(i), 0);
+            hr = device->finalRenderSurface->Blit(&ScreenRect(i), surface, &SurfaceRect(i), 0);
         } else {
             SetKey(surface);
             device = GfxDevice::Current();
-            hr = GfxSurfaceCalls::Blit(device->finalRenderSurface, &ScreenRect(i), Slot(device, i), &SurfaceRect(i),
-                                       GfxSurfaceCalls::kBlitKeySource);
+            hr = device->finalRenderSurface->Blit(&ScreenRect(i), Slot(device, i), &SurfaceRect(i), GfxSurface::kBlitKeySource);
         }
         if (hr != 0)
             return Fail(hr);

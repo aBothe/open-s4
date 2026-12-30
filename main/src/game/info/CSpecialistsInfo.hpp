@@ -7,6 +7,7 @@
 #ifndef S4R_CSPECIALISTSINFO_HPP
 #define S4R_CSPECIALISTSINFO_HPP
 
+#include "game/GuiPercentRow.hpp"
 #include "msvc6.h"
 #include "game/info/CInfoExchange.hpp"
 
@@ -41,12 +42,12 @@ public:
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    game::GuiPercentRow rows[5]; /* +0x08: the rows of dialog 0x2C */
 };
 
 static_assert(sizeof(CSpecialistsInfo) == CSpecialistsInfo::kSize, "CSpecialistsInfo is 0x44 bytes");
+static_assert(offsetof(CSpecialistsInfo, rows) == 0x08, "CSpecialistsInfo::rows");
 static_assert(offsetof(CSpecialistsInfo, firstDword) == 0x04, "CSpecialistsInfo: +0x04");
-static_assert(offsetof(CSpecialistsInfo, reserved) == 0x08, "CSpecialistsInfo: rest of the record");
 
 } /* namespace game::info */
 

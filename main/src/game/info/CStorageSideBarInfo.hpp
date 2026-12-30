@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "game/info/CInfoExchange.hpp"
+#include "game/info/KeyStatePair.hpp"
 
 namespace game::info {
 
@@ -35,13 +36,14 @@ public:
 
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
-    /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    /* +0x08: one (key, state) pair per storage key, filled by CStorageBuildingRole::SendSideBarInfo */
+    KeyStatePair keys[0x2B];
+    uint8_t unnamed5E[2];
 };
 
 static_assert(sizeof(CStorageSideBarInfo) == CStorageSideBarInfo::kSize, "CStorageSideBarInfo is 0x60 bytes");
 static_assert(offsetof(CStorageSideBarInfo, firstDword) == 0x04, "CStorageSideBarInfo: +0x04");
-static_assert(offsetof(CStorageSideBarInfo, reserved) == 0x08, "CStorageSideBarInfo: rest of the record");
+static_assert(offsetof(CStorageSideBarInfo, keys) == 0x08, "CStorageSideBarInfo: +0x08");
 
 } /* namespace game::info */
 

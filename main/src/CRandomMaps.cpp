@@ -7,6 +7,7 @@
 /*
  * CRandomMaps.cpp - the methods of CRandomMaps. The field names are guesses.
  */
+#include "msvc6_string.h"
 #include "s4.h"
 #include "CRandomMaps.hpp"
 #include "io/CMapFile.hpp"
@@ -49,7 +50,7 @@ int64_t SignExtend32(uint32_t x)
 /* The char pointer at +4 of a string-like object (its +8 dword is the length). */
 const char *StringPointerAt4(const void *s)
 {
-    return *reinterpret_cast<const char *const *>(reinterpret_cast<const uint8_t *>(s) + 4);
+    return static_cast<const msvc6::MsvcString *>(s)->ptr;
 }
 
 /* Test aid for the map generator (it replaces MapGenerator.dll): with S4REBUILD_TRACEMAPGEN set, logs an FNV-1a hash of a block the generator
@@ -189,7 +190,7 @@ uint32_t CRandomMaps::ForwardToSlot5(void *a, const void *s)
  * called with (pointer, b) and its result is returned. */
 uint32_t CRandomMaps::Slot8(const void *s, uint32_t b)
 {
-    const uint32_t length = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(s) + 8);
+    const uint32_t length = static_cast<const msvc6::MsvcString *>(s)->len;
     const char *p = nullptr;
     if (length != 0) {
         p = StringPointerAt4(s);

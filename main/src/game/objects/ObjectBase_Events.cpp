@@ -29,7 +29,6 @@ using game::tasks::CEntityEvent;
 
 namespace game::simulation {
 
-#define EVENT_VECTOR_OFFSET    0x34                  /* the vector of MovingEntity, CBuilding and CPile (not part of ObjectBase) */
 #define ENTITY_SLOT_HANDLE_EVENT 27                  /* the virtual slot that takes an event (the entity's default is a no-op, 0x40D740) */
 
 /* 0x454700 (thiscall on this, one argument: the object index; ret 4; not virtual). The object of the index (no null check, as
@@ -47,13 +46,20 @@ uint32_t ObjectBase::GiveOwnIdTo(uint32_t objectIndex)
     return 0;
 }
 
+/* the event vector (+0x34) as MovingEntity and IAnimatedEntity both hold it: ObjectBase itself ends at +0x24 */
+struct EventHolder {
+    uint8_t unnamed00[0x34];
+    msvc6::Vector<CEntityEvent> events;
+};
+static_assert(offsetof(EventHolder, events) == 0x34, "events");
+
 /* 0x470CD0: while an event is waiting, the first one is copied and taken off (the others move up), bit 31 of field14 is
    cleared, the trace line is written and the entity's slot 27 gets the copy. Returns true when the last event's handler left
    bit 31 clear; false when there was no event. */
 bool ObjectBase::ConvertEventIntoGoal()
 {
     ObjectBase *entity = this;
-    msvc6::Vector<CEntityEvent> &events = *reinterpret_cast<msvc6::Vector<CEntityEvent> *>(reinterpret_cast<uint8_t *>(this) + EVENT_VECTOR_OFFSET);
+    msvc6::Vector<CEntityEvent> &events = reinterpret_cast<EventHolder *>(this)->events;
     bool done = false;
     while (events.Size() != 0) {
         CEntityEvent event;

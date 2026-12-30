@@ -2,6 +2,7 @@
  * another target: mov eax,[esp+8]; mov edx,[esp+0xC]; mov ecx,[esp+4]; push eax; eax = table[edx]; push ecx;
  * ecx = [eax+0x58]; call target (thiscall, ret 8); ret. So the target gets this = the sub-object, then a, then b, and the
  * forwarder returns the target's eax. */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/objects/ObjectSubobjectForward.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -19,10 +20,9 @@ using ForwardFn = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t);
 
 uint32_t ForwardToSubobject(ForwardFn target, uint32_t a, uint32_t b, uint32_t id)
 {
-    const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[id]));
-    const uint32_t sub = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(object) + 0x58u);
-    return target(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(sub)), a, b);
+    /* the targets are the building roles: the object is a building, its sub-object the role (+0x58) */
+    auto *const building = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
+    return target(building->role, a, b);
 }
 
 } /* namespace */

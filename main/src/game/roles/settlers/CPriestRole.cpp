@@ -82,13 +82,6 @@ namespace settlers {
 
 namespace {
 
-/* the byte or word at an offset of a settler (the offsets past ObjectBase's size, ObjectBase is 0x24 bytes) */
-template <typename T>
-T &At(void *p, int offset)
-{
-    return *reinterpret_cast<T *>(static_cast<char *>(p) + offset);
-}
-
 /* the manager's slot 7 with the settler id (0x62C8DC) */
 void NotifyManagerSlot7(int id)
 {
@@ -291,7 +284,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
     ai->CallEvent(1u, player, spell, static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x)));
 
     game::script::CGameScriptManager *script = game::script::CGameScriptManager::OfGameRun();
-    if (script != nullptr && *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(script) + 0x5F4) > 0)
+    if (script != nullptr && script->handlers[0x16].count > 0)
         script->FireEvent(0x16, player, spell, x, y);
     return 1;
 }
@@ -595,7 +588,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
     case PRIEST_EVENT_OBJECT: {
         /* 0x4525CC: the goal of an object; when the object refuses, the settler gets the goal of its word 0C */
         const game::RaceKind kind = settler->Race();
-        uint8_t *entry = GoalTable::Entry(kind, settler->type);
+        game::roles::SettlerTypeEntry *entry = GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         int result = static_cast<int>(static_cast<game::simulation::CVehicle *>(target)->VirtualSlot35(1u, settler->id));
         bool ok = result != 0 && target->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);

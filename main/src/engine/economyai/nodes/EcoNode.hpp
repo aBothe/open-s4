@@ -21,9 +21,11 @@ struct EcoNode {
     int32_t kind;                  /* +0x10 EcoNodeKind */
     int32_t stateFlag;             /* +0x14 */
     int32_t field18;               /* +0x18: returned by EcoNodeRegistry::FindField18ByKeyAndId (meaning not known) */
-    uint8_t unknown1C[4];          /* +0x1C */
+    int32_t value1C;               /* +0x1C: the sixth argument of AddNumberedNode (meaning not known) */
     int32_t linkedId;              /* +0x20 id of the node this one links to */
-    uint8_t unknown24[8];          /* +0x24 */
+    uint8_t unknown24[4];          /* +0x24 */
+    uint8_t flag28;                /* +0x28: the fifth argument of AddNumberedNode; ScoreNode reads it signed */
+    uint8_t unknown29[3];          /* +0x29 */
     int32_t field2C;               /* +0x2C */
     int32_t field30;               /* +0x30 */
     int32_t field34;               /* +0x34 */
@@ -46,6 +48,8 @@ struct EcoNode {
     int32_t field6C;               /* +0x6C */
 };
 
+static_assert(offsetof(EcoNode, value1C) == 0x1C, "EcoNode::value1C");
+static_assert(offsetof(EcoNode, flag28) == 0x28, "EcoNode::flag28");
 static_assert(offsetof(EcoNode, next) == 0x04, "EcoNode::next");
 static_assert(offsetof(EcoNode, index) == 0x08, "EcoNode::index");
 static_assert(offsetof(EcoNode, id) == 0x0C, "EcoNode::id");

@@ -11,10 +11,9 @@ namespace engine::gfxengine {
 bool RenderConfigurationCheck::Run(engine::SGfxRenderConfiguration *cfg)
 {
     /* the three flags are read as bytes, as the original does */
-    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(cfg);
-    const uint8_t &fullscreen = bytes[1];
-    const uint8_t &guiMode = bytes[2];
-    const uint8_t &isNT4 = bytes[3];
+    const uint8_t &fullscreen = reinterpret_cast<const uint8_t &>(cfg->fullscreen);
+    const uint8_t &guiMode = reinterpret_cast<const uint8_t &>(cfg->guiMode);
+    const uint8_t &isNT4 = reinterpret_cast<const uint8_t &>(cfg->isNT4);
 
     if (isNT4 != 0)
         cfg->Set(GraphicsFlags::LandscapeHardware, false);
@@ -79,8 +78,7 @@ bool RenderConfigurationCheck::CheckRenderConfiguration(engine::IGfxEngine *self
         return false;
 
     /* the resolution is possible, or the window is not fullscreen */
-    const uint8_t *configBytes = reinterpret_cast<const uint8_t *>(&RenderConfig());
-    return GfxDevice::Current()->resolutionPossible[mode] != 0 || configBytes[1] == 0;
+    return GfxDevice::Current()->resolutionPossible[mode] != 0 || reinterpret_cast<const uint8_t &>(RenderConfig().fullscreen) == 0;
 }
 
 /* the hook of 0x18C0FE60: the engine and the configuration are pushed by the caller (stdcall, ret 0x2C) */

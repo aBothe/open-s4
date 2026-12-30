@@ -8,6 +8,7 @@
 #ifndef S4R_CGATHERBUILDINGROLE_HPP
 #define S4R_CGATHERBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "io/stream/TextReader.hpp"
@@ -116,7 +117,7 @@ public:
     void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
 
     /* the fields after the base (0x178 bytes) */
-    void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */
+    ::game::buildings::BuildingFootprint *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */
     uint16_t foundId;       /* +0x17C: the id of the object the gather found (slot 6 stores it, slot 14 returns it, the dump writes it) */
     char     pad17E[0x180 - 0x17E];
 };

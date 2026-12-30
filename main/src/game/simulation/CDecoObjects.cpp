@@ -52,17 +52,11 @@ void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id)
     S4R_NO_TAIL_JUMP();
 }
 
-namespace {
-/* the count of dwords that 0x40E100 zeroes (rep stosd with ecx = 0x2583) */
-constexpr unsigned kClearedCellDwords = 0x2583;
-}
-
 /* 0x40E100 (thiscall, no arguments; ret 0): the cell arrays from +0x20 are zeroed */
 void game::simulation::CDecoObjects::ClearCells()
 {
-    uint32_t *cells = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20);
-    for (unsigned i = 0; i < kClearedCellDwords; ++i)
-        cells[i] = 0;
+    for (uint32_t &dword : cellArea.dwords)
+        dword = 0;
 }
 
 /* 0x4100E0 (thiscall on the deco manager, no arguments; ret 0): the ObjectInfo.xml loader, LoadObjectInfo (CDecoObjects_LoadObjectInfo.cpp) */
@@ -165,8 +159,7 @@ int32_t CC_THISCALL S4R_CDecoObjects_SetCellMarks(game::simulation::CDecoObjects
    the flag is its byte 0, endA its byte 3 and endB its byte 4, each stored to its pointer (endA and endB as dwords). */
 void game::simulation::CDecoObjects::ReadKindRecord(uint32_t kind, uint8_t *flag, uint32_t *endA, uint32_t *endB)
 {
-    const KindRecord *table = reinterpret_cast<const KindRecord *>(reinterpret_cast<const uint8_t *>(this) + 0x962C);
-    const KindRecord &rec = table[kind];
+    const KindRecord &rec = kindRecords[kind];
     *flag = rec.flag;
     *endA = rec.endA;
     *endB = rec.endB;

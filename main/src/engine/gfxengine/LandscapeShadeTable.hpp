@@ -8,20 +8,16 @@
 #define S4R_ENGINE_GFXENGINE_LANDSCAPESHADETABLE_HPP
 
 #include <stdint.h>
-#include "engine/gfxengine/LandscapeColourRamps.hpp"
 
 namespace engine::gfxengine {
+
+struct LandscapeColourRamps;
 
 class LandscapeShadeTable {
 public:
     struct Entry {
         uint32_t diffuse, specular;
     };
-
-    static constexpr uint32_t kOffsetFromRamps = 0x1844;
-
-    static LandscapeShadeTable &Behind(LandscapeColourRamps &ramps)
-    { return *reinterpret_cast<LandscapeShadeTable *>(reinterpret_cast<uint8_t *>(&ramps) + kOffsetFromRamps); }
 
     /* the loop 0x18C2B79A - 0x18C2BA45; the ramps must be filled */
     void Construct(const LandscapeColourRamps &ramps);

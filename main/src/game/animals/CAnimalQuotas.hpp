@@ -58,7 +58,9 @@ public:
     int      limit3;         /* +0x20 */
     int      count3;         /* +0x24 */
     int      overflow3;      /* +0x28 */
-    uint8_t  rest2C[0x38 - 0x2C]; /* +0x2C: not rebuilt yet */
+    int      limit4;         /* +0x2C: the fourth quota, not set by the initialiser */
+    int      count4;         /* +0x30 */
+    int      overflow4;      /* +0x34 */
 };
 
 static_assert(sizeof(CAnimalQuotas) == 0x38, "quota object size");
@@ -66,6 +68,7 @@ static_assert(offsetof(CAnimalQuotas, random) == 0x00, "random");
 static_assert(offsetof(CAnimalQuotas, limit1) == 0x08, "limit1");
 static_assert(offsetof(CAnimalQuotas, limit2) == 0x14, "limit2");
 static_assert(offsetof(CAnimalQuotas, limit3) == 0x20, "limit3");
+static_assert(offsetof(CAnimalQuotas, limit4) == 0x2C, "limit4");
 
 }
 }

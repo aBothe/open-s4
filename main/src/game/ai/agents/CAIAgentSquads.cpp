@@ -69,24 +69,6 @@ using game::ai::agents::SAISquadTableEntry;
 
 #define AI_SQUADS_NAME           ("squad management")   /* 'squad management' */
 
-/* the game's globals of the squad tick and its tables */
-#define AI_SQUADS_RECORD_STRIDE  0x17C
-#define AI_SQUADS_MEMBER_STRIDE  0x58
-
-
-/* a field of an object at a byte offset (for the objects that have no type here) */
-template <typename T>
-static T &SquadsField(void *base, uint32_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
-
-/* the player's record word at +off (the 0x58-byte kind records at AIKindRecordDword indexed by the player; AIConstants.hpp) */
-static int32_t PlayerRecordWord(uint32_t player, uint32_t off)
-{
-    return AIKindRecordDword(player, off);
-}
-
 namespace game::ai::agents {
 /* 0x506DD0 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable next; the owner starts at zero. */
@@ -205,7 +187,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
     (void)now;
     (void)budget;
     game::ai::sectors::CAINormalSectorAI *owner = this->owner;
-    uint8_t *playerObj = owner->player;
+    const players::CAIPlayerAI *playerObj = owner->player;
     uint32_t p = owner->PlayerIndex();
 
     SAISquadList *listA = &owner->SquadList(0);
@@ -221,8 +203,8 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
     for (uint32_t i = 1; i <= nA; ++i) {
         uint32_t id = listA->entry[i].id;
         int32_t third = static_cast<int32_t>(listA->entry[i].third);
-        void *obj = game::ai::entities::CAIEntityInfoTower::AttachToId(id);
-        int32_t cnt = SquadsField<int32_t>(obj, 0x10);
+        game::ai::entities::CAIEntityInfoTower *obj = game::ai::entities::CAIEntityInfoTower::AttachToId(id);
+        int32_t cnt = static_cast<int32_t>(obj->field10);
         if (cnt > 0 || third > 0)
             table.Add(id, 0x80000000u, static_cast<uint32_t>(third), static_cast<uint32_t>(cnt));
     }
@@ -341,7 +323,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
 
     /* the second node pass: a divisor from the owner's counts (nCand or nUnder), the nodes of type 5 below a limit get
        their target (0x510E90) and order 2 (the id of the table object of the node, 0 when none) */
-    uint32_t b6c = static_cast<uint32_t>(owner->valueB6C);
+    uint32_t b6c = static_cast<uint32_t>(owner->evalDefence.value);
     bool sPos = S > 0;
     bool cond = sPos && static_cast<int32_t>(b6c) >= 2 && deficit == 0;
     int32_t divisor = cond ? nCand : nUnder;
@@ -464,8 +446,8 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
     int32_t T = sumK5 + sumK4 + X + Y;
     int32_t v = 0;
     if (T > 0) {
-        v = static_cast<int32_t>(static_cast<double>(PlayerRecordWord(p, 0x08)) *
-                                 static_cast<double>(PlayerRecordWord(p, 0x04)) / static_cast<double>(T));
+        v = static_cast<int32_t>(static_cast<double>(static_cast<int32_t>(game::ai::CAIEvaluationTable::Instance().entries[p].values[16])) *
+                                 static_cast<double>(static_cast<int32_t>(game::ai::CAIEvaluationTable::Instance().entries[p].values[15])) / static_cast<double>(T));
     }
     S4R_CAIAgentAttack_SetCounters(&owner->AttackAgent(),
                                    static_cast<uint32_t>(T), static_cast<uint32_t>(v));
@@ -503,8 +485,8 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
 
     /* the player's record: when its count is not 1, nUnder is drawn (1 to 4) if the sum of the keys is below the eighth
        of X + Y and Y is above 10 */
-    uint32_t recAddr = reinterpret_cast<uintptr_t>(&game::ai::CAIPlayerSlotTable::Instance()) + AI_SQUADS_RECORD_STRIDE * p;
-    int32_t recCount = *reinterpret_cast<int32_t *>(recAddr);
+    const game::ai::CAIPlayerSlotTable::Slot &playerSlot = game::ai::CAIPlayerSlotTable::Instance().slots[p];
+    int32_t recCount = static_cast<int32_t>(playerSlot.kind);
     if (recCount != 1 && Y > 10) {
         int32_t t8 = (X + Y) / 8;
         if (sumK4 < t8) {
@@ -533,22 +515,21 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
         gate = false;
 
     if (gate) {
-        void *q = *reinterpret_cast<void **>(recAddr + 8);
-        int32_t q14 = SquadsField<int32_t>(q, 0x14);
+        const game::ai::CAIPlayerSettings &q = AIPlayerSettings(p);
+        int32_t q14 = q.soldierLimitAbsolute;
         if (q14 > 0 && T > q14) {
-            int32_t q18 = SquadsField<int32_t>(q, 0x18);
+            int32_t q18 = q.soldierLimitRelative;
             bool reset = false;
             if (q18 <= 0) {
                 reset = true;
             } else {
                 /* the team's members (zero-terminated), the sum of the member records' two fields, times q18 / 100 */
                 uint32_t team = static_cast<uint32_t>(game::CPlayerManager::Team(p));
-                const uint32_t *members = reinterpret_cast<const uint32_t *>(::game::PlayerTeams::State().otherTeamPlayers[0] + 8 * team);
+                const uint32_t *members = reinterpret_cast<const uint32_t *>(::game::PlayerTeams::State().otherTeamPlayers[team]);
                 uint32_t acc = 0;
                 for (uint32_t k = 0; members[k] != 0; ++k) {
-                    uint32_t mrec = reinterpret_cast<uintptr_t>(&game::ai::CAIEvaluationTable::Instance()) + AI_SQUADS_MEMBER_STRIDE * members[k];
-                    acc += SquadsField<uint32_t>(reinterpret_cast<void *>(mrec), 0x34) +
-                           SquadsField<uint32_t>(reinterpret_cast<void *>(mrec), 0x10);
+                    const game::ai::CAIEvaluationTable::Entry &mrec = game::ai::CAIEvaluationTable::Instance().entries[members[k]];
+                    acc += mrec.values[13] + mrec.values[4];
                 }
                 int32_t prod = static_cast<int32_t>(static_cast<uint32_t>(q18) * acc);
                 int32_t res = prod / 100;
@@ -564,8 +545,8 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
     }
 
     /* the owner's count nUnder (when the player's flag is clear), and the deficit takes nUnder */
-    if (SquadsField<int32_t>(playerObj, 0x10) == 0) {
-        owner->valueCAC = nUnder;
+    if (playerObj->race == 0) {
+        owner->recruitment.field28 = static_cast<uint32_t>(nUnder);
         if (nUnder > 0) {
             deficit += nUnder;
             nUnder = 0;

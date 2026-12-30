@@ -14,6 +14,7 @@
 #ifndef S4R_CWORKUPBUILDINGROLE_HPP
 #define S4R_CWORKUPBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -143,7 +144,7 @@ public:
     bool AllIdsAmountAboveByte46(game::simulation::ObjectBase *unused);
 
     /* the fields after IBuildingRole (0x178 bytes), offsets of the original; the object's layout past the names is not known */
-    void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
+    ::game::buildings::BuildingFootprint *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
     uint8_t  byte17C;         /* +0x17C: cleared by the setup (slot 6), printed by the debug dump */
     uint16_t fallbackObjectId;         /* +0x17E: printed by the debug dump */
     uint8_t   idsAllocator;   /* +0x180: the allocator byte of the id vector (the vector's object starts here); never read */

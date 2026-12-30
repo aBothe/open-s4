@@ -24,23 +24,23 @@ int GoalTable::Lookup(GoalTable *self, game::RaceKind kind, unsigned word)
 }
 
 /* the entry of a settler kind and its word at +0x0C: 70 entries per kind, 44 bytes each */
-uint8_t *GoalTable::Entry(game::RaceKind kind, unsigned settlerType)
+SettlerTypeEntry *GoalTable::Entry(game::RaceKind kind, unsigned settlerType)
 {
-    return reinterpret_cast<uint8_t *>(&SettlerTypeEntry::At(settlerType + ROLE_GOAL_ENTRIES_KIND * static_cast<unsigned>(kind)));
+    return &SettlerTypeEntry::At(settlerType + ROLE_GOAL_ENTRIES_KIND * static_cast<unsigned>(kind));
 }
 
-uint16_t GoalTable::Word(uint8_t *entry, int offset)
+uint16_t GoalTable::Word(const SettlerTypeEntry *entry, int offset)
 {
-    return *(uint16_t *)(*(uint8_t **)(entry + ROLE_GOAL_PTR_OFFSET) + offset);
+    return entry->WordTable()[offset / 2];
 }
 
 /* 0x44B460 (stdcall, object and index; ret 8; ecx not read): the object id word on the cell at the record's offset, see the header */
 uint16_t GoalTable::OffsetObjectId(game::simulation::ObjectBase *obj, unsigned index)
 {
-    uint8_t *entry = Entry(obj->Race(), obj->type);
-    const uint8_t *records = *reinterpret_cast<const uint8_t *const *>(entry + 0x0C);
-    const int8_t dx = static_cast<int8_t>(records[8 * index + 5]);
-    const int8_t dy = static_cast<int8_t>(records[8 * index + 6]);
+    const SettlerTypeEntry *entry = Entry(obj->Race(), obj->type);
+    const SettlerSearchEntry *records = entry->Record();
+    const int8_t dx = records[index].offsetX;
+    const int8_t dy = records[index].offsetY;
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
     const int x = static_cast<int>(pos & 0xFFFFu);
     const int y = static_cast<int>(static_cast<int32_t>(pos) >> 16);
@@ -66,7 +66,7 @@ void GoalTable::SendOwnGoal(game::simulation::ObjectBase *settler)
 void GoalTable::SendIndexed(game::simulation::ObjectBase *settler, unsigned index)
 {
     const game::RaceKind kind = settler->Race();
-    uint8_t *entry = Entry(kind, settler->type);
+    SettlerTypeEntry *entry = Entry(kind, settler->type);
     Send(settler, kind, Word(entry, static_cast<int>(index * 2)));
 }
 

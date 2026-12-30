@@ -35,13 +35,42 @@ public:
 
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
-    /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    /* one goods row of dialog 0x29 */
+    struct Goods {
+        int32_t kind;
+        int32_t current;
+        int32_t maximum;
+    };
+    static_assert(sizeof(Goods) == 0x0C, "CVehicleLoadInfo::Goods");
+
+    union {
+        struct {
+            uint32_t snapshotField50;  /* +0x08 */
+            uint32_t snapshotFirst54;  /* +0x0C */
+            uint8_t unnamed10[0x4];
+            uint32_t snapshotField5C;  /* +0x14 */
+            uint32_t snapshotSecond60;  /* +0x18 */
+            uint8_t unnamed1C[0xE8];
+        };
+        struct {
+            Goods goods[20];  /* +0x08: the rows of dialog 0x29 */
+            uint8_t unnamedF8[3];
+            uint8_t planFlag; /* +0xFB */
+            uint32_t planCounters; /* +0xFC: written by CCart::Slot37 (the name is a guess) */
+            uint32_t planLimitSum; /* +0x100: written by CCart::Slot37 (the name is a guess) */
+        };
+    };
 };
 
 static_assert(sizeof(CVehicleLoadInfo) == CVehicleLoadInfo::kSize, "CVehicleLoadInfo is 0x104 bytes");
+static_assert(offsetof(CVehicleLoadInfo, goods) == 0x08, "CVehicleLoadInfo::goods");
+static_assert(offsetof(CVehicleLoadInfo, planFlag) == 0xFB, "CVehicleLoadInfo::planFlag");
 static_assert(offsetof(CVehicleLoadInfo, firstDword) == 0x04, "CVehicleLoadInfo: +0x04");
-static_assert(offsetof(CVehicleLoadInfo, reserved) == 0x08, "CVehicleLoadInfo: rest of the record");
+
+static_assert(offsetof(CVehicleLoadInfo, snapshotField50) == 0x08, "CVehicleLoadInfo::snapshotField50");
+static_assert(offsetof(CVehicleLoadInfo, snapshotFirst54) == 0x0C, "CVehicleLoadInfo::snapshotFirst54");
+static_assert(offsetof(CVehicleLoadInfo, snapshotField5C) == 0x14, "CVehicleLoadInfo::snapshotField5C");
+static_assert(offsetof(CVehicleLoadInfo, snapshotSecond60) == 0x18, "CVehicleLoadInfo::snapshotSecond60");
 
 } /* namespace game::info */
 

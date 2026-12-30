@@ -260,3 +260,27 @@
 594050
 5A1C90
 5A1E80
+
+# Unreachable in the rebuild (2026-12-30): only the replaced XML parser, the original's exit-time destructors or nothing
+# called these, so their ports were removed.
+50D6A0  # CountedPointerArray_ReleaseEachAndClear
+513F00  # CountedPointerArray_ReleaseEachAndClear
+5A1A50  # COwnedObjectList_CallElementsSlot5
+403B10  # CFile_Slot5
+590300  # COwnedObjectList_FindValue
+590050  # COwnedObjectList_EraseAt
+590090  # COwnedObjectList_Remove
+5901F0  # COwnedObjectList_FindVirtual
+590340  # COwnedObjectList_FindVirtualCopy
+590290  # COwnedObjectList_FindNamed
+5903E0  # COwnedObjectList_FindNamedCopy
+58F720  # COwnedObjectList_DeletingDestructor
+410590  # IsKnownTypeToken_410590
+423870  # ResolveTypeToken_423870
+4238B0  # ResolveTypeToken_4238B0
+58F6E0  # COwnedObjectList_Construct
+58F740  # COwnedObjectList_DestroyBody
+58F860  # COwnedObjectList_PushResultsTo
+50CCB0  # CallSlot8OnListed_50CCB0
+413A30  # StoreRecordAndCallSlot32
+42E640  # DecrementCounterAfterSlot16

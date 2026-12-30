@@ -121,7 +121,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
     switch (event) {
     case GUI_EVENT_OPEN:
         engine::IGuiEngine::Current()->SelectControl(DLG_EXTRAS, 0x3A0, true);
-        CStateGame::ExtrasEconomyGame() = *(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3;
+        CStateGame::ExtrasEconomyGame() = ::game::CGameType::Current()->modeIndex == 3;
         /* the mission goals button: only with a briefing text, or in an economy game */
         if (!(::game::states::campaigns::CStateBriefing::SubtitleText() != engine::IGuiEngine::EmptyText()) && !CStateGame::ExtrasEconomyGame())
             engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, false);
@@ -232,18 +232,18 @@ void CStateGame::OnGameEnd()
         CEndStatistic::Instance().Store(copy);
     }
     if (!CGameType::Current()->IsType4())
-        CGameStateHandler::PushState(*(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3 ? STATE_ECO_STATISTIC : &::game::states::menus::CStateEndStatistic::Create, 0);
+        CGameStateHandler::PushState(::game::CGameType::Current()->modeIndex == 3 ? STATE_ECO_STATISTIC : &::game::states::menus::CStateEndStatistic::Create, 0);
 
     CEvn_Logic ended(CMD_GAME_ENDED, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
     ::game::net::CNetGame::Current()->Send(&ended);
     EndRequested() = 0;
-    char *net = (char *)::game::net::CNetGame::Current();
-    (*reinterpret_cast<::game::net::CGameHost **>(net + 8))->FlushEventQueue();
-    net[6] = 0;
+    ::game::net::CNetGame *net = ::game::net::CNetGame::Current();
+    net->host->FlushEventQueue();
+    net->tickReady = 0;
 
     bool won = ResultTeam() == ::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
     int  menu;
-    if (((CGameType *)Session20())->IsType4()) {
+    if (gameType.IsType4()) {
         menu = 3;
     } else if (::game::CGameSettings::Current()->m_gameMode != 3) { /* not a campaign game */
         menu = 0;
@@ -449,17 +449,17 @@ bool CStateGame::Run()
         if (!NoTicks()) {
             /* the game ticks: one, or up to MAX_CATCH_UP while catching up */
             int   ticks = 0;
-            char *net   = (char *)::game::net::CNetGame::Current();
-            *(unsigned *)(reinterpret_cast<char *>(::game::states::game::CStateGame::Current()) + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
+            ::game::net::CNetGame *net = ::game::net::CNetGame::Current();
+            ::game::states::game::CStateGame::Current()->Clock24() = net->host->Tick();
             if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                 return false;
             for (;;) {
                 ::game::net::CNetGame::Current()->Pump();
-                net = (char *)::game::net::CNetGame::Current();
-                if (((CGameHost *)*(void **)(net + 8))->TickReady(false)) {
-                    net    = (char *)::game::net::CNetGame::Current();
-                    net[6] = ((CGameHost *)*(void **)(net + 8))->TickReady(true);
-                    unsigned tick = static_cast<unsigned>(S4R_CGameHost_Tick2(reinterpret_cast<::game::net::CGameHost *>(*(void **)((char *)::game::net::CNetGame::Current() + 8))));
+                net = ::game::net::CNetGame::Current();
+                if (net->host->TickReady(false)) {
+                    net            = ::game::net::CNetGame::Current();
+                    net->tickReady = net->host->TickReady(true);
+                    unsigned tick = static_cast<unsigned>(S4R_CGameHost_Tick2(::game::net::CNetGame::Current()->host));
                     ::game::CGameClock::Instance().SetTickValue(tick);
                     CStateGame::CurrentTick() = tick;
                     if (EndRequested()) {
@@ -490,9 +490,9 @@ bool CStateGame::Run()
                         }
                     }
                     S4R_GameRun_Run();
-                    net = (char *)::game::net::CNetGame::Current();
-                    (*reinterpret_cast<::game::net::CGameHost **>(net + 8))->FlushEventQueue();
-                    net[6] = 0;
+                    net = ::game::net::CNetGame::Current();
+                    net->host->FlushEventQueue();
+                    net->tickReady = 0;
                     ticks++;
                     ticksRun++;
                 }
@@ -508,8 +508,8 @@ bool CStateGame::Run()
                     caughtUp        = true;
                     break;
                 }
-                net = (char *)::game::net::CNetGame::Current();
-                *(unsigned *)(reinterpret_cast<char *>(::game::states::game::CStateGame::Current()) + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
+                net = ::game::net::CNetGame::Current();
+                ::game::states::game::CStateGame::Current()->Clock24() = net->host->Tick();
                 if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                     return false;
             }

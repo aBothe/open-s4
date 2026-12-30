@@ -95,7 +95,7 @@ constexpr int TIP_FE_B = 22;  /* control 0xFE, second set of the tooltips */
 /* the state of the bar (0xA17B6C; written by the init and msg 3, read by msg 3 and the command event) */
 int32_t &BarState() { return ::game::InGameDialogState::Instance().vehicleBarState; }
 /* the kind byte of the vehicle that selects the bar's controls (0x7945C8; the name is a guess from its use in InitDialog) */
-uint8_t &VehicleKindByte() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddVehicleBarInfo::Instance()) + 0x8u)); }
+uint8_t &VehicleKindByte() { return ::game::info::CAddVehicleBarInfo::Instance().entries[0].kind; }
 /* the mode byte of the bar (0xA17B70; 0 or 1, set by the init) */
 
 engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }

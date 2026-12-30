@@ -132,7 +132,7 @@ int JudgeRatio(const int32_t *sum, int32_t samples, int32_t limit)
 CGameHost *CGameHost::Construct(bool async)
 {
     ::new (this) CGameHost(KeepFields{});
-    handlerTable = static_cast<uint8_t *>(game_new(0x7D0));
+    handlerTable = static_cast<const void **>(game_new(0x7D0));
     deliverAsync = async;
     isHost       = 0;
     b09          = 0;
@@ -174,7 +174,7 @@ CGameHost *CGameHost::Construct(bool async)
     InstallHandlerTable();
 
     void *const list = game_new(0x1C);
-    sendTarget = list ? static_cast<void *>(S4R_ListConstruct(list, reinterpret_cast<uint8_t *>(this), 0x44, 0x22)) : NULL;
+    sendTarget = list ? reinterpret_cast<game::EventStateMachine *>(S4R_ListConstruct(list, reinterpret_cast<uint8_t *>(this), 0x44, 0x22)) : NULL;
     for (const SHandlerEntry &e : kSendHandlers)
         S4R_ListInsert(sendTarget, e.tag, e.payload, e.key, e.index);
 

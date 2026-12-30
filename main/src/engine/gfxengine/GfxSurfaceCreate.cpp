@@ -1,6 +1,6 @@
-﻿/*
+/*
  * GfxSurfaceCreate.cpp - the surface creation of GfxEngine.dll, rebuilt (original at 0x18C04450, ret 0x28, thiscall with
- * ten stack arguments): slot 0x2C of the surface vtable (GfxSurfaceVTables.cpp).
+ * ten stack arguments): slot 0x2C of the surface vtable (GfxSurfaceNonNt4::Create).
  *
  * The original fills a DDSURFACEDESC in the engine's data (the descriptor at 0x18C407A8, its pixel format at 0x18C407F0,
  * its desc.caps at 0x18C40810) and calls IDirectDraw::CreateSurface (vtable slot 6) with it. The names of the fields are
@@ -30,22 +30,18 @@
 
 #define ddsd               ((void *)GFX_ADDR(S4R_surfaceDescs))            /* the DDSURFACEDESC passed to CreateSurface */
 
-namespace engine {
-
-using namespace gfxengine;
+namespace engine::gfxengine {
 
 /* the descriptor's caps are set; CreateSurface(this, ddsd, out, 0) through vtable slot 6 */
-static long CallCreateSurface(void *ddObj, void **out)
+static uint32_t CallCreateSurface(void *ddObj, void **out)
 {
-    return ((long (CC_STDCALL *)(void *, void *, void **, void *))VFUNC(ddObj, 6))(ddObj, ddsd, out, NULL);
+    return ((uint32_t (CC_STDCALL *)(void *, void *, void **, void *))VFUNC(ddObj, 6))(ddObj, ddsd, out, NULL);
 }
 
-/* 0x18C04450 (rebuilt): the surface creation; slot 0x2C of the non-NT4 surface vtable */
-long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned width, unsigned height,
-                                              unsigned char useVideoMemory, unsigned char wants3DDevice,
-                                              unsigned char isTexture, unsigned pixelFormatKind,
-                                              unsigned char isPrimary, unsigned char wantsFlipChain,
-                                              unsigned char wantsBackBuffer)
+/* 0x18C04450 (thiscall, ten arguments; ret 0x28): the surface creation; slot 0x2C of the non-NT4 wrapper */
+uint32_t GfxSurfaceNonNt4::Create(void *ddObj, uint32_t width, uint32_t height, uint8_t useVideoMemory,
+                                  uint8_t wants3DDevice, uint8_t isTexture, uint32_t pixelFormatKind, uint8_t isPrimary,
+                                  uint8_t wantsFlipChain, uint8_t wantsBackBuffer)
 {
     GfxSurfaceDescPair::Desc7 &desc = GfxSurfaceDescPair::StaticDesc7();
     desc.flags = kDdsdCaps;
@@ -109,7 +105,6 @@ long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned width, u
         }
     }
 
-    void **out = (void **)((unsigned char *)self + 4); /* the engine stores the surface at this+4 */
-    return CallCreateSurface(ddObj, out);
+    return CallCreateSurface(ddObj, &surface4); /* the engine stores the surface at this+4 */
 }
 }

@@ -22,6 +22,7 @@
  * where a jump or the entry switch uses it. All variables are declared at the top, so no goto jumps over an
  * initialisation.
  */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -59,7 +60,6 @@ inline float FloatFromBits(uint32_t bits)
 }
 
 /* the COM and vtable calls of this range; the object is the first argument, as the original pushes it */
-typedef uint32_t(CC_THISCALL *Thiscall0Fn)(void *self);
 
 } // namespace
 
@@ -549,17 +549,15 @@ finish:
     /* falls into finalFlushDone */
 
 /* ---- 0x18C25552: the screen's record pointer and the final flag test ---- */
-    eax = (int32_t)Mem32((uint32_t)ebx);                   /* mov eax,[ebx] */
+    eax = (int32_t)GfxDevice::FromWord((uint32_t)ebx)->vertices;                   /* mov eax,[ebx] */
     VertexEnd() = (uint32_t)eax;
     al = GraphicsFlagsByte();
     if (al & 1)                                            /* test al,1; jg */
         goto unlockDirect3D;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
-    ecx = (int32_t)Mem32(EA(ecx, 0x38));                   /* mov ecx,[ecx+0x38] */
-    edx = (int32_t)Mem32((uint32_t)ecx);
-    /* call [edx+0x20]: thiscall, ecx = the object, no arguments; the result is tested */
-    fn = Mem32(EA(edx, 0x20));
-    eax = (int32_t)((Thiscall0Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)ecx);
+    ecx = (int32_t)static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GfxDevice::FromWord((uint32_t)ecx)->landscapeSurface));   /* mov ecx,[ecx+0x38] */
+    /* mov edx,[ecx]; call [edx+0x20]: GfxSurface::Unlock, the result is tested */
+    eax = (int32_t)reinterpret_cast<gfxengine::GfxSurface *>(static_cast<uintptr_t>(static_cast<uint32_t>(ecx)))->Unlock();
     if (eax == 0)                                          /* test eax,eax; je 0x18C255C1 */
         goto done;
     /* push 0x18c3a52c; jmp 0x18c23552: the body's common error exit (ReportError, then return false) */
@@ -570,7 +568,7 @@ finish:
 /* ---- 0x18C2557E: the trace of the count and the release of the object ---- */
 unlockDirect3D:
     esi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
-    eax = (int32_t)Mem32(EA(esi, 0x708));
+    eax = (int32_t)GfxDevice::FromWord((uint32_t)esi)->sceneCount;   /* [esi+0x708] */
     if (eax <= 1)                                          /* cmp eax,1; jle */
         goto endScene;
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0, caller cleans */
@@ -580,7 +578,7 @@ unlockDirect3D:
 endScene:
     /* the original calls EndScene of the Direct3D device here */
 
-    Mem32(EA(esi, 0x708)) = Mem32(EA(esi, 0x708)) - 1u;    /* dec dword [esi+0x708] */
+    GfxDevice::FromWord((uint32_t)esi)->sceneCount -= 1u;     /* dec dword [esi+0x708] */
     /* falls into done */
 
 /* ---- 0x18C255C1: the final value of al and the return of the draw ---- */

@@ -59,7 +59,7 @@ CDecoObjects *CDecoObjects::Construct()
     /* step 4 */
     objectXmlVersion = 0;
     isObjectInfoLoaded = 0;
-    __builtin_memset(reinterpret_cast<uint8_t *>(this) + 0x962C, 0, 0x246u * sizeof(uint32_t));
+    __builtin_memset(kindRecords, 0, sizeof(kindRecords));
 
     /* step 5 */
     ClearCells();

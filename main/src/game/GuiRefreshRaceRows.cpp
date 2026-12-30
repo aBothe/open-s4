@@ -43,9 +43,12 @@ const int32_t kBlockOfKind[kKindBlockCount] = {
 };
 
 /* the row pairs: 20 pairs of (kind byte, signed argument byte) at 0x794264; rows 0..9 are the left column and rows 10..19 the right one */
-const uintptr_t kRowPairsBase = (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x14u);
-constexpr uintptr_t kRowPairStride = 2;
-constexpr uintptr_t kRowPairArgOffset = 1;
+/* row 0..9 is garrisonB, row 10..19 is garrisonA */
+const ::game::info::TypeValuePair &RowPair(int32_t row)
+{
+    ::game::info::CMilitaryBuildingInfo &info = ::game::info::CMilitaryBuildingInfo::Instance();
+    return row < 10 ? info.garrisonB[row] : info.garrisonA[row - 10];
+}
 constexpr int32_t kRightColumnFirstRow = 10;
 constexpr int32_t kRowsPerColumn = 10;
 
@@ -99,8 +102,8 @@ const char *PlusUnsignedFormat() { return "+%u"; }
 /* the header bytes: the type (signed), the count (signed), the signed "+" count, the select flag and the visibility flag */
 
 /* the row pair of a row: the kind byte (unsigned, read as signed where the original uses movsx) and the signed argument byte */
-uint8_t RowKind(int32_t row) { return GAME_VAR(uint8_t, kRowPairsBase + kRowPairStride * static_cast<uintptr_t>(row)); }
-int32_t RowArg(int32_t row) { return GAME_VAR(int8_t, kRowPairsBase + kRowPairStride * static_cast<uintptr_t>(row) + kRowPairArgOffset); }
+uint8_t RowKind(int32_t row) { return RowPair(row).type; }
+int32_t RowArg(int32_t row) { return static_cast<int8_t>(RowPair(row).value); }
 
 /* the control pair of a row */
 int32_t RowCtrlA(int32_t row) { return kRowControlPairs[2 * row]; }

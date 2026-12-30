@@ -9,6 +9,7 @@
  *     map cells (grid at 0x681DFC, stride dword 0x6829A8, positions at +0x4C) match in the table at 0x9040FC (20 bytes per entry).
  * The original reads the second object's flags without a null test; here an absent object gives false.
  */
+#include "game/roles/IBuildingRole.hpp"
 #include "s4.h"
 #include "game/objects/ObjectPairOwner.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -23,11 +24,6 @@ namespace {
 game::simulation::CBuilding *ObjectAt(uint32_t id)
 {
     return static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
-}
-
-uint16_t WordAt(uint32_t addr)
-{
-    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(addr));
 }
 
 /* the vtable slot 0x20 of the object (thiscall: this, the high and low words of a position; returns a bool) */
@@ -53,7 +49,7 @@ bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
     if (first == nullptr || first->kind != game::simulation::ObjectKind::Building)
         return false;
 
-    const uint32_t secondId = WordAt(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(self)) + 6u);
+    const uint32_t secondId = static_cast<const game::roles::IBuildingRole *>(self)->ownerId;
     const game::simulation::CBuilding *second = ObjectAt(secondId);
     if (second != nullptr && second->kind != game::simulation::ObjectKind::Building)
         second = nullptr;

@@ -72,7 +72,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     unsigned settlerType = settler->type;
 
     if (ev->type == ROLE_EVENT_OBJECT) {
-        uint8_t *entry = GoalTable::Entry(kind, settlerType);
+        game::roles::SettlerTypeEntry *entry = GoalTable::Entry(kind, settlerType);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         targetId = target->id;
         if (!CheckGoal(settler))
@@ -83,7 +83,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     }
 
     if (ev->type == ROLE_EVENT_GATHER) {
-        uint8_t *entry = GoalTable::Entry(kind, settlerType);
+        game::roles::SettlerTypeEntry *entry = GoalTable::Entry(kind, settlerType);
         SetTarget(settler, (int)ev->flags);
 
         /* the cell of the role loses the bit (the cell byte at mapFlags[y * size + x]) */
@@ -496,7 +496,7 @@ void game::roles::settlers::CHunterRole::ReleaseTarget(game::simulation::ObjectB
         return;
     SetTask(0);
     game::simulation::ObjectBase *job = game::simulation::CObjectList::Instance()[targetId];
-    const int jobTargetPos = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(job) + 0x48);
+    const int jobTargetPos = static_cast<int32_t>(static_cast<const game::simulation::CBuilding *>(job)->point48);
     SetTarget(settler, jobTargetPos);
     game::roles::GoalTable::Send(settler, settler->Race(), 0x4D);
 }

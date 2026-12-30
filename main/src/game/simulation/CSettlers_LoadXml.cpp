@@ -53,22 +53,6 @@ constexpr const char kMiscName[] = "misc";
 constexpr const char kSearchName[] = "search";
 constexpr const char kAnimListsName[] = "animLists";
 
-/* byte offsets in the entry that have no name in SettlerTypeEntry yet (the named ones use offsetof there). The XML's damage is
-   stored at +0x03, the byte the header names towerGoal: the header's name is from the tower's read, not from the XML. */
-constexpr uint32_t kSpeedOffset = 0x01;
-constexpr uint32_t kArmorOffset = 0x04;
-constexpr uint32_t kDamageOffset = 0x03;
-constexpr uint32_t kOtherOffset = 0x06;
-constexpr uint32_t kDamage2Offset = 0x28;
-constexpr uint32_t kDamage3Offset = 0x29;
-/* dwords of the entry that the list appends read (the original's [record + 0x10] and [record + 0x20]) */
-constexpr uint32_t kSearchListOffset = 0x10;
-constexpr uint32_t kAnimListOffset = 0x20;
-
-static_assert(offsetof(game::roles::SettlerTypeEntry, maxHealth) == 0x02, "health at +0x02");
-static_assert(offsetof(game::roles::SettlerTypeEntry, sectorGoal) == 0x05, "tool at +0x05");
-static_assert(offsetof(game::roles::SettlerTypeEntry, damageFactor) == 0x07, "misc at +0x07");
-
 /* 0x0048FE80 is NameValueMapHolder::Instance(); the map is read from its +4 by the original */
 /* 0x004F69B0 (cdecl, printf style: the format and one dword) */
 using TraceFunction = void(CC_CDECL *)(const char *format, uint32_t value);
@@ -101,40 +85,22 @@ int32_t ConfigValueOf(const char *text)
     return config->LookupValue(text);
 }
 
-/* the entry's byte at a byte offset (the original's mov byte ptr [entry + offset], al) */
-void SetEntryByte(game::roles::SettlerTypeEntry &entry, uint32_t offset, uint8_t value)
-{
-    reinterpret_cast<uint8_t *>(&entry)[offset] = value;
-}
-
-/* the entry's dword at a byte offset, read as the original does (pushed as an argument) */
-uint32_t EntryDword(const game::roles::SettlerTypeEntry &entry, uint32_t offset)
-{
-    uint32_t value = 0;
-    for (uint32_t byteIndex = 0; byteIndex < 4; ++byteIndex)
-        value |= static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(&entry)[offset + byteIndex]) << (8 * byteIndex);
-    return value;
-}
-
 /* the fields of one record: its children by name (the record is the element, the entry its table entry). Each text goes to its
    byte: role through the name map, the numbers through atoi, tool through the config value. The order of the stores is the
    original's. The 0x4283-like list fields follow in the next step. */
 void LoadRecordFields(AdvXmlDocument *document, game::names::CNameValueMap *map, const AdvXmlElement *record,
                       game::roles::SettlerTypeEntry &entry)
 {
-    SetEntryByte(entry, 0x00, static_cast<uint8_t>(ValueByNameOf(map, ChildText(document, record, kRoleName))));
-    SetEntryByte(entry, kSpeedOffset, static_cast<uint8_t>(AtoiOf(ChildText(document, record, kSpeedName))));
-    SetEntryByte(entry, offsetof(game::roles::SettlerTypeEntry, maxHealth),
-                 static_cast<uint8_t>(AtoiOf(ChildText(document, record, kHealthName))));
-    SetEntryByte(entry, kArmorOffset, static_cast<uint8_t>(AtoiOf(ChildText(document, record, kArmorName))));
-    SetEntryByte(entry, kDamageOffset, static_cast<uint8_t>(AtoiOf(ChildText(document, record, kDamageName))));
-    SetEntryByte(entry, kDamage2Offset, static_cast<uint8_t>(AtoiOf(ChildText(document, record, kDamage2Name))));
-    SetEntryByte(entry, kDamage3Offset, static_cast<uint8_t>(AtoiOf(ChildText(document, record, kDamage3Name))));
-    SetEntryByte(entry, kOtherOffset, static_cast<uint8_t>(ValueByNameOf(map, ChildText(document, record, kOtherName))));
-    SetEntryByte(entry, offsetof(game::roles::SettlerTypeEntry, sectorGoal),
-                 static_cast<uint8_t>(ConfigValueOf(ChildText(document, record, kToolName))));
-    SetEntryByte(entry, offsetof(game::roles::SettlerTypeEntry, damageFactor),
-                 static_cast<uint8_t>(AtoiOf(ChildText(document, record, kMiscName))));
+    entry.roleType = static_cast<uint8_t>(ValueByNameOf(map, ChildText(document, record, kRoleName)));
+    entry.speed = static_cast<uint8_t>(AtoiOf(ChildText(document, record, kSpeedName)));
+    entry.maxHealth = static_cast<uint8_t>(AtoiOf(ChildText(document, record, kHealthName)));
+    entry.goalReduction = static_cast<uint8_t>(AtoiOf(ChildText(document, record, kArmorName)));
+    entry.towerGoal = static_cast<uint8_t>(AtoiOf(ChildText(document, record, kDamageName)));
+    entry.damage2 = static_cast<uint8_t>(AtoiOf(ChildText(document, record, kDamage2Name)));
+    entry.damage3 = static_cast<uint8_t>(AtoiOf(ChildText(document, record, kDamage3Name)));
+    entry.pileSlotArg = static_cast<uint8_t>(ValueByNameOf(map, ChildText(document, record, kOtherName)));
+    entry.sectorGoal = static_cast<uint8_t>(ConfigValueOf(ChildText(document, record, kToolName)));
+    entry.damageFactor = static_cast<uint8_t>(AtoiOf(ChildText(document, record, kMiscName)));
 }
 
 /* the item that 0x004583F0 takes (the original's 8-byte local at [ebp-0x4C]): the function of the search kind, the value, the two
@@ -147,10 +113,21 @@ struct SettlerListItem {
     uint8_t zero;
 };
 static_assert(sizeof(SettlerListItem) == 8, "the list item is 8 bytes");
-/* the vectors of an entry: the search items at +8 and the animation list ids at +0x18; the original's insert position is the
-   vector's end (its dword +8) */
-constexpr uint32_t kSearchVectorOffset = 0x08;
-constexpr uint32_t kAnimVectorOffset = 0x18;
+/* the vectors of an entry: the search items at +8 (its begin is SettlerTypeEntry::recordAddress) and the animation list ids at
+   +0x18; the original's insert position is the vector's end of the elements */
+using ItemVector = msvc6::Vector<SettlerListItem>;
+using IdVector = msvc6::Vector<uint16_t>;
+static_assert(sizeof(ItemVector) == 0x10 && sizeof(IdVector) == 0x10, "the vectors of an entry");
+
+ItemVector &SearchItems(game::roles::SettlerTypeEntry &entry)
+{
+    return reinterpret_cast<ItemVector &>(entry.pad08);
+}
+
+IdVector &AnimationIds(game::roles::SettlerTypeEntry &entry)
+{
+    return reinterpret_cast<IdVector &>(entry.pad10[8]);
+}
 
 /* the "search" children of a record: each element's text names a kind; its kind entry and the name value go into the list at the
    entry's dword +0x10 (the original's [record + 0x10]) */
@@ -163,8 +140,8 @@ void LoadSearchList(AdvXmlDocument *document, game::names::CNameValueMap *map, c
         const game::map::CellSearchKind &kind = game::map::Landscape::SearchKindOrNone(static_cast<int32_t>(value));
         SettlerListItem item{kind.find, static_cast<uint8_t>(value), static_cast<uint8_t>(kind.cellOffsetX),
                              static_cast<uint8_t>(kind.cellOffsetY), 0};
-        auto &items = *reinterpret_cast<msvc6::Vector<SettlerListItem> *>(reinterpret_cast<uint8_t *>(&entry) + kSearchVectorOffset);
-        items.InsertN(reinterpret_cast<SettlerListItem *>(EntryDword(entry, kSearchListOffset)), 1u, &item);
+        ItemVector &items = SearchItems(entry);
+        items.InsertN(items.last, 1u, &item);
     }
 }
 
@@ -175,8 +152,8 @@ void LoadAnimList(AdvXmlDocument *document, const AdvXmlElement *record, game::r
     const AdvXmlElement *animLists = AdvXml_Child(record, kAnimListsName, 0);
     for (int index = 0; const AdvXmlElement *child = AdvXml_ChildAt(animLists, index); ++index) {
         const uint16_t value = static_cast<uint16_t>(ConfigValueOf(AdvXml_Text(document, child)));
-        auto &ids = *reinterpret_cast<msvc6::Vector<uint16_t> *>(reinterpret_cast<uint8_t *>(&entry) + kAnimVectorOffset);
-        ids.InsertN(reinterpret_cast<uint16_t *>(EntryDword(entry, kAnimListOffset)), 1u, &value);
+        IdVector &ids = AnimationIds(entry);
+        ids.InsertN(ids.last, 1u, &value);
     }
 }
 
@@ -216,16 +193,18 @@ void FillRaceEntries()
             if (target.roleType != 0)
                 continue;
 
-            for (uint32_t byteIndex = 0; byteIndex < 8; ++byteIndex)
-                reinterpret_cast<uint8_t *>(&target)[byteIndex] = reinterpret_cast<const uint8_t *>(&source)[byteIndex];
-            using ItemVector = msvc6::Vector<SettlerListItem>;
-            using IdVector = msvc6::Vector<uint16_t>;
-            reinterpret_cast<ItemVector *>(&reinterpret_cast<uint8_t *>(&target)[kSearchVectorOffset])
-                ->Assign(*reinterpret_cast<const ItemVector *>(&reinterpret_cast<uint8_t *>(&source)[kSearchVectorOffset]));
-            reinterpret_cast<IdVector *>(&reinterpret_cast<uint8_t *>(&target)[kAnimVectorOffset])
-                ->Assign(*reinterpret_cast<const IdVector *>(&reinterpret_cast<uint8_t *>(&source)[kAnimVectorOffset]));
-            reinterpret_cast<uint8_t *>(&target)[kDamage2Offset] = reinterpret_cast<uint8_t *>(&source)[kDamage2Offset];
-            reinterpret_cast<uint8_t *>(&target)[kDamage3Offset] = reinterpret_cast<uint8_t *>(&source)[kDamage3Offset];
+            target.roleType = source.roleType;
+            target.speed = source.speed;
+            target.maxHealth = source.maxHealth;
+            target.towerGoal = source.towerGoal;
+            target.goalReduction = source.goalReduction;
+            target.sectorGoal = source.sectorGoal;
+            target.pileSlotArg = source.pileSlotArg;
+            target.damageFactor = source.damageFactor;
+            SearchItems(target).Assign(SearchItems(source));
+            AnimationIds(target).Assign(AnimationIds(source));
+            target.damage2 = source.damage2;
+            target.damage3 = source.damage3;
         }
     }
 }

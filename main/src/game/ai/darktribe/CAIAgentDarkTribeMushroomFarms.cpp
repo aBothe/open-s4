@@ -60,12 +60,12 @@ uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t budget)
     if (static_cast<int32_t>(count) <= 0)
         return AI_DT_MUSHROOM_EMPTY_RESULT;
 
-    uint8_t *record = AIPlayerRecord(p);
-    int32_t p34 = *reinterpret_cast<int32_t *>(record + 0x34);
+    const CAIPlayerSettings &record = AIPlayerSettings(p);
+    int32_t p34 = record.darkTribeMaxFarmsPerHour;
     if (p34 > 0) {
         uint32_t product = static_cast<uint32_t>(p34) * time;
         uint32_t quotient = product / AI_DT_MUSHROOM_DIVISOR;
-        uint32_t limit = *reinterpret_cast<uint32_t *>(record + 0x30) + quotient;
+        uint32_t limit = static_cast<uint32_t>(record.darkTribeMaxFarmsBase) + quotient;
         if (limit != 0 && static_cast<int32_t>(count) >= static_cast<int32_t>(limit))
             return 0;
     }

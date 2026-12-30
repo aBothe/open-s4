@@ -35,10 +35,11 @@ public:
     uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
-    uint8_t bytes08[0x24];  /* +0x8: not named, no reader of these bytes was found */
+    int32_t states[9]; /* +0x8: the state of each control of dialog 0x37 (0 hidden, 1 to 4 an image) */
 };
 
 static_assert(sizeof(CGroupSideBarInfo) == CGroupSideBarInfo::kSize, "CGroupSideBarInfo: size");
+static_assert(offsetof(CGroupSideBarInfo, states) == 0x08, "CGroupSideBarInfo::states");
 static_assert(offsetof(CGroupSideBarInfo, kind) == 0x4, "CGroupSideBarInfo::kind");
 
 } /* namespace game::info */

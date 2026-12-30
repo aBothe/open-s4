@@ -76,7 +76,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
             obj->RegisterForLogicUpdate(0x1F);
         break;
     case 2: {
-        if (flag05 > footprint[0x1E0]) {
+        if (flag05 > footprint->productionDelay) {
             flag05 = 0;
             active = 3;
             obj->RegisterForLogicUpdate(1);
@@ -92,9 +92,9 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
             break;
         }
         const game::RaceKind kind = obj->Race();
-        const uint32_t typeIndex = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(footprint[0x1DE])) + 70 * static_cast<int32_t>(kind));
-        const uint8_t *record = game::roles::SettlerTypeEntry::At(typeIndex).Record();
-        candidateCallback = *reinterpret_cast<const uint32_t *>(record);
+        const uint32_t typeIndex = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(footprint->inhabitant)) + 70 * static_cast<int32_t>(kind));
+        const game::roles::SettlerSearchEntry *record = game::roles::SettlerTypeEntry::At(typeIndex).Record();
+        candidateCallback = record[0].callback;
 
         game::simulation::ObjectBase *target = CObjectList::Instance()[objectId];
         const int32_t slot10 = static_cast<int32_t>(target->HitPoints());
@@ -108,7 +108,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         }
 
         /* the second store of candidateCallback, then slot 26 with the flag 1 */
-        candidateCallback = *reinterpret_cast<const uint32_t *>(record + 8);
+        candidateCallback = record[1].callback;
         if (!SearchCandidate(static_cast<game::simulation::CBuilding *>(obj), 1)) {
             obj->RegisterForLogicUpdate(0x1F);
             break;
@@ -117,9 +117,9 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         game::simulation::ObjectBase *pile = CObjectList::Instance()[targetId];
         const int32_t pileKind = static_cast<int32_t>(pile->Race());
         const game::roles::SettlerTypeEntry &pileEntry = game::roles::SettlerTypeEntry::At(static_cast<uint32_t>(static_cast<int32_t>(pile->type) + 70 * pileKind));
-        const uint8_t *pileRecord = pileEntry.Record();
-        const int32_t offX = static_cast<int8_t>(pileRecord[0x0D]);
-        const int32_t offY = static_cast<int8_t>(pileRecord[0x0E]);
+        const game::roles::SettlerSearchEntry *pileRecord = pileEntry.Record();
+        const int32_t offX = pileRecord[1].offsetX;
+        const int32_t offY = pileRecord[1].offsetY;
         /* the entry of the pile's type: its byte +6 is the first argument of 0x40EE20 (read as the original reads it) */
         const uint8_t slotByte6 = pileEntry.pileSlotArg;
         const int32_t cellY = (candidatePosition >> 16) - offY;
@@ -153,21 +153,21 @@ void CFarmBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     searchWrapPending = 0;
     objectId = 0;
 
-    const uint8_t *tbl = footprint;
+    const ::game::buildings::BuildingFootprint *tbl = footprint;
     int32_t width = game::map::Landscape::Get().Size();
     int32_t cell = static_cast<int32_t>(obj->CellIndex());
     int32_t x = cell % width;
     int32_t y = cell / width;
     int id = game::simulation::CPileManager::Instance()->Create(
-        x + static_cast<int8_t>(tbl[0x3C]),
-        y + static_cast<int8_t>(tbl[0x3D]),
-        static_cast<uint8_t>(static_cast<int8_t>(tbl[0x3E])),
+        x + tbl->Pile(0).xOffset,
+        y + tbl->Pile(0).yOffset,
+        tbl->Pile(0).good,
         0,
-        static_cast<unsigned>(static_cast<int8_t>(tbl[0x3F])),
-        static_cast<uint8_t>(static_cast<int8_t>(tbl[0x40])),
-        static_cast<uint8_t>(static_cast<int8_t>(tbl[0x41])),
-        static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(tbl + 0x44)),
-        static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(tbl + 0x48)));
+        static_cast<unsigned>(static_cast<int8_t>(tbl->Pile(0).type)),
+        tbl->Pile(0).appearance,
+        tbl->Pile(0).patch,
+        static_cast<uint16_t>(static_cast<uint32_t>(tbl->Pile(0).xPixelOffset)),
+        static_cast<uint16_t>(static_cast<uint32_t>(tbl->Pile(0).yPixelOffset)));
     objectId = static_cast<uint16_t>(id);
 
     game::simulation::ObjectBase *pile = CObjectList::Instance()[objectId];
@@ -176,10 +176,10 @@ void CFarmBuildingRole::Slot6(game::simulation::ObjectBase *obj)
         pile->RemoveFlag(ObjectFlags::Visible);
 
     const game::RaceKind kind = obj->Race();
-    const uint32_t typeIndex = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(tbl[0x1DE])) + 70 * static_cast<int32_t>(static_cast<unsigned>(kind)));
-    uint8_t *record = game::roles::SettlerTypeEntry::At(typeIndex).Record();
-    candidateCallback = *reinterpret_cast<uint32_t *>(record);
-    candidateCallback = *reinterpret_cast<uint32_t *>(record + 8);
+    const uint32_t typeIndex = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(tbl->inhabitant)) + 70 * static_cast<int32_t>(static_cast<unsigned>(kind)));
+    const game::roles::SettlerSearchEntry *record = game::roles::SettlerTypeEntry::At(typeIndex).Record();
+    candidateCallback = record[0].callback;
+    candidateCallback = record[1].callback;
 
     obj->RegisterForLogicUpdate(2);
     if (obj->HasFlag(ObjectFlags::Selected))
@@ -200,7 +200,7 @@ bool CFarmBuildingRole::Slot19(game::simulation::ObjectBase *obj, int id)
     target->claimedItemCount = 10;
     target->RemoveFlag(ObjectFlags::Visible);
 
-    if (footprint[0x1E0] != 0) {
+    if (footprint->productionDelay != 0) {
         flag05 = 0;
         obj->RegisterForLogicUpdate(0x0E);
     } else {
@@ -237,7 +237,7 @@ void CFarmBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 
     game::roles::buildings::CFarmBuildingRole::StatByteA() = hasTarget;
     if (hasTarget != 0)
-        game::roles::buildings::CFarmBuildingRole::StatFootprint() = footprint[0x1DE];
+        game::roles::buildings::CFarmBuildingRole::StatFootprint() = footprint->inhabitant;
 
     /* the object of the farm's objectId: its virtual slot 10, then slot 15 (both return a byte; the object is looked up again) */
     game::simulation::ObjectBase *target = CObjectList::Instance()[objectId];
@@ -296,7 +296,7 @@ void CFarmBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
     const game::RaceKind kind = obj->Race();
     uint16_t word0C = obj->type;
     uint32_t index = FARM_FOOTPRINT_KIND * static_cast<unsigned>(kind) + word0C;
-    footprint = BuildingFootprintTable::Records() + FARM_FOOTPRINT_SIZE * index;
+    footprint = &::game::buildings::BuildingFootprint::At(index);
 }
 
 void CFarmBuildingRole::Dump(io::stream::TextWriter &stream)

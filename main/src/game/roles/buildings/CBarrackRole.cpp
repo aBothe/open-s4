@@ -135,7 +135,7 @@ void CBarrackRole::SelectFootprint(game::simulation::ObjectBase *obj)
     const game::RaceKind kind = obj->Race();
     uint16_t word0C = obj->type;
     uint32_t index = BARRACK_FOOTPRINT_KIND * static_cast<unsigned>(kind) + word0C;
-    footprint = BuildingFootprintTable::Records() + BARRACK_FOOTPRINT_SIZE * index;
+    footprint = &::game::buildings::BuildingFootprint::At(index);
 }
 
 }
@@ -264,11 +264,11 @@ void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *o
 {
     RoleBaseInit(this, obj);                                                      /* 0x42A160 */
     mode = 2;
-    for (int i = 0; i < static_cast<int8_t>(footprint[0x39]); ++i) {
-        const int recX = static_cast<int8_t>(footprint[0x3C + 0x10 * i]);
-        const int recY = static_cast<int8_t>(footprint[0x3D + 0x10 * i]);
-        const int recKind = static_cast<int8_t>(footprint[0x3E + 0x10 * i]);
-        const int recRole = static_cast<int8_t>(footprint[0x3F + 0x10 * i]);
+    for (int i = 0; i < footprint->tradePileCount; ++i) {
+        const int recX = footprint->Pile(i).xOffset;
+        const int recY = footprint->Pile(i).yOffset;
+        const int recKind = static_cast<int8_t>(footprint->Pile(i).good);
+        const int recRole = static_cast<int8_t>(footprint->Pile(i).type);
         const int x = recX + obj->pos.X();
         const int y = recY + obj->pos.Y();
         const uint32_t pile = static_cast<uint32_t>(game::simulation::CPileManager::Instance()->Create(
@@ -308,16 +308,16 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
     game::roles::buildings::CBarrackRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
     game::roles::buildings::CBarrackRole::StatByteA() = hasTarget;
     if (hasTarget != 0)
-        game::roles::buildings::CBarrackRole::StatFootprint() = footprint[0x1DE];
+        game::roles::buildings::CBarrackRole::StatFootprint() = footprint->inhabitant;
     /* the ids: slot 10 and slot 15 of each id's object (the bytes go two apart, the first at 0x794245, the second at 0x794244) */
     for (uint32_t i = 0; ids != nullptr; ++i) {
         if (i >= static_cast<uint32_t>(idsEnd - ids))
             break;
         game::simulation::ObjectBase *first = game::simulation::CObjectList::Instance()[ids[i]];
-        reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x15u))[2 * i] =
+        ::game::info::CBarracksInfo::Instance().pairs[i].slot10 =
             static_cast<uint8_t>(first->CallGetHealth());
         game::simulation::ObjectBase *second = game::simulation::CObjectList::Instance()[ids[i]];
-        reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x14u))[2 * i] =
+        ::game::info::CBarracksInfo::Instance().pairs[i].slot15 =
             static_cast<uint8_t>(second->CallSlot15());
     }
     engine::IEventEngine *events = engine::IEventEngine::Current();
@@ -375,14 +375,14 @@ void StepPileCall(game::simulation::ObjectBase *pile, int32_t id, int32_t amount
 /* the byte of the sector (game::ecosector::CEcoSector::bytes358 at +0x358, indexed by the slot; signed) */
 int8_t &StepSectorByte(void *sector, int32_t slot)
 {
-    return reinterpret_cast<int8_t *>(sector)[0x358 + slot];
+    return static_cast<game::ecosector::CEcoSector *>(sector)->bytes358[slot];
 }
 
-/* the byte at +0x45 (the capacity) or +0x46 (the count) of an object of the list */
+/* the free items of a pile of the list: its amount less the claimed items */
 int32_t StepFreeCount(const game::simulation::ObjectBase *object)
 {
-    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(object);
-    return static_cast<int32_t>(bytes[0x45]) - static_cast<int32_t>(bytes[0x46]);
+    const game::simulation::CPile *pile = static_cast<const game::simulation::CPile *>(object);
+    return static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->claimedItemCount);
 }
 
 /* the slot-14 call of the barrack (virtual slot 14, thiscall, one argument; the result is an index) */

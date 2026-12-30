@@ -45,8 +45,10 @@ public:
         uint32_t key;
         uint32_t value1;
         uint32_t value2;
-        uint32_t pad;
+        uint8_t bytesC[3]; /* +0xC: three bytes of the building type's table entry (written by 0x426710) */
+        uint8_t padF;
     };
+    static_assert(sizeof(Row) == 0x10, "SBuildingMenu::Row");
     /* +0x0C..0xAC: the ten rows of 16 bytes at 0x793FB4 */
     Row rows[10];
 };

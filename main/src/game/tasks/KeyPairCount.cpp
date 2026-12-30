@@ -4,25 +4,26 @@
    romans1 identical (6 compared lines); random-map runs through. */
 #include "s4.h"
 #include "game/tasks/KeyPairCount.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
 
 namespace game::tasks {
 
 /* 0x43D330 (thiscall, two arguments; ret 8) */
 int32_t KeyPairCount(void *self, uint32_t value, uint32_t flag)
 {
-    uint8_t *s = static_cast<uint8_t *>(self);
-    const uint8_t *begin = *reinterpret_cast<const uint8_t *const *>(s + 0x2A0);
+    using game::roles::buildings::CTradingBuildingRole;
+    const CTradingBuildingRole &role = *static_cast<const CTradingBuildingRole *>(self);
+    const CTradingBuildingRole::Entry2A0 *begin = role.entries2A0;
     if (begin == nullptr)
         return 0;
-    const uint8_t *end = *reinterpret_cast<const uint8_t *const *>(s + 0x2A4);
-    const int32_t records = static_cast<int32_t>(end - begin) / 12;
+    const int32_t records = static_cast<int32_t>(role.entries2A4 - begin);
 
     int32_t count = 0;
     for (int32_t i = 0; i < records; ++i)
     {
-        const uint8_t *record = begin + 12 * i;
-        if (*reinterpret_cast<const uint32_t *>(record + 4) == value
-            && *(record + 8) == static_cast<uint8_t>(flag))
+        const CTradingBuildingRole::Entry2A0 &record = begin[i];
+        if (static_cast<uint32_t>(record.kind) == value
+            && record.flag8 == static_cast<uint8_t>(flag))
             ++count;
     }
     return count;

@@ -105,19 +105,18 @@ void DrawExtras(Frame &f)
 /* the one object of the block that SetGfxObject fills, at its map position */
 void DrawSingle(Frame &f)
 {
-    const uint32_t *const block = GfxObjectBlock::Instance().dwords;
-    /* block[0]: negative without an object; the low byte of block[0xB7] (+0x2DC): draw it */
-    if (static_cast<int32_t>(block[0]) < 0 || static_cast<uint8_t>(block[0xB7]) == 0)
+    const GfxObjectBlock &block = GfxObjectBlock::Instance();
+    if (block.id < 0 || block.draw == 0)
         return;
-    const uint8_t *const state = reinterpret_cast<const uint8_t *>(GfxDevice::Current());
-    if (state[0x740] != 0 || state[0x768] != 0)
+    const GfxDevice *const device = GfxDevice::Current();
+    if (device->moveCursor.visible != 0 || device->zoomCursor.visible != 0) /* +0x740, +0x768 */
         return;
     /* the two origin slots are reused for the screen position */
-    RebuiltGfxEngine::GetScreenOffsetsByMapIndices(static_cast<int32_t>(block[1]), static_cast<int32_t>(block[2]),
+    RebuiltGfxEngine::GetScreenOffsetsByMapIndices(block.mapX, block.mapY,
                                                    f.originY, f.originX);
     Slot<SingleDrawProc>(ObjectProcSlot::Building)(0xFF, static_cast<int32_t>(static_cast<uint32_t>(f.originY) << 16),
                             static_cast<int32_t>(static_cast<uint32_t>(f.originX) << 16),
-                            block + 3, &f.list[f.listCount], &f.listCount);
+                            &block.record, &f.list[f.listCount], &f.listCount);
 }
 
 Step DrawRowCells(Frame &f)

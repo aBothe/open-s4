@@ -2,6 +2,7 @@
    Next (0x514FE0) is still the original's call. */
 #include "s4.h"
 #include "game/ai/SAIOwnerIterator.hpp"
+#include "game/ai/taskforce/CAITaskForceGroup.hpp"
 
 namespace game::ai {
 
@@ -9,7 +10,7 @@ namespace game::ai {
 void SAIOwnerIterator::Begin(void *base, uint32_t index)
 {
     cur = nullptr;
-    next = *reinterpret_cast<taskforce::CAITaskForce *const *>(static_cast<uint8_t *>(base) + 0x68 + 4 * index);
+    next = static_cast<const taskforce::CAITaskForceGroup *>(base)->lists[index];
 }
 
 }

@@ -42,7 +42,6 @@ struct GfxCacheManager {
     static constexpr int kCoordinateCount = 512;
     static constexpr uint32_t kEntryCount = 0x60;       /* entries per manager (AddEntry refuses more) */
     static constexpr int32_t kTextureSize = 0x200;      /* the 512 x 512 texels of one cache texture */
-    static constexpr uint32_t kKeyTableOffset = 0x824;  /* FindKey reads its keys here, past the 0x824 bytes above */
     static constexpr uint32_t kDdErrSurfaceLost = 0x887601C2;
     static constexpr uint32_t kDdErrWasStillDrawing = 0x8876021C;
     static constexpr uint32_t kDdErrSurfaceBusy = 0x887601AE;
@@ -66,7 +65,7 @@ struct GfxCacheManager {
     FloatPair pairs[kEntryCount]; /* +0x31C two floats of each entry */
     uint32_t keys[kEntryCount];   /* +0x61C the key of each entry */
     uint8_t flags[kEntryCount];   /* +0x79C the flag byte of each entry */
-    uint32_t keyCount;         /* +0x7FC the count of the entries; FindKey searches the keys at kKeyTableOffset */
+    uint32_t keyCount;         /* +0x7FC the count of the entries; FindKey searches GfxPictureManager::pictureKeys */
     POINT uploadPoint;         /* +0x800 where CheckSurfaces copies to in surface4: (0, 0) */
     RECT uploadRect;           /* +0x808 the part of surface0 it copies: from (0, 0) to the extents; 0x1FF after
                                 * construction */
@@ -107,7 +106,7 @@ struct GfxCacheManager {
     uint32_t UnlockSurface0();
     /* 0x18C04330: unlocks surface4 when it is locked */
     uint32_t UnlockSurface4();
-    /* 0x18C04360, ret 4: index of `key` among the keys at kKeyTableOffset, or -1 */
+    /* 0x18C04360, ret 4: index of `key` among GfxPictureManager::pictureKeys, or -1 */
     uint32_t FindKey(uint32_t key);
     /* 0x18C04310 (cdecl, no arguments): stores round(0x18C3319C * 0x18C31138) at 0x18C3FF98 and returns it */
     static uint32_t UpdateTextureScale();

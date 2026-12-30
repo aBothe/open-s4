@@ -35,12 +35,10 @@ constexpr uint8_t kSliderHidden = 0xFF;
 
 /* the value rows: 2 bytes each, the kind (signed; above 0 shows the row) at +0 and the value (signed) at +1. Five rows at 0x794ACC and
    ten rows at 0x794AD6 (contiguous: the second table follows the first). */
-const uintptr_t kRowsFirst = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x14u);
-const uintptr_t kRowsSecond = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x1Eu);
+const ::game::info::SlotValuePair *const kRowsFirst = &::game::info::CResourceUpgradeInfo::Instance().pairs[0];
+const ::game::info::SlotValuePair *const kRowsSecond = &::game::info::CResourceUpgradeInfo::Instance().pairs[5];
 constexpr int kRowsFirstCount = 5;
 constexpr int kRowsSecondCount = 10;
-constexpr uintptr_t kRowStride = 2;
-constexpr uintptr_t kRowValueOffset = 1;
 
 /* 0x5FB18C: the control pairs (text, image) of the rows: five pairs (0x5FB18C) then ten (0x5FB1B4, contiguous), generated */
 const int32_t kRowControlPairs[30] = {
@@ -50,8 +48,8 @@ const int32_t kRowControlPairs[30] = {
     0x0465, 0x045A, 0x0466, 0x045B, 0x0467, 0x045C,
 };
 
-int8_t RowKind(uintptr_t row) { return GAME_VAR(int8_t, row); }
-int8_t RowValue(uintptr_t row) { return GAME_VAR(int8_t, row + kRowValueOffset); }
+int8_t RowKind(const ::game::info::SlotValuePair *row) { return static_cast<int8_t>(row->slot15); }
+int8_t RowValue(const ::game::info::SlotValuePair *row) { return static_cast<int8_t>(row->slot10); }
 int32_t PairText(int32_t pair) { return kRowControlPairs[2 * pair]; }
 int32_t PairImage(int32_t pair) { return kRowControlPairs[2 * pair + 1]; }
 /* the tooltip ids of a row kind */
@@ -64,7 +62,7 @@ const char *PlusUnsignedFormat() { return "+%u"; }
 /* one row (the two addresses are the row and its control pair): the text of the value (its absolute value as "%u"), the image of the
    kind and its tooltip, then both controls shown and the font 2 for a negative value, 1 otherwise. A row whose kind is not above 0
    hides both controls. */
-void ShowRow(engine::IGuiEngine *gui, uintptr_t row, int32_t pair, char *buf)
+void ShowRow(engine::IGuiEngine *gui, const ::game::info::SlotValuePair *row, int32_t pair, char *buf)
 {
     const int32_t kind = RowKind(row);
     const int32_t value = RowValue(row);
@@ -140,9 +138,9 @@ void CC_CDECL S4R_RefreshDialog13Panel(void)
 
     /* the value rows: five at 0x794ACC with the pairs of 0x5FB18C, then ten at 0x794AD6 with the pairs of 0x5FB1B4 */
     for (int i = 0; i < kRowsFirstCount; ++i)
-        ShowRow(gui, kRowsFirst + kRowStride * i, i, buf);
+        ShowRow(gui, kRowsFirst + i, i, buf);
     for (int i = 0; i < kRowsSecondCount; ++i)
-        ShowRow(gui, kRowsSecond + kRowStride * i, kRowsFirstCount + i, buf);
+        ShowRow(gui, kRowsSecond + i, kRowsFirstCount + i, buf);
 
     /* control 0x472 is shown for the state byte 0x794AC0 equal to 0x15 or 0x16 (read again, as the original) */
     const uint8_t stateType = static_cast<uint8_t>(static_cast<int8_t>(::game::roles::buildings::CMineRole::StatTypeLow()));

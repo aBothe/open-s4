@@ -201,8 +201,8 @@ void CStateGame::ZoomAt(int steps, int x, int y)
    non-zero = left; y: 4 = down, other non-zero = up); the speed is the setting at 0x7B8D78 */
 void CStateGame::BorderScroll()
 {
-    int dx = *(int *)((char *)this + 0xB4);
-    int dy = *(int *)((char *)this + 0xB8);
+    int dx = BorderScrollX();
+    int dy = BorderScrollY();
     if (dx)
         ViewX() += (dx == 2) ? ::config::CConfigManager::ScrollStep() : -::config::CConfigManager::ScrollStep();
     if (dy)
@@ -227,9 +227,9 @@ uint8_t CStateGame::TogglePause()
     if (SendSync())
         return NoTicks();
     bool    pause = !NoTicks();
-    uint8_t flag2 = *((uint8_t *)this + 0x48);
+    uint8_t flag2 = gameType.unknown28;
     NoTicks()     = pause;
-    *((uint8_t *)this + 0x48) = !flag2;
+    gameType.unknown28 = !flag2;
     if (pause) {
         ::game::misc::CPerformanceDisplay::Reset(); /* rebuild only */
         CStateGame::SavedCursor() = engine::IGfxEngine::Current()->GetCursorShape();

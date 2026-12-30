@@ -13,6 +13,7 @@
 #ifndef S4R_CFARMBUILDINGROLE_HPP
 #define S4R_CFARMBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CResourceCollectorInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
@@ -51,18 +52,18 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(ReturnConstSlot28()); }
 
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x8u)); } /* +8 of the block at 0x793F20: low byte of the object's type word */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x9u)); } /* +9: the object's race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0xBu)); } /* +0xB: set to 1 */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0xCu)); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0xDu)); } /* +0xD: set to 1 */
-    static uint8_t &StatByteE() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0xEu)); } /* +0xE: 0xFF (gather only) */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0xFu)); } /* +0xF: CountOf(player, kind, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x10u)); } /* +0x10: CountOf(player, kind, 1) */
-    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE */
-    static uint8_t &StatSlot15() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x14u)); } /* +0x14: slot 15 of the target (guess) */
-    static uint8_t &StatSlot10() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x15u)); } /* +0x15: slot 10 of the target (guess) */
+    static uint8_t &StatTypeLow() { return ::game::info::CResourceCollectorInfo::Instance().typeLow; } /* +8 of the block at 0x793F20: low byte of the object's type word */
+    static uint8_t &StatRace() { return ::game::info::CResourceCollectorInfo::Instance().race; } /* +9: the object's race */
+    static uint8_t &StatByteA() { return ::game::info::CResourceCollectorInfo::Instance().hasTarget; } /* +0xA: the hasTarget value (guess) */
+    static uint8_t &StatByteB() { return ::game::info::CResourceCollectorInfo::Instance().byte0B; } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return ::game::info::CResourceCollectorInfo::Instance().working; } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return ::game::info::CResourceCollectorInfo::Instance().byte0D; } /* +0xD: set to 1 */
+    static uint8_t &StatByteE() { return ::game::info::CResourceCollectorInfo::Instance().byte0E; } /* +0xE: 0xFF (gather only) */
+    static uint8_t &StatCount0() { return ::game::info::CResourceCollectorInfo::Instance().countNone; } /* +0xF: CountOf(player, kind, 0) */
+    static uint8_t &StatCount1() { return ::game::info::CResourceCollectorInfo::Instance().countBuilt; } /* +0x10: CountOf(player, kind, 1) */
+    static uint8_t &StatFootprint() { return ::game::info::CResourceCollectorInfo::Instance().inhabitant; } /* +0x11: the footprint byte 0x1DE */
+    static uint8_t &StatSlot15() { return ::game::info::CResourceCollectorInfo::Instance().slot15Value; } /* +0x14: slot 15 of the target (guess) */
+    static uint8_t &StatSlot10() { return ::game::info::CResourceCollectorInfo::Instance().slot10Value; } /* +0x15: slot 10 of the target (guess) */
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::farmBuildingRole; } /* the role's type id (slot 0) */
     /* 0x4256C0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
@@ -127,7 +128,7 @@ public:
     void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
 
     /* the fields of its own (see the header comment) */
-    uint8_t   *footprint;    /* +0x178: the footprint record of the object (slot 7) */
+    ::game::buildings::BuildingFootprint *footprint;    /* +0x178: the footprint record of the object (slot 7) */
     uint16_t  objectId;      /* +0x17C: the object id (the name is a guess) */
 };
 

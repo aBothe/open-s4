@@ -41,7 +41,7 @@ public:
     CAITaskForce *listNext;          /* +0x24: next task force in the owner's per-type list */
     CAITaskForceGroup *owner;        /* +0x28: the group that holds this task force (0 when none) */
     CAITaskForce *partner;           /* +0x2C: the task force linked with this one (both sides are cleared together) */
-    uint8_t unknown30[4];            /* +0x30: not known */
+    uint32_t saveIndex;              /* +0x30: the number CAITaskForceGroup::Save gives each task force, for the partner index */
     uint8_t stateCountdown;          /* +0x34: cleared by the restart of the derived task forces (0x516D20) */
     uint8_t subState;                /* +0x35: the sub-state the StepState switch reads; cleared by the restart */
     uint8_t resumeSubState;          /* +0x36: the sub-state a finished wait returns to; cleared by the restart */
@@ -168,6 +168,7 @@ static_assert(offsetof(CAITaskForce, listPrev) == 0x20, "CAITaskForce::listPrev"
 static_assert(offsetof(CAITaskForce, listNext) == 0x24, "CAITaskForce::listNext");
 static_assert(offsetof(CAITaskForce, owner) == 0x28, "CAITaskForce::owner");
 static_assert(offsetof(CAITaskForce, partner) == 0x2C, "CAITaskForce::partner");
+static_assert(offsetof(CAITaskForce, saveIndex) == 0x30, "CAITaskForce::saveIndex");
 static_assert(offsetof(CAITaskForce, stateCountdown) == 0x34, "CAITaskForce::stateCountdown");
 static_assert(offsetof(CAITaskForce, state) == 0x37, "CAITaskForce::state");
 static_assert(offsetof(CAITaskForce, flags) == 0x38, "CAITaskForce::flags");

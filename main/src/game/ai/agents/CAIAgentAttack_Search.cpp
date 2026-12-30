@@ -43,18 +43,6 @@ using game::ai::agents::CAIAgentAttack;
 #define AI_ATTACK_STEP_MIN       15
 
 
-/* the player record P of an index (see AIConstants.hpp) */
-static uint32_t *SearchPlayerRecord(uint32_t p)
-{
-    return AIPlayerRecordSlot(p);
-}
-
-/* the strength record of a kind (0x7D89B0 + k * 0x58): its first dword is the strength the kind needs */
-static int32_t SearchKindStrength(uint32_t kind)
-{
-    return AIKindRecordDword(kind, 0);
-}
-
 /* the bit of a kind in a mask: (1 << kind) >> 1 with an arithmetic shift (the original's sar); kind 0 gives 0 */
 static int32_t SearchKindBit(uint32_t kind)
 {
@@ -164,15 +152,15 @@ uint8_t CAIAgentAttack::FindTarget(uint32_t targetPlayerId, uint32_t mode)
         int32_t strength = static_cast<int32_t>(this->strengthNeeded);
         if (static_cast<int32_t>(mode) > 0) {
             /* the strength scaled to the owner's percentage: strength * 100 / P[3] (mode 1) or P[4] (other modes) */
-            int32_t divisor = static_cast<int32_t>(SearchPlayerRecord(p)[mode == 1 ? AI_PLAYER_REC_STRENGTH1 : AI_PLAYER_REC_STRENGTH2]);
+            int32_t divisor = mode == 1 ? AIPlayerSettings(p).attackThresholdPartial : AIPlayerSettings(p).attackThresholdTotal;
             if (divisor > 0)
                 strength = (strength * 100) / divisor;
         }
 
         for (int32_t i = 0; i < count; ++i) {
-            uint8_t *slot = reinterpret_cast<uint8_t *>(&owner.squadLists[3].entry[1]) + i * sizeof(SAISquadListEntry);
-            uint32_t id = *reinterpret_cast<uint32_t *>(slot);
-            uint32_t want = *reinterpret_cast<uint32_t *>(slot + 4);
+            const SAISquadListEntry &slot = owner.squadLists[3].entry[1 + i];
+            uint32_t id = slot.id;
+            uint32_t want = slot.value;
             if (static_cast<uint32_t>(static_cast<int32_t>(S4R_AIObjectTable_Dword4(static_cast<int32_t>(id)))) != want)
                 continue;
             uint8_t kind = static_cast<uint8_t>(S4R_AIObjectTable_ByteNibble20(static_cast<int32_t>(id)));
@@ -181,7 +169,7 @@ uint8_t CAIAgentAttack::FindTarget(uint32_t targetPlayerId, uint32_t mode)
                 continue;
             bool candidate = true;
             if (static_cast<int32_t>(mode) > 0) {
-                if (strength > SearchKindStrength(kind)) {
+                if (strength > AIKindStrength(kind)) {
                     candidate = true;
                 } else {
                     mask |= bit;

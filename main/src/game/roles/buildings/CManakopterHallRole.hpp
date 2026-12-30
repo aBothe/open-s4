@@ -14,6 +14,7 @@
 #ifndef S4R_CMANAKOPTERHALLROLE_HPP
 #define S4R_CMANAKOPTERHALLROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/ai/config/CAIConfigInt.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
@@ -140,7 +141,7 @@ public:
     void OnGoodsTeleported(int good, uint32_t amount);
 
     /* the field after IBuildingRole (0x178 bytes), offset of the original */
-    void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
+    ::game::buildings::BuildingFootprint *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
     uint32_t field17C;     /* +0x17C: the global 0x72C388 at the setup (slot 6; the name is not known) */
     uint32_t counter180;   /* +0x180: the global 0x72C368 at the setup; slot 17 increments it */
     uint32_t counter184;   /* +0x184: the global 0x72C378 at the setup; slot 17 increments it */

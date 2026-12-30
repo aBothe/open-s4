@@ -9,6 +9,7 @@
 #ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
 #define S4R_CDARKMUSHROOMFARMROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
@@ -141,9 +142,9 @@ public:
     void CounterEventSlot30(game::simulation::ObjectBase *obj);
 
     /* the radius of the spiral searched for a plant cell: the dword at +0x1EC of the tableEntry record */
-    uint32_t PlantRingRadius() const { return *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(tableEntry) + 0x1EC); }
+    uint32_t PlantRingRadius() const { return static_cast<uint32_t>(tableEntry->workingAreaRadius); }
 
-    void    *tableEntry;    /* +0x178: the type table record (0x68CFB0, 0x350-byte records) set by the frame table choice */
+    ::game::buildings::BuildingFootprint *tableEntry;    /* +0x178: the type table record (0x68CFB0, 0x350-byte records) set by the frame table choice */
     int32_t  framesResult;   /* +0x17C: the graphics job count (0x586140) of the building's kind and job; set by slot 6 */
     int32_t words180[7];    /* +0x180 .. +0x198: seven dwords, printed by the dump (their meaning is not known) */
 };

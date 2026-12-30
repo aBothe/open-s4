@@ -18,10 +18,7 @@ public:
 private:
     /* +0x144: the camera window is drawn only with it (the last GUI surface slot) */
     static void *Surface(GfxDevice *device)
-    { return *reinterpret_cast<void **>(device->reserved110 + (0x144 - 0x110)); }
-    /* +0x6FC: nonzero makes the object draw of the camera use the camera's triangle scale */
-    static uint32_t Field6FC(GfxDevice *device)
-    { return *reinterpret_cast<uint32_t *>(device->reserved6FC); }
+    { return device->guiSurfaces[13]; }
 };
 
 } /* namespace engine::gfxengine */

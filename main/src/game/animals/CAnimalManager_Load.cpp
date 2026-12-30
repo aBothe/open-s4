@@ -118,9 +118,7 @@ static void LoadFields(CAnimalManager *m, AnimalKind *e, int index, const char *
 
 static void ZeroEntry(AnimalKind *e)
 {
-    uint32_t *w = (uint32_t *)e;
-    for (int i = 0; i < 10; i++)
-        w[i] = 0;
+    __builtin_memset(static_cast<void *>(e), 0, sizeof(*e));
 }
 
 /* 0x416390 (fastcall) */

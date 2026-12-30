@@ -30,7 +30,6 @@ using game::simulation::SettlerKind;
 
 /* the record table: 100-byte records, one per warrior state (Init indexes it with state * 100) */
 static inline uintptr_t WarriorRecordTable() { return reinterpret_cast<uintptr_t>(game::roles::CWarriorBehavior::RecordStorage()); }
-#define WARRIOR_RECORD_SIZE     100
 /* the offset of the notify object (its class is not known) in the object: its vtable slot 2 receives the state */
 
 namespace game {
@@ -56,7 +55,7 @@ CWarriorBehavior *CWarriorBehavior::Construct()
     target = 0;
     flags = 0;
     searchTick = 0;
-    record = reinterpret_cast<uint8_t *>(WarriorRecordTable());
+    record = reinterpret_cast<Record *>(WarriorRecordTable());
     return this;
 }
 
@@ -86,7 +85,7 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
         }
     }
 
-    record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(WarriorRecordTable())) + state * WARRIOR_RECORD_SIZE;
+    record = reinterpret_cast<Record *>(WarriorRecordTable()) + state;
     this->target = (flags & 0x700000) ? target : -1;
 
     uint32_t combined = (obj->Player()) | (flags & 0xFFFFFFF0u);
@@ -132,7 +131,7 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
    4. Passes when the mixin's record (+4) has no bit of that mask in its dword at +0x14. */
 bool CWarriorBehavior::Accepts(game::simulation::ObjectBase *settler, game::simulation::ObjectBase *entry)
 {
-    const uint32_t recordMask = *reinterpret_cast<const uint32_t *>(record + 0x14);
+    const uint32_t recordMask = record->refusedClasses;
     const uint32_t playerBit = (1u << entry->Player()) >> 1;
     if ((game::ai::AIMaskTables::SearchMasks()[settler->Player()] & playerBit) == 0)
         return false;
@@ -165,12 +164,12 @@ bool CWarriorBehavior::InReach(game::simulation::ObjectBase *settler, uint32_t t
 {
     if (targetId == 0)
         return false;
-    const Record *rec = reinterpret_cast<const Record *>(record);
+    const Record *rec = record;
     game::simulation::ObjectBase *entry = game::simulation::CObjectList::Instance()[targetId];
     const uint32_t entryPlayerBit = (1u << entry->Player()) >> 1;
     if ((game::ai::AIMaskTables::SearchMasks()[settler->Player()] & entryPlayerBit) == 0)
         return false;
-    if (!EntryPasses(entry, *reinterpret_cast<const uint32_t *>(record + 0x14)))
+    if (!EntryPasses(entry, record->refusedClasses))
         return false;
 
     const int dx = static_cast<int>(entry->pos.X()) - static_cast<int>(settler->pos.X());
@@ -263,7 +262,7 @@ CC_THISCALL void S4R_CWarriorBehavior_Init(game::roles::CWarriorBehavior *self, 
 uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settler, uint32_t tick, uint32_t stepFlags)
 {
     /* read again at each use, as the original does: a handler or slot may change the record */
-    auto rec = [this]() { return reinterpret_cast<const Record *>(record); };
+    auto rec = [this]() { return record; };
     auto slot1 = [&]() { return VirtualSlot1(settler); };
     auto slot2 = [&]() { return VirtualSlot2(settler); };
     auto engage = [&](uint32_t enemy) {

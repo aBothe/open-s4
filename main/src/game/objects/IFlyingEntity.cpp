@@ -248,7 +248,7 @@ namespace {
 /* the event sender of the original: the object at +0x24 of the CLogic at 0xA32A28 (CManakopter.cpp uses the same offset) */
 void *EventSenderObject()
 {
-    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
+    return game::simulation::CLogic::Current()->effects;
 }
 } /* namespace */
 

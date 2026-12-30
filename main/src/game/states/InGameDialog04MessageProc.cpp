@@ -49,9 +49,9 @@ constexpr int DIALOG_1D = 0x1D;
 /* the header dword of the table, and entry 31 (0x794988), both 0x1D (the dialog number, the value the original keeps in esi) */
 constexpr uint32_t STAT_HEADER = 0x1D;
 constexpr uint32_t STAT_ENTRY_31 = 0x1D;
-uint32_t &StatHeader() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x4u)); }
+uint32_t &StatHeader() { return ::game::info::CSettlerStatisticInfo::Instance().firstDword; }
 /* the key dword of statistic entry index (the entries are 8 bytes from 0x794890) */
-uint32_t &StatKey(unsigned index) { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x28u) + 8 * index); }
+uint32_t &StatKey(unsigned index) { return reinterpret_cast<uint32_t &>(::game::info::CSettlerStatisticInfo::Instance().slots[index].flag); }
 void SetStatKey(unsigned index, uint32_t key)
 {
     StatKey(index) = key;

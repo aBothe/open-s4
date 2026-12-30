@@ -9,6 +9,7 @@
  * Returned addresses: 0x18C258C0 (the cell block), 0x18C27637 (the row step, the emit blocks) and 0x18C27649 (the end of
  * the rows, the close of the frame). 0 with state_.result set when the draw returns.
  */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -28,11 +29,9 @@ using namespace engine::gfxengine::landscape;
 namespace {
 
 /* thiscall, no stack arguments, HRESULT in eax: the landscape surface's slot 1 (+0x08, IsLost) */
-typedef uint32_t(CC_THISCALL *ThisRetFn)(void *self);
 
 /* thiscall, three stack arguments, callee cleans: the landscape surface wrapper's slot 7 (+0x1C, the Lock of the software
  * path: two out-pointers and the flag 1) */
-typedef uint32_t(CC_THISCALL *LockFn)(void *self, void *firstOutPointer, void *secondOutPointer, uint32_t lockFlags);
 
 inline void *AddrPtr(int32_t v) { return (void *)(uintptr_t)(uint32_t)v; }
 /* mov reg,[base+off] and mov [base+off],reg, for a 32-bit pointer base */
@@ -93,7 +92,7 @@ checkSoftware:
     esi = GfxDevice::CurrentWord();
     landscape::ColumnOffsetBits() = 0;                    /* 0x18C25688 */
     if (esi == 0) goto fail;                          /* 0x18C25694: je */
-    eax = SetLow8(eax, TileByte(esi, 0x6f4));              /* mov al,[esi+0x6f4] */
+    eax = SetLow8(eax, GfxDevice::FromWord((uint32_t)esi)->initFlag6F4);              /* mov al,[esi+0x6f4] */
     if ((uint8_t)eax != 0) goto readViewport;                 /* test al,al; jne */
     return Finish(false);                                  /* 0x18C256A6..0x18C256B0: xor al,al; ret */
 
@@ -101,17 +100,17 @@ checkHardwareDevice:
     /* 0x18C256B1..0x18C256D9: the Direct3D path: the device's surface (+0x38) and its flag at +0x6F5 */
     eax = GfxDevice::CurrentWord();
     if (eax == 0) goto fail;                          /* 0x18C256B8: je */
-    ecx = SetLow8(ecx, TileByte(eax, 0x6f5));              /* mov cl,[eax+0x6f5] */
+    ecx = SetLow8(ecx, GfxDevice::FromWord((uint32_t)eax)->initFlag6F5);              /* mov cl,[eax+0x6f5] */
     if ((uint8_t)ecx == 0) goto fail;                 /* test cl,cl; je */
-    ecx = LoadWord(eax, 0x38);                             /* mov ecx,[eax+0x38] */
-    edx = LoadWord(ecx, 0);                                /* mov edx,[ecx] */
-    eax = (int32_t)((ThisRetFn)((void **)AddrPtr(edx))[8 / 4])(AddrPtr(ecx));   /* call [edx+8] */
+    ecx = (int32_t)static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GfxDevice::FromWord((uint32_t)eax)->landscapeSurface));   /* mov ecx,[eax+0x38] */
+    /* mov edx,[ecx]; call [edx+8]: GfxSurface::IsLost */
+    eax = (int32_t)reinterpret_cast<GfxSurface *>(AddrPtr(ecx))->IsLost();
     if ((uint32_t)eax == 0x887601C2u) goto fail;      /* cmp eax,0x887601c2; je */
     esi = GfxDevice::CurrentWord();                   /* 0x18C256DF */
 
 readViewport:
     /* 0x18C256E5..0x18C256F3: the first dword of the device is the vertex end; the view values */
-    eax = LoadWord(esi, 0);                                /* mov eax,[esi] */
+    eax = (int32_t)GfxDevice::FromWord((uint32_t)esi)->vertices;           /* mov eax,[esi] */
     ebp = MapViewGeometry::LeftGuiBorderWidth();
     edi = MapViewGeometry::ViewWidth();
     VertexEnd() = (uint32_t)eax;                           /* mov [0x18ca11d8],eax */
@@ -178,11 +177,12 @@ computeScroll:
 
     /* 0x18C257AF..0x18C257CB: the software path: Lock on the landscape surface (+0x38, slot 7 at +0x1C), this = esi,
      * arguments [esp+0xC8] (pushed last, the first argument), [esp+0xC4] and 1 */
-    esi = LoadWord(esi, 0x38);                             /* mov esi,[esi+0x38] */
+    esi = (int32_t)static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GfxDevice::FromWord((uint32_t)esi)->landscapeSurface));   /* mov esi,[esi+0x38] */
     {
         void *firstOutPointer = &S[0xC8 / 4];              /* lea ecx,[esp+0xcc] after the push of 1 */
         void *secondOutPointer = &S[0xC4 / 4];             /* lea eax,[esp+0xc4] before the pushes */
-        eax = (int32_t)((LockFn)((void **)AddrPtr(LoadWord(esi, 0)))[0x1C / 4])(AddrPtr(esi), firstOutPointer, secondOutPointer, 1u);
+        eax = (int32_t)reinterpret_cast<GfxSurface *>(AddrPtr(esi))->Lock(static_cast<uint32_t *>(firstOutPointer),
+            static_cast<void **>(secondOutPointer), 1u);   /* mov edx,[esi]; call [edx+0x1C] */
     }
     if (eax == 0) goto setGrid;                          /* test eax,eax; je */
     ReportError((uint32_t)eax, "LockLandscapeSurfaceForSoftwareRendering");   /* LockLandscapeSurfaceForSoftwareRendering */
@@ -224,14 +224,14 @@ rowLoop:
 
 beginScene:
     /* 0x18C25852..0x18C25866: the hardware path: the lock counter of the landscape scene (device +0x708) */
-    eax = Add32(esi, 0x708);                               /* lea eax,[esi+0x708] */
+    eax = (int32_t)static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&GfxDevice::FromWord((uint32_t)esi)->sceneCount));   /* lea eax,[esi+0x708] */
     ebx = -1;                                              /* or ebx,0xffffffff */
     S[0x98 / 4] = (uint32_t)eax;                           /* mov [esp+0x98],eax */
     eax = LoadWord(eax, 0);                                /* mov eax,[eax] */
     if (eax != 0) goto lockCountError;                          /* test eax,eax; jne */
 
     /* 0x18C25868..0x18C25893: the original calls BeginScene of the Direct3D device here; the lock counter is kept */
-    esi = LoadWord(esi, 0x14);                             /* mov esi,[esi+0x14] */
+    esi = (int32_t)static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GfxDevice::FromWord((uint32_t)esi)->landscapeRenderer));   /* mov esi,[esi+0x14] */
     ebx = 0;                                               /* BeginScene's result */
     eax = (int32_t)S[0x98 / 4];                            /* mov eax,[esp+0x98] */
     ecx = LoadWord(eax, 0);                                /* mov ecx,[eax] */

@@ -203,6 +203,7 @@ public:
 };
 
 static_assert(sizeof(CWalking) == 0xC0, "walker size");
+static_assert(offsetof(CWalking, kind) == 0x04, "kind");
 static_assert(offsetof(CWalking, goal) == 0x10, "goal");
 static_assert(offsetof(CWalking, linkPrev) == 0xB4, "linkPrev");
 static_assert(offsetof(CWalking, linkNext) == 0xB8, "linkNext");

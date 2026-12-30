@@ -101,8 +101,8 @@ engine::CEvn_Logic *CNetGame::FetchHostEvent(engine::CEvn_Logic *out)
 CNetGame::CNetGame(bool flag)
 {
     isHost   = 0;
-    pad05[0] = 0;
-    pad05[1] = 0;
+    pad05 = 0;
+    tickReady = 0;
     host     = NULL;
     usesNetwork   = flag;
     setup10  = SetupA();

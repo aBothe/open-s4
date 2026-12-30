@@ -157,11 +157,11 @@ int CDoorRole::CheckTask(int value)
 void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
 {
     const game::RaceKind kind = settler->Race();
-    uint8_t *entry = GoalTable::Entry(kind, settler->type);
+    game::roles::SettlerTypeEntry *entry = GoalTable::Entry(kind, settler->type);
 
     /* the settler's health (virtual slot 10 of ObjectBase, GetHealth) */
     unsigned count = settler->CallGetHealth();
-    if (count < entry[2]) {
+    if (count < entry->maxHealth) {
         if (count < CDoorRole::StoredLimit())
             settler->health = (uint8_t)(settler->health + 1);
         settler->RegisterForLogicUpdate(DOOR_TICKS_MANAGER);

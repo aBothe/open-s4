@@ -6,7 +6,7 @@
 #include <string.h>
 #include "engine/gfxengine/GfxTemporaryText.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 
 namespace engine::gfxengine {
 
@@ -17,7 +17,7 @@ void GfxTemporaryText::Draw()
 
     /* the result of GetDC is not checked (the original's DC is then what was on the stack; NULL here) */
     HDC dc = NULL;
-    GfxSurfaceCalls::GetDC(GfxDevice::Current()->finalRenderSurface, &dc);
+    (GfxDevice::Current()->finalRenderSurface)->GetDC(&dc);
     engine::winapi::gdi32::SetBkMode(dc, 1 /* TRANSPARENT */);
     engine::winapi::gdi32::SetTextColor(dc, Color());
     engine::winapi::gdi32::SetTextAlign(dc, 0x18 /* TA_BASELINE */);
@@ -27,7 +27,7 @@ void GfxTemporaryText::Draw()
     /* bug of the original kept: a leftover debug text at (50, 50) */
     engine::winapi::gdi32::TextOutA(dc, 50, 50, DebugText(), static_cast<int>(strlen(DebugText())));
     engine::winapi::gdi32::SelectObject(dc, previous);
-    GfxSurfaceCalls::ReleaseDC(GfxDevice::Current()->finalRenderSurface, dc);
+    (GfxDevice::Current()->finalRenderSurface)->ReleaseDC(dc);
     engine::winapi::gdi32::DeleteObject(font);
 }
 

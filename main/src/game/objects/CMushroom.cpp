@@ -54,8 +54,9 @@ game::simulation::CMushroom::CMushroom(const uint8_t *record, int id, int x, int
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(this->type));
     this->graphicsJob = static_cast<uint16_t>(job + this->stage);
-    this->frameCount = record[0x4A];
-    this->animationFrame = record[0x24];
+    const CDecoObject *const source = reinterpret_cast<const CDecoObject *>(record);
+    this->frameCount = source->frameCount;
+    this->animationFrame = source->animationFrame;
     this->playingForward = 1;
 }
 
@@ -80,8 +81,7 @@ game::simulation::CMushroom::CMushroom(int x, int y, int word0C, int id, int fla
         RegisterForLogicUpdate(0x1F);
         this->animationFrame = 0;
     } else {
-        util::CRandom *rng = reinterpret_cast<util::CRandom *>(
-            reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
+        util::CRandom *rng = &game::states::game::CStateGame::Current()->gameType.random;
         const uint32_t seed = rng->Step();
         this->animationFrame = static_cast<uint8_t>((seed >> 16) % this->frameCount);
         AddFlag(ObjectFlags::Bit25);

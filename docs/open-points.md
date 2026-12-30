@@ -372,9 +372,6 @@ ordinary virtual calls. These still go through a slot number or a raw vtable:
 
 - `engine\economyai`: `EcoSectorPlanner_Actions.cpp` (slot 2 of the object at `EcoSectorParent` +0x1C) and
   `EcoStorageUpdate.cpp` (slot 2 of the queue that the eco manager's slot 84 gives): the class of the receiver is not known.
-- `COwnedObjectList*.cpp`: the element types are mixed and no C++ caller creates such a list.
-- `CountedPointerArray.cpp`, `UnownedSweep13.cpp` (two functions), `UnownedThiscallHelpers_Sweep11.cpp`,
-  `CFile::CallSlot2OfArgument`: the class of the receiver is not known and no C++ caller was found.
 - `CConfigManager` keeps its hand-made vtable member (`BaseVtable` / `Vtable` are stored in it); only the calls through
   it are direct.
 - `engine\gfxengine` and `engine\guiengine`: COM calls (DirectDraw, Direct3D) and the engines' own hand-made tables.

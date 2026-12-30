@@ -207,7 +207,12 @@ public:
 
     /* +0x30: the update list of CMapObjectMgr the object is in, -1 for none. Past ObjectBase: MovingEntity (logicUpdateSlot),
        CBuilding and CPile (managerAnswer) and CDecoObject hold it at the same offset, and the shared functions read it here. */
-    int &LogicUpdateSlot() { return *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(this) + 0x30); }
+    struct LogicUpdateFields {
+        uint8_t unnamed00[0x30];
+        int logicUpdateSlot;
+    };
+    int &LogicUpdateSlot() { return reinterpret_cast<LogicUpdateFields *>(this)->logicUpdateSlot; }
+    static_assert(sizeof(LogicUpdateFields) == 0x34, "logicUpdateSlot at +0x30");
 
     /* the flag dword. HasFlag: any of the bits is set; HasNoFlag: none is. */
     bool HasFlag(ObjectFlags f) const { return (flags & f) != ObjectFlags{}; }

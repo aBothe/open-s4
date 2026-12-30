@@ -35,13 +35,18 @@ public:
 
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
-    /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    /* +0x08: three rows of the selection count (filled by 0x46C500, shown by dialog 0x28): the row's kind (4, 1, 2) and the number
+       of selected vehicles of it (war machines, warships, ferries). */
+    struct Row {
+        int32_t kind;
+        int32_t count;
+    };
+    Row rows[3];
 };
 
 static_assert(sizeof(CVehicleInfo) == CVehicleInfo::kSize, "CVehicleInfo is 0x20 bytes");
 static_assert(offsetof(CVehicleInfo, firstDword) == 0x04, "CVehicleInfo: +0x04");
-static_assert(offsetof(CVehicleInfo, reserved) == 0x08, "CVehicleInfo: rest of the record");
+static_assert(offsetof(CVehicleInfo, rows) == 0x08, "CVehicleInfo: rows");
 
 } /* namespace game::info */
 

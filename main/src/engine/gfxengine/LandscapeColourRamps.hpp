@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
+#include "engine/gfxengine/LandscapeShadeTable.hpp"
 
 namespace engine::gfxengine {
 
@@ -19,17 +20,17 @@ struct LandscapeColourRamps {
     uint32_t ramp04[16];      /* +0x04: 8 greys (black to white), 7 white, 1 black */
     uint32_t ramp44[16];      /* +0x44: 8 black, 7 fading colours; [15] is not set here (the object goes on) */
 
+    uint8_t unknown84[0x1844 - 0x84];   /* +0x84 (the object goes on: the tile transitions, CellFlagTable) */
+    LandscapeShadeTable shadeTable;     /* +0x1844 */
+
     /* 0x18C27D30 */
     void Fill();
 
-    /* 0x18C15C70 (thiscall, three stack arguments): a lookup in the table at kLookupTable, which the struct does not
-     * declare (its size is not known). The entry is the dword at kLookupTable + 8 * index, with
-     * index = nextBits + 8 * ((flag << 7) + lowBits); the result is its low byte. The callers pass three 3-bit values:
-     * flag is CellFlagTable::Flag(), lowBits and nextBits are the low and the next three bits of a cell's flags3 byte. */
+    /* 0x18C15C70 (thiscall, three stack arguments): a lookup in the shade table from its entry [0][8][0][0] (+0x2844):
+     * the low byte of the diffuse colour of the entry index = nextBits + 8 * ((flag << 7) + lowBits) places on. The
+     * callers pass three 3-bit values: flag is CellFlagTable::Flag(), lowBits and nextBits are the low and the next three
+     * bits of a cell's flags3 byte. */
     uint32_t Lookup(uint32_t flag, uint32_t lowBits, uint32_t nextBits) const;
-
-    /* the offset of that table in the object (GUESS: the table's meaning is not known) */
-    static constexpr uintptr_t kLookupTable = 0x2844;
 
     /* the first entries of ramp04 (0x18C76B9C) and ramp44 (0x18C76BDC) of the object at Instance() */
     static uint32_t &Ramp04First() { return Instance()->ramp04[0]; }
@@ -38,7 +39,8 @@ struct LandscapeColourRamps {
 
 static_assert(offsetof(LandscapeColourRamps, ramp04) == 0x04, "ramp04");
 static_assert(offsetof(LandscapeColourRamps, ramp44) == 0x44, "ramp44");
-static_assert(LandscapeColourRamps::kLookupTable >= sizeof(LandscapeColourRamps), "the lookup table is after the struct");
+static_assert(offsetof(LandscapeColourRamps, shadeTable) == 0x1844, "shadeTable");
+static_assert(sizeof(LandscapeColourRamps) == 0x8611 * 4, "the whole of S4R_landscapeColours");
 
 /* hook entry of 0x18C27D30 (thiscall) */
 void CC_THISCALL S4R_LandscapeColourRamps_Fill(LandscapeColourRamps *self);

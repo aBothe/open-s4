@@ -47,12 +47,13 @@ struct BuildingFootprint {
     uint8_t          maxReach;    /* +0x038: the largest distance of a cell of the site masks (computed by the loader, the formula is
                                        in LoadBuildingInfoXml.cpp) */
     int8_t           tradePileCount; /* +0x039: the number of piles of a trading building (XML pileNumber); the piles follow at +0x3C */
-    uint8_t          pad03A[0xDC - 0x03A];   /* +0x03A: the piles (Pile(index) at +0x3C + 16 * index) */
+    uint8_t          pad03A[0x03C - 0x03A];
+    BuildingPileRecord piles[10];           /* +0x03C: the piles */
     uint8_t          settlerNumber;         /* +0x0DC: XML settlerNumber */
     uint8_t          nonTopSettlerCount;    /* +0x0DD: the settlers whose top is not set */
     uint8_t          topSettlerCount;       /* +0x0DE: the settlers whose top is set */
     uint8_t          firstTopSettlerIndex;  /* +0x0DF: the index of the first top settler; 0xFF when there is none */
-    uint8_t          pad0E0[0x1DC - 0x0E0]; /* +0x0E0: the settlers (Settler(index) at +0xE0 + 12 * index) */
+    BuildingSettlerRecord settlers[21];    /* +0x0E0: the settlers */
     uint8_t          patchSettlerSlot;      /* +0x1DC: XML patchSettlerSlot */
     uint8_t          kind;     /* +0x1DD: the kind of the building (ValueByName of XML kind); read by the role factory (0x424AF0) */
     uint8_t          inhabitant;  /* +0x1DE: XML inhabitant: zero when the text is "true", else slot8 of it */
@@ -68,8 +69,8 @@ struct BuildingFootprint {
                                        argument of the object's virtual slot 6 at the role's base init (0x42A160) */
     uint8_t          armor;       /* +0x1F5: XML Armor */
     uint8_t          pad1F6[2];
-    uint8_t          patchArea[0x2C0 - 0x1F8]; /* +0x1F8: the patches (Patch(index) at +0x1F8 + 16 * index); the trigger jobs
-                                                   (TriggerJob(slot) at +0x298 + 4 * slot) lie in this area too */
+    BuildingPatchRecord patches[10];        /* +0x1F8: the patches */
+    uint32_t         triggerJobs[10];       /* +0x298: the trigger job of a slot */
     BuildingMaskList byteList2C0; /* +0x2C0: a byte list header (head, begin, end, capacity); the animation lists; cleared by 0x420970 */
     BuildingMaskList siteMask;    /* +0x2D0: the cells that must be free */
     BuildingMaskList heightMask;  /* +0x2E0: the cells whose heights are averaged */
@@ -94,31 +95,39 @@ struct BuildingFootprint {
     /* the pile at index (16 bytes each, from +0x3C) */
     BuildingPileRecord &Pile(uint32_t index)
     {
-        return reinterpret_cast<BuildingPileRecord *>(reinterpret_cast<uint8_t *>(this) + 0x03C)[index];
+        return piles[index];
+    }
+    const BuildingPileRecord &Pile(uint32_t index) const
+    {
+        return piles[index];
     }
 
     /* the settler at index (12 bytes each, from +0xE0) */
     BuildingSettlerRecord &Settler(uint32_t index)
     {
-        return reinterpret_cast<BuildingSettlerRecord *>(reinterpret_cast<uint8_t *>(this) + 0x0E0)[index];
+        return settlers[index];
+    }
+    const BuildingSettlerRecord &Settler(uint32_t index) const
+    {
+        return settlers[index];
     }
 
     /* the patch at index (16 bytes each, from +0x1F8) */
     BuildingPatchRecord &Patch(uint32_t index)
     {
-        return reinterpret_cast<BuildingPatchRecord *>(reinterpret_cast<uint8_t *>(this) + 0x1F8)[index];
+        return patches[index];
     }
 
     /* the dword of the trigger job table for a slot (from +0x298); the slot is not range checked, as in the original */
     uint32_t &TriggerJob(int32_t slot)
     {
-        return reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x298)[slot];
+        return triggerJobs[slot];
     }
 
     /* the builder approach at index; the index is not range checked (more than 10 approaches write into the flag fields) */
     Approach &ApproachAt(uint32_t index)
     {
-        return reinterpret_cast<Approach *>(reinterpret_cast<uint8_t *>(this) + 0x008)[index];
+        return (approach + 0)[index];
     }
 };
 static_assert(offsetof(BuildingFootprint, approachCount) == 0x07, "BuildingFootprint::approachCount");
@@ -136,7 +145,10 @@ static_assert(offsetof(BuildingFootprint, inhabitant) == 0x1DE, "BuildingFootpri
 static_assert(offsetof(BuildingFootprint, influenceRadius) == 0x1E4, "BuildingFootprint::influenceRadius");
 static_assert(offsetof(BuildingFootprint, dummyValue) == 0x1F0, "BuildingFootprint::dummyValue");
 static_assert(offsetof(BuildingFootprint, hitpoints) == 0x1F4, "BuildingFootprint::hitpoints");
-static_assert(offsetof(BuildingFootprint, patchArea) == 0x1F8, "BuildingFootprint::patchArea");
+static_assert(offsetof(BuildingFootprint, piles) == 0x03C, "BuildingFootprint::piles");
+static_assert(offsetof(BuildingFootprint, settlers) == 0x0E0, "BuildingFootprint::settlers");
+static_assert(offsetof(BuildingFootprint, patches) == 0x1F8, "BuildingFootprint::patches");
+static_assert(offsetof(BuildingFootprint, triggerJobs) == 0x298, "BuildingFootprint::triggerJobs");
 static_assert(offsetof(BuildingFootprint, byteList2C0) == 0x2C0, "BuildingFootprint::byteList2C0");
 static_assert(offsetof(BuildingFootprint, siteMask) == 0x2D0, "BuildingFootprint::siteMask");
 static_assert(offsetof(BuildingFootprint, heightMask) == 0x2E0, "BuildingFootprint::heightMask");

@@ -14,13 +14,11 @@ namespace game::ai::sectors {
 
 /* 0x5108A0 (thiscall, two stack arguments; ret 8): CellTally. The original's frame holds the two RangeTally out structs (the
    Count struct at the top and the CountLinked struct below it); the port keeps them as locals of the same size. The owner is
-   the +0xC dword of the object at kSectorRef; the cell is (+0xFC << 16) + +0xF8. */
+   the player's index; the cell is (posY << 16) + posX. */
 bool CAINormalSectorAI::CellTally(uint32_t id, uint32_t *out)
 {
-    const uint8_t *self = reinterpret_cast<const uint8_t *>(this);
-    const uint32_t cell = (*reinterpret_cast<const uint32_t *>(self + 0xFC) << 16) + *reinterpret_cast<const uint32_t *>(self + 0xF8);
-    const uint8_t *sectorRef = *reinterpret_cast<const uint8_t *const *>(self + kSectorRef);
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(sectorRef + 0xC);
+    const uint32_t cell = (posY << 16) + posX;
+    const uint32_t player = this->player->playerIndex;
 
     const uint32_t start = S4R_AIObjectTable_Dword4C_508AB0(id);
     const int32_t cost = static_cast<int32_t>(game::astar::FindPathCost(player, cell, start));

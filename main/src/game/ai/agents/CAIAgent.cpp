@@ -77,11 +77,21 @@ void CAIAgent::Save(io::stream::CMemStream &stream)
     stream.WriteTag(AI_AGENT_TAG_END);
 }
 
+namespace {
+
+/* the common layout of the derived agents: the owner follows the base */
+struct OwnedAgent : CAIAgent {
+    void *owner;            /* +0x24 */
+};
+static_assert(sizeof(CAIAgent) == 0x24, "CAIAgent size");
+
+}
+
 /* 0x504630 (thiscall, one stack argument; ret 4): the owner setter. The owner dword follows the base (sizeof(CAIAgent) == 0x24),
    which is the +0x24 field of every derived agent (CAIAgentEvalDefence::owner, CAIAgentAttack::owner, ...). */
 void CAIAgent::SetOwner(void *owner)
 {
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + sizeof(CAIAgent)) = owner;
+    static_cast<OwnedAgent *>(this)->owner = owner;
 }
 
 } /* namespace game::ai::agents */

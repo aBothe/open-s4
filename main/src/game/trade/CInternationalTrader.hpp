@@ -26,11 +26,28 @@ public:
     int32_t  tradingPlayer;   /* +0x04: the player of this trader (ReleaseObject compares it with the object's player); -1 after construction */
     uint32_t version08; /* +0x08: 1 after construction; Save writes it as the version (the name is a guess) */
 
+    /* one of the 43 slots of a record: the slot's index and its value (the collectors look for the values 4 and 8) */
+    struct Slot {
+        uint32_t index; /* +0 */
+        uint32_t value; /* +4 */
+    };
+
     /* one 0x160-byte element of the two lists (a node of msvc6::List is that plus the two links) */
     struct Record {
-        uint8_t bytes[0x160];
+        uint32_t id;    /* +0x00: the id of the building; -1 before a load */
+        uint32_t kind;  /* +0x04: the building's type */
+        Slot slots[43]; /* +0x08 */
     };
+    static_assert(offsetof(Record, kind) == 0x04, "CInternationalTrader::Record::kind");
+    static_assert(offsetof(Record, slots) == 0x08, "CInternationalTrader::Record::slots");
     static_assert(sizeof(Record) == 0x160, "CInternationalTrader::Record is 0x160 bytes");
+
+    /* one element of the temporary vectors that the collectors build from the slots */
+    struct SlotMatch {
+        uint32_t buildingId; /* +0: Record::id */
+        uint32_t slotIndex;  /* +4: the slot's index */
+    };
+    static_assert(sizeof(SlotMatch) == 8, "CInternationalTrader::SlotMatch is 8 bytes");
 
     /* an element of the table at 0x794F24: list A (a msvc6 list object: head at +4, size at +8), 9 bytes at +0x1C, and
        list B (the same layout at +0x0C: head at +0x10, size at +0x14). The layout of the rest is not decoded. */
@@ -43,6 +60,10 @@ public:
     static_assert(offsetof(Entry, second) == 0x0C, "CInternationalTrader::Entry::second");
     static_assert(offsetof(Entry, skippedIndex) == 0x18, "CInternationalTrader::Entry::skippedIndex");
     static_assert(offsetof(Entry, flagBytes) == 0x1C, "CInternationalTrader::Entry::flagBytes");
+    static_assert(sizeof(Entry) == 0x28, "CInternationalTrader::Entry is 0x28 bytes");
+
+    /* the entry of the table at index (the table's dwords are the entries' addresses) */
+    static Entry *EntryAt(uint32_t index) { return reinterpret_cast<Entry *>(static_cast<uintptr_t>(Table().first[index])); }
 
     /* 0x4B1340 (thiscall, no arguments; ret 0; returns this): the constructor. version08 becomes 1, the one-time block table is
        built (S4R_InitTables4B1190, 0x4B1190, cdecl, rebuilt), then tradingPlayer becomes -1. */

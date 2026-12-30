@@ -13,6 +13,7 @@
 #ifndef S4R_CSTORAGEBUILDINGROLE_HPP
 #define S4R_CSTORAGEBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CStorageInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
@@ -52,16 +53,16 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(KindSlot28()); }
 
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794598: the event kind (6) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x8u)); } /* +8: the type byte */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x9u)); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0xAu)); } /* +0xA: cleared */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0xBu)); } /* +0xB: set to 1 */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0xCu)); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0xDu)); } /* +0xD: cleared */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0xFu)); } /* +0xF: BuildingTableValue(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x10u)); } /* +0x10: BuildingTableValue(player, type, 1) */
-    static uint8_t &StatByte11() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x11u)); } /* +0x11: cleared */
+    static uint32_t &StatKind() { return ::game::info::CStorageInfo::Instance().firstDword; } /* +4 of the block at 0x794598: the event kind (6) */
+    static uint8_t &StatTypeLow() { return ::game::info::CStorageInfo::Instance().typeLow; } /* +8: the type byte */
+    static uint8_t &StatRace() { return ::game::info::CStorageInfo::Instance().race; } /* +9: the race */
+    static uint8_t &StatByteA() { return ::game::info::CStorageInfo::Instance().hasTarget; } /* +0xA: cleared */
+    static uint8_t &StatByteB() { return ::game::info::CStorageInfo::Instance().byte0B; } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return ::game::info::CStorageInfo::Instance().working; } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return ::game::info::CStorageInfo::Instance().byte0D; } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return ::game::info::CStorageInfo::Instance().countNone; } /* +0xF: BuildingTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return ::game::info::CStorageInfo::Instance().countBuilt; } /* +0x10: BuildingTableValue(player, type, 1) */
+    static uint8_t &StatByte11() { return ::game::info::CStorageInfo::Instance().inhabitant; } /* +0x11: cleared */
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::storageBuildingRole; } /* the role's type id (slot 0) */
     /* 0x439DE0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
@@ -215,7 +216,7 @@ public:
     uint32_t TakeFirstStateZeroPile(uint8_t kind);
 
     /* the fields after the interface's 0x178 bytes (see the header comment) */
-    void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
+    ::game::buildings::BuildingFootprint *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
     int32_t   currentKey;      /* +0x17C: the key the key step (ProduceForNextKey) is at; moved on by NextKeySet; printed by the dump (int) */
     uint8_t   keyStates[0x2B]; /* +0x180: one byte per key 0 to 42: set by SetKeyState, counted by CountKeysSet; printed by the dump (int each) */
     char      pad1AB;           /* +0x1AB */

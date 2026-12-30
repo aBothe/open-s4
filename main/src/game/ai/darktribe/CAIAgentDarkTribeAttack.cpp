@@ -36,7 +36,7 @@ static const char *DarkTribeAttackName() { return "dark attack"; } /* 'dark atta
 #define AI_DT_ATTACK_TAG_END    0xA59F1001u   /* the end of the part */
 
 /* the record of the owner's player (0x805F50 + p * 0x17C): the dword at +0x58 is the factor of the Init time (times 840) */
-#define AI_DT_ATTACK_RECORD_FACTOR 0x58
+
 
 /* 0x501B00 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable next (the vptr rule), then zeroes the owner (the original zeroes it before the vtable; the
@@ -55,7 +55,7 @@ CAIAgentDarkTribeAttack::~CAIAgentDarkTribeAttack()
 /* 0x501B70 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
 
 /* 0x501CE0 (ret 0, thiscall): Init. The kind, candidateKind and valueE start at zero and candidateRank at -1. Without an owner the
-   nextTime is zero. With an owner, the record P of the owner's player (AIPlayerRecordSlot + index * 0x17C) gives the
+   nextTime is zero. With an owner, the record P of the owner's player (AIPlayerSettings) gives the
    factor at P+0x58, and one draw of the AI's generator adds the low byte of its seed's second word (bits 16 to 23) to
    tick + factor * 840 (the tick is game::ai::CAIMain::GameTick()). The valueC and valueD fields are not set here. */
 void CAIAgentDarkTribeAttack::Init()
@@ -70,8 +70,7 @@ void CAIAgentDarkTribeAttack::Init()
         return;
     }
     uint32_t p = owner->PlayerIndex();
-    uint32_t *rec = AIPlayerRecordSlot(p);
-    uint32_t factor = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(rec) + AI_DT_ATTACK_RECORD_FACTOR);
+    uint32_t factor = static_cast<uint32_t>(AIPlayerSettings(p).darkTribeAttackCheckDelay);
     uint32_t draw = AIRandom().Next() & 0xFF;
     this->nextTime = game::ai::CAIMain::GameTick() + factor * AI_PLAYER_TIME_FACTOR + draw;
 }

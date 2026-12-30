@@ -3,6 +3,7 @@
 #ifndef S4R_ROLES_BUILDINGS_BUILDINGCONSTANTS_HPP
 #define S4R_ROLES_BUILDINGS_BUILDINGCONSTANTS_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/RaceKind.hpp"
 #include "resources/CGfxManager.hpp"
@@ -112,9 +113,9 @@ inline void HideEnteredSettler(game::simulation::CSettler &settler)
 }
 
 /* the next step of the role: the task 0x0E and the role running when the type entry's byte +0x1E0 is set, else the task 0x1F */
-inline void StartEnteredWork(game::roles::IBuildingRole &role, game::simulation::ObjectBase &building, const void *typeEntry)
+inline void StartEnteredWork(game::roles::IBuildingRole &role, game::simulation::ObjectBase &building, const ::game::buildings::BuildingFootprint *typeEntry)
 {
-    if (static_cast<const uint8_t *>(typeEntry)[0x1E0] != 0) {
+    if (typeEntry->productionDelay != 0) {
         role.flag05 = 0;
         building.RegisterForLogicUpdate(0x0E);
         role.active = 2;

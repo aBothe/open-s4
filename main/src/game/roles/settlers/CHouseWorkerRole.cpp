@@ -222,7 +222,7 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
     case HOUSE_EVENT_OBJECT: {
         if (!CheckGoal(settler))
             return;
-        uint8_t *entry = GoalTable::Entry(kind, settlerType);
+        game::roles::SettlerTypeEntry *entry = GoalTable::Entry(kind, settlerType);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         targetId = target->id;
         SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);

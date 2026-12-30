@@ -15,9 +15,9 @@ public:
     /* the list object at 0x7B93C8 */
     static StateList &Instance() { alignas(4) static uint8_t storage[0x0C]{}; return *reinterpret_cast<StateList *>(storage); }
     /* its end sentinel (the head field of the list, 0x7B93CC) */
-    static StateNode *&Head() { return *reinterpret_cast<StateNode **>(reinterpret_cast<uint8_t *>(&Instance()) + 4); }
+    static StateNode *&Head() { return Instance().head; }
     /* the size of the list (+8 of the list object, 0x7B93D0) */
-    static int &Count() { return *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(&Instance()) + 8); }
+    static int &Count() { return reinterpret_cast<int &>(Instance().size); }
     /* the guard byte of the once-only Clear (bit 0x01, 0x7B8ECC) */
     static uint8_t &ClearGuard() { static uint8_t value{}; return value; } /* 0x7B8ECC */
     /* std::list::erase(first, last): unlinks and frees the nodes from first up to last; returns last (0x4ed850) */

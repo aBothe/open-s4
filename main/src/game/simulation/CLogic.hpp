@@ -45,12 +45,12 @@ public:
     uint8_t     pad1D[3];
     CFutureEvents    *futureEvents;     /* +0x20: released by the destructor through its slot 2 (DeleteSubobjectAt4) */
     game::CEffects *effects;            /* +0x24: the effects (released by the destructor through its slot 3 (ReleaseMember)) */
-    /* +0x28 .. +0x38: zeroed by the constructor (0x4B2680); no reader found yet, so only the offset is named */
-    uint32_t    unknown28;
-    uint32_t    unknown2C;
-    uint32_t    unknown30;
-    uint32_t    unknown34;
-    uint32_t    unknown38;
+    /* +0x28 .. +0x38: zeroed by the constructor (0x4B2680); SpreadLevels uses +0x28/+0x2C as a cell walk, UpdateAmbientSound +0x34/+0x38 */
+    int32_t     unknown28;
+    int32_t     unknown2C;
+    int32_t     unknown30;
+    int32_t     unknown34;
+    int32_t     unknown38;
 
     static CLogic * &Current() { static CLogic *value{}; return value; } /* 0xA32A28: the pointer at 0xA32A28 */
     /* the static timer the constructor starts (0x794F38; no other reader was found) */

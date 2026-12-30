@@ -5,7 +5,6 @@
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "util/CRandom.hpp"
-#include "game/states/CStateGame.hpp"
 
 /* CGameType.cpp */
 
@@ -16,13 +15,17 @@ struct CGameType {
     static CGameType * &Current() { static CGameType *value{}; return value; } /* 0xA326C0: the pointer at 0xA326C0 */
     /* the copy that the running game embeds at +0x20 (CStateGame at *0xA32A04; that pointer is NULL in the menus): the
        simulation draws from its generator */
-    static CGameType &Running() { return *reinterpret_cast<CGameType *>(reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()) + 0x20); }
+    static CGameType &Running(); /* defined in game/states/CStateGame.hpp */
     int     tick;            /* +0x00: the current tick */
-    uint8_t unknown04[0x18 - 0x04]; /* +0x04: zeroed by the constructor, meaning not decoded */
-    int     unknown18;       /* +0x18: 0 after the constructor */
-    uint32_t unknown1C;      /* +0x1C: 0x180000 after the constructor */
-    int     unknown20;       /* +0x20: -1 after the constructor */
-    int     unknown24;       /* +0x24: -1 after the constructor */
+    uint32_t engineTickCounter; /* +0x04: the engines get its address as the tick counter */
+    int     mapSize;         /* +0x08 */
+    int     mapWidth;        /* +0x0C */
+    int     mapHeight;       /* +0x10 */
+    int     viewX;           /* +0x14: the scroll offsets of the view */
+    int     viewY;           /* +0x18 */
+    int     zoom;            /* +0x1C: 16.16 fixed point, 0x180000 after the constructor */
+    int     mouseX;          /* +0x20: the cursor position of the last mouse move, -1 after the constructor */
+    int     mouseY;          /* +0x24 */
     uint8_t unknown28;       /* +0x28: 0 after the constructor */
     uint8_t unknown29[0x2C - 0x29];
     util::CRandom random;    /* +0x2C: the game's random generator (seed, then the number of draws) */
@@ -56,6 +59,11 @@ struct CGameType {
     /* one step of the random generator; returns the whole new seed */
     uint32_t NextRandom() { return random.Step(); }
 };
+static_assert(offsetof(CGameType, engineTickCounter) == 0x04, "engineTickCounter");
+static_assert(offsetof(CGameType, mapWidth) == 0x0C, "mapWidth");
+static_assert(offsetof(CGameType, zoom) == 0x1C, "zoom");
+static_assert(offsetof(CGameType, mouseY) == 0x24, "mouseY");
+static_assert(sizeof(CGameType) == 0x70, "CGameType");
 static_assert(offsetof(CGameType, random) == 0x2C, "random");
 static_assert(offsetof(CGameType, modeName) == 0x54, "modeName");
 static_assert(offsetof(CGameType, type) == 0x3C, "type");
@@ -66,6 +74,8 @@ static_assert(offsetof(CGameType, notSinglePlayer) == 0x64, "notSinglePlayer");
 static_assert(offsetof(CGameType, isLadderGame) == 0x67, "isLadderGame");
 static_assert(offsetof(CGameType, settings2D4) == 0x68, "settings2D4");
 }
+#include "game/states/CStateGame.hpp" /* for Running() */
+
 game::CGameType *CC_THISCALL S4R_CGameType_Construct(game::CGameType *self); /* 0x583830 */
 bool CC_THISCALL S4R_CGameType_IsType4(game::CGameType *self);
 bool CC_THISCALL S4R_CGameType_IsType3(game::CGameType *self);

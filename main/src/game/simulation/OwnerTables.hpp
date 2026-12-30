@@ -19,9 +19,15 @@ struct OwnerTables {
     /* +0x18: a counter that ClearOwnerTables zeroes (its use is not known) */
     uint32_t        counter18;
     /* +0x1C..+0x15F: the uint16 counters of the owners (see RemoveFromOwnerBucket.hpp), zeroed by ClearOwnerTables */
-    uint8_t         counters1C[0x144];
+    union {
+        uint8_t     counters1C[0x144];
+        uint16_t    counters[0x144 / 2]; /* three per (kind, player): [3 * (kind + 6 * player) + weight] */
+    };
     /* +0x160..+0x1CB: a second table, zeroed by ClearOwnerTables */
-    uint8_t         tables160[0x6C];
+    union {
+        uint8_t     tables160[0x6C];
+        uint16_t    bucketHeads[0x6C / 2]; /* the head ids of the buckets: [kind + 6 * player] */
+    };
 
     /* 0x46B620 (thiscall, no arguments; ret 0; returns this): the constructor. It builds a list of ten block sizes (0x140, 0xC4,
        0xC4, 0xC4, 0xD4, 0x128, 0xD4, 0xD4, 0xD4, 0x140), takes the largest as the block size of the pool (blocks of 0x20 per
@@ -42,6 +48,8 @@ struct OwnerTables {
 static_assert(offsetof(OwnerTables, counter18) == 0x18, "OwnerTables::counter18");
 static_assert(offsetof(OwnerTables, counters1C) == 0x1C, "OwnerTables::counters1C");
 static_assert(offsetof(OwnerTables, tables160) == 0x160, "OwnerTables::tables160");
+static_assert(offsetof(OwnerTables, counters) == 0x1C, "OwnerTables::counters");
+static_assert(offsetof(OwnerTables, bucketHeads) == 0x160, "OwnerTables::bucketHeads");
 static_assert(sizeof(OwnerTables) == 0x1CC, "OwnerTables size");
 
 } /* namespace game::simulation */

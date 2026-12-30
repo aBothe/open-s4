@@ -52,28 +52,23 @@ const int32_t kRowOfCase[7] = {1, 4, 0, 2, 3, 6, 7};
 /* msg 7 with lParam 0x10001 and msg 7 otherwise: the lParam of the command of each case of kKeysRows */
 const unsigned kLParamOfCase[7] = {0x21, 0x1F, 0x22, 0x0D, 0x20, 0x2B, 0x2C};
 
-/* a dword of the command block (the globals at 0x7943E4 and up, named by their address in the listing) */
-uint32_t &CommandBlockDword(uintptr_t address)
-{
-    return GAME_VAR(uint32_t, address);
-}
-
 /* the block at 0x7943E0 that the command 0x1CA takes as its lParam: the listing writes these thirteen dwords before the send */
 void WriteCommandBlock()
 {
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x4u)) = 0x1B;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x8u)) = 0x40;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x18u)) = 0x41;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x28u)) = 0x42;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x38u)) = 0x43;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x48u)) = 0x44;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x58u)) = 0x45;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x68u)) = 0x46;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x78u)) = 0x47;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x88u)) = 0x48;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0x98u)) = 0x49;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0xA8u)) = 0x4A;
-    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::Instance()) + 0xB8u)) = 0x4B;
+    ::game::info::CEyeCatcherBarInfo &block = ::game::info::CEyeCatcherBarInfo::Instance();
+    block.kind = 0x1B;
+    block.entries[0].id = 0x40;
+    block.entries[1].id = 0x41;
+    block.entries[2].id = 0x42;
+    block.entries[3].id = 0x43;
+    block.entries[4].id = 0x44;
+    block.entries[5].id = 0x45;
+    block.entries[6].id = 0x46;
+    block.entries[7].id = 0x47;
+    block.entries[8].id = 0x48;
+    block.entries[9].id = 0x49;
+    block.entries[10].id = 0x4A;
+    block.entries[11].id = 0x4B;
 }
 
 /* the send of a command with a plain 0x260 event after the first logic: with bit 16 the logic 0x1CC, the plain event 0x260 and the

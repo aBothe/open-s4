@@ -35,13 +35,29 @@ public:
 
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
-    /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    uint8_t typeLow;       /* +0x08: the low byte of the object's type word */
+    uint8_t race;          /* +0x09: the object's race */
+    uint8_t hasTarget;     /* +0x0A: the role's hasTarget (guess) */
+    uint8_t byte0B;        /* +0x0B */
+    uint8_t working;       /* +0x0C: the object's working flag */
+    uint8_t byte0D;        /* +0x0D: 1 when the footprint's working area radius is above 0 */
+    uint8_t unnamed0E;
+    uint8_t countNone;     /* +0x0F: the count of mode 0 */
+    uint8_t countBuilt;    /* +0x10: the count of mode 1 */
+    uint8_t inhabitant;    /* +0x11: the footprint byte +0x1DE */
+    uint8_t unnamed12[2];
+    uint8_t slot15Value;   /* +0x14: the served pile's slot 15 */
+    uint8_t slot10Value;   /* +0x15: the served pile's slot 10 */
+    uint8_t unnamed16[2];
+    uint32_t statValue;    /* +0x18: the player's mana */
 };
 
 static_assert(sizeof(CSmallTempleInfo) == CSmallTempleInfo::kSize, "CSmallTempleInfo is 0x1C bytes");
 static_assert(offsetof(CSmallTempleInfo, firstDword) == 0x04, "CSmallTempleInfo: +0x04");
-static_assert(offsetof(CSmallTempleInfo, reserved) == 0x08, "CSmallTempleInfo: rest of the record");
+static_assert(offsetof(CSmallTempleInfo, typeLow) == 0x08, "CSmallTempleInfo::typeLow");
+static_assert(offsetof(CSmallTempleInfo, inhabitant) == 0x11, "CSmallTempleInfo::inhabitant");
+static_assert(offsetof(CSmallTempleInfo, slot15Value) == 0x14, "CSmallTempleInfo::slot15Value");
+static_assert(offsetof(CSmallTempleInfo, statValue) == 0x18, "CSmallTempleInfo::statValue");
 
 } /* namespace game::info */
 

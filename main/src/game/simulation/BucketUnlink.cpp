@@ -11,6 +11,7 @@
  *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
  *   reading and the gates; this unlink may not run in romans1.
  */
+#include "game/simulation/OwnerTables.hpp"
 #include "msvc6.h"
 #include "game/simulation/BucketUnlink.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -40,8 +41,7 @@ void UnlinkFromBucket(void *self, uint32_t owner, uint32_t kind, uint32_t id)
         ObjectAt(prev)->nextListId = next;
     } else {
         /* this object was the bucket head: the head entry takes the next link */
-        uint16_t *head = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0x160) + (kind + 6 * owner);
-        *head = next;
+        static_cast<OwnerTables *>(self)->bucketHeads[kind + 6 * owner] = next;
     }
 
     if (next != 0) {
@@ -59,7 +59,7 @@ void InsertIntoBucket(void *self, uint32_t owner, uint32_t kind, uint32_t id)
     MovingEntity *obj = ObjectAt(id);
     obj->previousListId = 0;
 
-    uint16_t *head = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0x160) + (kind + 6 * owner);
+    uint16_t *head = static_cast<OwnerTables *>(self)->bucketHeads + (kind + 6 * owner);
     const uint16_t oldHead = *head;
     if (oldHead != 0) {
         /* the old head takes this object as its previous link */

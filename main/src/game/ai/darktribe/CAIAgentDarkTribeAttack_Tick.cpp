@@ -69,8 +69,8 @@ namespace game::ai::darktribe {
 #define AI_DT_ATTACK_STATE_FINISHED       7
 #define AI_DT_ATTACK_RESULT_START         0xA000    /* IDLE -> CHECK */
 #define AI_DT_ATTACK_RESULT_STEP          0x10000   /* WAIT -> INIT_ATTACK, RETURN -> Finished */
-#define AI_DT_ATTACK_RECORD_ATTACKS       0         /* the player record's attack count (P+0) */
-#define AI_DT_ATTACK_RECORD_TIME          1         /* the player record's time (P+4, times 840) */
+
+
 #define AI_DT_ATTACK_ORDER_FINISHED       0         /* the order of the finished attack's nodes (mode 0) */
 #define AI_DT_ATTACK_ORDER_LINK_SIX       6         /* the order of a link (mode 6) */
 #define AI_DT_ATTACK_ORDER_ALL_MODE_A     0xA0      /* the flags' mode of the finished attack's nodes (0xA0 >> 4 = 0xA) */
@@ -136,12 +136,12 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t now, uint32_t budget)
 
     switch (state) {
     case AI_DT_ATTACK_STATE_IDLE: {
-        uint8_t *record = AIPlayerRecord(p);
-        if (*reinterpret_cast<int32_t *>(record + AI_DT_ATTACK_RECORD_ATTACKS * 4) <= 0)
+        const CAIPlayerSettings &record = AIPlayerSettings(p);
+        if (record.attackMode <= 0)
             return 0;
         uint32_t now = game::ai::CAIMain::GameTick();
         uint32_t nextGate = this->nextTime;
-        int32_t limit = *reinterpret_cast<int32_t *>(record + AI_DT_ATTACK_RECORD_TIME * 4) * AI_PLAYER_TIME_FACTOR;
+        int32_t limit = record.attackDelay * AI_PLAYER_TIME_FACTOR;
         if (uint32_t divisor = AttackGateDivisor()) {
             /* test switch only (S4REBUILD_ATTACK_GATE_DIV): both gates, the next time and the record's time, are divided */
             nextGate /= divisor;

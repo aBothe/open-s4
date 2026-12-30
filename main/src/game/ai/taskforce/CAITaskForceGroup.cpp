@@ -133,7 +133,6 @@ void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(CAITaskForceGroup *self, 
  * member: its subtype (+0x08), a dword 0, its own save (its vtable slot 1, stdcall (member, stream)), and the index of its
  * partner (or -1 when there is none, or the partner belongs to another group). Ends with tag 0xA59E0001.
  * The lists are walked from +0x6C, eight of them (the binary does not walk the list at +0x68; see the header).
- * The member index (+0x30) is not a named field yet, so it is read by offset.
  */
 namespace game::ai::taskforce {
 
@@ -147,14 +146,11 @@ void CAITaskForceGroup::Save(io::stream::CMemStream &stream)
     stream << this->arg;
     stream.WriteTag(0xA59E0003);
 
-    char *base = reinterpret_cast<char *>(this);
-    game::ai::taskforce::CAITaskForce **lists = reinterpret_cast<game::ai::taskforce::CAITaskForce **>(base + 0x6C);
-
-    /* number the members in list order (+0x30 of each member), counting them */
+    /* number the members in list order (saveIndex of each member), counting them */
     uint32_t count = 0;
     for (int list = 0; list < 8; ++list) {
-        for (game::ai::taskforce::CAITaskForce *tf = lists[list]; tf; tf = tf->listNext) {
-            *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(tf) + 0x30) = count;
+        for (game::ai::taskforce::CAITaskForce *tf = lists[1 + list]; tf; tf = tf->listNext) {
+            tf->saveIndex = count;
             ++count;
         }
     }
@@ -162,7 +158,7 @@ void CAITaskForceGroup::Save(io::stream::CMemStream &stream)
 
     /* each member: subtype, 0, its own save, and its partner's index (or -1) */
     for (int list = 0; list < 8; ++list) {
-        for (game::ai::taskforce::CAITaskForce *tf = lists[list]; tf; tf = tf->listNext) {
+        for (game::ai::taskforce::CAITaskForce *tf = lists[1 + list]; tf; tf = tf->listNext) {
             stream << static_cast<uint32_t>(tf->subtype);
             stream << 0;
             tf->Save(stream);
@@ -170,7 +166,7 @@ void CAITaskForceGroup::Save(io::stream::CMemStream &stream)
             int32_t partnerIndex = -1;
             game::ai::taskforce::CAITaskForce *partner = tf->partner;
             if (partner && partner->owner == this) {
-                int32_t index = *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(partner) + 0x30);
+                int32_t index = static_cast<int32_t>(partner->saveIndex);
                 if (index < static_cast<int32_t>(count))
                     partnerIndex = index;
             }

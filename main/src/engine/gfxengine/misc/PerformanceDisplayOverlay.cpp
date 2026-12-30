@@ -9,7 +9,7 @@
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxDeviceCleanup.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 
 namespace engine::gfxengine::misc {
 
@@ -43,7 +43,7 @@ bool PerformanceDisplayOverlay::CreateSurface()
     void *target = RenderConfig().isNT4 ? static_cast<void *>(device->dd) : static_cast<void *>(device->surface34);
     const uint32_t colourClassOne = DeviceQueries::ColourClass() == 1 ? 1u : 0u;
     const uint32_t fullscreen = RenderConfig().fullscreen ? 1u : 0u;
-    if (surface->vtable->Create(surface, target, kWidth, kHeight, 1, 0, 0, colourClassOne, 0, 0, fullscreen) != 0) {
+    if (surface->Create(target, kWidth, kHeight, 1, 0, 0, colourClassOne, 0, 0, fullscreen) != 0) {
         GfxDelete(surface);
         return false;
     }
@@ -55,7 +55,7 @@ bool PerformanceDisplayOverlay::CreateSurface()
 void PerformanceDisplayOverlay::Paint()
 {
     HDC dc = NULL;
-    GfxSurfaceCalls::GetDC(s_surface, &dc);
+    s_surface->GetDC(&dc);
     if (dc == NULL)
         return;
     /* no antialiasing: blended edge pixels would not match the colour key and show as a blue fringe */
@@ -75,7 +75,7 @@ void PerformanceDisplayOverlay::Paint()
     for (int32_t i = 0; i < kLineCount; ++i)
         PaintLine(dc, s_lines[i], 2 + i * kLineHeight);
     engine::winapi::gdi32::SelectObject(dc, previous);
-    GfxSurfaceCalls::ReleaseDC(s_surface, dc);
+    s_surface->ReleaseDC(dc);
     engine::winapi::gdi32::DeleteObject(font);
     s_changed = false;
 }
@@ -117,8 +117,8 @@ void PerformanceDisplayOverlay::Draw()
         s_failed = true;
         return;
     }
-    if (GfxSurfaceCalls::IsLost(s_surface) != 0) {
-        if (GfxSurfaceCalls::Restore(s_surface) != 0)
+    if (s_surface->IsLost() != 0) {
+        if (s_surface->Restore() != 0)
             return;
         s_changed = true;
     }
@@ -126,8 +126,8 @@ void PerformanceDisplayOverlay::Draw()
         Paint();
     const RECT source = {0, 0, kWidth, kHeight};
     const RECT target = {s_left, s_top, s_left + kWidth, s_top + kHeight};
-    s_surface->vtable->SetColorKey(s_surface, 8, reinterpret_cast<void *>(uintptr_t(GFX_ADDR(S4R_cursorKeys) + 0x18)));
-    if (GfxSurfaceCalls::Blit(device->finalRenderSurface, &target, s_surface, &source, GfxSurfaceCalls::kBlitKeySource) == 0)
+    s_surface->SetColorKey(8, reinterpret_cast<void *>(uintptr_t(GFX_ADDR(S4R_cursorKeys) + 0x18)));
+    if (device->finalRenderSurface->Blit(&target, s_surface, &source, GfxSurface::kBlitKeySource) == 0)
         device->reserved71B = 1;
 }
 

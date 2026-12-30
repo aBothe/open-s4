@@ -24,6 +24,8 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "CInputProcessor.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
 
@@ -32,37 +34,31 @@ namespace game::ecosector {
 /* 0x4a0920: the helper at 0x49cd00 (CEcoSector::ServeKindQueues, CEcoSector_ServeKindQueues.cpp), the same loop with the member called directly */
 void CC_THISCALL S4R_SectorTable_0x4a0920(void *self)
 {
-    void **p = (void **)((char *)self + 0x18);
+    CEcoSector **p = static_cast<CEcoSectorManager *>(self)->slots + 1;
     for (int i = 0; i < 0x3FFF; i++, p++)
         if (*p)
-            static_cast<CEcoSector *>(*p)->ServeKindQueues();
+            (*p)->ServeKindQueues();
 }
 
 /* 0x4a0940: the helper at 0x49bf80 (CEcoSector::ProcessPendingKinds), the same loop with the member called directly */
 void CC_THISCALL S4R_SectorTable_0x4a0940(void *self)
 {
-    void **p = (void **)((char *)self + 0x18);
+    CEcoSector **p = static_cast<CEcoSectorManager *>(self)->slots + 1;
     for (int i = 0; i < 0x3FFF; i++, p++)
         if (*p)
-            static_cast<CEcoSector *>(*p)->ProcessPendingKinds();
+            (*p)->ProcessPendingKinds();
 }
 
 /* 0x4a0960: the helper at 0x49c3f0 (CEcoSector::ProcessKindFlags), the same loop with the member called directly */
 void CC_THISCALL S4R_SectorTable_0x4a0960(void *self)
 {
-    void **p = (void **)((char *)self + 0x18);
+    CEcoSector **p = static_cast<CEcoSectorManager *>(self)->slots + 1;
     for (int i = 0; i < 0x3FFF; i++, p++)
         if (*p)
-            static_cast<CEcoSector *>(*p)->ProcessKindFlags();
+            (*p)->ProcessKindFlags();
 }
 
 namespace {
-
-/* the vtable of an object (its first dword) */
-void *const *VTableOf(const void *obj)
-{
-    return *reinterpret_cast<void *const *const *>(obj);
-}
 
 /* the cell map word of a cell, then the first dword of its sector record (five dwords a record) */
 uint32_t SectorRecordDword(uint32_t cell)
@@ -93,7 +89,7 @@ uint32_t SectorRecordDword(uint32_t cell)
 void CEcoSector::ProcessPendingKinds()
 {
     const SectorKeyEntry *entry = KeyedSectorTable();
-    int8_t *flag = reinterpret_cast<int8_t *>(reinterpret_cast<char *>(this) + 0x2A4);
+    int8_t *flag = keyedSectorBytes;
 
     for (int i = 0; i < 5; ++i, ++entry, ++flag) {
         const uint32_t kind = entry->key;
@@ -102,14 +98,14 @@ void CEcoSector::ProcessPendingKinds()
             continue;
 
         if (state < 0) {
-            uint32_t id = game::simulation::CSettlers::Instance().Lookup(*reinterpret_cast<const uint8_t *>(reinterpret_cast<const char *>(this) + 0x12), kind);
+            uint32_t id = game::simulation::CSettlers::Instance().Lookup(owner, kind);
             while (id != 0 && *flag < 0) {
                 game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
                 const uint32_t next = static_cast<const game::simulation::IAnimatedEntity *>(obj)->nextInList;
                 const uint32_t cell = obj->CellIndex();
                 const uint32_t record = SectorRecordDword(cell);
                 const uint32_t flags14 = static_cast<uint32_t>(obj->flags);
-                if ((record >> 16) == *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(this) + 0x10) && !(flags14 & 0x8000u)) {
+                if ((record >> 16) == sectorId && !(flags14 & 0x8000u)) {
                     SettlerCallWithFlag(obj, 1, 1, 0);
                     *flag = static_cast<int8_t>(*flag + 1);
                 }
@@ -133,7 +129,7 @@ void CEcoSector::ProcessPendingKinds()
             if (word20 >= word24One - settlerSlotCount)
                 return;
 
-            const uint32_t head = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(this) + 0xAC);
+            const uint32_t head = slotHead[1];
             if (head == 0)
                 continue;
 
@@ -154,18 +150,17 @@ void CEcoSector::ProcessPendingKinds()
                 S4R_CPile_AddEntry(reinterpret_cast<game::simulation::CPile *>(pile), objectId, 1, 2);
             }
 
-            if (*reinterpret_cast<const uint8_t *>(reinterpret_cast<const char *>(this) + 0x12) == game::CPlayerManager::LocalPlayer()) {
+            if (owner == game::CPlayerManager::LocalPlayer()) {
                 bool addHead = true;
                 if (!pendingEmpty) {
                     for (const uint16_t *p = pendBegin; p != pendEnd; ++p) {
                         game::simulation::ObjectBase *o = game::simulation::CObjectList::Instance()[*p];
-                        if (!o || *reinterpret_cast<const uint8_t *>(reinterpret_cast<const char *>(o) + 0x0A) != 1 ||
-                            *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(o) + 0x0C) != 1) {
+                        if (!o || o->kind != static_cast<game::simulation::ObjectKind>(1) ||
+                            o->type != 1) {
                             addHead = false;
                             break;
                         }
-                        void *sub = *reinterpret_cast<void **>(reinterpret_cast<char *>(o) + 0x64);
-                        const int32_t v = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VTableOf(sub)[0x70 / 4])(sub);
+                        const int32_t v = static_cast<game::simulation::CSettler *>(o)->role->VirtualReturnZero28();
                         if (v != static_cast<int32_t>(kind)) {
                             addHead = false;
                             break;
@@ -182,14 +177,14 @@ void CEcoSector::ProcessPendingKinds()
             const uint32_t sel = kind - 0x2Eu;
             if (sel <= 4u && sel != 2u) {
                 game::tasks::CEntityEvent ev(0x15, 0, static_cast<int32_t>(kind), static_cast<int32_t>(pileId), 0);
-                reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VTableOf(obj)[0x50 / 4])(obj, &ev);
+                static_cast<game::simulation::IAnimatedEntity *>(obj)->ReceiveEvent(&ev);
             } else {
                 game::tasks::CEntityEvent ev(0x14, 0, static_cast<int32_t>(kind), 0, 0);
-                reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VTableOf(obj)[0x50 / 4])(obj, &ev);
+                static_cast<game::simulation::IAnimatedEntity *>(obj)->ReceiveEvent(&ev);
             }
 
             game::script::CGameScriptManager *const mgr = game::script::CGameScriptManager::OfGameRun();
-            if (*reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(mgr) + 0x4E4) > 0)
+            if (mgr->handlers[0x12].count > 0)
                 mgr->FireEvent(0x12, static_cast<int32_t>(kind));
             KeyedSectorByte(kind, -1);
         }
@@ -258,10 +253,10 @@ void CEcoSector::ProcessKindFlags()
         MoveToSlot(head, static_cast<int32_t>(kind));
 
         game::tasks::CEntityEvent ev(0x15, 0, static_cast<int32_t>(kind), static_cast<int32_t>(pileId), 0);
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VTableOf(obj)[0x50 / 4])(obj, &ev);
+        static_cast<game::simulation::IAnimatedEntity *>(obj)->ReceiveEvent(&ev);
 
         game::script::CGameScriptManager *const mgr = game::script::CGameScriptManager::OfGameRun();
-        if (*reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(mgr) + 0x4E4) > 0)
+        if (mgr->handlers[0x12].count > 0)
             mgr->FireEvent(0x12, static_cast<int32_t>(kind));
         KeyValueStep(kind, -1);
     }

@@ -17,7 +17,7 @@ public:
     /* slot 1: stores the function pointers into handlerTable; returns the table */
     virtual void *InstallHandlerTable() = 0;
 
-    uint8_t *handlerTable; /* +0x04 */
+    const void **handlerTable; /* +0x04 */
 };
 
 /* 0x4A99A0 (thiscall, one stack argument: the flags; ret 4; returns this) */

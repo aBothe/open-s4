@@ -35,8 +35,6 @@ const auto kTypeTestCCallee = &S4R_CBuilding_IsTypeGroupB; /* 0x426340: cdecl (t
 const auto kRoleMarkCallee = &S4R_TypedBuildingRole_MarkMaskCells42A690; /* 0x42A690: thiscall on building->[+0x58] (building); ret 4 */
 const auto kReleaseChunkCallee = &S4R_CMapFile_ReleaseChunk; /* 0x404780: thiscall on the map (chunk id, 0); ret 8 */
 
-constexpr uintptr_t kBuildingStateWordOffset = 0x0Cu;        /* word read by 0x4262E0 */
-constexpr uintptr_t kBuildingRoleOffset = 0x58u;             /* dword: the role object of the building */
 
 typedef void *(CC_THISCALL *FindChunkFn)(void *map, int32_t chunkId, int32_t zero1, uint32_t *count, int32_t zero2);
 typedef int32_t (CC_THISCALL *PlaceBuildingFn)(void *self, int32_t x, int32_t y, int32_t player, int32_t type, int32_t zero);
@@ -78,7 +76,7 @@ void CC_THISCALL S4R_CBuildingLists_LoadChunkRecords426AD0(game::buildings::CBui
         }
 
         void *building = BuildingById(static_cast<uint32_t>(placed));
-        const uint32_t stateWord = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(building)) + kBuildingStateWordOffset);
+        const uint32_t stateWord = static_cast<const game::simulation::ObjectBase *>(building)->type;
         if (reinterpret_cast<StateTestFn>(kStateTestCallee)(stateWord) != 0 && record->markFlag != 0) {
             for (uint32_t k = 0; k < 9u; ++k) {
                 for (uint32_t j = 0; j < record->counts[k]; ++j) {
@@ -90,7 +88,7 @@ void CC_THISCALL S4R_CBuildingLists_LoadChunkRecords426AD0(game::buildings::CBui
         const bool typeA = reinterpret_cast<TypeTestFn>(kTypeTestACallee)(type) != 0;
         const bool typeC = reinterpret_cast<TypeTestFn>(kTypeTestCCallee)(type) != 0;
         if (typeA || typeC) {
-            void *role = *reinterpret_cast<void *const *>(reinterpret_cast<uintptr_t>(building) + kBuildingRoleOffset);
+            void *role = static_cast<game::simulation::CBuilding *>(building)->role;
             reinterpret_cast<RoleMarkFn>(kRoleMarkCallee)(role, building);
             if (typeC) {
                 static_cast<game::simulation::ObjectBase *>(building)->ClearSelectionMarks();

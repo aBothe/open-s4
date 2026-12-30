@@ -36,12 +36,13 @@ public:
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    uint8_t byte08;
+    int8_t counts[0x2B]; /* +0x9: the count of each row of dialog 0x35 */
 };
 
 static_assert(sizeof(CPortGoodsOutBarInfo) == CPortGoodsOutBarInfo::kSize, "CPortGoodsOutBarInfo is 0x34 bytes");
+static_assert(offsetof(CPortGoodsOutBarInfo, counts) == 0x09, "CPortGoodsOutBarInfo::counts");
 static_assert(offsetof(CPortGoodsOutBarInfo, firstDword) == 0x04, "CPortGoodsOutBarInfo: +0x04");
-static_assert(offsetof(CPortGoodsOutBarInfo, reserved) == 0x08, "CPortGoodsOutBarInfo: rest of the record");
 
 } /* namespace game::info */
 

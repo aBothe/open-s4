@@ -2,7 +2,7 @@
    and a block of 0x240 bytes. No RTTI: the class name and the word "area" are a guess. An entry is in use when its third
    dword is above 0 (0x50ACF0). Rebuilt: the reset (0x50AC10), the load (0x50AC50) with the load of one entry (0x50AB20),
    the save (0x50ACA0) with the save of one entry (0x50AB50), the recount (0x50ACF0), the clear of one entry (0x50ABD0) and
-   the setter (0x50AB80). The clear of the block (0x50AC30) stays original. */
+   the setter (0x50AB80). The clear of the block (0x50AC30) is in CursorEntryTails_Sweep10.cpp. */
 #ifndef S4R_CAIAREATABLE_HPP
 #define S4R_CAIAREATABLE_HPP
 

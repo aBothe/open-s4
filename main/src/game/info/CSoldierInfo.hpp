@@ -7,6 +7,7 @@
 #ifndef S4R_CSOLDIERINFO_HPP
 #define S4R_CSOLDIERINFO_HPP
 
+#include "game/GuiPercentRow.hpp"
 #include "msvc6.h"
 #include "game/info/CInfoExchange.hpp"
 
@@ -42,12 +43,24 @@ public:
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    game::GuiPercentRow leftRows[3];   /* +0x08: the columns of dialog 0x2D */
+    game::GuiPercentRow middleRows[3]; /* +0x2C */
+    game::GuiPercentRow rightRows[3];  /* +0x50 */
+    game::GuiPercentRow fixedRowA;     /* +0x74 */
+    game::GuiPercentRow fixedRowB;     /* +0x80 */
+    int32_t value8C;                   /* +0x8C */
+    int32_t value90;                   /* +0x90 */
+    int32_t value94;                   /* +0x94 */
 };
 
 static_assert(sizeof(CSoldierInfo) == CSoldierInfo::kSize, "CSoldierInfo is 0x98 bytes");
+static_assert(offsetof(CSoldierInfo, leftRows) == 0x08, "CSoldierInfo::leftRows");
+static_assert(offsetof(CSoldierInfo, middleRows) == 0x2C, "CSoldierInfo::middleRows");
+static_assert(offsetof(CSoldierInfo, rightRows) == 0x50, "CSoldierInfo::rightRows");
+static_assert(offsetof(CSoldierInfo, fixedRowA) == 0x74, "CSoldierInfo::fixedRowA");
+static_assert(offsetof(CSoldierInfo, value8C) == 0x8C, "CSoldierInfo::value8C");
+static_assert(offsetof(CSoldierInfo, value94) == 0x94, "CSoldierInfo::value94");
 static_assert(offsetof(CSoldierInfo, firstDword) == 0x04, "CSoldierInfo: +0x04");
-static_assert(offsetof(CSoldierInfo, reserved) == 0x08, "CSoldierInfo: rest of the record");
 
 } /* namespace game::info */
 

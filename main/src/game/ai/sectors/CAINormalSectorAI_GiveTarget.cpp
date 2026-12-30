@@ -4,11 +4,10 @@
  * @details
  *   Thiscall on the sector AI, three stack arguments (the node, value, count), ret 0xC, no result.
  *   The node's virtual slot 4 (thiscall, one argument) is called for the keys 2, 3, 4 and 5 (r1, r2, r3, r4), in that order.
- *   Then the counts (+0xC) of the objects at this+0x28, +0x2C, +0x30 and +0x34 are read (A, B, C, D), all signed.
+ *   Then the child counts of the task forces items[2] to items[5] are read (A, B, C, D), all signed.
  *   AssignToNode (0x510D90, CAISectorAI_AssignToNode.cpp) runs for key 2 with a count t and for key 3 with the rest n, then, when
  *   (r1 + r2) / 6 - r3 is above zero and C is above zero, for key 4 with a count of at most 4 and C; then, when r4 is below 1 and
  *   D is at least 1, TakeNode (0x510CD0, CAISectorAI_TakeNode.cpp) runs for key 5 with the limit 9999.
- *   The owner's list fields (+0x20 array, +0x28..+0x34 objects) are not named yet.
  */
 
 #include "s4.h"
@@ -16,13 +15,6 @@
 #include "game/ai/AIConstants.hpp"
 
 namespace {
-
-/* the dword at +0xC of the object that the owner's field at +offset points to (the signed count of that object) */
-int32_t CountOfField(const void *owner, uint32_t offset)
-{
-    const void *const object = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(owner) + offset);
-    return *reinterpret_cast<const int32_t *>(static_cast<const uint8_t *>(object) + 0x0C);
-}
 
 /* the node's virtual slot 4 (thiscall, one argument, ret 4): the key's value. The vtable is read at each call, as the original does. */
 int32_t NodeKey(void *node, uint32_t key)
@@ -45,10 +37,10 @@ void CAINormalSectorAI::GiveNodeTarget(void *node, uint32_t value, uint32_t coun
     const int32_t r4 = NodeKey(node, 5);
 
     /* the owner's counts, read after the four key calls and before the first Assign */
-    const int32_t A = CountOfField(this, 0x28);
-    const int32_t B = CountOfField(this, 0x2C);
-    const int32_t C = CountOfField(this, 0x30);
-    const int32_t D = CountOfField(this, 0x34);
+    const int32_t A = items[2]->childCount;
+    const int32_t B = items[3]->childCount;
+    const int32_t C = items[4]->childCount;
+    const int32_t D = items[5]->childCount;
 
     int32_t n = static_cast<int32_t>(count);
     if (n > A + B)

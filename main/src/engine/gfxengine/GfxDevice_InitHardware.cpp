@@ -28,6 +28,7 @@
  *
  * Names: the device fields are those of GfxDeviceFields.
  */
+#include "engine/gfxengine/GfxPictureManager.hpp"
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
 #include "engine/gfxengine/landscape/VertexTemplates.hpp"
 #include "engine/gfxengine/DeviceQueries.hpp"
@@ -59,7 +60,7 @@
 #include "engine/gfxengine/GfxViewState.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/GfxPixelState.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 #include "engine/gfxengine/GfxTable40ED8.hpp"
 #include "engine/gfxengine/LandscapeColourRamps.hpp"
@@ -102,7 +103,7 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
     LandscapeColourRamps::Instance()->Fill();
 
     /* the cache size (edi): 0x80 when the flag at +0x719 is clear and the landscape HW bit is set, else 0x100 */
-    landscape::VertexBuffer::Allocate(reinterpret_cast<uint32_t *>(GfxDevice::Current()), 0x100);
+    landscape::VertexBuffer::Allocate(reinterpret_cast<uint32_t *>(&GfxDevice::Current()->vertices), 0x100);
     uint32_t cacheSize = 0x100u;
     if (GfxDevice::Current()->highTextureQuality == 0 && LandscapeHardwareActive())
         cacheSize = 0x80u;
@@ -144,8 +145,7 @@ bool GfxHardwareInit::CreateLandscapeTextures(GfxDevice *device, uint32_t size)
             GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!"); /* "GFX ENGINE: Not enough memory to create surface object!" */
             return false;
         }
-        hr = GfxSurfaceCalls::Create(surface, Target(device), size, size, 1, 1, 1, GfxPixelState::IsClassOne(), 0, 0,
-                                                    FullscreenByte());
+        hr = surface->Create(Target(device), size, size, 1, 1, 1, GfxPixelState::IsClassOne(), 0, 0, FullscreenByte());
         if (hr != 0) {
             ReportError(hr, "CreateLandscapeTextureSurface"); /* "CreateLandscapeTextureSurface" */
             return false;
@@ -165,7 +165,7 @@ bool GfxHardwareInit::CreateObjectTextures(GfxDevice *device)
             GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
             return false;
         }
-        hr = GfxSurfaceCalls::Create(surface, Target(device), 0x200, 0x200, 1, 0, 1, 2, 0, 0, FullscreenByte());
+        hr = surface->Create(Target(device), 0x200, 0x200, 1, 0, 1, 2, 0, 0, FullscreenByte());
         if (hr != 0) {
             ReportError(hr, "CreateObjectTextureSurface"); /* "CreateObjectTextureSurface" */
             return false;
@@ -179,7 +179,7 @@ bool GfxHardwareInit::CreateObjectTextures(GfxDevice *device)
             GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
             return false;
         }
-        hr = GfxSurfaceCalls::Create(surface, Target(device), 0x200, 0x200, 0, 0, 1, 2, 0, 0, FullscreenByte());
+        hr = surface->Create(Target(device), 0x200, 0x200, 0, 0, 1, 2, 0, 0, FullscreenByte());
         if (hr != 0) {
             ReportError(hr, "CreateObjectTextureSystemMemory"); /* "CreateObjectTextureSystemMemory" */
             return false;
@@ -192,8 +192,8 @@ bool GfxHardwareInit::CreateObjectTextures(GfxDevice *device)
  * use the whole render size */
 void GfxHardwareInit::CreateRenderers(GfxDeviceFields *device)
 {
-    device->landscapeRenderer = new opengl::TriangleRenderer(GfxSurfaceCalls::Inner(device->landscapeSurface));
-    device->objectRenderer = new opengl::TriangleRenderer(GfxSurfaceCalls::Inner(device->finalRenderSurface));
+    device->landscapeRenderer = new opengl::TriangleRenderer(device->landscapeSurface->Inner());
+    device->objectRenderer = new opengl::TriangleRenderer(device->finalRenderSurface->Inner());
 
     device->viewport = {0, 0, static_cast<int32_t>(RenderConfig().width), static_cast<int32_t>(RenderConfig().height)};
     const GfxViewport &viewport = device->viewport;
@@ -201,7 +201,7 @@ void GfxHardwareInit::CreateRenderers(GfxDeviceFields *device)
     device->objectRenderer->SetViewport(viewport.x, viewport.y, viewport.width, viewport.height);
 
     /* the landscape: the first texture, specular colour added, point filter, no blending */
-    device->landscapeRenderer->SetTexture(GfxSurfaceCalls::Inner(device->landscapeTextures[0]));
+    device->landscapeRenderer->SetTexture(device->landscapeTextures[0]->Inner());
     device->landscapeRenderer->SetSpecular(true);
 }
 
@@ -209,7 +209,7 @@ void GfxHardwareInit::CreateRenderers(GfxDeviceFields *device)
 void GfxHardwareInit::SetObjectStates(GfxDeviceFields *device)
 {
     S4R_GfxRecordTable_Clear();
-    device->objectRenderer->SetTexture(GfxSurfaceCalls::Inner(device->objectTextures[0]));
+    device->objectRenderer->SetTexture(device->objectTextures[0]->Inner());
     device->objectRenderer->SetAlphaBlend(true);
     device->objectRenderer->SetLinearFilter(RenderConfig().Has(GraphicsFlags::TextureFiltering));
 }
@@ -254,10 +254,10 @@ bool GfxHardwareInit::CreatePictureManagers(GfxDeviceFields *device)
     /* the two object managers (0x9A4 bytes each) at +0x6FC: the ctor takes the wrapped surfaces of +0xF8 and +0x100
      * and the object renderer; the pointer is stored before the NULL check (as the original does) */
     for (uint32_t i = 0; i < 2; i++) {
-        void *manager = GfxRuntime::New(0x9A4);
+        void *manager = GfxRuntime::New(sizeof(GfxPictureManager));
         if (manager != NULL) {
-            void *second = GfxSurfaceCalls::Inner(device->objectTexturesSystem[i]);
-            void *first = GfxSurfaceCalls::Inner(device->objectTextures[i]);
+            void *second = device->objectTexturesSystem[i]->Inner();
+            void *first = device->objectTextures[i]->Inner();
             static_cast<GfxCacheManager *>(manager)->Construct(first, second, device->objectRenderer);
         }
         device->pictureManagers[i] = manager;

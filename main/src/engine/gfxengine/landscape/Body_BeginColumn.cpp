@@ -77,8 +77,7 @@ startDirect3D:
     {
         /* 0x18C23620..0x18C2366A: the hardware entry. The counter at device +0x708 must be zero, otherwise it is traced
          * and the draw fails (0x18C23670). The original calls BeginScene of the Direct3D device here. */
-        uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
-        uint32_t *counter = (uint32_t *)(device + 0x708);
+        uint32_t *counter = &GfxDevice::Current()->sceneCount;
         if (*counter != 0) {
             engine::gfxengine::GfxImports::trace(0, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", *counter);
             ReportError(0xFFFFFFFFu, "BeginLandscapeScene");

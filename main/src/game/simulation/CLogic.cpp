@@ -70,8 +70,6 @@ using game::simulation::CLogic;
 
 /* the map: size x size cells */
 
-#define LG_INT(off)  (*(int *)((char *)this + (off)))
-#define LG_BYTE(off) (*(uint8_t *)((char *)this + (off)))
 
 /* the game's random generator: seed = seed * 0x6C078965 + 1, counter + 1 */
 static unsigned NextRandom()
@@ -118,20 +116,20 @@ void CLogic::SpreadLevels()
     int size = game::map::Landscape::Get().Size();
     int n    = size * size / 2000;
     for (; n > 0; n--) {
-        LG_INT(0x28) += 13;
-        if (LG_INT(0x28) >= size) {
-            LG_INT(0x28) -= size;
-            LG_INT(0x2C)++;
-            if (LG_INT(0x2C) >= size)
-                LG_INT(0x2C) -= size;
+        unknown28 += 13;
+        if (unknown28 >= size) {
+            unknown28 -= size;
+            unknown2C++;
+            if (unknown2C >= size)
+                unknown2C -= size;
         }
-        int cell = LG_INT(0x2C) * game::map::Landscape::Get().Size() + LG_INT(0x28);
+        int cell = unknown2C * game::map::Landscape::Get().Size() + unknown28;
         game::map::Landscape::UpdateCellGroundDown(cell);
         uint8_t level = game::map::Landscape::Get().LevelBytes()[cell];
         if (!(level & 0xF0) && (level & 0x0F) > 0) {
             int dir = S4R_RandomDirection();
-            int nx  = S4R_NeighbourX(LG_INT(0x28), dir);
-            int ny  = S4R_NeighbourY(LG_INT(0x2C), dir);
+            int nx  = S4R_NeighbourX(unknown28, dir);
+            int ny  = S4R_NeighbourY(unknown2C, dir);
             int w   = game::map::Landscape::Get().Size();
             int nb  = ny * w + nx;
             if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && !engine::IsLandKind(game::map::Landscape::Get().KindAt(nb))) {
@@ -161,7 +159,7 @@ static void ShowCursorShape(engine::CursorShape shape)
 /* 0x4B2A20: the cursor shape for the selection mode and the first selected object */
 void CLogic::UpdateCursor()
 {
-    if (!S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::game::CStateGame *>(reinterpret_cast<char * &>(game::states::game::CStateGame::Current()))))
+    if (!S4R_CStateGame_ClockRunning(game::states::game::CStateGame::Current()))
         return;
     const game::SelectionMode mode = game::CInputProcessor::Instance().selectionMode;
     if (mode == game::SelectionMode::PlaceBuilding || mode == game::SelectionMode::PlaceBuildingScan
@@ -248,17 +246,17 @@ void CLogic::UpdateCursor()
    flag 4 (presumably dark land) at the view centre, else SETTLE */
 void CLogic::UpdateAmbientSound()
 {
-    if (LG_INT(0x34) != 0) {
-        if (++LG_INT(0x34) > 0x20) {
+    if (unknown34 != 0) {
+        if (++unknown34 > 0x20) {
             resources::CSoundManager::Current()->ChangePlaylist(0);
-            LG_INT(0x38) = 0;
-            LG_INT(0x34) = 0;
+            unknown38 = 0;
+            unknown34 = 0;
             return;
         }
-        if (LG_INT(0x38) == 1)
+        if (unknown38 == 1)
             return;
         resources::CSoundManager::Current()->ChangePlaylist(1);
-        LG_INT(0x38) = 1;
+        unknown38 = 1;
         return;
     }
     int x, y;
@@ -267,9 +265,9 @@ void CLogic::UpdateAmbientSound()
     if (!((unsigned)x < size && (unsigned)y < size))
         return;
     int sound = (game::map::Landscape::Get().CellFlags()[size * y + x] & 4) ? 3 : 0;
-    if (LG_INT(0x38) == sound)
+    if (unknown38 == sound)
         return;
-    LG_INT(0x38) = sound;
+    unknown38 = sound;
     resources::CSoundManager::Current()->ChangePlaylist(sound);
 }
 

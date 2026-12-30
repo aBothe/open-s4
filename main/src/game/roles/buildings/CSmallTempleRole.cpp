@@ -45,11 +45,11 @@ namespace buildings {
 namespace {
 
 /* the building-type entry of an object: index Y = 83 * kind + word0C (kind = the byte at +0x20 and 0xF), entry = table + 848 * Y */
-uint8_t *SmallTempleEntryFor(game::simulation::ObjectBase *obj)
+::game::buildings::BuildingFootprint *SmallTempleEntryFor(game::simulation::ObjectBase *obj)
 {
     const game::RaceKind kind = obj->Race();
     unsigned y = 83 * static_cast<unsigned>(kind) + obj->type;
-    return BuildingTypeEntry(y);
+    return &::game::buildings::BuildingFootprint::At(y);
 }
 
 }
@@ -177,9 +177,9 @@ void CSmallTempleRole::Slot6(game::simulation::ObjectBase *obj)
     active = 1;
     servedPileId = 0;
     const int width = game::map::Landscape::Get().Size();
-    const int count = static_cast<int8_t>(entry[0x39]);
+    const int count = entry->tradePileCount;
     for (int i = 0; i < count; ++i) {
-        const uint8_t *row = entry + 0x10 * i;          /* the record i of the entry's table */
+        const ::game::buildings::BuildingPileRecord &row = entry->Pile(i);
         /* the cell of the object: the remainder is x, the quotient is y (the original takes both from one idiv each) */
         const int cell = static_cast<int32_t>(obj->CellIndex());
         const int x = cell % width;
@@ -187,16 +187,16 @@ void CSmallTempleRole::Slot6(game::simulation::ObjectBase *obj)
         /* 0x41B1D0: CPileManager::Create (x, y, kind, 0, role, byte 4A, byte 49, word 4C, word 4E); the kind, byte 4A and byte
            49 are read as bytes, the role as a sign-extended byte, the two words as the low words of the dwords +0x44 and +0x48 */
         const uint32_t pile = static_cast<uint32_t>(game::simulation::CPileManager::Instance()->Create(
-            x + static_cast<int8_t>(row[0x3c]), y + static_cast<int8_t>(row[0x3d]),
-            row[0x3e], 0, static_cast<unsigned>(static_cast<int8_t>(row[0x3f])),
-            row[0x40], row[0x41],
-            static_cast<uint16_t>(ReadDwordAt(row + 0x44)), static_cast<uint16_t>(ReadDwordAt(row + 0x48))));
+            x + row.xOffset, y + row.yOffset,
+            row.good, 0, static_cast<unsigned>(static_cast<int8_t>(row.type)),
+            row.appearance, row.patch,
+            static_cast<uint16_t>(static_cast<uint32_t>(row.xPixelOffset)), static_cast<uint16_t>(static_cast<uint32_t>(row.yPixelOffset))));
         GivePileToOwner(CObjectList::Instance()[pile], obj->id);   /* 0x41A400 */
-        if (row[0x41] == 1) {
+        if (row.patch == 1) {
             game::simulation::ObjectBase *created = CObjectList::Instance()[pile];
             created->RemoveFlag(ObjectFlags::Visible);
         }
-        if (static_cast<int8_t>(row[0x3f]) == 1)
+        if (static_cast<int8_t>(row.type) == 1)
             servedPileId = static_cast<uint16_t>(pile);
     }
     /* virtual slot 30 on this (the object as the argument, 0x429520 for this class: its answer is not used) */
@@ -327,34 +327,8 @@ CC_THISCALL void S4R_CSmallTempleRole_Slot6(game::roles::buildings::CSmallTemple
 
 namespace {
 
-/* the message record of slot 22 at 0x7944A8 (kind 8). Field names are guesses from the use. */
-struct TempleMessageRecord {
-    const void *vtbl;       /* +0x00: not written here */
-    uint32_t    kind;       /* +0x04: 8 */
-    uint8_t     type;       /* +0x08: the low byte of the object's type word */
-    uint8_t     race;       /* +0x09: the low nibble of the object's playerAndRace */
-    uint8_t     active;     /* +0x0A: the role's byte +0x1D */
-    uint8_t     one;        /* +0x0B: 1 */
-    uint8_t     flagBit;    /* +0x0C: bit 0x1000 of the object's flags, as 0 or 1 */
-    uint8_t     flagD;      /* +0x0D: 1 when the type entry's signed dword +0x1EC is above 0, else 0 */
-    uint8_t     pad0E;      /* +0x0E: not written here */
-    uint8_t     countNone;  /* +0x0F: CountOf(player, type, 0) */
-    uint8_t     countBuilt; /* +0x10: CountOf(player, type, 1) */
-    uint8_t     entryByte;  /* +0x11: the type entry's byte +0x1DE, written when the role's byte +0x1D is set */
-    uint8_t     pad12;      /* +0x12 */
-    uint8_t     pad13;      /* +0x13 */
-    uint8_t     slot15Value; /* +0x14: the slot 15 value of the object of word +0x17C */
-    uint8_t     slot10Value; /* +0x15: the slot 10 value of the object of word +0x17C */
-    uint8_t     pad16;      /* +0x16 */
-    uint8_t     pad17;      /* +0x17 */
-    uint32_t    statValue;  /* +0x18: S4R_PlayerMana of the object's player */
-};
-static_assert(offsetof(TempleMessageRecord, entryByte) == 0x11, "entryByte");
-static_assert(offsetof(TempleMessageRecord, slot15Value) == 0x14, "slot15Value");
-static_assert(offsetof(TempleMessageRecord, statValue) == 0x18, "statValue");
-
 /* the message record of slot 22 (0x7944A8), filled by Slot22 and sent with its event */
-TempleMessageRecord &TempleMessageRecordGlobal() { return *reinterpret_cast<TempleMessageRecord *>(reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::Instance())); }
+::game::info::CSmallTempleInfo &TempleMessageRecordGlobal() { return ::game::info::CSmallTempleInfo::Instance(); }
 
 }
 
@@ -365,21 +339,21 @@ TempleMessageRecord &TempleMessageRecordGlobal() { return *reinterpret_cast<Temp
    unwinding (no catch block), and it is not reproduced here. The engine is not checked for null before the send, as in the original. */
 void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
-    TempleMessageRecord &rec = TempleMessageRecordGlobal();
-    rec.kind = 8;
-    rec.type = static_cast<uint8_t>(obj->type);
+    ::game::info::CSmallTempleInfo &rec = TempleMessageRecordGlobal();
+    rec.firstDword = 8;
+    rec.typeLow = static_cast<uint8_t>(obj->type);
     rec.race = static_cast<uint8_t>(obj->Race());
-    rec.active = hasTarget;
-    rec.one = 1;
-    rec.flagBit = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
-    rec.flagD = 0;
-    if (*reinterpret_cast<const int32_t *>(entry + 0x1EC) > 0)
-        rec.flagD = 1;
+    rec.hasTarget = hasTarget;
+    rec.byte0B = 1;
+    rec.working = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
+    rec.byte0D = 0;
+    if (entry->workingAreaRadius > 0)
+        rec.byte0D = 1;
     const int player = static_cast<int>(obj->Player());
     rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
     rec.countBuilt = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
     if (hasTarget != 0)
-        rec.entryByte = entry[0x1DE];
+        rec.inhabitant = entry->inhabitant;
 
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[servedPileId];
     rec.slot10Value = static_cast<uint8_t>(target->HitPoints());
@@ -426,7 +400,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
         else
             obj->RegisterForLogicUpdate(0x1F);
     } else if (active == 2) {
-        const uint8_t limit = entry[0x1E0];
+        const uint8_t limit = entry->productionDelay;
         if (flag05 > limit) {
             flag05 = 0;
             active = 3;
@@ -439,7 +413,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
         const bool ready = hasTarget != 0 && obj->HasFlag(ObjectFlags::Working) /* read again: slot 22 ran above */
             && TargetSlot10NonZero();
         if (ready) {
-            const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(entry + 0x2C4);
+            const uint8_t *valueSource = entry->byteList2C0.Bytes();
             game::tasks::CEntityEvent rec(3, 0, 0, static_cast<int>(*valueSource), 0);
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             target->CallPostEvent(&rec);

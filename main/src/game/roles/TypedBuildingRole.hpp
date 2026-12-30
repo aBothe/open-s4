@@ -4,6 +4,7 @@
 #ifndef S4R_TYPEDBUILDINGROLE_HPP
 #define S4R_TYPEDBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/roles/IBuildingRole.hpp"
 
@@ -11,7 +12,7 @@ namespace game::roles {
 
 class TypedBuildingRole : public IBuildingRole {
 public:
-    uint8_t *typeRecord; /* +0x178: the building type's record (table 0x68CFB0, 0x350-byte records) */
+    ::game::buildings::BuildingFootprint *typeRecord; /* +0x178: the building type's record (table 0x68CFB0, 0x350-byte records) */
     uint8_t  byte17C;    /* +0x17C: the role's first byte of its own (the house worker takes its work place mark from it) */
 
     /* 0x42A690 (thiscall, one argument: the object; ret 4; not virtual): the object is skipped when its flag 0x4000000

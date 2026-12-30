@@ -53,7 +53,7 @@ CLandAnimal::CLandAnimal(int x, int y, int kind, int id) : CAnimal(x, y, kind, i
     cellTimeCount = 0;
     samePositionCount = 0;
     scanTarget = 0;
-    taskList = reinterpret_cast<game::tasks::EntityTaskList *>((uint8_t *)this + 0x64);
+    taskList = reinterpret_cast<game::tasks::EntityTaskList *>(pad64) /* the list at +0x64; ring is its sentinel */;
     keptDirection = -1;
 }
 
@@ -111,7 +111,7 @@ CLandAnimal::CLandAnimal(io::stream::TextReader &stream) : CAnimal(stream) /* 0x
         ringCount--;
         node = following;
     }
-    taskList = reinterpret_cast<game::tasks::EntityTaskList *>((uint8_t *)this + 0x64);
+    taskList = reinterpret_cast<game::tasks::EntityTaskList *>(pad64) /* the list at +0x64; ring is its sentinel */;
 
     const int kindIndex = static_cast<int>(type);
     AddKindTasks(this, kindIndex); /* 0x416D10 */

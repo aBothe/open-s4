@@ -10,6 +10,7 @@
 #ifndef S4R_CPRODUCTIONBUILDINGROLE_HPP
 #define S4R_CPRODUCTIONBUILDINGROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "io/stream/TextReader.hpp"
@@ -147,7 +148,7 @@ public:
     int ReturnFourSlot28();
 
     /* the fields after the base (0x178 bytes) */
-    void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by SetType */
+    ::game::buildings::BuildingFootprint *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by SetType */
     uint8_t  workA;         /* +0x17C: a counter of the production (named after the dump; the slot 6 resets it) */
     uint8_t  workB;         /* +0x17D: a second counter (the slot 6 resets it) */
     char     pad17E[0x180 - 0x17E];

@@ -78,13 +78,6 @@ namespace settlers {
 
 namespace {
 
-/* the byte or word at an offset of a settler (its fields past ObjectBase's size, ObjectBase is 0x24 bytes) */
-template <typename T>
-T &At(void *p, int offset)
-{
-    return *reinterpret_cast<T *>(static_cast<char *>(p) + offset);
-}
-
 /* the byte +6 of the role halved as the original does it: the cdq of the original sign-extends eax, so the value is
    (b6 - sign(b6)) >> 1 (the byte +7 minus 1 that the original stores in dl is not subtracted) */
 int HalfOfByte6Thief(int b6)
@@ -157,7 +150,7 @@ void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
     settler->Reregister();
 
     if (queue.size != 0) {
-        At<uint16_t>(settler, 0x48) = 0xFFFF;   /* the settler's mark word (not named further) */
+        static_cast<game::simulation::MovingEntity *>(settler)->word48 = 0xFFFF;   /* the settler's mark word (not named further) */
         MovingOf(settler).taskList = &queue;
     }
 
@@ -167,14 +160,14 @@ void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
         MovingOf(settler).task = nullptr;
     }
 
-    if (At<uint8_t>(this, 0x0C) != 0) {
+    if (queueSkipCount != 0) {
         do {
             MovingOf(settler).task = MovingOf(settler).task->next;
-        } while (--At<uint8_t>(this, 0x0C) != 0);
+        } while (--queueSkipCount != 0);
     }
 
     nextWatchTick = 0;
-    At<uint8_t>(this, 0x0B) = carriedAmount;   /* the role's entity takes the carry flag */
+    entity = carriedAmount;   /* the role's entity takes the carry flag */
 }
 
 /* 0x45DC90 (thiscall, one argument: the settler; ret 4): the random walk of the stock. When the game tick (the first
@@ -211,13 +204,13 @@ void CThiefRole::DtorBody()
     typedef void (CC_CDECL *FreeFn)(void *);
     const FreeFn freeBlock = msvc6::OperatorDelete;
     game::tasks::EntityTaskNode *const head = queue.sentinel;
-    game::tasks::EntityTaskNode *node = *reinterpret_cast<game::tasks::EntityTaskNode **>(head);
+    game::tasks::EntityTaskNode *node = head->next;
     while (node != head) {
-        game::tasks::EntityTaskNode *const next = *reinterpret_cast<game::tasks::EntityTaskNode **>(node);
+        game::tasks::EntityTaskNode *const next = node->next;
         game::tasks::EntityTaskNode *const prev =
-            *reinterpret_cast<game::tasks::EntityTaskNode **>(reinterpret_cast<uint8_t *>(node) + 4);
-        *reinterpret_cast<game::tasks::EntityTaskNode **>(prev) = next;
-        *reinterpret_cast<game::tasks::EntityTaskNode **>(reinterpret_cast<uint8_t *>(next) + 4) = prev;
+            node->prev;
+        prev->next = next;
+        next->prev = prev;
         freeBlock(node);
         --queue.size;
         node = next;
@@ -245,8 +238,8 @@ void CThiefRole::Assign(game::roles::RoleEvent *ev)
     nextWatchTick = 0;
     carriedAmount = 0;
     entity = 0;
-    /* the event's value at +0x18 (beyond the fields of RoleEvent; read as a dword) goes to the role's previous position */
-    prevPos = At<int>(ev, 0x18);
+    /* slot 11's argument is the settler (ISettlerRole::CallAssign): its position (+0x18) goes to the role's previous position */
+    prevPos = static_cast<int>(reinterpret_cast<const game::simulation::ObjectBase *>(ev)->pos);
 }
 
 /* 0x45E160 (thiscall, one argument: the settler; ret 4): the cursor moves on; at the end of the queue the state is 0x11 */
@@ -818,7 +811,7 @@ void CThiefRole_Event7(CThiefRole *self, game::simulation::ObjectBase *settler, 
 void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     const game::RaceKind kind = settler->Race();
-    uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+    game::roles::SettlerTypeEntry *entry = game::roles::GoalTable::Entry(kind, settler->type);
     game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
     int result = static_cast<int>(static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot35(static_cast<uint8_t>(settler->kind), settler->id));
     if (result == 0 || settler->HasNoFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {

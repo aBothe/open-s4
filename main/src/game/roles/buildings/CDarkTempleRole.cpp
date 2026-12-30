@@ -9,6 +9,7 @@
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
    and the callee 0x42A660 (called by its address).
    Also rebuilt: 0x42EFF0 (CurseEnemies) and 0x42F360 (SpawnCurseSparks). */
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/roles/buildings/DarkTempleTables.hpp"
 #include "game/RingStepTable.hpp"
@@ -125,7 +126,7 @@ void CDarkTempleRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
     const game::RaceKind low = building->Race();
     uint32_t index = static_cast<unsigned>(low) * 83u + building->type;
-    typeEntry = BuildingTypeEntry(index);
+    typeEntry = &::game::buildings::BuildingFootprint::At(index);
 
     uint32_t point = static_cast<uint32_t>(building->point48);
     uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(point) >> 16) << 16;
@@ -522,7 +523,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
         return eax;
 
     /* the tick of the global object at 0xA32A04 (the dword at +0x20), read before the scan as the original does */
-    const uint32_t tick = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x20);
+    const uint32_t tick = static_cast<uint32_t>(game::CGameType::Running().tick);
     int32_t timer = 0;
     if (static_cast<int32_t>(tick - static_cast<uint32_t>(counterOneSpentTick)) > 0x1E && counters[1] > 0)
         timer = 1;
@@ -548,7 +549,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
 
     /* the table of entries at 0x72C32C: the value at +8 of the entry of the timer's index */
     void *const entry = DarkTempleTables::entries[timer];
-    const uint32_t value = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(entry) + 8);
+    const uint32_t value = static_cast<uint32_t>(static_cast<game::ai::config::CAIConfigInt *>(entry)->::config::CStaticConfigVarInt::IntValue());
     /* eax is kept whole, as the original leaves it (the flag is its low byte) */
     eax = game::statistics::CStatistic::TrySubtractMana(player, value);
     if (static_cast<uint8_t>(eax) == 0) {

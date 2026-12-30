@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/GuiRefreshDialog3A.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/states/SGameOptions.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "msvc6_string.h"
 
@@ -43,35 +44,8 @@ constexpr int32_t kImageTables[13] = {
     319, 320, 318, 321, 322,
 };
 
-/* the records of CStateGame: 0x1C bytes each, from Records158 (+0x158). Layout: the string (16 bytes, its c_str), then the image index at
-   +0x10, the icon2 index at +0x14, the selected byte at +0x18 and the font byte at +0x19. */
-const uint32_t kRecordSize = 0x1C;
-const uint32_t kRecordImage = 0x10;
-const uint32_t kRecordIcon2 = 0x14;
-const uint32_t kRecordSelected = 0x18;
-const uint32_t kRecordFont = 0x19;
-
 /* the highest icon2 index that does not make a row the one to disable (signed compare, as the original's jg) */
 const int32_t kIcon2Limit = 2;
-
-/* CStateGame's row count (+0x150) and selected index (+0x154); the fields are not named in the header yet */
-int32_t &RowCount(CStateGame *state) { return *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(state) + 0x150); }
-int32_t &SelectedRow(CStateGame *state) { return *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(state) + 0x154); }
-
-char *RecordAt(CStateGame *state, uint32_t index)
-{
-    return static_cast<char *>(state->Records158()) + index * kRecordSize;
-}
-
-int32_t RecordInt(const char *record, uint32_t offset)
-{
-    return *reinterpret_cast<const int32_t *>(record + offset);
-}
-
-uint8_t RecordByte(const char *record, uint32_t offset)
-{
-    return *reinterpret_cast<const uint8_t *>(record + offset);
-}
 
 int32_t RowInt(uint32_t row, uint32_t field)
 {
@@ -95,20 +69,24 @@ int32_t ImageTable2Entry(int32_t index)
 /* 0x55BE50 (cdecl, no arguments; plain ret): dialog 0x3A rows (see GuiRefreshDialog3A.hpp). */
 void CC_CDECL S4R_RefreshDialog3ARows(void)
 {
+    using ::game::states::game::SGameOptions;
+    using ::game::states::game::SPlayerOption;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
     ::GuiRefreshDialog3A::Dialog3ABusyFlag() = 1;
     CStateGame *const state = CStateGame::Current();
-    if (SelectedRow(state) < 0)
-        SelectedRow(state) = 0;
+    /* the options' player records are the dialog's rows: the row count is f150, the selected row localPlayer0 */
+    SGameOptions &options = state->options;
+    if (options.localPlayer0 < 0)
+        options.localPlayer0 = 0;
     bool footerEnabled = false; /* the original's byte at esp+0x14: set by a row that is not the selected one with a small icon2 index */
     for (uint32_t i = 0; i < kRowCount; ++i) {
         const int32_t label = RowInt(i, kRowLabel);
         const int32_t select = RowInt(i, kRowSelect);
         const int32_t icon = RowInt(i, kRowIcon);
         const int32_t icon2 = RowInt(i, kRowIcon2);
-        if (static_cast<int32_t>(i) >= RowCount(state)) {
+        if (static_cast<int32_t>(i) >= options.f150) {
             gui->SetControlVisibility(kDialog3A, label, false);
             gui->SetControlVisibility(kDialog3A, select, false);
             gui->SetControlVisibility(kDialog3A, icon, false);
@@ -120,18 +98,18 @@ void CC_CDECL S4R_RefreshDialog3ARows(void)
         gui->SetControlVisibility(kDialog3A, icon, true);
         gui->SetControlVisibility(kDialog3A, icon2, true);
 
-        const char *record = RecordAt(state, i);
+        const SPlayerOption &record = options.players[i];
         /* the string's buffer; c_str gives the empty text when the string has none */
-        const char *text = reinterpret_cast<const msvc6::MsvcString *>(record)->CStr();
-        const int32_t imageIndex = RecordInt(record, kRecordImage);
+        const char *text = record.name.CStr();
+        const int32_t imageIndex = record.color;
         gui->SetText(kDialog3A, label, text);
         gui->SetImages(kDialog3A, icon, ImageTable1Entry(imageIndex), 0);
-        gui->SetFontTemplate(kDialog3A, label, RecordByte(record, kRecordFont) != 0 ? kFontWhenSet : kFontWhenClear);
-        const int32_t icon2Index = RecordInt(record, kRecordIcon2);
+        gui->SetFontTemplate(kDialog3A, label, record.otherTeam != 0 ? kFontWhenSet : kFontWhenClear);
+        const int32_t icon2Index = record.kind;
         gui->SetImages(kDialog3A, icon2, ImageTable2Entry(icon2Index), 0);
-        gui->SelectControl(kDialog3A, select, RecordByte(record, kRecordSelected) != 0);
+        gui->SelectControl(kDialog3A, select, record.chatOn != 0);
 
-        if (static_cast<int32_t>(i) != SelectedRow(state) && icon2Index <= kIcon2Limit) {
+        if (static_cast<int32_t>(i) != options.localPlayer0 && icon2Index <= kIcon2Limit) {
             footerEnabled = true;
         } else {
             gui->EnableControl(kDialog3A, select, false);

@@ -53,7 +53,10 @@ struct StatisticPlayerRecord {
     /* +0xB60: the total of AddToSlot (+0xB64 of the block). */
     uint32_t slotTotalB;
     /* +0xB64 .. +0xB7B: the table of AddToTableB68AndB80 (+0xB68 of the block). Not declared. */
-    uint8_t  padB64[0xB7C - 0xB64];
+    union {
+        uint8_t padB64[0xB7C - 0xB64];
+        int32_t tableB68[(0xB7C - 0xB64) / 4];
+    };
     /* +0xB7C: the total of AddToTableB68AndB80 (+0xB80 of the block). */
     uint32_t tableB68Total;
     /* +0xB80 .. +0xB97: the slot table of AddToSlotTable3 (+0xB84 of the block). Not declared. */

@@ -46,11 +46,11 @@ namespace buildings {
 namespace {
 
 /* the building-type entry of an object: index Y = 83 * kind + word0C (kind = the byte at +0x20 and 0xF), entry = table + 848 * Y */
-uint8_t *LookoutEntryFor(game::simulation::ObjectBase *obj)
+::game::buildings::BuildingFootprint *LookoutEntryFor(game::simulation::ObjectBase *obj)
 {
     const game::RaceKind kind = obj->Race();
     unsigned y = 83 * static_cast<unsigned>(kind) + obj->type;
-    return BuildingTypeEntry(y);
+    return &::game::buildings::BuildingFootprint::At(y);
 }
 
 }
@@ -353,7 +353,7 @@ uint8_t game::roles::buildings::CLookoutTowerRole::Slot22(game::simulation::Obje
     game::roles::buildings::CEyeCatcherRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
     game::roles::buildings::CEyeCatcherRole::StatByteA() = hasTarget;
     if (hasTarget != 0)
-        game::roles::buildings::CEyeCatcherRole::StatFootprint() = entry[0x1DE];
+        game::roles::buildings::CEyeCatcherRole::StatFootprint() = entry->inhabitant;
     engine::IEventEngine *events = engine::IEventEngine::Current();
     engine::CEvn_Event ev((static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen,
                           0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CBuildingInfoEx::Instance())));

@@ -29,10 +29,20 @@ public:
     uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: cleared by the constructor; named kind as in the sibling records, no writer of a kind was found */
-    uint8_t bytes08[0x10];  /* +0x8: not named, no reader of these bytes was found */
+    /* +0x8: the signed counts of dialog 0x30, three rows of three groups; the meaning is not known */
+    int8_t countsFirst[3];
+    int8_t countsSecond[3];
+    int8_t countsThird[3];
+    int8_t countFlag;    /* +0x11: the count of control 0x9F */
+    uint8_t unnamed12[2];
+    uint32_t total;      /* +0x14: the value of control 0xA7 */
 };
 
 static_assert(sizeof(CAddSoldierSideBarInfo) == CAddSoldierSideBarInfo::kSize, "CAddSoldierSideBarInfo: size");
+static_assert(offsetof(CAddSoldierSideBarInfo, countsFirst) == 0x08, "CAddSoldierSideBarInfo::countsFirst");
+static_assert(offsetof(CAddSoldierSideBarInfo, countsThird) == 0x0E, "CAddSoldierSideBarInfo::countsThird");
+static_assert(offsetof(CAddSoldierSideBarInfo, countFlag) == 0x11, "CAddSoldierSideBarInfo::countFlag");
+static_assert(offsetof(CAddSoldierSideBarInfo, total) == 0x14, "CAddSoldierSideBarInfo::total");
 static_assert(offsetof(CAddSoldierSideBarInfo, kind) == 0x4, "CAddSoldierSideBarInfo::kind");
 
 } /* namespace game::info */

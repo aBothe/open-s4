@@ -11,6 +11,8 @@
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
+#include "game/script/SScriptHandlers.hpp"
+#include "game/CPlayerGameData.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/CEffects.hpp"
@@ -94,16 +96,6 @@ namespace {
 
 /* the screen-value recording of 0x470E50 (the names are guesses from its reads and writes): the player the pick is for,
    the colour mode, the saved colour, the visible rectangle, and the u16 vector of the picked building ids */
-const uint32_t &ScreenValuePlayer() { return GAME_VAR(const uint32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x38))); }
-const int32_t &ScreenValueMode() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x64))); }
-uint32_t &ScreenValueSavedColour() { return GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x4C))); }
-const int32_t &ScreenValueMinX() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x3C))); }
-const int32_t &ScreenValueMinY() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x40))); }
-const int32_t &ScreenValueMaxX() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x44))); }
-const int32_t &ScreenValueMaxY() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x48))); }
-uint8_t *&ScreenValueBegin() { return GAME_VAR(uint8_t *, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x58))); }
-uint8_t *&ScreenValueEnd() { return GAME_VAR(uint8_t *, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x5C))); }
-uint8_t *&ScreenValueCapacityEnd() { return GAME_VAR(uint8_t *, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x60))); }
 
 }
 
@@ -163,10 +155,10 @@ CBuilding::CBuilding(int x, int y, int type, int player, uint8_t roleOwnedArg, g
     SetPlayer(player);
     SetRace(static_cast<game::RaceKind>(game::CPlayerManager::Info(player).race));
 
-    /* the footprint: two points from the table record (signed bytes at +0x26..+0x29); each point is x, y packed as in pos */
-    const int8_t *record = reinterpret_cast<const int8_t *>(game::roles::buildings::BuildingTypeEntry(type + static_cast<unsigned>(Race()) * 83u));
-    point48 = (int)record[0x28] + x + ((int)record[0x29] + y) * 0x10000;
-    int second = x + ((int)record[0x27] + y) * 0x10000 + (int)record[0x26];
+    /* the footprint: two points from the table record (signed bytes: the flag point and the door); each point is x, y packed as in pos */
+    const game::buildings::BuildingFootprint &record = game::buildings::BuildingFootprint::At(type + static_cast<unsigned>(Race()) * 83u);
+    point48 = static_cast<int8_t>(record.doorX) + x + (static_cast<int8_t>(record.doorY) + y) * 0x10000;
+    int second = x + (static_cast<int8_t>(record.flagPointY) + y) * 0x10000 + static_cast<int8_t>(record.flagPointX);
     point4C = second;
     point50 = second;
 
@@ -311,9 +303,9 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
     const uint32_t hallX = Player();
     bool eventPath = false;
 
-    const uint8_t *game = reinterpret_cast<const uint8_t *>(game::CGameSettings::Current());
-    if (this->buildingKind == BuildingKind::Fortress && *reinterpret_cast<const uint32_t *>(game + 0x2B8) == 0xBu) {
-        const uint32_t state = *reinterpret_cast<const uint32_t *>(game + 0x2B4);
+    const game::CGameSettings *game = game::CGameSettings::Current();
+    if (this->buildingKind == BuildingKind::Fortress && static_cast<uint32_t>(game->m_mission) == 0xBu) {
+        const uint32_t state = static_cast<uint32_t>(game->m_campaign);
         eventPath = state == 0xFu || state == 4u;
     }
 
@@ -321,7 +313,7 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
         /* the event of type 0x38 with the owner of the building; the answer is not used */
         engine::CEvn_Event ev(0x38u, hallX, 0u);
         engine::IEventEngine::Current()->SendAMessage(ev);
-        uint32_t *table = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(&game::CPlayerManager::GameData(hallX)) + 4u);
+        uint32_t *table = &game::CPlayerManager::GameData(hallX).playerLostMarker;
         const uint32_t kK = 0x536034CFu;
         *table = ((*table - kK) | 1u) + kK;
     } else {
@@ -341,9 +333,8 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
         uint32_t second = 0x5Au;
         if (this->buildingKind != BuildingKind::Mushroomfarm) {
             const uint32_t index = 83u * static_cast<unsigned>(Race()) + this->type;
-            const uint8_t *type = game::roles::buildings::BuildingTypeEntry(index);
-            const int32_t area = (static_cast<int8_t>(type[0x37]) - static_cast<int8_t>(type[0x36]))
-                               * (static_cast<int8_t>(type[0x35]) - static_cast<int8_t>(type[0x34]));
+            const game::buildings::BuildingFootprint &type = game::buildings::BuildingFootprint::At(index);
+            const int32_t area = (type.maxDy - type.minDy) * (type.maxDx - type.minDx);
             first  = area < 0x5A ? 0x3Fu : 0x3Du;
             second = area < 0x5A ? 0x5Bu : 0x5Au;
         }
@@ -385,19 +376,19 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
 void CBuilding::MarkFootprint()
 {
     const uint32_t kindIndex = 83u * static_cast<unsigned>(Race()) + buildingType;
-    const uint8_t *type = game::roles::buildings::BuildingTypeEntry(kindIndex);
-    const int32_t originX = static_cast<int8_t>(type[0]);
-    const int32_t originY = static_cast<int8_t>(type[1]);
+    const game::buildings::BuildingFootprint &type = game::buildings::BuildingFootprint::At(kindIndex);
+    const int32_t originX = type.dx;
+    const int32_t originY = type.dy;
     const int32_t posX = static_cast<int32_t>(pos.x) & 0xFFFF;
     const int32_t posY = static_cast<int32_t>(pos.Y());
     const uint32_t stride = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     uint8_t *cellA = game::map::Landscape::Get().StepFlags();
     uint8_t *cellB = game::map::Landscape::Get().CellFlags();
 
-    /* the list of masks at type + off (begin) and + off + 4 (end); row r is 1-based, zero masks count */
-    auto forEachRow = [&](uint32_t off, auto &&fn) {
-        const uint32_t begin = *reinterpret_cast<const uint32_t *>(type + off);
-        const uint32_t end   = *reinterpret_cast<const uint32_t *>(type + off + 4);
+    /* a list of row masks of the type record; row r is 1-based, zero masks count */
+    auto forEachRow = [&](const game::buildings::BuildingMaskList &list, auto &&fn) {
+        const uint32_t begin = list.begin;
+        const uint32_t end   = list.end;
         uint32_t r = 0;
         for (uint32_t p = begin; p != end; p += 4) {
             ++r;
@@ -412,12 +403,8 @@ void CBuilding::MarkFootprint()
     };
     const auto colOf = [&](int c) { return posX - originX + 31 - c; };
     const auto objectG = [&]() { return game::map::CTiling::Current(); };
-    const auto slot = [](void *obj, uint32_t offset) {
-        return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + offset);
-    };
-
     /* pass 1: A |= 7, B |= 2 */
-    forEachRow(0x304u, [&](int32_t row, uint32_t mask) {
+    forEachRow(type.mask300, [&](int32_t row, uint32_t mask) {
         for (int c = 31; c >= 0; --c) {
             if (((mask >> c) & 1u) == 0u) continue;
             const uint32_t i = cellOf(row, colOf(c));
@@ -426,8 +413,8 @@ void CBuilding::MarkFootprint()
         }
     });
 
-    /* pass 2: B |= 8; for the state test, B |= 0x80 and slot 0x1C (col, row, nibble) */
-    forEachRow(0x2D4u, [&](int32_t row, uint32_t mask) {
+    /* pass 2: B |= 8; for the state test, B |= 0x80 and ChangeCellOwner (col, row, nibble) */
+    forEachRow(type.siteMask, [&](int32_t row, uint32_t mask) {
         for (int c = 31; c >= 0; --c) {
             if (((mask >> c) & 1u) == 0u) continue;
             const int32_t col = colOf(c);
@@ -435,30 +422,27 @@ void CBuilding::MarkFootprint()
             cellB[i] |= 8u;
             if (StateTest(this->type)) {
                 cellB[i] |= 0x80u;
-                void *g = objectG();
-                ((void(CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))slot(g, 0x1Cu))(g, col, row, Player());
+                objectG()->ChangeCellOwner(col, row, Player());
             }
         }
     });
 
-    /* pass 3: slot 0x0C (col, row) for each cell */
-    forEachRow(0x2F4u, [&](int32_t row, uint32_t mask) {
+    /* pass 3: ExcludeCellRing (col, row) for each cell */
+    forEachRow(type.mask2F0, [&](int32_t row, uint32_t mask) {
         for (int c = 31; c >= 0; --c) {
             if (((mask >> c) & 1u) == 0u) continue;
-            void *g = objectG();
-            ((void(CC_THISCALL *)(void *, int32_t, int32_t))slot(g, 0x0Cu))(g, colOf(c), row);
+            objectG()->ExcludeCellRing(colOf(c), row);
         }
     });
 
-    /* pass 4 (only when byte +6 of the type is set): slot 0x10 (col, row) for each cell, most significant bit first */
-    if (type[6] != 0) {
-        forEachRow(0x334u, [&](int32_t row, uint32_t mask) {
+    /* pass 4 (only when byte +6 of the type is set): SetCellBit9 (col, row) for each cell, most significant bit first */
+    if (type.isWaterKind != 0) {
+        forEachRow(type.mask330, [&](int32_t row, uint32_t mask) {
             while (mask != 0u) {
                 int msb = 31;
                 while (((mask >> msb) & 1u) == 0u) --msb;
                 mask &= ~(1u << msb);
-                void *g = objectG();
-                ((void(CC_THISCALL *)(void *, int32_t, int32_t))slot(g, 0x10u))(g, colOf(msb), row);
+                objectG()->SetCellBit9(colOf(msb), row);
             }
         });
     }
@@ -467,15 +451,15 @@ void CBuilding::MarkFootprint()
 /* 0x41FE40 (thiscall, no arguments; ret 0). The walk block of the two walks is seven dwords with the offsets of 0x420250:
    [0] vector pointer, [1] x base, [2] y base, [3] current element, [4] next index, [5] running column, [6] row.
    Pass 1 (list +0x2D4): for each row (row = Yhi-Y0+i) and each set bit, col = Xlo-X0+31-bit; cell ops on A, B and D; the
-   vtable call 0x14 (col, row). Then, when byte +6 of the type is set: walk 1 (list +0x330) calls vtable 0x14 (kind above 8)
-   or 0x18 (otherwise) per cell; walk 2 (list +0x340) calls vtable 0x18 with walk 1's last (col, row) and clears B of its own
+   ClearExcludedCellRing (col, row). Then, when byte +6 of the type is set: walk 1 (list +0x330) calls it (kind above 8)
+   or ClearCellBit9 (otherwise) per cell; walk 2 (list +0x340) calls ClearCellBit9 with walk 1's last (col, row) and clears B of its own
    cell. The exit clears the flag bit 0x1000 of the cell (Yhi+s8[+0x2B], Xlo+s8[+0x2A]). The original's SEH frame is not
    modelled. */
 void CBuilding::FootprintWalk()
 {
-    const uint8_t *s = game::roles::buildings::BuildingTypeEntry(83u * static_cast<unsigned>(Race()) + buildingType);
-    const int32_t x0 = static_cast<int8_t>(s[0]);
-    const int32_t y0 = static_cast<int8_t>(s[1]);
+    const game::buildings::BuildingFootprint *const footprint = &game::buildings::BuildingFootprint::At(83u * static_cast<unsigned>(Race()) + buildingType);
+    const int32_t x0 = footprint->dx;
+    const int32_t y0 = footprint->dy;
     const int32_t xlo = static_cast<int32_t>(pos.x) & 0xFFFF;
     const int32_t yhi = pos.Y();
     const int32_t stride = static_cast<int32_t>(static_cast<uint32_t>(game::map::Landscape::Get().Size()));
@@ -486,15 +470,11 @@ void CBuilding::FootprintWalk()
     /* the lookup 0x402DB0 (cdecl, one argument) and the object of CObjectList by index */
     const auto lookup = [](uint32_t v) { return game::simulation::CPile::IdIfPile(v); };
     const auto objectOf = [](uint32_t index) {
-        return static_cast<void *>(game::simulation::CObjectList::Instance()[index]);
-    };
-    const auto slotOf = [](const void *obj, uint32_t offset) {
-        return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + offset);
+        return game::simulation::CObjectList::Instance()[index];
     };
     const auto globalObject = []() { return game::map::CTiling::Current(); };
 
     /* pass 1: the list at +0x2D4, one row per element (row = Yhi-Y0 plus the element's index) */
-    const game::buildings::BuildingFootprint *const footprint = reinterpret_cast<const game::buildings::BuildingFootprint *>(s);
     const uint32_t listBegin = footprint->siteMask.begin;
     const uint32_t listEnd = footprint->siteMask.end;
     if (listBegin != listEnd) {
@@ -513,15 +493,14 @@ void CBuilding::FootprintWalk()
                 cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xC5u);
                 if (grid2[cell] != 0 && lookup(grid2[cell]) != 0) {
                     const uint32_t occupantId = grid2[cell] != 0 ? lookup(grid2[cell]) : 0u;
-                    void *occupant = objectOf(occupantId);
-                    const int32_t r = reinterpret_cast<int32_t(CC_THISCALL *)(void *)>(slotOf(occupant, 0x28))(occupant);
+                    game::simulation::ObjectBase *occupant = objectOf(occupantId);
+                    const int32_t r = static_cast<int32_t>(occupant->HitPoints());
                     if (r > 0) {
                         cellA[cell] = static_cast<uint8_t>(cellA[cell] | 7u);
                         cellB[cell] = static_cast<uint8_t>(cellB[cell] | 2u);
                     }
                 }
-                void *g = globalObject();
-                reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x14))(g, col, row);
+                globalObject()->ClearExcludedCellRing(col, row);
             }
         }
     }
@@ -530,38 +509,38 @@ void CBuilding::FootprintWalk()
     if (footprint->isWaterKind == 0) return;
 
     /* walk 1: the list at +0x330 */
-    uint32_t b1[7] = {};
-    b1[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&footprint->mask330));
-    b1[1] = static_cast<uint32_t>(xlo - x0 - 1);
-    b1[2] = static_cast<uint32_t>(yhi - y0);
-    S4R_FootprintBlockInit420250(b1);
+    FootprintWalkBlock b1 = {};
+    b1.list = &footprint->mask330;
+    b1.xBase = xlo - x0 - 1;
+    b1.yBase = yhi - y0;
+    S4R_FootprintBlockInit420250(&b1);
     for (;;) {
-        if (b1[3] == 0u) {
-            const uint32_t count = S4R_VectorCount420470(reinterpret_cast<void *>(static_cast<uintptr_t>(b1[0])));
-            if (b1[4] >= count) break;
-            b1[6] += 1u;
-            b1[5] = b1[1];
-            const uint32_t begin = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(b1[0] + 4u));
-            const uint32_t elem = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin + 4u * b1[4]));
-            b1[4] += 1u;
-            b1[3] = elem;
+        if (b1.current == 0u) {
+            const uint32_t count = S4R_VectorCount420470(const_cast<game::buildings::BuildingMaskList *>(b1.list));
+            if (b1.nextIndex >= count) break;
+            b1.row += 1u;
+            b1.column = static_cast<uint32_t>(b1.xBase);
+            const uint32_t *masks = b1.list->Masks();
+            const uint32_t elem = masks[b1.nextIndex];
+            b1.nextIndex += 1u;
+            b1.current = elem;
             if (elem == 0u) continue;
         }
-        uint32_t elem = b1[3];
-        int32_t c = static_cast<int32_t>(b1[5]);
+        uint32_t elem = b1.current;
+        int32_t c = static_cast<int32_t>(b1.column);
         while ((elem & 0x80000000u) == 0u) {
             elem <<= 1;
             ++c;
         }
         const int32_t col = c + 1;
-        const int32_t row = static_cast<int32_t>(b1[6]);
+        const int32_t row = static_cast<int32_t>(b1.row);
         elem <<= 1;
-        b1[3] = elem;
-        b1[5] = static_cast<uint32_t>(col);
+        b1.current = elem;
+        b1.column = static_cast<uint32_t>(col);
         const uint32_t cell = static_cast<uint32_t>(row * stride + col);
-        void *g = globalObject();
+        game::map::CTiling *g = globalObject();
         if (engine::IsLandKind(game::map::Landscape::Get().KindAt(cell))) {
-            reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x14))(g, col, row);
+            g->ClearExcludedCellRing(col, row);
             if (grid2[cell] != 0 && lookup(grid2[cell]) != 0) {
                 cellA[cell] = static_cast<uint8_t>(cellA[cell] | 7u);
                 cellB[cell] = static_cast<uint8_t>((cellB[cell] & 0xC7u) | 2u);
@@ -570,51 +549,50 @@ void CBuilding::FootprintWalk()
                 cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xC5u);
             }
         } else {
-            reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x18))(g, col, row);
+            g->ClearCellBit9(col, row);
             flags[cell] = static_cast<uint16_t>(flags[cell] & 0xEFFFu);
             cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xF7u);
         }
     }
 
     /* walk 2: the list at +0x340; its cells are called with walk 1's last column and row */
-    b1[3] = 0u;
-    uint32_t b2[7] = {};
-    b2[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&footprint->mask340));
-    b2[1] = static_cast<uint32_t>(xlo - x0 - 1);
-    b2[2] = static_cast<uint32_t>(yhi - y0);
-    S4R_FootprintBlockInit420250(b2);
+    b1.current = 0u;
+    FootprintWalkBlock b2 = {};
+    b2.list = &footprint->mask340;
+    b2.xBase = xlo - x0 - 1;
+    b2.yBase = yhi - y0;
+    S4R_FootprintBlockInit420250(&b2);
     for (;;) {
-        if (b2[3] == 0u) {
+        if (b2.current == 0u) {
             bool exhausted = false;
             for (;;) {
-                const uint32_t begin = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(b2[0] + 4u));
+                const uint32_t begin = b2.list->begin;
                 if (begin == 0u) { exhausted = true; break; }
-                const uint32_t end = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(b2[0] + 8u));
+                const uint32_t end = b2.list->end;
                 const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(end - begin) >> 2);
-                if (b2[4] >= count) { exhausted = true; break; }
-                b2[6] += 1u;
-                b2[5] = b2[1];
-                const uint32_t elem = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin + 4u * b2[4]));
-                b2[4] += 1u;
-                b2[3] = elem;
+                if (b2.nextIndex >= count) { exhausted = true; break; }
+                b2.row += 1u;
+                b2.column = static_cast<uint32_t>(b2.xBase);
+                const uint32_t elem = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin))[b2.nextIndex];
+                b2.nextIndex += 1u;
+                b2.current = elem;
                 if (elem != 0u) break;
             }
             if (exhausted) break;
         }
-        uint32_t elem = b2[3];
-        int32_t c = static_cast<int32_t>(b2[5]);
+        uint32_t elem = b2.current;
+        int32_t c = static_cast<int32_t>(b2.column);
         while ((elem & 0x80000000u) == 0u) {
             elem <<= 1;
             ++c;
         }
         const int32_t col2 = c + 1;
-        const int32_t row2 = static_cast<int32_t>(b2[6]);
+        const int32_t row2 = static_cast<int32_t>(b2.row);
         elem <<= 1;
-        b2[3] = elem;
-        b2[5] = static_cast<uint32_t>(col2);
+        b2.current = elem;
+        b2.column = static_cast<uint32_t>(col2);
         const uint32_t cell2 = static_cast<uint32_t>(row2 * stride + col2);
-        void *g = globalObject();
-        reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x18))(g, static_cast<int32_t>(b1[5]), static_cast<int32_t>(b1[6]));
+        globalObject()->ClearCellBit9(static_cast<int32_t>(b1.column), static_cast<int32_t>(b1.row));
         cellB[cell2] = static_cast<uint8_t>(cellB[cell2] & 0xF7u);
     }
 
@@ -646,9 +624,8 @@ uint32_t CBuilding::Demolish()
     FootprintWalk();
     role->CallDepositGoods(this);
 
-    const uint8_t *rec = game::roles::buildings::BuildingTypeEntry(83u * static_cast<uint32_t>(Race()) + type);
-    const int area = (static_cast<int8_t>(rec[0x37]) - static_cast<int8_t>(rec[0x36]))
-                   * (static_cast<int8_t>(rec[0x35]) - static_cast<int8_t>(rec[0x34]));
+    const game::buildings::BuildingFootprint &rec = game::buildings::BuildingFootprint::At(83u * static_cast<uint32_t>(Race()) + type);
+    const int area = (rec.maxDy - rec.minDy) * (rec.maxDx - rec.minDx);
     const uint32_t kind = area < 0x5A ? 0x3Eu : 0x3Cu;
     const uint32_t kindCount = area < 0x5A ? 3u : 2u;
     const uint32_t packedPos = *reinterpret_cast<const uint32_t *>(&pos);
@@ -712,7 +689,7 @@ int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding
 uint32_t game::simulation::CBuilding::ReleaseToRole(uint32_t value)
 {
     game::script::CGameScriptManager *manager = game::script::CGameScriptManager::OfGameRun();
-    if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(manager) + 0x4A0) > 0)
+    if (manager->handlers[0x11].count > 0)
         manager->FireEvent(0x11, static_cast<int32_t>(type), static_cast<int32_t>(value), 1);
     return role->VirtualSlot17(value);
 }
@@ -886,8 +863,8 @@ void game::simulation::CBuilding::Refresh()
     ClearFlagBits9And10();
     reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
     role->ApplyTypeEntry(this); /* slot 7 */
-    const uint8_t *object = static_cast<const game::roles::TypedBuildingRole *>(role)->typeRecord;
-    if (object == nullptr || object[6] == 0 || this->HasNoFlag(ObjectFlags::Bit25))
+    const game::buildings::BuildingFootprint *const object = static_cast<const game::roles::TypedBuildingRole *>(role)->typeRecord;
+    if (object == nullptr || object->isWaterKind == 0 || this->HasNoFlag(ObjectFlags::Bit25))
         return;
     static_cast<game::roles::TypedBuildingRole *>(role)->MarkMaskCells(this);
 }
@@ -895,10 +872,12 @@ void game::simulation::CBuilding::Refresh()
 /* 0x470E50 (thiscall, no arguments; ret 0): see the header. The name is a guess. */
 void game::simulation::CBuilding::RecordOnScreenValue()
 {
-    if ((Player()) != ScreenValuePlayer())
+    /* the box selection that is being collected (CInputProcessor) */
+    game::CInputProcessor &box = game::CInputProcessor::Instance();
+    if ((Player()) != box.boxPlayer)
         return;
 
-    const int32_t mode = ScreenValueMode();
+    const int32_t mode = static_cast<int32_t>(box.boxMode);
     uint32_t mask = 0x00FF0000u;
     if (mode == 1)
         mask = 0x00FFFF00u;
@@ -906,7 +885,7 @@ void game::simulation::CBuilding::RecordOnScreenValue()
         mask = 0x00FFFFFFu;
 
     const uint32_t colour = game::CInputProcessor::ObjectValue(reinterpret_cast<const uint8_t *>(this));
-    const uint32_t saved = ScreenValueSavedColour();
+    const uint32_t saved = box.boxObjectKey;
     if (HasNoFlag(ObjectFlags::Selectable) && kind != ObjectKind::Building)
         return;
 
@@ -930,41 +909,41 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     if (visible == 0)
         return;
 
-    if (x < ScreenValueMinX() || x > ScreenValueMaxX())
+    if (x < box.boxMinX || x > box.boxMaxX)
         return;
-    if (y < ScreenValueMinY() || y > ScreenValueMaxY())
+    if (y < box.boxMinY || y > box.boxMaxY)
         return;
 
     if (DrawRecord::PickFlagB() == 0)
-        ScreenValueSavedColour() = colour;
+        box.boxObjectKey = colour;
 
     /* u16 vector (begin, end, capacity end); insertion is always at the end */
     const uint16_t value = id;
-    uint8_t *&begin = ScreenValueBegin();
-    uint8_t *&end = ScreenValueEnd();
-    uint8_t *&capacityEnd = ScreenValueCapacityEnd();
+    uint16_t *&begin = box.boxIds.first;
+    uint16_t *&end = box.boxIds.last;
+    uint16_t *&capacityEnd = box.boxIds.end;
 
-    if (capacityEnd - end >= 2)
+    if (capacityEnd - end >= 1)
     {
-        *reinterpret_cast<uint16_t *>(end) = value;
-        end += 2;
+        *end = value;
+        end += 1;
         return;
     }
 
-    const uint32_t oldCount = (begin != nullptr) ? static_cast<uint32_t>(end - begin) / 2u : 0u;
+    const uint32_t oldCount = (begin != nullptr) ? static_cast<uint32_t>(end - begin) : 0u;
     const uint32_t growBy = oldCount > 1u ? oldCount : 1u;
     const uint32_t newCount = oldCount + growBy;
-    uint8_t *const fresh = static_cast<uint8_t *>(msvc6::OperatorNew(newCount * 2u));
+    uint16_t *const fresh = static_cast<uint16_t *>(msvc6::OperatorNew(newCount * 2u));
 
-    uint8_t *dst = fresh;
-    for (const uint8_t *src = begin; src != end; src += 2, dst += 2)
-        *reinterpret_cast<uint16_t *>(dst) = *reinterpret_cast<const uint16_t *>(src);
-    *reinterpret_cast<uint16_t *>(dst) = value;
+    uint16_t *dst = fresh;
+    for (const uint16_t *src = begin; src != end; ++src, ++dst)
+        *dst = *src;
+    *dst = value;
 
     msvc6::OperatorDelete(begin);
     begin = fresh;
-    end = fresh + oldCount * 2u + 2u;
-    capacityEnd = fresh + newCount * 2u;
+    end = fresh + oldCount + 1u;
+    capacityEnd = fresh + newCount;
 }
 
 /* the element copy of the original's copy-construct 0x471830 (dst, src): the payload +4..+0x14 and the vptr */
@@ -1309,19 +1288,19 @@ void CC_THISCALL S4R_CBuilding_MarkFootprint41F570(game::simulation::CBuilding *
    element at +0x0C; otherwise 0. Sets the next index at +0x10 to 1. Does not walk the list (the caller does). */
 void CC_THISCALL S4R_FootprintBlockInit420250(void *block)
 {
-    uint8_t *b = static_cast<uint8_t *>(block);
-    const uint8_t *vec = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(b)));
-    *reinterpret_cast<uint32_t *>(b + 0x14) = *reinterpret_cast<const uint32_t *>(b + 4);
-    *reinterpret_cast<uint32_t *>(b + 0x18) = *reinterpret_cast<const uint32_t *>(b + 8);
-    const uint32_t begin = *reinterpret_cast<const uint32_t *>(vec + 4);
-    const uint32_t end   = *reinterpret_cast<const uint32_t *>(vec + 8);
+    game::simulation::CBuilding::FootprintWalkBlock *b = static_cast<game::simulation::CBuilding::FootprintWalkBlock *>(block);
+    const game::buildings::BuildingMaskList *vec = b->list;
+    b->column = static_cast<uint32_t>(b->xBase);
+    b->row = static_cast<uint32_t>(b->yBase);
+    const uint32_t begin = vec->begin;
+    const uint32_t end   = vec->end;
     const int32_t  count = begin == 0u ? 0 : static_cast<int32_t>(end - begin) >> 2;
     if (count != 0) {
-        *reinterpret_cast<uint32_t *>(b + 0x10) = 1u;
-        *reinterpret_cast<uint32_t *>(b + 0xC) = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin));
+        b->nextIndex = 1u;
+        b->current = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin));
     } else {
-        *reinterpret_cast<uint32_t *>(b + 0xC) = 0u;
-        *reinterpret_cast<uint32_t *>(b + 0x10) = 1u;
+        b->current = 0u;
+        b->nextIndex = 1u;
     }
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();

@@ -114,7 +114,7 @@ inline int32_t &SettingsPageDialog() { return ::game::LobbyScreenState::Instance
 namespace GuiRefresh {
 
 /* 0x007941A4: 1 while the buttons of the dialog 0x1E are enabled */
-inline uint8_t &Dialog1EButtonsEnabledByte() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerProductionInfo::Instance()) + 0x9Cu)); }
+inline uint8_t &Dialog1EButtonsEnabledByte() { return ::game::info::CSettlerProductionInfo::Instance().buttonsEnabled; }
 
 } /* namespace GuiRefresh */
 

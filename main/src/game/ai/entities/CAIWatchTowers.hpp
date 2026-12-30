@@ -18,6 +18,12 @@
 namespace game::ai::entities {
 class CAIWatchTowers {
 public:
+    /* one tower entry */
+    struct Entry {
+        uint32_t position;      /* +0x00: a + (b << 16); -1 is free */
+        uint32_t kindAndValue;  /* +0x04: the top byte is the kind, the low 24 bits the sum */
+    };
+
     /* 0x518160 (thiscall, no arguments; ret 0): the constructor body. Flag 0 and callback 0x5182B0; the other fields are left as
        they are. The vtable pointer is stored by the compiler. */
     CAIWatchTowers();
@@ -62,7 +68,7 @@ public:
     uint8_t  pad05[3];
     int32_t  used;          /* +0x08: the live entries (Allocate adds one, Remove takes one); the tick's step */
     int32_t  top;           /* +0x0C: the top index in use (entries are 1 to top) */
-    uint8_t  entries[0x320];/* +0x10: entry i (8 bytes) at +0x10 + 8 * i; its first dword -1 is free */
+    Entry    entries[100];  /* +0x10: entry i at +0x10 + 8 * i; its first dword -1 is free */
     uint32_t callback;      /* +0x330: the stdcall callback (index, flags); 0x5182B0 is the no-op */
     int32_t  cursor;        /* +0x334: the entry the tick is at */
     int32_t  counter;       /* +0x338: the tick's time slice (minus the step each tick, plus 15 per entry) */
@@ -70,6 +76,7 @@ public:
 }
 
 static_assert(sizeof(game::ai::entities::CAIWatchTowers) == 0x33C, "CAIWatchTowers size");
+static_assert(sizeof(game::ai::entities::CAIWatchTowers::Entry) == 8, "CAIWatchTowers::Entry size");
 static_assert(offsetof(game::ai::entities::CAIWatchTowers, flag) == 0x04, "CAIWatchTowers layout");
 static_assert(offsetof(game::ai::entities::CAIWatchTowers, used) == 0x08, "CAIWatchTowers layout");
 static_assert(offsetof(game::ai::entities::CAIWatchTowers, top) == 0x0C, "CAIWatchTowers layout");

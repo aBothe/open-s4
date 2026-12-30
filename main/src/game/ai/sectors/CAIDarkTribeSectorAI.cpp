@@ -58,8 +58,6 @@ const uint32_t kTagBase = 0xA5920002;
 const uint32_t kTagEnd = 0xA5921001;
 
 /* the sub-objects, in the order of the original code */
-const uint32_t kParts[] = {0x108, 0x14C, 0x174, 0x19C, 0x1C4, 0x214, 0x1EC, 0x240};
-
 } /* namespace */
 
 namespace game::ai::sectors {
@@ -73,11 +71,11 @@ void CAIDarkTribeSectorAI::Load(io::stream::CMemStream &stream)
     CAISectorAI::Load(stream);
     stream.ReadDwordExpect(kTagBase);
 
-    char *base = reinterpret_cast<char *>(this);
-    for (uint32_t off : kParts) {
-        void *part = base + off;
-        static_cast<game::ai::agents::CAIAgent *>(part)->Load(stream);
-    }
+    /* the original's order: the squad manager before the manakopters */
+    agents::CAIAgent *const agentsInOrder[8] = {&attackAgent, &darkGardeners, &mushroomFarms, &recruitment, &shamans,
+        &squadManager, &manakopters, &manakopterHalls};
+    for (agents::CAIAgent *agent : agentsInOrder)
+        agent->Load(stream);
 
     stream.ReadDwordExpect(kTagEnd);
 }
@@ -91,11 +89,11 @@ void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
     CAISectorAI::Save(stream);
     stream.WriteTag(kTagBase);
 
-    char *base = reinterpret_cast<char *>(this);
-    for (uint32_t off : kParts) {
-        void *part = base + off;
-        static_cast<game::ai::agents::CAIAgent *>(part)->Save(stream);
-    }
+    /* the original's order: the squad manager before the manakopters */
+    agents::CAIAgent *const agentsInOrder[8] = {&attackAgent, &darkGardeners, &mushroomFarms, &recruitment, &shamans,
+        &squadManager, &manakopters, &manakopterHalls};
+    for (agents::CAIAgent *agent : agentsInOrder)
+        agent->Save(stream);
 
     stream.WriteTag(kTagEnd);
 }
@@ -114,25 +112,18 @@ void CAIDarkTribeSectorAI::Entries16::Release()
    0x514720 (0x3AC down to 0x26C), 8 by 0x5030F0 (0x240 down to 0x108), then the base body 0x5104F0 last. */
 CAIDarkTribeSectorAI::~CAIDarkTribeSectorAI()
 {
-    char *base = reinterpret_cast<char *>(this);
     if (part414 != nullptr) {
         part414->Release();
         part414 = nullptr;
     }
-    reinterpret_cast<Entries16 *>(base + kPart404)->Release();
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart3AC)->DtorBody();
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart35C)->DtorBody();
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart30C)->DtorBody();
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart2BC)->DtorBody();
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart26C)->DtorBody();
-    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart240));
-    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart214));
-    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart1EC));
-    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart1C4));
-    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart19C));
-    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart174));
-    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart14C));
-    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart108));
+    reinterpret_cast<Entries16 *>(&secondQueue.items)->Release();
+    Part *const forces[5] = {&part3AC, &part35C, &part30C, &part2BC, &part26C};
+    for (Part *part : forces)
+        part->TaskForce().DtorBody();
+    agents::CAIAgent *const destroyedAgents[8] = {&manakopterHalls, &squadManager, &manakopters, &shamans, &recruitment,
+        &mushroomFarms, &darkGardeners, &attackAgent};
+    for (agents::CAIAgent *agent : destroyedAgents)
+        S4R_CAIAgent_DtorBody(agent);
 }
 
 /* the inline push_back of Slot7 (MSVC6 _Insert_n with n = 1 at the end): in place when there is room for one more element, otherwise
@@ -164,10 +155,10 @@ void CAIDarkTribeSectorAI::Entries16::PushBack(const Entry16 &e)
 void CAIDarkTribeSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
     const Entry16 record = {a, b, c, d};
-    char *base = reinterpret_cast<char *>(this);
-    Entries16 *own = reinterpret_cast<Entries16 *>(base + kEntries10);
+    /* the object's own record vector is the event queue's */
+    Entries16 *own = reinterpret_cast<Entries16 *>(&events.items);
     own->Insert(own->end, 1u, &record);
-    reinterpret_cast<Entries16 *>(base + kPart404)->PushBack(record);
+    reinterpret_cast<Entries16 *>(&secondQueue.items)->PushBack(record);
 }
 
 /* 0x511D70 (thiscall, three stack arguments, ret 0xC): MSVC6 vector<16-byte record>::insert(pos, count, value). The callers do
@@ -229,8 +220,7 @@ void CAIDarkTribeSectorAI::Entries16::Insert(Entry16 *pos, uint32_t count, const
 void CAIDarkTribeSectorAI::RegisterAgent(void *agent, uint32_t number, uint32_t a, uint32_t b)
 {
     reinterpret_cast<game::ai::agents::CAIAgent *>(agent)->SetOwner(this);
-    char *scheduler = reinterpret_cast<char *>(player) + 0x1C;
-    S4R_CAIScheduler_Init(reinterpret_cast<game::ai::agents::CAIScheduler *>(scheduler),
+    S4R_CAIScheduler_Init(&player->scheduler,
                           reinterpret_cast<game::ai::agents::CAIAgent *>(agent), number, a, b);
 }
 
@@ -239,42 +229,42 @@ void CAIDarkTribeSectorAI::RegisterAgent(void *agent, uint32_t number, uint32_t 
 CAIDarkTribeSectorAI::CAIDarkTribeSectorAI(void *secondary, int32_t id)
     : CAISectorAI(static_cast<uint8_t *>(secondary))
 {
-    char *const base = reinterpret_cast<char *>(this);
-    ::new (static_cast<void *>(base + kPart108)) game::ai::darktribe::CAIAgentDarkTribeAttack();
+    ::new (static_cast<void *>(&attackAgent)) game::ai::darktribe::CAIAgentDarkTribeAttack();
 
     /* the agents: each is built by its class's constructor (the name of the original; the owner and the words after it are zeroed there) */
-    ::new (static_cast<void *>(base + kPart14C)) game::ai::darktribe::CAIAgentDarkTribeDarkGardeners("dark gardeners");
-    ::new (static_cast<void *>(base + kPart174)) game::ai::darktribe::CAIAgentDarkTribeMushroomFarms("mushroom farms");
-    ::new (static_cast<void *>(base + kPart19C)) game::ai::darktribe::CAIAgentDarkTribeRecruitment("dark tribe recruitment");
-    ::new (static_cast<void *>(base + kPart1C4)) game::ai::darktribe::CAIAgentDarkTribeShamans("shamans");
-    ::new (static_cast<void *>(base + kPart1EC)) game::ai::darktribe::CAIAgentDarkTribeManakopters("manakopters");
-    ::new (static_cast<void *>(base + kPart214)) game::ai::darktribe::CAIAgentDarkTribeSquadManager("dark tribe squad manager");
-    ::new (static_cast<void *>(base + kPart240)) game::ai::darktribe::CAIAgentDarkTribeManakopterHalls("manakopterhalls");
+    ::new (static_cast<void *>(&darkGardeners)) game::ai::darktribe::CAIAgentDarkTribeDarkGardeners("dark gardeners");
+    ::new (static_cast<void *>(&mushroomFarms)) game::ai::darktribe::CAIAgentDarkTribeMushroomFarms("mushroom farms");
+    ::new (static_cast<void *>(&recruitment)) game::ai::darktribe::CAIAgentDarkTribeRecruitment("dark tribe recruitment");
+    ::new (static_cast<void *>(&shamans)) game::ai::darktribe::CAIAgentDarkTribeShamans("shamans");
+    ::new (static_cast<void *>(&manakopters)) game::ai::darktribe::CAIAgentDarkTribeManakopters("manakopters");
+    ::new (static_cast<void *>(&squadManager)) game::ai::darktribe::CAIAgentDarkTribeSquadManager("dark tribe squad manager");
+    ::new (static_cast<void *>(&manakopterHalls)) game::ai::darktribe::CAIAgentDarkTribeManakopterHalls("manakopterhalls");
 
     /* five task forces; the player index is read from the secondary base for each one */
-    auto force = [base, secondary](uint32_t offset) {
-        game::ai::taskforce::CAITaskForce *const force = ::new (static_cast<void *>(base + offset))
+    auto force = [this](Part &part) {
+        game::ai::taskforce::CAITaskForce *const force = ::new (static_cast<void *>(&part))
             game::ai::taskforce::CAITaskForceReservoir();
         force->Construct(
-            *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC), 1, 1, 0x80000000u);
+            player->playerIndex, 1, 1, 0x80000000u);
     };
-    force(kPart26C);
-    force(kPart2BC);
-    force(kPart30C);
-    force(kPart35C);
-    force(kPart3AC);
-    reinterpret_cast<game::ai::CAIEventQueue *>(base + kPart3FC)->Construct();
+    force(part26C);
+    force(part2BC);
+    force(part30C);
+    force(part35C);
+    force(part3AC);
+    secondQueue.Construct();
 
     /* the agents are registered in the original's order (RegisterAgent, 0x511850: the agent, 0x64, 0x100, 8) */
-    const uint32_t order[8] = {kPart19C, kPart14C, kPart1C4, kPart1EC, kPart214, kPart174, kPart108, kPart240};
+    agents::CAIAgent *const registered[8] = {&recruitment, &darkGardeners, &shamans, &manakopters, &squadManager,
+        &mushroomFarms, &attackAgent, &manakopterHalls};
     for (uint32_t i = 0; i < 8; ++i)
-        RegisterAgent(base + order[i], 0x64, 0x100, 8);
+        RegisterAgent(registered[i], 0x64, 0x100, 8);
 
-    items[3] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart26C);
-    items[7] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart2BC);
-    items[2] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart3AC);
-    items[4] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart30C);
-    items[9] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart35C);
+    items[3] = &part26C.TaskForce();
+    items[7] = &part2BC.TaskForce();
+    items[2] = &part3AC.TaskForce();
+    items[4] = &part30C.TaskForce();
+    items[9] = &part35C.TaskForce();
 
     if (id > 0) {
         word0E8 = static_cast<uint32_t>(id);
@@ -289,7 +279,7 @@ CAIDarkTribeSectorAI::CAIDarkTribeSectorAI(void *secondary, int32_t id)
         sectorNumber = game::ai::MapCellRecordLow(static_cast<game::map::CellIndex>(cell));
 
         /* the factory (0x501460) of the Dark Tribe object kept at +0x414, from {player, id} */
-        uint32_t key[2] = {*reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC),
+        uint32_t key[2] = {player->playerIndex,
                            static_cast<uint32_t>(id)};
         part414 = game::ai::darktribe::CAIDarkTribe::Create(key);
     }
@@ -329,7 +319,7 @@ bool game::ai::sectors::CAIDarkTribeSectorAI::Slot10(const uint32_t *record)
         const uint32_t b = record[3];
         /* the shift count is masked to 5 bits, as the x86 shl does */
         const uint32_t first = a <= 0 ? 0u : static_cast<uint32_t>(static_cast<int32_t>(1u << (a & 31)) >> 1);
-        S4R_CAIAgentDarkTribeAttack_SetCandidate(reinterpret_cast<game::ai::darktribe::CAIAgentDarkTribeAttack *>(reinterpret_cast<char *>(this) + kPart108), first, b, 1u);
+        S4R_CAIAgentDarkTribeAttack_SetCandidate(&attackAgent, first, b, 1u);
         return true;
     }
     if (type == 0x1D) {

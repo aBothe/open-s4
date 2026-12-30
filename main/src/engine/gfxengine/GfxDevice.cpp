@@ -4,6 +4,7 @@
  * codes and the trace texts are the original's.
  */
 #include "s4.h"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 
 namespace engine::gfxengine {
@@ -14,13 +15,6 @@ typedef uint32_t(CC_STDCALL *DDSetCoopFn)(void *self, void *hwnd, uint32_t flags
 typedef uint32_t(CC_STDCALL *DDSetModeFn)(void *self, uint32_t w, uint32_t h, uint32_t bpp);
 typedef uint32_t(CC_STDCALL *DDGetCapsFn)(void *self, void *caps, void *helCaps);
 typedef uint32_t(CC_STDCALL *DDReleaseFn)(void *self);
-/* the surface wrapper (NewSurface): vtable slots by byte offset, all thiscall */
-typedef uint32_t(CC_THISCALL *WrapCreateFn)(void *self, void *target, uint32_t a, uint32_t b, uint32_t c, uint32_t d,
-                                            uint32_t e, uint32_t f, uint32_t g, uint32_t h, uint32_t i);
-typedef uint32_t(CC_THISCALL *WrapPixelFormatFn)(void *self, uint32_t *pf);
-typedef uint32_t(CC_THISCALL *WrapBitDepthFn)(void *self, uint32_t *bpp);
-typedef uint32_t(CC_THISCALL *WrapSizeFn)(void *self, uint32_t *w, uint32_t *h);
-typedef void(CC_THISCALL *WrapVoidFn)(void *self);
 
 inline void **VTable(void *obj) { return *(void ***)obj; }
 template <class T>
@@ -70,7 +64,7 @@ uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
         }
     }
 
-    /* the primary surface wrapper, and its CreatePrimarySurface (slot 0x2C of the wrapper, thiscall) */
+    /* the primary surface wrapper, and its CreatePrimarySurface (GfxSurface::Create) */
     this->primarySurface = NewSurface(true);
     if (this->primarySurface == NULL) {
         DeviceCleanup(this);
@@ -78,7 +72,7 @@ uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
         return 0x0A;
     }
     /* the primary surface: (dd, 0, 0, 1, 0, 0, 0, 1, 0, fullscreen of the configuration) */
-    hr = ((WrapCreateFn)VTable(this->primarySurface)[0x2C / 4])(this->primarySurface, this->dd, 0, 0, 1, 0, 0, 0, 1, 0,
+    hr = this->primarySurface->Create(this->dd, 0, 0, 1, 0, 0, 0, 1, 0,
                                                        RenderConfig().fullscreen);
     if (hr != 0) {
         DeviceCleanup(this);
@@ -88,7 +82,7 @@ uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
 
     /* the pixel format of the primary surface */
     uint32_t pf = 0;
-    hr = ((WrapPixelFormatFn)VTable(this->primarySurface)[0x34 / 4])(this->primarySurface, &pf);
+    hr = this->primarySurface->GetPixelFormat(reinterpret_cast<uint8_t *>(&pf));
     if (hr != 0) {
         DeviceCleanup(this);
         ReportError(hr, "RetrievePixelFormatFromPrimarySurface");
@@ -102,7 +96,7 @@ uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return 0x0A;
     }
-    hr = ((WrapCreateFn)VTable(this->testSurface)[0x2C / 4])(this->testSurface, this->dd, 0x20, 0x20, 1, 1, 0, pf & 0xFF, 0, 0,
+    hr = this->testSurface->Create(this->dd, 0x20, 0x20, 1, 1, 0, pf & 0xFF, 0, 0,
                                                        RenderConfig().fullscreen);
     if (hr != 0) {
         DeviceCleanup(this);
@@ -112,14 +106,14 @@ uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
 
     /* the bit depth and the size of the primary surface */
     uint32_t bpp = 0x10;
-    hr = ((WrapBitDepthFn)VTable(this->primarySurface)[0x38 / 4])(this->primarySurface, &bpp);
+    hr = this->primarySurface->GetBitDepth(&bpp);
     if (hr != 0) {
         DeviceCleanup(this);
         ReportError(hr, "GetBitDepthWhileCapChecking");
         return 0x0C;
     }
     uint32_t w = 0, h = 0;
-    hr = ((WrapSizeFn)VTable(this->primarySurface)[0x3C / 4])(this->primarySurface, &w, &h);
+    hr = this->primarySurface->GetSize(&w, &h);
     if (hr != 0) {
         DeviceCleanup(this);
         ReportError(hr, "GetSurfaceSizeWhileCapChecking");
@@ -166,12 +160,12 @@ uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
 
     /* success: release the temporary surfaces and the test surface */
     if (this->primarySurface) {
-        ((WrapVoidFn)VTable(this->primarySurface)[0])(this->primarySurface);
+        this->primarySurface->Destroy();
         GfxDelete(this->primarySurface);
         this->primarySurface = NULL;
     }
     if (this->testSurface) {
-        ((WrapVoidFn)VTable(this->testSurface)[0])(this->testSurface);
+        this->testSurface->Destroy();
         GfxDelete(this->testSurface);
         this->testSurface = NULL;
     }

@@ -15,6 +15,7 @@
 #ifndef S4R_CMINEROLE_HPP
 #define S4R_CMINEROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CResourceUpgradeInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
@@ -51,27 +52,27 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
 
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794AB8: the event kind (3) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x8u)); } /* +8: low byte of the type word */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x9u)); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0xBu)); } /* +0xB: set to 1 */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0xCu)); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0xDu)); } /* +0xD: cleared */
-    static uint8_t &StatByteE() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0xEu)); } /* +0xE: cleared, then AverageTable1A8() */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0xFu)); } /* +0xF: CountOf(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x10u)); } /* +0x10: CountOf(player, type, 1) */
-    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE */
-    static uint32_t &StatDword14() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x14u)); } /* +0x14: cleared (guess) */
-    static uint32_t &StatDword18() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x18u)); } /* +0x18: cleared (guess) */
-    static uint16_t &StatWord1C() { return GAME_VAR(uint16_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x1Cu)); } /* +0x1C: cleared (guess) */
-    static uint32_t &StatDword1E() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x1Eu)); } /* +0x1E as a dword: cleared (guess) */
-    static uint8_t &StatByte1E() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x1Eu)); } /* +0x1E as a byte: VFUNC slot 15 of the watched object (guess) */
-    static uint8_t &StatByte1F() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x1Fu)); } /* +0x1F: VFUNC slot 10 of the watched object (guess) */
-    static uint32_t &StatDword22() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x22u)); } /* +0x22: cleared (guess) */
-    static uint32_t &StatDword26() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x26u)); } /* +0x26: cleared (guess) */
-    static uint32_t &StatDword2A() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x2Au)); } /* +0x2A: cleared (guess) */
-    static uint32_t &StatDword2E() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x2Eu)); } /* +0x2E: cleared (guess) */
+    static uint32_t &StatKind() { return ::game::info::CResourceUpgradeInfo::Instance().firstDword; } /* +4 of the block at 0x794AB8: the event kind (3) */
+    static uint8_t &StatTypeLow() { return ::game::info::CResourceUpgradeInfo::Instance().typeLow; } /* +8: low byte of the type word */
+    static uint8_t &StatRace() { return ::game::info::CResourceUpgradeInfo::Instance().race; } /* +9: the race */
+    static uint8_t &StatByteA() { return ::game::info::CResourceUpgradeInfo::Instance().hasTarget; } /* +0xA: the hasTarget value (guess) */
+    static uint8_t &StatByteB() { return ::game::info::CResourceUpgradeInfo::Instance().byte0B; } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return ::game::info::CResourceUpgradeInfo::Instance().working; } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return ::game::info::CResourceUpgradeInfo::Instance().byte0D; } /* +0xD: cleared */
+    static uint8_t &StatByteE() { return ::game::info::CResourceUpgradeInfo::Instance().byte0E; } /* +0xE: cleared, then AverageTable1A8() */
+    static uint8_t &StatCount0() { return ::game::info::CResourceUpgradeInfo::Instance().countNone; } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return ::game::info::CResourceUpgradeInfo::Instance().countBuilt; } /* +0x10: CountOf(player, type, 1) */
+    static uint8_t &StatFootprint() { return ::game::info::CResourceUpgradeInfo::Instance().inhabitant; } /* +0x11: the footprint byte 0x1DE */
+    static uint32_t &StatDword14() { return ::game::info::CResourceUpgradeInfo::Instance().dword14; } /* +0x14: cleared (guess) */
+    static uint32_t &StatDword18() { return ::game::info::CResourceUpgradeInfo::Instance().dword18; } /* +0x18: cleared (guess) */
+    static uint16_t &StatWord1C() { return ::game::info::CResourceUpgradeInfo::Instance().word1C; } /* +0x1C: cleared (guess) */
+    static uint32_t &StatDword1E() { return ::game::info::CResourceUpgradeInfo::Instance().dword1E; } /* +0x1E as a dword: cleared (guess) */
+    static uint8_t &StatByte1E() { return ::game::info::CResourceUpgradeInfo::Instance().watched.slot15; } /* +0x1E as a byte: VFUNC slot 15 of the watched object (guess) */
+    static uint8_t &StatByte1F() { return ::game::info::CResourceUpgradeInfo::Instance().watched.slot10; } /* +0x1F: VFUNC slot 10 of the watched object (guess) */
+    static uint32_t &StatDword22() { return ::game::info::CResourceUpgradeInfo::Instance().dword22; } /* +0x22: cleared (guess) */
+    static uint32_t &StatDword26() { return ::game::info::CResourceUpgradeInfo::Instance().dword26; } /* +0x26: cleared (guess) */
+    static uint32_t &StatDword2A() { return ::game::info::CResourceUpgradeInfo::Instance().dword2A; } /* +0x2A: cleared (guess) */
+    static uint32_t &StatDword2E() { return ::game::info::CResourceUpgradeInfo::Instance().dword2E; } /* +0x2E: cleared (guess) */
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::mineRole; } /* the role's type id (slot 0) */
     /* 0x434B10 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629218) */
     int TypeId() override;
@@ -187,7 +188,7 @@ public:
     bool MarkRandomCell(game::simulation::ObjectBase *obj);
 
     /* the fields after IBuildingRole (0x178 bytes), offsets of the original */
-    void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
+    ::game::buildings::BuildingFootprint *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
     uint8_t  markCellKind;         /* +0x17C: zeroed by slot 6 */
     uint8_t  takeDelay;         /* +0x17D: set to 10 by slot 6 */
     uint16_t watchedObjectId;        /* +0x17E: the id of a second object (its search is not rebuilt) */

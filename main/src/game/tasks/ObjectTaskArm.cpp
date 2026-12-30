@@ -30,15 +30,16 @@
 #include "game/simulation/ObjectByteFields.hpp"
 #include "game/objects/CTransportShip.hpp"
 using game::simulation::CTransportShip;
-#include "game/objects/CTransportShip.hpp"
-using game::simulation::CTransportShip;
 #include "game/tasks/KeyPairList.hpp"
 #include "game/tasks/TaskOwnerFields.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
+#include "game/roles/settlers/CDonkeyRole.hpp"
 
+using game::roles::buildings::CTradingBuildingRole;
 using game::simulation::VehicleKind;
 
 using game::simulation::SettlerKind;
@@ -84,6 +85,12 @@ void *OwnerOfKindOne(unsigned id)
     return static_cast<game::simulation::CSettler *>(KindOneOf(id))->role;
 }
 
+/* the dispatcher passes a trading building's role */
+CTradingBuildingRole &Trading(void *self)
+{
+    return *static_cast<CTradingBuildingRole *>(self);
+}
+
 }
 
 namespace game::tasks {
@@ -91,18 +98,16 @@ namespace game::tasks {
 /* 0x43F7C0 (thiscall, the id; ret 4) */
 void ArmObjectTaskA(void *self, unsigned id)
 {
-    uint8_t *s = static_cast<uint8_t *>(self);
-    s[0x27C] = 1;
-    *reinterpret_cast<uint32_t *>(s + 0x278) = id;
+    Trading(self).hasShipTarget = 1;
+    Trading(self).shipTargetId = static_cast<int32_t>(id);
     SetDwordB8(TaskTargetOf(CObjectList::Instance()[id]), 4);
 }
 
 /* 0x43F810 (thiscall, the id; ret 4) */
 void ArmObjectTaskB(void *self, unsigned id)
 {
-    uint8_t *s = static_cast<uint8_t *>(self);
-    s[0x27D] = 1;
-    *reinterpret_cast<uint32_t *>(s + 0x280) = id;
+    Trading(self).shipSweepPending = 1;
+    Trading(self).preferredShipId = static_cast<int32_t>(id);
     SetDwordB8(TaskTargetOf(CObjectList::Instance()[id]), 3);
 }
 
@@ -120,7 +125,7 @@ void HandleKindOne(void *self, unsigned id)
     {
         CTransportShip *t = static_cast<CTransportShip *>(target);
         if (t->signedCountMode != 0 && t->targetIdSelector == 2)
-            --*reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x2B0);
+            --Trading(self).requestCount;
         ArmObjectTaskA(self, id);
     }
     else if (state == 1)
@@ -132,36 +137,32 @@ void HandleKindOne(void *self, unsigned id)
 /* 0x440200 (thiscall, the id; ret 4) */
 void ArmOwnerValueA(void *self, unsigned id)
 {
-    uint8_t *s = static_cast<uint8_t *>(self);
-    s[0x288] = 1;
-    *reinterpret_cast<uint32_t *>(s + 0x284) = id;
+    Trading(self).hasDonkeyTarget = 1;
+    Trading(self).donkeyTargetId = static_cast<int32_t>(id);
     SetOwnerValue(OwnerOfKindOne(id), 4);
 }
 
 /* 0x440240 (thiscall, the id; ret 4) */
 void ArmOwnerValueB(void *self, unsigned id)
 {
-    uint8_t *s = static_cast<uint8_t *>(self);
-    s[0x289] = 1;
-    *reinterpret_cast<uint32_t *>(s + 0x28C) = id;
+    Trading(self).donkeySweepPending = 1;
+    Trading(self).secondDonkeyTargetId = static_cast<int32_t>(id);
     SetOwnerValue(OwnerOfKindOne(id), 3);
 }
 
 /* 0x440BC0 (thiscall, the id; ret 4). The target is a CCart-layout object (SetPending138 at 0x461B80 is its method). */
 void ArmPendingA(void *self, unsigned id)
 {
-    uint8_t *s = static_cast<uint8_t *>(self);
-    s[0x294] = 1;
-    *reinterpret_cast<uint32_t *>(s + 0x290) = id;
+    Trading(self).hasCartTarget = 1;
+    Trading(self).cartTargetId = static_cast<int32_t>(id);
     static_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(4);
 }
 
 /* 0x440C10 (thiscall, the id; ret 4) */
 void ArmPendingB(void *self, unsigned id)
 {
-    uint8_t *s = static_cast<uint8_t *>(self);
-    s[0x295] = 1;
-    *reinterpret_cast<uint32_t *>(s + 0x298) = id;
+    Trading(self).carrierHandOverPending = 1;
+    Trading(self).carrierId = static_cast<int32_t>(id);
     static_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(3);
 }
 
@@ -190,7 +191,7 @@ void HandleKindTwo(void *self, unsigned id)
     const uint32_t state = GetDwordAt40(owner);
     if (state == 2)
     {
-        const unsigned selfId = *reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 6);
+        const unsigned selfId = Trading(self).ownerId;
         const uint32_t cellId = CellObjectIdOf(KindEightOf(selfId));
         if (cellId == id)
             ArmOwnerValueA(self, id);
@@ -204,7 +205,7 @@ void HandleKindTwo(void *self, unsigned id)
 /* 0x440B30 (thiscall, one argument; ret 4) */
 uint32_t PendingOrCellIdFour(void *self, void *object)
 {
-    const uint32_t pending = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x290);
+    const uint32_t pending = static_cast<uint32_t>(Trading(self).cartTargetId);
     if (pending != 0)
         return pending;
     const uint32_t position = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(object)->point4C);

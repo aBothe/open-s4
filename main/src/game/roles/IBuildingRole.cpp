@@ -64,18 +64,6 @@ uint32_t NextCycle(uint32_t counter, unsigned count)
 
 /* one source entry of the footprint's sound table: 0x10 bytes at +0x1F8 of the footprint (ten of them, entry i at +0x1F8 + 16 i);
    the fields are the offsets read by 0x42A210 */
-struct FootprintSource {
-    uint32_t job;      /* +0x00: the job value (zero: the entry is empty) */
-    uint8_t  index;    /* +0x04: the sound slot the entry goes to */
-    uint8_t  mode;     /* +0x05: 0, 1 or 2: how the job counter advances */
-    uint8_t  param;    /* +0x06: the counter, base or limit value of the entry */
-    uint8_t  pad07;
-    uint32_t soundId;  /* +0x08 */
-    uint8_t  chance;   /* +0x0C */
-    uint8_t  trigger;  /* +0x0D */
-    uint8_t  pad0E[2];
-};
-static_assert(sizeof(FootprintSource) == 0x10, "FootprintSource is 0x10 bytes");
 
 
 /* a percent chance: 100 always plays; otherwise the draw rand() % 100 must not exceed the chance */
@@ -363,7 +351,7 @@ IBuildingRole *IBuildingRole::LoadFromStream(io::stream::TextReader &stream)
         ReadByteField(stream, &slot.chance);
         ReadByteField(stream, &slot.trigger);
     }
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x178u) = 0u;
+    static_cast<game::roles::TypedBuildingRole *>(this)->typeRecord = nullptr;
     BaseImageTick() = 0;
     return this;
 }
@@ -388,8 +376,8 @@ bool IBuildingRole::AcquireTarget(game::simulation::CBuilding *building)
     if (sector == 0)
         return false;
     game::ecosector::CEcoSector *entry = EcoSectorEntry(sector);
-    const uint8_t *typeRecord = static_cast<game::roles::TypedBuildingRole *>(this)->typeRecord;
-    int32_t kindByte = static_cast<int8_t>(typeRecord[0x1DE]);
+    const ::game::buildings::BuildingFootprint *typeRecord = static_cast<game::roles::TypedBuildingRole *>(this)->typeRecord;
+    int32_t kindByte = static_cast<int8_t>(typeRecord->inhabitant);
     uint16_t found = static_cast<uint16_t>(entry->SendForBuilding(building->id, kindByte));
     targetId = found;
     if (found != 0)
@@ -433,12 +421,12 @@ void IBuildingRole::ReleaseTarget(game::simulation::ObjectBase *obj)
 void IBuildingRole::DepositGoods(game::simulation::CBuilding *building)
 {
     const game::RaceKind kind = building->Race();
-    const uint8_t *record = game::roles::buildings::BuildingTypeEntry(
+    const ::game::buildings::BuildingFootprint *record = &::game::buildings::BuildingFootprint::At(
         static_cast<unsigned>(kind) * game::roles::buildings::kBuildingTypeKindStep + building->buildingType);
     /* the three runs: kind 7 counted by byte +3, kind 0x20 by byte +2, kind 0xE by byte +4; each count is the signed byte / 2 */
-    DepositRun(building, 7, static_cast<int8_t>(record[3]) / 2);
-    DepositRun(building, 0x20, static_cast<int8_t>(record[2]) / 2);
-    DepositRun(building, 0xE, static_cast<int8_t>(record[4]) / 2);
+    DepositRun(building, 7, static_cast<int8_t>(record->boardsCost) / 2);
+    DepositRun(building, 0x20, static_cast<int8_t>(record->stoneCost) / 2);
+    DepositRun(building, 0xE, static_cast<int8_t>(record->goldCost) / 2);
 }
 
 /* 0x4297D0 (thiscall, one argument; ret 4): virtual slot 27 */
@@ -487,12 +475,12 @@ void IBuildingRole::BaseSlot8()
    reaches the same words as the original's [this + n*4 + 0x14] for any n (the callers pass 0 and 1). */
 uint16_t &IBuildingRole::PairStart(int n)
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(&searchCursor0) + 4 * n);
+    return searchPairs[n].cursor;
 }
 
 uint16_t &IBuildingRole::PairLimit(int n)
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(&searchLimit0) + 4 * n);
+    return searchPairs[n].limit;
 }
 
 /* 0x429A50 (thiscall, two arguments: the building, n; ret 8; the result is al): virtual slot 26 (see the header).
@@ -508,17 +496,17 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
 
     /* the type record: byte +0x1DE is the kind (signed), the dword at +0x1EC indexes the count table 0x66E5BE (a word per
        four bytes). The row of the offset table is 11 * (kind + 70 * race) (a pointer per row, 0x72E154) */
-    const uint8_t *const typeRecord = static_cast<game::roles::TypedBuildingRole *>(this)->typeRecord;
-    const int32_t kind = static_cast<int8_t>(typeRecord[0x1DE]);
+    const ::game::buildings::BuildingFootprint *const typeRecord = static_cast<game::roles::TypedBuildingRole *>(this)->typeRecord;
+    const int32_t kind = static_cast<int8_t>(typeRecord->inhabitant);
     const int32_t race = static_cast<int32_t>(building->Race());
-    const uint32_t countRow = *reinterpret_cast<const uint32_t *>(typeRecord + 0x1EC);
+    const uint32_t countRow = static_cast<uint32_t>(typeRecord->workingAreaRadius);
     const int32_t count = game::CellOffsetTable::LastStepOfRing(countRow);
 
     /* the entry n of the row: eight bytes, the offset of the search (ox at +5, oy at +6, both signed) */
-    const uint8_t *const entries = game::roles::SettlerTypeEntry::At(static_cast<uint32_t>(kind + 70 * race)).Record();
-    const uint8_t *const entry = entries + 8 * n;
-    const int32_t ox = static_cast<int8_t>(entry[5]);
-    const int32_t oy = static_cast<int8_t>(entry[6]);
+    const game::roles::SettlerSearchEntry *const entries = game::roles::SettlerTypeEntry::At(static_cast<uint32_t>(kind + 70 * race)).Record();
+    const game::roles::SettlerSearchEntry &entry = entries[n];
+    const int32_t ox = entry.offsetX;
+    const int32_t oy = entry.offsetY;
 
     /* the eco sector of the building's own cell (CellOfPoint4C) */
     const uint32_t sector = building->CellRecordHighWord();
@@ -791,9 +779,8 @@ void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32
 
     uint32_t image[2];
     S4R_GfxGetObjectImage(gfx, reinterpret_cast<resources::GfxImage *>(image), job, frame, static_cast<int>(direction));
-    /* +0x178 is past IBuildingRole: every derived class declares its own member there (footprint or typeEntry) */
-    const game::buildings::BuildingFootprint *footprint =
-        *reinterpret_cast<const game::buildings::BuildingFootprint *const *>(reinterpret_cast<const char *>(this) + 0x178);
+    /* +0x178 is past IBuildingRole: every derived class declares its own member there; TypedBuildingRole is the view of it */
+    const game::buildings::BuildingFootprint *footprint = static_cast<const game::roles::TypedBuildingRole *>(this)->typeRecord;
     record.raceImage[0] = image[0];
     record.raceImage[1] = image[1];
     record.flagX = footprint->flagX;
@@ -824,9 +811,8 @@ uint32_t IBuildingRole::BaseInit(game::simulation::ObjectBase *object)
 
     const uint32_t race = static_cast<uint32_t>(object->Race());
     const uint32_t buildingType = static_cast<game::simulation::CBuilding *>(object)->buildingType;
-    /* +0x178 is past IBuildingRole: every derived class declares its own member there (footprint or typeEntry) */
-    const game::buildings::BuildingFootprint *&footprint =
-        *reinterpret_cast<const game::buildings::BuildingFootprint **>(reinterpret_cast<char *>(this) + 0x178);
+    /* +0x178 is past IBuildingRole: every derived class declares its own member there; TypedBuildingRole is the view of it */
+    game::buildings::BuildingFootprint *&footprint = static_cast<game::roles::TypedBuildingRole *>(this)->typeRecord;
     footprint = &game::buildings::BuildingFootprint::At(83u * race + buildingType);
     ownerId = object->id;
 
@@ -851,45 +837,43 @@ uint32_t IBuildingRole::BaseInit(game::simulation::ObjectBase *object)
 uint32_t IBuildingRole::LoadSoundSlots()
 {
     __builtin_memset(soundSlots, 0, sizeof(soundSlots));
-    const game::buildings::BuildingFootprint *footprint =
-        *reinterpret_cast<const game::buildings::BuildingFootprint *const *>(reinterpret_cast<const char *>(this) + 0x178);
-    const char *base = reinterpret_cast<const char *>(footprint);
-    const FootprintSource *sources = reinterpret_cast<const FootprintSource *>(base + 0x1F8);
+    const game::buildings::BuildingFootprint *footprint = static_cast<const game::roles::TypedBuildingRole *>(this)->typeRecord;
+    const uintptr_t footprintAddress = reinterpret_cast<uintptr_t>(footprint);
     uint32_t eax = 0;
     for (uint32_t i = 0; i < 10; ++i) {
-        const FootprintSource &src = sources[i];
-        eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(base + i * 0x10));
+        const game::buildings::BuildingPatchRecord &src = footprint->patches[i];
+        eax = static_cast<uint32_t>(footprintAddress + i * sizeof(game::buildings::BuildingPatchRecord));
         if (src.job == 0)
             continue;
-        eax = src.index;
-        SoundSlot &slot = soundSlots[src.index];
+        eax = src.slot;
+        SoundSlot &slot = soundSlots[src.slot];
         slot.job = src.job;
-        slot.mode = src.mode;
+        slot.mode = src.type;
         slot.soundId = src.soundId;
-        slot.trigger = src.trigger;
+        slot.trigger = src.frame;
         slot.chance = src.chance;
         if (static_cast<int32_t>(slot.soundId) < 0 && static_cast<int32_t>(slot.soundId) >= 0x6D)
             slot.soundId = 0;
         slot.rate = 0;
-        switch (src.mode) {
+        switch (src.type) {
         case 0:
-            jobs[src.index].job = src.job;
-            jobs[src.index].counter = 0;
-            slot.active = src.param != 0 ? 1 : 0;
+            jobs[src.slot].job = src.job;
+            jobs[src.slot].counter = 0;
+            slot.active = src.ticks != 0 ? 1 : 0;
             break;
         case 1:
-            jobs[src.index].job = src.job;
-            jobs[src.index].counter = 0;
-            eax = src.param;
-            slot.counter = src.param;
-            slot.base = src.param;
+            jobs[src.slot].job = src.job;
+            jobs[src.slot].counter = 0;
+            eax = src.ticks;
+            slot.counter = src.ticks;
+            slot.base = src.ticks;
             slot.limit = 0;
             slot.active = 1;
             break;
         case 2:
-            if (src.param != 0) {
-                eax = src.param;
-                slot.limit = src.param;
+            if (src.ticks != 0) {
+                eax = src.ticks;
+                slot.limit = src.ticks;
             } else {
                 const game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
                 eax = JobCount(owner->Race(), slot.job);

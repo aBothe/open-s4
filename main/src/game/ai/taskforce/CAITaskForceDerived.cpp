@@ -25,11 +25,11 @@
 namespace game::ai::taskforce {
 
 namespace {
-/* the player record P of an owner p at 0x805F50 + p * 0x17C (AIPlayerRecordSlot): its candidate gate at +0x20, the kind
+/* the player record P of an owner p at 0x805F50 + p * 0x17C (AIPlayerSettings): its candidate gate at +0x20, the kind
    mask at +0x24 and the parameter at +0x28 */
-constexpr uint32_t kRecordGate = 0x20;
-constexpr uint32_t kRecordKinds = 0x24;
-constexpr uint32_t kRecordParam = 0x28;
+
+
+
 /* the radius that 0x51D380 counts the objects in */
 constexpr uint32_t kCountRadius = 0x14;
 /* the clock delays: no candidate waits 0x1E ticks; a success waits 0x2D plus a random 0..31 */
@@ -103,11 +103,11 @@ void CAITaskForceDerived::TimedRetarget()
     }
     /* the owner is the low nibble of flags; its player record gives the kinds that are candidates */
     const uint32_t owner = flags & 0xF;
-    uint8_t *record = reinterpret_cast<uint8_t *>(AIPlayerRecordSlot(owner));
+    const CAIPlayerSettings &record = AIPlayerSettings(owner);
     int32_t mask = 0;
-    if (*reinterpret_cast<const uint32_t *>(record + kRecordGate) == 0) {
-        const uint32_t kinds = *reinterpret_cast<const uint32_t *>(record + kRecordKinds);
-        const uint32_t param = *reinterpret_cast<const uint32_t *>(record + kRecordParam);
+    if (record.magicMode == 0) {
+        const uint32_t kinds = static_cast<uint32_t>(record.spellMask);
+        const uint32_t param = static_cast<uint32_t>(record.spellFlags);
         for (uint32_t bit = 0; bit < 8; ++bit) {
             if (kinds & (1u << bit)) {
                 if (game::ai::S4R_AIRandomTable_Lookup_4B7280(static_cast<int32_t>(owner), static_cast<int32_t>(bit),

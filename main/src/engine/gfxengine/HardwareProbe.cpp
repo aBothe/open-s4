@@ -10,7 +10,7 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/HardwareProbe.hpp"
 #include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
 #include "engine/gfxengine/opengl/quirks/SoftwareOnlyQuirk.hpp"
@@ -102,7 +102,7 @@ void Release(void *&object)
 void DestroyWrapper(GfxSurface *&surface)
 {
     if (surface != nullptr) {
-        reinterpret_cast<void(CC_THISCALL *)(void *)>((*reinterpret_cast<void ***>(surface))[0])(surface);
+        surface->Destroy();
         GfxRuntime::Delete(surface);
         surface = nullptr;
     }
@@ -181,13 +181,12 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outObjectHardwarePossible, 
         return kPrimaryOrTestSurface;
     }
     void *target = RenderConfig().isNT4 != 0 ? static_cast<void *>(dev->dd) : dd7;
-    hr = GfxSurfaceCalls::Create(dev->primarySurface, target, 0, 0, 1, 0, 0, 0, 1, 0,
-                                 static_cast<uint8_t>(RenderConfig().fullscreen));
+    hr = dev->primarySurface->Create(target, 0, 0, 1, 0, 0, 0, 1, 0, static_cast<uint8_t>(RenderConfig().fullscreen));
     if (hr != 0)
         return failCall(hr, "CreatePrimarySurface", kPrimarySurface);
 
     uint32_t pixelFormat = 0;
-    hr = GfxSurfaceCalls::GetPixelFormat(dev->primarySurface, &pixelFormat);
+    hr = dev->primarySurface->GetPixelFormat(reinterpret_cast<uint8_t *>(&pixelFormat));
     if (hr != 0)
         return failCall(hr, "RetrievePixelFormatFromPrimarySurface", kPixelFormat);
 
@@ -197,17 +196,16 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outObjectHardwarePossible, 
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return kNoTestWrapper;
     }
-    hr = GfxSurfaceCalls::Create(dev->testSurface, dd7, 0x20, 0x20, 1, 1, 0, pixelFormat & 0xFF, 0, 0,
-                                 static_cast<uint8_t>(RenderConfig().fullscreen));
+    hr = dev->testSurface->Create(dd7, 0x20, 0x20, 1, 1, 0, pixelFormat & 0xFF, 0, 0, static_cast<uint8_t>(RenderConfig().fullscreen));
     if (hr != 0)
         return failCall(hr, "CreateTestSurface", kPrimaryOrTestSurface);
 
     uint32_t bitDepth = 16;
-    hr = GfxSurfaceCalls::GetBitDepth(dev->primarySurface, &bitDepth);
+    hr = dev->primarySurface->GetBitDepth(&bitDepth);
     if (hr != 0)
         return failCall(hr, "GetBitDepthWhileCapChecking", kBitDepth);
     int32_t width, height;
-    hr = GfxSurfaceCalls::GetSize(dev->primarySurface, &width, &height);
+    hr = dev->primarySurface->GetSize(reinterpret_cast<uint32_t *>(&width), reinterpret_cast<uint32_t *>(&height));
     if (hr != 0)
         return failCall(hr, "GetSurfaceSizeWhileCapChecking", kCapsOrSize);
 

@@ -15,6 +15,7 @@
  * The owner-side calls stay original (listed at their FUN_ macros below). The owner is the sector AI; the agent works on its task
  * force `intruders` (+0x964), whose members are paired with intruding units through CAITaskForceMember::pairedId.
  */
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/PlayerTeams.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
@@ -49,13 +50,6 @@ static const uint32_t *IntruderKindTable()
 
 using game::ai::agents::SAIIntruderIterator;
 using game::ai::taskforce::CAITaskForceMember;
-
-/* a field of an object at a byte offset (the owner and the player's data are not rebuilt types) */
-template <typename T>
-static T &AIField(void *base, uint32_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
 
 namespace game::ai::agents {
 /* 0x505A60 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
@@ -152,8 +146,7 @@ namespace game::ai::agents {
    of a deco object and of a pile; the base has no name for it) */
 static uint16_t ScanListNext(uint32_t id)
 {
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-    return *reinterpret_cast<const uint16_t *>(object + 0x2A);
+    return static_cast<const game::simulation::IAnimatedEntity *>(game::simulation::CObjectList::Instance()[id])->word2A;
 }
 
 /* the candidate test of the scan (the object's flags and the cell's record low word against the value) */
@@ -212,7 +205,7 @@ SAIIntruderIterator *SAIIntruderIterator::Init(uint32_t playerId, uint32_t kind,
         this->kind = kind;
     this->value = value;
     const uint32_t entry = SAIIntruderIterator::PlayerNodeIndex(playerId);
-    uint8_t *const nodeAddr = reinterpret_cast<uint8_t *>(::game::PlayerTeams::State().otherTeamPlayers) + entry * 32u;
+    uint8_t *const nodeAddr = reinterpret_cast<uint8_t *>(::game::PlayerTeams::State().otherTeamPlayers[entry]);
     this->node = nodeAddr;
     if (*reinterpret_cast<const int32_t *>(nodeAddr) == 0) {
         this->cursor = 0;

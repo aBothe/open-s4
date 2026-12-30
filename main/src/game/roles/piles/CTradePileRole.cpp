@@ -213,7 +213,7 @@ static game::simulation::ObjectBase *ListEntry(uint32_t id)
 /* the word at +0x58 of an entry: the object its functions run on. A null entry reads address 0x58 and faults, as the original */
 static void *EntryObject58(game::simulation::ObjectBase *entry)
 {
-    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(entry) + 0x58);
+    return static_cast<game::simulation::CPile *>(entry)->role;
 }
 
 /* the eco sector of a cell: the cell word at 0x681DFC selects a tile record of 20 bytes at 0x9040FC; the high word of the

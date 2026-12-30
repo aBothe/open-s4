@@ -57,10 +57,19 @@ void TraceAfter(uint32_t counter)
     }
 }
 
-/* the pool node of index n: 0x7D2938 + n * 48 (its +4 and +8 are the links of the free list) */
-int32_t *PoolNode(int32_t n)
+/* a slot of the pool: a used slot holds the object from +0x04 on, a free one the links of the free list there */
+struct EcoPoolNode {
+    uint32_t dword00;    /* +0x00: slot 0's is the head of the free list */
+    int32_t  previous;   /* +0x04 */
+    int32_t  next;       /* +0x08 */
+    uint8_t  rest[AI_ECO_POOL_NODE - 0x0C];
+};
+static_assert(sizeof(EcoPoolNode) == AI_ECO_POOL_NODE, "EcoPoolNode size");
+
+/* the pool node of index n: 0x7D2938 + n * 48 */
+EcoPoolNode *PoolNode(int32_t n)
 {
-    return reinterpret_cast<int32_t *>(game::ai::sectors::CAIEcoSectorAIEx::Pool() + static_cast<uint32_t>(n) * AI_ECO_POOL_NODE);
+    return reinterpret_cast<EcoPoolNode *>(game::ai::sectors::CAIEcoSectorAIEx::Pool()) + static_cast<uint32_t>(n);
 }
 
 } /* namespace */
@@ -75,12 +84,12 @@ void CAIEcoSectorAIEx::DeletingDtor()
     DtorBody();
 
     const int32_t n = static_cast<int32_t>(reinterpret_cast<uintptr_t>(this) - reinterpret_cast<uintptr_t>(Pool()) - 4u) / AI_ECO_POOL_OBJECT;
-    int32_t *node = PoolNode(n);
-    node[1] = -1;
+    EcoPoolNode *node = PoolNode(n);
+    node->previous = -1;
     const int32_t head = CAIEcoSectorAIEx::PoolHead();
-    node[2] = head;
+    node->next = head;
     if (head >= 0)
-        PoolNode(head)[1] = n;
+        PoolNode(head)->previous = n;
     CAIEcoSectorAIEx::PoolHead() = n;
 }
 
@@ -135,13 +144,13 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Create(CAINormalSectorAI *parent, uint32_t s
     const int32_t head = PoolHead();
     if (head < 0)
         return nullptr;
-    int32_t *node = PoolNode(head);
-    const int32_t next = node[2];
+    EcoPoolNode *node = PoolNode(head);
+    const int32_t next = node->next;
     PoolHead() = next;
     if (next >= 0)
-        PoolNode(next)[1] = -1;
+        PoolNode(next)->previous = -1;
     /* the object lives at the node's +4 and is constructed there (its vptr and queue), then set up by Construct */
-    CAIEcoSectorAIEx *object = new (reinterpret_cast<char *>(node) + 4) CAIEcoSectorAIEx();
+    CAIEcoSectorAIEx *object = new (static_cast<void *>(&node->previous)) CAIEcoSectorAIEx();
     return object->Construct(parent, sectorId);
 }
 
@@ -149,17 +158,17 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Create(CAINormalSectorAI *parent, uint32_t s
 void CAIEcoSectorAIEx::InitPool()
 {
     PoolHead() = 0;
-    int32_t *first = PoolNode(0);
-    first[1] = -1;
-    first[2] = 1;
+    EcoPoolNode *first = PoolNode(0);
+    first->previous = -1;
+    first->next = 1;
     for (int32_t n = 1; n <= 510; ++n) {
-        int32_t *node = PoolNode(n);
-        node[1] = n - 1;
-        node[2] = n + 1;
+        EcoPoolNode *node = PoolNode(n);
+        node->previous = n - 1;
+        node->next = n + 1;
     }
     /* node 511, the last one: prev 510, next -1 (the loop above writes nodes 1 to 510 only) */
-    PoolNode(511)[1] = 0x1FE;
-    PoolNode(511)[2] = -1;
+    PoolNode(511)->previous = 0x1FE;
+    PoolNode(511)->next = -1;
 }
 
 /* 0x507BA0 (thiscall, no arguments; ret 0): the destructor body (see the header). The item vector's copy loop of the original runs

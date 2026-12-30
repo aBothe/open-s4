@@ -15,6 +15,7 @@
  */
 #include <stdint.h>
 #include "msvc6.h"
+#include "engine/gfxengine/drawobjects/ObjectRecord.hpp"
 #include "engine/gfxengine/PixelShade.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawSlot3Globals.hpp"
@@ -370,9 +371,9 @@ static void DrawFirstRecord(const uint8_t *rec, uint32_t rowBuf, int32_t shadeFa
 
 uint8_t CC_CDECL ObjectDrawSlot3::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t queue, uint32_t queueCount)
 {
-    const uint32_t rec1 = Load32(info);
-    const uint32_t row = Load32(info + 4);
-    const uint32_t rec2 = Load32(info + 0x58);
+    const uint32_t rec1 = drawobjects::ObjectRecord::FromWord(info)->stream;
+    const uint32_t row = drawobjects::ObjectRecord::FromWord(info)->data;
+    const uint32_t rec2 = drawobjects::ObjectRecord::FromWord(info)->firstStream;
     if (row == 0)
         return 0;
 

@@ -13,14 +13,23 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/EntityAction.hpp"
+#include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/objects/MovingEntity.hpp"
 
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
 using game::simulation::ObjectKind;
 using game::simulation::MovingEntity;
+using game::roles::settlers::CDonkeyRole;
 
 namespace {
+
+/* the owner of these fields is the donkey role */
+CDonkeyRole &Donkey(void *self)
+{
+    return *static_cast<CDonkeyRole *>(self);
+}
+
 
 /* the kind-1 object of an id, else null (the original's test: byte +0xA equal to 1) */
 ObjectBase *KindOneOf(unsigned id)
@@ -38,42 +47,42 @@ namespace game::tasks {
 /* 0x449340 (thiscall, no arguments; ret 0) */
 uint32_t GetDwordAt40(void *self)
 {
-    return *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x40);
+    return static_cast<uint32_t>(Donkey(self).taskState);
 }
 
 /* 0x449350 (thiscall, one argument; ret 4) */
 void SetByteAt2E(void *self, uint8_t value)
 {
-    *(static_cast<uint8_t *>(self) + 0x2E) = value;
+    Donkey(self).byte2E = value;
 }
 
 /* 0x449360 (thiscall, one argument; ret 4) */
 void SetByteAt2F(void *self, uint8_t value)
 {
-    *(static_cast<uint8_t *>(self) + 0x2F) = value;
+    Donkey(self).byte2F = value;
 }
 
 /* 0x448DC0 (thiscall, one argument; ret 4) */
 void SetPtrAt34(void *self, uint32_t value)
 {
-    *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x34) = value;
+    Donkey(self).firstTargetId = static_cast<int>(value);
 }
 
 /* 0x4492D0 (thiscall, one argument; ret 4) */
 void SetOwnerValue(void *self, uint32_t value)
 {
-    uint8_t *s = static_cast<uint8_t *>(self);
+    CDonkeyRole &role = Donkey(self);
     if (value == 0)
     {
-        if (*reinterpret_cast<uint32_t *>(s + 0x34) != 0)
+        if (role.firstTargetId != 0)
             SetPtrAt34(self, value);
-        static_cast<MovingEntity *>(KindOneOf(*reinterpret_cast<uint32_t *>(s + 0x30)))->action = game::EntityAction::Walk;
+        static_cast<MovingEntity *>(KindOneOf(role.donkeyId))->action = game::EntityAction::Walk;
     }
     else if (value == 3 || value == 4)
     {
-        static_cast<MovingEntity *>(KindOneOf(*reinterpret_cast<uint32_t *>(s + 0x30)))->action = game::EntityAction::InPlace;
+        static_cast<MovingEntity *>(KindOneOf(role.donkeyId))->action = game::EntityAction::InPlace;
     }
-    *reinterpret_cast<uint32_t *>(s + 0x40) = value;
+    role.taskState = static_cast<int>(value);
 }
 
 }

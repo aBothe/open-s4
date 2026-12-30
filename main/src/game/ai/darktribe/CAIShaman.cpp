@@ -34,6 +34,7 @@
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
+#include "game/ecosector/CEcoSector.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
@@ -115,7 +116,7 @@ const uint32_t SHAMAN_FIND_KIND_SUB3 = 0x19;
 /* 0x49A9A0 (thiscall, one stack argument kind, ret 4): the word of the node's link table for the kind (node + 0x130 + 2 * kind) */
 uint32_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind)
 {
-    return *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(node) + 0x130 + kind * 2);
+    return static_cast<const game::ecosector::CEcoSector *>(node)->words130[kind];
 }
 
 /*
@@ -346,8 +347,7 @@ uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
 bool CAIShaman::SearchSteps(int32_t sel, uint32_t flags, uint32_t anyCell, int32_t &x, int32_t &y)
 {
     uint32_t count = AiShamanCountTable()[sel];
-    util::CRandom *stateRng = reinterpret_cast<util::CRandom *>(
-        reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()) + 0x4C);
+    util::CRandom *stateRng = &game::states::game::CStateGame::Current()->gameType.random;
     int32_t cnt = static_cast<int32_t>(count);
     int32_t r = static_cast<int32_t>((stateRng->Step() >> 16) % count);
     int32_t limit = AI_SHAMAN_LIMIT;

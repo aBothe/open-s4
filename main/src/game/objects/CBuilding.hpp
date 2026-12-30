@@ -21,6 +21,7 @@
 #ifndef S4R_CBUILDING_HPP
 #define S4R_CBUILDING_HPP
 
+#include "game/buildings/BuildingMaskList.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
@@ -187,6 +188,18 @@ public:
     uint32_t RemoveFromMap(uint8_t value);
     /* 0x41F570 (thiscall, no arguments; ret 0): marks the footprint of this building in the cell maps A (0x681E04) and B (0x681CF0); four passes over the type record lists, with virtual slots 0x1C, 0x0C and 0x10 of the object at 0x5F916C; ends with the after-load step. */
     void MarkFootprint();
+    /* the state of a walk over the set bits of a row mask list (FootprintWalk; 0x420250 starts it) */
+    struct FootprintWalkBlock {
+        const game::buildings::BuildingMaskList *list; /* +0x00 */
+        int32_t  xBase;      /* +0x04: the column every row starts at */
+        int32_t  yBase;      /* +0x08 */
+        uint32_t current;    /* +0x0C: the bits of the row's mask still to visit */
+        uint32_t nextIndex;  /* +0x10: the next mask of the list */
+        uint32_t column;     /* +0x14 */
+        uint32_t row;        /* +0x18 */
+    };
+    static_assert(sizeof(FootprintWalkBlock) == 0x1C, "FootprintWalkBlock size");
+
     /* 0x41FE40 (thiscall, no arguments; ret 0): the footprint walk of the building (pass over the list at +0x2D4, then the walks over +0x330 and +0x340 when byte +6 of the type is set). */
     void FootprintWalk();
     /* 0x41FA60 (thiscall, no arguments; ret 0; the eax is the result of the role's virtual slot 11, and the three jumps to 0x41FA60

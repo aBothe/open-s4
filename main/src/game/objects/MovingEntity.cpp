@@ -300,7 +300,6 @@ namespace {
 
 void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
 {
-    uint8_t *const entity = static_cast<uint8_t *>(self);
     if (event == nullptr) {
         S4R_NO_TAIL_JUMP();
         return;
@@ -320,15 +319,15 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         const uint32_t position = static_cast<uint32_t>(static_cast<int>(moving->pos));
         const uint32_t low = position & 0xFFFFu;
         const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
-        const uint8_t result = reinterpret_cast<game::simulation::CVehicle *>(entity)->QueueWalkTasks(low, high, 0u);
+        const uint8_t result = static_cast<game::simulation::CVehicle *>(moving)->QueueWalkTasks(low, high, 0u);
         game::simulation::CShip::EventFlag() |= result;
-        reinterpret_cast<game::simulation::CCart *>(entity)->objectIdA8 = 0u;
-        reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
+        static_cast<game::simulation::CCart *>(moving)->objectIdA8 = 0u;
+        static_cast<game::simulation::CCart *>(moving)->packedA4 = 0u;
         break;
     }
     case 1: {
         if (static_cast<uint32_t>(ev->type) == 0x0Du &&
-            static_cast<int32_t>(reinterpret_cast<const game::simulation::CCart *>(entity)->objectIdA8) <= 0) {
+            static_cast<int32_t>(static_cast<const game::simulation::CCart *>(moving)->objectIdA8) <= 0) {
             const uint32_t argument = static_cast<uint32_t>(ev->data2);
             const uint32_t low = argument & 0xFFFFu;
             const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(argument) >> 16);
@@ -340,7 +339,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             }
         }
         /* not returned above: the base handler runs (the A8 > 0 branch of the original is unreachable here) */
-        S4R_CShip_HandleEvent(reinterpret_cast<game::simulation::CShip *>(entity), ev); /* 0x46A8F0 */
+        S4R_CShip_HandleEvent(static_cast<game::simulation::CShip *>(moving), ev); /* 0x46A8F0 */
         break;
     }
     case 2: {
@@ -357,7 +356,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             const uint32_t position = (high << 16) + low;
             static_cast<game::simulation::CWheeler *>(moving)->VirtualRegisterCell(position); /* slot 49 */
             moving->pos = static_cast<int>(position);
-            reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
+            static_cast<game::simulation::CCart *>(moving)->packedA4 = 0u;
             moving->RemoveFlag(ObjectFlags::Held);
             moving->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
             break;
@@ -369,13 +368,13 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
                 target = object;
             }
         }
-        reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
+        static_cast<game::simulation::CCart *>(moving)->packedA4 = 0u;
         /* 0x466E30 (CFerryShip::AddFlaggedEntry; the result is not used, as in the original) */
         reinterpret_cast<game::simulation::CFerryShip *>(target)->AddFlaggedEntry(moving->id);
         break;
     }
     default:
-        S4R_CShip_HandleEvent(reinterpret_cast<game::simulation::CShip *>(entity), ev); /* 0x46A8F0 */
+        S4R_CShip_HandleEvent(static_cast<game::simulation::CShip *>(moving), ev); /* 0x46A8F0 */
         break;
     }
     S4R_NO_TAIL_JUMP();

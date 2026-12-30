@@ -8,7 +8,7 @@
 #include "engine/gfxengine/GfxFrameCalls.hpp"
 #include "engine/gfxengine/GfxFrameState.hpp"
 #include "engine/gfxengine/GfxPresentState.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/MiniMapPlacement.hpp"
 
 namespace engine::gfxengine {
@@ -19,8 +19,8 @@ GfxFrameMiniMap::Result GfxFrameMiniMap::Draw(uint32_t &status)
         return Result::Continue;
 
     const bool lost =
-        GfxSurfaceCalls::IsLost(GfxDevice::Current()->minimapSurface) == GfxSurfaceCalls::kSurfaceLost
-        || GfxSurfaceCalls::IsLost(GfxDevice::Current()->minimapAreaSurface) == GfxSurfaceCalls::kSurfaceLost;
+        (GfxDevice::Current()->minimapSurface)->IsLost() == GfxSurface::kSurfaceLost
+        || (GfxDevice::Current()->minimapAreaSurface)->IsLost() == GfxSurface::kSurfaceLost;
     if (GfxFrameState::MiniMapRefresh() != 0) {
         if (lost) {
             GfxDevice::Current()->renderingStopped = 1;
@@ -58,12 +58,10 @@ GfxFrameMiniMap::Result GfxFrameMiniMap::Draw(uint32_t &status)
             src.right = static_cast<int32_t>(static_cast<uint32_t>(src.right) - over);
         }
         GfxDevice *device = GfxDevice::Current();
-        status = GfxSurfaceCalls::Blit(device->finalRenderSurface, &dst, device->minimapSurface, &src,
-                                       GfxSurfaceCalls::kBlitKeySource);
+        status = device->finalRenderSurface->Blit(&dst, device->minimapSurface, &src, GfxSurface::kBlitKeySource);
         if (status == 0) {
             device = GfxDevice::Current();
-            status = GfxSurfaceCalls::Blit(device->finalRenderSurface, &dst, device->minimapAreaSurface, &src,
-                                           GfxSurfaceCalls::kBlitKeySource);
+            status = device->finalRenderSurface->Blit(&dst, device->minimapAreaSurface, &src, GfxSurface::kBlitKeySource);
         }
     }
     if (status != 0) {

@@ -33,11 +33,11 @@ void CSettlers::PlaceSettler(void *settler)
     int index = (int)s->type + (int)(s->Player() * 0x43);
 
     /* the second count of the index (+0x12F4) goes up */
-    *(int *)((char *)this + 0x12F4 + index * 4) += 1;
+    grids[2][index] += 1;
 
     /* the list of the index (+0x1C): the old id is taken, the settler's id is stored */
-    int old = *(int *)((char *)this + 0x1C + index * 4);
-    *(uint32_t *)((char *)this + 0x1C + index * 4) = (uint32_t)id;
+    int old = static_cast<int>(grids[0][index]);
+    grids[0][index] = (uint32_t)id;
 
     s->previousListId = 0;
     s->nextListId = static_cast<uint16_t>(old);

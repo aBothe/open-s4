@@ -6,6 +6,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "game/info/SlotValuePair.hpp"
 #include "game/info/CBuildingInfo.hpp"
 
 namespace game::info {
@@ -29,11 +30,33 @@ public:
     uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: cleared by the constructor; named kind as in the sibling records, no writer of a kind was found */
-    uint8_t bytes08[0x18];  /* +0x8: not named, no reader of these bytes was found */
+    uint8_t typeLow;  /* +0x08: the low byte of the object's type word */
+    uint8_t race;  /* +0x09: the object's race */
+    uint8_t hasTarget;  /* +0x0A: the role's hasTarget (guess) */
+    uint8_t byte0B;  /* +0x0B */
+    uint8_t working;  /* +0x0C: the object's working flag */
+    uint8_t byte0D;  /* +0x0D */
+    uint8_t unnamed0E;
+    uint8_t countNone;  /* +0x0F: the count of mode 0 */
+    uint8_t countBuilt;  /* +0x10: the count of mode 1 */
+    uint8_t inhabitant;  /* +0x11: the footprint byte +0x1DE */
+    uint8_t unnamed12[0x2];
+    SlotValuePair pairs[6];  /* +0x14: one per listed object; the index is not checked */
 };
 
 static_assert(sizeof(CBarracksInfo) == CBarracksInfo::kSize, "CBarracksInfo: size");
 static_assert(offsetof(CBarracksInfo, kind) == 0x4, "CBarracksInfo::kind");
+
+static_assert(offsetof(CBarracksInfo, typeLow) == 0x08, "CBarracksInfo::typeLow");
+static_assert(offsetof(CBarracksInfo, race) == 0x09, "CBarracksInfo::race");
+static_assert(offsetof(CBarracksInfo, hasTarget) == 0x0A, "CBarracksInfo::hasTarget");
+static_assert(offsetof(CBarracksInfo, byte0B) == 0x0B, "CBarracksInfo::byte0B");
+static_assert(offsetof(CBarracksInfo, working) == 0x0C, "CBarracksInfo::working");
+static_assert(offsetof(CBarracksInfo, byte0D) == 0x0D, "CBarracksInfo::byte0D");
+static_assert(offsetof(CBarracksInfo, countNone) == 0x0F, "CBarracksInfo::countNone");
+static_assert(offsetof(CBarracksInfo, countBuilt) == 0x10, "CBarracksInfo::countBuilt");
+static_assert(offsetof(CBarracksInfo, inhabitant) == 0x11, "CBarracksInfo::inhabitant");
+static_assert(offsetof(CBarracksInfo, pairs) == 0x14, "CBarracksInfo::pairs");
 
 } /* namespace game::info */
 

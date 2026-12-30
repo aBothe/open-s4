@@ -246,8 +246,8 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
                 const uint32_t hi = record.EcoSectorIndex();
                 if (hi == 0)
                     continue;
-                ObjectBase *holder = reinterpret_cast<ObjectBase *>(game::ecosector::CEcoSectorManager::SectorSlot(hi));
-                const uint32_t owner = holder != nullptr ? *(reinterpret_cast<const uint8_t *>(holder) + 0x12) : 0u;
+                const game::ecosector::CEcoSector *holder = reinterpret_cast<const game::ecosector::CEcoSector *>(game::ecosector::CEcoSectorManager::SectorSlot(hi));
+                const uint32_t owner = holder != nullptr ? holder->owner : 0u;
                 if (owner != sender)
                     continue;
                 SettlerCallWithFlag(settler, 1, 1, 0);
@@ -327,10 +327,10 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         if (cell == nullptr)
             break;
         static_cast<game::ecosector::CEcoSector *>(cell)->StoreDwordV3A8(lParam);
-        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3B8) = 0;
-        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3BC) = 0;
-        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3C0) = 0;
-        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3C4) = 0;
+        static_cast<game::ecosector::CEcoSector *>(cell)->dwords3B8[0] = 0;
+        static_cast<game::ecosector::CEcoSector *>(cell)->dwords3B8[1] = 0;
+        static_cast<game::ecosector::CEcoSector *>(cell)->dwords3B8[2] = 0;
+        static_cast<game::ecosector::CEcoSector *>(cell)->dwords3B8[3] = 0;
         break;
     }
     case 0x13AB: { /* slot 24 */

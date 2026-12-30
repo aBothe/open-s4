@@ -200,7 +200,7 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     idsEnd = idsBegin;
 
     /* the fill: the count of the list (0 for a null begin) against the type entry's limit (byte +0xDC, unsigned) */
-    const uint8_t limit = static_cast<uint8_t *>(typeEntry)[0xDC];
+    const uint8_t limit = typeEntry->settlerNumber;
     const uint32_t size = (idsBegin == nullptr)
                               ? 0u
                               : static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(idsEnd) -
@@ -224,10 +224,10 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 
     /* the cell ring of the object: its cell is split by the map width (0x6829A8); the column gets the entry's +0x28 and the row
        its +0x29, and the tiling object's slot 5 (x, y) runs with them */
-    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
+    const ::game::buildings::BuildingFootprint *const entry = typeEntry;
     const int32_t width = game::map::Landscape::Get().Size();
-    const int32_t column = static_cast<int32_t>(obj->CellIndex()) % width + static_cast<int8_t>(entry[0x28]);
-    const int32_t row = static_cast<int32_t>(obj->CellIndex()) / width + static_cast<int8_t>(entry[0x29]);
+    const int32_t column = static_cast<int32_t>(obj->CellIndex()) % width + static_cast<int8_t>(entry->doorX);
+    const int32_t row = static_cast<int32_t>(obj->CellIndex()) / width + static_cast<int8_t>(entry->doorY);
     game::map::CTiling *const tiling = game::map::CTiling::Current();
     tiling->ClearExcludedCellRing(column, row);                                   /* vtable slot 5 (no subclass of CTiling) */
 
@@ -268,7 +268,7 @@ uint8_t CMilitaryBuildingRole::ReturnField180(int32_t unused)
 void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
 {
     const uint32_t health = obj->CallGetHealth();                                       /* slot 10, no argument */
-    const int32_t threshold = static_cast<uint8_t *>(typeEntry)[0x1F4];                /* the entry's byte +0x1F4 */
+    const int32_t threshold = typeEntry->hitpoints;                /* the entry's byte +0x1F4 */
     if (static_cast<int32_t>(health) < threshold) {
         /* the generator: the pointer at 0xA32A04, its state at +0x4C (seed, then the draw counter) */
         util::CRandom *rng = &game::CGameType::Running().random;
@@ -290,8 +290,8 @@ void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
    to class2Capacity. */
 void CMilitaryBuildingRole::LoadBytesFromEntry()
 {
-    class3Capacity = static_cast<uint8_t *>(typeEntry)[0xDE];
-    class2Capacity = static_cast<uint8_t *>(typeEntry)[0xDD];
+    class3Capacity = typeEntry->topSettlerCount;
+    class2Capacity = typeEntry->nonTopSettlerCount;
 }
 
 /* 0x433290 (stdcall, one argument: the object; ret 4; static). The position of the object (the low word of +0x18 zero-extended,
@@ -369,7 +369,7 @@ void CMilitaryBuildingRole::Slot20(int32_t id)
     }
     idsBegin[index] = 0;
     /* the entry's 12-byte records: the flag byte at +0xE9 of record index */
-    const uint8_t recordFlag = static_cast<uint8_t *>(typeEntry)[0xE9 + 12 * index];
+    const uint8_t recordFlag = typeEntry->Settler(index).top;
     if (recordFlag != 0) {
         count = static_cast<uint8_t>(count - 1);
         FillReservedSlot();
@@ -686,10 +686,10 @@ static uint32_t MilitaryTableValue(uint32_t player, uint32_t word, uint32_t mode
 }
 
 /* the pair k of a list: the type byte at base[2k - 1] and the value at base[2k] (the list's first pair starts one byte before its base) */
-static void MilitarySetPair(uint8_t *base, int32_t k, uint8_t type, uint8_t value)
+static void MilitarySetPair(::game::info::TypeValuePair *list, int32_t k, uint8_t type, uint8_t value)
 {
-    base[2 * k - 1] = type;
-    base[2 * k] = value;
+    list[k].type = type;
+    list[k].value = value;
 }
 
 /* 0x434300 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22. The
@@ -714,8 +714,8 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
     game::roles::buildings::CMilitaryBuildingRole::StatCount1() = static_cast<uint8_t>(MilitaryTableValue(player, type, 1));
     game::roles::buildings::CMilitaryBuildingRole::StatByteA() = hasTarget;
 
-    uint8_t *const listA = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x29u));
-    uint8_t *const listB = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x15u));
+    ::game::info::TypeValuePair *const listA = ::game::info::CMilitaryBuildingInfo::Instance().garrisonA;
+    ::game::info::TypeValuePair *const listB = ::game::info::CMilitaryBuildingInfo::Instance().garrisonB;
     /* the lists start with class2Capacity and class3Capacity entries of type 0xFE and value 0 */
     for (int32_t k = 0; k < static_cast<int32_t>(class2Capacity); ++k)
         MilitarySetPair(listA, k, 0xFE, 0);
@@ -739,7 +739,7 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
                 percent = current * 100 / maxHealth;
         }
         const uint8_t listedType = static_cast<uint8_t>(listed->type);
-        const uint8_t recordFlag = static_cast<uint8_t *>(typeEntry)[0xE9 + 12 * i];
+        const uint8_t recordFlag = typeEntry->Settler(i).top;
         if (recordFlag != 0) {
             MilitarySetPair(listB, countB, listedType, static_cast<uint8_t>(percent));
             ++countB;
@@ -819,38 +819,38 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
     const uint8_t listKind = game::simulation::TypeByteTable::Entries()[other->type];
     if (listKind == static_cast<uint8_t>(game::simulation::ObjectClass::Bowman)) {
         /* class 3: the first record of the type entry with its flag byte set (+0xE9, 12-byte records) and a zero id slot */
-        const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
-        const int limit = entry[0xDC];
+        const ::game::buildings::BuildingFootprint *entry = typeEntry;
+        const int limit = entry->settlerNumber;
         int index = 0;
         if (limit > 0) {
-            const uint8_t *record = entry + 0xE9;
+            const ::game::buildings::BuildingSettlerRecord *record = &entry->Settler(0);
             while (index < limit) {
-                if (*record != 0 && idsBegin[index] == 0) {
+                if (record->top != 0 && idsBegin[index] == 0) {
                     idsBegin[index] = static_cast<uint16_t>(other->id);
                     AssignSlot(other, index, -1, 0);
                     break;
                 }
                 ++index;
-                record += 12;
+                ++record;
             }
         }
         count = static_cast<uint8_t>(count + 1);
         class3ClassCounter = static_cast<uint8_t>(class3ClassCounter - 1);
     } else if (listKind == static_cast<uint8_t>(game::simulation::ObjectClass::Swordsman)) {
         /* class 2: the first record with its flag byte clear and a zero id slot */
-        const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
-        const int limit = entry[0xDC];
+        const ::game::buildings::BuildingFootprint *entry = typeEntry;
+        const int limit = entry->settlerNumber;
         int index = 0;
         if (limit > 0) {
-            const uint8_t *record = entry + 0xE9;
+            const ::game::buildings::BuildingSettlerRecord *record = &entry->Settler(0);
             while (index < limit) {
-                if (*record == 0 && idsBegin[index] == 0) {
+                if (record->top == 0 && idsBegin[index] == 0) {
                     idsBegin[index] = static_cast<uint16_t>(other->id);
                     AssignSlot(other, index, -1, 0);
                     break;
                 }
                 ++index;
-                record += 12;
+                ++record;
             }
         }
         class2SlotCounter = static_cast<uint8_t>(class2SlotCounter + 1);
@@ -881,7 +881,6 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
     constexpr game::simulation::ObjectFlags FLAG_NO_EXTRA_STEP = game::simulation::ObjectFlags::Bit16;  /* of the object of targetSettlerId; meaning not known */
     constexpr uint16_t  TYPE_SECOND = 0x2F, TYPE_THIRD = 0x30; /* the other military types count as the first */
     constexpr uint32_t  DRAW_FLAGS = 9;
-    constexpr size_t    ENTRY_FLAG_X = 0x2C, ENTRY_FLAG_Y = 0x30; /* of the building type record */
 
     const game::RaceKind race = building.Race();
 
@@ -939,9 +938,9 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
     gfx->CallGetGuiImage2(ownerImage, building.Player(), 0);
     record.raceImage[0] = raceImage[0];
     record.raceImage[1] = raceImage[1];
-    const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
-    record.flagX = *reinterpret_cast<const int32_t *>(entry + ENTRY_FLAG_X);
-    record.flagY = *reinterpret_cast<const int32_t *>(entry + ENTRY_FLAG_Y);
+    const ::game::buildings::BuildingFootprint *entry = typeEntry;
+    record.flagX = entry->flagX;
+    record.flagY = entry->flagY;
     record.ownerImage[0] = ownerImage[0];
     record.ownerImage[1] = ownerImage[1];
 }
@@ -1208,18 +1207,18 @@ void game::roles::buildings::CMilitaryBuildingRole::ArmField182Target(uintptr_t 
 /* 0x4336F0 (thiscall, no arguments; ret 0). See the header. The reserved index is the signed byte +0xDF of the type entry. */
 void game::roles::buildings::CMilitaryBuildingRole::FillReservedSlot()
 {
-    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
-    const int32_t reserved = static_cast<int8_t>(entry[0xDF]);
+    const ::game::buildings::BuildingFootprint *const entry = typeEntry;
+    const int32_t reserved = static_cast<int8_t>(entry->firstTopSettlerIndex);
     if (reserved < 0)
         return;
     uint16_t *const ids = idsBegin;
     if (ids[reserved] != 0)
         return;
-    const int32_t limit = entry[0xDC];
+    const int32_t limit = entry->settlerNumber;
     int32_t best = -1;
     uint32_t bestType = 0;
     for (int32_t i = limit - 1; i >= 0; --i) {
-        if (entry[0xE9 + 12 * i] == 0)
+        if (entry->Settler(i).top == 0)
             continue;
         const uint32_t id = ids[i];
         if (id == 0)
@@ -1270,8 +1269,8 @@ void game::roles::buildings::CMilitaryBuildingRole::AssignField182Target(game::s
    the ids); the index i is the loop of the id list. */
 void game::roles::buildings::CMilitaryBuildingRole::RefillClassTwoSlots()
 {
-    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
-    const int32_t limit = entry[0xDC];
+    const ::game::buildings::BuildingFootprint *const entry = typeEntry;
+    const int32_t limit = entry->settlerNumber;
     int32_t cursor = 0;
     for (int32_t i = 0;; ++i) {
         if (idsBegin == nullptr)
@@ -1290,7 +1289,7 @@ void game::roles::buildings::CMilitaryBuildingRole::RefillClassTwoSlots()
         int32_t k = cursor;
         bool found = false;
         do {
-            const uint8_t flag = entry[0xE9 + 12 * k];
+            const uint8_t flag = entry->Settler(k).top;
             ++cursor;
             if (flag == 0) {
                 found = true;
@@ -1374,25 +1373,25 @@ int32_t game::roles::buildings::CMilitaryBuildingRole::AssignSlot(game::simulati
     game::simulation::CSettler *const settler = static_cast<game::simulation::CSettler *>(obj);
     game::roles::ISettlerRole *const role = settler->role;
     const int32_t idx = index >= 0 ? index : static_cast<int32_t>(role->byte2C);
-    uint8_t *const entry = static_cast<uint8_t *>(typeEntry);
-    uint8_t *const record = entry + 12u * static_cast<uint32_t>(idx);
+    ::game::buildings::BuildingFootprint *const entry = typeEntry;
+    const ::game::buildings::BuildingSettlerRecord &record = entry->Settler(static_cast<uint32_t>(idx));
     if (flag != 0) {
         role->walkX = 0.0f;
         role->walkY = 0.0f;
     } else {
-        role->walkX = static_cast<float>(*reinterpret_cast<const int32_t *>(record + 0xE0));
-        role->walkY = static_cast<float>(*reinterpret_cast<const int32_t *>(record + 0xE4));
+        role->walkX = static_cast<float>(record.xOffset);
+        role->walkY = static_cast<float>(record.yOffset);
     }
-    const int32_t b = mode >= 0 ? mode : static_cast<int32_t>(record[0xE8]);
+    const int32_t b = mode >= 0 ? mode : static_cast<int32_t>(record.direction);
     if (mode != -2 || role->state == 0x11)
         settler->heading = static_cast<game::map::Heading>(static_cast<uint8_t>(b));
     /* the garrison settler's role is a tower soldier: SetAssignment writes its +0x2C..+0x2E bytes and its lastEventTick */
     game::roles::settlers::CTowerSoldier *const soldier = static_cast<game::roles::settlers::CTowerSoldier *>(role);
     if (flag != 0)
         return static_cast<int32_t>(soldier->SetAssignment(static_cast<uint8_t>(idx), 3u, static_cast<uint8_t>(b)));
-    if (record[0xE9] == 0)
+    if (record.top == 0)
         return static_cast<int32_t>(soldier->SetAssignment(static_cast<uint8_t>(idx), 0u, static_cast<uint8_t>(b)));
-    const int32_t limit = static_cast<int8_t>(entry[0xDF]);
+    const int32_t limit = static_cast<int8_t>(entry->firstTopSettlerIndex);
     return static_cast<int32_t>(soldier->SetAssignment(static_cast<uint8_t>(idx), idx == limit ? 1u : 2u, static_cast<uint8_t>(b)));
 }
 
@@ -1401,8 +1400,8 @@ int32_t game::roles::buildings::CMilitaryBuildingRole::AssignSlot(game::simulati
 void game::roles::buildings::CMilitaryBuildingRole::AdjustLevel(int32_t value, int32_t unused)
 {
     (void)unused;
-    uint8_t *const entry = static_cast<uint8_t *>(typeEntry);
-    const int32_t factor = static_cast<int32_t>(entry[0x1F4]);
+    ::game::buildings::BuildingFootprint *const entry = typeEntry;
+    const int32_t factor = static_cast<int32_t>(entry->hitpoints);
     const int32_t level100 = static_cast<int32_t>(static_cast<uint32_t>(value) * 100u);
     int32_t low = 0x50;
     int32_t high = 0x64;
@@ -1434,12 +1433,12 @@ void game::roles::buildings::CMilitaryBuildingRole::AdjustLevel(int32_t value, i
    guess. Walks the id list from its last index (the count is the byte count over 2) down to 0. */
 int32_t game::roles::buildings::CMilitaryBuildingRole::FindGarrisonSlot(uint8_t recordFlag, uint8_t skipField184)
 {
-    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
+    const ::game::buildings::BuildingFootprint *const entry = typeEntry;
     int32_t count = 0;
     if (idsBegin != nullptr)
         count = static_cast<int32_t>(idsEnd - idsBegin);
     for (int32_t i = count - 1; i >= 0; --i) {
-        if (entry[0xE9 + 12 * i] == recordFlag && idsBegin[i] != 0) {
+        if (entry->Settler(i).top == recordFlag && idsBegin[i] != 0) {
             if (skipField184 == 0 || idsBegin[i] != garrisonSettlerId)
                 return i;
         }
@@ -1499,13 +1498,13 @@ void game::roles::buildings::CMilitaryBuildingRole::UpdateGarrisonCounters(game:
 void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
 {
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
-    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
-    const int32_t limit = static_cast<int32_t>(entry[0xDC]);
+    const ::game::buildings::BuildingFootprint *const entry = typeEntry;
+    const int32_t limit = static_cast<int32_t>(entry->settlerNumber);
     int32_t index = -1;
     uint32_t id = 0;
     bool found = false;
     for (int32_t i = limit - 1; i >= 0; --i) {
-        if (entry[0xE9 + 12 * i] == 0 && idsBegin[i] > 0) {
+        if (entry->Settler(i).top == 0 && idsBegin[i] > 0) {
             id = idsBegin[i];
             index = i;
             found = true;
@@ -1515,7 +1514,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
     if (!found) {
         class2SlotCounter = 0;
         for (int32_t i = limit - 1; i >= 0; --i) {
-            if (entry[0xE9 + 12 * i] != 0 && idsBegin[i] > 0) {
+            if (entry->Settler(i).top != 0 && idsBegin[i] > 0) {
                 id = idsBegin[i];
                 index = i;
                 found = true;
@@ -1612,9 +1611,9 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseBuildingObjects(game:
 /* 0x433180 (thiscall, two arguments: the class and the flag byte; ret 8; bool in al). See the header. */
 bool game::roles::buildings::CMilitaryBuildingRole::TryReservePlace(int32_t cls, uint8_t testOnly)
 {
-    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
+    const ::game::buildings::BuildingFootprint *const entry = typeEntry;
     if (cls == static_cast<int32_t>(game::simulation::ObjectClass::Bowman)) {
-        const int32_t limit = entry[0xDE];
+        const int32_t limit = entry->topSettlerCount;
         if (class3Capacity >= limit || static_cast<int32_t>(count) + class3ClassCounter >= limit)
             return false;
         if (testOnly == 0) {
@@ -1624,7 +1623,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::TryReservePlace(int32_t cls,
         return true;
     }
     if (cls == static_cast<int32_t>(game::simulation::ObjectClass::Swordsman)) {
-        const int32_t limit = entry[0xDD];
+        const int32_t limit = entry->nonTopSettlerCount;
         if (class2Capacity >= limit || static_cast<int32_t>(class2SlotCounter) + class2ClassCounter >= limit)
             return false;
         if (testOnly == 0) {
@@ -1641,7 +1640,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseIdToSettler(game::sim
 {
     const uint16_t id = idsBegin[index];
     idsBegin[index] = 0;
-    if (static_cast<const uint8_t *>(typeEntry)[0xE9 + 12 * index] == 0)
+    if (typeEntry->Settler(index).top == 0)
         class2SlotCounter = static_cast<uint8_t>(class2SlotCounter - 1);
     else
         count = static_cast<uint8_t>(count - 1);

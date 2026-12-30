@@ -36,8 +36,8 @@ struct GfxFrameCalls {
     static void MiniMapStep10C90() { MiniMapRenderer::RefreshObjectsStep(); }
     static void MiniMapStep10920() { MiniMapRenderer::RefreshTerrainStep(); }
     static void MiniMapStep11B10() { MiniMapRenderer::AdvanceScanPhase(); }
-    static uint32_t BlitCursor(void *cursor, GfxSurface *target)     /* 0x18C104E0 (rebuilt: GfxCursor::Blit) */
-    { return static_cast<GfxCursor *>(cursor)->Blit(target); }
+    static uint32_t BlitCursor(GfxCursor &cursor, GfxSurface *target)     /* 0x18C104E0 (rebuilt: GfxCursor::Blit) */
+    { return cursor.Blit(target); }
     static uint32_t TickCount() { return engine::winapi::kernel32::GetTickCount(); }
 };
 

@@ -24,6 +24,14 @@ public:
     /* the 8-byte records at +0x2028 (the position, then the flag word): VC6 layout of msvc6::Vector over a 64-bit element */
     using CellRecordVector = msvc6::Vector<uint64_t>;
 
+    /* an element of that vector */
+    struct CellRecord {
+        uint32_t key;       /* +0x00: the packed cell position, (y << 16) + x */
+        uint16_t value;     /* +0x04: the flag word */
+        uint16_t pad06;     /* +0x06: not written by SetRecord */
+    };
+    static_assert(sizeof(CellRecord) == sizeof(uint64_t), "CellRecord size");
+
     /* a node of the id list (the circular list's sentinel is the head) */
     struct ListNode {
         ListNode *next; /* +0 */

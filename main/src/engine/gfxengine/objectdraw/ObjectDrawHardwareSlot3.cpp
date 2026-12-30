@@ -51,6 +51,8 @@
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include <string.h>
+#include "engine/gfxengine/drawobjects/ObjectRecord.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawQueueEntry.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawCacheEntry.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawHardwareBlit.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawHardwareCachedPicture.hpp"
@@ -222,11 +224,11 @@ void Blit(const Frame &f, uint32_t unused, uint32_t rowAddress, uint32_t streamA
                                  recordFlag, f.key, f.left, f.right, f.top, f.bottom, flag);
 }
 
-/* the +0x20 and +0x34 groups: pointers at info+first (stride 4), x = y = 0, flag 0 */
-void DrawPlainGroup(const Frame &f, uint32_t first, uint32_t count, int32_t w1, int32_t h1)
+/* the +0x20 and +0x34 groups: pointers of the array, x = y = 0, flag 0 */
+void DrawPlainGroup(const Frame &f, const uint32_t *streams, uint32_t count, int32_t w1, int32_t h1)
 {
     for (uint32_t k = 0; k < count; ++k) {
-        const uint32_t p = DwordAt(f.info, first + 4 * k);
+        const uint32_t p = streams[k];
         if (p == 0)
             continue;
         Blit(f, WordAt(p, 8), f.row, p + 12, w1, h1, 0.0f, 0.0f, 0, 0);
@@ -250,15 +252,15 @@ void DrawSecondRecord(const Frame &f, uint32_t rec2)
 /* queue entry 1 (listing 18C0969E..18C09868 region, the writes at 18C09868 end): queue[0..5] */
 void QueueFirst(const Frame &f, int32_t offX1, int32_t offY1)
 {
-    if (DwordAt(f.info, 0x30) == 0 || static_cast<int32_t>(*DwordPtr(f.queueCount)) >= 0x1FF)
+    if (drawobjects::ObjectRecord::FromWord(f.info)->queuedStream == 0 || static_cast<int32_t>(*DwordPtr(f.queueCount)) >= 0x1FF)
         return;
-    uint32_t *entry = DwordPtr(f.queue);
-    entry[0] = 0xFFFFFFFFu;
-    entry[1] = static_cast<uint32_t>(OffsetRound(f.X, offX1, f.scale));
-    entry[2] = static_cast<uint32_t>(OffsetRound(f.Y, offY1, f.scale));
-    entry[3] = DwordAt(f.info, 0x30);
-    entry[4] = f.row;
-    entry[5] = f.shadeFactor;
+    ObjectDrawQueueEntry *const queued = reinterpret_cast<ObjectDrawQueueEntry *>(static_cast<uintptr_t>(f.queue));
+    queued->kind = -1;
+    queued->x = OffsetRound(f.X, offX1, f.scale);
+    queued->y = OffsetRound(f.Y, offY1, f.scale);
+    queued->stream = drawobjects::ObjectRecord::FromWord(f.info)->queuedStream;
+    queued->row = f.row;
+    queued->shade = f.shadeFactor;
     ++*DwordPtr(f.queueCount);
 }
 
@@ -266,17 +268,17 @@ void QueueFirst(const Frame &f, int32_t offX1, int32_t offY1)
 void DrawRecordEntries(const Frame &f)
 {
     for (uint32_t i = 0; i < 10; ++i) {
-        const uint32_t e = f.info + 0x218 + 16 * i;
-        const uint32_t p = DwordAt(e, 0);
+        drawobjects::ObjectRecordEntry &e = drawobjects::ObjectRecord::FromWord(f.info)->entries[i];
+        const uint32_t p = e.stream;
         if (p == 0)
             continue;
-        const uint32_t rowBuf = DwordAt(e, 4);
+        const uint32_t rowBuf = e.row;
         const int32_t w = SWordAt(p, 0);
         const int32_t h = SWordAt(p, 2);
         const int32_t offX = SWordAt(p, 4);
         const int32_t offY = SWordAt(p, 6);
-        const int32_t lx = Add32(Sub32(static_cast<int32_t>(DwordAt(e, 8)), offX), f.baseOffX);
-        const int32_t ty = Add32(Sub32(static_cast<int32_t>(DwordAt(e, 12)), offY), f.baseOffY);
+        const int32_t lx = Add32(Sub32(e.x, offX), f.baseOffX);
+        const int32_t ty = Add32(Sub32(e.y, offY), f.baseOffY);
         Blit(f, static_cast<uint32_t>(SWordAt(p, 10)), rowBuf, p + 12, w, h, static_cast<float>(lx),
              static_cast<float>(ty), 0, 0);
     }
@@ -287,21 +289,21 @@ void DrawRecordEntries(const Frame &f)
 void DrawScratchEntries(const Frame &f)
 {
     for (uint32_t i = 0; i < 21; ++i) {
-        const uint32_t e = f.info + 0xC8 + 16 * i;
-        const uint32_t p = DwordAt(e, 0);
+        drawobjects::ObjectRecordEntry &e = drawobjects::ObjectRecord::FromWord(f.info)->shortEntries[i];
+        const uint32_t p = e.stream;
         if (p == 0)
             continue;
         const int32_t w = ByteAt(p, 0);
         const int32_t h = ByteAt(p, 1);
         const int32_t offX = ByteAt(p, 2);
         const int32_t offY = ByteAt(p, 3);
-        const int32_t ex = static_cast<int32_t>(DwordAt(e, 0x8));  /* info+0xD0 + 16i: the entry x */
-        const int32_t ey = static_cast<int32_t>(DwordAt(e, 0xC));  /* info+0xD4 + 16i: the entry y */
-        const uint32_t cc = DwordAt(e, 4);                         /* info+0xCC + 16i: the data pointer */
+        const int32_t ex = e.x;  /* info+0xD0 + 16i: the entry x */
+        const int32_t ey = e.y;  /* info+0xD4 + 16i: the entry y */
+        const uint32_t cc = e.row;                         /* info+0xCC + 16i: the data pointer */
 
         /* the scratch copies (listing 18C099xx: 384 bytes, then 64 bytes of the palette row, then 64 bytes of the
          * record row); the palette index is the byte info+0x2CB */
-        const uint32_t palette = ByteAt(f.info, 0x2CB);
+        const uint32_t palette = drawobjects::ObjectRecord::FromWord(f.info)->unknown2CB;
         memcpy(ObjectDrawGlobals::ScaleSource(), reinterpret_cast<const void *>(static_cast<uintptr_t>(cc)), 384);
         memcpy(ObjectDrawGlobals::PaletteCopy(), ObjectDrawGlobals::PaletteRow(palette), 64);
         memcpy(ObjectDrawGlobals::RecordCopy(),
@@ -313,13 +315,13 @@ void DrawScratchEntries(const Frame &f)
         const int32_t ty = Add32(Sub32(ey, offY), f.baseOffY);
 
         if (i == 20 && static_cast<int32_t>(*DwordPtr(f.queueCount)) < 0x1FF) {
-            uint32_t *entry = DwordPtr(f.queue) + 6;
-            entry[0] = 0xFFFFFFFEu;
-            entry[1] = static_cast<uint32_t>(xInt);
-            entry[2] = static_cast<uint32_t>(yInt);
-            entry[3] = DwordAt(f.info, 0x208);
-            entry[4] = DwordAt(f.info, 0x20C);
-            entry[5] = (palette << 16) + f.shadeFactor;
+            ObjectDrawQueueEntry *const queued = reinterpret_cast<ObjectDrawQueueEntry *>(static_cast<uintptr_t>(f.queue)) + 1;
+            queued->kind = -2;
+            queued->x = xInt;
+            queued->y = yInt;
+            queued->stream = drawobjects::ObjectRecord::FromWord(f.info)->shortEntries[20].stream;
+            queued->row = drawobjects::ObjectRecord::FromWord(f.info)->shortEntries[20].row;
+            queued->shade = (palette << 16) + f.shadeFactor;
             ++*DwordPtr(f.queueCount);
             continue;
         }
@@ -335,9 +337,9 @@ void DrawPairFirst(const Frame &f, uint32_t p50)
     const int32_t h = SWordAt(p50, 2);
     const int32_t offX = SWordAt(p50, 4);
     const int32_t offY = SWordAt(p50, 6);
-    const int32_t lx = Add32(Sub32(static_cast<int32_t>(DwordAt(f.info, 0x18)), offX), f.baseOffX);
-    const int32_t ty = Add32(Sub32(static_cast<int32_t>(DwordAt(f.info, 0x1C)), offY), f.baseOffY);
-    Blit(f, static_cast<uint32_t>(SWordAt(p50, 10)), DwordAt(f.info, 0x54), p50 + 12, w, h, static_cast<float>(lx),
+    const int32_t lx = Add32(Sub32(drawobjects::ObjectRecord::FromWord(f.info)->scaleX, offX), f.baseOffX);
+    const int32_t ty = Add32(Sub32(drawobjects::ObjectRecord::FromWord(f.info)->scaleY, offY), f.baseOffY);
+    Blit(f, static_cast<uint32_t>(SWordAt(p50, 10)), drawobjects::ObjectRecord::FromWord(f.info)->pairRow, p50 + 12, w, h, static_cast<float>(lx),
          static_cast<float>(ty), 0, 0);
 }
 
@@ -348,9 +350,9 @@ void DrawPairSecond(const Frame &f, uint32_t p48, int32_t offX50, int32_t offY50
     const int32_t h = SWordAt(p48, 2);
     const int32_t offX = SWordAt(p48, 4);
     const int32_t offY = SWordAt(p48, 6);
-    const int32_t lx = Add32(Sub32(Sub32(static_cast<int32_t>(DwordAt(f.info, 0x18)), offX), offX50), f.baseOffX);
-    const int32_t ty = Add32(Sub32(Sub32(static_cast<int32_t>(DwordAt(f.info, 0x1C)), offY), offY50), f.baseOffY);
-    Blit(f, static_cast<uint32_t>(SWordAt(p48, 10)), DwordAt(f.info, 0x4C), p48 + 12, w, h, static_cast<float>(lx),
+    const int32_t lx = Add32(Sub32(Sub32(drawobjects::ObjectRecord::FromWord(f.info)->scaleX, offX), offX50), f.baseOffX);
+    const int32_t ty = Add32(Sub32(Sub32(drawobjects::ObjectRecord::FromWord(f.info)->scaleY, offY), offY50), f.baseOffY);
+    Blit(f, static_cast<uint32_t>(SWordAt(p48, 10)), drawobjects::ObjectRecord::FromWord(f.info)->lastRow, p48 + 12, w, h, static_cast<float>(lx),
          static_cast<float>(ty), 0, 0);
 }
 
@@ -358,18 +360,18 @@ void DrawPairSecond(const Frame &f, uint32_t p48, int32_t offX50, int32_t offY50
 void DrawCacheEntries(const Frame &f)
 {
     for (uint32_t k = 0; k < 6; ++k) {
-        const uint32_t e = f.info + 0x68 + 16 * k;
-        const uint32_t p = DwordAt(e, 0);
-        const uint32_t rowBuf = DwordAt(e, 4);
+        drawobjects::ObjectRecordEntry &e = drawobjects::ObjectRecord::FromWord(f.info)->cacheEntries[k];
+        const uint32_t p = e.stream;
+        const uint32_t rowBuf = e.row;
         if (p == 0 || rowBuf == 0)
             continue;
-        *DwordPtr(e) = 0;
+        e.stream = 0;
         const int32_t w = SWordAt(p, 0);
         const int32_t h = SWordAt(p, 2);
         const int32_t sx = SWordAt(p, 4);
         const int32_t sy = SWordAt(p, 6);
-        const int32_t ex = static_cast<int32_t>(DwordAt(e, 8));
-        const int32_t ey = static_cast<int32_t>(DwordAt(e, 12));
+        const int32_t ex = e.x;
+        const int32_t ey = e.y;
         const float xp = OffsetFloat(f.X, Sub32(sx, ex), f.scale);
         const float yp = OffsetFloat(f.Y, Sub32(sy, ey), f.scale);
         if (Culled(xp, yp, w, h))
@@ -384,7 +386,7 @@ void DrawCacheEntries(const Frame &f)
 /* the second draw from 0x18C76758 with the table record info+0x16 (listing 18C09DC6..18C09EB2): no strips */
 void DrawSecondDraw(const Frame &f)
 {
-    const uint8_t index = ByteAt(f.info, 0x16);
+    const uint8_t index = drawobjects::ObjectRecord::FromWord(f.info)->unknown016;
     if (index == 0)
         return;
     const uint16_t *rawRow = ObjectDrawGlobals::RawSourceRow();
@@ -408,13 +410,13 @@ void DrawSecondDraw(const Frame &f)
 
 uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t queue, uint32_t queueCount)
 {
-    const uint32_t row = DwordAt(info, 4);
+    const uint32_t row = drawobjects::ObjectRecord::FromWord(info)->data;
     if (row == 0)
         return 0;
 
     /* the base record: the larger (unsigned) of +0 and +0x58 (listing 18C09250..18C09285) */
-    const uint32_t rec1 = DwordAt(info, 0);
-    const uint32_t rec2 = DwordAt(info, 0x58);
+    const uint32_t rec1 = drawobjects::ObjectRecord::FromWord(info)->stream;
+    const uint32_t rec2 = drawobjects::ObjectRecord::FromWord(info)->firstStream;
     const uint32_t base = rec1 > rec2 ? rec1 : rec2;
     if (base == 0)
         return 0; /* the listing reads the header at 0 here; nothing is drawn */
@@ -433,16 +435,16 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t shadeFactor, int32_t x, i
     int32_t maxR = baseW;
     int32_t maxB = baseH;
     for (uint32_t i = 0; i < 10; ++i) {
-        const uint32_t e = info + 0x218 + 16 * i;
-        const uint32_t p = DwordAt(e, 0);
+        drawobjects::ObjectRecordEntry &e = drawobjects::ObjectRecord::FromWord(info)->entries[i];
+        const uint32_t p = e.stream;
         if (p == 0)
             continue;
         const int32_t w = SWordAt(p, 0);
         const int32_t h = SWordAt(p, 2);
         const int32_t offX = SWordAt(p, 4);
         const int32_t offY = SWordAt(p, 6);
-        const int32_t l = Add32(Sub32(static_cast<int32_t>(DwordAt(e, 8)), offX), baseOffX);
-        const int32_t t = Add32(Sub32(static_cast<int32_t>(DwordAt(e, 12)), offY), baseOffY);
+        const int32_t l = Add32(Sub32(e.x, offX), baseOffX);
+        const int32_t t = Add32(Sub32(e.y, offY), baseOffY);
         if (l < minL) {
             minL = l;
         } else {
@@ -459,16 +461,16 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t shadeFactor, int32_t x, i
         }
     }
     for (uint32_t i = 0; i < 21; ++i) {
-        const uint32_t e = info + 0xC8 + 16 * i;
-        const uint32_t p = DwordAt(e, 0);
+        drawobjects::ObjectRecordEntry &e = drawobjects::ObjectRecord::FromWord(info)->shortEntries[i];
+        const uint32_t p = e.stream;
         if (p == 0)
             continue;
         const int32_t w = ByteAt(p, 0);
         const int32_t h = ByteAt(p, 1);
         const int32_t offX = ByteAt(p, 2);
         const int32_t offY = ByteAt(p, 3);
-        const int32_t l = Add32(Sub32(static_cast<int32_t>(DwordAt(e, 8)), offX), baseOffX);
-        const int32_t t = Add32(Sub32(static_cast<int32_t>(DwordAt(e, 12)), offY), baseOffY);
+        const int32_t l = Add32(Sub32(e.x, offX), baseOffX);
+        const int32_t t = Add32(Sub32(e.y, offY), baseOffY);
         if (l < minL) {
             minL = l;
         } else {
@@ -484,14 +486,14 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t shadeFactor, int32_t x, i
                 maxB = b;
         }
     }
-    const uint32_t pair1 = DwordAt(info, 0x50);
+    const uint32_t pair1 = drawobjects::ObjectRecord::FromWord(info)->pairStream;
     if (pair1 != 0) {
         const int32_t w = SWordAt(pair1, 0);
         const int32_t h = SWordAt(pair1, 2);
         const int32_t offX = SWordAt(pair1, 4);
         const int32_t offY = SWordAt(pair1, 6);
-        const int32_t l = Add32(Sub32(static_cast<int32_t>(DwordAt(info, 0x18)), offX), baseOffX);
-        const int32_t t = Add32(Sub32(static_cast<int32_t>(DwordAt(info, 0x1C)), offY), baseOffY);
+        const int32_t l = Add32(Sub32(drawobjects::ObjectRecord::FromWord(info)->scaleX, offX), baseOffX);
+        const int32_t t = Add32(Sub32(drawobjects::ObjectRecord::FromWord(info)->scaleY, offY), baseOffY);
         if (l < minL) {
             minL = l;
         } else {
@@ -559,7 +561,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t shadeFactor, int32_t x, i
         DrawSecondRecord(f, rec2);
 
     /* 5. the first record (listing 18C0969C..18C09752 and 18C09757..18C09799) */
-    const uint32_t mode = DwordAt(info, 0x5C);
+    const uint32_t mode = drawobjects::ObjectRecord::FromWord(info)->mode;
     if (rec1 != 0) {
         const int32_t w1 = SWordAt(rec1, 0);
         const int32_t h1 = SWordAt(rec1, 2);
@@ -571,7 +573,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t shadeFactor, int32_t x, i
 
         if (mode == 0) {
             /* 6. the +0x20 group */
-            DrawPlainGroup(f, 0x20, 4, w1, h1);
+            DrawPlainGroup(f, drawobjects::ObjectRecord::FromWord(f.info)->plainStreams20, 4, w1, h1);
             /* 7. queue entry 1 */
             QueueFirst(f, offX1, offY1);
             /* 8. the +0x218 entries */
@@ -579,13 +581,13 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t shadeFactor, int32_t x, i
             /* 9. the +0xC8 entries and queue entry 2 */
             DrawScratchEntries(f);
             /* 10. the +0x34 group */
-            DrawPlainGroup(f, 0x34, 5, w1, h1);
+            DrawPlainGroup(f, drawobjects::ObjectRecord::FromWord(f.info)->plainStreams34, 5, w1, h1);
             /* 11. the pairs */
-            const uint32_t p50 = DwordAt(info, 0x50);
-            if (p50 != 0 && DwordAt(info, 0x54) != 0) {
+            const uint32_t p50 = drawobjects::ObjectRecord::FromWord(info)->pairStream;
+            if (p50 != 0 && drawobjects::ObjectRecord::FromWord(info)->pairRow != 0) {
                 DrawPairFirst(f, p50);
-                const uint32_t p48 = DwordAt(info, 0x48);
-                if (p48 != 0 && DwordAt(info, 0x4C) != 0) {
+                const uint32_t p48 = drawobjects::ObjectRecord::FromWord(info)->lastStream;
+                if (p48 != 0 && drawobjects::ObjectRecord::FromWord(info)->lastRow != 0) {
                     DrawPairSecond(f, p48, SWordAt(p50, 4), SWordAt(p50, 6));
                 }
             }

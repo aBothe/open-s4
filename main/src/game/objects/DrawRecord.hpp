@@ -39,9 +39,9 @@ struct DrawRecord {
     static DrawRecord &Instance() { alignas(4) static uint8_t storage[0x2D0]; return *reinterpret_cast<DrawRecord *>(storage); } /* 0x732C98 */
 
     /* the byte at 0x794C02: the first of the two pick flags (the name A is a guess from the two addresses) */
-    static uint8_t &PickFlagA() { return GAME_VAR(uint8_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x6A))); }
+    static uint8_t &PickFlagA() { return ::game::CInputProcessor::Instance().boxActive; }
     /* the byte at 0x794BCC: the second pick flag (the name B is a guess) */
-    static uint8_t &PickFlagB() { return GAME_VAR(uint8_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x34))); }
+    static uint8_t &PickFlagB() { return ::game::CInputProcessor::Instance().boxFinishPending; }
 
     /* the screen-value recording (0x470E50, RecordOnScreenValue) of the object, run before its draw when either of the two
        pick flags is set */

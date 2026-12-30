@@ -134,7 +134,7 @@ int32_t *VehicleBarSlots() { return ::game::InGameDialogState::Instance().vehicl
 constexpr int kDialog35Rows = 42;
 /* dialog 0x35: the current key, the flag byte of a key and the count byte of a row (read at 0x54F510) */
 uint8_t &Dialog35KeyFlag(int32_t key) { return ::game::InGameDialogState::Instance().dialog35Categories[key].hidden; }
-int8_t Dialog35Count(int32_t row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsOutBarInfo::Instance()) + 0x9u) + row); }
+int8_t Dialog35Count(int32_t row) { return ::game::info::CPortGoodsOutBarInfo::Instance().counts[row]; }
 
 /* the rows of dialog 0x35 from row 1 on */
 ::game::DialogGoodsRow *Dialog35Rows() { return &::game::InGameDialogState::Instance().dialog35Rows[1]; }
@@ -204,7 +204,7 @@ const int32_t *InGameSaveRowControls() { return kInGameSaveRowControlIds; }
 
 /* the nine controls of dialog 0x37 (read-only data at 0x600BB0) and the state of each (nine dwords at 0x794B60; 0 hidden, 1 to 4 an image) */
 const int32_t *Dialog37Controls() { return kDialog37ControlIds; }
-const int32_t *Dialog37States() { return reinterpret_cast<const int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CGroupSideBarInfo::Instance()) + 0x8u)); }
+const int32_t *Dialog37States() { return ::game::info::CGroupSideBarInfo::Instance().states; }
 
 /* the four slider values of dialog 0x2E, kept by S4R_RefreshDialog2ESliders (dwords at 0xA18144) */
 int32_t *Dialog2ESliderValues() { return ::game::InGameDialogState::Instance().dialog2ESliderValues; }
@@ -329,15 +329,7 @@ void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32
 namespace {
 
 /* the ten records of 16 bytes at 0x793FB4 read by the row refreshes below: key, value1, value2 and one unused dword */
-const uint32_t kRowRecordBase = (reinterpret_cast<uintptr_t>(::game::info::SBuildingMenu::s_storage) + 0xCu);
-constexpr uint32_t kRowRecordStride = 0x10;
 constexpr uint32_t kRowRecordCount = 10;
-
-/* the dword at an address of the original's data (the row records at 0x793FB4 and up) */
-int32_t &Int32At(uintptr_t address)
-{
-    return GAME_VAR(int32_t, address);
-}
 
 /* the row refresh of a dialog. Its select flag is the byte 0x793FB1 being 0. Each record whose key is in the table (key, control 1,
    control 2) is shown by setRow with the record's value1 and value2; other keys are skipped. The busy flag is set
@@ -352,11 +344,11 @@ void RefreshRowRecords(int32_t dialog, int32_t selectCtrl, uint8_t &busyFlag, co
     busyFlag = 1;
     gui->SelectControl(dialog, selectCtrl, ::GuiRefreshDialog11::Byte793FB1() == 0);
     for (uint32_t i = 0; i < kRowRecordCount; ++i) {
-        const uint32_t record = kRowRecordBase + i * kRowRecordStride;
-        const int32_t key = Int32At(record);
+        const ::game::info::SBuildingMenu::Row &record = ::game::info::SBuildingMenu::Instance().rows[i];
+        const int32_t key = static_cast<int32_t>(record.key);
         for (size_t k = 0; k < N; ++k) {
             if (table[k][0] == key) {
-                setRow(Int32At(record + 4), Int32At(record + 8), table[k][1], table[k][2]);
+                setRow(static_cast<int32_t>(record.value1), static_cast<int32_t>(record.value2), table[k][1], table[k][2]);
                 break;
             }
         }
@@ -722,16 +714,14 @@ void CC_CDECL S4R_RefreshGoodsSelection(void)
 {
     ::GuiRefreshDialogs::GoodsBusyFlag() = 1;
     CGoodsStatisticInfo &info = CGoodsStatisticInfo::Instance();
-    const uint8_t flag = info.bytes08[0];
+    const uint8_t flag = info.flag08;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     gui->SelectControl(0x1B, 0x143, flag == 0);
-    /* 43 pairs (key, value) from +0xC of the record: the bytes08 array starts at +8 */
-    const int32_t *const pairs = reinterpret_cast<const int32_t *>(&info.bytes08[4]);
     const int32_t *const controlOfKey = GoodsControlOfKey();
     char buf[0x100];
     for (int32_t k = 0; k < 43; ++k) {
-        const int32_t key = pairs[2 * k];
-        const int32_t value = pairs[2 * k + 1];
+        const int32_t key = info.pairs[k].key;
+        const int32_t value = info.pairs[k].value;
         FormatUnsigned(buf, static_cast<uint32_t>(value));
         gui->SetText(0x1B, controlOfKey[key], buf);
     }

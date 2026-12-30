@@ -67,7 +67,7 @@ void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
     const game::RaceKind low = building->Race();
     uint32_t index = static_cast<unsigned>(low) * 83u + building->type;
-    typeEntry = BuildingTypeEntry(index);
+    typeEntry = &::game::buildings::BuildingFootprint::At(index);
 }
 
 /* 0x42FAA0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the

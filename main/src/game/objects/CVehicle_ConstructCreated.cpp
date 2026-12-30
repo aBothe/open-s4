@@ -2,6 +2,7 @@
    The sentinel of the list at +0x98 is allocated here with the operator new 0x5B0242 (the original calls the list's
    constructor 0x46ACB0 with two null links, which gives the same self-linked node). The original's SEH frame (handler 0x5B406C)
    is not reproduced: nothing in the body throws except an allocation failure. */
+#include "game/states/CStateGame.hpp"
 #include "game/CPlayerManager.hpp"
 #include "msvc6.h"
 #include "game/objects/CVehicle.hpp"
@@ -17,9 +18,6 @@
 namespace {
 
 /* the vtable of CVehicle (0x5CA9AC) */
-/* the offset of the shared game random (util::CRandom) in the clock object at 0xA32A04 */
-constexpr uintptr_t kClockRandomOffset = 0x4Cu;
-
 /* the first job of a vehicle of the type: the job word goes to +0x26 and the frame count of the job to +0x69, from the
    graphics manager (0x586070 and 0x586100) with the art index and the type word */
 void SetFirstJobOfType(game::simulation::CVehicle &vehicle, uint32_t artIndex, uint32_t typeWord)
@@ -90,11 +88,10 @@ void game::simulation::CVehicle::InitialiseCreated(int32_t x, int32_t y, uint32_
     typeData = &game::simulation::VehicleTypeData::At(static_cast<uint32_t>(type & 0xFFFFu) + 6u * artIndex);
     kind = static_cast<ObjectKind>(typeData->kind08);
 
-    /* the heading byte: a random one for -1 (the shared random at [clock] + 0x4C), else the low byte of the argument */
+    /* the heading byte: a random one for -1 (the shared random at the running game's gameType.random), else the low byte of the argument */
     uint8_t headingByte;
     if (heading == -1) {
-        util::CRandom &sharedRandom = *reinterpret_cast<util::CRandom *>(
-            reinterpret_cast<uint8_t *>(game::CGameClock::Current()) + kClockRandomOffset);
+        util::CRandom &sharedRandom = game::states::game::CStateGame::Current()->gameType.random;
         headingByte = static_cast<uint8_t>((sharedRandom.Step() >> 16) % 6u);
     } else {
         headingByte = static_cast<uint8_t>(heading);

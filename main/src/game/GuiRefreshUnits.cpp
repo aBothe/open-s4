@@ -26,9 +26,6 @@ const int32_t kFerryLabelControlsThird[2] = {
 };
 // END GENERATED FROM S4_Main.exe
 
-/* the row records of dialog 0x28 (0x794060): three pairs of dwords, (kind, value), 8 bytes each */
-int32_t *Dialog28Records() { return reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CVehicleInfo::Instance()) + 0x8u)); }
-
 /* the ferry values of dialog 0x2A: count values from index first, each shown as "%u" on its control (controls[i] is the control
    of value first + i; the tables are generated above). */
 void ShowFerryLabels(int first, int count, const int32_t *controls)
@@ -65,10 +62,10 @@ void CC_CDECL S4R_RefreshDialog28Rows(void)
     gui->EnableControl(0x28, 0x6E2, false);
     gui->EnableControl(0x28, 0x6E3, false);
     gui->EnableControl(0x28, 0x6E4, false);
-    const int32_t *const records = Dialog28Records();
+    const ::game::info::CVehicleInfo::Row *const records = ::game::info::CVehicleInfo::Instance().rows;
     for (int i = 0; i < 3; ++i) {
-        const int32_t kind = records[2 * i];
-        const int32_t value = records[2 * i + 1];
+        const int32_t kind = records[i].kind;
+        const int32_t value = records[i].count;
         int32_t textCtrl = 0;
         switch (kind) {
         case 1:

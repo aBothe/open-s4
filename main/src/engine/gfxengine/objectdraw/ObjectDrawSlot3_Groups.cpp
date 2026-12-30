@@ -32,6 +32,8 @@
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/PixelShade.hpp"
+#include "engine/gfxengine/drawobjects/ObjectRecord.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawQueueEntry.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawSlot3.hpp"
 
@@ -185,19 +187,20 @@ void DrawPlacement(const Placement &p)
 void DrawGroup20(const ObjectDrawSlot3::GroupFrame &f)
 {
     for (uint32_t i = 0; i < 4; ++i) {
-        const uint32_t rec = Mem<uint32_t>(f.info + 0x20 + 4 * i);
+        const uint32_t rec = drawobjects::ObjectRecord::FromWord(f.info)->plainStreams20[i];
         if (rec == 0)
             continue;
         DrawPlacement(Make(rec + 12, f.row, f.w0, f.w1, f.left, f.top));
     }
 
-    if (Mem<int32_t>(f.info + 0x30) != 0 && static_cast<int32_t>(Mem<uint32_t>(f.queueCount)) < 0x1FF) {
-        SetMem<int32_t>(f.queue + 0x0, -1);
-        SetMem<int32_t>(f.queue + 0x4, f.left16);
-        SetMem<int32_t>(f.queue + 0x8, f.top16);
-        SetMem<int32_t>(f.queue + 0xC, Mem<int32_t>(f.info + 0x30));
-        SetMem<uint32_t>(f.queue + 0x10, Mem<uint32_t>(f.info + 0x4));
-        SetMem<uint32_t>(f.queue + 0x14, f.shadeFactor);
+    if (drawobjects::ObjectRecord::FromWord(f.info)->queuedStream != 0 && static_cast<int32_t>(Mem<uint32_t>(f.queueCount)) < 0x1FF) {
+        ObjectDrawQueueEntry *const queued = reinterpret_cast<ObjectDrawQueueEntry *>(static_cast<uintptr_t>(f.queue));
+        queued->kind = -1;
+        queued->x = f.left16;
+        queued->y = f.top16;
+        queued->stream = drawobjects::ObjectRecord::FromWord(f.info)->queuedStream;
+        queued->row = drawobjects::ObjectRecord::FromWord(f.info)->data;
+        queued->shade = f.shadeFactor;
         SetMem<int32_t>(f.queueCount, Mem<int32_t>(f.queueCount) + 1);
     }
 }
@@ -206,17 +209,17 @@ void DrawGroup20(const ObjectDrawSlot3::GroupFrame &f)
 void DrawGroup220(const ObjectDrawSlot3::GroupFrame &f)
 {
     for (uint32_t i = 0; i < 10; ++i) {
-        const uint32_t entry = f.info + 0x218 + 16 * i;
-        const uint32_t stream = Mem<uint32_t>(entry);
+        drawobjects::ObjectRecordEntry &entry = drawobjects::ObjectRecord::FromWord(f.info)->entries[i];
+        const uint32_t stream = entry.stream;
         if (stream == 0)
             continue;
-        const uint32_t row = Mem<uint32_t>(entry + 4);
+        const uint32_t row = entry.row;
         const uint32_t w0 = Mem<uint16_t>(stream);
         const uint32_t w1 = Mem<uint16_t>(stream + 2);
         const int32_t hx = Mem<uint16_t>(stream + 4);
         const int32_t hy = Mem<uint16_t>(stream + 6);
-        const int32_t left = Sar16(Add32(OffsetRound(Shl16(Sub32(Mem<int32_t>(entry + 8), hx))), f.x));
-        const int32_t top = Sar16(Add32(OffsetRound(Shl16(Sub32(Mem<int32_t>(entry + 0xC), hy))), f.y));
+        const int32_t left = Sar16(Add32(OffsetRound(Shl16(Sub32(entry.x, hx))), f.x));
+        const int32_t top = Sar16(Add32(OffsetRound(Shl16(Sub32(entry.y, hy))), f.y));
 
         /* pre-check (listing 18C199DC..18C19A0F), then Scale */
         if (left > ObjectDrawGlobals::ClipRight() || top > ObjectDrawGlobals::ClipBottom())
@@ -235,18 +238,18 @@ void DrawGroup220(const ObjectDrawSlot3::GroupFrame &f)
 void DrawGroupC8(const ObjectDrawSlot3::GroupFrame &f)
 {
     for (uint32_t i = 0; i < 21; ++i) {
-        const uint32_t entry = f.info + 0xC8 + 16 * i;
-        const uint32_t rec = Mem<uint32_t>(entry);
+        drawobjects::ObjectRecordEntry &entry = drawobjects::ObjectRecord::FromWord(f.info)->shortEntries[i];
+        const uint32_t rec = entry.stream;
         if (rec == 0)
             continue;
         const uint32_t w0 = Mem<uint8_t>(rec);
         const uint32_t w1 = Mem<uint8_t>(rec + 1);
         const int32_t hx = Mem<uint8_t>(rec + 2);
         const int32_t hy = Mem<uint8_t>(rec + 3);
-        const uint32_t row = Mem<uint32_t>(entry + 4);
-        const int32_t left = Sar16(Add32(OffsetRound(Shl16(Sub32(Mem<int32_t>(entry + 8), hx))), f.x));
-        const int32_t top = Sar16(Add32(OffsetRound(Shl16(Sub32(Mem<int32_t>(entry + 0xC), hy))), f.y));
-        const uint32_t palette = Mem<uint8_t>(f.info + 0x2CB);
+        const uint32_t row = entry.row;
+        const int32_t left = Sar16(Add32(OffsetRound(Shl16(Sub32(entry.x, hx))), f.x));
+        const int32_t top = Sar16(Add32(OffsetRound(Shl16(Sub32(entry.y, hy))), f.y));
+        const uint32_t palette = drawobjects::ObjectRecord::FromWord(f.info)->unknown2CB;
 
         CopyDwords(kRowCopy, row, 0x60);
         CopyDwords(kPaletteCopyB, kPaletteTable + palette * 64, 0x10);
@@ -261,12 +264,13 @@ void DrawGroupC8(const ObjectDrawSlot3::GroupFrame &f)
             continue;
 
         if (i == 20 && static_cast<int32_t>(Mem<uint32_t>(f.queueCount)) < 0x1FF) {
-            SetMem<int32_t>(f.queue + 0x18, -2);
-            SetMem<int32_t>(f.queue + 0x1C, left);
-            SetMem<int32_t>(f.queue + 0x20, top);
-            SetMem<uint32_t>(f.queue + 0x24, Mem<uint32_t>(f.info + 0x208));
-            SetMem<uint32_t>(f.queue + 0x28, Mem<uint32_t>(f.info + 0x20C));
-            SetMem<uint32_t>(f.queue + 0x2C, (palette << 16) + f.shadeFactor);
+            ObjectDrawQueueEntry *const queued = reinterpret_cast<ObjectDrawQueueEntry *>(static_cast<uintptr_t>(f.queue)) + 1;
+            queued->kind = -2;
+            queued->x = left;
+            queued->y = top;
+            queued->stream = drawobjects::ObjectRecord::FromWord(f.info)->shortEntries[20].stream;
+            queued->row = drawobjects::ObjectRecord::FromWord(f.info)->shortEntries[20].row;
+            queued->shade = (palette << 16) + f.shadeFactor;
             SetMem<int32_t>(f.queueCount, Mem<int32_t>(f.queueCount) + 1);
             continue;
         }
@@ -286,7 +290,7 @@ void DrawGroup34(const ObjectDrawSlot3::GroupFrame &f)
         return;
 
     for (uint32_t i = 0; i < 5; ++i) {
-        const uint32_t rec = Mem<uint32_t>(f.info + 0x34 + 4 * i);
+        const uint32_t rec = drawobjects::ObjectRecord::FromWord(f.info)->plainStreams34[i];
         if (rec == 0)
             continue;
         DrawPlacement(Make(rec + 12, f.row, f.w0, f.w1, f.left, top));
@@ -297,29 +301,29 @@ void DrawGroup34(const ObjectDrawSlot3::GroupFrame &f)
  * still drawn when the +0x50 pair fails its pre-check (listing 18C1B909/18C1B90C). */
 void DrawPairs(const ObjectDrawSlot3::GroupFrame &f)
 {
-    const uint32_t p = Mem<uint32_t>(f.info + 0x50);
-    if (p == 0 || Mem<uint32_t>(f.info + 0x54) == 0)
+    const uint32_t p = drawobjects::ObjectRecord::FromWord(f.info)->pairStream;
+    if (p == 0 || drawobjects::ObjectRecord::FromWord(f.info)->pairRow == 0)
         return;
 
     const uint32_t w0 = Mem<uint16_t>(p);
     const uint32_t w1 = Mem<uint16_t>(p + 2);
     const int32_t hx = Mem<uint16_t>(p + 4);
     const int32_t hy = Mem<uint16_t>(p + 6);
-    const int32_t left16 = Add32(OffsetRound(Shl16(Sub32(Mem<int32_t>(f.info + 0x18), hx))), f.x);
-    const int32_t top16 = Add32(OffsetRound(Shl16(Sub32(Mem<int32_t>(f.info + 0x1C), hy))), f.y);
+    const int32_t left16 = Add32(OffsetRound(Shl16(Sub32(drawobjects::ObjectRecord::FromWord(f.info)->scaleX, hx))), f.x);
+    const int32_t top16 = Add32(OffsetRound(Shl16(Sub32(drawobjects::ObjectRecord::FromWord(f.info)->scaleY, hy))), f.y);
     const int32_t left = Sar16(left16);
     const int32_t top = Sar16(top16);
 
     if (!(left > ObjectDrawGlobals::ClipRight() || top > ObjectDrawGlobals::ClipBottom() ||
           Add32(SizeOf(static_cast<int32_t>(w0)), left) < ObjectDrawGlobals::ClipLeft() ||
           Add32(SizeOf(static_cast<int32_t>(w1)), top) < 0)) {
-        const uint32_t scaled = ScaleRow(Mem<uint32_t>(f.info + 0x54), static_cast<int32_t>(f.shadeFactor));
+        const uint32_t scaled = ScaleRow(drawobjects::ObjectRecord::FromWord(f.info)->pairRow, static_cast<int32_t>(f.shadeFactor));
         DrawPlacement(Make(p + 12, scaled, static_cast<int32_t>(w0), static_cast<int32_t>(w1), left, top));
     }
 
     /* +0x48 pair, placed from the 16.16 position of the +0x50 pair */
-    const uint32_t q = Mem<uint32_t>(f.info + 0x48);
-    const uint32_t s = Mem<uint32_t>(f.info + 0x4C);
+    const uint32_t q = drawobjects::ObjectRecord::FromWord(f.info)->lastStream;
+    const uint32_t s = drawobjects::ObjectRecord::FromWord(f.info)->lastRow;
     if (q == 0 || s == 0)
         return;
     const uint32_t wq0 = Mem<uint16_t>(q);
@@ -341,21 +345,21 @@ void DrawPairs(const ObjectDrawSlot3::GroupFrame &f)
 void DrawGroup68(const ObjectDrawSlot3::GroupFrame &f)
 {
     for (uint32_t i = 0; i < 6; ++i) {
-        const uint32_t entry = f.info + 0x68 + 16 * i;
-        const uint32_t rec = Mem<uint32_t>(entry);
+        drawobjects::ObjectRecordEntry &entry = drawobjects::ObjectRecord::FromWord(f.info)->cacheEntries[i];
+        const uint32_t rec = entry.stream;
         if (rec == 0)
             continue;
-        const uint32_t row = Mem<uint32_t>(entry + 4);
+        const uint32_t row = entry.row;
         if (row == 0)
             continue;
-        SetMem<uint32_t>(entry, 0);
+        entry.stream = 0;
 
         const uint32_t w0 = Mem<uint16_t>(rec);
         const uint32_t w1 = Mem<uint16_t>(rec + 2);
         const int32_t hx = Mem<uint16_t>(rec + 4);
         const int32_t hy = Mem<uint16_t>(rec + 6);
-        const int32_t left = Sar16(Add32(OffsetRound(Shl16(Sub32(Mem<int32_t>(entry + 8), hx))), f.x));
-        const int32_t top = Sar16(Add32(OffsetRound(Shl16(Sub32(Mem<int32_t>(entry + 0xC), hy))), f.y));
+        const int32_t left = Sar16(Add32(OffsetRound(Shl16(Sub32(entry.x, hx))), f.x));
+        const int32_t top = Sar16(Add32(OffsetRound(Shl16(Sub32(entry.y, hy))), f.y));
 
         if (left > ObjectDrawGlobals::ClipRight() || top > ObjectDrawGlobals::ClipBottom())
             continue;
@@ -371,7 +375,7 @@ void DrawGroup68(const ObjectDrawSlot3::GroupFrame &f)
 /* the second draw: table 0x18C7631C[info+0x16], source = the raw row 0x18C76758, no Scale (listing 18C1C8AC) */
 void DrawSecond(const ObjectDrawSlot3::GroupFrame &f)
 {
-    const uint32_t index = Mem<uint8_t>(f.info + 0x16);
+    const uint32_t index = drawobjects::ObjectRecord::FromWord(f.info)->unknown016;
     if (index == 0)
         return;
     const uint32_t raw = Mem<uint32_t>((GFX_ADDR(S4R_engineCallbacks) + 0x1C));

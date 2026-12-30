@@ -27,6 +27,8 @@
  *
  * The EH frame of the original is not used (the body has none).
  */
+#include "game/objects/CBuilding.hpp"
+#include "game/objects/CPile.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -60,13 +62,6 @@ namespace game::ai::darktribe {
 #define AI_DT_CHECK_FINDER_SLOT_TWO    2
 #define AI_DT_CHECK_FINDER_SLOT_THREE  3
 #define AI_DT_CHECK_FINDER_CELL_MODE   2       /* the third argument of the finder's slot 3 */
-#define AI_DT_CHECK_OBJ_TYPE_OFFSET    0x0A    /* the object's type byte (0x10 is the building type this check takes) */
-#define AI_DT_CHECK_OBJ_TYPE_VALUE     0x10
-#define AI_DT_CHECK_OBJ_FLAGS_OFFSET   0x14    /* the object's flags word (bit 25: the building has a role with a score) */
-#define AI_DT_CHECK_OBJ_FLAG_BIT25     0x02000000u
-#define AI_DT_CHECK_OBJ_ROLE_OFFSET    0x58    /* the object's role (the sub-object the score reads) */
-#define AI_DT_CHECK_OBJ_BYTE_A         0x45    /* the object's byte 0x45 (compared with byte 0x46) */
-#define AI_DT_CHECK_OBJ_BYTE_B         0x46
 #define AI_DT_CHECK_KIND_A             0x14    /* the object kinds that take the byte comparison */
 #define AI_DT_CHECK_KIND_B             7
 #define AI_DT_CHECK_DRAW_BASE          0xB9    /* the draw's base added to the node's stamp */
@@ -153,14 +148,14 @@ int32_t CAIAgentDarkTribeAttack::Check()
             else
                 viaFlag = true;
         } else {
-            void *obj = game::simulation::CObjectList::Instance()[word];
-            uint8_t *raw = static_cast<uint8_t *>(obj);
-            if (obj == nullptr || raw[AI_DT_CHECK_OBJ_TYPE_OFFSET] != AI_DT_CHECK_OBJ_TYPE_VALUE) {
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word];
+            if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Pile) {
                 viaFlag = true;
             } else {
-                const uint32_t kind = reinterpret_cast<game::simulation::ObjectBase *>(obj)->CallSlot15();
+                const uint32_t kind = obj->CallSlot15();
                 if (kind == AI_DT_CHECK_KIND_A || kind == AI_DT_CHECK_KIND_B) {
-                    if (raw[AI_DT_CHECK_OBJ_BYTE_A] > raw[AI_DT_CHECK_OBJ_BYTE_B])
+                    const auto *pile = static_cast<const game::simulation::CPile *>(obj);
+                    if (pile->amountByte > pile->claimedItemCount)
                         viaFlag = true;
                     else
                         direct = true;
@@ -180,10 +175,9 @@ int32_t CAIAgentDarkTribeAttack::Check()
         const int32_t building = S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(),
                                                                 static_cast<int>(player), AI_DT_CHECK_BUILDING_KIND);
         if (building != 0) {
-            void *obj = game::simulation::CObjectList::Instance()[building];
-            uint8_t *raw = static_cast<uint8_t *>(obj);
-            if ((*reinterpret_cast<const uint32_t *>(raw + AI_DT_CHECK_OBJ_FLAGS_OFFSET) & AI_DT_CHECK_OBJ_FLAG_BIT25) != 0) {
-                void *role = *reinterpret_cast<void *const *>(raw + AI_DT_CHECK_OBJ_ROLE_OFFSET);
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[building];
+            if (obj->HasFlag(game::simulation::ObjectFlags::Bit25)) {
+                void *role = static_cast<game::simulation::CBuilding *>(obj)->role;
                 const uint32_t score = S4R_CAIShaman_SubKindScore(role);
                 if (score != 0 && AI_DT_CHECK_FINDER_2(mgr, &targetX, &targetY, score) != 0)
                     found = true;

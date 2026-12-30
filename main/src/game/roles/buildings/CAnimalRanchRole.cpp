@@ -22,9 +22,9 @@
 #include "game/map/Landscape.hpp"
 
 /* the table entry of the role (+0x178, the field the work-up role names tableEntry; the IBuildingRole part both classes share) */
-static inline const uint8_t *RanchTableEntry(const game::roles::buildings::CAnimalRanchRole *self)
+static inline const ::game::buildings::BuildingFootprint *RanchTableEntry(const game::roles::buildings::CAnimalRanchRole *self)
 {
-    return static_cast<const uint8_t *>(reinterpret_cast<const game::roles::buildings::CWorkUpBuildingRole *>(self)->tableEntry);
+    return reinterpret_cast<const game::roles::buildings::CWorkUpBuildingRole *>(self)->tableEntry;
 }
 
 /* the GFX job of the object: 0x586090 with its race (low nibble of +0x20) and its type word (+0x0C), read at the call */
@@ -117,7 +117,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
     }
 
     if (active == 2) {
-        if (flag05 > RanchTableEntry(this)[0x1E0]) {
+        if (flag05 > RanchTableEntry(this)->productionDelay) {
             flag05 = 0;
             active = 3;
             obj->RegisterForLogicUpdate(1);
@@ -163,7 +163,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
             return;
         }
         /* the event to the target, with the table byte at the entry's pointer +0x2C4 as data1 */
-        const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(RanchTableEntry(this) + 0x2C4);
+        const uint8_t *table = RanchTableEntry(this)->byteList2C0.Bytes();
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
         game::tasks::CEntityEvent event(3, 0, 0, static_cast<int>(table[0]), 0);
         target->CallPostEvent(&event);
@@ -181,7 +181,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
 
     /* type 0x0D (0x41D1CA) */
     {
-        const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(RanchTableEntry(this) + 0x2C4);
+        const uint8_t *table = RanchTableEntry(this)->byteList2C0.Bytes();
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
         game::tasks::CEntityEvent event(3, 0, 0, static_cast<int>(table[0]), 0);
         target->CallPostEvent(&event);

@@ -36,12 +36,25 @@ public:
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    /* one record of dialog 0x2E */
+    struct Record {
+        uint8_t code;    /* +0 */
+        uint8_t pad01[3];
+        int32_t value;   /* +4 */
+        uint8_t percent; /* +8 */
+        uint8_t pad09[3];
+    };
+    static_assert(sizeof(Record) == 0x0C, "CWeaponSideBarInfo::Record");
+
+    uint8_t flag08; /* +0x08: the flag of dialog 0x2E */
+    uint8_t unnamed09[3];
+    Record records[4]; /* +0x0C */
 };
 
 static_assert(sizeof(CWeaponSideBarInfo) == CWeaponSideBarInfo::kSize, "CWeaponSideBarInfo is 0x3C bytes");
+static_assert(offsetof(CWeaponSideBarInfo, flag08) == 0x08, "CWeaponSideBarInfo::flag08");
+static_assert(offsetof(CWeaponSideBarInfo, records) == 0x0C, "CWeaponSideBarInfo::records");
 static_assert(offsetof(CWeaponSideBarInfo, firstDword) == 0x04, "CWeaponSideBarInfo: +0x04");
-static_assert(offsetof(CWeaponSideBarInfo, reserved) == 0x08, "CWeaponSideBarInfo: rest of the record");
 
 } /* namespace game::info */
 

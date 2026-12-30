@@ -50,7 +50,7 @@ static_assert(offsetof(ControlPair, imageCtrl) == 4, "imageCtrl");
 
 /* the busy byte of the panel refresh (0xA094E4): 1 while the refresh runs, 0 when it is done */
 
-const int8_t *TradePairs() { return reinterpret_cast<const int8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x14u)); }
+const ::game::info::SlotValuePair *TradePairs() { return ::game::info::CPortInfo::Instance().pairs; }
 const ControlPair *ControlPairs()
 {
     /* 0x5FA8B4 of the original */
@@ -106,8 +106,8 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
     /* the 15 trade pairs: a kind 1..0x2A with a value above 0 fills its control pair (text, image, tooltip, both shown); any other
        pair hides both controls of its pair. The bytes are read again in every pass, as the original does. */
     for (int32_t i = 0; i < kTradePairCount; ++i) {
-        const int32_t kind = TradePairs()[2 * i];
-        const int32_t value = TradePairs()[2 * i + 1];
+        const int32_t kind = static_cast<int8_t>(TradePairs()[i].slot15);
+        const int32_t value = static_cast<int8_t>(TradePairs()[i].slot10);
         const ControlPair &pair = ControlPairs()[i];
 
         if (kind > 0 && kind < kTradeKindLimit && value > 0) {

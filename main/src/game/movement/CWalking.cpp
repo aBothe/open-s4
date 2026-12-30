@@ -105,7 +105,7 @@ CWalking *CWalking::Create(int kind, int arg)
 }
 CWalking::CWalking(int kind, int arg)
 {
-    __builtin_memset(reinterpret_cast<uint8_t *>(this) + 4, 0, 0xBC); /* the dwords after the vptr: +0x04 to +0xBF */
+    __builtin_memset(static_cast<void *>(&this->kind), 0, 0xBC); /* the dwords after the vptr: +0x04 to +0xBF */
     this->kind = kind;
     id = 1;
     this->arg = arg;

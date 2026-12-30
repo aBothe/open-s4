@@ -39,6 +39,7 @@
  *   not logged in a test run: `WalkOrNotify` is not exercised by the test saves; the rest is verified by reading and the gates.
 */
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "config/ConfigVariables.hpp"
 #include "game/statistics/CStatistic.hpp"
@@ -408,8 +409,8 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         const game::RaceKind race = MovingOf(settler).Race();
         const uint32_t typeIndex = MovingOf(settler).type + 70u * static_cast<uint32_t>(race);
         const game::roles::SettlerTypeEntry &entry = game::roles::SettlerTypeEntry::At(typeIndex);
-        const uint8_t *table = entry.WordTable();
-        const uint16_t goalWord = *reinterpret_cast<const uint16_t *>(table + 2);
+        const uint16_t *table = entry.WordTable();
+        const uint16_t goalWord = table[1];
         SendGoalToSettler(settler, race, goalWord);
 
         /* the direction to the target object (word +0x22) */
@@ -532,9 +533,9 @@ static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *sett
     const uint32_t buildingTypeIndex = object->type + 83u * raceIndex;
     const uint32_t assignmentIndex = self.byte2C;
     /* the building-type table: 0x350-byte records, the index buildingTypeIndex */
-    const uint8_t *buildingTypeEntry = game::roles::buildings::BuildingTypeEntry(buildingTypeIndex);
-    const uint32_t valueA = *reinterpret_cast<const uint32_t *>(buildingTypeEntry + 4 * (3 * assignmentIndex + 57));
-    const uint32_t valueB = *reinterpret_cast<const uint32_t *>(buildingTypeEntry + 4 * (3 * assignmentIndex) + 0xE0);
+    const game::buildings::BuildingFootprint &footprint = game::buildings::BuildingFootprint::At(buildingTypeIndex);
+    const uint32_t valueA = static_cast<uint32_t>(footprint.Settler(assignmentIndex).yOffset);
+    const uint32_t valueB = static_cast<uint32_t>(footprint.Settler(assignmentIndex).xOffset);
 
     game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
     const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos));

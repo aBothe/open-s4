@@ -37,6 +37,7 @@
  */
 
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */
+#include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/CDarkTribe.hpp"
 #include "s4.h"
@@ -601,12 +602,12 @@ void CAIDarkTribe::Update()
  * caller never reads after the return, so the port omits that store. */
 void CAIDarkTribe::CopyTail(void *vector, uint32_t *dest, uint32_t *begin)
 {
-    uint32_t **endSlot = reinterpret_cast<uint32_t **>(static_cast<uint8_t *>(vector) + 8);
-    uint32_t *end = *endSlot;
+    util::DwordVector &target = *static_cast<util::DwordVector *>(vector);
+    uint32_t *end = target.last;
     uint32_t *d = dest;
     for (uint32_t *p = begin; p != end; ++p)
         *d++ = *p;
-    *endSlot = d;
+    target.last = d;
 }
 
 /* 0x501410 (stdcall, ret 0x14; the first argument is unused): true when (tx, ty) is one of the six neighbour offsets of (x, y) */
@@ -749,12 +750,13 @@ bool CAIDarkTribe::SetRecord(int32_t index, const uint8_t *record)
         return false;
     if (index >= static_cast<int32_t>(records.Size()))
         return false;
-    uint8_t *rec = reinterpret_cast<uint8_t *>(records.first + index);
-    const uint32_t oldKey = *reinterpret_cast<uint32_t *>(rec);
+    CellRecord &rec = reinterpret_cast<CellRecord &>(records.first[index]);
+    const CellRecord &source = *reinterpret_cast<const CellRecord *>(record);
+    const uint32_t oldKey = rec.key;
     cellWords[CellOf(oldKey)] = 0;
-    *reinterpret_cast<uint32_t *>(rec) = *reinterpret_cast<const uint32_t *>(record);
-    *reinterpret_cast<uint16_t *>(rec + 4) = *reinterpret_cast<const uint16_t *>(record + 4);
-    const uint32_t newKey = *reinterpret_cast<const uint32_t *>(record);
+    rec.key = source.key;
+    rec.value = source.value;
+    const uint32_t newKey = source.key;
     cellWords[CellOf(newKey)] = static_cast<uint16_t>(index + 1);
     return true;
 }
@@ -814,10 +816,10 @@ int32_t CAIDarkTribe::IndexOfVectorValue(uint32_t value) const
  * high dword (only the low word of the value is tested by the original). */
 void CAIDarkTribe::VisitSetRecord(int32_t index, uint32_t key, uint16_t value)
 {
-    uint8_t rec[6];
-    *reinterpret_cast<uint32_t *>(rec) = key;
-    *reinterpret_cast<uint16_t *>(rec + 4) = value;
-    SetRecord(index, rec);
+    CellRecord rec;
+    rec.key = key;
+    rec.value = value;
+    SetRecord(index, reinterpret_cast<const uint8_t *>(&rec));
 }
 
 /* true when the record at the cell word of pos has value word 1 or 2 (0x4FFC90's neighbour probes; -1 and out of range give false) */
@@ -1037,8 +1039,9 @@ uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
     const int32_t count = begin ? static_cast<int32_t>(end - begin) >> 3 : 0;
     if (t >= count)
         return 0;
-    const uint32_t *rec = reinterpret_cast<const uint32_t *>(begin + 8u * static_cast<uint32_t>(t));
-    return (static_cast<uint64_t>(rec[0]) << 32) | rec[1];
+    /* the record's two dwords, the first one in the high half */
+    const uint64_t record = records.first[t];
+    return (record << 32) | (record >> 32);
 }
 
 /* The search of slot 2 (0x4FF040). Every exit returns its result here; the caller frees the local vector. In order:
@@ -1186,20 +1189,20 @@ void CAIDarkTribe::RequestManakopterHall()
     /* the unnamed per-player tables: a limit (0x72C22C) and the timer origin (0x72C250), dwords by player */
     const int32_t *const kHallLimit = game::buildings::CBuildingLists::Instance().manakopterHallCount;
     const uint32_t *const kHallOrigin = reinterpret_cast<const uint32_t *>(game::buildings::CBuildingLists::Instance().manakopterHallTime);
-    /* the player records: a pointer table indexed by 95 * player (AIPlayerRecordSlot, 0x805F50) */
+    /* the player records: a pointer table indexed by 95 * player (AIPlayerSettings, 0x805F50) */
     const uint32_t p = *reinterpret_cast<const uint32_t *>(&player);
     if (kHallLimit[p] <= 0)
         return;
     if (game::buildings::CBuildingLists::Instance().FirstObject(static_cast<int>(p), 0x50) != 0)
         return;
 
-    const uint8_t *record = reinterpret_cast<const uint8_t *>(game::ai::CAIPlayerSlotTable::Instance().slots[p].current);
+    const CAIPlayerSettings &record = AIPlayerSettings(p);
     const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     const uint32_t delta = tick - kHallOrigin[p];
     /* the unsigned division by 14 as the original computes it: a multiply by 1/7 and a shift */
     const uint32_t hi = static_cast<uint32_t>((static_cast<uint64_t>(delta) * 0x24924925u) >> 32);
     const uint32_t due = (((delta - hi) >> 1) + hi) >> 3;
-    if (static_cast<int32_t>(due) <= *reinterpret_cast<const int32_t *>(record + 0x4C))
+    if (static_cast<int32_t>(due) <= record.darkTribeManakopterHallDelay)
         return;
 
     /* the hall site: the first manakopter hall position of the player that the site test accepts, 0 when there is none */

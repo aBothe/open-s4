@@ -33,6 +33,7 @@
 #ifndef S4R_CBUILDINGSITEROLE_HPP
 #define S4R_CBUILDINGSITEROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CBuildingSiteInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
@@ -41,6 +42,10 @@
 #include "game/roles/IBuildingRole.hpp"
 
 /* CBuildingSiteRole.cpp */
+
+namespace game::ecosector {
+class CEcoSector;
+}
 
 namespace game {
 namespace simulation {
@@ -81,29 +86,29 @@ public:
 
     /* The statistics block of slot 22 at 0x794AF0 (the event's lParam); the names are guesses from the writes. Its dword +4 is the
        site info record: game::info::CBuildingSiteInfo::Instance().field04. */
-    static uint8_t &StatType() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x8u)); } /* +8: low byte of the object's type word */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x9u)); } /* +9: the object's race */
-    static uint8_t &StatFlagB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0xBu)); } /* +0xB: set to 1 (the eye catcher's AFB is the same byte) */
-    static uint8_t &StatOwnerBit12() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0xCu)); } /* +0xC: bit 12 of the owner object's flags (the eye catcher's AFC) */
-    static uint8_t &StatEntryPos() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0xDu)); } /* +0xD: 1 when the type entry's dword +0x1EC is above zero */
-    static uint8_t &StatCellFlag() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0xEu)); } /* +0xE: the helper 0x42D460 (the site's float test) */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0xFu)); } /* +0xF: CountOf(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x10u)); } /* +0x10: CountOf(player, type, 1) */
-    static uint8_t &StatEntry1DE() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x11u)); } /* +0x11: the entry's signed byte +0x1DE, through 0x49A900 */
-    static uint8_t &StatEntry1DF() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x12u)); } /* +0x12: the entry's signed byte +0x1DF, through 0x49A960 */
-    static uint8_t &StatMat7Kind() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x14u)); } /* +0x14: 7 when the material 7 gap is not zero, else 0 */
-    static uint8_t &StatMat7Gap() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x15u)); } /* +0x15: the material 7 gap */
-    static uint8_t &StatMat32Kind() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x16u)); } /* +0x16: 0x20 when the material 0x20 gap is not zero */
-    static uint8_t &StatMat32Gap() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x17u)); } /* +0x17: the material 0x20 gap */
-    static uint8_t &StatMat14Kind() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x18u)); } /* +0x18: 0xE when the material 0xE gap is not zero */
-    static uint8_t &StatMat14Gap() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x19u)); } /* +0x19: the material 0xE gap */
-    static uint8_t &StatPile7Slot15() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x1Au)); } /* +0x1A: the pile 7's virtual slot 15 */
-    static uint8_t &StatPile7Amount() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x1Bu)); } /* +0x1B: the pile 7's amount (slot 10) */
-    static uint8_t &StatPile32Slot15() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x1Cu)); } /* +0x1C: the pile 0x20's virtual slot 15 */
-    static uint8_t &StatPile32Amount() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x1Du)); } /* +0x1D: the pile 0x20's amount (slot 10) */
-    static uint8_t &StatPile14Slot15() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x1Eu)); } /* +0x1E: the pile 0xE's virtual slot 15 */
-    static uint8_t &StatPile14Amount() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x1Fu)); } /* +0x1F: the pile 0xE's amount (slot 10) */
-    static uint8_t &StatFlag1B8() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingSiteInfo::Instance()) + 0x20u)); } /* +0x20: the site's claimMode */
+    static uint8_t &StatType() { return ::game::info::CBuildingSiteInfo::Instance().typeLow; } /* +8: low byte of the object's type word */
+    static uint8_t &StatRace() { return ::game::info::CBuildingSiteInfo::Instance().race; } /* +9: the object's race */
+    static uint8_t &StatFlagB() { return ::game::info::CBuildingSiteInfo::Instance().byte0B; } /* +0xB: set to 1 (the eye catcher's AFB is the same byte) */
+    static uint8_t &StatOwnerBit12() { return ::game::info::CBuildingSiteInfo::Instance().ownerBit12; } /* +0xC: bit 12 of the owner object's flags (the eye catcher's AFC) */
+    static uint8_t &StatEntryPos() { return ::game::info::CBuildingSiteInfo::Instance().entryPos; } /* +0xD: 1 when the type entry's dword +0x1EC is above zero */
+    static uint8_t &StatCellFlag() { return ::game::info::CBuildingSiteInfo::Instance().cellFlag; } /* +0xE: the helper 0x42D460 (the site's float test) */
+    static uint8_t &StatCount0() { return ::game::info::CBuildingSiteInfo::Instance().countNone; } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return ::game::info::CBuildingSiteInfo::Instance().countBuilt; } /* +0x10: CountOf(player, type, 1) */
+    static uint8_t &StatEntry1DE() { return ::game::info::CBuildingSiteInfo::Instance().entryInhabitant; } /* +0x11: the entry's signed byte +0x1DE, through 0x49A900 */
+    static uint8_t &StatEntry1DF() { return ::game::info::CBuildingSiteInfo::Instance().entryTool; } /* +0x12: the entry's signed byte +0x1DF, through 0x49A960 */
+    static uint8_t &StatMat7Kind() { return ::game::info::CBuildingSiteInfo::Instance().material7Kind; } /* +0x14: 7 when the material 7 gap is not zero, else 0 */
+    static uint8_t &StatMat7Gap() { return ::game::info::CBuildingSiteInfo::Instance().material7Gap; } /* +0x15: the material 7 gap */
+    static uint8_t &StatMat32Kind() { return ::game::info::CBuildingSiteInfo::Instance().material32Kind; } /* +0x16: 0x20 when the material 0x20 gap is not zero */
+    static uint8_t &StatMat32Gap() { return ::game::info::CBuildingSiteInfo::Instance().material32Gap; } /* +0x17: the material 0x20 gap */
+    static uint8_t &StatMat14Kind() { return ::game::info::CBuildingSiteInfo::Instance().material14Kind; } /* +0x18: 0xE when the material 0xE gap is not zero */
+    static uint8_t &StatMat14Gap() { return ::game::info::CBuildingSiteInfo::Instance().material14Gap; } /* +0x19: the material 0xE gap */
+    static uint8_t &StatPile7Slot15() { return ::game::info::CBuildingSiteInfo::Instance().pile7Slot15; } /* +0x1A: the pile 7's virtual slot 15 */
+    static uint8_t &StatPile7Amount() { return ::game::info::CBuildingSiteInfo::Instance().pile7Amount; } /* +0x1B: the pile 7's amount (slot 10) */
+    static uint8_t &StatPile32Slot15() { return ::game::info::CBuildingSiteInfo::Instance().pile32Slot15; } /* +0x1C: the pile 0x20's virtual slot 15 */
+    static uint8_t &StatPile32Amount() { return ::game::info::CBuildingSiteInfo::Instance().pile32Amount; } /* +0x1D: the pile 0x20's amount (slot 10) */
+    static uint8_t &StatPile14Slot15() { return ::game::info::CBuildingSiteInfo::Instance().pile14Slot15; } /* +0x1E: the pile 0xE's virtual slot 15 */
+    static uint8_t &StatPile14Amount() { return ::game::info::CBuildingSiteInfo::Instance().pile14Amount; } /* +0x1F: the pile 0xE's amount (slot 10) */
+    static uint8_t &StatFlag1B8() { return ::game::info::CBuildingSiteInfo::Instance().claimMode; } /* +0x20: the site's claimMode */
     /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. Calls the base constructor
        0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; gridSlot = -1 and nextItem = 1 */
     explicit CBuildingSiteRole(Created created);
@@ -185,7 +190,7 @@ public:
     void SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32_t delivered);
 
     /* the type table record of the object (0x68CFB0): sets tableEntry, maxBuilders, boardsNeeded, stoneNeeded and goldNeeded; returns the record */
-    const uint8_t *SelectTableEntry(game::simulation::ObjectBase *obj);
+    const ::game::buildings::BuildingFootprint *SelectTableEntry(game::simulation::ObjectBase *obj);
 
     /* 0x42C8A0 (thiscall, one argument: the material kind; ret 4): virtual slot 14. Kind 7 gives the pile id at +0x1B0, kind
        0xE the one at +0x1B4, kind 0x20 the one at +0x1B2; any other kind gives 0 */
@@ -227,7 +232,7 @@ public:
     int32_t ProgressPercent();
 
     /* the fields (the base IBuildingRole ends at 0x178; the fields of the site start at 0x17C) */
-    void     *tableEntry;      /* +0x178: the type table record (0x68CFB0, 848-byte records) chosen by slot 7 */
+    ::game::buildings::BuildingFootprint *tableEntry;      /* +0x178: the type table record (0x68CFB0, 848-byte records) chosen by slot 7 */
     int32_t   field17C;        /* +0x17C: read by the stream constructor, zeroed by the default one; printed by the dump */
     int32_t   gridSlot;         /* +0x180: the site's slot in CBuildingLists::siteGrids[player] (-1: none) */
     int32_t   maxDiggers;      /* +0x184 (guess): the size class of the site, (size + 16) / 32 + 1 at most 8, set by SetSiteSlotAndSize; the room for diggers is maxDiggers - diggersOnSite; zeroed by the default constructor; read by the stream constructor; printed by the dump */
@@ -316,7 +321,7 @@ public:
     void ClaimSectorByFlag9(int32_t sectorId);
 
     /* the sector's byte +0x14 test and increment shared by the four claims (see the .cpp); false when the claim stops here */
-    bool CountIdleSector(uint8_t *record);
+    bool CountIdleSector(::game::ecosector::CEcoSector *record);
 
     uint8_t   diggersOnSite;   /* +0x18D: the diggers on the site (0x42C3B0 decrements it for a digger; CDiggerRole::WalkStep tests it == 1). Read by the stream constructor */
     uint8_t   byte18E;         /* +0x18E: read by the stream constructor; NOT written by the default constructor (as the original) */

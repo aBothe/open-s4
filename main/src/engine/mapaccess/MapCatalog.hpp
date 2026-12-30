@@ -50,15 +50,13 @@ public:
     int ReadSetup(uint8_t *buffer, void *file, unsigned index, unsigned packedSize, int unpackedSize);
 
     Record &RecordAt(unsigned player) { return records[player]; }
-    char *SetupName(unsigned setup) { return reinterpret_cast<char *>(this) + kSetupNameBytes * setup; }
-    uint8_t &Flag2(unsigned player, unsigned setup) { return Bytes()[0x2B0 + 16 * setup + 2 * player]; }
-    uint8_t &Flag1(unsigned player, unsigned setup) { return Bytes()[0x2B1 + 16 * setup + 2 * player]; }
-
-private:
-    uint8_t *Bytes() { return reinterpret_cast<uint8_t *>(this); }
+    char *SetupName(unsigned setup) { return reinterpret_cast<char *>(setupNames) + kSetupNameBytes * setup; }
+    uint8_t &Flag2(unsigned player, unsigned setup) { return setupCells[static_cast<int>(16 * setup + 2 * player) - 2]; } /* player 1 first */
+    uint8_t &Flag1(unsigned player, unsigned setup) { return setupCells[static_cast<int>(16 * setup + 2 * player) - 1]; }
 };
 
 static_assert(sizeof(MapCatalog::Record) == 45, "MapCatalog::Record is 45 bytes");
+static_assert(offsetof(MapCatalog, setupNames) == 0, "MapCatalog::setupNames");
 static_assert(offsetof(MapCatalog, records) == 0x11D, "MapCatalog::records");
 static_assert(offsetof(MapCatalog, setupCells) == 0x2B2, "MapCatalog::setupCells");
 static_assert(offsetof(MapCatalog, recordCount) == 0x354, "MapCatalog::recordCount");

@@ -136,8 +136,7 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
                     game::CTextMsgHandler::ShowMessageAt(0x990, static_cast<int>(target->Player()),
                                                          static_cast<int>(posBits & 0xFFFFu), static_cast<int>(static_cast<int32_t>(posBits) >> 16));
                 }
-                const uint8_t *holder = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(goalEntry));
-                target->CallNotifyWithValue(holder[3], settler->Player());
+                target->CallNotifyWithValue(goalEntry->towerGoal, settler->Player());
             }
         }
     }

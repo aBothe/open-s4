@@ -8,6 +8,7 @@
 #ifndef S4R_CBIGTEMPLEROLE_HPP
 #define S4R_CBIGTEMPLEROLE_HPP
 
+#include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "io/stream/TextReader.hpp"
@@ -112,7 +113,7 @@ public:
     uint8_t Slot22(game::simulation::ObjectBase *obj, int flag);
 
     /* the fields after the building role's 0x178 bytes */
-    uint8_t  *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
+    ::game::buildings::BuildingFootprint *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
     uint8_t   orders17C;  /* +0x17C: the count of the orders placed (0 to 9); RunState places none from 10 on (name not known) */
 };
 

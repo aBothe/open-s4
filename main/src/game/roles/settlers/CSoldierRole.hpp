@@ -9,6 +9,7 @@
 #ifndef S4R_CSOLDIERROLE_HPP
 #define S4R_CSOLDIERROLE_HPP
 
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "config/ConfigVariables.hpp"
@@ -21,6 +22,10 @@
 #include "game/map/MapPosition.hpp"
 
 /* CSoldierRole.cpp */
+
+namespace game::tasks {
+class CEntityTask;
+}
 
 namespace game {
 namespace movement {
@@ -244,10 +249,9 @@ public:
                                                    CWarriorBehavior_Search reads it as "has a charge" (the name is a guess from those uses) */
     uint8_t  pad4A[0x4C - 0x4A];
     uint32_t lastRechargeTick;                  /* +0x4C: the game tick of the last recharge step of attackCharges */
-    uint32_t pendingJob;                           /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
+    ::game::tasks::CEntityTask *pendingJob;                           /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
     game::tasks::EntityTaskList queue;     /* +0x54: the soldier's task list */
-    uint8_t *GoalEntryBytes() { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(goalEntry)); }
-    uint32_t goalEntry;                         /* +0x60: the goal table entry (a pointer) read by GoalTable::Word and by the damage (byte 3) */
+        ::game::roles::SettlerTypeEntry *goalEntry;                         /* +0x60: the goal table entry (a pointer) read by GoalTable::Word and by the damage (byte 3) */
 };
 
 /* the hook entries of the soldier's slots whose code is in CShamanRole.cpp are declared in CShamanRole.hpp */

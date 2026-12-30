@@ -7,13 +7,13 @@
 #include "engine/gfxengine/GuiSurfaceSlots.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
-#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 
 namespace engine::gfxengine {
 
 GfxSurface **GuiSurfaceSlots::Of(GfxDevice *device)
 {
-    return reinterpret_cast<GfxSurface **>(device->reserved110);
+    return device->guiSurfaces;
 }
 
 GfxSurface *GuiSurfaceSlots::At(GfxDevice *device, int index)
@@ -32,7 +32,7 @@ GfxSurface *GuiSurfaceSlots::Usable(GfxDevice *device, int index)
 
 bool GuiSurfaceSlots::IsLost(GfxSurface *surface)
 {
-    return GfxSurfaceCalls::IsLost(surface) == GfxSurfaceCalls::kSurfaceLost;
+    return surface->IsLost() == GfxSurface::kSurfaceLost;
 }
 
 void GuiSurfaceSlots::TraceLevel0(const char *text)
@@ -46,7 +46,7 @@ bool GuiSurfaceSlots::RestoreLost(GfxDevice *device)
         GfxSurface *surface = Of(device)[i];
         if (surface == NULL || !IsLost(surface))
             continue;
-        const uint32_t hr = Method<NoArgFn>(surface, 0x04)(surface);
+        const uint32_t hr = surface->Restore();
         if (hr != 0) {
             /* the texts of the original (0x18C38CBC and 0x18C38C80) */
             ReportError(hr, "RestoreGuiSurface");

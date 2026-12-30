@@ -14,6 +14,7 @@
  * (0x18C39030..0x18C3903C), the camera size (CameraWidth, CameraHeight) and the full-redraw flag 0x18C3906A (the landscape
  * draw's flag is 0x18C3906B).
  */
+#include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/ViewFrame.hpp"
@@ -32,13 +33,10 @@ using namespace engine::gfxengine::landscape;
 namespace {
 
 /* thiscall, no stack arguments, HRESULT in eax: the surface wrapper's slot 2 (0x18C04EC0, calls IsLost) */
-typedef uint32_t(CC_THISCALL *SurfaceRetFn)(GfxSurface *self);
 
 /* thiscall with five stack arguments, callee cleans (ret 0x14): the surface wrapper's Blt, slot 5 (0x18C04B60) */
-typedef uint32_t(CC_THISCALL *SurfaceBltFn)(GfxSurface *self, void *dst, GfxSurface *src, void *srcRect, uint32_t flags, void *fx);
 
 /* thiscall, three stack arguments, callee cleans; the landscape surface wrapper's slot 7 (+0x1C), called at 0x18C2C67D */
-typedef uint32_t(CC_THISCALL *SurfaceCall3Fn)(GfxSurface *self, void *firstOutPointer, void *secondOutPointer, uint32_t lockFlags);
 
 /* the error the D3D path treats as "skip the landscape" (the value of the original's cmp at 0x18C2C2EA) */
 constexpr uint32_t kLandscapeSkipHr = 0x887601C2u;
@@ -74,7 +72,7 @@ bool CameraDraw::Prologue(bool &enterBody)
         if (device == NULL || device->initFlag6F5 == 0)
             return false; /* 0x18C2C699 */
         GfxSurface *landscapeSurface = device->landscapeSurface;
-        uint32_t hr = ((SurfaceRetFn)VTableOf(landscapeSurface)[8 / 4])(landscapeSurface);
+        uint32_t hr = landscapeSurface->IsLost();
         if (hr == kLandscapeSkipHr)
             return false; /* 0x18C2C699 */
     } else {
@@ -98,8 +96,7 @@ int CameraDraw::SetupView(uint32_t scrollY, ViewFrame &f)
 {
     /* 0x18C2C2FA..0x18C2C30F: the first dword of the device object is the vertex end; the viewport width, the x offset
      * and the camera width (camW) are read */
-    uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
-    VertexEnd() = *(uint32_t *)device;
+    VertexEnd() = GfxDevice::Current()->vertices;
     const int32_t W = CameraViewState::CameraView().width;     /* ebp: the viewport width (0x18C39000) */
     const int32_t viewH = CameraViewState::CameraView().height; /* ebx: the view height (0x18C39004; EnableCameraWindow stores it) */
     const int32_t camW = CameraWidth();                   /* edi: the camera width, kept for the dirty tests */
@@ -238,7 +235,7 @@ int CameraDraw::SetupView(uint32_t scrollY, ViewFrame &f)
         /* 0x18C2C5D2..0x18C2C61C: the self-blit moves the valid part of the previous frame (skipped on a full redraw) */
         if (GfxFrameState::ViewChanged() == 0) {
             GfxSurface *surface = GfxDevice::Current()->landscapeSurface;
-            uint32_t hr = ((SurfaceBltFn)VTableOf(surface)[0x14 / 4])(surface, f.dst, surface, f.src, 0, NULL);
+            uint32_t hr = surface->Blit(f.dst, surface, f.src, 0, NULL);
             if (hr != 0) {
                 ReportError(hr, "CamDeltaScrollBlitError");  /* CamDeltaScrollBlitError */
                 f.dst[0] = f.dst[1] = f.dst[2] = f.dst[3] = -1;
@@ -288,7 +285,7 @@ bool CameraDraw::Run(uint32_t scrollX, uint32_t scrollY)
      * [P+0xFC] and [P+0xF0] and the flag 1. Pushes: 1, &[P+0xF0], &[P+0xFC] (the last one is the first argument). */
     GfxSurface *surface = GfxDevice::Current()->landscapeSurface;
     uint32_t *S = draw.State().S;
-    uint32_t hr = ((SurfaceCall3Fn)VTableOf(surface)[0x1C / 4])(surface, &S[0xFC / 4], &S[0xF0 / 4], 1u);
+    uint32_t hr = surface->Lock(&S[0xFC / 4], reinterpret_cast<void **>(&S[0xF0 / 4]), 1u);
     if (hr != 0) {
         ReportError(hr, "CamLockLandscapeSurfaceForSoftwareRendering");   /* CamLockLandscapeSurfaceForSoftwareRendering */
         VerticesNeedOrigin() = 0;                                                /* 0x18C2C692 */

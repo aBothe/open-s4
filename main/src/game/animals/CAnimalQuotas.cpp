@@ -42,9 +42,16 @@ CAnimalQuotas *CAnimalQuotas::Construct()
         block->counter = 0;
     }
     random = block;
-    uint32_t *w = (uint32_t *)this;
-    for (int i = 1; i <= 10; i++)
-        w[i] = 0;
+    pad04 = 0;
+    limit1 = 0;
+    count1 = 0;
+    overflow1 = 0;
+    limit2 = 0;
+    count2 = 0;
+    overflow2 = 0;
+    limit3 = 0;
+    count3 = 0;
+    overflow3 = 0;
     return this;
 }
 
@@ -109,7 +116,7 @@ int CAnimalQuotas::CountKind15(int x, int y)
 /* 0x414330 (thiscall, two arguments): the fourth quota (+0x2C .. +0x34), not set by the initialiser */
 int CAnimalQuotas::CountKind17(int x, int y)
 {
-    return CountInTriple((int *)((char *)this + 0x2C), AddAnimalEffect(0x11, x, y));
+    return CountInTriple(&limit4, AddAnimalEffect(0x11, x, y));
 }
 
 /* the hook entries */

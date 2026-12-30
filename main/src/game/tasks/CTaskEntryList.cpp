@@ -59,14 +59,13 @@ CTaskEntryList *CTaskEntryList::Load(io::stream::TextReader &stream)
 }
 
 /* 0x41BC10 (thiscall, one stack argument: the object id; ret 4). The original loops over the count (a byte) and compares the word at
-   each 4-byte entry, from the first, with the argument; the first match gives its index, else -1. The words are read from the raw
-   bytes, as the original reads them (a count above 8 reads past the entries). */
+   each 4-byte entry, from the first, with the argument; the first match gives its index, else -1. A count above 8 reads past the
+   entries, as the original does. */
 int32_t CTaskEntryList::FindIndex(uint32_t objectId) const
 {
-    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(this);
+    const Entry *first = entries;
     for (uint32_t i = 0; i < count; ++i) {
-        const uint8_t *entry = bytes + 4u * i;
-        const uint32_t id = static_cast<uint32_t>(entry[0]) | (static_cast<uint32_t>(entry[1]) << 8);
+        const uint32_t id = first[i].ObjectId();
         if (id == objectId)
             return static_cast<int32_t>(i);
     }
