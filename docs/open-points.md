@@ -66,10 +66,10 @@ what would settle it. "Listing only" means it was compared with the disassembly 
   (win by cheats, player bar, scroll, wheel, back); the eco statistic dialog needs an economy game and was not reached.
 - The random map parameters dialog procedure (0x548070) runs; few buttons were pressed (paste, code, name edits, add-on
   buttons are listing only).
-- Dark Tribe, load menus, credits, tutorial, slideshow and victory states: not run by the latest tests. The Settle and Bonus
-  Add-On screens need a click run. MD2 ran in the German Gold+ installation up to the briefings; OK reports the missing map
-  (`Map\Campaign\mcd2_*.map` is not installed there). The MD3 main menu button shows with the GOG `game.lib`; its menus were
-  not opened.
+- `tools/test/menus.ps1` opens the Add On and Mission CD menus with their campaigns, Tutorial, the Load Game lists and
+  Single Player (credits: `screens.ps1`); all drew correctly on 2026-12-31. Its last three steps (Dark Tribe briefing)
+  have not run as a script. Slideshow and victory states: not run by the latest tests. MD2 ran in the German Gold+
+  installation up to the briefings; OK reports the missing map (`Map\Campaign\mcd2_*.map` is not installed there).
 - Ported, reviewed, never run in the same review: the placed constructors of CPlant and CShadowHerb, the load constructors
   0x439D00 and 0x43B240, the event sender 0x53D5F0, the vehicle event 0x469EA0, the save check 0x4E6750, the debug profile
   commands 0x481880 and 0x481940.
