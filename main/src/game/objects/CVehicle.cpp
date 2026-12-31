@@ -196,12 +196,13 @@ void game::simulation::CVehicle::ClearField14Bit2000()
     this->RemoveFlag(ObjectFlags::Selectable);
 }
 
-/* 0x46AA20 (see CVehicle.hpp): the list at +0x98 gets a node with the object's id and the argument.
+/* 0x46AA20 (see CVehicle.hpp): the list at +0x98 gets a node with the argument (an object id), and that object's slot 17 gets
+   (0, this vehicle's id), which tells a carrier or settler what it serves.
    The append is the rebuilt ObjectIdList::AppendIdAndNotify (0x47A0E0). */
 void game::simulation::CVehicle::AppendOwnIdNode(uint32_t arg)
 {
     game::simulation::ObjectIdList *list = &idList;
-    list->AppendIdAndNotify(arg, static_cast<uint32_t>(id));
+    list->AppendIdAndNotify(static_cast<uint32_t>(id), arg);
 }
 
 /* 0x46AA60 (see CVehicle.hpp): the list at +0x98 gets the argument through its slot-20 notification */
