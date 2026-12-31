@@ -53,7 +53,7 @@ rem GfxEngine and BB_Support are inside the standalone (editor\src\engine): its 
 for %%f in (GfxEngineImportsStandalone BBSupportImportsStandalone) do (
     %ZIG% clang %FLAGS% -c editor\standalone\%%f.cpp -o build\editor\standalone\%%f.o || goto :failed
 )
-findstr /v /c:"EditorDllMain" /c:"GfxEngineImports" /c:"BBSupportImports" build\editor\objs.rsp > build\editor\standalone.rsp
+findstr /v /c:"EditorDllMain" /c:"EditorHeap" /c:"GfxEngineImports" /c:"BBSupportImports" build\editor\objs.rsp > build\editor\standalone.rsp
 %ZIG% rc /:auto-includes none /fo build\editor\standalone.res editor\standalone\S4EditorStandalone.rc || goto :failed
 rem --image-base: the standalone's sections are not at the addresses of S4Editor.exe (0x400000..0x4AB18C), so a reference
 rem to an exe address that was not moved faults instead of reading the standalone's own code

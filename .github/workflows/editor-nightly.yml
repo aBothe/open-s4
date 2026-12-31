@@ -1,6 +1,6 @@
 # Nightly build of the map editor rebuild (S4EditorRebuild), apart from the game's nightly (nightly.yml).
-# Builds only when the editor's sources changed since the last editor nightly: editor\, common\, expat, and the one
-# game header the editor includes. Publishes a rolling pre-release named "editor-nightly".
+# Builds only when the editor's sources changed since the last editor nightly: editor\, common\ or expat.
+# Publishes a rolling pre-release named "editor-nightly".
 # It builds the standalone editor (editor\build.cmd standalone), which needs no file of the game.
 # Tests are not run here: they need the game installed.
 
@@ -47,7 +47,7 @@ jobs:
           FORCE: ${{ inputs.force }}
         run: |
           set -e
-          sources=(editor common dependencies/expat-2.11.0 main/src/game/RaceKind.hpp art/editor.ico tools/incremental.ps1
+          sources=(editor common dependencies/expat-2.11.0 art/editor.ico tools/incremental.ps1
                    tools/patch_pe.ps1 LICENSE .github/workflows/editor-nightly.yml)
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "new=false" >> "$GITHUB_OUTPUT"

@@ -4,7 +4,7 @@
  *   1. the editor's folder is the working directory, and the DLL search includes it (the original was started there, by
  *      CreateProcess with lpCurrentDirectory = the folder); the folder is that of the file named by S4REBUILD_EDITOR, else
  *      the current directory. Only the folder is taken from that file; S4Editor.exe is not loaded;
- *   2. the heap rule of EditorHeap.cpp: the imports of malloc and its family point at msvcrt.dll, the heap of the engine DLLs;
+ *   2. the heap is the UCRT's: no engine DLL shares blocks with the editor, so EditorHeap.cpp (the DLL's rule) is left out;
  *   3. the moved data (data/MovedData.hpp) is the copy from the start, with no bytes copied from an exe;
  *   4. the static initialisers (modes, then the table's bodies), then EditorWinMain, then the atexit destructors.
  *
@@ -20,7 +20,6 @@
 #include <string.h>
 #include <windows.h>
 
-#include "EditorHeap.hpp"
 #include "data/MovedData.hpp"
 #include "startup/EditorStartup.hpp"
 #include "startup/EditorStaticInitialisers.hpp"
@@ -112,16 +111,12 @@ bool RunWithSixteenBitColor(DWORD *exitCode)
     return true;
 }
 
-/* the start-up that the exe's entry and C runtime do before WinMain: the folder, then the heap rule */
-bool PrepareProcess(HINSTANCE instance)
+/* what the start-up does before WinMain: the folder */
+bool PrepareProcess()
 {
     if (!UseEditorFolder()) {
         MessageBoxA(nullptr, "GfxEngine.dll not found: start S4EditorStandalone.exe from the game's Editor folder, or name "
                              "S4Editor.exe in S4REBUILD_EDITOR", "S4EditorStandalone", MB_ICONERROR);
-        return false;
-    }
-    if (LoadLibraryA("msvcrt.dll") == nullptr || !S4E_UseEditorHeap(instance)) {
-        S4R_Log("FAILED to use the editor's heap: no start");
         return false;
     }
     return true;
@@ -134,7 +129,7 @@ extern "C" int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LP
     DWORD exitCode = 0;
     if (RunWithSixteenBitColor(&exitCode))
         return static_cast<int>(exitCode);
-    if (!PrepareProcess(instance))
+    if (!PrepareProcess())
         return 1;
     /* what loading GfxEngine.dll ran: the editor calls the engine before it makes the engine object */
     engine::gfxengine::GfxStaticInit::RunOnce();
