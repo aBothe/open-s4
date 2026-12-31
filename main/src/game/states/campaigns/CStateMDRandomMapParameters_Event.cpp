@@ -370,7 +370,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
 
     set = Settings();
     set->m_gameMode = (self->m_flag != 0) ? 2 : 1; /* 0x4DB69C: edx = (flag != 0) + 1 */
-    set->m_campaign = 1;                           /* 0x4DB6B8 */
+    set->m_campaign = 0;                           /* 0x4DB6B8 (ebx, zero) */
     uint8_t localPlayer = (uint8_t)game::CGameSettings::FindLocalPlayerIndex();   /* 0x4DB6BE: the index from 0x4F1530 */
     if (Settings()->m_localPlayerIndex == 0xFF)                 /* 0x4DB6C9 */
         Settings()->m_localPlayerIndex = localPlayer;

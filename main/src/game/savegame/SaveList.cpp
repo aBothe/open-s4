@@ -65,7 +65,8 @@ static __attribute__((noinline)) bool ReadSaveHeaderTry(SaveHeaderLocals *l, con
     case 1:
     case 2:
     case 4:
-        return h.kind == saveType && h.campaign == 0;
+        /* campaign 1: random map saves of earlier rebuild builds (SaveLoader.cpp loads them as 0) */
+        return h.kind == saveType && (h.campaign == 0 || h.campaign == 1);
     case 3:
         if (h.campaign < 5 || h.campaign > 10)
             return h.kind == saveType;

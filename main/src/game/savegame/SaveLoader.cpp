@@ -145,6 +145,9 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
 
     gs->m_gameMode = HDR_INT(s, 0x10);
     gs->m_campaign = HDR_INT(s, 0x8);
+    /* earlier rebuild builds saved random maps (kind 1 or 2) with campaign 1; the original stores 0 */
+    if (gs->m_campaign == 1 && (gs->m_gameMode == 1 || gs->m_gameMode == 2))
+        gs->m_campaign = 0;
     gs->m_mission  = HDR_INT(s, 0xC);
 
     /* the map file name: a temporary from the C string at +0x64 (empty when it cannot be grown) */
