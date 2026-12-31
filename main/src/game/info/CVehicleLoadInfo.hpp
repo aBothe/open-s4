@@ -53,10 +53,12 @@ public:
         };
         struct {
             Goods goods[20];  /* +0x08: the rows of dialog 0x29 */
-            uint8_t unnamedF8[3];
+            uint8_t hasSettlementSpace;      /* +0xF8: room to found a settlement here */
+            uint8_t isFoundationCart;        /* +0xF9 */
+            uint8_t canBecomeFoundationCart; /* +0xFA: the sector holds enough goods */
             uint8_t planFlag; /* +0xFB */
-            uint32_t planCounters; /* +0xFC: written by CCart::Slot37 (the name is a guess) */
-            uint32_t planLimitSum; /* +0x100: written by CCart::Slot37 (the name is a guess) */
+            uint32_t settlersInside; /* +0xFC: written by CCart::Slot37 (the name is a guess) */
+            uint32_t requiredSettlers; /* +0x100: written by CCart::Slot37 (the name is a guess) */
         };
     };
 };

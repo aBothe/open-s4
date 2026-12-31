@@ -65,18 +65,18 @@ public:
 
     /* 0x460DF0 (thiscall, no arguments; ret 0). Virtual slot 36 of CCart: the object step of the cart. It sets sectorMatchD5, calls
        slot 43 and, when field14 has 0x600, slot 37 with 1. The kind (kindByte) then selects the arm: 0x11 steps the walker (slot 4 with
-       the position and 0, then AdvanceWalkResult with 0) when directDamageD4 is 0, otherwise the helpers 0x461BE0 and 0x4623A0 run
-       and RegisterForLogicUpdate(0x10); 0x1B runs the helpers only when directDamageD4 is set; any other kind calls StepWalk when field14
+       the position and 0, then AdvanceWalkResult with 0) when isFoundationCart is 0, otherwise the helpers 0x461BE0 and 0x4623A0 run
+       and RegisterForLogicUpdate(0x10); 0x1B runs the helpers only when isFoundationCart is set; any other kind calls StepWalk when field14
        has 0x2000000, then NotifyBuildings when the kind leaves 6, and keeps the kind in lastKind. The arms 0x11 and 0x1B return without
        updating lastKind. */
     void Step();
 
-    /* 0x461BE0 (thiscall, no arguments; ret 0; returns bool in al): refills the garrison from the counters. While counterD2 (unsigned)
+    /* 0x461BE0 (thiscall, no arguments; ret 0; returns bool in al): refills the garrison from the counters. While pioneersWanted (unsigned)
        is above the index: 0x455CD0 (CSettlers::TakeNearestForVehicle, thiscall on 0x72C450 with the object id and 0x2F) gives a value; when it is positive,
-       counterD2 goes down and a garrison slot (word0 1, isLocked 0, objectId the value, objectType 0x2F) is inserted at the end of garrisonSlots.
-       Then, while counterD3 is above the index: the eco sector of the cell (TileRecord::EcoSector, 0 gives false) finds the nearest
+       pioneersWanted goes down and a garrison slot (word0 1, isLocked 0, objectId the value, objectType 0x2F) is inserted at the end of garrisonSlots.
+       Then, while carriersWanted is above the index: the eco sector of the cell (TileRecord::EcoSector, 0 gives false) finds the nearest
        flagged object to this position (NearestFlagged slot 1); when one is found it leaves the sector (Remove), must be a settler
-       (kind 1; otherwise false), gets event 0x18 (data0 this id) through slot 20, loses the flags 0x200 and 0x2000, counterD3 goes
+       (kind 1; otherwise false), gets event 0x18 (data0 this id) through slot 20, loses the flags 0x200 and 0x2000, carriersWanted goes
        down and a garrison slot (word0 1, isLocked 0, objectId the object id, objectType 1) is inserted. The name is a guess. The original's
        EH frame only writes its state, so it is not reproduced. Called by Step. */
     bool RefillGarrisonFromCounters();
@@ -95,13 +95,13 @@ public:
     void ClearStateFlags();
 
     /* 0x462B60 (thiscall, no arguments; ret 0). Virtual slot 43 of CCart. Calls virtual slot 44 (ClearStateFlags) first. Then, unless
-       field14 has 0x1000000, the bit 0x4000 is set; the bit 0x2000 is set instead and the function returns when directDamageD4 is set,
+       field14 has 0x1000000, the bit 0x4000 is set; the bit 0x2000 is set instead and the function returns when isFoundationCart is set,
        CountersWithinLimits holds, the bytes 0x128, 0x129 and 0x12A are all zero and the dword at +0xA8 is zero. The bit 0x400 is set
        again when field14 had it before the call. The name is a guess. */
     void UpdateStateFlags();
 
-    /* 0x4615C0 (thiscall, no arguments; returns bool). True when directDamageD4 is zero. Otherwise true when the byte counterD0
-       (+0xD0) is at least the dword at 0x731E98 and planByteD6 (+0xD6) is at least the byte at +0xD7. The name is a guess. */
+    /* 0x4615C0 (thiscall, no arguments; returns bool). True when isFoundationCart is zero. Otherwise true when the byte pioneersInside
+       (+0xD0) is at least the dword at 0x731E98 and arrivedGoodsTotal (+0xD6) is at least the byte at +0xD7. The name is a guess. */
     bool CountersWithinLimits();
 
     /* 0x461FF0 (thiscall, one argument: the object id; ret 4). Calls virtual slot 31 (ReleaseGarrisonSlot, rebuilt) with the id, then
@@ -149,32 +149,32 @@ public:
        identified yet (the name is a guess). */
     /* 0x4623A0 (thiscall, no arguments; ret 0; bool in al): serves the garrison plans at the cart's cell. Name is a guess. */
     bool ServeGarrisonPlans();
-    /* 0x462480 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 30 of 0x5C9B78): adds the amount to deliveredCount
+    /* 0x462480 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 30 of 0x5C9B78): adds the amount to announcedCount
        of the first plan whose goodsKind is the kind. The name is a guess. */
-    void CreditGarrisonPlan(uint32_t kind, uint32_t amount);
-    /* 0x462560 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 34 of 0x5C9B78): takes the amount from deliveredCount
+    void AnnounceDelivery(uint32_t kind, uint32_t amount);
+    /* 0x462560 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 34 of 0x5C9B78): takes the amount from announcedCount
        of the first plan whose goodsKind is the kind and from the byte +0xD6, then calls slot 37 with 1. The name is a guess. */
-    void TakeGarrisonPlanAmount(uint32_t kind, uint32_t amount);
+    void CancelDelivery(uint32_t kind, uint32_t amount);
     /* 0x4624E0 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 33 of 0x5C9B78): for the first plan whose
-       goodsKind is the kind, adds the amount to requestedCount (when requestedCount is not above targetCount) and to the byte +0xD6, then calls slot 37 with 1.
+       goodsKind is the kind, adds the amount to arrivedCount (when arrivedCount is not above requiredCount) and to the byte +0xD6, then calls slot 37 with 1.
        The name is a guess. */
-    void AddGarrisonPlanRequest(uint32_t kind, uint32_t amount);
+    void ReceiveGoods(uint32_t kind, uint32_t amount);
     /* 0x461F50 (thiscall, one argument: the object id; ret 4; no virtual slot): true when a garrison slot (garrisonSlots, +0xB4..)
        has the id at +8 and the value 0x2F at +0xC; false otherwise. The name is a guess. */
-    bool HasGarrisonSlotKind2F(uint32_t id);
+    bool HasPioneerSlot(uint32_t id);
     /* 0x461FA0 (thiscall, one argument: the object id; ret 4; no virtual slot): true when a garrison slot (garrisonSlots) has the
        id at +8 and the value 1 at +0xC; false otherwise. The name is a guess. */
-    bool HasGarrisonSlotKind1(uint32_t id);
+    bool HasCarrierSlot(uint32_t id);
     /* 0x4620D0 (thiscall, one argument: the object id; ret 4; no virtual slot): finds the first garrison slot (garrisonSlots) with
        the id at +8; true when its word0 is not 0 and its flag byte at +4 is 0; false otherwise, and false when no slot has the id.
        The name is a guess. */
     bool HasRemovableGarrisonSlot(uint32_t id);
     /* 0x462010 (thiscall, one argument: the object id; ret 4; no virtual slot): when HasRemovableGarrisonSlot(id) holds, counts the
-       kind 0x2F slot in counterD2 and the kind 1 slot in counterD3, removes the first garrison slot with the id, and then calls
+       kind 0x2F slot in pioneersWanted and the kind 1 slot in carriersWanted, removes the first garrison slot with the id, and then calls
        0x469D90 (a ret 4 stub, not rebuilt). Otherwise only 0x469D90 is called. The name is a guess. */
     void ReleaseGarrisonSlot(uint32_t id);
-    /* 0x461DF0 (thiscall, one argument: the object id; ret 4; no virtual slot). When directDamageD4 is set, each garrison slot
-       with the id gets isLocked = 1; counterD0 is incremented when HasGarrisonSlotKind2F(id), counterD1 when HasGarrisonSlotKind1(id).
+    /* 0x461DF0 (thiscall, one argument: the object id; ret 4; no virtual slot). When isFoundationCart is set, each garrison slot
+       with the id gets isLocked = 1; pioneersInside is incremented when HasPioneerSlot(id), carriersInside when HasCarrierSlot(id).
        The object of the id (CObjectList) runs 0x526040, its cell word is cleared and its field14 gets 0x8000; for a kind 1 slot the
        cart's sector record gets 0x49A910 (wordC, -1), and a zero sector of the cart's cell returns without the stub. field14 bit 0x200
        calls 0x4AF230 on 0x794B98. Then 0x47A140 runs on this+0x98, slot 37 with 1. After the loop, 0x469D70 (a ret 4 stub) runs.
@@ -204,9 +204,9 @@ public:
        a message (0x776 with the position, or 0x9E0 when neither cast held); otherwise RegisterForLogicUpdate(0x10). The name is a guess. */
     void Slot40();
     /* 0x460EE0 (thiscall, one argument: the flag byte; ret 4; CCart virtual slot 37). The name is a guess. It sets the globals
-       0x794388 (the result of CountersWithinLimits, then overwritten), 0x794389 (directDamageD4), 0x79438A (sectorMatchD5 with
-       0x4612D0 when directDamageD4 is zero), then 0x79438C and 0x794390 and a table of 12-byte entries at 0x794298: when
-       directDamageD4 is set, the garrison plans of this cart (one entry each, the words 1 to 3 of the plan) and 0x4626F0 for
+       0x794388 (the result of CountersWithinLimits, then overwritten), 0x794389 (isFoundationCart), 0x79438A (sectorMatchD5 with
+       0x4612D0 when isFoundationCart is zero), then 0x79438C and 0x794390 and a table of 12-byte entries at 0x794298: when
+       isFoundationCart is set, the garrison plans of this cart (one entry each, the words 1 to 3 of the plan) and 0x4626F0 for
        0x794388; otherwise the six goods slots (kind and count). It sets 0x794294 to 0x15 and posts the event 0x25C (flag low byte
        set) or 0x25A with the record at 0x794290 (CVehicleLoadInfo) as its lParam. */
     void Slot37(uint8_t flag);
@@ -216,7 +216,7 @@ public:
     /* 0x46E100 (thiscall, one argument: the object id; ret 4; CCart vtable slot 56). Connects the cart with an object of kind 2 or 4
        that it reaches (see CCart.cpp). The name is a guess. */
     void HandleObjectReached(uint32_t objectId);
-    /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and directDamageD4
+    /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and isFoundationCart
        is zero. The name is a guess. */
     bool TestKindAndNoDirectDamage();
     /* 0x4611C0 (thiscall, one argument: the event; ret 4). For the events 9 and 7 with the event's data0 equal to objectIdA, Notify
@@ -225,7 +225,7 @@ public:
     void HandleEvent(game::tasks::CEntityEvent *event);
     bool ReleaseGarrisonAndPlans();
 
-    /* 0x461180 (thiscall, no arguments; returns bool in al; ret 0). When directDamageD4 is zero it returns false. Otherwise, when
+    /* 0x461180 (thiscall, no arguments; returns bool in al; ret 0). When isFoundationCart is zero it returns false. Otherwise, when
        RingCellsReachLimit (0x4626F0) is true: ClaimRingCells (0x462830), then ReleaseGarrisonAndPlans, then ReplaceWithPile
        (0x461280) run and it returns true. Otherwise false. Called by address from CNetInputProcessor (event 0x1393, slot 10).
        The name is a guess. */
@@ -250,32 +250,32 @@ public:
     bool ReplaceWithPile();
 
     /* 0x461090 (thiscall, no arguments; returns bool in al; ret 0). Its fs:[0] frame (the handler pushed is 0x5B3D28) only holds the
-       local task event; the frame is not reproduced, and the listing has no catch. When directDamageD4 is zero it returns false.
+       local task event; the frame is not reproduced, and the listing has no catch. When isFoundationCart is zero it returns false.
        Otherwise each garrison slot with isLocked zero and a non-zero word0 gets the task of type 9 with this cart's id (data0) through the
        vtable slot 20 of its object (CObjectList, the objectId), then ReleaseGarrisonAndPlans runs and it returns true. Called by address
        from CNetInputProcessor (event 0x1395, slot 12). The name is a guess. */
     bool ReleaseDirectDamageSlots();
 
-    /* 0x461350 (thiscall, no arguments; returns bool in al; ret 0). Returns false when directDamageD4 is set or sectorMatchD5 is zero,
+    /* 0x461350 (thiscall, no arguments; returns bool in al; ret 0). Returns false when isFoundationCart is set or sectorMatchD5 is zero,
        and when the cart's cell has no eco sector. Otherwise the three sector sums (SectorChainSum with index 7, 0x20 and 0x12) are
        compared with the dwords 0x731E88, 0x731EA8 and 0x731EB8: the first sum below its value posts the message 0x9A2, 0x9A3 or 0x9A0
        (ShowMessageAt with the owner and the position) when the owner is the local player, and the function returns false. When all three
-       reach their values: counterD2 and counterD3 get the BYTES 0x731E98 and 0x731E78, planByteD6 becomes 0, directDamageD4 becomes 1,
-       the garrison slots and the plans are emptied (CopyDown), three plans are inserted (targetCount = the dword at 0x731E88 / 0x731EA8 /
-       0x731EB8, goodsKind = 7 / 0x20 / 0x12, the rest zero), limitD7 becomes the low byte of the three dwords summed, the bits 0x30000
+       reach their values: pioneersWanted and carriersWanted get the BYTES 0x731E98 and 0x731E78, arrivedGoodsTotal becomes 0, isFoundationCart becomes 1,
+       the garrison slots and the plans are emptied (CopyDown), three plans are inserted (requiredCount = the dword at 0x731E88 / 0x731EA8 /
+       0x731EB8, goodsKind = 7 / 0x20 / 0x12, the rest zero), requiredGoodsTotal becomes the low byte of the three dwords summed, the bits 0x30000
        are set in the flags, the id is removed from the selection (CInputProcessor::RemoveId, 0x4AF230), RegisterForLogicUpdate(0x10) runs,
        kindByte becomes 0x1B, and it returns true. The name is a guess. */
     bool BeginDirectDamage();
 
     /* 0x462D50 (thiscall, no arguments; ret 0): the starting garrison of a cart made with the creation id 0x406 (the constructor 0x45F860
-       calls it last). The name is a guess. It sets counterD2 and counterD3 to the low bytes of the dwords 0x731E98 and 0x731E78 and
-       directDamageD4 to 1, empties the slot and plan lists (CopyDown with first as dest and last as src), inserts three plans
-       (targetCount = the dword 0x731E88 / 0x731EA8 / 0x731EB8, goodsKind = 7 / 0x20 / 0x12, the rest zero), sets limitD7 and planByteD6
+       calls it last). The name is a guess. It sets pioneersWanted and carriersWanted to the low bytes of the dwords 0x731E98 and 0x731E78 and
+       isFoundationCart to 1, empties the slot and plan lists (CopyDown with first as dest and last as src), inserts three plans
+       (requiredCount = the dword 0x731E88 / 0x731EA8 / 0x731EB8, goodsKind = 7 / 0x20 / 0x12, the rest zero), sets requiredGoodsTotal and arrivedGoodsTotal
        to the low byte of the three dwords summed, sets the bits 0x30000 of the flags, RegisterForLogicUpdate(1), kindByte 0x1B, and
-       zeroes counterD0 to counterD3. Then, for each of the N = [0x731E98] + [0x731E78] (signed; none when N <= 0) settlers: CSettlers
+       zeroes pioneersInside to carriersWanted. Then, for each of the N = [0x731E98] + [0x731E78] (signed; none when N <= 0) settlers: CSettlers
        AddSettler(1, 1, the owner, 0x2F, 0) returns an id; the object at that id must be a settler, else the loop stops. The settler gets
        GoalTable::SendOwnGoal, its virtual slot 14, UnregisterFromLogicUpdate, and loses the bits 0x100 and 0x2000 of its flags. A slot
-       {word0 1, isLocked 1, objectId the id, objectType the object's type} is appended to the slot list and counterD0 is incremented. The unwind
+       {word0 1, isLocked 1, objectId the id, objectType the object's type} is appended to the slot list and pioneersInside is incremented. The unwind
        actions of the original are not reproduced. */
     void FillStartingGarrison();
 
@@ -352,26 +352,26 @@ public:
     static uint32_t &Global62C114() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::cart); }
     /* the int32 reads of the thresholds of BeginDirectDamage and SectorLevelsReached (0x731E88, 0x731EA8, 0x731EB8); the
        uint32 and uint8 reads of the same addresses stay raw. The names are guesses from their use. */
-    static int32_t &LevelA() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfBoards); }
-    static int32_t &LevelB() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfStones); }
-    static int32_t &LevelC() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfHammer); }
+    static int32_t &RequiredBoards() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfBoards); }
+    static int32_t &RequiredStones() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfStones); }
+    static int32_t &RequiredHammers() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfHammer); }
     /* the amount of the pile that ReplaceWithPile creates (0x731E68) */
     static int32_t &PileAmount() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfRecycledBoard); }
     /* the counter limit of CountersWithinLimits (0x731E98); the byte read of the same address stays raw */
-    static int32_t &CounterLimit() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfPioneers); }
+    static int32_t &RequiredPioneers() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfPioneers); }
     /* the dword at 0x731E78 that Slot37 adds to the counter limit (the name is a guess) */
-    static uint32_t &CounterSumBase() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfCarrier)); }
+    static uint32_t &RequiredCarriers() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfCarrier)); }
     /* the result block that Slot37 writes (0x794294..0x794390). The names are guesses from the writes; the same addresses are
        the donkey role's snapshot in CDonkeyRole.hpp, so the two meanings are not yet proven to be one. */
     /* the count at 0x794294 is CDonkeyRole::SnapshotSize() (the same dword) */
     static uint32_t &ResultSlotWord0(unsigned i) { return reinterpret_cast<uint32_t &>(::game::info::CVehicleLoadInfo::Instance().goods[i].kind); }
     static uint32_t &ResultSlotWord1(unsigned i) { return reinterpret_cast<uint32_t &>(::game::info::CVehicleLoadInfo::Instance().goods[i].current); }
     static uint32_t &ResultSlotWord2(unsigned i) { return reinterpret_cast<uint32_t &>(::game::info::CVehicleLoadInfo::Instance().goods[i].maximum); }
-    static uint8_t &ResultWithinLimits() { return ::game::info::CVehicleLoadInfo::Instance().unnamedF8[0]; }
-    static uint8_t &ResultDirectDamage() { return ::game::info::CVehicleLoadInfo::Instance().unnamedF8[1]; }
-    static uint8_t &ResultSectorLevels() { return ::game::info::CVehicleLoadInfo::Instance().unnamedF8[2]; }
-    static uint32_t &ResultCounters() { return ::game::info::CVehicleLoadInfo::Instance().planCounters; }
-    static uint32_t &ResultLimitSum() { return ::game::info::CVehicleLoadInfo::Instance().planLimitSum; }
+    static uint8_t &ResultSettlementSpace() { return ::game::info::CVehicleLoadInfo::Instance().hasSettlementSpace; }
+    static uint8_t &ResultIsFoundationCart() { return ::game::info::CVehicleLoadInfo::Instance().isFoundationCart; }
+    static uint8_t &ResultCanBecomeFoundationCart() { return ::game::info::CVehicleLoadInfo::Instance().canBecomeFoundationCart; }
+    static uint32_t &ResultSettlersInside() { return ::game::info::CVehicleLoadInfo::Instance().settlersInside; }
+    static uint32_t &ResultRequiredSettlers() { return ::game::info::CVehicleLoadInfo::Instance().requiredSettlers; }
     /* 0x4B7B10 (cdecl, one id, plain ret; static): the object of the id when it is a vehicle (CObjectList::VehicleWithField14Bit2000000,
        0x4B7AD0), cast by __RTDynamicCast from CVehicle (0x62C198) to CCart (0x62C1C8); null when there is none or the cast fails.
        The original's name is not known; the target is CCart, not CVehicle. */
@@ -433,7 +433,7 @@ public:
        counters +0xD0..+0xD3 (int), the bools +0xD4 and +0xD5, +0xD6 and +0xD7 (int), the dword at +0xDC (int), the CVehicle bytes
        +0x74..+0x77 (int), the words +0x78..+0x80 (unsigned short), the float bits of +0x84 (OutFloatBits), the flags +0x128,
        +0x129 and +0x12A (bool), the ids and value +0x12C..+0x138 and the kind +0x13C (int). Then the garrison slots (count, then
-       word0, isLocked as bool, objectId, objectType), the plans (count, then targetCount, goodsKind, requestedCount, deliveredCount as ints), 12u, 6u, the six goods
+       word0, isLocked as bool, objectId, objectType), the plans (count, then requiredCount, goodsKind, arrivedCount, announcedCount as ints), 12u, 6u, the six goods
        slots (kind, count, spare) and the bool +0x13D. The EH frame (handler 0x5B3CE8) is not reproduced: no try block, and its
        only unwind action (0x460270) is a bare ret. */
     void Dump(io::stream::TextWriter &stream);
@@ -450,14 +450,14 @@ public:
     /* the fields, by the original's offsets; the CVehicle part is inherited (size 0xA4, with heading at +0x44 and the flags word at +0x6E) */
     game::garrison::CGarrisonSlotList garrisonSlots; /* +0xB0: the slots (alloc byte, first +0xB4, last +0xB8, end +0xBC) */
     game::garrison::CGarrisonPlanList garrisonPlans; /* +0xC0: the plans (first +0xC4, last +0xC8, end +0xCC) */
-    uint8_t  counterD0;      /* +0xD0: incremented by 0x461DF0 when HasGarrisonSlotKind2F holds (a guess) */
-    uint8_t  counterD1;      /* +0xD1: incremented by 0x461DF0 when HasGarrisonSlotKind1 holds (a guess) */
-    uint8_t  counterD2;      /* +0xD2: incremented by ReleaseGarrisonSlot when HasGarrisonSlotKind2F holds (a guess) */
-    uint8_t  counterD3;      /* +0xD3: incremented by ReleaseGarrisonSlot when HasGarrisonSlotKind1 holds (a guess) */
-    uint8_t  directDamageD4; /* +0xD4: selects the damage path (a guess) */
-    uint8_t  sectorMatchD5;  /* +0xD5: set by the step from the sector comparison (a guess) */
-    uint8_t  planByteD6;     /* +0xD6: a count that the plan amounts change (CreditGarrisonPlan adds, TakeGarrisonPlanAmount subtracts); the name is a guess */
-    uint8_t  limitD7;        /* +0xD7: the limit that CountersWithinLimits compares planByteD6 with; BeginDirectDamage sets it */
+    uint8_t  pioneersInside;     /* +0xD0: pioneers that have entered the foundation cart */
+    uint8_t  carriersInside;     /* +0xD1 */
+    uint8_t  pioneersWanted;     /* +0xD2: pioneers still to be called; a released garrison slot raises it again */
+    uint8_t  carriersWanted;     /* +0xD3 */
+    uint8_t  isFoundationCart;   /* +0xD4: also selects the damage path */
+    uint8_t  sectorMatchD5;      /* +0xD5: set by the step from the sector comparison (a guess) */
+    uint8_t  arrivedGoodsTotal;  /* +0xD6: over all plans; CancelDelivery lowers it too, though a cancelled delivery never arrived */
+    uint8_t  requiredGoodsTotal; /* +0xD7 */
     uint8_t  padD8[0xDC - 0xD8];
     int32_t  valueDC;        /* +0xDC: saved and loaded (meaning not known) */
     CartGoodsSlot goods[kGoodsSlotCount]; /* +0xE0: the six goods slots (0x48 bytes, to +0x128) */
@@ -477,11 +477,11 @@ public:
 static_assert(offsetof(CCart, heading) == 0x44, "heading");
 static_assert(offsetof(CCart, garrisonSlots) == 0xB0, "garrisonSlots");
 static_assert(offsetof(CCart, garrisonPlans) == 0xC0, "garrisonPlans");
-static_assert(offsetof(CCart, counterD2) == 0xD2, "counterD2");
-static_assert(offsetof(CCart, limitD7) == 0xD7, "limitD7");
-static_assert(offsetof(CCart, counterD3) == 0xD3, "counterD3");
-static_assert(offsetof(CCart, directDamageD4) == 0xD4, "directDamageD4");
-static_assert(offsetof(CCart, planByteD6) == 0xD6, "planByteD6");
+static_assert(offsetof(CCart, pioneersWanted) == 0xD2, "pioneersWanted");
+static_assert(offsetof(CCart, requiredGoodsTotal) == 0xD7, "requiredGoodsTotal");
+static_assert(offsetof(CCart, carriersWanted) == 0xD3, "carriersWanted");
+static_assert(offsetof(CCart, isFoundationCart) == 0xD4, "isFoundationCart");
+static_assert(offsetof(CCart, arrivedGoodsTotal) == 0xD6, "arrivedGoodsTotal");
 static_assert(offsetof(CCart, valueDC) == 0xDC, "valueDC");
 static_assert(offsetof(CCart, goods) == 0xE0, "goods");
 static_assert(offsetof(CCart, flag129) == 0x129, "flag129");
@@ -501,11 +501,11 @@ void CC_THISCALL S4R_CCart_ReleaseGarrison(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_FillStartingGarrison(game::simulation::CCart *self); /* 0x462D50 (ret 0) */
 bool CC_THISCALL S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_ServeGarrisonPlans(game::simulation::CCart *self);
-void CC_THISCALL S4R_CCart_CreditGarrisonPlan(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
-void CC_THISCALL S4R_CCart_TakeGarrisonPlanAmount(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
-void CC_THISCALL S4R_CCart_AddGarrisonPlanRequest(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
-bool CC_THISCALL S4R_CCart_HasGarrisonSlotKind2F(game::simulation::CCart *self, uint32_t id);
-bool CC_THISCALL S4R_CCart_HasGarrisonSlotKind1(game::simulation::CCart *self, uint32_t id);
+void CC_THISCALL S4R_CCart_AnnounceDelivery(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
+void CC_THISCALL S4R_CCart_CancelDelivery(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
+void CC_THISCALL S4R_CCart_ReceiveGoods(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
+bool CC_THISCALL S4R_CCart_HasPioneerSlot(game::simulation::CCart *self, uint32_t id);
+bool CC_THISCALL S4R_CCart_HasCarrierSlot(game::simulation::CCart *self, uint32_t id);
 bool CC_THISCALL S4R_CCart_HasRemovableGarrisonSlot(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_ReleaseGarrisonSlot(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_LockGarrisonSlot(game::simulation::CCart *self, uint32_t id);

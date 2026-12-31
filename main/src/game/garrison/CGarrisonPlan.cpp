@@ -31,10 +31,10 @@ void game::garrison::CGarrisonPlan::CopyElement(game::garrison::CGarrisonPlan *d
 {
     if (!dest)
         return;
-    dest->targetCount = src->targetCount;
+    dest->requiredCount = src->requiredCount;
     dest->goodsKind = src->goodsKind;
-    dest->requestedCount = src->requestedCount;
-    dest->deliveredCount = src->deliveredCount;
+    dest->arrivedCount = src->arrivedCount;
+    dest->announcedCount = src->announcedCount;
     dest->lastDeliveryTick = src->lastDeliveryTick;
 }
 

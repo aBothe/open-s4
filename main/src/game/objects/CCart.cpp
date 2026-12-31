@@ -27,11 +27,11 @@
  *   gets one task of type 9 with the cart's id; when the entity's word0C is 1 it is pushed to its eco sector (slot 1, the
  *   sector table 0x7798A4) or, when the cell's sector is 0, its id is released (CMapObjectMgr::ReleaseId 0x455550). The
  *   slot list is emptied at the end (the copy 0x4632A0 of an empty range, then last = first).
- *   DepositGarrisonPlans (0x4625E0, thiscall, ret 0, returns true): each plan with requestedCount and a count places its goods
+ *   DepositGarrisonPlans (0x4625E0, thiscall, ret 0, returns true): each plan with arrivedCount and a count places its goods
  *   around the cart (CPileManager::DepositNear, 0x41B6F0, rebuilt; chunks of up to eight). The count is zeroed, the plan
  *   list is emptied, and the flag bits 0xFFFCFFFF of field14 are kept (the same mask as TakeDamage).
- *   ServeGarrisonPlans (0x4623A0, bool, called by Step) and CreditGarrisonPlan (0x462480, virtual slot 30, two arguments,
- *   adds to a plan's deliveredCount). Names are guesses.
+ *   ServeGarrisonPlans (0x4623A0, bool, called by Step) and AnnounceDelivery (0x462480, virtual slot 30, two arguments,
+ *   adds to a plan's announcedCount). Names are guesses.
  *   Step (0x460DF0, thiscall, ret 0; virtual slot 36): sets the byte +0xD5 from the cell's eco sector owner (byte +0x20
  *   >> 4), calls slot 43 and, with field14 bit 0x600, slot 37 with 1; then the kind arms (0x11, 0x1B, others) as CCart.hpp
  *   describes.
@@ -70,6 +70,8 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/GoodKind.hpp"
+#include "game/objects/SettlerKind.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/simulation/CSettlers.hpp"
@@ -130,11 +132,11 @@ namespace game::simulation {
 void CCart::TakeDamage(int amount)
 {
 #if S4R_NON_ORIGINAL_CHEATS
-    /* not in the original (the cheat "!god"): without directDamageD4 a hit does not reach SubHealth, but releases the cargo */
+    /* not in the original (the cheat "!god"): without isFoundationCart a hit does not reach SubHealth, but releases the cargo */
     if (game::cheats::ChatCheats::HasGodMode(*this))
         return;
 #endif
-    if (directDamageD4) {
+    if (isFoundationCart) {
         ObjectBase::SubHealth(amount);
         return;
     }
@@ -267,7 +269,7 @@ bool CCart::AllGoodsSlotsFull() const
     return true;
 }
 
-/* 0x461870 (thiscall, no arguments; ret 0): the predicate. Goods in any slot; then the garrison plans (requestedCount signed and positive,
+/* 0x461870 (thiscall, no arguments; ret 0): the predicate. Goods in any slot; then the garrison plans (arrivedCount signed and positive,
    the first one found ends the search); then the garrison slots (the byte at +4, the first non-zero one ends it). The returned
    byte is the value found (1 for goods or a plan). */
 uint8_t CCart::HasWork() const
@@ -280,7 +282,7 @@ uint8_t CCart::HasWork() const
     if (garrisonPlans.first != nullptr) {
         const unsigned planCount = garrisonPlans.Size();
         for (unsigned i = 0; i < planCount && found == 0; i++)
-            found = ((int32_t)garrisonPlans.first[i].requestedCount > 0) ? 1 : 0;
+            found = ((int32_t)garrisonPlans.first[i].arrivedCount > 0) ? 1 : 0;
     }
     if (garrisonSlots.first != nullptr) {
         const unsigned slotCount = garrisonSlots.Size();
@@ -292,9 +294,9 @@ uint8_t CCart::HasWork() const
 
 /* 0x462480 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 30 of 0x5C9B78). The list's first is read once
    at entry; the count (last - that first) and the element (first + index * 0x14) are re-read at each index, as the original does.
-   The first plan whose goodsKind is the kind gets the amount added to deliveredCount, and the walk ends there. Nothing when no plan matches.
+   The first plan whose goodsKind is the kind gets the amount added to announcedCount, and the walk ends there. Nothing when no plan matches.
    The name is a guess. */
-void CCart::CreditGarrisonPlan(uint32_t kind, uint32_t amount)
+void CCart::AnnounceDelivery(uint32_t kind, uint32_t amount)
 {
     game::garrison::CGarrisonPlan *entry = garrisonPlans.first;
     if (entry == nullptr)
@@ -306,16 +308,16 @@ void CCart::CreditGarrisonPlan(uint32_t kind, uint32_t amount)
             return;
         game::garrison::CGarrisonPlan *plan = &garrisonPlans.first[i];
         if (plan->goodsKind == kind) {
-            plan->deliveredCount += amount;
+            plan->announcedCount += amount;
             return;
         }
     }
 }
 
 /* 0x462560 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 34 of 0x5C9B78). The walk is that of
-   CreditGarrisonPlan. For the first plan whose goodsKind is the kind, the amount is taken from deliveredCount and from the byte +0xD6, then the
+   AnnounceDelivery. For the first plan whose goodsKind is the kind, the amount is taken from announcedCount and from the byte +0xD6, then the
    virtual slot 37 is called with 1. Nothing when no plan matches. The name is a guess. */
-void CCart::TakeGarrisonPlanAmount(uint32_t kind, uint32_t amount)
+void CCart::CancelDelivery(uint32_t kind, uint32_t amount)
 {
     game::garrison::CGarrisonPlan *entry = garrisonPlans.first;
     if (entry == nullptr)
@@ -327,8 +329,8 @@ void CCart::TakeGarrisonPlanAmount(uint32_t kind, uint32_t amount)
             return;
         game::garrison::CGarrisonPlan *plan = &garrisonPlans.first[i];
         if (plan->goodsKind == kind) {
-            plan->deliveredCount -= amount;
-            planByteD6 = static_cast<uint8_t>(planByteD6 - amount);
+            plan->announcedCount -= amount;
+            arrivedGoodsTotal = static_cast<uint8_t>(arrivedGoodsTotal - amount);
             VirtualSlot37(1u);
             return;
         }
@@ -336,10 +338,10 @@ void CCart::TakeGarrisonPlanAmount(uint32_t kind, uint32_t amount)
 }
 
 /* 0x4624E0 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 33 of 0x5C9B78). The walk is that of
-   CreditGarrisonPlan. For the first plan whose goodsKind is the kind: when requestedCount is not above targetCount (signed), the amount is added to
-   requestedCount and to the byte +0xD6; then the virtual slot 37 is called with 1, in either case. Nothing when no plan matches. The name
+   AnnounceDelivery. For the first plan whose goodsKind is the kind: when arrivedCount is not above requiredCount (signed), the amount is added to
+   arrivedCount and to the byte +0xD6; then the virtual slot 37 is called with 1, in either case. Nothing when no plan matches. The name
    is a guess. */
-void CCart::AddGarrisonPlanRequest(uint32_t kind, uint32_t amount)
+void CCart::ReceiveGoods(uint32_t kind, uint32_t amount)
 {
     game::garrison::CGarrisonPlan *entry = garrisonPlans.first;
     if (entry == nullptr)
@@ -351,9 +353,9 @@ void CCart::AddGarrisonPlanRequest(uint32_t kind, uint32_t amount)
             return;
         game::garrison::CGarrisonPlan *plan = &garrisonPlans.first[i];
         if (plan->goodsKind == kind) {
-            if (static_cast<int32_t>(plan->requestedCount) <= static_cast<int32_t>(plan->targetCount)) {
-                plan->requestedCount += amount;
-                planByteD6 = static_cast<uint8_t>(planByteD6 + amount);
+            if (static_cast<int32_t>(plan->arrivedCount) <= static_cast<int32_t>(plan->requiredCount)) {
+                plan->arrivedCount += amount;
+                arrivedGoodsTotal = static_cast<uint8_t>(arrivedGoodsTotal + amount);
             }
             VirtualSlot37(1u);
             return;
@@ -363,7 +365,7 @@ void CCart::AddGarrisonPlanRequest(uint32_t kind, uint32_t amount)
 
 /* 0x461F50 (thiscall, one argument: the object id; ret 4). Walks the garrison slots (garrisonSlots, the 0x10-byte records from
    +0xB4): true when a record has the id at +8 and the value 0x2F at +0xC. The name is a guess. */
-bool CCart::HasGarrisonSlotKind2F(uint32_t id)
+bool CCart::HasPioneerSlot(uint32_t id)
 {
     const game::garrison::CGarrisonSlot *entry = garrisonSlots.first;
     if (entry == nullptr)
@@ -374,14 +376,14 @@ bool CCart::HasGarrisonSlotKind2F(uint32_t id)
         if (i >= static_cast<uint32_t>(count))
             return false;
         const game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
-        if (slot.objectId == id && slot.objectType == 0x2F)
+        if (slot.objectId == id && slot.objectType == static_cast<uint32_t>(SettlerKind::Pioneer))
             return true;
     }
 }
 
-/* 0x461FA0 (thiscall, one argument: the object id; ret 4). The same walk as HasGarrisonSlotKind2F: true when a garrison slot
+/* 0x461FA0 (thiscall, one argument: the object id; ret 4). The same walk as HasPioneerSlot: true when a garrison slot
    has the id at +8 and the value 1 at +0xC. The name is a guess. */
-bool CCart::HasGarrisonSlotKind1(uint32_t id)
+bool CCart::HasCarrierSlot(uint32_t id)
 {
     const game::garrison::CGarrisonSlot *entry = garrisonSlots.first;
     if (entry == nullptr)
@@ -392,7 +394,7 @@ bool CCart::HasGarrisonSlotKind1(uint32_t id)
         if (i >= static_cast<uint32_t>(count))
             return false;
         const game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
-        if (slot.objectId == id && slot.objectType == 1)
+        if (slot.objectId == id && slot.objectType == static_cast<uint32_t>(SettlerKind::Carrier))
             return true;
     }
 }
@@ -416,16 +418,16 @@ bool CCart::HasRemovableGarrisonSlot(uint32_t id)
 }
 
 /* 0x462010 (thiscall, one argument: the object id; ret 4). The garrison slot release. When HasRemovableGarrisonSlot(id) holds:
-   counterD2 is incremented when HasGarrisonSlotKind2F(id), counterD3 when HasGarrisonSlotKind1(id); then the first slot with the id
+   pioneersWanted is incremented when HasPioneerSlot(id), carriersWanted when HasCarrierSlot(id); then the first slot with the id
    is removed (the slots after it move down one, and last moves back one record). Then 0x469D90 is called in both cases (a ret 4
    stub: S4R_CVehicle_NoOpSlot31). The name is a guess. */
 void CCart::ReleaseGarrisonSlot(uint32_t id)
 {
     if (HasRemovableGarrisonSlot(id)) {
-        if (HasGarrisonSlotKind2F(id))
-            counterD2++;
-        if (HasGarrisonSlotKind1(id))
-            counterD3++;
+        if (HasPioneerSlot(id))
+            pioneersWanted++;
+        if (HasCarrierSlot(id))
+            carriersWanted++;
         game::garrison::CGarrisonSlot *end = garrisonSlots.last;
         for (game::garrison::CGarrisonSlot *cur = garrisonSlots.first; cur < end; ++cur) {
             if (cur->objectId == id) {
@@ -443,22 +445,22 @@ void CCart::ReleaseGarrisonSlot(uint32_t id)
 /* 0x461DF0 (thiscall, one argument: the object id; ret 4). The garrison slot lock; see CCart.hpp. The name is a guess. */
 void CCart::LockGarrisonSlot(uint32_t id)
 {
-    if (directDamageD4 != 0) {
+    if (isFoundationCart != 0) {
         for (unsigned i = 0; garrisonSlots.first != nullptr && i < garrisonSlots.Size(); ++i) {
             game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
             if (slot.objectId == 0 || slot.objectId != id)
                 continue;
             slot.isLocked = 1;
-            if (HasGarrisonSlotKind2F(id))
-                counterD0++;
-            if (HasGarrisonSlotKind1(id))
-                counterD1++;
+            if (HasPioneerSlot(id))
+                pioneersInside++;
+            if (HasCarrierSlot(id))
+                carriersInside++;
 
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(obj)); /* 0x526040 */
             game::map::Landscape::Get().CellWords()[obj->CellIndex()] = 0;
             obj->AddFlag(ObjectFlags::Held);
-            if (HasGarrisonSlotKind1(obj->id)) {
+            if (HasCarrierSlot(obj->id)) {
                 const uint16_t sector = ::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[CellIndex()]).EcoSector();
                 if (sector == 0)
                     return; /* the original jumps past the stub here */
@@ -678,7 +680,7 @@ bool CCart::TestKindAndNoDirectDamage()
 {
     if (!TestKindAndFlag2000000())
         return false;
-    return directDamageD4 == 0;
+    return isFoundationCart == 0;
 }
 
 /* 0x4611C0 (thiscall, one argument: the event; ret 4). See CCart.hpp. The name is a guess. */
@@ -699,25 +701,25 @@ void CCart::HandleEvent(game::tasks::CEntityEvent *event)
    garrison slot records are locals here (zeroed, so the pads are clear). */
 bool CCart::RefillGarrisonFromCounters()
 {
-    if (static_cast<uint8_t>(counterD2) > 0) {
+    if (static_cast<uint8_t>(pioneersWanted) > 0) {
         int32_t index = 0;
         do {
             const int32_t value = static_cast<int32_t>(
-                CSettlers::Instance().TakeNearestForVehicle(static_cast<uint32_t>(id), 0x2Fu));
+                CSettlers::Instance().TakeNearestForVehicle(static_cast<uint32_t>(id), static_cast<uint32_t>(SettlerKind::Pioneer)));
             if (value > 0) {
-                counterD2 = static_cast<uint8_t>(counterD2 - 1);
+                pioneersWanted = static_cast<uint8_t>(pioneersWanted - 1);
                 game::garrison::CGarrisonSlot slot{};
                 slot.word0 = 1;
                 slot.isLocked = 0;
                 slot.objectId = static_cast<uint32_t>(value);
-                slot.objectType = 0x2Fu;
+                slot.objectType = static_cast<uint32_t>(SettlerKind::Pioneer);
                 garrisonSlots.InsertN(garrisonSlots.last, 1, &slot);
             }
             index++;
-        } while (index < static_cast<int32_t>(static_cast<uint8_t>(counterD2)));
+        } while (index < static_cast<int32_t>(static_cast<uint8_t>(pioneersWanted)));
     }
 
-    if (static_cast<uint8_t>(counterD3) == 0)
+    if (static_cast<uint8_t>(carriersWanted) == 0)
         return true;
     int32_t index = 0;
     do {
@@ -746,23 +748,23 @@ bool CCart::RefillGarrisonFromCounters()
             obj->CallPostEvent(&event);
             obj->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::Selectable);
 
-            counterD3 = static_cast<uint8_t>(counterD3 - 1);
+            carriersWanted = static_cast<uint8_t>(carriersWanted - 1);
             game::garrison::CGarrisonSlot slot{};
             slot.word0 = 1;
             slot.isLocked = 0;
             slot.objectId = foundId;
-            slot.objectType = 1;
+            slot.objectType = static_cast<uint32_t>(SettlerKind::Carrier);
             garrisonSlots.InsertN(garrisonSlots.last, 1, &slot);
         }
         index++;
-    } while (index < static_cast<int32_t>(static_cast<uint8_t>(counterD3)));
+    } while (index < static_cast<int32_t>(static_cast<uint8_t>(carriersWanted)));
     return true;
 }
 
 /* 0x4623A0 (thiscall, no arguments; ret 0; returns bool in al). The eco sector of the cart's cell (the tile record's sector, as in
-   Step) gives false when it is 0. Otherwise, for each plan of garrisonPlans in order, while targetCount is above deliveredCount the sector record
+   Step) gives false when it is 0. Otherwise, for each plan of garrisonPlans in order, while requiredCount is above announcedCount the sector record
    (ECO_SECTOR_TABLE) calls CEcoSector::DeliverNearest (0x49C5D0) with the object id and goodsKind, then lastDeliveryTick is set to the game tick (dword +0x20 of the object at
-   0xA32A04). The list is re-read for each plan, and the bound targetCount - deliveredCount is re-read after each call, as the original does. An
+   0xA32A04). The list is re-read for each plan, and the bound requiredCount - announcedCount is re-read after each call, as the original does. An
    empty list gives true. The name is a guess. Called by Step. */
 bool CCart::ServeGarrisonPlans()
 {
@@ -779,14 +781,14 @@ bool CCart::ServeGarrisonPlans()
         if (i >= static_cast<uint32_t>(count))
             return true;
         game::garrison::CGarrisonPlan *plan = &first[i];
-        if (static_cast<int32_t>(plan->targetCount) > static_cast<int32_t>(plan->deliveredCount)) {
+        if (static_cast<int32_t>(plan->requiredCount) > static_cast<int32_t>(plan->announcedCount)) {
             int32_t done = 0;
             do {
                 game::ecosector::CEcoSector *record = game::ecosector::CEcoSectorManager::Instance().slots[sector];
                 record->DeliverNearest(static_cast<uint32_t>(id), plan->goodsKind);
                 plan->lastDeliveryTick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
                 done++;
-            } while (done < static_cast<int32_t>(plan->targetCount) - static_cast<int32_t>(plan->deliveredCount));
+            } while (done < static_cast<int32_t>(plan->requiredCount) - static_cast<int32_t>(plan->announcedCount));
         }
     }
 }
@@ -912,7 +914,7 @@ void CCart::Step()
 
     const uint8_t kind = kindByte;
     if (kind == 0x11) {
-        if (directDamageD4 != 0) {
+        if (isFoundationCart != 0) {
             RefillGarrisonFromCounters();
             ServeGarrisonPlans();
             RegisterForLogicUpdate(0x10u);
@@ -926,7 +928,7 @@ void CCart::Step()
         return;
     }
     if (kind == 0x1B) {
-        if (directDamageD4 != 0) {
+        if (isFoundationCart != 0) {
             RefillGarrisonFromCounters();
             ServeGarrisonPlans();
             RegisterForLogicUpdate(0x10u);
@@ -992,12 +994,12 @@ void CCart::NotifyObjectReleased(uint32_t id)
 /* 0x4615C0 (thiscall, no arguments; returns bool): see CCart.hpp. */
 bool CCart::CountersWithinLimits()
 {
-    if (directDamageD4 == 0)
+    if (isFoundationCart == 0)
         return true;
-    const int32_t limit = CounterLimit();
-    if (static_cast<int32_t>(counterD0) < limit)
+    const int32_t limit = RequiredPioneers();
+    if (static_cast<int32_t>(pioneersInside) < limit)
         return false;
-    return planByteD6 >= limitD7;
+    return arrivedGoodsTotal >= requiredGoodsTotal;
 }
 
 /* 0x460A30 (thiscall, no arguments; ret 0): virtual slot 47 of CCart; see CCart.hpp. The record read for kind 7 has no null check,
@@ -1033,7 +1035,7 @@ void CCart::UpdateStateFlags()
     if (HasFlag(ObjectFlags::UnderConstruction))
         return;
     VirtualClearField14Bit2000();
-    if (directDamageD4 != 0 && CountersWithinLimits() && !anyFlag
+    if (isFoundationCart != 0 && CountersWithinLimits() && !anyFlag
         && objectIdA8 == 0) {
         this->AddFlag(ObjectFlags::Selectable);
         return;
@@ -1194,17 +1196,17 @@ static void PushOrReleaseEntity(CCart *cart, ObjectBase *entity)
 }
 
 /* 0x4625E0 (thiscall, no arguments; ret 0; returns true): see CCart.hpp. The position is taken as the original does: the low word
-   is x and the high word (arithmetic shift) is y. The plan record: targetCount the count, goodsKind the goods kind, requestedCount the flag. */
+   is x and the high word (arithmetic shift) is y. The plan record: requiredCount the count, goodsKind the goods kind, arrivedCount the flag. */
 bool CCart::DepositGarrisonPlans()
 {
     for (unsigned index = 0;; index++) {
         if (garrisonPlans.first == nullptr || index >= garrisonPlans.Size())
             break;
         game::garrison::CGarrisonPlan &plan = garrisonPlans.first[index];
-        if (plan.requestedCount != 0 && plan.targetCount != 0) {
+        if (plan.arrivedCount != 0 && plan.requiredCount != 0) {
             /* the count is read again at every pass; a callee may change the plan */
-            for (int done = 0; done < (int32_t)plan.targetCount;) {
-                int chunk = (int32_t)plan.targetCount - done;
+            for (int done = 0; done < (int32_t)plan.requiredCount;) {
+                int chunk = (int32_t)plan.requiredCount - done;
                 if (chunk > game::simulation::CPile::kCapacity)
                     chunk = game::simulation::CPile::kCapacity;
                 const game::map::MapPosition at(pos);
@@ -1213,7 +1215,7 @@ bool CCart::DepositGarrisonPlans()
                 game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)plan.goodsKind, chunk); /* 0x41B6F0 */
                 done += chunk;
             }
-            plan.targetCount = 0; /* the count is used up (also when it was not positive, as the original stores it in both cases) */
+            plan.requiredCount = 0; /* the count is used up (also when it was not positive, as the original stores it in both cases) */
         }
     }
     /* the list is emptied: the copy of an empty range, then last = first */
@@ -1256,7 +1258,7 @@ void CCart::ReleaseGarrison()
    reproduced here. The task is re-built for every slot, as the original does. The name is a guess. */
 bool CCart::ReleaseDirectDamageSlots()
 {
-    if (directDamageD4 == 0)
+    if (isFoundationCart == 0)
         return false;
     for (unsigned index = 0;; index++) {
         /* the list is read again at every step: a task may change it */
@@ -1284,7 +1286,7 @@ static int32_t SectorChainSum(uint16_t sector, uint32_t index)
 /* 0x461180 (thiscall, no arguments; returns bool in al; ret 0): see CCart.hpp. */
 bool CCart::ReleaseDirectDamage()
 {
-    if (directDamageD4 == 0)
+    if (isFoundationCart == 0)
         return false;
     if (!RingCellsReachLimit())
         return false;
@@ -1375,46 +1377,46 @@ bool CCart::ReplaceWithPile()
    (CPlayerManager::LocalPlayer). The three messages are CTextMsgHandler::ShowMessageAt (0x4F5E80, rebuilt). */
 bool CCart::BeginDirectDamage()
 {
-    if (directDamageD4 != 0 || sectorMatchD5 == 0)
+    if (isFoundationCart != 0 || sectorMatchD5 == 0)
         return false;
     const uint16_t tile = game::map::Landscape::Get().TileIds()[CellIndex()];
     const uint16_t sector = game::map::TileRecord::At(tile).EcoSector();
     if (sector == 0)
         return false;
 
-    const int32_t levelA = LevelA();
-    if (SectorChainSum(sector, 7) < levelA) {
+    const int32_t boards = RequiredBoards();
+    if (SectorChainSum(sector, 7) < boards) {
         if (static_cast<int>(Player()) == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(0x9A2, static_cast<int>(Player()), pos.X(), pos.Y());
         return false;
     }
-    const int32_t levelB = LevelB();
-    if (SectorChainSum(sector, 0x20) < levelB) {
+    const int32_t stones = RequiredStones();
+    if (SectorChainSum(sector, 0x20) < stones) {
         if (static_cast<int>(Player()) == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(0x9A3, static_cast<int>(Player()), pos.X(), pos.Y());
         return false;
     }
-    const int32_t levelC = LevelC();
-    if (SectorChainSum(sector, 0x12) < levelC) {
+    const int32_t hammers = RequiredHammers();
+    if (SectorChainSum(sector, 0x12) < hammers) {
         if (static_cast<int>(Player()) == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(0x9A0, static_cast<int>(Player()), pos.X(), pos.Y());
         return false;
     }
 
     /* all three sums reached their values: the direct damage mode starts */
-    counterD2 = static_cast<uint8_t>(CounterLimit());   /* a byte read, as the original (mov dl, byte ptr) */
-    counterD3 = static_cast<uint8_t>(CounterSumBase());
-    planByteD6 = 0;
-    directDamageD4 = 1;
+    pioneersWanted = static_cast<uint8_t>(RequiredPioneers());   /* a byte read, as the original (mov dl, byte ptr) */
+    carriersWanted = static_cast<uint8_t>(RequiredCarriers());
+    arrivedGoodsTotal = 0;
+    isFoundationCart = 1;
     garrisonSlots.CopyDown(garrisonSlots.first, garrisonSlots.last);
     garrisonPlans.CopyDown(garrisonPlans.first, garrisonPlans.last);
-    const game::garrison::CGarrisonPlan planA = {static_cast<uint32_t>(LevelA()), 7, 0, 0, 0};
+    const game::garrison::CGarrisonPlan planA = {static_cast<uint32_t>(RequiredBoards()), static_cast<uint32_t>(GoodKind::Board), 0, 0, 0};
     garrisonPlans.InsertN(garrisonPlans.last, 1, &planA);
-    const game::garrison::CGarrisonPlan planB = {static_cast<uint32_t>(LevelB()), 0x20, 0, 0, 0};
+    const game::garrison::CGarrisonPlan planB = {static_cast<uint32_t>(RequiredStones()), static_cast<uint32_t>(GoodKind::Stone), 0, 0, 0};
     garrisonPlans.InsertN(garrisonPlans.last, 1, &planB);
-    const game::garrison::CGarrisonPlan planC = {static_cast<uint32_t>(LevelC()), 0x12, 0, 0, 0};
+    const game::garrison::CGarrisonPlan planC = {static_cast<uint32_t>(RequiredHammers()), static_cast<uint32_t>(GoodKind::Hammer), 0, 0, 0};
     garrisonPlans.InsertN(garrisonPlans.last, 1, &planC);
-    limitD7 = static_cast<uint8_t>(static_cast<uint8_t>(LevelC()) + static_cast<uint8_t>(LevelB()) + static_cast<uint8_t>(LevelA()));
+    requiredGoodsTotal = static_cast<uint8_t>(static_cast<uint8_t>(RequiredHammers()) + static_cast<uint8_t>(RequiredStones()) + static_cast<uint8_t>(RequiredBoards()));
     this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     game::CInputProcessor::Instance().RemoveId(static_cast<int>(id));
     RegisterForLogicUpdate(0x10u);
@@ -1430,14 +1432,14 @@ bool CCart::SectorLevelsReached()
     if (sector == 0)
         return false;
     /* the thresholds are loaded before each call, as the original does */
-    const int32_t levelA = LevelA();
-    if (SectorChainSum(sector, 7) < levelA)
+    const int32_t boards = RequiredBoards();
+    if (SectorChainSum(sector, 7) < boards)
         return false;
-    const int32_t levelB = LevelB();
-    if (SectorChainSum(sector, 0x20) < levelB)
+    const int32_t stones = RequiredStones();
+    if (SectorChainSum(sector, 0x20) < stones)
         return false;
-    const int32_t levelC = LevelC();
-    return SectorChainSum(sector, 0x12) >= levelC;
+    const int32_t hammers = RequiredHammers();
+    return SectorChainSum(sector, 0x12) >= hammers;
 }
 
 }
@@ -1588,34 +1590,34 @@ CC_THISCALL bool S4R_CCart_ServeGarrisonPlans(game::simulation::CCart *self)
     return result;
 }
 
-CC_THISCALL void S4R_CCart_CreditGarrisonPlan(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
+CC_THISCALL void S4R_CCart_AnnounceDelivery(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
 {
-    self->CreditGarrisonPlan(kind, amount);
+    self->AnnounceDelivery(kind, amount);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CCart_TakeGarrisonPlanAmount(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
+CC_THISCALL void S4R_CCart_CancelDelivery(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
 {
-    self->TakeGarrisonPlanAmount(kind, amount);
+    self->CancelDelivery(kind, amount);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CCart_AddGarrisonPlanRequest(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
+CC_THISCALL void S4R_CCart_ReceiveGoods(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
 {
-    self->AddGarrisonPlanRequest(kind, amount);
+    self->ReceiveGoods(kind, amount);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL bool S4R_CCart_HasGarrisonSlotKind2F(game::simulation::CCart *self, uint32_t id)
+CC_THISCALL bool S4R_CCart_HasPioneerSlot(game::simulation::CCart *self, uint32_t id)
 {
-    const bool result = self->HasGarrisonSlotKind2F(id);
+    const bool result = self->HasPioneerSlot(id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-CC_THISCALL bool S4R_CCart_HasGarrisonSlotKind1(game::simulation::CCart *self, uint32_t id)
+CC_THISCALL bool S4R_CCart_HasCarrierSlot(game::simulation::CCart *self, uint32_t id)
 {
-    const bool result = self->HasGarrisonSlotKind1(id);
+    const bool result = self->HasCarrierSlot(id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -2109,33 +2111,33 @@ void game::simulation::CCart::Slot40()
 void game::simulation::CCart::Slot37(uint8_t flag)
 {
     /* the first store of CountersWithinLimits is overwritten below on both paths; the call is kept for its order */
-    ResultWithinLimits() = CountersWithinLimits() ? 1 : 0;
-    ResultDirectDamage() = directDamageD4;
+    ResultSettlementSpace() = CountersWithinLimits() ? 1 : 0;
+    ResultIsFoundationCart() = isFoundationCart;
 
-    /* 0x79438A: sectorMatchD5 and, when directDamageD4 is zero, the result of 0x4612D0 */
-    if (sectorMatchD5 != 0 && directDamageD4 == 0)
-        ResultSectorLevels() = SectorLevelsReached() ? 1 : 0;
+    /* 0x79438A: sectorMatchD5 and, when isFoundationCart is zero, the result of 0x4612D0 */
+    if (sectorMatchD5 != 0 && isFoundationCart == 0)
+        ResultCanBecomeFoundationCart() = SectorLevelsReached() ? 1 : 0;
     else
-        ResultSectorLevels() = 0;
+        ResultCanBecomeFoundationCart() = 0;
 
-    if (directDamageD4 != 0) {
+    if (isFoundationCart != 0) {
         /* the garrison plans: 0x79438C is the two counters, 0x794390 the global limit sum; the table at 0x794298 takes words 1 to 3
            of each plan (the plans are 0x14 bytes; no bound check on the table, as in the original) */
-        const int32_t limit = CounterLimit();
-        ResultCounters() = static_cast<uint32_t>(counterD1) + static_cast<uint32_t>(counterD0);
-        ResultLimitSum() = CounterSumBase() + static_cast<uint32_t>(limit);
-        ResultWithinLimits() = RingCellsReachLimit() ? 1 : 0;
+        const int32_t limit = RequiredPioneers();
+        ResultSettlersInside() = static_cast<uint32_t>(carriersInside) + static_cast<uint32_t>(pioneersInside);
+        ResultRequiredSettlers() = RequiredCarriers() + static_cast<uint32_t>(limit);
+        ResultSettlementSpace() = RingCellsReachLimit() ? 1 : 0;
         const unsigned planCount = garrisonPlans.Size();
         for (unsigned i = 0; i < planCount; ++i) {
             const game::garrison::CGarrisonPlan &plan = garrisonPlans.first[i];
             ResultSlotWord0(i) = plan.goodsKind;
-            ResultSlotWord1(i) = plan.requestedCount;
-            ResultSlotWord2(i) = plan.deliveredCount;
+            ResultSlotWord1(i) = plan.arrivedCount;
+            ResultSlotWord2(i) = plan.announcedCount;
         }
     } else {
-        ResultWithinLimits() = 0;
-        ResultCounters() = 0;
-        ResultLimitSum() = 0;
+        ResultSettlementSpace() = 0;
+        ResultSettlersInside() = 0;
+        ResultRequiredSettlers() = 0;
         /* the six goods slots: the kind and the count of each (12-byte entries at 0x794298) */
         for (unsigned i = 0; i < kGoodsSlotCount; ++i) {
             ResultSlotWord0(i) = static_cast<uint32_t>(goods[i].kind);
@@ -2198,14 +2200,14 @@ void CCart::Dump(io::stream::TextWriter &os)
 {
     CWheeler::Write(os);
     DumpUnsigned(os, 2u);
-    DumpInt(os, counterD0);
-    DumpInt(os, counterD1);
-    DumpInt(os, counterD2);
-    DumpInt(os, counterD3);
-    DumpBool(os, directDamageD4);
+    DumpInt(os, pioneersInside);
+    DumpInt(os, carriersInside);
+    DumpInt(os, pioneersWanted);
+    DumpInt(os, carriersWanted);
+    DumpBool(os, isFoundationCart);
     DumpBool(os, sectorMatchD5);
-    DumpInt(os, planByteD6);
-    DumpInt(os, limitD7);                       /* +0xD7 */
+    DumpInt(os, arrivedGoodsTotal);
+    DumpInt(os, requiredGoodsTotal);                       /* +0xD7 */
     DumpInt(os, valueDC);
     DumpInt(os, kind7CountStart);
     DumpInt(os, count75);
@@ -2236,15 +2238,15 @@ void CCart::Dump(io::stream::TextWriter &os)
         DumpInt(os, static_cast<int>(slot.objectId));
         DumpInt(os, static_cast<int>(slot.objectType));
     }
-    /* the garrison plans: the count (the byte of (last - first) / 0x14), then targetCount, goodsKind, requestedCount, deliveredCount, all ints */
+    /* the garrison plans: the count (the byte of (last - first) / 0x14), then requiredCount, goodsKind, arrivedCount, announcedCount, all ints */
     const uint8_t planCount = static_cast<uint8_t>(garrisonPlans.Size());
     DumpInt(os, planCount);
     for (unsigned i = 0; i < planCount; ++i) {
         const game::garrison::CGarrisonPlan &plan = garrisonPlans.first[i];
-        DumpInt(os, static_cast<int>(plan.targetCount));
+        DumpInt(os, static_cast<int>(plan.requiredCount));
         DumpInt(os, static_cast<int>(plan.goodsKind));
-        DumpInt(os, static_cast<int>(plan.requestedCount));
-        DumpInt(os, static_cast<int>(plan.deliveredCount));
+        DumpInt(os, static_cast<int>(plan.arrivedCount));
+        DumpInt(os, static_cast<int>(plan.announcedCount));
     }
     DumpUnsigned(os, 12u);
     DumpUnsigned(os, 6u);
@@ -2316,14 +2318,14 @@ game::simulation::CCart::CCart(io::stream::TextReader &stream) : CWheeler(stream
     };
     const auto readBool = [&](uint8_t &field) { stream >> (reinterpret_cast<bool *>(&field)); };
 
-    counterD0 = readByte();
-    counterD1 = readByte();
-    counterD2 = readByte();
-    counterD3 = readByte();
-    readBool(directDamageD4);
+    pioneersInside = readByte();
+    carriersInside = readByte();
+    pioneersWanted = readByte();
+    carriersWanted = readByte();
+    readBool(isFoundationCart);
     readBool(sectorMatchD5);
-    planByteD6 = readByte();
-    limitD7 = readByte();
+    arrivedGoodsTotal = readByte();
+    requiredGoodsTotal = readByte();
     stream >> (&valueDC);
     kind7CountStart = readByte();
     count75 = readByte();
@@ -2357,10 +2359,10 @@ game::simulation::CCart::CCart(io::stream::TextReader &stream) : CWheeler(stream
 
     for (int i = readByte(); i > 0; --i) {
         garrison::CGarrisonPlan plan{};
-        stream >> (reinterpret_cast<int *>(&plan.targetCount));
+        stream >> (reinterpret_cast<int *>(&plan.requiredCount));
         stream >> (reinterpret_cast<int *>(&plan.goodsKind));
-        stream >> (reinterpret_cast<int *>(&plan.requestedCount));
-        stream >> (reinterpret_cast<int *>(&plan.deliveredCount));
+        stream >> (reinterpret_cast<int *>(&plan.arrivedCount));
+        stream >> (reinterpret_cast<int *>(&plan.announcedCount));
         S4R_CGarrisonPlanList_InsertN(&garrisonPlans, garrisonPlans.last, 1, &plan); /* 0x4632F0 */
     }
 
@@ -2406,48 +2408,48 @@ game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation
    lookups are those of the rebuilt callees. */
 void game::simulation::CCart::FillStartingGarrison()
 {
-    /* the counter bytes take the low bytes of the two globals; the zeroing further down overwrites counterD2 and counterD3 */
-    counterD2 = static_cast<uint8_t>(CounterLimit());
-    counterD3 = static_cast<uint8_t>(CounterSumBase());
-    directDamageD4 = 1;
+    /* the counter bytes take the low bytes of the two globals; the zeroing further down overwrites pioneersWanted and carriersWanted */
+    pioneersWanted = static_cast<uint8_t>(RequiredPioneers());
+    carriersWanted = static_cast<uint8_t>(RequiredCarriers());
+    isFoundationCart = 1;
 
     /* both lists are emptied: CopyDown with first as the destination and last as the source (the list is then empty) */
     garrisonSlots.CopyDown(garrisonSlots.first, garrisonSlots.last);
     garrisonPlans.CopyDown(garrisonPlans.first, garrisonPlans.last);
 
-    /* three plans, appended at the end: targetCount = the level, goodsKind = the kind, requestedCount and deliveredCount = the level again, lastDeliveryTick = 0 (the
+    /* three plans, appended at the end: requiredCount = the level, goodsKind = the kind, arrivedCount and announcedCount = the level again, lastDeliveryTick = 0 (the
        listing writes the level to +0, +8 and +0xC of the 20-byte record) */
-    const uint32_t levelA = static_cast<uint32_t>(LevelA());
-    const uint32_t levelB = static_cast<uint32_t>(LevelB());
-    const uint32_t levelC = static_cast<uint32_t>(LevelC());
+    const uint32_t boards = static_cast<uint32_t>(RequiredBoards());
+    const uint32_t stones = static_cast<uint32_t>(RequiredStones());
+    const uint32_t hammers = static_cast<uint32_t>(RequiredHammers());
     const auto insertPlan = [this](uint32_t level, uint32_t kind) {
         const game::garrison::CGarrisonPlan plan{level, kind, level, level, 0};
         garrisonPlans.InsertN(garrisonPlans.last, 1, &plan);
     };
-    insertPlan(levelA, 7);
-    insertPlan(levelB, 0x20);
-    insertPlan(levelC, 0x12);
+    insertPlan(boards, static_cast<uint32_t>(GoodKind::Board));
+    insertPlan(stones, static_cast<uint32_t>(GoodKind::Stone));
+    insertPlan(hammers, static_cast<uint32_t>(GoodKind::Hammer));
 
     /* the limit and the plan count are the low byte of the three levels summed (8-bit adds in the original) */
-    const uint8_t levelSum = static_cast<uint8_t>(static_cast<uint8_t>(levelA) + static_cast<uint8_t>(levelB) +
-                                                  static_cast<uint8_t>(levelC));
-    limitD7 = levelSum;
-    planByteD6 = levelSum;
+    const uint8_t levelSum = static_cast<uint8_t>(static_cast<uint8_t>(boards) + static_cast<uint8_t>(stones) +
+                                                  static_cast<uint8_t>(hammers));
+    requiredGoodsTotal = levelSum;
+    arrivedGoodsTotal = levelSum;
 
     AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17); /* the bits 0x30000 of the flags */
     RegisterForLogicUpdate(1);
     kindByte = 0x1B;
 
-    counterD0 = 0;
-    counterD1 = 0;
-    counterD2 = 0;
-    counterD3 = 0;
+    pioneersInside = 0;
+    carriersInside = 0;
+    pioneersWanted = 0;
+    carriersWanted = 0;
 
     /* one settler per unit of the sum of the two counters (signed; none when the sum is not positive) */
-    const int32_t settlerTotal = static_cast<int32_t>(CounterLimit()) + static_cast<int32_t>(CounterSumBase());
+    const int32_t settlerTotal = static_cast<int32_t>(RequiredPioneers()) + static_cast<int32_t>(RequiredCarriers());
     for (int32_t i = 0; i < settlerTotal; ++i) {
         const uint32_t owner = playerAndRace >> 4;
-        const uint32_t id = game::simulation::CSettlers::Instance().AddSettler(1, 1, owner, 0x2F, 0);
+        const uint32_t id = game::simulation::CSettlers::Instance().AddSettler(1, 1, owner, static_cast<uint32_t>(SettlerKind::Pioneer), 0);
         ObjectBase *const settler = game::simulation::CObjectList::Instance()[id];
         if (settler == nullptr || settler->kind != ObjectKind::Settler)
             break;
@@ -2463,7 +2465,7 @@ void game::simulation::CCart::FillStartingGarrison()
         slot.objectId = id;
         slot.objectType = settler->type;
         garrisonSlots.InsertN(garrisonSlots.last, 1, &slot);
-        ++counterD0;
+        ++pioneersInside;
     }
 }
 
@@ -2484,15 +2486,15 @@ void CCart::ApplyDamage(int amount) { TakeDamage(amount); }
 void CCart::EntitySlot16(int id) { ReleaseGarrisonSlotAndNotify(static_cast<uint32_t>(id)); }
 void CCart::ReactToEvent(game::tasks::CEntityEvent *event) { HandleEvent(event); }
 bool CCart::VirtualTestKind() { return TestKindAndNoDirectDamage(); }
-void CCart::VirtualSlot30(uint32_t first, uint32_t second) { CreditGarrisonPlan(first, second); }
+void CCart::VirtualSlot30(uint32_t first, uint32_t second) { AnnounceDelivery(first, second); }
 void CCart::VirtualSlot31(uint32_t argument) { ReleaseGarrisonSlot(argument); }
 uint32_t CCart::VirtualSlot32(uint32_t argument)
 {
     LockGarrisonSlot(argument);
     return 0;
 }
-void CCart::VirtualSlot33(uint32_t first, uint32_t second) { AddGarrisonPlanRequest(first, second); }
-void CCart::VirtualSlot34(uint32_t first, uint32_t second) { TakeGarrisonPlanAmount(first, second); }
+void CCart::VirtualSlot33(uint32_t first, uint32_t second) { ReceiveGoods(first, second); }
+void CCart::VirtualSlot34(uint32_t first, uint32_t second) { CancelDelivery(first, second); }
 uint32_t CCart::VirtualSlot35(uint32_t first, uint32_t second) { return SearchFreeCell(first, second); }
 void CCart::VirtualStepWalk() { Step(); }
 void CCart::VirtualSlot37(uint32_t argument) { Slot37(static_cast<uint8_t>(argument)); }

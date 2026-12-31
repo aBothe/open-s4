@@ -116,16 +116,16 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
         gui->SetControlVisibility(kDialog29, 0x6B5, PlanFlag() != 0);
         if (mode == 0x15) {
             gui->SetControlVisibility(kDialog29, 0x6D6, true);
-            if (::game::simulation::CCart::ResultSectorLevels() == 0)
+            if (::game::simulation::CCart::ResultCanBecomeFoundationCart() == 0)
                 gui->SetImages(kDialog29, 0x6D6, 0x112, 0x113);
             else
                 gui->SetImages(kDialog29, 0x6D6, 0x110, 0x111);
         } else {
-            gui->SetControlVisibility(kDialog29, 0x6D6, ::game::simulation::CCart::ResultSectorLevels() != 0);
+            gui->SetControlVisibility(kDialog29, 0x6D6, ::game::simulation::CCart::ResultCanBecomeFoundationCart() != 0);
         }
-        gui->SetControlVisibility(kDialog29, 0x6D7, ::game::simulation::CCart::ResultWithinLimits() != 0);
+        gui->SetControlVisibility(kDialog29, 0x6D7, ::game::simulation::CCart::ResultSettlementSpace() != 0);
         gui->SetImages(kDialog29, 0x6B4, ImageTableC(LocalPlayerKind()), 0);
-        gui->SetText(kDialog29, 0x6B2, Texts()->GetText(::game::simulation::CCart::ResultDirectDamage() == 0 ? 0x8B6 : 0x373));
+        gui->SetText(kDialog29, 0x6B2, Texts()->GetText(::game::simulation::CCart::ResultIsFoundationCart() == 0 ? 0x8B6 : 0x373));
         gui->SetControlVisibility(kDialog29, 0x6D8, true);
     }
 
@@ -136,7 +136,7 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
         const int32_t imageControl = ImageControl(i);
         if (kind > 0) {
             char buf[32];
-            if (::game::simulation::CCart::ResultDirectDamage() != 0)
+            if (::game::simulation::CCart::ResultIsFoundationCart() != 0)
                 engine::winapi::user32::wsprintfA(buf, "%u/%u", static_cast<uint32_t>(GoodsCurrent(i)), static_cast<uint32_t>(GoodsMaximum(i)));
             else
                 engine::winapi::user32::wsprintfA(buf, "%u", static_cast<uint32_t>(GoodsCurrent(i)));
@@ -153,10 +153,10 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
 
     /* the counter line: "%u/%u" with the limit sum when the direct-damage flag is set, otherwise "%u" */
     char counter[32];
-    if (::game::simulation::CCart::ResultDirectDamage() != 0)
-        engine::winapi::user32::wsprintfA(counter, "%u/%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultCounters())), static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultLimitSum())));
+    if (::game::simulation::CCart::ResultIsFoundationCart() != 0)
+        engine::winapi::user32::wsprintfA(counter, "%u/%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultSettlersInside())), static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultRequiredSettlers())));
     else
-        engine::winapi::user32::wsprintfA(counter, "%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultCounters())));
+        engine::winapi::user32::wsprintfA(counter, "%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultSettlersInside())));
     gui->SetText(kDialog29, 0x6C5, counter);
 
     const int32_t endMode = static_cast<int32_t>(::game::roles::settlers::CDonkeyRole::SnapshotSize());

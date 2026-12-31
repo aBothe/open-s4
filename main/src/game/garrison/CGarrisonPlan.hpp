@@ -9,10 +9,10 @@
 namespace game::garrison {
 
 struct CGarrisonPlan {
-    uint32_t targetCount;      /* +0x00: the count the plan aims for (DepositGarrisonPlans places it, ServeGarrisonPlans delivers up to it) */
-    uint32_t goodsKind;        /* +0x04: the goods kind (DepositNear, DeliverNearest and the plan lookups by kind) */
-    uint32_t requestedCount;   /* +0x08: added by AddGarrisonPlanRequest; a plan with it set has work */
-    uint32_t deliveredCount;   /* +0x0C: credited by CreditGarrisonPlan, taken back by TakeGarrisonPlanAmount */
+    uint32_t requiredCount;    /* +0x00: the goods needed */
+    uint32_t goodsKind;        /* +0x04: a GoodKind */
+    uint32_t arrivedCount;     /* +0x08: the goods brought to the cart; a plan with it set has work */
+    uint32_t announcedCount;   /* +0x0C: the goods carriers were sent for, arrived or still on the way */
     uint32_t lastDeliveryTick; /* +0x10: the game tick of the last delivery (ServeGarrisonPlans) */
 
     /* 0x463630 (cdecl, two arguments: the destination, the source; ret 0): the element copy of the plan list; copies all

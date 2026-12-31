@@ -433,7 +433,7 @@ void game::simulation::CTransportShip::SendCargoEvent(bool alt)
 {
     game::info::CVehicleLoadInfo &info = game::info::CVehicleLoadInfo::Instance();
     /* 0x794389: the byte at record +0xF9, cleared first (its name is not known) */
-    info.unnamedF8[1] = 0;
+    info.isFoundationCart = 0;
     info.firstDword = 0x16;
     for (uint32_t k = 0; k < 8; ++k)
     {

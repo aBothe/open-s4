@@ -7,6 +7,7 @@
    (+0x67) is copied to lastKind, the bits 0x30000 are cleared, UpdateStateFlags runs, and for the creation id 0x406 the starting
    garrison is filled (0x462D50). The unwind of the original is not reproduced: the base and the lists have no action of their own
    here, as in ConstructForLoad. */
+#include "game/objects/VehicleKind.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/map/Landscape.hpp"
@@ -24,7 +25,7 @@ namespace {
 
 /* the creation id that gets the starting garrison; its base kind is 5 (the original's `mov eax, 5` when the id is 0x406) */
 constexpr uint32_t kStartingGarrisonId = 0x406;
-constexpr uint32_t kStartingGarrisonBaseKind = 5;
+constexpr uint32_t kStartingGarrisonBaseKind = static_cast<uint32_t>(VehicleKind::Cart);
 
 }
 
@@ -37,13 +38,13 @@ CCart::CCart(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type,
     garrisonSlots.Construct(&allocByte);
     garrisonPlans.Construct(&allocByte);
 
-    counterD0 = 0;
-    counterD1 = 0;
-    counterD2 = 0;
-    counterD3 = 0;
-    directDamageD4 = 0;
-    planByteD6 = 0;
-    limitD7 = 0;
+    pioneersInside = 0;
+    carriersInside = 0;
+    pioneersWanted = 0;
+    carriersWanted = 0;
+    isFoundationCart = 0;
+    arrivedGoodsTotal = 0;
+    requiredGoodsTotal = 0;
     valueDC = 0;
     flag129 = 0;
     field12C = -1;
