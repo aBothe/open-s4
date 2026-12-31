@@ -22,13 +22,18 @@ if not exist build\editor\obj mkdir build\editor\obj
 
 set FLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec -Wno-unnecessary-virtual-specifier -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I common -I main\src -I editor\src -I build\editor -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 
+rem expat, a C library (dependencies\expat-2.11.0)
+set EXPATFLAGS=--target=i686-pc-windows-msvc -O2 -g0 -ffunction-sections -fdata-sections -w -DXML_STATIC -fno-ms-compatibility -fms-extensions -D_X86_ -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
+
 rem every .cpp under editor\src goes into the DLL; common\ becomes a static library, of which the linker takes what is used.
 rem Only what changed is compiled.
 powershell -NoProfile -ExecutionPolicy Bypass -File editor\tools\compile.ps1 -Zig "%ZIG%" || goto :failed
 del /q build\editor\common.lib 2>nul
 %ZIG% ar rcs build\editor\common.lib @build\editor\common.rsp || goto :failed
+del /q build\editor\expat.lib 2>nul
+%ZIG% ar rcs build\editor\expat.lib @build\editor\expat.rsp || goto :failed
 
-%ZIG% c++ -target x86-windows.win7-gnu -shared -s -Wl,--gc-sections -o build\editor\S4EditorRebuild.dll @build\editor\objs.rsp build\editor\common.lib -luser32 -lkernel32 -lgdi32 || goto :failed
+%ZIG% c++ -target x86-windows.win7-gnu -shared -s -Wl,--gc-sections -o build\editor\S4EditorRebuild.dll @build\editor\objs.rsp build\editor\common.lib build\editor\expat.lib -luser32 -lkernel32 -lgdi32 || goto :failed
 %ZIG% rc /:auto-includes none /fo build\editor\launcher.res editor\launcher\launcher.rc || goto :failed
 %ZIG% c++ -target x86-windows.win7-gnu -O2 -g0 -s -Wl,--subsystem,windows --target=x86-windows.win7-gnu -o build\editor\S4EditorRebuild.exe editor\launcher\launcher.cpp build\editor\launcher.res -luser32 -lkernel32 || goto :failed
 echo Built build\editor\S4EditorRebuild.exe
