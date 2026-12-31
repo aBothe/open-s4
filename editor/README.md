@@ -27,3 +27,10 @@ replaces the rebuilt functions by a jump at their entry. The goal is an editor o
 | 0x401000 - 0x42D650 | the editor, its `CGfxManager`; partly hooked, by area (`src\<area>`, `hooks\<area>.txt`) |
 | 0x42D650 - 0x432700 | `game.lib` / `gfx.lib`: files, archive, packed format, cipher; hooked (files.txt, cipher.txt, packed_format.txt) |
 | 0x432700 - 0x445000 | XML wrapper and old expat (replaced by `src\xml` on expat 2.11.0) and runtime glue |
+
+## Common control styles
+The rebuild activates version 6 of the common controls (`editor\resources\common_controls.manifest`,
+`src\VisualStyles.cpp`), which the original does not do. It stays off while `dxwrapper.ini` next to `S4Editor.exe` has
+`DDrawCompat = 1` (as shipped): that hook calls a window's old procedure directly and crashes on version 6 controls.
+With `DDrawCompat = 0` the styles are on. Also in the original editor, the view rectangle of the minimap is not visible
+with `DDrawCompat = 1`, and with 0 it shows but flickers, and the idle editor uses several times as much processor time.

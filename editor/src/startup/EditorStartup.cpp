@@ -13,6 +13,7 @@
 #include <winver.h>
 
 #include "Original.hpp"
+#include "VisualStyles.hpp"
 #include "WindowMessage.hpp"
 #include "application/EditorApplicationFunctions.hpp"
 #include "editing/EditingRegistryRecord.hpp"
@@ -183,6 +184,8 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
 {
     (void)instance;
     (void)showCommand;
+
+    EnableVisualStyles();                     /* not in the original: common controls 6 */
 
     char pathBuffer[0x20A];                   /* 0x144: the module file name, then the DLL name, then the version file name */
     char windowTitle[0xF8];                   /* 0x4C: the title of the main window */
