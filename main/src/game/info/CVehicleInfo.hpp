@@ -4,8 +4,7 @@
    the CRT's static initializer calls it through the thunk 0x004A9010. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
    Readers (Ghidra XrefsAll, the object address): 9 data references (CInputProcessor::SendEvent260AndRegister, CInputProcessor::DispatchSelectedKind, 0x554920, 0x555CA0, 0x557C60, 0x559150, 0x55A4B0); the constructor store at 0x004A902A.
    The original's other data is not decoded; the object is a fixed-address global, read through Instance(). */
-#ifndef S4R_CVEHICLEINFO_HPP
-#define S4R_CVEHICLEINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -49,6 +48,3 @@ static_assert(offsetof(CVehicleInfo, firstDword) == 0x04, "CVehicleInfo: +0x04")
 static_assert(offsetof(CVehicleInfo, rows) == 0x08, "CVehicleInfo: rows");
 
 } /* namespace game::info */
-
-
-#endif

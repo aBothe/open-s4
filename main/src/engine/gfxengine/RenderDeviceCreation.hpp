@@ -1,8 +1,7 @@
 /*
  * RenderDeviceCreation.hpp - 0x18C0F350, the creation of the device object during InitEngine.
  */
-#ifndef S4R_ENGINE_GFXENGINE_RENDERDEVICECREATION_HPP
-#define S4R_ENGINE_GFXENGINE_RENDERDEVICECREATION_HPP
+#pragma once
 
 namespace engine::gfxengine {
 
@@ -13,5 +12,3 @@ public:
 };
 
 } // namespace engine::gfxengine
-
-#endif

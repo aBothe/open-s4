@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateCampaign3X3.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATECAMPAIGN3X3_HPP
-#define S4R_CSTATECAMPAIGN3X3_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -39,5 +38,3 @@ void CC_THISCALL S4R_CStateCampaign3X3_dtor(::game::states::campaigns::CStateCam
 bool CC_THISCALL S4R_CStateCampaign3X3_Run(::game::states::campaigns::CStateCampaign3X3 *self);
 bool CC_THISCALL S4R_CStateCampaign3X3_HandleEvent(::game::states::campaigns::CStateCampaign3X3 *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateCampaign3X3_Open(::game::states::campaigns::CStateCampaign3X3 *self);
-
-#endif

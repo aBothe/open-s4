@@ -2,8 +2,7 @@
    end are at +0x04, +0x08 and +0x0C; +0x00 is not known. Insert (0x4FCD20) is the MSVC6 vector::insert(pos, count, value)
    for this element. Its callers are CEcoManager slots 45 and 46 (not rebuilt yet), so the owner and the name are provisional.
    Namespace game::ecosector. */
-#ifndef S4R_CECOTRIPLELIST_HPP
-#define S4R_CECOTRIPLELIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ecosector/CEcoTriple.hpp"
@@ -31,5 +30,3 @@ static_assert(offsetof(CEcoTripleList, storageEnd) == 0x0C, "CEcoTripleList::sto
 
 void CC_THISCALL S4R_CEcoTripleList_Insert(game::ecosector::CEcoTripleList *self, game::ecosector::CEcoTriple *pos, uint32_t count, const game::ecosector::CEcoTriple *value);
 void CC_THISCALL S4R_CEcoTripleList_Insert4FD060(game::ecosector::CEcoTripleList *self, game::ecosector::CEcoTriple *pos, uint32_t count, const game::ecosector::CEcoTriple *value); /* 0x4FD060 (ret 0xC): the same insert as 0x4FCD20 */
-
-#endif

@@ -3,8 +3,7 @@
  * Evidence: GfxDevice_InitCommon.cpp creates the clipper with IDirectDraw7::CreateClipper and calls SetHWnd(0, hwnd)
  * through slot 0x20 on GfxDevice::primaryClipper.
  */
-#ifndef S4R_ENGINE_DIRECTX_IDIRECTDRAWCLIPPER_HPP
-#define S4R_ENGINE_DIRECTX_IDIRECTDRAWCLIPPER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include <stddef.h>
@@ -24,5 +23,3 @@ struct IDirectDrawClipper {
 static_assert(offsetof(IDirectDrawClipper, vtable) == 0, "the vtable pointer is the first field of a COM object");
 
 } // namespace engine::directx
-
-#endif

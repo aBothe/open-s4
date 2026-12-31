@@ -1,6 +1,5 @@
 /* game/objects/CartGoodsSlot.hpp - CartGoodsSlot */
-#ifndef S4R_GAME_OBJECTS_CARTGOODSSLOT_HPP
-#define S4R_GAME_OBJECTS_CARTGOODSSLOT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ struct CartGoodsSlot {
 static_assert(sizeof(CartGoodsSlot) == 0xC, "a cart goods slot is 0xC bytes");
 
 } /* namespace game::simulation */
-
-#endif

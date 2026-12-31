@@ -1,8 +1,7 @@
 /* game/ecosector/EcoVector.hpp - EcoVector: the vector header of an eco sector's record lists (begin, end and storage end; the
    tag byte at +0 is the kind of the list, the record size is set by its user). The layout is the one the sector's constructor
    and destructor use (CEcoSector_Ctor.cpp, CEcoSector_Dtor.cpp). */
-#ifndef S4R_GAME_ECOSECTOR_ECOVECTOR_HPP
-#define S4R_GAME_ECOSECTOR_ECOVECTOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_deque.h"
@@ -171,5 +170,3 @@ void CC_STDCALL S4R_EcoVector_FillRange(uint32_t dst, uint32_t count, uint32_t v
 void CC_THISCALL S4R_EcoVector_ResizeQueues(game::ecosector::EcoVector *self, uint32_t newCount,
                                             const msvc6::DequeRecord<uint16_t> *value); /* 0x49DE90 (ret 8) */
 uint32_t CC_THISCALL S4R_EcoVector_InsertByte(game::ecosector::EcoVector *self, uint32_t pos, const uint8_t *value); /* 0x49E2F0 (ret 8) */
-
-#endif

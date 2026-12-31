@@ -2,8 +2,7 @@
  * ObjectDrawGlobals.hpp - the GfxEngine.dll globals the software object draws read (the addresses are in the comments).
  * The names are GUESSES from their use in the draws.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWGLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWGLOBALS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
@@ -65,5 +64,3 @@ struct ObjectDrawGlobals {
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

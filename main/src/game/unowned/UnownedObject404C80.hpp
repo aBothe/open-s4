@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject404C80.hpp - the object of 0x404C80: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT404C80_HPP
-#define S4R_UNOWNEDOBJECT404C80_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -13,5 +12,3 @@ struct UnownedObject404C80 {
 static_assert(offsetof(UnownedObject404C80, field58) == 0x58, "field58");
 
 }
-
-#endif

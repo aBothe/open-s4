@@ -7,8 +7,7 @@
    AStarTiling.cpp). The callbacks are the function pointers the mode code stores at 0x81FE08, 0x81FE18 and 0x81FE24.
    The heap of the frame uses the same code as the game's heap helpers (util::MinHeap::SiftUp and SiftDown, 0x51A010 and
    0x51A060 are the same instructions as 0x51A0D0 and 0x51A120). */
-#ifndef S4R_ASTARTILING_HPP
-#define S4R_ASTARTILING_HPP
+#pragma once
 
 #include "game/astar/PathSearchState.hpp"
 #include "msvc6.h"
@@ -72,5 +71,3 @@ int CC_FASTCALL S4R_AStarTiling_DistanceQuarter(unsigned a, unsigned b);
 int CC_FASTCALL S4R_AStarTiling_ZeroCost(unsigned a, unsigned b);
 int CC_FASTCALL S4R_AStarTiling_KindCost(unsigned kind, unsigned tile);
 int CC_FASTCALL S4R_AStarTiling_DirectionCost(unsigned dir, unsigned tile);
-
-#endif

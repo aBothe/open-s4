@@ -1,8 +1,7 @@
 /*
  * Globals.hpp - GfxEngine globals shared by the landscape draw files, named from their use.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_GLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_GLOBALS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/landscape/TextureTables.hpp"
@@ -77,5 +76,3 @@ inline uint32_t &ColourDiffuse(uint32_t offset) { return GAME_VAR(uint32_t, (GFX
 inline uint32_t &ColourSpecular(uint32_t offset) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeColours) + 0x1848) + offset); }
 
 } // namespace engine::gfxengine::landscape
-
-#endif

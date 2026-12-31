@@ -1,6 +1,5 @@
 /* game/CScriptManager.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSCRIPTMANAGER_HPP
-#define S4R_CSCRIPTMANAGER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/script/CGameScriptManager.hpp"
@@ -42,5 +41,3 @@ game::script::CScriptManager *CC_THISCALL S4R_CScriptManager_DeletingDtor(game::
 void CC_THISCALL S4R_CScriptManager_dtor(game::script::CScriptManager *self);
 int  CC_THISCALL S4R_CScriptManager_FindRef(game::script::CScriptManager *self, int value);
 void CC_THISCALL S4R_CScriptManager_Register(game::script::CScriptManager *self);
-
-#endif

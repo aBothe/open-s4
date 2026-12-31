@@ -2,8 +2,7 @@
  * GfxViewSize.hpp - the triangle size of a view as its two setters store it (width and height). One block for the main
  * view (SetTriangleSize), one for the camera view (SetCameraTriangleSize).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXVIEWSIZE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXVIEWSIZE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -20,5 +19,3 @@ struct GfxViewSize {
 static_assert(sizeof(GfxViewSize) == 0x8, "GfxViewSize");
 
 } /* namespace engine::gfxengine */
-
-#endif

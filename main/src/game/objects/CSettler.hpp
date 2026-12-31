@@ -3,8 +3,7 @@
    it through its virtual slot 2. The walker of the settler is the MovingEntity's walker (+0x54), whose owner flag is the
    byte at +0x50. The creation constructor 0x453180 (with a trace and an SEH frame) stays original; the debug dump (slot 1,
    Write, 0x4538D0) is rebuilt, and so is the draw record (slot 5, FillDrawRecord, 0x4540A0). */
-#ifndef S4R_CSETTLER_HPP
-#define S4R_CSETTLER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -253,5 +252,3 @@ void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, u
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);
 uintptr_t *CC_THISCALL S4R_CSettler_FillDrawRecord(game::simulation::CSettler *self); /* 0x4540A0 (slot 5) */
 uint32_t CC_THISCALL S4R_CSettler_StoreTargetImage(game::simulation::CSettler *self, game::simulation::DrawRecord::TargetImage *out); /* 0x4544B0 (ret 4) */
-
-#endif

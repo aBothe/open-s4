@@ -1,6 +1,5 @@
 /* game/map/BlockCell.hpp - BlockCell */
-#ifndef S4R_GAME_BLOCKCELL_HPP
-#define S4R_GAME_BLOCKCELL_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -12,5 +11,3 @@ struct BlockCell {
 };
 
 } /* namespace game::map */
-
-#endif

@@ -1,8 +1,7 @@
 /* GfxRenderGlobals.hpp - the globals and the GfxEngine.dll imports that 0x417AE0 (UpdateRenderEnvironment) uses. The globals are
  * shared with the original code, so they stay at their addresses in S4Editor.exe. The import slots are read at each use, so the
  * same DLL entries are called as before. GfxEngine.dll exports are stdcall members: the engine object is the first stack argument. */
-#ifndef S4E_GFX_GFXRENDERGLOBALS_HPP
-#define S4E_GFX_GFXRENDERGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -46,5 +45,3 @@ inline SetVisibilityOfGuiSurfaceFunction &SetVisibilityOfGuiSurface() {
 
 } // namespace gfx
 } // namespace editor
-
-#endif

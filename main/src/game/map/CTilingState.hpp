@@ -2,8 +2,7 @@
    0x9A4148 in the exe, all zero at the start. The layout is the exe's, as neighbouring tables overrun into each other: the CTiling object starts at tilingObject, and the head index, the end sentinel and
    two free list words lie inside the record table (CTiling's accessors). A variable of the rebuild now
   . */
-#ifndef S4R_GAME_MAP_CTILINGSTATE_HPP
-#define S4R_GAME_MAP_CTILINGSTATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -181,5 +180,3 @@ static_assert(offsetof(CTilingState, gridWidth) == 0x171990, "CTilingState::grid
 static_assert(sizeof(CTilingState) == 0x1719A4, "CTilingState");
 
 } // namespace game::map
-
-#endif

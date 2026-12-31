@@ -1,8 +1,7 @@
 /* EditingClosestMapPoint.hpp - 0x428BF0: asks the graphics engine for the map point closest to (x, y). No class of the
  * rebuild owns this call (it only passes the engine pointer of the global 0x46CE60 to GfxEngine.dll), so it is a free
  * function. The engine's GetClosestMapPoint is read from its IAT slot 0x4450A0 (as gfx/GfxManager.cpp does). */
-#ifndef S4E_EDITING_EDITINGCLOSESTMAPPOINT_HPP
-#define S4E_EDITING_EDITINGCLOSESTMAPPOINT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ int32_t CC_CDECL S4R_ClosestGfxMapPoint(int32_t x, int32_t y, int32_t *outputX, 
 
 } // namespace editing
 } // namespace editor
-
-#endif

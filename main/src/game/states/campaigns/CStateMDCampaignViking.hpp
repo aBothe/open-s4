@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateMDCampaignViking.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMDCAMPAIGNVIKING_HPP
-#define S4R_CSTATEMDCAMPAIGNVIKING_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -36,5 +35,3 @@ bool CC_THISCALL S4R_CStateMDCampaignViking_HandleEvent(::game::states::addons::
 void CC_THISCALL S4R_CStateMDCampaignViking_dtor(::game::states::addons::CStateMDCampaignViking *self);
 void CC_THISCALL S4R_CStateMDCampaignViking_Open(::game::states::addons::CStateMDCampaignViking *self);
 void CC_CDECL S4R_CStateMDCampaignViking_InitButtons();
-
-#endif

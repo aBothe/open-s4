@@ -1,6 +1,5 @@
 /* BuildingInfoRecord.hpp - what buildingInfo.xml says about one building of one race. */
-#ifndef S4E_XML_BUILDING_INFO_RECORD_HPP
-#define S4E_XML_BUILDING_INFO_RECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -32,5 +31,3 @@ static_assert(sizeof(BuildingInfoRecord) == 0x31C, "BuildingInfoRecord is 0x31C 
 
 } // namespace xml
 } // namespace editor
-
-#endif

@@ -1,8 +1,7 @@
 /* game/states/lobby/LobbyCommon.hpp - part of the address map of S4_Main.exe, see s4.h
  * What the five multiplayer lobby screens share (a helper, not a state): the 30 ms frame of the Run functions and the
  * constants of the lobby's events. The states' own code is in their CStateLobby*.cpp files. */
-#ifndef S4R_LOBBYCOMMON_HPP
-#define S4R_LOBBYCOMMON_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ namespace game::states::lobby {
 bool RunFrame(uint8_t &initFlag, DWORD &lastRender);
 
 }
-
-#endif

@@ -1,6 +1,5 @@
 /* game/SErrorDialogText.hpp - the text the error dialog (0x14) shows, set by the menu states before they open it */
-#ifndef S4R_SERRORDIALOGTEXT_HPP
-#define S4R_SERRORDIALOGTEXT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -18,5 +17,3 @@ void CC_CDECL S4R_SErrorDialogText_Release(void);
 /* 0x53EDC0 (cdecl, no arguments; ret 0): the dynamic initializer of the error text: an empty std::string (the literal at
    0x6829C4 is ""), registered for its destructor 0x53EEB0 (SErrorDialogText.cpp). */
 void CC_CDECL S4R_SErrorDialogText_Init(void);
-
-#endif

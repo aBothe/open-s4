@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateMDBriefing.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMDBRIEFING_HPP
-#define S4R_CSTATEMDBRIEFING_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -60,5 +59,3 @@ bool CC_THISCALL S4R_CStateMDBriefing_Run(::game::states::addons::CStateMDBriefi
 bool CC_THISCALL S4R_CStateMDBriefing_HandleEvent(::game::states::addons::CStateMDBriefing *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateMDBriefing_Open(::game::states::addons::CStateMDBriefing *self);
 bool CC_THISCALL S4R_CStateMDBriefing_CreateGui(::game::states::addons::CStateMDBriefing *self, void *guiSet);
-
-#endif

@@ -1,6 +1,5 @@
 /* game/SettlerFrameCheck.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_SETTLERFRAMECHECK_HPP
-#define S4R_SETTLERFRAMECHECK_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -13,5 +12,3 @@ bool CC_CDECL S4R_CheckGfxSettlerFrames();
 /* 0x4F31A0 (cdecl; one stack argument; plain ret): the name of a job index from the table at 0x5EA05C, "<INVALID>" for an index
  * of 0x16F or more. Free function. */
 const char *CC_CDECL S4R_SettlerJobName(uint32_t job);
-
-#endif

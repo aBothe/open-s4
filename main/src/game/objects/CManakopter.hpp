@@ -2,8 +2,7 @@
    hall's role), a C++ class derived from IFlyingEntity.
    Its damage is the virtual slot 8 (0x46FE90): an amount above the global at 0x732C68 takes the excess from the health, a
    smaller one takes 1. The global is not named yet (it is read as an int). */
-#ifndef S4R_CMANAKOPTER_HPP
-#define S4R_CMANAKOPTER_HPP
+#pragma once
 
 #include "game/ai/config/CAIConfigInt.hpp"
 #include "msvc6.h"
@@ -108,5 +107,3 @@ game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_Construct(game::simul
                                                                      uint32_t owner);
 /* the hook entry of ConstructForLoad (0x46F940: thiscall, one stack argument: the stream; ret 4; returns this) */
 game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_ConstructForLoad(game::simulation::CManakopter *self, void *stream);
-
-#endif

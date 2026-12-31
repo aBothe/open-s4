@@ -4,8 +4,7 @@
    the CRT's static initializer calls it through the thunk 0x004A8DD0. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
    Readers (Ghidra XrefsAll, the object address): 5 data references (no named function, and 5 in unnamed code); the constructor store at 0x004A8DEA.
    The original's other data is not decoded; the object is a fixed-address global, read through Instance(). */
-#ifndef S4R_CRESOURCEUPGRADEINFO_HPP
-#define S4R_CRESOURCEUPGRADEINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -84,6 +83,3 @@ static_assert(offsetof(CResourceUpgradeInfo, dword22) == 0x22, "CResourceUpgrade
 static_assert(offsetof(CResourceUpgradeInfo, dword2E) == 0x2E, "CResourceUpgradeInfo::dword2E");
 
 } /* namespace game::info */
-
-
-#endif

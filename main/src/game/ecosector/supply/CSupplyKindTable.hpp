@@ -1,7 +1,6 @@
 /* game/ecosector/supply/CSupplyKindTable.hpp - CSupplyKindTable (name is a guess): a std::map<int, map<int, int>>, the map at +4
    of CBuildingSupplyPriority (CPersistence::map). Same msvc6::Tree layout as CSupplyKindMap, with nodes of 0x24 bytes. */
-#ifndef S4R_CSUPPLYKINDTABLE_HPP
-#define S4R_CSUPPLYKINDTABLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_map.h"
@@ -86,5 +85,3 @@ void CC_THISCALL S4R_CSupplyKindTable_RotateRight(game::ecosector::supply::CSupp
 game::ecosector::supply::SupplyKindTableNode **CC_THISCALL S4R_CSupplyKindTable_InsertAt(game::ecosector::supply::CSupplyKindTable *self,
     game::ecosector::supply::SupplyKindTableNode **out, game::ecosector::supply::SupplyKindTableNode *node,
     game::ecosector::supply::SupplyKindTableNode *parent, const game::ecosector::supply::SupplyKindTableEntry *entry); /* 0x48E2B0 (ret 0x10) */
-
-#endif

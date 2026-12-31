@@ -5,8 +5,7 @@
  * byte of the buffer is set to 0, then the digits of the value are written from the byte before it going down. Only a
  * value above zero gives digits; the cursor is the byte before the first digit (with no digits it is the byte at size - 2).
  */
-#ifndef S4R_UTIL_HEXDIGITS_HPP
-#define S4R_UTIL_HEXDIGITS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ char *WriteHexDigitsBackward(int32_t value, char *buffer, int32_t size);
 
 /* hook entry (cdecl, three stack arguments; plain ret; returns eax) */
 char *CC_CDECL S4R_WriteHexDigitsBackward(int32_t value, char *buffer, int32_t size); /* 0x5a1c50 */
-
-#endif

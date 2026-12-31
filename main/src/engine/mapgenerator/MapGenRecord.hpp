@@ -2,8 +2,7 @@
  * MapGenRecord.hpp - a 0x20-byte record of MapGenerator.dll: six zeroed words, a key word at +0x18 and a kind byte at +0x1C.
  * The owner is not identified yet; the field names are guesses from the constructor 0x1A8069D0.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENRECORD_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -29,5 +28,3 @@ static_assert(sizeof(MapGenRecord) == 0x20, "MapGenRecord size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

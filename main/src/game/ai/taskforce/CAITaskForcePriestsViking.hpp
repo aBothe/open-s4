@@ -1,8 +1,7 @@
 /* game/ai/taskforce/CAITaskForcePriestsViking.hpp - CAITaskForcePriestsViking (vtable 0x5F78F8): the viking priest task force (race 1 of CreateByRace). It derives from
    CAITaskForcePriests; its vtable differs from the other priests in slot 2 (the scalar deleting destructor, 0x516C90), slot 12 (Pick,
    the candidate roll) and slot 13 (Search, TypeSearch at 0x5172B0). Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCEPRIESTSVIKING_HPP
-#define S4R_CAITASKFORCEPRIESTSVIKING_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
@@ -26,5 +25,3 @@ static_assert(sizeof(CAITaskForcePriestsViking) == sizeof(CAITaskForcePriests), 
 
 /* hook entry point (CAITaskForcePriestsViking.cpp): the scalar deleting destructor of vtable 0x5F78F8 (slot 2) */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsViking_ScalarDtor_516C90(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x516C90 (slot 2, ret 4) */
-
-#endif

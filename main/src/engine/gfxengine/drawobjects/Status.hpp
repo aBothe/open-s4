@@ -1,8 +1,7 @@
 /*
  * Status.hpp - the result of a piece that can end DrawObjects.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_STATUS_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_STATUS_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -16,5 +15,3 @@ enum class Status {
 };
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

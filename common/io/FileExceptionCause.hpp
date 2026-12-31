@@ -1,6 +1,5 @@
 /* FileExceptionCause.hpp - the cause of a CBBFileException (BB_Support.dll), stored at +4; it selects the message. */
-#ifndef S4R_IO_FILEEXCEPTIONCAUSE_HPP
-#define S4R_IO_FILEEXCEPTIONCAUSE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ enum class FileExceptionCause : int32_t {
 };
 
 } // namespace io
-
-#endif

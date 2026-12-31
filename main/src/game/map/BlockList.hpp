@@ -11,8 +11,7 @@
    scanned in the order dy outer, dx inner; the found blocks keep that order.
 
    The name is a guess from the use. */
-#ifndef S4R_GAME_BLOCKLIST_HPP
-#define S4R_GAME_BLOCKLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/map/BlockCell.hpp"
@@ -37,5 +36,3 @@ static_assert(offsetof(BlockList, cells) == 8, "BlockList cells");
 
 /* the hook entry (thiscall, three arguments) */
 game::map::BlockList *CC_THISCALL S4R_BlockList_Collect(game::map::BlockList *self, int x, int y, int radius);
-
-#endif

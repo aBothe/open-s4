@@ -5,8 +5,7 @@
    +0x23C (a CAITaskForce) and calls its slot 8; the nested search FindTarget
    (0x506930) is rebuilt too. Its Load (slot 3) and Save (slot 4) write only the base's part and the tags (no fields of its
    own). Namespace game::ai. */
-#ifndef S4R_CAIAGENTGLOBALSUICIDEMISSION_HPP
-#define S4R_CAIAGENTGLOBALSUICIDEMISSION_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -49,5 +48,3 @@ void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(game::ai::agents::CAIAgent
 uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(game::ai::agents::CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t budget); /* 0x506A00 (slot 1, ret 8) */
 void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_SetOwner(game::ai::agents::CAIAgentGlobalSuicideMission *self, game::ai::players::CAIPlayerAI *owner); /* 0x506920 (ret 4) */
 uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uint32_t kind, int32_t x, int32_t y);                  /* 0x506930 (cdecl, ret 0) */
-
-#endif

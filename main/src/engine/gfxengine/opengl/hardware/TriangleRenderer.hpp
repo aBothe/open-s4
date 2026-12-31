@@ -3,8 +3,7 @@
  * transformed vertices into one surface with OpenGL. The device object keeps two, one for the landscape and one for the
  * objects (+0x14 and +0x18, where the original keeps two IDirect3DDevice7). No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_HARDWARE_TRIANGLERENDERER_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_HARDWARE_TRIANGLERENDERER_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/GfxCacheVertex.hpp"
@@ -73,5 +72,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

@@ -1,8 +1,7 @@
 /* game/ecosector/KeySlot.hpp - one entry of the key table at 0x627FF8 (8-byte entries; the list ends with the key 0). The key
    is a kind or a good key of the sector's byte table (CEcoSector::bytes358, at +0x358), the slot is a byte offset from +0x358
    (a guess from the uses: AddToBytes358, the ecosector sums and the barrack's step). */
-#ifndef S4R_GAME_ECOSECTOR_KEYSLOT_HPP
-#define S4R_GAME_ECOSECTOR_KEYSLOT_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -25,5 +24,3 @@ static_assert(offsetof(KeySlot, slot) == 4, "KeySlot::slot");
 inline const KeySlot *KeySlot::Table() { return kKeySlots; }
 
 } /* namespace game::ecosector */
-
-#endif

@@ -5,8 +5,7 @@
  * Not ported: 0x198086A0 (a constructor without arguments that reads the byte at [esp+7]: it is not an argument, and nothing
  * calls it).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOTRANSFERRECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOTRANSFERRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -60,5 +59,3 @@ static_assert(offsetof(EcoTransferRecord, completionFlag) == 0x4C, "EcoTransferR
 static_assert(sizeof(EcoTransferRecord) == 0x50, "EcoTransferRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

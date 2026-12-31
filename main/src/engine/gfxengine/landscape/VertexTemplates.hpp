@@ -2,8 +2,7 @@
  * VertexTemplates.hpp - the landscape vertex templates that GfxEngine.dll builds at start-up (0x18C27780) and the
  * texture slot reset that follows them (0x18C27890), and the corner builder 0x18C2BB80 they use. All are static: none reads a `this`.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_VERTEXTEMPLATES_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_VERTEXTEMPLATES_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -33,5 +32,3 @@ public:
 namespace engine::gfxengine {
 void CC_CDECL S4R_VertexTemplates_BuildCorner(float *out, float b, float a, int32_t c);
 } // namespace engine::gfxengine
-
-#endif

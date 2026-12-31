@@ -1,8 +1,7 @@
 /*
  * CameraDraw.hpp - the camera window landscape draw of GfxEngine.dll (0x18C2C240); see CameraDraw.cpp.
  */
-#ifndef S4R_ENGINE_GFXENGINE_CAMERA_CAMERADRAW_HPP
-#define S4R_ENGINE_GFXENGINE_CAMERA_CAMERADRAW_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/landscape/ViewFrame.hpp"
@@ -25,5 +24,3 @@ private:
 };
 
 } // namespace engine::gfxengine::camera
-
-#endif

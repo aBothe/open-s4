@@ -1,7 +1,6 @@
 /* ViewAndFileCommandGlobals.hpp - globals and GfxEngine.dll import slots of S4Editor.exe used by the command handlers of
  * ViewAndFileCommands.hpp and not declared elsewhere in this folder. Names come from their use; a guess is marked. */
-#ifndef S4E_MAINWINDOW_VIEWANDFILECOMMANDGLOBALS_HPP
-#define S4E_MAINWINDOW_VIEWANDFILECOMMANDGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -44,5 +43,3 @@ inline void SetTriangleSize(void *engine, int32_t size) {
 }
 
 } // namespace editor::mainwindow
-
-#endif

@@ -5,8 +5,7 @@
  * The file is given to expat line by line. The values are not looked up in a tree: the paths are searched one after
  * the other in one walk through the file, so they must be asked in the order of the file, and a path that is not there
  * takes the rest of the walk with it. This is the behaviour of the original and is kept. */
-#ifndef S4E_XML_INFO_XML_READER_HPP
-#define S4E_XML_INFO_XML_READER_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -88,5 +87,3 @@ private:
 
 } // namespace xml
 } // namespace editor
-
-#endif

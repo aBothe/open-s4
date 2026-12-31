@@ -2,8 +2,7 @@
  * MapGenLcg.hpp - the linear congruential generator of MapGenerator.dll. The DLL global at 0x1A80907C holds a pointer to
  * the state: +0 seed, +4 count of steps. Next() is the step used by every generator function of the DLL.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENLCG_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENLCG_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -35,5 +34,3 @@ static_assert(sizeof(MapGenLcg) == 0x8, "MapGenLcg size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

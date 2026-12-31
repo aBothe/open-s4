@@ -3,8 +3,7 @@
  * 0x19819CB8 in the DLL). EcoRecordTable::AppendEntry writes the eight arguments, the lookup reads row and column. The field
  * names are guesses from those two uses; the first, fourth to eighth values are not known.
  */
-#ifndef S4R_ECONOMYAI_ECORECORDTABLEENTRY_HPP
-#define S4R_ECONOMYAI_ECORECORDTABLEENTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -30,5 +29,3 @@ static_assert(offsetof(EcoRecordTableEntry, eighthValue) == 0x1C, "EcoRecordTabl
 static_assert(sizeof(EcoRecordTableEntry) == 0x20, "EcoRecordTableEntry size");
 
 } /* namespace engine::economyai */
-
-#endif

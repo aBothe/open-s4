@@ -1,7 +1,6 @@
 /* game/script/ScriptEventNatives.hpp - small event senders of S4_Main.exe (ScriptEventNatives.cpp). All are cdecl with plain ret and
    send one CEvn_Event to the event engine (0xA32A10). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTEVENTNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTEVENTNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -31,5 +30,3 @@ void CC_CDECL S4R_SendEvent26E(void);
 void CC_CDECL S4R_LuaSendEvent12(void);
 
 }
-
-#endif

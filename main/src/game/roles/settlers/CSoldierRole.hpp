@@ -6,8 +6,7 @@
    the settler step (0x45B860, RoleStep) and the goal path (0x45BF10, StartGoalPath).
    The fields after the base have neutral names where their meaning is not known; the object size is
    not yet read from the factory call. */
-#ifndef S4R_CSOLDIERROLE_HPP
-#define S4R_CSOLDIERROLE_HPP
+#pragma once
 
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "game/RingStepTable.hpp"
@@ -289,5 +288,3 @@ uint32_t CC_THISCALL S4R_CSoldierRole_Slot7(game::roles::settlers::CSoldierRole 
 void CC_THISCALL S4R_CSoldierRole_DestructorBody(game::roles::settlers::CSoldierRole *self); /* 0x45B2D0 (ret 0) */
 uint32_t CC_THISCALL S4R_CSoldierRole_RoleStep(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler); /* 0x45B860 (ret 4) */
 bool CC_THISCALL S4R_CSoldierRole_StartGoalPath(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler, uint32_t x, uint32_t y, uint32_t mode); /* 0x45BF10 (ret 0x10) */
-
-#endif

@@ -2,8 +2,7 @@
  * characters the field accepts and the password display. The bits come from the character filter 0x18807060 of
  * GuiEngine2.dll (a character is accepted when one of the bits that lists it is set) and from the 0x80 tests of the text
  * measuring and drawing code. */
-#ifndef S4R_GUI_EDITFLAGS_HPP
-#define S4R_GUI_EDITFLAGS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -29,5 +28,3 @@ constexpr EditFlags operator|(EditFlags a, EditFlags b) { return static_cast<Edi
 constexpr EditFlags operator&(EditFlags a, EditFlags b) { return static_cast<EditFlags>(Bits(a) & Bits(b)); }
 
 } /* namespace engine::guiengine */
-
-#endif

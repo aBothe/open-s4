@@ -1,7 +1,6 @@
 /* game/GuiRefreshBuildingSite.hpp - GUI refresh function of the building site statistic (dialog 0xE; see GuiRefreshBuildingSite.cpp).
    A free function, as GuiRefreshBuildings.hpp. */
-#ifndef S4R_GUIREFRESHBUILDINGSITE_HPP
-#define S4R_GUIREFRESHBUILDINGSITE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ namespace GuiRefreshBuildingSite {
 inline uint8_t &RefreshBusyFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshBuildingSite */
-
-#endif

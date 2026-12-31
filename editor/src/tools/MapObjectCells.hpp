@@ -1,8 +1,7 @@
 /* MapObjectCells.hpp - the passes over the whole map that rebuild what the map objects leave in the cell grids (0x4131A0,
  * 0x413260) and adding and removing one object. The class of the original is not known (guess: a list of the map objects
  * with the layout of ToolEntryList8 up to +0x10: vtable, count, capacity, a changed flag). */
-#ifndef EDITOR_TOOLS_MAPOBJECTCELLS_HPP
-#define EDITOR_TOOLS_MAPOBJECTCELLS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -46,5 +45,3 @@ int32_t CC_THISCALL S4R_MapObjectCells_RemoveObject(MapObjectCells *self, int32_
 
 } // namespace tools
 } // namespace editor
-
-#endif

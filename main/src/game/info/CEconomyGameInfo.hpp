@@ -1,8 +1,7 @@
 /* game/info/CEconomyGameInfo.hpp - the info record CEconomyGameInfo (RTTI), a fixed-address object of S4_Main.exe at 0x007949b0.
    Vtable 0x005d7498 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a92d0), constructor 0x004a92b0.
    Economy totals of the game. S4R_GoodsStatisticRefresh4BA690 (0x4BA690) (called from 0x4AACA0 with this record's address) calls Reset on it, writes 0x24 to +4 and fills seven rows of 12 bytes from +8 (a key from the global table at 0xA326C0 + 0x68 and two sums per player from CStatistic::StartKindCount (0x4B8F30)), then posts the event at 0xA32A10. */
-#ifndef S4R_CECONOMYGAMEINFO_HPP
-#define S4R_CECONOMYGAMEINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -47,6 +46,3 @@ static_assert(offsetof(CEconomyGameInfo, kind) == 0x4, "CEconomyGameInfo::kind")
 static_assert(offsetof(CEconomyGameInfo, rows) == 0x8, "CEconomyGameInfo::rows");
 
 } /* namespace game::info */
-
-
-#endif

@@ -1,7 +1,6 @@
 ﻿/* game/roles/buildings/BuildingConstants.hpp - the original functions that the building roles share (CBigTempleRole,
    CLookoutTowerRole, CResidenceBuildingRole). The per-role values stay in each role's .cpp. */
-#ifndef S4R_ROLES_BUILDINGS_BUILDINGCONSTANTS_HPP
-#define S4R_ROLES_BUILDINGS_BUILDINGCONSTANTS_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -123,5 +122,3 @@ inline void StartEnteredWork(game::roles::IBuildingRole &role, game::simulation:
         building.RegisterForLogicUpdate(0x1F);
     }
 }
-
-#endif

@@ -1,8 +1,7 @@
 /*
  * DeltaRows.hpp - the row range of the delta draw of GfxEngine.dll and the byte that requests the redraw.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DELTAROWS_HPP
-#define S4R_ENGINE_GFXENGINE_DELTAROWS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
@@ -16,5 +15,3 @@ struct DeltaRows {
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

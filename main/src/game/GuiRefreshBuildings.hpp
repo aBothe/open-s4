@@ -1,7 +1,6 @@
 /* game/GuiRefreshBuildings.hpp - GUI refresh functions of the building statistics (the eye catcher statistic of dialog 0xF; see
    GuiRefreshBuildings.cpp). Free functions, as GuiRefresh.hpp. All are cdecl without arguments. */
-#ifndef S4R_GUIREFRESHBUILDINGS_HPP
-#define S4R_GUIREFRESHBUILDINGS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -10,5 +9,3 @@
    as "%u" (control 0x1D4), the signed count 0x794657 as "+%u" when above 0 (control 0x1D5, visible then; hidden otherwise), the flag
    byte 0x794652 as visibility of control 0x1D7, and for types 0x28, 0x29 and 0x2A the free count 0x79465B as "%u" (control 0x1D8). */
 void CC_CDECL S4R_RefreshEyeCatcherStats(void);
-
-#endif

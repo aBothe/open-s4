@@ -1,7 +1,6 @@
 /* WorldMapGlobals.hpp - the globals and engine imports of S4Editor.exe that the map functions of src\world\ use. The grids
  * and objects stay in the exe while original code uses them (Original.hpp). Names are guesses from their use. */
-#ifndef S4E_WORLD_WORLDMAPGLOBALS_HPP
-#define S4E_WORLD_WORLDMAPGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -58,5 +57,3 @@ inline SetValueFunction UpdateWorldPosition() { return OriginalGlobal<SetValueFu
 
 } // namespace world
 } // namespace editor
-
-#endif

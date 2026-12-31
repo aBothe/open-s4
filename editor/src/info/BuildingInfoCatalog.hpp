@@ -1,7 +1,6 @@
 /* BuildingInfoCatalog.hpp - the table that GameData\buildingInfo.xml is read into (guess from the strings of 0x425890).
  * Its layout is not known yet; only the bytes that the reset clears are named. */
-#ifndef EDITOR_INFO_BUILDINGINFOCATALOG_HPP
-#define EDITOR_INFO_BUILDINGINFOCATALOG_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ BuildingInfoCatalog *CC_THISCALL S4R_BuildingInfoCatalog_Reset(BuildingInfoCatal
 
 } // namespace info
 } // namespace editor
-
-#endif

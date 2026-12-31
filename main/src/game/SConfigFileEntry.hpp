@@ -1,6 +1,5 @@
 /* game/SConfigFileEntry.hpp - SConfigFileEntry */
-#ifndef S4R_GAME_SCONFIGFILEENTRY_HPP
-#define S4R_GAME_SCONFIGFILEENTRY_HPP
+#pragma once
 
 
 /* the file checks of the installation (CheckInstallation, 0x4E1920, is not rebuilt yet). Each table entry gives its
@@ -10,5 +9,3 @@ struct SConfigFileEntry {   /* the table at 0x5DB980: ends with a null name */
     int         pad;
     int         flags;
 };
-
-#endif

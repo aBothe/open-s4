@@ -1,7 +1,6 @@
 /* EditorTextDialogProcs.hpp - dialog procedures of S4Editor.exe at 0x40DA20 and 0x40DA70 (DLGPROC: stdcall, four arguments,
  * ret 0x10, result in eax). Each one does what its listing does; see dialogs_40a000.txt. */
-#ifndef S4E_DIALOGS_EDITORTEXTDIALOGPROCS_HPP
-#define S4E_DIALOGS_EDITORTEXTDIALOGPROCS_HPP
+#pragma once
 
 #include <windows.h>
 
@@ -21,5 +20,3 @@ INT_PTR WINAPI EditTextDialogProc(HWND dialog, UINT message, WPARAM wParam, LPAR
 
 } // namespace dialogs
 } // namespace editor
-
-#endif

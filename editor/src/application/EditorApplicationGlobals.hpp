@@ -1,7 +1,6 @@
 /* EditorApplicationGlobals.hpp - globals of S4Editor.exe that the application functions (0x405000 - 0x406FFF) read or
  * write. They stay in the exe's memory while the original code still uses them (see Original.hpp). */
-#ifndef S4E_APPLICATION_GLOBALS_HPP
-#define S4E_APPLICATION_GLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -42,5 +41,3 @@ inline const char *FirstWindowClassName() { return &OriginalGlobal<const char>(0
 inline const char *SecondWindowClassName() { return &OriginalGlobal<const char>(0x463B20); }
 
 } // namespace editor::application
-
-#endif

@@ -4,8 +4,7 @@
  * OptionsDialog26MessageProc, CGuiEventHandler_InGameSave and _InfoPanel). Inline functions and constants in
  * game::states::dialogproc; no types. The procedures call them unqualified after `using namespace game::states::dialogproc;`.
  */
-#ifndef S4R_DIALOGPROCHELPERS_HPP
-#define S4R_DIALOGPROCHELPERS_HPP
+#pragma once
 
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
@@ -82,5 +81,3 @@ inline void SetTooltipOf(int lParam, bool extended)
 } // namespace dialogproc
 } // namespace states
 } // namespace game
-
-#endif

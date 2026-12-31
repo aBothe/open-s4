@@ -1,7 +1,6 @@
 /* MapFileDialogs.hpp - the open and save boxes for map files (0x428020 and 0x428300). Free functions: no object is
  * passed. */
-#ifndef S4E_VIEWS_MAPFILEDIALOGS_HPP
-#define S4E_VIEWS_MAPFILEDIALOGS_HPP
+#pragma once
 
 #include <windows.h>
 
@@ -20,5 +19,3 @@ BOOL CC_CDECL S4R_ShowSaveMapDialog(char *path, HWND owner, HINSTANCE strings, c
 
 } // namespace views
 } // namespace editor
-
-#endif

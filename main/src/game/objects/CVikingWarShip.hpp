@@ -2,8 +2,7 @@
    the object is a CWarShip, and this class holds no fields of its own that are named yet. The kind getter, the destructor and the save writer are rebuilt:
    ReturnKindWord (0x46D9A0) returns the dword at 0x62C514, a constant of the Viking kind (the name is a guess).
    Namespace game::simulation. */
-#ifndef S4R_CVIKINGWARSHIP_HPP
-#define S4R_CVIKINGWARSHIP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -67,5 +66,3 @@ void CC_THISCALL S4R_CVikingWarShip_Save(game::simulation::CVikingWarShip *self,
 
 game::simulation::CVikingWarShip *CC_THISCALL S4R_CVikingWarShip_Construct(game::simulation::CVikingWarShip *self, int32_t x, uint32_t y, uint32_t player, uint32_t id,
                                  uint32_t type, uint32_t heading, uint32_t finished); /* 0x0046D950 (thiscall, ret 0x1C) */
-
-#endif

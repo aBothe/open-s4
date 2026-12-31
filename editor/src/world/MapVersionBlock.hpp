@@ -1,6 +1,5 @@
 /* MapVersionBlock.hpp - the 20 bytes of the map file's chunk of type 0x42: the versions the map was saved with. */
-#ifndef S4E_WORLD_MAPVERSIONBLOCK_HPP
-#define S4E_WORLD_MAPVERSIONBLOCK_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -22,5 +21,3 @@ static_assert(offsetof(MapVersionBlock, unknown12) == 0x12, "MapVersionBlock::un
 
 } // namespace world
 } // namespace editor
-
-#endif

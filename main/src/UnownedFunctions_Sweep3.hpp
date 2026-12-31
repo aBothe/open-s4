@@ -1,8 +1,7 @@
 /* UnownedFunctions_Sweep3.hpp - rebuilt game functions of S4_Main.exe that no class owns (sweep 3). Each one is a thunk at global
  * scope with its original address; the bodies are in UnownedFunctions_Sweep3.cpp. The owner of an address is given in the comment:
  * a table, a caller or a neighbour. Names are neutral where the owner is unknown. */
-#ifndef S4R_UNOWNEDFUNCTIONS_SWEEP3_HPP
-#define S4R_UNOWNEDFUNCTIONS_SWEEP3_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -73,5 +72,3 @@ uint32_t CC_STDCALL S4R_CEffectsDirectionStub_4A2060(uint32_t firstWord, uint32_
 
 /* 0x4A2150 (stdcall, one stack argument; ret 4): the draw handler of the unfilled entry kind (CEffects kKindUnfilled): no code. */
 void CC_STDCALL S4R_CEffectsUnfilledKindHandler_4A2150(uint32_t argument);
-
-#endif

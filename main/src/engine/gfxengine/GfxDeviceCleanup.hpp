@@ -1,8 +1,7 @@
 /*
  * GfxDeviceCleanup.hpp - the release of the objects a GfxDevice holds after a failed or finished setup.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXDEVICECLEANUP_HPP
-#define S4R_ENGINE_GFXENGINE_GFXDEVICECLEANUP_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxDevice.hpp"
 
@@ -19,5 +18,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

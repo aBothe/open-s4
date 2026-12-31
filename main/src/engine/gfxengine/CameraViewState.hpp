@@ -2,8 +2,7 @@
  * CameraViewState.hpp - the GfxEngine globals of the view, the scroll and the camera window that the view and camera
  * exports (RebuiltGfxEngine_Camera.cpp) set. The names come from their use.
  */
-#ifndef S4R_ENGINE_GFXENGINE_CAMERAVIEWSTATE_HPP
-#define S4R_ENGINE_GFXENGINE_CAMERAVIEWSTATE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxGuiScreenRects.hpp"
@@ -108,5 +107,3 @@ static_assert(offsetof(CameraViewState::Window, width) == 0x08, "CameraViewState
 static_assert(offsetof(CameraViewState::Window, height) == 0x0C, "CameraViewState::Window::height");
 
 } /* namespace engine::gfxengine */
-
-#endif

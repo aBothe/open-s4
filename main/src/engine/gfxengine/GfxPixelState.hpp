@@ -1,8 +1,7 @@
 /*
  * GfxPixelState.hpp - GfxPixelState: the globals that depend on the pixel format of the primary surface.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXPIXELSTATE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXPIXELSTATE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -22,5 +21,3 @@ struct GfxPixelState {
 };
 
 } // namespace engine::gfxengine
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef S4R_MSVC6_STRINGINTPAIR_HPP
-#define S4R_MSVC6_STRINGINTPAIR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -15,5 +14,3 @@ struct StringIntPair {
 static_assert(sizeof(StringIntPair) == 0x14, "msvc6::StringIntPair");
 
 } /* namespace msvc6 */
-
-#endif

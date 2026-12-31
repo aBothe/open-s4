@@ -1,8 +1,7 @@
 /*
  * Draw.hpp - the landscape draw of GfxEngine.dll (0x18C230F0); see Draw.cpp.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_DRAW_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_DRAW_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/landscape/ViewFrame.hpp"
@@ -25,5 +24,3 @@ private:
 };
 
 } // namespace engine::gfxengine::landscape
-
-#endif

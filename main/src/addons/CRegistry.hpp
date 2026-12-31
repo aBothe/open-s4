@@ -1,6 +1,5 @@
 /* addons/CRegistry.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CREGISTRY_HPP
-#define S4R_CREGISTRY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -31,5 +30,3 @@ public:
 };
 }
 bool CC_THISCALL S4R_Registry_KeyExists(void *self, const char *key);
-
-#endif

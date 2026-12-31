@@ -1,6 +1,5 @@
 /* resources/CGfxManager.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CGFXMANAGER_HPP
-#define S4R_CGFXMANAGER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/CFileEx.hpp"
@@ -189,5 +188,3 @@ unsigned CC_THISCALL S4R_GfxResourceFrames(resources::CGfxManager *self, unsigne
 void     CC_THISCALL S4R_GfxGetResourceImage(resources::CGfxManager *self, uintptr_t *out, unsigned id, int dir, unsigned frame);
 void     CC_THISCALL S4R_GfxGetImageRect(resources::CGfxManager *self, int *out, int kind, int a, unsigned b);
 }
-
-#endif

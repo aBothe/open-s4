@@ -1,7 +1,6 @@
 /* game/IEffects.hpp - the primary interface of CEffects (vtable 0x5D6F74, 26 slots, all thiscall). GfxEngine gets the object
  * through SetEffectSystemInterfacePtr and calls it, so the slot order is fixed. Namespace game. */
-#ifndef S4R_IEFFECTS_HPP
-#define S4R_IEFFECTS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -38,5 +37,3 @@ public:
 };
 
 } /* namespace game */
-
-#endif

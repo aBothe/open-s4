@@ -1,7 +1,6 @@
 /* MapViewGlobals.hpp - globals of S4Editor.exe used by the map view code in this folder (still the original's variables).
  * The names are guesses from their use. */
-#ifndef S4E_VIEWS_MAPVIEWGLOBALS_HPP
-#define S4E_VIEWS_MAPVIEWGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -26,5 +25,3 @@ inline void *&ViewGfxEngine() { return OriginalGlobal<void *>(0x46CE60); }
 
 } // namespace views
 } // namespace editor
-
-#endif

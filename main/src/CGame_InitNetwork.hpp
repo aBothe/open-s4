@@ -5,8 +5,7 @@
  * frame step (PumpFrame, 0x573970) which is CGameState::Run, 2 the message handler (0x5739B0) which is
  * CGameState::HandleEvent. The object is 4 bytes: the vptr only.
  */
-#ifndef S4R_CGAME_INITNETWORK_HPP
-#define S4R_CGAME_INITNETWORK_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
@@ -50,5 +49,3 @@ bool CC_THISCALL S4R_CGame_InitNetwork_PumpFrame(CGame_InitNetwork *self); /* 0x
 bool CC_THISCALL S4R_CGame_InitNetwork_HandleMessage(CGame_InitNetwork *self, const void *message); /* 0x5739B0 (the HandleEvent slot) */
 CGame_InitNetwork *CC_THISCALL S4R_CGame_InitNetwork_Construct(CGame_InitNetwork *self, const char *iniName); /* 0x573700 (ret 4) */
 CGame_InitNetwork *CC_CDECL S4R_CGame_InitNetwork_Create(const char *iniName); /* 0x5736A0 (ret 0) */
-
-#endif

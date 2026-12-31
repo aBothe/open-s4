@@ -1,7 +1,6 @@
 /* ObjectRecordListRelease.hpp - 0x431990: the release of the records of an ObjectRecordList (the first field, records, is
  * freed; count and capacity are left as they are). Not a member: ObjectRecordList.hpp is shared with the original code. */
-#ifndef EDITOR_OBJECTS_OBJECTRECORDLISTRELEASE_HPP
-#define EDITOR_OBJECTS_OBJECTRECORDLISTRELEASE_HPP
+#pragma once
 
 #include "objects/ObjectRecordList.hpp"
 
@@ -14,5 +13,3 @@ void CC_THISCALL S4R_ObjectRecordList_ReleaseRecords(ObjectRecordList *self);
 
 } // namespace objects
 } // namespace editor
-
-#endif

@@ -2,8 +2,7 @@
  * GlContext.hpp - GlContext: the one OpenGL context, on the game window. The presenter and the hardware devices share
  * it. One instance, used by the graphics thread only. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_GLCONTEXT_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_GLCONTEXT_HPP
+#pragma once
 
 #include <windows.h>
 #include <stdint.h>
@@ -31,5 +30,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

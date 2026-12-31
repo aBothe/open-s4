@@ -1,6 +1,5 @@
 /* game/net/SimpleNetPopFront.hpp - a pop from a singly linked list of nodes (0x580650; the owner is a guess, CSimpleNet) */
-#ifndef S4R_GAME_NET_SIMPLENETPOPFRONT_HPP
-#define S4R_GAME_NET_SIMPLENETPOPFRONT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -14,5 +13,3 @@ void **SimpleNetPopFront(void **head, void **out, uint32_t unused);
 }
 
 void **CC_THISCALL S4R_SimpleNetPopFront(void **head, void **out, uint32_t unused); /* 0x580650 (thiscall, ret 8) */
-
-#endif

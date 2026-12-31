@@ -1,8 +1,7 @@
 /* game/BuildSiteMarkers.hpp - the building spot markers around the view while a building is being placed. Not a class
  * of the original (the name is ours): it replaces the scan of 0x4AFB20, which marks a window in four ticks and then the
  * whole map. The markers live in the icon map (util::TSparseMapU8::IconLayer); this keeps which cells have been marked. */
-#ifndef S4R_GAME_BUILDSITEMARKERS_HPP
-#define S4R_GAME_BUILDSITEMARKERS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/map/CellRectangle.hpp"
@@ -37,5 +36,3 @@ private:
 };
 
 } // namespace game
-
-#endif

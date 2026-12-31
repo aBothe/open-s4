@@ -18,8 +18,7 @@
  *   0x1980FCD0 FindKindCNodeByField2C       thiscall, ret 4
  *   0x1980A020 FindNodeByField2CAndId       thiscall, ret 0xC (EcoNodeRegistry_FieldSearch.cpp)
  */
-#ifndef S4R_ECONOMYAI_ECONODEREGISTRY_HPP
-#define S4R_ECONOMYAI_ECONODEREGISTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -86,5 +85,3 @@ static_assert(offsetof(EcoNodeRegistry, nodes) == 0x04, "EcoNodeRegistry::nodes"
 /* thunks: the original calling convention and ret N of each entry, one per ported function */
 namespace engine::economyai {
 } /* namespace engine::economyai */
-
-#endif

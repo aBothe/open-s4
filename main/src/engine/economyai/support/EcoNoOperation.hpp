@@ -2,8 +2,7 @@
  * EcoNoOperation.hpp - a two-argument call of EconomyAI.dll that does nothing (0x19805190: ret 8, no reads, no result). The class
  * name is a guess: the object or the caller it belongs to is not known.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECONOOPERATION_HPP
-#define S4R_ENGINE_ECONOMYAI_ECONOOPERATION_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -17,5 +16,3 @@ public:
 };
 
 } /* namespace engine::economyai */
-
-#endif

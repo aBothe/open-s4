@@ -1,7 +1,6 @@
 /* resources/logos/Inflater.hpp - decompresses a zlib stream (RFC 1950 and 1951); stands in for the zlib 1.1.3 that
    RTComp.dll links statically */
-#ifndef S4R_INFLATER_HPP
-#define S4R_INFLATER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -48,5 +47,3 @@ private:
 };
 
 }
-
-#endif

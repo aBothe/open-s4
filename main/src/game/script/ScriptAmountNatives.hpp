@@ -1,7 +1,6 @@
 /* game/script/ScriptAmountNatives.hpp - the Lua C function "Amount" of the script code (ScriptAmountNatives.cpp):
    cdecl, plain ret; it reads its Lua arguments itself and pushes one number. */
-#ifndef S4R_GAME_SCRIPT_SCRIPTAMOUNTNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTAMOUNTNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -12,5 +11,3 @@ namespace game::script {
 void CC_CDECL S4R_LuaAmount(void);
 
 }
-
-#endif

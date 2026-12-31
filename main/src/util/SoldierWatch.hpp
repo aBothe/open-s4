@@ -7,8 +7,7 @@
  *   initialises (a soldier's warrior mixin); CGameRun calls SoldierWatchTick once per game tick. Each changed byte of the
  *   first 0x40 bytes is logged as "watch tick N obj X +0xOO old->new". Used to find the soldier's health field.
  */
-#ifndef UTIL_SOLDIER_WATCH_HPP
-#define UTIL_SOLDIER_WATCH_HPP
+#pragma once
 
 
 namespace util {
@@ -18,5 +17,3 @@ void SoldierWatchTick();
 bool SoldierWatchIsWatched(const void *object);
 
 } /* namespace util */
-
-#endif

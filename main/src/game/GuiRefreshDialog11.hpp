@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog11.hpp - GUI refresh function of dialog 0xB (see GuiRefreshDialog11.cpp). A free function: no owner class is
    known; it reads the row records at 0x793FB4 like the other row refreshes of GuiRefreshDialogs.cpp. */
-#ifndef S4R_GUIREFRESHDIALOG11_HPP
-#define S4R_GUIREFRESHDIALOG11_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include "game/info/SBuildingMenu.hpp"
@@ -28,5 +27,3 @@ namespace GuiRefreshDialog11 {
 inline uint8_t &Byte18210() { return ::game::InGameDialogState::Instance().dialog11Busy; }
 
 } /* namespace GuiRefreshDialog11 */
-
-#endif

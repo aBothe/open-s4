@@ -1,6 +1,5 @@
 /* game/script/ScriptMiscNatives.hpp - two Lua C functions of the script code (ScriptMiscNatives.cpp): cdecl, plain ret. */
-#ifndef S4R_GAME_SCRIPT_SCRIPTMISCNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTMISCNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -15,5 +14,3 @@ void CC_CDECL S4R_LuaFreeze(void);
 void CC_CDECL S4R_LuaDb(void);
 
 }
-
-#endif

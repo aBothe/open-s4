@@ -2,8 +2,7 @@
  * MapGenAllocator.hpp - the allocation helpers of MapGenerator.dll (image base 0x1A800000). MSVCRT's operator new and free are
  * called through this DLL's own import slots, so the memory is on the same heap as in the original.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENALLOCATOR_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENALLOCATOR_HPP
+#pragma once
 
 namespace engine {
 namespace mapgenerator {
@@ -20,5 +19,3 @@ public:
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

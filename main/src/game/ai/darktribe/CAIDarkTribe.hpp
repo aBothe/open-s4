@@ -4,8 +4,7 @@
    the cell vector. The fields are named after their use; the names are guesses (the original has none).
    The member functions are the rebuilt functions of the class (the original address in each comment); the hooks
    enter through the free S4R_CAIDarkTribe_* thunks below (stdcall / thiscall as the original), which call them. */
-#ifndef S4R_CAIDARKTRIBE_HPP
-#define S4R_CAIDARKTRIBE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "util/DwordVector.hpp"
@@ -260,5 +259,3 @@ void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index); 
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value); /* 0x500560 (stdcall, ret 8) */
 util::DwordVector *CC_THISCALL S4R_CAIDarkTribe_CellsConstruct_4FEAD0(util::DwordVector *self); /* 0x4FEAD0 (thiscall, no arguments; ret 0; returns self; CAIDarkTribeCells.cpp) */
 uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordsInsertN_501780(uint8_t *vec, uint8_t *pos, uint32_t count, const uint8_t *value); /* 0x501780 (thiscall, ret 0xC; CAIDarkTribeRecords.cpp) */
-
-#endif

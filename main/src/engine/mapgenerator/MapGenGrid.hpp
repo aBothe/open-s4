@@ -1,8 +1,7 @@
 /*
  * MapGenGrid.hpp - a square grid of bytes used by MapGenerator.dll (side length and cell array, no vtable).
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENGRID_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENGRID_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -44,5 +43,3 @@ static_assert(sizeof(MapGenGrid) == 0x08, "MapGenGrid size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

@@ -1,6 +1,5 @@
 /* HardwareProbe.hpp - the pieces of IsHardwareRenderingAvailable (0x18C07720) */
-#ifndef S4R_ENGINE_GFXENGINE_HARDWAREPROBE_HPP
-#define S4R_ENGINE_GFXENGINE_HARDWAREPROBE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
@@ -40,5 +39,3 @@ public:
 uint32_t CC_THISCALL S4R_HardwareProbe_Run(GfxDevice *dev, uint8_t *outObjectHardwarePossible, uint32_t dwordAtCfgPlusOne, HWND hwnd);
 
 } /* namespace engine::gfxengine */
-
-#endif

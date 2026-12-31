@@ -1,6 +1,5 @@
 /* game/persistence/PersistenceRegistryNode.hpp - a node of the persistence registry (CPersistenceRegistry.hpp) */
-#ifndef S4R_GAME_PERSISTENCEREGISTRYNODE_HPP
-#define S4R_GAME_PERSISTENCEREGISTRYNODE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -21,5 +20,3 @@ static_assert(offsetof(PersistenceRegistryNode, classId) == 0x0C, "registry key"
 static_assert(offsetof(PersistenceRegistryNode, factory) == 0x10, "registry factory");
 
 } /* namespace game::persistence */
-
-#endif

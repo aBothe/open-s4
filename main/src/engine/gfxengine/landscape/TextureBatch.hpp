@@ -3,8 +3,7 @@
  * start of the device's vertex buffer to VertexEnd()) and drawn together: with DrawPrimitive in hardware mode, one by
  * one with SoftwareTriangle in software mode. Choosing another slot draws the batch and switches the texture.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_TEXTUREBATCH_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_TEXTUREBATCH_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -39,5 +38,3 @@ void CC_THISCALL S4R_TextureBatch_SelectSecond(GfxDevice *self, uint32_t index);
 void CC_THISCALL S4R_TextureBatch_ClearTable(GfxDevice *self);
 
 } // namespace engine::gfxengine::landscape
-
-#endif

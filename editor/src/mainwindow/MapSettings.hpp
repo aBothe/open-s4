@@ -1,7 +1,6 @@
 /* MapSettings.hpp - the settings block of the map settings dialog (0x40FAC0): 24 bytes, edited at 0x463B08 and kept at
  * 0x457188 once confirmed. Names follow the dialog's labels; the other dwords are not touched by the dialog. */
-#ifndef S4E_MAINWINDOW_MAPSETTINGS_HPP
-#define S4E_MAINWINDOW_MAPSETTINGS_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -39,5 +38,3 @@ static_assert(offsetof(MapSettings, options) == 0x14, "MapSettings::options");
 static_assert(sizeof(MapSettings) == 0x18, "MapSettings size");
 
 } // namespace editor::mainwindow
-
-#endif

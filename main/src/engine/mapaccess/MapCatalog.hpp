@@ -9,8 +9,7 @@
  *   +0x354, +0x358            the number of players and of setups
  * The record count comes from the file unchecked; a count above 8 runs into the cells (bug of the original kept).
  */
-#ifndef S4R_ENGINE_MAPACCESS_MAPCATALOG_HPP
-#define S4R_ENGINE_MAPACCESS_MAPCATALOG_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -64,5 +63,3 @@ static_assert(sizeof(MapCatalog) == 0x35C, "MapCatalog");
 
 } /* namespace mapaccess */
 } /* namespace engine */
-
-#endif

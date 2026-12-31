@@ -2,8 +2,7 @@
    (vtable slot 0, 0x4F68E0). Layout: +0 the vtable, +4 a serial, +8 a value, +0xC the next trace in the global list. The globals:
    0x7D27E4 is the last serial handed out (named by Register), 0x7D27E8 is the number of traces registered (the print routine 0x4F6970
    shows it), 0x7D27EC is the head of the list of all registered traces. Nothing unlinks an object. */
-#ifndef S4R_CTRACE_HPP
-#define S4R_CTRACE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -53,5 +52,3 @@ static_assert(offsetof(CTrace, serial) == 0x4, "CTrace::serial");
 static_assert(offsetof(CTrace, value) == 0x8, "CTrace::value");
 static_assert(offsetof(CTrace, next) == 0xC, "CTrace::next");
 static_assert(sizeof(CTrace) == 0x10, "CTrace");
-
-#endif

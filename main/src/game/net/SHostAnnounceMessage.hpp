@@ -4,8 +4,7 @@
  * dwords at +0x47..+0x5A, the settings byte at +0x5F. The bytes that SJoinRecord leaves unwritten (+0x5B..+0x65) are
  * filled from the list-B record and the probe. The names of those are neutral: they are not known yet.
  * Offsets are the message's own (the kind word is at +0). */
-#ifndef S4R_SHOSTANNOUNCEMESSAGE_HPP
-#define S4R_SHOSTANNOUNCEMESSAGE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -38,5 +37,3 @@ static_assert(__builtin_offsetof(SHostAnnounceMessage, settings4A7) == 0x5F, "ga
 static_assert(__builtin_offsetof(SHostAnnounceMessage, chunkByte83C) == 0x65, "game::net::SHostAnnounceMessage");
 
 } // namespace game::net
-
-#endif

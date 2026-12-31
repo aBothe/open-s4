@@ -1,8 +1,7 @@
 /*
  * DisplayModeDesc.hpp - the fields of the DDSURFACEDESC(2) that the display mode enumeration callbacks read.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DISPLAYMODEDESC_HPP
-#define S4R_ENGINE_GFXENGINE_DISPLAYMODEDESC_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -21,5 +20,3 @@ static_assert(offsetof(DisplayModeDesc, width) == 0x0C, "DisplayModeDesc::width"
 static_assert(offsetof(DisplayModeDesc, bitCount) == 0x54, "DisplayModeDesc::bitCount");
 
 } // namespace engine::gfxengine
-
-#endif

@@ -1,7 +1,6 @@
 /* NeighbourCells.hpp - helpers for the walks over a cell and the cells around it that the editor's object and entry
  * functions share. */
-#ifndef EDITOR_TOOLS_NEIGHBOURCELLS_HPP
-#define EDITOR_TOOLS_NEIGHBOURCELLS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -37,5 +36,3 @@ inline uint8_t GroundTypeFlagByte(uint8_t groundType) { return (&OriginalGlobal<
 
 } // namespace tools
 } // namespace editor
-
-#endif

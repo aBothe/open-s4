@@ -1,7 +1,6 @@
 /* game/net/NetLog.hpp - not part of the original: the network log of a multiplayer session, written to S4Rebuild.log when
  * S4REBUILD_NETLOG=1. Every line starts with "net". The game's own traces (S4R_Trace, S4R_TraceLevel) go there too. */
-#ifndef S4R_NETLOG_HPP
-#define S4R_NETLOG_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -29,5 +28,3 @@ public:
 };
 
 } // namespace game::net
-
-#endif

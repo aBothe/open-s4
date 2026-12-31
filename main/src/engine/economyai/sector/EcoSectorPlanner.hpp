@@ -2,8 +2,7 @@
  * EcoSectorPlanner.hpp - the sector planner of EconomyAI.dll (vtable 0x19816298 of the original), an EcoActionQueue built from
  * an EcoSectorContext. The class name is a guess (the names of its functions and fields are unknown).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSECTORPLANNER_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSECTORPLANNER_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -112,5 +111,3 @@ static_assert(sizeof(EcoSectorPlanner) == 0x48, "EcoSectorPlanner size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

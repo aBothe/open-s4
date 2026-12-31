@@ -1,7 +1,6 @@
 /* CCastleRole (vtable 0x5C4A94, 0x1C0 bytes). The layout from +0x178 is CMilitaryBuildingRole's, followed by the
    castle's own bytes from +0x1B9; CMilitaryBuildingRole is probably its real base. The slots shared with it are there. */
-#ifndef S4R_CCASTLEROLE_HPP
-#define S4R_CCASTLEROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -105,5 +104,3 @@ int CC_THISCALL S4R_CCastleRole_Slot27(game::roles::buildings::CCastleRole *self
 int32_t CC_THISCALL S4R_CCastleRole_FindEmptyIdSlot(game::roles::buildings::CCastleRole *self, uint32_t kind); /* 0x434620 (ret 4) */
 /* 0x42D990 (thiscall, one argument: the stream; ret 4; returns the object) */
 game::roles::buildings::CCastleRole *CC_THISCALL S4R_CCastleRole_ConstructFromStream(game::roles::buildings::CCastleRole *self, void *stream);
-
-#endif

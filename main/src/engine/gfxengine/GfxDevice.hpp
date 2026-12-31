@@ -6,8 +6,7 @@
  * cursors and the render surfaces of the engine); the original has no class name for it. Field names come from their
  * use in the listings (docs\InitEngine-chain.asm.txt); unnamed ranges are kept as bytes.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXDEVICE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXDEVICE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxCursor.hpp"
 #include "engine/ScreenMode.hpp"
@@ -132,5 +131,3 @@ static_assert(offsetof(GfxDevice, zoomCursor) == 0x744, "GfxDevice::zoomCursor")
 static_assert(sizeof(GfxDevice) == 0x76C, "GfxDevice size (operator new(0x76C) in the original)");
 
 } /* namespace engine::gfxengine */
-
-#endif

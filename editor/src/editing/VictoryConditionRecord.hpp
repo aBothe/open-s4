@@ -1,8 +1,7 @@
 /* VictoryConditionRecord.hpp - the 0x53 bytes of victory conditions that the property sheet of 0x42AFF0 edits. The
  * dialogs work on the record at 0x4A4750; "apply" copies it to 0x4906F8 (0x42D120). Names are guesses, taken from the
  * captions of the dialogs. */
-#ifndef S4E_EDITING_VICTORYCONDITIONRECORD_HPP
-#define S4E_EDITING_VICTORYCONDITIONRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -60,5 +59,3 @@ inline int32_t &VictoryConditionsAccepted() { return OriginalGlobal<int32_t>(0x4
 
 } // namespace editing
 } // namespace editor
-
-#endif

@@ -1,7 +1,6 @@
 /* ObjectKinds.hpp - classification of object kinds as the editor's object code tests them (static, no object state).
  * The meaning of the ranges is a guess from their use; the numbers are the original's. */
-#ifndef EDITOR_OBJECTS_OBJECTKINDS_HPP
-#define EDITOR_OBJECTS_OBJECTKINDS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -30,5 +29,3 @@ int32_t CC_STDCALL S4R_ObjectKinds_IsKindFrom46To48(int32_t kind); /* 0x416890 *
 
 } // namespace objects
 } // namespace editor
-
-#endif

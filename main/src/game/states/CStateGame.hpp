@@ -1,6 +1,5 @@
 /* game/states/CStateGame.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEGAME_HPP
-#define S4R_CSTATEGAME_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include "config/ConfigVariables.hpp"
@@ -252,5 +251,3 @@ bool CC_THISCALL S4R_CStateGame_SetupGui(::game::states::game::CStateGame *self,
 bool CC_THISCALL S4R_CStateGame_EmptyReturnsFalse(::game::states::game::CStateGame *self, int unused); /* 0x4c7220 (ret 4) */
 void CC_THISCALL S4R_CStateGame_LoadRaceGuiSet(::game::states::game::CStateGame *self); /* 0x4c6150 (ret 0) */
 bool CC_CDECL S4R_CStateGame_InitGameRun(void); /* 0x4e4710 (cdecl, no arguments; bool in al) */
-
-#endif

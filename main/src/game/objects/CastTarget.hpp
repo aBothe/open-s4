@@ -2,8 +2,7 @@
  *
  * The original passes the RTTI type descriptor of the class to __RTDynamicCast; the rebuild only has to tell the targets apart.
  * The names are those of the original's classes (by their RTTI). */
-#ifndef S4R_GAME_OBJECTS_CASTTARGET_HPP
-#define S4R_GAME_OBJECTS_CASTTARGET_HPP
+#pragma once
 
 namespace game::simulation {
 
@@ -20,5 +19,3 @@ enum class CastTarget {
 };
 
 }  // namespace game::simulation
-
-#endif

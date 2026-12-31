@@ -1,8 +1,7 @@
 /* game/ecosector/supply/SupplyPriorityVars.hpp - SupplyPriorityVars: the 35 variables of the section BUILDINGSUPPLYPRIORITY, by their
    key <GOOD>_<BUILDING> (keys from their static initializers;
    in the original each variable is a global of its own) */
-#ifndef S4R_SUPPLYPRIORITYVARS_HPP
-#define S4R_SUPPLYPRIORITYVARS_HPP
+#pragma once
 
 #include "game/ecosector/supply/CSupplyPriorityVar.hpp"
 #include "game/ecosector/supply/SupplyPriorityVariable.hpp"
@@ -63,5 +62,3 @@ private:
 };
 
 }
-
-#endif

@@ -1,6 +1,5 @@
 /* game/CSystemEventHandler.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSYSTEMEVENTHANDLER_HPP
-#define S4R_CSYSTEMEVENTHANDLER_HPP
+#pragma once
 
 #include "engine/IEngineEventHandler.hpp"
 #include "msvc6.h"
@@ -32,5 +31,3 @@ uint32_t CC_STDCALL S4R_CSystemEventHandler_OnEvent(game::CSystemEventHandler *s
 /* 0x4E9F10 (slot 1) and 0x4EAA00 (the destructor body) */
 game::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::CSystemEventHandler *self, uint32_t flags);
 void CC_THISCALL S4R_CSystemEventHandler_DestructBody(game::CSystemEventHandler *self);
-
-#endif

@@ -8,8 +8,7 @@
  * transparent columns and 0x7000 for the checkerboard fill when the flag is set; without the flag it shades the
  * pixels that are already there.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWAREBLIT_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWAREBLIT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -33,5 +32,3 @@ private:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

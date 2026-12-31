@@ -1,7 +1,6 @@
 /* game/ecosector/supply/SupplyPriorityVariable.hpp - SupplyPriorityVariable: the names of the variables of the section
    BUILDINGSUPPLYPRIORITY, <good><building> */
-#ifndef S4R_SUPPLYPRIORITYVARIABLE_HPP
-#define S4R_SUPPLYPRIORITYVARIABLE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -47,5 +46,3 @@ enum class SupplyPriorityVariable : uint32_t {
 };
 
 } // namespace game::ecosector::supply
-
-#endif

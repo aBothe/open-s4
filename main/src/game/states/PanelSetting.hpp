@@ -1,6 +1,5 @@
 /* game/states/PanelSetting.hpp - PanelSetting */
-#ifndef S4R_GAME_STATES_PANELSETTING_HPP
-#define S4R_GAME_STATES_PANELSETTING_HPP
+#pragma once
 
 namespace game::states::game {
 
@@ -14,5 +13,3 @@ enum class PanelSetting : unsigned {
 };
 
 } /* namespace game::states::game */
-
-#endif

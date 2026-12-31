@@ -1,8 +1,7 @@
 /* game/map/TileLinks.hpp - the word lists of the tiling code: a link record is a byte count at +0, the byte 0xFD at +1, a
    word at +2 and one word per entry from +4 on, allocated from the word pool at 0x873E04 by 0x51F030 (the "Tiling: Out of
    links!" allocator in TilesAndLinks.cpp). The class name is a guess after that source file; the owner is not named yet. */
-#ifndef S4R_GAME_MAP_TILELINKS_HPP
-#define S4R_GAME_MAP_TILELINKS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/map/TileLinkList.hpp"
@@ -115,5 +114,3 @@ CC_CDECL void S4R_TileLinks_TouchLinks(); /* 0x51EDD0 (cdecl, no arguments, plai
 CC_CDECL int32_t S4R_TileLinks_ResetFirstFreeToTop(); /* 0x51EAA0 (cdecl, no arguments, plain ret; eax = the top mark) */
 CC_CDECL void S4R_TileLinks_ResetPools(); /* 0x51EA40 (cdecl, no arguments, plain ret) */
 CC_CDECL uint8_t *S4R_TileLinks_CreateFromSet(const void *set); /* 0x51EAC0 (cdecl, one stack argument, plain ret; returns the record) */
-
-#endif

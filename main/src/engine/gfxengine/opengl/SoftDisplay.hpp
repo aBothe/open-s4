@@ -2,8 +2,7 @@
  * SoftDisplay.hpp - SoftDisplay: the screen as the software DirectDraw sees it: the game window, the display mode, the
  * primary surface and when it is shown. One instance. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_SOFTDISPLAY_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_SOFTDISPLAY_HPP
+#pragma once
 
 #include <windows.h>
 #include "engine/gfxengine/opengl/GlPresenter.hpp"
@@ -60,5 +59,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

@@ -9,8 +9,7 @@
    exe code that still calls through a role's vptr finds the same entries. Slot 19 is the virtual destructor and is declared last.
    Slot names: TypeId, Dump and Attach are the same in every pile role. The other slots have different bodies in the classes, so
    they are named by their slot number (SlotN); each comment says what the base body does and what the classes do. */
-#ifndef S4R_IPILEROLE_HPP
-#define S4R_IPILEROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -168,5 +167,3 @@ void CC_THISCALL S4R_IPileRole_ListWhenFlagged(game::roles::IPileRole *self, gam
 void CC_THISCALL S4R_IPileRole_UnlistWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile);                              /* 0x41BEF0 */
 void CC_THISCALL S4R_IPileRole_RemoveWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t value);              /* 0x41BF80 */
 void CC_THISCALL S4R_IPileRole_ReseatInCellList(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB); /* 0x41C020 */
-
-#endif

@@ -1,7 +1,6 @@
 /* HeightRingSmoothing.hpp - the height smoothing that the hill tool runs around its centre cell (0x420070). Static: the
  * grids are globals (WorldMapGlobals.hpp). The name of the class is a guess from what the function does. */
-#ifndef S4E_WORLD_HEIGHTRINGSMOOTHING_HPP
-#define S4E_WORLD_HEIGHTRINGSMOOTHING_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

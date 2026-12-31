@@ -2,8 +2,7 @@
    them, 0x681CE8 to 0x6829B0 in the exe, all zero at the start. The exe's layout is kept, as the stride tables are read
    past one another. The accessors of Landscape, WalkTables and CWorldManager name each field. A variable of the rebuild now
   . */
-#ifndef S4R_GAME_MAP_LANDSCAPESTATE_HPP
-#define S4R_GAME_MAP_LANDSCAPESTATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -66,5 +65,3 @@ static_assert(offsetof(LandscapeState, cellCount) == 0xCC4, "LandscapeState::cel
 static_assert(sizeof(LandscapeState) == 0xCC8, "LandscapeState");
 
 } // namespace game::map
-
-#endif

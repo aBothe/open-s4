@@ -1,7 +1,6 @@
 /* game/objects/FerryEntry.hpp - FerryEntry: one of the 24-byte entries of CFerryShip (the vector at +0xB0). The names are
    guesses. */
-#ifndef S4R_GAME_OBJECTS_FERRYENTRY_HPP
-#define S4R_GAME_OBJECTS_FERRYENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -20,5 +19,3 @@ struct FerryEntry {
 static_assert(sizeof(FerryEntry) == 24, "FerryEntry is 24 bytes");
 
 } /* namespace game::simulation */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/script/ScriptFileChecks.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_SCRIPTFILECHECKS_HPP
-#define S4R_SCRIPTFILECHECKS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -18,5 +17,3 @@ void CC_CDECL S4R_LuaCheckFiles();
 
 /* 0x4e13e0: the file check core that LuaCheckFile and CheckFiles use (global, cdecl) */
 bool CC_CDECL S4R_CheckFileCore(const char *name, int flags);
-
-#endif

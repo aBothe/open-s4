@@ -3,8 +3,7 @@
  * production table: record creation, a centre point, a slot choice and a per-product scan. The class and member names are
  * guesses; the class has no state. The originals are thiscall members of the storage; here it is the first parameter.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSTORAGESCORING_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSTORAGESCORING_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -37,5 +36,3 @@ public:
 };
 
 } /* namespace engine::economyai */
-
-#endif

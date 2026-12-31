@@ -1,8 +1,7 @@
 /*
  * GfxFrameMiniMap.hpp - the minimap part of RenderFrame (0x18C05A0A..0x18C05BBF in 0x18C055C0).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXFRAMEMINIMAP_HPP
-#define S4R_ENGINE_GFXENGINE_GFXFRAMEMINIMAP_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -18,5 +17,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

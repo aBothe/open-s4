@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateAOCampaignBonus.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEAOCAMPAIGNBONUS_HPP
-#define S4R_CSTATEAOCAMPAIGNBONUS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -35,5 +34,3 @@ bool CC_THISCALL S4R_CStateAOCampaignBonus_HandleEvent(::game::states::addons::C
 void CC_THISCALL S4R_CStateAOCampaignBonus_dtor(::game::states::addons::CStateAOCampaignBonus *self);
 void CC_THISCALL S4R_CStateAOCampaignBonus_Open(::game::states::addons::CStateAOCampaignBonus *self);
 void CC_CDECL S4R_CStateAOCampaignBonus_InitTexts();
-
-#endif

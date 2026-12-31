@@ -4,8 +4,7 @@
  *
  * The verdict compares the time per tick with the one the game speed asks for, not the frame rate: the world changes only
  * with a game tick, so about 14 frames per second at normal speed (71 ms per tick) is the full pace. */
-#ifndef S4R_GAME_MISC_CPERFORMANCEDISPLAY_HPP
-#define S4R_GAME_MISC_CPERFORMANCEDISPLAY_HPP
+#pragma once
 
 
 namespace game::misc {
@@ -23,5 +22,3 @@ private:
 };
 
 } /* namespace game::misc */
-
-#endif

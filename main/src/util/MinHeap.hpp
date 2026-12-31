@@ -4,8 +4,7 @@
    Rebuilt and hooked: SiftUp (0x51A0D0, the element at an index moves up while its parent's key is larger) and SiftDown
    (0x51A120, the element at an index moves down to the smaller child while its key is larger). Neither changes the count.
    The open list of the search is at 0x8079E0 (its callers are the search loop at 0x519530 and 0x519600, still original). */
-#ifndef S4R_MINHEAP_HPP
-#define S4R_MINHEAP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -38,5 +37,3 @@ static_assert(offsetof(MinHeap, items) == 4, "items");
 /* the hook entries (thiscall, one argument) */
 void CC_THISCALL S4R_MinHeap_SiftUp(util::MinHeap *self, int index);
 void CC_THISCALL S4R_MinHeap_SiftDown(util::MinHeap *self, int index);
-
-#endif

@@ -2,8 +2,7 @@
    It derives from CAITaskForceEx and adds no fields. Slot 9 (0x5176D0, IsAddEntityOk) reads the member count (childCount at +0x0C) and the
    entity's kind. Slot 2 is the scalar deleting destructor (0x515300, ScalarDtor). Slot 10 (0x517830, RunStates) is the state
    machine by subState. Namespace game::ai::taskforce. */
-#ifndef S4R_CTASKFORCEWARMACHINES_HPP
-#define S4R_CTASKFORCEWARMACHINES_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -45,5 +44,3 @@ static_assert(sizeof(CTaskForceWarMachines) == 0x60, "CTaskForceWarMachines size
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CTaskForceWarMachines_ScalarDtor_515300(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515300 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CTaskForceWarMachines_IsAddEntityOk_5176D0(game::ai::taskforce::CTaskForceWarMachines *self, uint32_t entity); /* 0x5176D0 (thiscall, ret 4) */
 void CC_THISCALL S4R_CTaskForceWarMachines_RunStates_517830(game::ai::taskforce::CTaskForceWarMachines *self); /* 0x517830 (thiscall, ret 0) */
-
-#endif

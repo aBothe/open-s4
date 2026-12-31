@@ -3,8 +3,7 @@
    it is not rebuilt. Its deleting destructor (slot 0, 0x5114C0) and body (0x5114E0, a jump to the base body) are rebuilt. Its
    tick (slot 1, 0x504B80) and its helpers (AttachMembers 0x5049A0, LinkNodes 0x504A80, MarkObjects 0x504B00) are rebuilt too.
    Load and Save (slots 3 and 4) are the base's. Namespace game::ai. */
-#ifndef S4R_CAIAGENTDARKTRIBESQUADMANAGER_HPP
-#define S4R_CAIAGENTDARKTRIBESQUADMANAGER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -43,5 +42,3 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(game::ai::darktribe:
 void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_AttachMembers(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t slot, uint32_t typeArg, uint32_t limit); /* 0x5049A0 (ret 0xC) */
 void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_LinkNodes(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t slot); /* 0x504A80 (ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_MarkObjects(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t kind, uint32_t slot); /* 0x504B00 (ret 8) */
-
-#endif

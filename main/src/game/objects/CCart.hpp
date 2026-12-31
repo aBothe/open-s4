@@ -6,8 +6,7 @@
    The garrison: the cart is allocated with 0x140 bytes (0x46C135, the constructor 0x45F860 sets the fields +0xB0 to +0xDC
    and +0x128 to +0x13D). Its garrison slots are a msvc6::Vector of 0x10-byte CGarrisonSlot records at +0xB0 and its plans a
    Vector of 0x14-byte CGarrisonPlan records at +0xC0 (see game/garrison/). ReleaseGarrison (0x462140) empties the slots. */
-#ifndef S4R_CCART_HPP
-#define S4R_CCART_HPP
+#pragma once
 
 #include "config/ConfigVariables.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -575,5 +574,3 @@ bool CC_THISCALL S4R_CCart_RefillGarrisonFromCounters(game::simulation::CCart *s
 void CC_THISCALL S4R_CCart_DrawSprite(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_Dump(game::simulation::CCart *self, io::stream::TextWriter *stream); /* 0x460280 (slot 1) */
 game::simulation::CCart *CC_CDECL S4R_CCart_CartOfVehicleId(uint32_t id); /* 0x4B7B10 (cdecl, plain ret) */
-
-#endif

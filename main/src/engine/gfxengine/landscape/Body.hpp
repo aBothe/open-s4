@@ -2,8 +2,7 @@
  * Body.hpp - the body of the landscape draw (0x18C23568 to the final ret). The blocks are in Body_*.cpp, one file per
  * address range; inside a range the original jumps are gotos.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_BODY_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_BODY_HPP
+#pragma once
 
 #include "engine/gfxengine/landscape/BodyBlock.hpp"
 #include "engine/gfxengine/landscape/BodyState.hpp"
@@ -32,5 +31,3 @@ private:
 };
 
 } // namespace engine::gfxengine::landscape
-
-#endif

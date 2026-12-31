@@ -8,11 +8,8 @@
 
 /* game/ai/AILog.hpp - S4R_AILog (0x508FA0): formats the message with _vsnprintf into a 0x800-byte stack buffer
    (at most 0x7FF characters) and sends it to BBSupportTracePrint at level 0xBE. Returns nothing. */
-#ifndef S4R_GAME_AI_AILOG_HPP
-#define S4R_GAME_AI_AILOG_HPP
+#pragma once
 
 #include "msvc6.h"
 
 void CC_CDECL S4R_AILog(const char *fmt, ...); /* 0x508FA0 (cdecl, variadic; ret 0) */
-
-#endif

@@ -1,8 +1,7 @@
 /* game/ai/taskforce/CAITaskForcePriestsMaya.hpp - CAITaskForcePriestsMaya (vtable 0x5F78BC): the maya priest task force (race 2 of CreateByRace). It derives from
    CAITaskForcePriests; its vtable differs from the other priests in slot 2 (the scalar deleting destructor, 0x516CC0), slot 12 (Pick,
    the candidate roll) and slot 13 (Search, RandomSpot at 0x517490). Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCEPRIESTSMAYA_HPP
-#define S4R_CAITASKFORCEPRIESTSMAYA_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
@@ -26,5 +25,3 @@ static_assert(sizeof(CAITaskForcePriestsMaya) == sizeof(CAITaskForcePriests), "C
 
 /* hook entry point (CAITaskForcePriestsMaya.cpp): the scalar deleting destructor of vtable 0x5F78BC (slot 2) */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsMaya_ScalarDtor_516CC0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x516CC0 (slot 2, ret 4) */
-
-#endif

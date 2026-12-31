@@ -6,8 +6,7 @@
    Slot 0 is the shared stub 0x47B350 and slot 5 is not code (the locator of the primary vtable), so only slots 1 to 4 are
    rebuilt here. Slot 4 (0x464250) calls the donkey helper 0x449050 (not rebuilt, called through its address) and the carrier
    function CCarrierRole::SetSettlerTarget (0x446730). */
-#ifndef S4R_CCATAPULTMIXIN_HPP
-#define S4R_CCATAPULTMIXIN_HPP
+#pragma once
 
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
@@ -136,5 +135,3 @@ void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin
 uint32_t CC_THISCALL S4R_CCatapultMixin_StepState(game::simulation::CCatapultMixin *self, void *owner, uint32_t clock, uint32_t flags); /* 0x47BC10 (ret 0xC; eax kept) */
 void CC_THISCALL S4R_CCatapultMixin_FindBestTarget(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *owner, game::simulation::CCatapultMixin::TargetSearch *result); /* 0x47D090 (ret 8) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_FindAcceptedCell(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *owner, game::simulation::ObjectBase *entry); /* 0x47D4B0 (ret 8) */
-
-#endif

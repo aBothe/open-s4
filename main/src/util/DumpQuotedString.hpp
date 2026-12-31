@@ -2,8 +2,7 @@
    util::DumpEscapedChar (the delimiter is the double quote), a double quote and a space. Both are cdecl with plain ret 0.
    The result is the eax of the original: the stream returned by the last operator<< (the stream object). Callers of the
    original do not read it, but the hook keeps it. */
-#ifndef S4R_UTIL_DUMPQUOTEDSTRING_HPP
-#define S4R_UTIL_DUMPQUOTEDSTRING_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextWriter.hpp"
@@ -25,5 +24,3 @@ void *CC_CDECL S4R_DumpQuotedString(io::stream::TextWriter *stream, const msvc6:
 
 /* 0x40BB60 as a hook thunk (cdecl; ret 0; the char pointer's address is the second argument; returns the eax of the original) */
 void *CC_CDECL S4R_DumpQuotedCString(io::stream::TextWriter *stream, const char **text);
-
-#endif

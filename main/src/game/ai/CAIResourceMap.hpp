@@ -14,8 +14,7 @@
    Rebuilt: Init (0x50E280), Stop (0x50E880: the reset of 0x805EC0, called by CAIMain::Stop), SetupConstants (0x50DFD0: the
    constants at 0x805E74 .. 0x805E98) and Block (0x50E390, the per-block histogram of the first loop). The callee 0x50E430 (the second pass) and
    0x50E530 (TestBlock) and 0x50E6A0 (MarkBlock) are rebuilt as members too. */
-#ifndef S4R_CAIRESOURCEMAP_HPP
-#define S4R_CAIRESOURCEMAP_HPP
+#pragma once
 
 #include "game/ai/CAIResourceMapState.hpp"
 #include "msvc6.h"
@@ -106,5 +105,3 @@ void CC_CDECL S4R_CAIResourceMap_CheckBlockThreshold(int32_t x, int32_t y); /* 0
 void CC_CDECL S4R_CAIResourceMap_SumNeighbours_50E430(int x, int y); /* 0x50E430 (cdecl, ret 0) */
 uint8_t CC_CDECL S4R_CAIResourceMap_TestBlock(int x, int y);       /* 0x50E530 (cdecl, ret 0; al) */
 void CC_CDECL S4R_CAIResourceMap_MarkBlock(int x, int y);          /* 0x50E6A0 (cdecl, ret 0) */
-
-#endif

@@ -1,8 +1,7 @@
 /* util/StoreVtable.hpp - the base-part vptr store shared by the SetVtableOnly functions.
    A rebuilt SetVtableOnly writes one vptr at offset 0 of its object and does nothing else; kVTable is the vtable address the
    original stores there. Each class keeps its own SetVtableOnly member and its own hook thunk. */
-#ifndef S4R_STOREVTABLE_HPP
-#define S4R_STOREVTABLE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ inline void StoreVtable(void *self, const void *vtable)
 {
     *reinterpret_cast<uint32_t *>(self) = reinterpret_cast<uint32_t>(vtable);
 }
-
-#endif

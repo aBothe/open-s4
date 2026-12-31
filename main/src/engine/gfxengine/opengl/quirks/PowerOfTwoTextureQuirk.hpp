@@ -4,8 +4,7 @@
  * screen's size, and the window stays white. The sides need not be equal. Newer drivers take any size and none of this
  * applies to them. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_QUIRKS_POWEROFTWOTEXTUREQUIRK_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_QUIRKS_POWEROFTWOTEXTUREQUIRK_HPP
+#pragma once
 
 #include <windows.h>
 #include <GL/gl.h>
@@ -38,5 +37,3 @@ public:
 };
 
 } // namespace engine::gfxengine::opengl::quirks
-
-#endif

@@ -3,8 +3,7 @@
  * is 0x535A60 (Construct: it zeroes both strings and sets their allocator bytes from the top byte of ecx) and the
  * destructor is 0x535A90 (rebuilt: ReleaseStrings, StatDetailEntry.cpp). The entry after the last one is the scroll
  * position of the details list (0xA0BB88, CStateEndStatistic::DetailScroll). */
-#ifndef S4R_STATDETAILENTRY_HPP
-#define S4R_STATDETAILENTRY_HPP
+#pragma once
 
 #include "msvc6_string.h"
 
@@ -37,5 +36,3 @@ static_assert(offsetof(StatDetailEntry, font) == 0x20, "details entry: font");
 
 void CC_THISCALL S4R_StatDetailEntry_ReleaseStrings(game::states::menus::StatDetailEntry *self); /* 0x535A90 (ret 0) */
 void CC_THISCALL S4R_StatDetailEntry_Construct(game::states::menus::StatDetailEntry *self); /* 0x535A60 (ret 0) */
-
-#endif

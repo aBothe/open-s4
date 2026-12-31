@@ -1,6 +1,5 @@
 /* MusicStream.hpp - one of the music voices (the game asks for 4): a file decoded while it plays */
-#ifndef S4R_AUDIO_MUSICSTREAM_HPP
-#define S4R_AUDIO_MUSICSTREAM_HPP
+#pragma once
 
 #include "Mixer.h"
 
@@ -29,5 +28,3 @@ private:
 
 } // namespace audio
 } // namespace engine
-
-#endif

@@ -1,8 +1,7 @@
 /*
  * GfxCursorPlacement.hpp - 0x18C10290: puts a software cursor (GfxCursor) at a screen position.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXCURSORPLACEMENT_HPP
-#define S4R_ENGINE_GFXENGINE_GFXCURSORPLACEMENT_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/GfxCursor.hpp"
@@ -22,5 +21,3 @@ public:
 uint32_t CC_THISCALL S4R_GfxCursorPlacement_Set(GfxCursor *cursor, int x, int y, uint32_t visible);
 
 } // namespace engine::gfxengine
-
-#endif

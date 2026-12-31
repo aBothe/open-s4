@@ -2,8 +2,7 @@
  * DdpfFlags.hpp - the DDPIXELFORMAT dwFlags bits (DDPF_* of ddraw.h) that the surface creation 0x18C04450 sets.
  * The names carry a k prefix so that they do not clash with the macros of ddraw.h.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DDPFFLAGS_HPP
-#define S4R_ENGINE_GFXENGINE_DDPFFLAGS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -15,5 +14,3 @@ enum DdpfFlags : uint32_t {
 };
 
 } // namespace engine::gfxengine
-
-#endif

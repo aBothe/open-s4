@@ -30,8 +30,7 @@
 
    Fields from the constructors, the stream loader, the slots above and the dump. The names come from the use; the
    meaning of most of them is a guess (see the field comments). */
-#ifndef S4R_CBUILDINGSITEROLE_HPP
-#define S4R_CBUILDINGSITEROLE_HPP
+#pragma once
 
 #include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
@@ -455,5 +454,3 @@ int32_t CC_THISCALL S4R_CBuildingSiteRole_ProgressPercent(game::roles::buildings
 
 CC_CDECL void S4R_CBuildingSiteRole_SetCellKindAndTile(int32_t x, int32_t y, int32_t kind); /* 0x401C90 */
 CC_CDECL int32_t S4R_CBuildingSiteRole_CanPlaceAt(int32_t x, int32_t y);                    /* 0x402970 */
-
-#endif

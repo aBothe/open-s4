@@ -3,8 +3,7 @@
  *
  * GUESS: the class name, from its job (the original has no name for it).
  */
-#ifndef S4R_ENGINE_GFXENGINE_PIXELSHADE_HPP
-#define S4R_ENGINE_GFXENGINE_PIXELSHADE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -31,5 +30,3 @@ public:
 };
 
 } // namespace engine::gfxengine
-
-#endif

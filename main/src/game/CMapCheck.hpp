@@ -5,8 +5,7 @@
  * Virtual methods, in the original's vtable order: slot 0 KeyHashSlot0 (0x4F04E0, stdcall, five stack arguments, ret 0x14),
  * slot 1 Lookup (0x4F0570, stdcall, three stack arguments, ret 0xC). Neither body reads the object. There is no destructor.
  * ConstructInstance (0x4F0660) stores the class's own vptr and nothing else. Namespace game. */
-#ifndef S4R_CMAPCHECK_HPP
-#define S4R_CMAPCHECK_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -56,5 +55,3 @@ void CC_CDECL S4R_CMapCheck_SetVtableOnly();  /* 0x4F0660 (cdecl, no arguments; 
 void CC_CDECL S4R_CMapCheck_FillTable();      /* 0x4F0470 (cdecl, plain ret) */
 uint32_t CC_STDCALL S4R_CMapCheck_KeyHashSlot0(uint32_t lowHalfValue, uint32_t firstField, uint32_t secondField, uint32_t thirdField, uint32_t fourthField); /* 0x4F04E0 (slot 0, ret 0x14) */
 uint32_t CC_STDCALL S4R_CMapCheck_Lookup(const char *name, uint32_t key1, uint32_t key2); /* 0x4F0570 (slot 1, ret 0xC) */
-
-#endif

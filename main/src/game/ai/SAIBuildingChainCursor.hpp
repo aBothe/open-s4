@@ -5,8 +5,7 @@
    position of the building at the cursor (the dword at +0x4C: x in the low word, y in the high word, signed) and moves the
    cursor to the building's next id (the word at +0x2A). Both are rebuilt; the caller of both is CAINormalPlayerAI's helper
    0x50CCE0, which stays original. Namespace game::ai. */
-#ifndef S4R_SAIBUILDINGCHAINCURSOR_HPP
-#define S4R_SAIBUILDINGCHAINCURSOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -32,5 +31,3 @@ static_assert(sizeof(game::ai::SAIBuildingChainCursor) == 0x04, "SAIBuildingChai
 /* hook entry points (SAIBuildingChainCursor.cpp; file scope) */
 game::ai::SAIBuildingChainCursor *CC_THISCALL S4R_SAIBuildingChainCursor_Begin(game::ai::SAIBuildingChainCursor *self, uint32_t player, uint32_t kind); /* 0x509990 (thiscall, ret 8) */
 bool CC_THISCALL S4R_SAIBuildingChainCursor_Next(game::ai::SAIBuildingChainCursor *self, uint32_t *x, int32_t *y);                                  /* 0x5099B0 (thiscall, ret 8) */
-
-#endif

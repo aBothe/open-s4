@@ -1,7 +1,6 @@
 /* game/objects/MovingEntity.hpp - the moving-entity base of the animals (vtable 0x5CC494, the interface IMovingEntity in
    the RTTI); the constructor 0x479C50 (thiscall, one argument: the id). See s4.h. */
-#ifndef S4R_MOVINGENTITY_HPP
-#define S4R_MOVINGENTITY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -155,5 +154,3 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event);
 
 /* 0x47A030 (thiscall, no arguments; ret 0): sets the byte at +0x45 to 0xFF (see CAnimal.hpp) */
 void CC_THISCALL S4R_MovingEntity_ClearByte45(game::simulation::MovingEntity *self);
-
-#endif

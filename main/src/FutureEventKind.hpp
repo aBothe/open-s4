@@ -5,8 +5,7 @@
  * thiscall function at 0x6501BC[kind] when a record of that kind expires. Kinds 10 and up are stored and expire without a handler.
  * The names are guesses: no handler has been identified yet, so the values are named by their handler slot only.
  */
-#ifndef S4R_FUTUREEVENTKIND_HPP
-#define S4R_FUTUREEVENTKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -24,5 +23,3 @@ enum class FutureEventKind : uint32_t {
     Slot9    = 9, /* expiry handler 0x6501BC[9] */
 };
 static_assert(sizeof(FutureEventKind) == 4, "Schedule takes the kind as a dword");
-
-#endif

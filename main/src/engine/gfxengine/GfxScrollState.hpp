@@ -2,8 +2,7 @@
  * GfxScrollState.hpp - the scroll position of a view (RebuiltGfxEngine::SetScrollOffsets and UpdateWorldPosition):
  * quotient and fraction per axis. One block for the main view, one for the camera view.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXSCROLLSTATE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXSCROLLSTATE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -22,5 +21,3 @@ struct GfxScrollState {
 static_assert(sizeof(GfxScrollState) == 0x10, "GfxScrollState");
 
 } /* namespace engine::gfxengine */
-
-#endif

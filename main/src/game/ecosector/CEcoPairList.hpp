@@ -1,8 +1,7 @@
 /* game/ecosector/CEcoPairList.hpp - CEcoPairList: a vector of 8-byte items (two dwords each): begin, end and storage end
    at +0x00, +0x04 and +0x08. It is the inner vector at +0x40 of CEcoRecord. The owner's meaning of the items is not known.
    Namespace game::ecosector. */
-#ifndef S4R_CECOPAIRLIST_HPP
-#define S4R_CECOPAIRLIST_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -22,5 +21,3 @@ static_assert(offsetof(CEcoPairList, end) == 0x04, "CEcoPairList::end");
 static_assert(offsetof(CEcoPairList, storageEnd) == 0x08, "CEcoPairList::storageEnd");
 
 } /* namespace game::ecosector */
-
-#endif

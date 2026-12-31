@@ -2,8 +2,7 @@
    selection). Free functions, as GuiRefreshDialogs.hpp: no owner class is known. The data are the global records of the original
    (the ferry load info of game::info::CFerryLoadInfo, the row records at 0x794060 and the pending select flag PendingSelectFlag, 0xA094F1). All are cdecl without
    arguments; the caller pops nothing. */
-#ifndef S4R_GUIREFRESHUNITS_HPP
-#define S4R_GUIREFRESHUNITS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ void CC_CDECL S4R_RefreshDialog2ALabels(void);
    as "%u" on control 0x6DE (kind 1), 0x6DF (kind 2) or 0x6DD (kind 4). Other kinds are skipped. Then control 0x6E1 is selected when the
    pending select flag (PendingSelectFlag, 0xA094F1) is nonzero, and the flag is cleared. */
 void CC_CDECL S4R_RefreshDialog28Rows(void);
-
-#endif

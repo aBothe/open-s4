@@ -1,6 +1,5 @@
 /* game/objects/PileRoleType.hpp - PileRoleType */
-#ifndef S4R_GAME_OBJECTS_PILEROLETYPE_HPP
-#define S4R_GAME_OBJECTS_PILEROLETYPE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -18,5 +17,3 @@ enum class PileRoleType : uint8_t {
 };
 
 } /* namespace game::simulation */
-
-#endif

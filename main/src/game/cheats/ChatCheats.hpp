@@ -1,6 +1,5 @@
 /* game/cheats/ChatCheats.hpp - the cheats typed into the chat of a running game */
-#ifndef S4R_CHATCHEATS_HPP
-#define S4R_CHATCHEATS_HPP
+#pragma once
 
 #include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
@@ -56,5 +55,3 @@ private:
 } /* namespace game::cheats */
 
 void CC_THISCALL S4R_ChatCheats_Command(::game::states::game::CStateGame *self, msvc6::MsvcString text);
-
-#endif

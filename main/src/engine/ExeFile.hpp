@@ -1,7 +1,6 @@
 /* engine/ExeFile.hpp - what the rebuild takes from the file of the game's exe (S4_Main.exe, or the one S4REBUILD_EXE names):
  * its path, the build's time stamp and the CD directory. The exe is only read as data; S4Rebuild.exe is the process. */
-#ifndef S4R_ENGINE_EXEFILE_HPP
-#define S4R_ENGINE_EXEFILE_HPP
+#pragma once
 
 #include <windows.h>
 
@@ -27,5 +26,3 @@ public:
 };
 
 } // namespace engine
-
-#endif

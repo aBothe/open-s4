@@ -1,7 +1,6 @@
 /* game/ecosector/supply/BuildingSupplyPriority.hpp - BuildingSupplyPriority: the priority with which one kind of building is
    supplied with a good, as CBuildingSupplyPriority hands it out for a good (name is a guess) */
-#ifndef S4R_BUILDINGSUPPLYPRIORITY_HPP
-#define S4R_BUILDINGSUPPLYPRIORITY_HPP
+#pragma once
 
 #include "game/BuildingKind.hpp"
 
@@ -16,5 +15,3 @@ struct BuildingSupplyPriority {
 static_assert(sizeof(BuildingSupplyPriority) == 8, "BuildingSupplyPriority is 8 bytes");
 
 }
-
-#endif

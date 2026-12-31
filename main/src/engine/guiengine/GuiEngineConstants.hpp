@@ -2,8 +2,7 @@
  * templates and the message texts. Every value was read from the DLL image with pefile; the address in each comment is
  * its place in the DLL. No instruction writes these bytes. Writable state is in GuiEngineGlobals.hpp. The full map is in
  * docs/guiengine-data.md. Names marked (guess) are not confirmed. Plain namespace-scope const: internal linkage, no types. */
-#ifndef S4R_GUI_GUIENGINECONSTANTS_HPP
-#define S4R_GUI_GUIENGINECONSTANTS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -133,5 +132,3 @@ constexpr char kMsgTooltipCreateSurfaceError[] = "GUI ENGINE: Cannot create tool
 constexpr char kMsgTooltipDeleteSurfaceError[] = "GUI ENGINE: Cannot delete tooltip surface!";
 
 } /* namespace engine::guiengine */
-
-#endif

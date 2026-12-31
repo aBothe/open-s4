@@ -7,8 +7,7 @@
    Cells are packed positions: row * 128 + column, with the column in the low 6 bits (a cell is inside the 64x64 window
    when the bits 6 and 13 and up are zero). The open list is the min-heap util::MinHeap at 0x8079E0; an item's key is
    ((distance << 7) + cost) << 8 | (cell >> 8), its value is (cell << 24) | cost. */
-#ifndef S4R_CASTAR64_HPP
-#define S4R_CASTAR64_HPP
+#pragma once
 
 #include "game/astar/WindowSearchState.hpp"
 #include "game/astar/PathSearchState.hpp"
@@ -86,5 +85,3 @@ bool CC_CDECL S4R_CAStar64_SetupWindow(unsigned start, unsigned goal);
 bool CC_CDECL S4R_CAStar64_VisitedTest(unsigned cell, unsigned newCost);
 void CC_CDECL S4R_CAStar64_BackStep(uint8_t *path);
 void CC_CDECL S4R_CAStar64_ResetOpen_5194A0(void);
-
-#endif

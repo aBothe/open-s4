@@ -2,8 +2,7 @@
  * RenderModeLog.hpp - RenderModeLog: a line in the log with the hardware options, the state of the sprite atlas and the
  * resolution, for the first frame and after every change. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_RENDERMODELOG_HPP
-#define S4R_ENGINE_GFXENGINE_RENDERMODELOG_HPP
+#pragma once
 
 namespace engine::gfxengine {
 
@@ -14,5 +13,3 @@ public:
 };
 
 } // namespace engine::gfxengine
-
-#endif

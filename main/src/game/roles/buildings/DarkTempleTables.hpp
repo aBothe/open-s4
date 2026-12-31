@@ -1,7 +1,6 @@
 /* game/roles/buildings/DarkTempleTables.hpp - the lookup tables of the dark temple, filled once per process by the first
    constructed role (and again, without clearing, by a load): the exe's index table (0x72C2E4) and entry table (0x72C32C). */
-#ifndef S4R_GAME_ROLES_BUILDINGS_DARKTEMPLETABLES_HPP
-#define S4R_GAME_ROLES_BUILDINGS_DARKTEMPLETABLES_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -13,5 +12,3 @@ struct DarkTempleTables {
 };
 
 }
-
-#endif

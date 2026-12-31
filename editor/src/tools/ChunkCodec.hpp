@@ -1,7 +1,6 @@
 /* ChunkCodec.hpp - packing and unpacking of a map file's data chunks (0x410E30, 0x410F10). Static: no object. The packed
  * format, the header's cipher and the checksum are the code of common\. */
-#ifndef EDITOR_TOOLS_CHUNKCODEC_HPP
-#define EDITOR_TOOLS_CHUNKCODEC_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -27,5 +26,3 @@ public:
 
 } // namespace tools
 } // namespace editor
-
-#endif

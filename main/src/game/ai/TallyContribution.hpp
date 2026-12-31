@@ -1,7 +1,6 @@
 /* game/ai/TallyContribution.hpp - the record that TallyCounts::Add reads (0x50DEF0). Its name is a guess from that use:
    the class that owns the record is not identified. Only the fields below are read; the record is longer. */
-#ifndef S4R_GAME_AI_TALLYCONTRIBUTION_HPP
-#define S4R_GAME_AI_TALLYCONTRIBUTION_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -20,5 +19,3 @@ static_assert(offsetof(TallyContribution, flagsA) == 0x27, "TallyContribution::f
 static_assert(offsetof(TallyContribution, flagsB) == 0x28, "TallyContribution::flagsB");
 
 } /* namespace game::ai */
-
-#endif

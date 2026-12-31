@@ -3,8 +3,7 @@
    83 * (the low nibble of byte +0x20) + the word at +0x0C (BuildingTypeEntryOf); the big, lookout and small temple roles
    index it by a row number y instead (BuildingTypeEntry(y)). The footprint records of the barrack and the storage and
    trading roles start at the same address; they keep their own names. */
-#ifndef S4R_ROLES_BUILDINGS_BUILDINGTYPETABLE_HPP
-#define S4R_ROLES_BUILDINGS_BUILDINGTYPETABLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
@@ -36,5 +35,3 @@ inline ::game::buildings::BuildingFootprint *BuildingTypeEntryOf(game::simulatio
 }
 }
 }
-
-#endif

@@ -2,8 +2,7 @@
  * GfxCursorState.hpp - GfxCursorState: the globals of the mouse cursor (written by the common init, undone by the
  * device destructor).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXCURSORSTATE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXCURSORSTATE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxResources.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -23,5 +22,3 @@ struct GfxCursorState {
 };
 
 } // namespace engine::gfxengine
-
-#endif

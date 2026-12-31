@@ -4,8 +4,7 @@
    0x4193A0 and 0x4193B0), Attach (slot 9, 0x4194D0), slot 10 (0x419530), slot 12 (0x419570), slot 13 (0x419590), slots 15, 16, 17 (no-ops at
    0x419430, 0x419440, 0x419450), slot 18 (0x4195B0, the kind change) and the destructor (slot 19, 0x419470).
    Also rebuilt: the load constructor (0x419320, the factory's stream case). */
-#ifndef S4R_CANYWHEREPILEROLE_HPP
-#define S4R_CANYWHEREPILEROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -97,5 +96,3 @@ uint8_t CC_THISCALL S4R_CAnyWherePileRole_Slot18(game::roles::piles::CAnyWherePi
 game::roles::piles::CAnyWherePileRole *CC_THISCALL S4R_CAnyWherePileRole_ScalarDeleting(game::roles::piles::CAnyWherePileRole *self, uint8_t flags);
 void CC_THISCALL S4R_CAnyWherePileRole_Dump(game::roles::piles::CAnyWherePileRole *self, void *stream); /* 0x4194A0 */
 game::roles::piles::CAnyWherePileRole *CC_THISCALL S4R_CAnyWherePileRole_ConstructForLoad(game::roles::piles::CAnyWherePileRole *self, void *stream); /* 0x419320 (ret 4; returns this) */
-
-#endif

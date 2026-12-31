@@ -3,8 +3,7 @@
  * and the device's lifetime functions). The heap is msvcrt's, as the DLL's was, and DirectDrawCreate is the
  * program's backend (GfxImports). The free functions of GfxEngineGlobals.hpp forward to these members.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXRUNTIME_HPP
-#define S4R_ENGINE_GFXENGINE_GFXRUNTIME_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxImports.hpp"
 #include <stdint.h>
@@ -43,5 +42,3 @@ struct GfxRuntime {
 };
 
 } // namespace engine::gfxengine
-
-#endif

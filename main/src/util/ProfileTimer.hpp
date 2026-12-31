@@ -4,8 +4,7 @@
  * rebuilt) reads them. Init (0x59AE90) is the PerfTimer's InitCounters, called by address (it zeroes +0x00 and +0x08 and sets up the
  * frequency). The object is 0x18 bytes on the stack of its caller. The class name is a guess.
  */
-#ifndef S4R_UTIL_PROFILETIMER_HPP
-#define S4R_UTIL_PROFILETIMER_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -45,5 +44,3 @@ static_assert(offsetof(ProfileTimer, startTick) == 0x10, "startTick");
 static_assert(offsetof(ProfileTimer, endTick) == 0x14, "endTick");
 
 }
-
-#endif

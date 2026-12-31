@@ -1,6 +1,5 @@
 /* game/states/Dialog1EControls.hpp - the routine 0x567CC0 of dialog 0x1E (see Dialog1EControls.cpp). */
-#ifndef S4R_DIALOG1ECONTROLS_HPP
-#define S4R_DIALOG1ECONTROLS_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include "s4.h"
@@ -13,5 +12,3 @@ namespace Dialog1EControls {
 inline uint32_t &Selection() { return ::game::InGameDialogState::Instance().dialog1ESelection; }
 
 } /* namespace Dialog1EControls */
-
-#endif

@@ -1,7 +1,6 @@
 /* VictoryConditionPages.hpp - the dialog procedures of four pages of the victory condition sheet and the two functions
  * that fill their combo boxes. Free functions. */
-#ifndef S4E_EDITING_VICTORYCONDITIONPAGES_HPP
-#define S4E_EDITING_VICTORYCONDITIONPAGES_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ void CC_CDECL S4R_FillGoodsCombo(void *dialog, int32_t controlId);
 
 } // namespace editing
 } // namespace editor
-
-#endif

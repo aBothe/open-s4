@@ -1,7 +1,6 @@
 /* MapGrids.hpp - allocation, release and the passes over the grids of the loaded map. Static: the grids are globals
  * (WorldMapGlobals.hpp). The name of the class is a guess. */
-#ifndef S4E_WORLD_MAPGRIDS_HPP
-#define S4E_WORLD_MAPGRIDS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -26,5 +25,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

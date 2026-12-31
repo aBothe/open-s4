@@ -1,8 +1,7 @@
 /*
  * BodyMath.hpp - small operations of the original's instructions, used by several landscape draw files.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_BODYMATH_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_BODYMATH_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -46,5 +45,3 @@ inline uint8_t TileByte(int32_t record, int offset)
 }
 
 } // namespace engine::gfxengine::landscape
-
-#endif

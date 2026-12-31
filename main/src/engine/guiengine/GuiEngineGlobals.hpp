@@ -1,8 +1,7 @@
 /* GuiEngineGlobals.hpp - the writable state of GuiEngine2, as C++ variables with the start values of the DLL's data. The
  * address in each comment is the variable's place in GuiEngine2.dll (image base 0x18800000); the DLL's copy is unused. Names
  * marked (guess) are not confirmed. */
-#ifndef S4R_GUI_GUIENGINEGLOBALS_HPP
-#define S4R_GUI_GUIENGINEGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -74,5 +73,3 @@ inline uint32_t ShadeColourB;                   /* 0x18811B24 */
 inline uint32_t ShadeColourC;                   /* 0x18811B78 */
 
 } /* namespace engine::guiengine */
-
-#endif

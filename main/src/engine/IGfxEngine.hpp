@@ -1,6 +1,5 @@
 /* engine/IGfxEngine.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_IGFXENGINE_HPP
-#define S4R_IGFXENGINE_HPP
+#pragma once
 
 #include "engine/CursorShape.hpp"
 #include "msvc6.h"
@@ -133,5 +132,3 @@ public:
 };
 }
 #define GFX_INTERFACE_VERSION 0xE5
-
-#endif

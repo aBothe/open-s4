@@ -1,8 +1,7 @@
 /* game/objects/CWarShip.hpp - the warship (RTTI CWarShip, primary vtable 0x5CB250, derived from CVehicle; the mixin sub-object
    at +0xA8 is CWarShipMixin, see CWarShipMixin.hpp). PARTIAL: only the virtual slot 55 is rebuilt here; the rest of the class,
    including the constructor, is not. */
-#ifndef S4R_CWARSHIP_HPP
-#define S4R_CWARSHIP_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
@@ -166,5 +165,3 @@ void CC_THISCALL S4R_CWarShip_Dump(game::simulation::CWarShip *self, void *strea
 
 game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_Construct(game::simulation::CWarShip *self, int32_t x, int32_t y, uint32_t player,
                                                                uint32_t id, uint32_t type, int32_t heading, uint32_t finished); /* 0x46CE80 (thiscall, ret 0x1C) */
-
-#endif

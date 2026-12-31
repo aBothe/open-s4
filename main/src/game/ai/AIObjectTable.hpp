@@ -1,8 +1,7 @@
 /* game/ai/AIObjectTable.hpp - the AI's lookups in CObjectList (a pointer per id; id 0 is none). The position
    of an object (MapPosition) is the dword at its +0x18 (x in the low word, y in the high word, whole cells). Original: 0x5082E0 (cdecl, one id).
    Namespace game::ai. */
-#ifndef S4R_AIOBJECTTABLE_HPP
-#define S4R_AIOBJECTTABLE_HPP
+#pragma once
 
 #include "game/objects/ObjectFlags.hpp"
 #include "msvc6.h"
@@ -87,4 +86,3 @@ game::ai::taskforce::CAITaskForceMember *CC_CDECL S4R_AIObjectTable_AttachRecord
 
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id);  /* 0x508AB0 */
 bool CC_CDECL S4R_AIObjectTable_BuildingCellSectorIs(uint32_t id, uint32_t sector); /* 0x5089C0 */
-#endif

@@ -1,8 +1,7 @@
 /*
  * SoftwareRenderInit.hpp - 0x18C0DD10, the init of the software renderer (the counterpart of InitHardware 0x18C0DEA0).
  */
-#ifndef S4R_ENGINE_GFXENGINE_SOFTWARERENDERINIT_HPP
-#define S4R_ENGINE_GFXENGINE_SOFTWARERENDERINIT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ private:
 };
 
 } // namespace engine::gfxengine
-
-#endif

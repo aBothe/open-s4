@@ -4,8 +4,7 @@
  * GUESS: the class name comes from its use (a byte of the entry is read per cell); the table has no owner in the sources yet.
  * Index = ((b3 >> 3) & 7) + 8 * ((b3 & 7) + 128 * flag), where flag is the dword at 0x18CA11F8 (0..15).
  */
-#ifndef S4R_ENGINE_GFXENGINE_CELLFLAGTABLE_HPP
-#define S4R_ENGINE_GFXENGINE_CELLFLAGTABLE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -33,5 +32,3 @@ public:
 uint32_t CC_CDECL S4R_CellFlagTable_FlagOfCell(const uint8_t *cell);
 
 } // namespace engine::gfxengine
-
-#endif

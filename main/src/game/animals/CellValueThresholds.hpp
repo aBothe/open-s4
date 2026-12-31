@@ -1,8 +1,7 @@
 /* game/animals/CellValueThresholds.hpp - the three value thresholds of the cell tests of the animal placement (MatchesCell,
    0x50E010, in AnimalSpots.cpp): tests 1..4 compare the cell's value with them. The game's globals at 0x805E38, 0x805E48
    and 0x805E70 (ints); their meaning is not known. */
-#ifndef S4R_GAME_ANIMALS_CELLVALUETHRESHOLDS_HPP
-#define S4R_GAME_ANIMALS_CELLVALUETHRESHOLDS_HPP
+#pragma once
 
 #include "config/ConfigVariables.hpp"
 
@@ -20,5 +19,3 @@ struct CellValueThresholds {
 
 }
 }
-
-#endif

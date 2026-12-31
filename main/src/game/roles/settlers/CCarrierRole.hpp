@@ -4,8 +4,7 @@
    the state switch (virtual slot 7, 0x4455F0: states 6, 16 and 20 to 23).
    Also rebuilt: the goal handler (virtual slot 14, 0x445FE0: the events of types 1 to 27, see HandleEvent).
    Still the original code: the other slots (see carrier_notes.md). */
-#ifndef S4R_CCARRIERROLE_HPP
-#define S4R_CCARRIERROLE_HPP
+#pragma once
 
 #include "game/RingStepTable.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -244,5 +243,3 @@ void CC_THISCALL S4R_CCarrierRole_AdvanceFrame(game::roles::settlers::CCarrierRo
 void CC_THISCALL S4R_CCarrierRole_SetWordByIndex(game::roles::settlers::CCarrierRole *self, uint32_t index, uint32_t value); /* 0x4465E0, ret 8 */
 int32_t CC_THISCALL S4R_CCarrierRole_GetWordByIndex(game::roles::settlers::CCarrierRole *self, uint32_t index); /* 0x446640, ret 4 */
 void CC_THISCALL S4R_CCarrierRole_Dump(game::roles::settlers::CCarrierRole *self, void *stream); /* 0x445320, ret 4 */
-
-#endif

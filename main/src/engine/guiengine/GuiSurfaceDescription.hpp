@@ -1,6 +1,5 @@
 /* GuiSurfaceDescription.hpp - the 0x14-byte description that OpenDialog fills for CreateGuiSurface (GuiEngine2 listing). */
-#ifndef S4R_GUI_GUISURFACEDESCRIPTION_HPP
-#define S4R_GUI_GUISURFACEDESCRIPTION_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -18,5 +17,3 @@ struct GuiSurfaceDescription {
 } /* namespace engine::guiengine */
 
 static_assert(sizeof(engine::guiengine::GuiSurfaceDescription) == 0x14, "GuiSurfaceDescription is 0x14 bytes");
-
-#endif

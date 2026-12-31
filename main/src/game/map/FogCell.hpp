@@ -1,6 +1,5 @@
 /* game/FogCell.hpp - FogCell */
-#ifndef S4R_GAME_FOGCELL_HPP
-#define S4R_GAME_FOGCELL_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -26,5 +25,3 @@ static_assert(sizeof(FogCell) == 4, "FogCell size");
 static_assert(offsetof(FogCell, state) == 3, "FogCell::state");
 
 } /* namespace game::map */
-
-#endif

@@ -20,8 +20,7 @@
    The objects (of the object table at 0x738A4C, one pointer per id) are ObjectBase; nextId chains a block's objects.
    The block table at 0x820324 has nine words per block: the word at 9 * block + team is subtracted from the one at 9 * block.
    The head id of a block's chain is the word at 0x9A4690 + 20 * block. */
-#ifndef S4R_GAME_MAP_BLOCKOBJECTCURSOR_HPP
-#define S4R_GAME_MAP_BLOCKOBJECTCURSOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/map/BlockList.hpp"
@@ -69,5 +68,3 @@ static_assert(sizeof(BlockObjectCursor) == 0x104, "BlockObjectCursor must be 0x1
 game::map::BlockObjectCursor *CC_THISCALL S4R_BlockObjectCursor_Initialise(game::map::BlockObjectCursor *self, int32_t x, int32_t y,
                                                                            int32_t radius, uint32_t playerMask, uint32_t playerIndex); /* 0x51C550 (ret 0x14) */
 bool CC_THISCALL S4R_BlockObjectCursor_Next(game::map::BlockObjectCursor *self); /* 0x51C5D0 (ret 0; bool) */
-
-#endif

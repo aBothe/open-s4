@@ -3,8 +3,7 @@
  * are declared (each pinned by a static_assert); the rest are placeholders. Public interface order, not the SDK's text.
  * Evidence: GfxDevice.cpp releases GfxDevice::surface10 and surface14 through IUnknown::Release (slot 2, 0x08).
  */
-#ifndef S4R_ENGINE_DIRECTX_IDIRECTDRAWSURFACE7_HPP
-#define S4R_ENGINE_DIRECTX_IDIRECTDRAWSURFACE7_HPP
+#pragma once
 
 #include "msvc6.h"
 #include <stddef.h>
@@ -30,5 +29,3 @@ struct IDirectDrawSurface7 {
 static_assert(offsetof(IDirectDrawSurface7, vtable) == 0, "the vtable pointer is the first field of a COM object");
 
 } // namespace engine::directx
-
-#endif

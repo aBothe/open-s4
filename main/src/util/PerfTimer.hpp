@@ -11,8 +11,7 @@
  * listing (PerfTimer_Sweep7.cpp). The float reports of the timer 0x59AF30, 0x59AF90, 0x59B0D0 are rebuilt elsewhere
  * (util::ProfileTimer, PerfTimerAverage.cpp).
  */
-#ifndef S4R_UTIL_PERFTIMER_HPP
-#define S4R_UTIL_PERFTIMER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -81,5 +80,3 @@ double CC_THISCALL S4R_PerfTimer_AverageLapMs(util::PerfTimer *self); /* 0x59B0D
 util::PerfTimer *CC_THISCALL S4R_PerfTimer_ResetAfterFrequencySetup(util::PerfTimer *self); /* 0x59B030 */
 char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::PerfTimer *self); /* 0x59B110 (naked x87 body; returns s_lapSummaryText) */
 char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::PerfTimer *self); /* 0x59B1B0 (naked x87 body; returns s_lapHistoryText) */
-
-#endif

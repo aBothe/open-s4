@@ -7,8 +7,7 @@
  * The virtual functions are declared in the order of the original's 21 slots (the byte offset is in the comment). There
  * is no virtual destructor: slot 0 releases the inner surface, then the owner frees the block.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXSURFACE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXSURFACE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include <stddef.h>
@@ -57,5 +56,3 @@ static_assert(offsetof(GfxSurface, flag) == 0x0C, "GfxSurface::flag");
 static_assert(sizeof(GfxSurface) == 0x10, "GfxSurface (operator new(0x10) in the original)");
 
 } // namespace engine::gfxengine
-
-#endif

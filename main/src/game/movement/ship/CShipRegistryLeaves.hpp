@@ -1,6 +1,5 @@
 /* game/movement/ship/CShipRegistryLeaves.hpp - the leaf routines of the ship registry (see CShipRegistryLeaves.cpp) */
-#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPREGISTRYLEAVES_HPP
-#define S4R_GAME_MOVEMENT_SHIP_CSHIPREGISTRYLEAVES_HPP
+#pragma once
 
 #include "game/movement/ship/ShipBucketTable.hpp"
 #include "msvc6.h"
@@ -48,5 +47,3 @@ int CC_THISCALL S4R_ShipRegistry_CollectNear(uint32_t *list, uint32_t x, uint32_
 int CC_THISCALL S4R_ShipRegistry_MinDistanceCode(uint32_t *list, uint32_t target);
 int CC_THISCALL S4R_ShipRegistry_CollectAround(uint32_t *list, uint32_t p);
 int CC_CDECL S4R_ShipRegistry_PackedDistance(uint32_t a, uint32_t b); /* 0x526480 */
-
-#endif

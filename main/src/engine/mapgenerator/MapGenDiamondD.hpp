@@ -2,8 +2,7 @@
  * MapGenDiamondD.hpp - a MapGenDiamond with the vtable 0x1A8080F8 and 0x3C bytes (constructor 0x1A806AD0).
  * It adds the half sum of the rectangle sides, the midpoint of the rectangle and a float (12 / half sum).
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDD_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -42,5 +41,3 @@ static_assert(sizeof(MapGenDiamondD) == 0x3C, "MapGenDiamondD size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/states/CStateMessageBox.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMESSAGEBOX_HPP
-#define S4R_CSTATEMESSAGEBOX_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -31,5 +30,3 @@ bool CC_THISCALL S4R_CStateMessageBox_Run(::game::states::menus::CStateMessageBo
 bool CC_THISCALL S4R_CStateMessageBox_HandleEvent(::game::states::menus::CStateMessageBox *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateMessageBox_Open(::game::states::menus::CStateMessageBox *self);
 bool CC_THISCALL S4R_CStateMessageBox_CreateGui(::game::states::menus::CStateMessageBox *self, void *guiSet);
-
-#endif

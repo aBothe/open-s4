@@ -5,8 +5,7 @@
  * constructor (0x401590) zeroes three globals; the destructor (0x4015D0) runs ReleaseGlobals (0x4018E0), which frees the
  * world's global buffers in a chain of nine pointer releases and releases one object through slot 2 of its vtable with flag 1.
  */
-#ifndef S4R_CWORLDMANAGER_HPP
-#define S4R_CWORLDMANAGER_HPP
+#pragma once
 
 #include "game/map/LandscapeState.hpp"
 #include "msvc6.h"
@@ -64,5 +63,3 @@ void CC_CDECL S4R_CWorldManager_ReleaseAtExit_401400(void); /* 0x401400: guard b
 void CC_CDECL S4R_CWorldManager_ReleaseAtExit_401470(void); /* 0x401470: guard bit 0x40, frees LevelBytes */
 void CC_CDECL S4R_CWorldManager_ReleaseAtExit_4014E0(void); /* 0x4014E0: guard bit 0x80, frees StepFlags */
 void CC_CDECL S4R_CWorldManager_ReleaseAtExit_401550(void); /* 0x401550: second guard byte bit 1, frees ChainTail */
-
-#endif

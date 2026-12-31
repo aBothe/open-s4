@@ -1,8 +1,7 @@
 /* MainWindowFunctions.hpp - the rebuilt functions of the mainwindow range of S4Editor.exe (see editor\hooks\mainwindow.txt).
  * Each one is a plain function of the original's convention: cdecl with the caller popping the arguments, or the window
  * procedure of a dialog (stdcall, four arguments, ret 0x10). */
-#ifndef S4E_MAINWINDOW_MAINWINDOWFUNCTIONS_HPP
-#define S4E_MAINWINDOW_MAINWINDOWFUNCTIONS_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -38,5 +37,3 @@ bool RecreateGfxManager();
 void CenteredScreenOffsets(int32_t first, int32_t second, int32_t divisor, int32_t scale, int32_t *firstOffset, int32_t *secondOffset);
 
 } // namespace editor::mainwindow
-
-#endif

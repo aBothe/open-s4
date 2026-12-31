@@ -3,8 +3,7 @@
  * (ObjectDrawHardwareSlot0) that the software draw does not read. The other globals it uses (clip limits, scale factor,
  * extent table, record tables, scratch blocks) are in ObjectDrawSlot0Globals.hpp. Names are GUESSES from their use.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT0GLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT0GLOBALS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
@@ -19,5 +18,3 @@ struct ObjectDrawHardwareSlot0Globals {
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

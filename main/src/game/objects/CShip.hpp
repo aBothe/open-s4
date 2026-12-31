@@ -4,8 +4,7 @@
    +0xB8, not named yet); otherwise the sprite of the ship is drawn through the graphics object at 0xA32A1C (resources::CGfxManager, the
    rebuilt GfxGetImage30) and the globals 0x732F60..0x732F65, 0x732CAE, 0x732CAC and 0x732CF4 are set from the ship's fields.
    The step returns 0x732C98. The layout of the ship's own fields is not decoded; the offsets are named by their use in the step. */
-#ifndef S4R_CSHIP_HPP
-#define S4R_CSHIP_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
@@ -132,5 +131,3 @@ void CC_THISCALL S4R_CShip_UnregisterCellAndClearId(game::simulation::CShip *sel
 void CC_THISCALL S4R_CShip_MoveToNeighbour(game::simulation::CShip *self, uint32_t arg);
 /* 0x4674E0 (thiscall, one argument: the flags, bit 0 frees the object; ret 4): the deleting destructor */
 game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags);
-
-#endif

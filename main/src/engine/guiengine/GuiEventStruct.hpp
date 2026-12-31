@@ -1,6 +1,5 @@
 /* GuiEventStruct.hpp - see GuiEventProc.hpp (GuiEngine2 event procedure 0x18804B60). */
-#ifndef S4R_GUI_GUIEVENTSTRUCT_HPP
-#define S4R_GUI_GUIEVENTSTRUCT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ struct GuiEventStruct {
 };
 
 } /* namespace engine::guiengine */
-
-#endif

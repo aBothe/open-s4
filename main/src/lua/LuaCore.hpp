@@ -11,8 +11,7 @@
  *
  * S4REBUILD_SKIP on one of the Lua entry hooks would put the exe's library back for original callers only, on the
  * same state and with another heap: do not skip them. */
-#ifndef S4R_LUA_CORE_HPP
-#define S4R_LUA_CORE_HPP
+#pragma once
 
 
 #include <stdint.h>
@@ -157,5 +156,3 @@ int DoString(const char *s);
 int EqualObj(const void *left, const void *right);
 
 } /* namespace lua */
-
-#endif

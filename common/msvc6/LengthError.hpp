@@ -1,7 +1,6 @@
 /* msvc6/LengthError.hpp - thrown when a string would grow past its greatest length (std::length_error of MSVCP60's
  * std::_Xlen). No handler names the type: only a catch (...) takes it. */
-#ifndef S4R_MSVC6_LENGTHERROR_HPP
-#define S4R_MSVC6_LENGTHERROR_HPP
+#pragma once
 
 namespace msvc6 {
 
@@ -12,5 +11,3 @@ class LengthError {};
 void ThrowLengthError();
 
 }
-
-#endif

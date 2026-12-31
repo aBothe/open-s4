@@ -8,8 +8,7 @@
  * Guess: this is the pair constructor behind the map insert 0x496450 (the caller hands it the
  * iterator and the bool from two pointers). No game class owns it, so the name is the library's.
  */
-#ifndef S4R_MSVC6_MSVCPAIRITERBOOL_HPP
-#define S4R_MSVC6_MSVCPAIRITERBOOL_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -31,5 +30,3 @@ static_assert(sizeof(MsvcPairIterBool) == 0x08, "size of the pair");
 MsvcPairIterBool *CC_THISCALL S4R_MsvcPairIterBool_Init(MsvcPairIterBool *self, const uint32_t *firstArg, const uint8_t *secondArg);
 
 } /* namespace msvc6 */
-
-#endif

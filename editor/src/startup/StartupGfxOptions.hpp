@@ -1,7 +1,6 @@
 /* StartupGfxOptions.hpp - the start-up option step of the editor's GfxManager (S4Editor.exe), the hook entry point of
  * StartupGfxOptions.cpp. */
-#ifndef S4E_STARTUP_STARTUPGFXOPTIONS_HPP
-#define S4E_STARTUP_STARTUPGFXOPTIONS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ uintptr_t CC_STDCALL S4R_ApplyStartupGfxOptions(int32_t mode, uint32_t firstOpti
 
 } // namespace startup
 } // namespace editor
-
-#endif

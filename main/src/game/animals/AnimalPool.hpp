@@ -1,7 +1,6 @@
 /* game/animals/AnimalPool.hpp - the alloc of the animal objects (0xAC bytes each) from the block pool of the animal
    manager (util/BlockPool.hpp). */
-#ifndef S4R_ANIMALPOOL_HPP
-#define S4R_ANIMALPOOL_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -22,5 +21,3 @@ void FreeBlock(void *block);
 /* the hook entries */
 void *CC_CDECL S4R_AllocAnimalBlock(int size);
 void CC_CDECL S4R_FreeAnimalBlock(void *block); /* 0x418530 */
-
-#endif

@@ -8,8 +8,7 @@
  *
  * Guess: no game class owns this cursor yet, so the name is the library's.
  */
-#ifndef S4R_MSVC6_MSVCNODECURSOR_HPP
-#define S4R_MSVC6_MSVCNODECURSOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -32,5 +31,3 @@ static_assert(sizeof(MsvcNodeCursor) == 0x08, "size of the cursor");
 bool CC_THISCALL S4R_MsvcNodeCursor_SeekNonEmpty(MsvcNodeCursor *self);
 
 } /* namespace msvc6 */
-
-#endif

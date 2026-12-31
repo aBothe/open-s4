@@ -1,8 +1,7 @@
 /* game/buildings/BuildingInfoMemory.hpp - the building information of BuildingInfo.xml, 0x68CFB0 to 0x6E4F74 in the
  * original, as one block with the original layout: the footprint records, the kind entries and the flag that says they are
  * loaded. */
-#ifndef S4R_BUILDINGINFOMEMORY_HPP
-#define S4R_BUILDINGINFOMEMORY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -27,5 +26,3 @@ inline uintptr_t BuildingInfoAddress()
 }
 
 } /* namespace game::buildings */
-
-#endif

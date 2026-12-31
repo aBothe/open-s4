@@ -1,6 +1,5 @@
 /* game/states/SPlayerOption.hpp - SPlayerOption */
-#ifndef S4R_GAME_STATES_SPLAYEROPTION_HPP
-#define S4R_GAME_STATES_SPLAYEROPTION_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ struct SPlayerOption {
 };
 
 } /* namespace game::states::game */
-
-#endif

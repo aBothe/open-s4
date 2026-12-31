@@ -1,8 +1,7 @@
 /* game/ai/taskforce/CTaskForceWarShips.hpp - CTaskForceWarShips (RTTI name; vtable 0x5F76D4): the war ship task force.
    It derives from CAITaskForceEx. Its vtable slot 9 (0x5179A0, IsAddEntityOk) is its own; slot 10 is the Ex base's RunSubState
    (0x516260), slot 2 the base's scalar deleting destructor. Namespace game::ai::taskforce. */
-#ifndef S4R_CTASKFORCEWARSHIPS_HPP
-#define S4R_CTASKFORCEWARSHIPS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -29,5 +28,3 @@ static_assert(sizeof(CTaskForceWarShips) == 0x60, "CTaskForceWarShips size");
 
 /* hook entry point (CTaskForceWarShips.cpp) */
 bool CC_STDCALL S4R_CTaskForceWarShips_IsAddEntityOk_5179A0(uint32_t entity); /* 0x5179A0 (stdcall, ret 4) */
-
-#endif

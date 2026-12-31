@@ -4,8 +4,7 @@
  * functions (they read the object's value names) and on the GfxEngine calls (they act on GUI surface 1).
  * Layout is partly known; bytes not used here stay in unknown arrays. The object is far larger than the declared fields
  * (the last known field is at 0x80050); it is never created by the rebuild, only used through the pointer the original passes. */
-#ifndef S4E_SETTINGS_EDITORSETTINGS_HPP
-#define S4E_SETTINGS_EDITORSETTINGS_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -124,5 +123,3 @@ int32_t CC_THISCALL S4R_EditorSettings_ProbeEditorRegistry(EditorSettings *self)
 
 } // namespace settings
 } // namespace editor
-
-#endif

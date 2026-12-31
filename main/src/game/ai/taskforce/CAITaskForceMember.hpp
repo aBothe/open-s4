@@ -2,8 +2,7 @@
    force's child list. 0x18 bytes, no vtable and no RTTI (the name is a guess from its use). It is allocated and attached to
    the object (ObjectBase::aiMember) by 0x508400 (game::ai::AttachRecord), constructed by 0x507EB0 (the id, the rest zero) and
    released by 0x507EE0 (Release). Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCEMEMBER_HPP
-#define S4R_CAITASKFORCEMEMBER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -57,5 +56,3 @@ static_assert(sizeof(CAITaskForceMember) == 0x18, "CAITaskForceMember size");
 void CC_THISCALL S4R_CAITaskForceMember_Release(game::ai::taskforce::CAITaskForceMember *self); /* 0x507EE0 (ret 0) */
 game::ai::entities::CAIEntityInfoEx *CC_THISCALL S4R_CAITaskForceMember_SetInfo(game::ai::taskforce::CAITaskForceMember *self, uint32_t kind); /* 0x507F10 (ret 4) */
 game::ai::taskforce::CAITaskForceMember *CC_THISCALL S4R_CAITaskForceMember_Construct(game::ai::taskforce::CAITaskForceMember *self, uint32_t id); /* 0x507EB0 (ret 4) */
-
-#endif

@@ -1,8 +1,7 @@
 /* game/info/CEyeCatcherBarInfo.hpp - the info record CEyeCatcherBarInfo (RTTI), a fixed-address object of S4_Main.exe at 0x007943e0.
    Vtable 0x005d7504 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9510), constructor 0x004a94f0.
    Eye catcher bar: twelve entries of 16 bytes from +8. S4R_LogicRecordCommand426990 (0x426990) (called by 0x4ACF00 with this record as its argument) fills each non-zero entry from the id in its first dword and sets +4 to 0x1B; the event at 0x55B49A carries the record too. */
-#ifndef S4R_CEYECATCHERBARINFO_HPP
-#define S4R_CEYECATCHERBARINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -50,6 +49,3 @@ static_assert(offsetof(CEyeCatcherBarInfo, kind) == 0x4, "CEyeCatcherBarInfo::ki
 static_assert(offsetof(CEyeCatcherBarInfo, entries) == 0x8, "CEyeCatcherBarInfo::entries");
 
 } /* namespace game::info */
-
-
-#endif

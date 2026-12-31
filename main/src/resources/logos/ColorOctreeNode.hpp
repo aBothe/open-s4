@@ -1,6 +1,5 @@
 /* resources/logos/ColorOctreeNode.hpp - a node of ColorOctree (RTComp.dll, 0x6C bytes, constructor 0x10001840) */
-#ifndef S4R_COLOR_OCTREE_NODE_HPP
-#define S4R_COLOR_OCTREE_NODE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -22,5 +21,3 @@ struct ColorOctreeNode {
 };
 
 }
-
-#endif

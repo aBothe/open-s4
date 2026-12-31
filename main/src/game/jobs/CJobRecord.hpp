@@ -4,8 +4,7 @@
    kind byte at +0xA of the object, word = the word at +0xC, weight = 1, index = the table index, flags 0), and then sets
    flagA and flagB to 1 on the record it has just added. The copy 0x4672F0 moves 0x16 bytes (the two pad bytes are not
    copied); the rebuilt insert copies the whole struct, which differs only in those two pad bytes. */
-#ifndef S4R_JOBRECORD_HPP
-#define S4R_JOBRECORD_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -35,5 +34,3 @@ static_assert(offsetof(CJobRecord, flagB) == 0x15, "flagB");
 
 /* the hook entry (cdecl, the same arguments) */
 void CC_CDECL S4R_CJobRecord_CopyFrom(game::jobs::CJobRecord *dst, const game::jobs::CJobRecord *src);
-
-#endif

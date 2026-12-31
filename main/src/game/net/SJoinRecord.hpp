@@ -3,8 +3,7 @@
  * stores as a separate word. The five version dwords are the globals 0xA326B0, 0xA326B4, 0xA326A4, 0xA326A0 and 0xA326A8
  * (their meaning is not known; the names are guesses by position). The last six bytes are not written by the original:
  * they are sent as they were on the stack, and the rebuild sends zeros. */
-#ifndef S4R_SJOINRECORD_HPP
-#define S4R_SJOINRECORD_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -31,5 +30,3 @@ static_assert(__builtin_offsetof(SJoinRecord, version4) == 0x55, "game::net::SJo
 static_assert(__builtin_offsetof(SJoinRecord, settings4A7) == 0x5D, "game::net::SJoinRecord");
 
 } // namespace game::net
-
-#endif

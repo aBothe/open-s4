@@ -1,8 +1,7 @@
 /* game/ai/sectors/CAINormalSectorAI.hpp - CAINormalSectorAI (vtable 0x5F7324): the normal AI of one sector, derived from
    CAISectorAI. Its Load and Save call the base's and then load or save twenty-five embedded sub-objects at offsets from +0x108
    to +0xD28. The SEH frames of the original are not kept. */
-#ifndef S4R_CAINORMALSECTORAI_HPP
-#define S4R_CAINORMALSECTORAI_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
@@ -233,5 +232,3 @@ uint32_t CC_THISCALL S4R_CAINormalSectorAI_DefencePosition(const game::ai::secto
 void CC_THISCALL S4R_CAINormalSectorAI_PushRecordToChildren(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x513290 (thiscall, ret 0x10) */
 void CC_THISCALL S4R_CAINormalSectorAI_RegisterAgent(game::ai::sectors::CAINormalSectorAI *self, void *agent, uint32_t number, uint32_t a, uint32_t b); /* 0x513260 (thiscall, ret 0x10) */
 void CC_THISCALL S4R_CAINormalSectorAI_AddSectorChildren(game::ai::sectors::CAINormalSectorAI *self); /* 0x513B80 (thiscall, ret 0) */
-
-#endif

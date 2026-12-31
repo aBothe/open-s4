@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject578D00.hpp - the object of 0x578D00: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT578D00_HPP
-#define S4R_UNOWNEDOBJECT578D00_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -13,5 +12,3 @@ struct UnownedObject578D00 {
 static_assert(offsetof(UnownedObject578D00, byte4AD) == 0x4AD, "byte4AD");
 
 }
-
-#endif

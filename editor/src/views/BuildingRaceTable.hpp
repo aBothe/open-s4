@@ -1,7 +1,6 @@
 /* BuildingRaceTable.hpp - the table at 0x44833C of S4Editor.exe: per building graphic (0 to 42) and race, 0 when the
  * race does not have it (guess: buildings by race, from its use by 0x428EC0). */
-#ifndef S4E_VIEWS_BUILDINGRACETABLE_HPP
-#define S4E_VIEWS_BUILDINGRACETABLE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -56,5 +55,3 @@ inline constexpr uint8_t kBuildingRaceTable[43][5] = {
 
 } // namespace views
 } // namespace editor
-
-#endif

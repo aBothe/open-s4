@@ -1,8 +1,7 @@
 /*
  * GfxDrawBuffers.hpp - GfxDrawBuffers: the globals of the draw buffers that the device destructor releases.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXDRAWBUFFERS_HPP
-#define S4R_ENGINE_GFXENGINE_GFXDRAWBUFFERS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -24,5 +23,3 @@ struct GfxDrawBuffers {
 };
 
 } // namespace engine::gfxengine
-
-#endif

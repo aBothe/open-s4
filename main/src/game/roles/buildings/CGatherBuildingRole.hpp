@@ -5,8 +5,7 @@
    Rebuilt here also: the type setter (slot 7).
    Also rebuilt: slots 3 (0x4307F0, Step: the state machine), 5 (0x430A20), 6 (0x4306A0) and 22 (0x430AA0). Still original: the
    stream constructor (0x430540). */
-#ifndef S4R_CGATHERBUILDINGROLE_HPP
-#define S4R_CGATHERBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -156,5 +155,3 @@ void CC_THISCALL S4R_CGatherBuildingRole_Slot6(game::roles::buildings::CGatherBu
 void CC_THISCALL S4R_CGatherBuildingRole_Step(game::roles::buildings::CGatherBuildingRole *self, game::simulation::CBuilding *building); /* 0x4307F0 */
 
 int32_t CC_CDECL S4R_CGatherBuildingRole_FindNearest(int x, int y, int32_t radius, int checkKind, uint32_t cellRecord); /* 0x51CC30 */
-
-#endif

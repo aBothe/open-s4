@@ -1,8 +1,7 @@
 /* game/ecosector/CEcoListItemList.hpp - CEcoListItemList: a vector of 36-byte CEcoListItem elements. The begin, end and storage
    end are at +0x04, +0x08 and +0x0C; +0x00 is not known. The owner of the vector is not identified yet, so the name is
    provisional. Namespace game::ecosector. */
-#ifndef S4R_CECOLISTITEMLIST_HPP
-#define S4R_CECOLISTITEMLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ecosector/CEcoListItem.hpp"
@@ -34,5 +33,3 @@ static_assert(offsetof(CEcoListItemList, storageEnd) == 0x0C, "CEcoListItemList:
 
 void CC_THISCALL S4R_CEcoListItemList_Insert(game::ecosector::CEcoListItemList *self, game::ecosector::CEcoListItem *pos, uint32_t count, const game::ecosector::CEcoListItem *value);
 void CC_THISCALL S4R_CEcoListItemList_ReleaseStorage(game::ecosector::CEcoListItemList *self); /* 0x4FC1B0 */
-
-#endif

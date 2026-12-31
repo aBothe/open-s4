@@ -10,8 +10,7 @@
    the test 0x515DA0, the route 0x516080 and 0x516250. The vtable's other slots are the base's.
    Rebuilt here too: InTargetSector (0x515F40).
    Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCESQUAD_HPP
-#define S4R_CAITASKFORCESQUAD_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -114,5 +113,3 @@ bool CC_THISCALL S4R_CAITaskForceSquad_InTargetSector(game::ai::taskforce::CAITa
 
 /* 0x5164C0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags);
-
-#endif

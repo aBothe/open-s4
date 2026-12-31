@@ -13,8 +13,7 @@
  * InitEngine and the probe write +0x15..+0x18, +0x1C, +0x20 and read +0x24. Nothing in the chain writes +0x24.
  * The four words at +0x00..+0x0C are not read by the rebuilt code.
  */
-#ifndef S4R_ENGINE_GFXENGINE_REBUILTGFXENGINE_HPP
-#define S4R_ENGINE_GFXENGINE_REBUILTGFXENGINE_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -240,5 +239,3 @@ bool CC_STDCALL S4R_RebuiltGfxEngine_RenderObject(RebuiltGfxEngine *self, int p1
                                                   int mode);
 
 } /* namespace engine::gfxengine */
-
-#endif

@@ -5,8 +5,7 @@
    `SearchStart`) belong to it. The counters are not fields of the list (0x778A4C, right after it, is another static,
    std::_Winit), so they are static accessors. Code that reads a kind's fields past ObjectBase casts the element to the derived
    class or to a byte pointer. */
-#ifndef S4R_COBJECTLIST_HPP
-#define S4R_COBJECTLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -99,5 +98,3 @@ game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_SettlerWithField14Bit2000
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group); /* 0x4B7A90 (cdecl, plain ret) */
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingWithoutField14Bit4000000(uint32_t id); /* 0x4B7A60 (cdecl, plain ret) */
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_VehicleWithField14Bit2000000(uint32_t id); /* 0x4B7AD0 (cdecl, plain ret) */
-
-#endif

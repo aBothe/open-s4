@@ -1,6 +1,5 @@
 /* game/SJoiningPlayer.hpp - SJoiningPlayer */
-#ifndef S4R_GAME_SJOININGPLAYER_HPP
-#define S4R_GAME_SJOININGPLAYER_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -20,5 +19,3 @@ static_assert(offsetof(SJoiningPlayer, address) == 0x41, "SJoiningPlayer::addres
 static_assert(offsetof(SJoiningPlayer, becomeHuman) == 0x5E, "SJoiningPlayer::becomeHuman");
 
 } /* namespace game */
-
-#endif

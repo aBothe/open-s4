@@ -12,8 +12,7 @@
  *   0x19809C30 FindNthProductIdByMatchKey      stdcall, 3 arguments, ret 0xC
  *   0x19809C00 SearchKeyOfProduct              stdcall, 2 arguments, ret 8
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOPRODUCTIONTABLE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOPRODUCTIONTABLE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -76,5 +75,3 @@ private:
 };
 
 } /* namespace engine::economyai */
-
-#endif

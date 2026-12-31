@@ -1,8 +1,7 @@
 /* GuiBlitA.hpp - the three 16-bit RLE blitters of GuiEngine2 (0x18801670, 0x18801810, 0x188019F0; cdecl, six stack arguments,
  * no stack cleanup by the callee). The bodies are naked inline asm (GuiBlitA.cpp), so the arguments are read from the stack
  * exactly as the original reads them. */
-#ifndef S4R_GUI_GUIBLITA_HPP
-#define S4R_GUI_GUIBLITA_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -25,5 +24,3 @@ public:
 };
 
 } /* namespace engine::guiengine::blit */
-
-#endif

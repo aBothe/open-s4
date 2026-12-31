@@ -1,6 +1,5 @@
 /* game/CEndStatistic.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CENDSTATISTIC_HPP
-#define S4R_CENDSTATISTIC_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/statistics/CStatistic.hpp"
@@ -67,6 +66,3 @@ int CC_THISCALL S4R_CEndStatistic_Team(game::CEndStatistic *self, int p);
 uint8_t CC_THISCALL S4R_CEndStatistic_HasGameInfo(game::CEndStatistic *self);
 int CC_THISCALL S4R_CEndStatistic_GameInfo(game::CEndStatistic *self);
 int CC_THISCALL S4R_CEndStatistic_GameTime(game::CEndStatistic *self);
-
-
-#endif

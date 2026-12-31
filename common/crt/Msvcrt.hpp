@@ -2,8 +2,7 @@
  * reproduce, written again. Everything else of the C runtime is called in the UCRT directly (msvc6_crt.h).
  * Standalone: no header of the program is included, so these files can be built into a comparison program that
  * loads msvcrt.dll. */
-#ifndef S4R_CRT_MSVCRT_HPP
-#define S4R_CRT_MSVCRT_HPP
+#pragma once
 
 #include <stdarg.h>
 #include <stddef.h>
@@ -51,5 +50,3 @@ FILE *__cdecl OpenFile(const char *name, const char *mode);
 extern "C" void S4R_Ftol(void);
 /* x87 convention of _CIpow: st(1)^st(0); the exponent is an integer of at least 2 */
 extern "C" void S4R_CIpowInteger(void);
-
-#endif

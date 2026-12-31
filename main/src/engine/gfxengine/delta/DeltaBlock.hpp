@@ -3,8 +3,7 @@
  * values are the original addresses, so their order is the order of the code, which DeltaBody::Run uses to pick the method.
  * The names come from the comments at the blocks and are partly guesses.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DELTA_DELTABLOCK_HPP
-#define S4R_ENGINE_GFXENGINE_DELTA_DELTABLOCK_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -41,5 +40,3 @@ enum class DeltaBlock : uint32_t {
 };
 
 } /* namespace engine::gfxengine::delta */
-
-#endif

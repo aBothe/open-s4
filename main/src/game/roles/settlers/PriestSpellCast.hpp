@@ -1,8 +1,7 @@
 /* game/roles/settlers/PriestSpellCast.hpp - the record a priest spell function gets in ecx (built on the stack by
    CPriestRole::CastSpell, 0x4B6E50). The spell functions are the table of pointers at 0x5D79C8, indexed spell + 8 * race.
    The name of the type is a guess. */
-#ifndef S4R_PRIESTSPELLCAST_HPP
-#define S4R_PRIESTSPELLCAST_HPP
+#pragma once
 
 #include "config/MagicConfigTables.hpp"
 #include "config/SpellConfigs.hpp"
@@ -142,5 +141,3 @@ static_assert(sizeof(PriestSpellCast) == 0x24, "PriestSpellCast");
 }
 }
 }
-
-#endif

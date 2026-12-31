@@ -2,8 +2,7 @@
  * VideoMode.hpp - what EnableVideoMode of GfxEngine.dll works on: the saved render configuration and the video surface
  * slots (helpers of the original, called at their addresses).
  */
-#ifndef S4R_ENGINE_GFXENGINE_VIDEOMODE_HPP
-#define S4R_ENGINE_GFXENGINE_VIDEOMODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -44,5 +43,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

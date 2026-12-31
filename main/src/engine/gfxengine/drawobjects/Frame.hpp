@@ -1,8 +1,7 @@
 /*
  * Frame.hpp - the stack slots of DrawObjects (0x18C11BB0) that more than one piece uses.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_FRAME_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_FRAME_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -61,5 +60,3 @@ struct Frame {
 };
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

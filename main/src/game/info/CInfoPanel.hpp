@@ -1,7 +1,6 @@
 /* game/info/CInfoPanel.hpp - the panel refresh functions of S4_Main.exe that write the values of a table into GUI controls.
    Guess: the class is named after its job; the dialogs (9, 0xA..0xD, 0x1A, 0x4D) and the tables are not named by the game. */
-#ifndef S4R_CINFOPANEL_HPP
-#define S4R_CINFOPANEL_HPP
+#pragma once
 
 #include "game/info/SBuildingMenu.hpp"
 #include "game/info/CGoodDistributionInfo.hpp"
@@ -86,5 +85,3 @@ bool CC_CDECL S4R_CInfoPanel_DialogProc(int32_t event, int32_t ctrl, int32_t par
 /* 0x55D9F0 (cdecl; msg, wParam, lParam; returns false only without the event engine): the message procedure of dialog 0x1A, the info
    panel (CGuiEventHandler_InfoPanel.cpp). Opened by the panel table of CGuiEventHandler_Panels.cpp (type 34). */
 bool CC_CDECL S4R_Dialog1A_MessageProc(int msg, int wParam, int lParam);
-
-#endif

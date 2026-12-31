@@ -1,8 +1,7 @@
 /* util/FloatPairFunctions.hpp - two float helpers of S4_Main.exe that no class owns (a scan of the exe for direct calls and stored
    pointers finds no caller). The C++ bodies give the original's results under the game's control word (the listings are in
    FloatPairFunctions.cpp). */
-#ifndef S4R_UTIL_FLOATPAIRFUNCTIONS_HPP
-#define S4R_UTIL_FLOATPAIRFUNCTIONS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -12,5 +11,3 @@ CC_CDECL int32_t S4R_FloatPairSignCode(float a, float b);
 /* 0x51BCD0 (cdecl, two stack arguments a, b; plain ret; returns st0): the float twin of game::map::HexDistance (0x51BCA0): the
    (truncated) integers of a and b are compared by sign; the sum of the magnitudes when the signs differ, else the larger magnitude. */
 CC_CDECL float S4R_HexDistanceFloat(float dx, float dy);
-
-#endif

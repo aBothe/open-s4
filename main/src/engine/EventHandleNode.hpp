@@ -1,6 +1,5 @@
 /* engine/EventHandleNode.hpp - one node of the ring of registered event handles (EventEngine.dll). 0xC bytes. */
-#ifndef S4R_EVENTHANDLENODE_HPP
-#define S4R_EVENTHANDLENODE_HPP
+#pragma once
 
 namespace engine {
 
@@ -13,5 +12,3 @@ struct EventHandleNode {
 static_assert(sizeof(EventHandleNode) == 0xC, "EventHandleNode size");
 
 } // namespace engine
-
-#endif

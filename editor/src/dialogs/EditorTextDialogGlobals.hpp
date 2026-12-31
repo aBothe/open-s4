@@ -1,7 +1,6 @@
 /* EditorTextDialogGlobals.hpp - a global of S4Editor.exe used by the dialogs of 0x40A000 - 0x40EFFF (dialogs_40a000.txt).
  * The name comes from its use; a guess is marked. */
-#ifndef S4E_DIALOGS_EDITORTEXTDIALOGGLOBALS_HPP
-#define S4E_DIALOGS_EDITORTEXTDIALOGGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -17,5 +16,3 @@ inline LPARAM &EditTextSource() { return OriginalGlobal<LPARAM>(0x46CEA8); }
 
 } // namespace dialogs
 } // namespace editor
-
-#endif

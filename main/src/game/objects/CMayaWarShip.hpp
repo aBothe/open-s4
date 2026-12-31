@@ -2,8 +2,7 @@
    the object is a CWarShip, and this class holds no fields of its own that are named yet. The kind getter, the destructor and the save writer are rebuilt:
    ReturnKindWord (0x46DB70) returns the dword at 0x62C518, a constant of the Maya kind (the name is a guess).
    Namespace game::simulation. */
-#ifndef S4R_CMAYAWARSHIP_HPP
-#define S4R_CMAYAWARSHIP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -51,5 +50,3 @@ void *CC_THISCALL S4R_CMayaWarShip_DeletingDestructor(game::simulation::CMayaWar
 void CC_THISCALL S4R_CMayaWarShip_Save(game::simulation::CMayaWarShip *self, io::stream::TextWriter *stream); /* 0x46DC50 (thiscall, ret 4) */
 game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_Construct(game::simulation::CMayaWarShip *self, int32_t x, uint32_t y,
                                  uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished); /* 0x46DB20 (thiscall, ret 0x1C) */
-
-#endif

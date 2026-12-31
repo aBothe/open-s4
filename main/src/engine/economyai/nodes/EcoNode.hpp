@@ -3,8 +3,7 @@
  * field is only read or written with a value, it is named after that use). Only the offsets the ported code touches are
  * declared; unknown00, unknown18 and so on are gaps the code does not read. The record is larger than the last field.
  */
-#ifndef S4R_ECONOMYAI_ECONODE_HPP
-#define S4R_ECONOMYAI_ECONODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -72,5 +71,3 @@ static_assert(offsetof(EcoNode, group64) == 0x64, "EcoNode::group64");
 static_assert(offsetof(EcoNode, field6C) == 0x6C, "EcoNode::field6C");
 
 } /* namespace engine::economyai */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/objects/AnimalKind.hpp - AnimalKind: ObjectBase::type of an animal. Numbers and names of the script engine {id, name} table. */
-#ifndef S4R_GAME_OBJECTS_ANIMALKIND_HPP
-#define S4R_GAME_OBJECTS_ANIMALKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -28,5 +27,3 @@ enum class AnimalKind : uint16_t {
 };
 
 }
-
-#endif

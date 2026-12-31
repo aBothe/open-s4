@@ -12,8 +12,7 @@
      +0x17C mode: 2 after the constructor; the loader reads it from the stream
      +0x180 idsAllocatorByte: the byte argument of the stream constructor 0x41D740 (the name is a guess)
      +0x184 ids / +0x188 idsEnd / +0x18C idsCap: a vector of 16-bit object ids (the destructor frees it) */
-#ifndef S4R_CBARRACKROLE_HPP
-#define S4R_CBARRACKROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CBarracksInfo.hpp"
@@ -248,5 +247,3 @@ void CC_THISCALL S4R_CBarrackRole_Slot6(game::roles::buildings::CBarrackRole *se
 uint8_t CC_THISCALL S4R_CBarrackRole_Slot22(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj, int flag); /* 0x41E220 */
 int32_t CC_CDECL S4R_CBarrackRole_RankOfKind(int32_t kind); /* 0x41D610 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_CBarrackRole_StepPriority(int32_t kind); /* 0x41D5A0 (cdecl, plain ret) */
-
-#endif

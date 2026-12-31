@@ -1,5 +1,4 @@
-#ifndef S4R_MSVC6_STRINGMAPNODE_HPP
-#define S4R_MSVC6_STRINGMAPNODE_HPP
+#pragma once
 
 #include "msvc6/StringIntPair.hpp"
 
@@ -17,5 +16,3 @@ struct StringMapNode {
 static_assert(sizeof(StringMapNode) == 0x24, "msvc6::StringMapNode");
 
 } /* namespace msvc6 */
-
-#endif

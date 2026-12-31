@@ -1,7 +1,6 @@
 /* io/ISaveChunkObject.hpp - an object the save files read and write as a chunk. CMapFile calls slot 0 (load) and slot 1
  * (save) on the pointer it gets, both stdcall with the stream as their argument. Namespace io. */
-#ifndef S4R_ISAVECHUNKOBJECT_HPP
-#define S4R_ISAVECHUNKOBJECT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ public:
 };
 
 } /* namespace io */
-
-#endif

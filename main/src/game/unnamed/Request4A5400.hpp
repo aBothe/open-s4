@@ -3,8 +3,7 @@
    a settler (the target object of the id at +0x0C, low word) and, when its cell still names it and its serial is the record's
    serial (+0x10), releases it, adds a settler for the player of the object of the id at +0x02 on the target's cell, and posts a
    CEntityEvent to the flying entity of the id at +0x0E (high word; 0 for none). Behaviour is in Request4A5400.cpp. */
-#ifndef S4R_GAME_UNNAMED_REQUEST4A5400_HPP
-#define S4R_GAME_UNNAMED_REQUEST4A5400_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -31,5 +30,3 @@ static_assert(offsetof(Request4A5400, serial) == 0x10, "Request4A5400::serial");
 
 /* the hook entry: 0x4A5400 (thiscall, no arguments; ret 0) */
 void CC_THISCALL S4R_Request4A5400_Run(game::unnamed::Request4A5400 *self);
-
-#endif

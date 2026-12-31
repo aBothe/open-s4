@@ -2,8 +2,7 @@
  * GuiFontTemplate.hpp - GuiFontTemplate: one record of kFontTemplates (GuiEngineConstants.hpp), the fields that Init gives
  * to CreateFontA.
  */
-#ifndef S4R_ENGINE_GUIENGINE_GUIFONTTEMPLATE_HPP
-#define S4R_ENGINE_GUIENGINE_GUIFONTTEMPLATE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -26,5 +25,3 @@ static_assert(offsetof(GuiFontTemplate, faceName) == 0x22, "GuiFontTemplate::fac
 static_assert(sizeof(GuiFontTemplate) == kFontRecordBytes, "GuiFontTemplate size");
 
 } // namespace engine::guiengine
-
-#endif

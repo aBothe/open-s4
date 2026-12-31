@@ -1,6 +1,5 @@
 /* game/ai/SAISquadListEntry.hpp - SAISquadListEntry */
-#ifndef S4R_GAME_AI_SAISQUADLISTENTRY_HPP
-#define S4R_GAME_AI_SAISQUADLISTENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ struct SAISquadListEntry {
 static_assert(sizeof(game::ai::agents::SAISquadListEntry) == 12, "SAISquadList entry size");
 
 } /* namespace game::ai::agents */
-
-#endif

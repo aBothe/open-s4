@@ -1,6 +1,5 @@
 /* game/ecosector/LevelQuery.hpp - the query of CEcoManager's slots 7 and 66 */
-#ifndef S4R_LEVELQUERY_HPP
-#define S4R_LEVELQUERY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -15,5 +14,3 @@ struct LevelQuery {
 static_assert(sizeof(LevelQuery) == 0x10, "a level query is 16 bytes");
 
 } /* namespace game::ecosector */
-
-#endif

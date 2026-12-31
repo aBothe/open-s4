@@ -11,8 +11,7 @@
    Also rebuilt: slot 19 (0x4441F0, shared with CAnimalRanchRole: one hook serves both; the ranch's table entry is this +0x178).
    Not rebuilt (original code): slot 6 (0x444070, setup of the entry and the list).
    Slots 4, 8, 9, 12, 15, 16, 18-21, 24-27, 29-31 are the interface's (IBuildingRole). */
-#ifndef S4R_CWORKUPBUILDINGROLE_HPP
-#define S4R_CWORKUPBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -195,5 +194,3 @@ uint8_t CC_THISCALL S4R_CWorkUpBuildingRole_Slot19(game::roles::buildings::CWork
 void CC_THISCALL S4R_CWorkUpBuildingRole_Slot6(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x444070 */
 void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBuildingRole *self, void *stream); /* 0x443F40 */
 game::roles::buildings::CWorkUpBuildingRole *CC_THISCALL S4R_CWorkUpBuildingRole_ConstructForLoad(game::roles::buildings::CWorkUpBuildingRole *self, void *stream); /* 0x443DF0 (ret 4; returns this) */
-
-#endif

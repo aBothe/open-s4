@@ -3,8 +3,7 @@
  * Its constructor 0x18C03490 (rebuilt) zeroes both and sets their dwSize and pixel format dwSize. The DLL has static
  * objects of it at 0x18C407A8 and 0x18C40C68.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXSURFACEDESCPAIR_HPP
-#define S4R_ENGINE_GFXENGINE_GFXSURFACEDESCPAIR_HPP
+#pragma once
 
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -68,5 +67,3 @@ GfxSurfaceDescPair *CC_THISCALL S4R_GfxSurfaceDescPair_Construct(GfxSurfaceDescP
 GfxSurfaceDescPair *CC_CDECL S4R_GfxSurfaceDescPair_ConstructStatic();
 
 } // namespace engine::gfxengine
-
-#endif

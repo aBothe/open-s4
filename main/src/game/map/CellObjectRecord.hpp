@@ -4,8 +4,7 @@
    Overlap (not settled): the walkers read the same memory as game::movement::WalkCellList entries (0x9A4690, 4 bytes each, 5 per cell),
    so this word is entry 2's head there; the field at +6 is read as a count by CAnimalManager_Update (the walkers' group 3 count).
    Namespace game::map. */
-#ifndef S4R_GAME_MAP_CELLOBJECTRECORD_HPP
-#define S4R_GAME_MAP_CELLOBJECTRECORD_HPP
+#pragma once
 
 #include "game/movement/WalkTables.hpp"
 #include "game/movement/WalkCellList.hpp"
@@ -29,5 +28,3 @@ static_assert(offsetof(CellObjectRecord, firstObjectId) == 0x00, "firstObjectId"
 static_assert(offsetof(CellObjectRecord, count06) == 0x06, "count06");
 
 } /* namespace game::map */
-
-#endif

@@ -9,8 +9,7 @@
 
    The state (+0x28) takes the values of the trace strings: 0 IDLE, 1 CHECK, 2 WAIT, 3 INIT_ATTACK, 4 ATTACK,
    5 WAIT_FOR_RETURN, 6 RETURN, 7 Finished (the reset to IDLE happens in Init). */
-#ifndef S4R_CAIAGENTDARKTRIBEATTACK_HPP
-#define S4R_CAIAGENTDARKTRIBEATTACK_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -118,5 +117,3 @@ void CC_THISCALL S4R_CAIAgentDarkTribeAttack_ClearFlags(game::ai::darktribe::CAI
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_SetCandidate(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t kind, uint32_t rank, uint32_t urgent); /* 0x5027A0 (ret 0xC) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_StartAttack(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t mode, uint32_t flag); /* 0x5023F0 (ret 8) */
 uint32_t CC_CDECL S4R_CAIAgentDarkTribeAttack_NearestFlyingObject(uint32_t player, uint32_t x, uint32_t y, uint32_t mode); /* 0x5087A0 (cdecl, ret 0) */
-
-#endif

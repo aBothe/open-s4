@@ -1,8 +1,7 @@
 /* game/info/CAddToolSideBarInfo.hpp - the info record CAddToolSideBarInfo (RTTI), a fixed-address object of S4_Main.exe at 0x00794a10.
    Vtable 0x005d74d4 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9410), constructor 0x004a93f0.
    Side bar entry 'add tool'. Registered as the target of a logic command by 0x4ACD70 (thunk 0x4268F0, which passes this record as the first argument to 0x436E20). 0x794A10 is also the end bound of the economy row loop in 0x4BA690. */
-#ifndef S4R_CADDTOOLSIDEBARINFO_HPP
-#define S4R_CADDTOOLSIDEBARINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -37,6 +36,3 @@ static_assert(offsetof(CAddToolSideBarInfo, counts) == 0x08, "CAddToolSideBarInf
 static_assert(offsetof(CAddToolSideBarInfo, kind) == 0x4, "CAddToolSideBarInfo::kind");
 
 } /* namespace game::info */
-
-
-#endif

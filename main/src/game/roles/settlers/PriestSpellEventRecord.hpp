@@ -1,8 +1,7 @@
 /* game/roles/settlers/PriestSpellEventRecord.hpp - the 36-byte record that the priest spell event 0x4B7850 builds on the stack
  * and passes (thiscall, no stack arguments) to the handler of its (race, spell) pair from the table at 0x5D79C8.
  * The names are guesses from the listing: the record is only used by S4R_PriestSpellEvent_4B7850 and its handlers. */
-#ifndef S4R_PRIESTSPELLEVENTRECORD_HPP
-#define S4R_PRIESTSPELLEVENTRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -32,5 +31,3 @@ static_assert(offsetof(PriestSpellEventRecord, objectId) == 0x20, "PriestSpellEv
 }
 }
 }
-
-#endif

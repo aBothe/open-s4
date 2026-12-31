@@ -5,8 +5,7 @@
    Rebuilt here too: the deleting destructor ScalarDtor (0x5031D0, slot 0), the body DtorBody (0x5031F0: stores 0x5F59A8, then
    ClearChildren, then the agent body), ClearChildren (0x503350) and the tick Tick (0x5033A0, slot 1). The original SEH frame of
    the body is not modelled. Rebuilt too: the constructor Construct (0x5031B0) and Init (0x503240, ret 0x10). */
-#ifndef S4R_CAISCHEDULER_HPP
-#define S4R_CAISCHEDULER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -61,5 +60,3 @@ void CC_THISCALL S4R_CAIScheduler_Init(game::ai::agents::CAIScheduler *self, gam
 void CC_THISCALL S4R_CAIScheduler_DtorBody(game::ai::agents::CAIScheduler *self);                                             /* 0x5031F0 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIScheduler_Tick(game::ai::agents::CAIScheduler *self, uint32_t now, uint32_t budget);              /* 0x5033A0 (slot 1, ret 8) */
 game::ai::agents::CAIScheduler *CC_THISCALL S4R_CAIScheduler_ScalarDtor(game::ai::agents::CAIScheduler *self, uint32_t flags); /* 0x5031D0 (ret 4) */
-
-#endif

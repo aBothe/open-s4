@@ -3,8 +3,7 @@
  * value into the record's start (text) or returns it (dword). Only the offsets read by the ported functions are named;
  * the rest of the record is not known here (0x71C to 0x924 is unused by these readers). The record is the editor's
  * object, allocated by its original code; this class adds no vtable and no constructor. */
-#ifndef S4E_EDITING_EDITINGREGISTRYRECORD_HPP
-#define S4E_EDITING_EDITINGREGISTRYRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -56,5 +55,3 @@ uint32_t CC_THISCALL S4R_RegistryRecord_ReadDwordValue(RegistryRecord *self);   
 
 } // namespace editing
 } // namespace editor
-
-#endif

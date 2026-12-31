@@ -5,8 +5,7 @@
  *
  * Functions of the list that are ported keep the original's convention: ecx = this, ret N; a return value in eax that
  * the original leaves (an index times 20, a count) is returned too. */
-#ifndef EDITOR_OBJECTS_OBJECTRECORDLIST_HPP
-#define EDITOR_OBJECTS_OBJECTRECORDLIST_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -185,5 +184,3 @@ int32_t CC_THISCALL S4R_ObjectRecordList_PlaceBuilding(ObjectRecordList *self, i
 
 } // namespace objects
 } // namespace editor
-
-#endif

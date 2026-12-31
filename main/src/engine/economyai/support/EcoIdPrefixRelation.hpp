@@ -5,8 +5,7 @@
  *
  * Ported here: 0x1980A4E0 (stdcall, 2 arguments, ret 8; returns al).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOIDPREFIXRELATION_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOIDPREFIXRELATION_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -21,5 +20,3 @@ public:
 };
 
 } /* namespace engine::economyai */
-
-#endif

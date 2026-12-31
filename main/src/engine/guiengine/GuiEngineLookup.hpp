@@ -1,6 +1,5 @@
 /* GuiEngineLookup.hpp - the dialog and control lookups shared by the exports (the same loop in each listing). */
-#ifndef S4R_GUI_GUIENGINELOOKUP_HPP
-#define S4R_GUI_GUIENGINELOOKUP_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/guiengine/GuiControl.hpp"
@@ -45,5 +44,3 @@ inline GuiDialogRecord *OwnerDialogOf(const GuiControl *c)
 }
 
 } /* namespace engine::guiengine */
-
-#endif

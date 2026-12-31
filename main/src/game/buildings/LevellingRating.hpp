@@ -1,7 +1,6 @@
 /* game/buildings/LevellingRating.hpp - the result of the site search of a building (CBuildingLists::FindSite427610): how
  * much the ground has to be levelled. */
-#ifndef S4R_GAME_BUILDINGS_LEVELLINGRATING_HPP
-#define S4R_GAME_BUILDINGS_LEVELLINGRATING_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ enum class LevellingRating : int8_t {
 };
 
 } // namespace game::buildings
-
-#endif

@@ -1,6 +1,5 @@
 /* InfoQuery.hpp - one value asked of an info XML file: the path to it and the text found there. */
-#ifndef S4E_XML_INFO_QUERY_HPP
-#define S4E_XML_INFO_QUERY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ static_assert(sizeof(InfoQuery) == 0x400, "InfoQuery is one 0x400 byte slot of t
 
 } // namespace xml
 } // namespace editor
-
-#endif

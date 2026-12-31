@@ -1,8 +1,7 @@
 /* PointPairCursor.hpp - reads the int16 pairs of a point list one value at a time (guess: x, then y, of the next point).
  * The pairs start at offset 0 of the object (4 bytes each, filled by 0x4252F0); the cursor sits at 0x7D00 (index of the
  * pair) and 0x7D04 (1 when the next value is the second of the pair). The rest of the object is not known here. */
-#ifndef EDITOR_INFO_POINTPAIRCURSOR_HPP
-#define EDITOR_INFO_POINTPAIRCURSOR_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -30,5 +29,3 @@ int32_t CC_THISCALL S4R_PointPairCursor_NextValue(PointPairCursor *self);  /* 0x
 
 } // namespace info
 } // namespace editor
-
-#endif

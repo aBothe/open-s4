@@ -1,8 +1,7 @@
 /* CellWordGrid.hpp - a square grid of the editor (guess from 0x425020 and 0x425080): width at +0, count at +4, a word
  * per cell at +8 (0x0F0F = not yet filled), a byte per cell at +0x0C. Only the release of the word array is ported here;
  * the fill (0x425020, 0x425080) is not. */
-#ifndef EDITOR_INFO_CELLWORDGRID_HPP
-#define EDITOR_INFO_CELLWORDGRID_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -22,5 +21,3 @@ void CC_THISCALL S4R_CellWordGrid_ReleaseCellWords(CellWordGrid *self);
 
 } // namespace info
 } // namespace editor
-
-#endif

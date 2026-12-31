@@ -1,8 +1,7 @@
 /* game/ai/CAIPlayerSettings.hpp - CAIPlayerSettings: one row of a player slot of CAIPlayerSlotTable (the record the slot's
    `current` points at). A member is one column; the names are those of the config objects that fill the columns
    (CAIPlayerSlotTable::ColumnObject). Namespace game::ai. */
-#ifndef S4R_CAIPLAYERSETTINGS_HPP
-#define S4R_CAIPLAYERSETTINGS_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -42,5 +41,3 @@ static_assert(offsetof(CAIPlayerSettings, usePioneers) == 0x48, "CAIPlayerSettin
 static_assert(sizeof(CAIPlayerSettings) == 0x5C, "CAIPlayerSettings layout");
 
 }
-
-#endif

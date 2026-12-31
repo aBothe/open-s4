@@ -1,6 +1,5 @@
 /* game/states/lobby/CStateLobbyMapSettings.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATELOBBYMAPSETTINGS_HPP
-#define S4R_CSTATELOBBYMAPSETTINGS_HPP
+#pragma once
 
 #include "game/LobbyScreenState.hpp"
 #include <stddef.h>
@@ -92,5 +91,3 @@ void CC_THISCALL S4R_CStateLobbyMapSettings_RefreshEntries(::game::states::lobby
 void CC_CDECL S4R_CStateLobbyMapSettings_RefreshDialog();                                                              /* 0x53d690 */
 void CC_CDECL S4R_CStateLobbyMapSettings_RefreshList();                                                                /* 0x53cf90 */
 bool CC_CDECL S4R_MapSettingsDialogProc(int cmd, int wParam, int lParam);                                              /* 0x53dc40 (GuiDialogProc) */
-
-#endif

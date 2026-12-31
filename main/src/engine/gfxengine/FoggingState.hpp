@@ -2,8 +2,7 @@
  * FoggingState.hpp - the fogging globals of GfxEngine.dll and the two exports that set the fading
  * (SetFoggingUpdateMode 0x18C07CA0, SetFoggingFadingStep 0x18C07C40).
  */
-#ifndef S4R_ENGINE_GFXENGINE_FOGGINGSTATE_HPP
-#define S4R_ENGINE_GFXENGINE_FOGGINGSTATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -26,5 +25,3 @@ private:
 };
 
 } // namespace engine::gfxengine
-
-#endif

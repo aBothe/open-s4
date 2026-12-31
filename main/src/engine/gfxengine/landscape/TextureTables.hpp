@@ -1,8 +1,7 @@
 /*
  * TextureTables.hpp - the byte tables of the landscape drawing, from GfxEngine.dll's read-only data.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_TEXTURETABLES_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_TEXTURETABLES_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -67,5 +66,3 @@ inline constexpr uint8_t kDrawnKind[256] = {
 };
 
 } // namespace engine::gfxengine::landscape::tables
-
-#endif

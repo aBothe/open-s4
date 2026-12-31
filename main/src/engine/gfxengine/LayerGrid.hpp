@@ -2,8 +2,7 @@
  * LayerGrid.hpp - the map size and cell array as the ground functions of GfxEngine.dll keep them (0x18C3B398 to
  * 0x18C3B6BC, read by 0x18C02070, 0x18C02590 and their neighbours). The class name is by job.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LAYERGRID_HPP
-#define S4R_ENGINE_GFXENGINE_LAYERGRID_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/TerrainCells.hpp"
@@ -21,5 +20,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

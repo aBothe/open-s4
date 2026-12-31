@@ -2,8 +2,7 @@
    It is the VC6 vector of FlyingPassenger records as the original lays it out: an allocator byte at +0x60, _First at +0x64,
    _Last at +0x68 and _End at +0x6C. InsertN is the original's fill insert (0x4705E0, thiscall, ret 0xC), used by PushBack and
    by the other callers of 0x4705E0. CopyPassenger is the element copy the insert uses (0x470920, cdecl, ret 0). */
-#ifndef S4R_FLYINGPASSENGERLIST_HPP
-#define S4R_FLYINGPASSENGERLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/FlyingPassenger.hpp"
@@ -55,5 +54,3 @@ void CC_THISCALL S4R_FlyingPassengerList_InsertN(game::simulation::FlyingPasseng
 
 /* the hook entry for 0x470920 (cdecl: dst and src are the stack arguments; ret 0) */
 void CC_CDECL S4R_FlyingPassenger_CopyPassenger(game::simulation::FlyingPassenger *dst, const game::simulation::FlyingPassenger *src);
-
-#endif

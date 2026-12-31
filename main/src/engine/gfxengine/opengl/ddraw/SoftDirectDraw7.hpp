@@ -1,8 +1,7 @@
 /*
  * SoftDirectDraw7.hpp - SoftDirectDraw7: the IDirectDraw7 of the DLL's own DirectDraw. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTDIRECTDRAW7_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTDIRECTDRAW7_HPP
+#pragma once
 
 #include <windows.h>
 #include <ddraw.h>
@@ -49,5 +48,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

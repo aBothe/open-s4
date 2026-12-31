@@ -1,8 +1,7 @@
 /* BrushSpiralPattern.hpp - the (dx, dy) pattern of a brush of a given radius, written into the step path buffer (0x48DB78,
  * StepPathBuffer). It is the hex spiral of NextSpiralOffset: ring k has 6 * k cells, then the (0, 0) terminator. The
  * radius of the pattern in the buffer is cached (0x4596FC), so a call with the same radius does nothing unless forced. */
-#ifndef S4E_VIEWS_BRUSHSPIRALPATTERN_HPP
-#define S4E_VIEWS_BRUSHSPIRALPATTERN_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ void CC_CDECL S4R_BrushSpiralPattern_Fill(int32_t radius, int32_t forceRebuild);
 
 } // namespace views
 } // namespace editor
-
-#endif

@@ -1,6 +1,5 @@
 /* util/DumpEscapedChar.hpp - the char writer of the debug dump (the original's 0x40BAA0), used for the bytes of the mine's table */
-#ifndef S4R_DUMP_ESCAPED_CHAR_HPP
-#define S4R_DUMP_ESCAPED_CHAR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextWriter.hpp"
@@ -18,5 +17,3 @@ void *DumpEscapedChar(io::stream::TextWriter &os, char c, char delim);
 
 /* 0x40BAA0 (cdecl, three stack arguments; ret 0): the hook of util::DumpEscapedChar, the eax of the original is returned */
 void *CC_CDECL S4R_DumpEscapedChar(io::stream::TextWriter *stream, int c, int delim);
-
-#endif

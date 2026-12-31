@@ -3,8 +3,7 @@
  * IDirectDrawSurface calls of the older interface are a prefix of it, so one class serves both. The pixels are a DIB
  * section, so GetDC gives GDI the same memory. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTSURFACE_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTSURFACE_HPP
+#pragma once
 
 #include <windows.h>
 #include <ddraw.h>
@@ -117,5 +116,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

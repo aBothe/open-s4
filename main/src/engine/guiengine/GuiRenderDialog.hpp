@@ -1,7 +1,6 @@
 /* GuiRenderDialog.hpp - the dialog render of GuiEngine2.dll (image base 0x18800000): the redraw of the open dialogs and the
  * text drawing of one control. Both are plain cdecl functions; the caller pops the arguments. */
-#ifndef S4R_GUI_GUIRENDERDIALOG_HPP
-#define S4R_GUI_GUIRENDERDIALOG_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -24,5 +23,3 @@ public:
 };
 
 } /* namespace engine::guiengine */
-
-#endif

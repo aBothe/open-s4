@@ -1,6 +1,5 @@
 /* game/PointerCursorElement.hpp - an element of the range of 0x410A70: only its virtual slot 3 is called; the class is not known */
-#ifndef S4R_POINTERCURSORELEMENT_HPP
-#define S4R_POINTERCURSORELEMENT_HPP
+#pragma once
 
 #include "s4.h"
 
@@ -16,5 +15,3 @@ public:
 };
 
 }
-
-#endif

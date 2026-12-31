@@ -1,7 +1,6 @@
 /* game/objects/IDecoObject.hpp - the interface of the decorative objects (RTTI IDecoObject, vtable 0x5C24AC, 29 slots):
    the base of CDecoObject, CHive, CMushroom, CPlant, CShadowHerb, CStone and CTree. It adds slot 28 and the byte +0x44. */
-#ifndef S4R_IDECOOBJECT_HPP
-#define S4R_IDECOOBJECT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/IAnimatedEntity.hpp"
@@ -76,5 +75,3 @@ static_assert(sizeof(IDecoObject) == 0x48, "IDecoObject size");
 static_assert(offsetof(IDecoObject, buildOver) == 0x44, "buildOver");
 
 }
-
-#endif

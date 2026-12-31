@@ -1,7 +1,6 @@
 /* GuiTooltipDraw.hpp - the tooltip drawing of GuiEngine2 (0x18807BD0, 0x18808020, 0x18808350) on TooltipWidget. Every member takes `self` in place of the thiscall `this`
  * (ecx); the other arguments follow the listing of GuiEngine2.dll (image base 0x18800000). */
-#ifndef S4R_GUI_GUITOOLTIPDRAW_HPP
-#define S4R_GUI_GUITOOLTIPDRAW_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -61,5 +60,3 @@ static_assert(offsetof(TooltipDraw::DrawItem, mode) == 0x20, "mode at +0x20");
 static_assert(offsetof(TooltipDraw::DrawItem, dirty) == 0x23, "dirty at +0x23");
 
 } /* namespace engine::guiengine */
-
-#endif

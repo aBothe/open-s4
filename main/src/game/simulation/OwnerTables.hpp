@@ -1,8 +1,7 @@
 /* game/simulation/OwnerTables.hpp - the table object at 0x731EF8 (a guess: the name is not in the game; it holds a block pool at
    +0x00, the creation-free counter at +0x18, and the counter tables that ClearOwnerTables (0x46BCD0) zeroes; the catapults free
    their blocks to the pool at 0x731EF8). Its constructor is 0x46B620. */
-#ifndef S4R_OWNERTABLES_HPP
-#define S4R_OWNERTABLES_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "util/BlockPool.hpp"
@@ -58,5 +57,3 @@ static_assert(sizeof(OwnerTables) == 0x1CC, "OwnerTables size");
 game::simulation::OwnerTables *CC_THISCALL S4R_OwnerTables_Construct(game::simulation::OwnerTables *self); /* 0x46B620 */
 void CC_THISCALL S4R_OwnerTables_LoadVehicles(game::simulation::OwnerTables *self, io::CMapFile *file); /* 0x46B990 (ret 4) */
 uint32_t CC_THISCALL S4R_OwnerTables_NearestOfBucket(game::simulation::OwnerTables *self, int32_t player, int32_t type, int32_t x, int32_t y); /* 0x46C2D0 (ret 0x10) */
-
-#endif

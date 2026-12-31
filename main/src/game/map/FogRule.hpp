@@ -1,6 +1,5 @@
 /* game/FogRule.hpp - FogRule */
-#ifndef S4R_GAME_FOGRULE_HPP
-#define S4R_GAME_FOGRULE_HPP
+#pragma once
 
 
 namespace game::map {
@@ -13,5 +12,3 @@ enum FogRule {
 };
 
 } /* namespace game::map */
-
-#endif

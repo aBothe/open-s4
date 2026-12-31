@@ -2,8 +2,7 @@
  * enumeration constants ("RACE_ROMAN", "TRIGGER_START_SLOT0", "HOUSE_KIND_FARM", "SEARCH_TREE", "CDecoObjMgr::VINE", ...) to
  * their values. The object is the map itself: a msvc6::Tree (0x10 bytes). The nil node of this element type is shared under
  * std::_Lockit (0x779884, count 0x779880); the helpers of the original keep it. */
-#ifndef S4R_CNAMEVALUEMAP_HPP
-#define S4R_CNAMEVALUEMAP_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6/StringMap.hpp"
@@ -36,5 +35,3 @@ CNameValueMap *CC_THISCALL S4R_CNameValueMap_Build(CNameValueMap *self);
 int32_t CC_THISCALL S4R_CNameValueMap_ValueByName(CNameValueMap *self, const msvc6::MsvcString *name);
 
 } // namespace game::names
-
-#endif

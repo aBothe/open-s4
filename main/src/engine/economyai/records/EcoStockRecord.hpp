@@ -2,8 +2,7 @@
  * EcoStockRecord.hpp - the record of kind 11 of EconomyAI.dll (vtable 0x19816238 of the original). Class and field names are
  * guesses. Slot 3 is in EcoStockRecord_Plan.cpp.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSTOCKRECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSTOCKRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -54,5 +53,3 @@ static_assert(offsetof(EcoStockRecord, flagByte) == 0x68, "EcoStockRecord::flagB
 static_assert(sizeof(EcoStockRecord) == 0x6C, "EcoStockRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

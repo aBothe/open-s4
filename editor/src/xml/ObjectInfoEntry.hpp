@@ -1,6 +1,5 @@
 /* ObjectInfoEntry.hpp - what objectInfo.xml says about one object. */
-#ifndef S4E_XML_OBJECT_INFO_ENTRY_HPP
-#define S4E_XML_OBJECT_INFO_ENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ static_assert(sizeof(ObjectInfoEntry) == 3, "ObjectInfoEntry is 3 bytes");
 
 } // namespace xml
 } // namespace editor
-
-#endif

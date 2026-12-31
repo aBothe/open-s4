@@ -1,7 +1,6 @@
 /* io/IFileEx.hpp - the file interface of BaseLib (FileEx.h, RTTI of the base part; vtable 0x5C1CB4): the virtual base of
  * io::CFileEx. All ten slots are pure here; io::CFileEx overrides them. */
-#ifndef S4R_IFILEEX_HPP
-#define S4R_IFILEEX_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -32,5 +31,3 @@ public:
 };
 
 } /* namespace io */
-
-#endif

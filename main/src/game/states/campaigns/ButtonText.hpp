@@ -1,6 +1,5 @@
 /* game/states/campaigns/ButtonText.hpp - ButtonText */
-#ifndef S4R_GAME_STATES_CAMPAIGNS_BUTTONTEXT_HPP
-#define S4R_GAME_STATES_CAMPAIGNS_BUTTONTEXT_HPP
+#pragma once
 
 
 namespace game::states::addons::aocampaign {
@@ -12,5 +11,3 @@ struct ButtonText {
 };
 
 } /* namespace game::states::addons::aocampaign */
-
-#endif

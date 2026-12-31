@@ -1,8 +1,7 @@
 /* BuildingShape.hpp - the record of 199 dwords that 0x425850 (views::ViewRecordTable::CopyRecord) copies for a building
  * variant and slot type, as ObjectRecordList::SetPendingBuilding and PlaceBuilding read it. A layer holds one bit per
  * cell (bit 31 is column 0), one dword per row. The layer names are the kind that their pending cells get. */
-#ifndef EDITOR_OBJECTS_BUILDINGSHAPE_HPP
-#define EDITOR_OBJECTS_BUILDINGSHAPE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -31,5 +30,3 @@ static_assert(offsetof(BuildingShape, followerOffsetX) == 0x30C, "BuildingShape:
 
 } // namespace objects
 } // namespace editor
-
-#endif

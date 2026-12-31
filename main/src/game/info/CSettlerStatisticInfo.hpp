@@ -4,8 +4,7 @@
    the CRT's static initializer calls it through the thunk 0x004A9110. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
    Readers (Ghidra XrefsAll, the object address): 4 data references (CInputProcessor::RegisterSettlerStatisticInfo, 0x5530C0, and 1 in unnamed code); the constructor store at 0x004A912A.
    The original's other data is not decoded; the object is a fixed-address global, read through Instance(). */
-#ifndef S4R_CSETTLERSTATISTICINFO_HPP
-#define S4R_CSETTLERSTATISTICINFO_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/info/CInfoExchange.hpp"
@@ -77,5 +76,3 @@ static_assert(offsetof(CSettlerStatisticInfo, firstDword) == 0x04, "CSettlerStat
 } /* namespace game::info */
 
 uint32_t CC_CDECL S4R_CSettlerStatisticInfo_Command4572E0(void *source, uint32_t refresh, uint32_t detailFlag); /* 0x4572E0 */
-
-#endif

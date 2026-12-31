@@ -8,8 +8,7 @@
  *   0x4E9D90  guard 0x7B8E78 bit 0x04, object 0x7B8EA0, constructor 0x4E9C00
  *   0x501AE0  guard 0x7D2818 bit 0x01, object 0x7D2820 (CAIConfigInt), constructor 0x431300 (vtable store)
  */
-#ifndef S4R_GAME_UNNAMED_ONCEGUARDS_HPP
-#define S4R_GAME_UNNAMED_ONCEGUARDS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ void CC_CDECL S4R_OnceGuard_4E9BE0(void);
 void CC_CDECL S4R_OnceGuard_4E9D40(void);
 void CC_CDECL S4R_OnceGuard_4E9D90(void);
 void CC_CDECL S4R_OnceGuard_501AE0(void);
-
-#endif

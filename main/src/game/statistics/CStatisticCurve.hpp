@@ -1,8 +1,7 @@
 /* game/statistics/CStatisticCurve.hpp - one curve of the statistic graphs (CLocalStatisticGraph, CPlayerStatisticGraph). Not an object of
    the original: the three graph bodies (0x5687D0, 0x569E20, 0x56B600) each contain the same code inline, once per data table; this class
    holds what differs between those copies. The values are a ring buffer of the statistics archive (CStatisticArchive). */
-#ifndef S4R_CSTATISTICCURVE_HPP
-#define S4R_CSTATISTICCURVE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -46,5 +45,3 @@ private:
 };
 
 } /* namespace game::statistics */
-
-#endif

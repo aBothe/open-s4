@@ -1,7 +1,6 @@
 /* game/savegame/SaveListGlobals.hpp - the static object of the save list (0x7B65F0 in the original), filled by S4R_BuildSaveList (SaveList.cpp) and
    read by the load and save dialogs. The name of the class is a guess. */
-#ifndef S4R_SAVELISTGLOBALS_HPP
-#define S4R_SAVELISTGLOBALS_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -37,5 +36,3 @@ static_assert(offsetof(SaveListGlobals, isNetGame) == 0x1C, "SaveListGlobals::is
 
 /* the hook entry point of SaveListGlobals::Destroy */
 void CC_THISCALL S4R_SaveListGlobals_dtor(game::states::menus::SaveListGlobals *self);
-
-#endif

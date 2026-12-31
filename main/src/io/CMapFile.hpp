@@ -15,8 +15,7 @@
  * sub-object's file (0x406DE0, with the "sivmap" offset).
  * Still original: GetPosition (0x4075A0, a virtual call).
  */
-#ifndef S4R_CMAPFILE_HPP
-#define S4R_CMAPFILE_HPP
+#pragma once
 
 #include "io/RecordChecksum.hpp"
 #include "msvc6.h"
@@ -252,5 +251,3 @@ io::MapNode **CC_THISCALL S4R_MapTree_EraseRange2(io::MapTree *self, io::MapNode
 /* the hook entry (thiscall; ret 8) */
 uint32_t CC_THISCALL S4R_CMapFile_ReleaseChunk(io::CMapFile *self, uint32_t id, uint32_t a); /* 0x404780 */
 uint32_t CC_CDECL S4R_CMapFile_PeSectionRawOffset(const void *image, const char *name); /* 0x582500 (cdecl, ret 0) */
-
-#endif

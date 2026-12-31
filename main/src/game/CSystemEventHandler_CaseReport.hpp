@@ -1,6 +1,5 @@
 /* game/CSystemEventHandler_CaseReport.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_GAME_CSYSTEMEVENTHANDLER_CASEREPORT_HPP
-#define S4R_GAME_CSYSTEMEVENTHANDLER_CASEREPORT_HPP
+#pragma once
 
 #include "engine/IEventEngine.hpp"
 
@@ -13,5 +12,3 @@ namespace game::system_event {
 bool CaseReport(const engine::CEvn_Event *event);
 
 } /* namespace game::system_event */
-
-#endif /* S4R_GAME_CSYSTEMEVENTHANDLER_CASEREPORT_HPP */

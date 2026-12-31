@@ -12,8 +12,7 @@
  *   0x1A805DB0 ReplaceKindInside                      0x1A805E10 TransposeGridsAboveDiagonal
  *   0x1A805E70 MirrorGridsAntiDiagonal                0x1A805EF0 SmoothHeights
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_TERRAINPASSES_HPP
-#define S4R_ENGINE_MAPGENERATOR_TERRAINPASSES_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -86,5 +85,3 @@ private:
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

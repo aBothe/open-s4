@@ -2,8 +2,7 @@
    The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole (the constructor 0x444A60 and the
    scalar deleting destructor are of that size). The byte at +0x2D is not named by ISettlerRole: AtSite() reads it.
    Also rebuilt: the dump (slot 1, 0x444C40). Still the original code: the stream constructor (0x444B90) and the base functions. */
-#ifndef S4R_CBUILDERROLE_HPP
-#define S4R_CBUILDERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -148,5 +147,3 @@ void CC_THISCALL S4R_CBuilderRole_HandleEvent(game::roles::settlers::CBuilderRol
 uint8_t CC_THISCALL S4R_CBuilderRole_Release(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler, int value);
 game::roles::settlers::CBuilderRole *CC_THISCALL S4R_CBuilderRole_ConstructForLoad(game::roles::settlers::CBuilderRole *self, void *stream); /* 0x444B90 (thiscall, ret 4) */
 void CC_THISCALL S4R_CBuilderRole_Dump(game::roles::settlers::CBuilderRole *self, void *stream); /* 0x444C40 */
-
-#endif

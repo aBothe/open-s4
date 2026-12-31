@@ -1,6 +1,5 @@
 /* MapLoadResult.hpp - what 0x41BC20 returns. The names are guesses from the place each value is returned at. */
-#ifndef S4E_WORLD_MAPLOADRESULT_HPP
-#define S4E_WORLD_MAPLOADRESULT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ enum MapLoadResult : int32_t {
 
 } // namespace world
 } // namespace editor
-
-#endif

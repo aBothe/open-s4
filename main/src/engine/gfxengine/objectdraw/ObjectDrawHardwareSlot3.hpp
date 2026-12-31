@@ -5,8 +5,7 @@
  *
  * The names of the object block and of its fields are GUESSES; the offsets are the ones the listing uses.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT3_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT3_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -22,5 +21,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

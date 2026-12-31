@@ -18,8 +18,7 @@
    helper 0x401C40 (the cell word), and the cell index 0x472930. The amount helpers 0x41A500 (AddAmount) and 0x41AAE0
    (CountAmount) are rebuilt here, with their nested helpers 0x49DA10 (CEcoSector::AddStock) and 0x4B8E30 and 0x4B8EA0
    (CStatistic::Add and Subtract). See README.md and BUGS.md. */
-#ifndef S4R_CPILE_HPP
-#define S4R_CPILE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -360,5 +359,3 @@ void CC_THISCALL S4R_CPile_AddReserveEntry(game::simulation::CPile *self, int ob
 void CC_THISCALL S4R_CPile_LeaveSector(game::simulation::CPile *self, int sector); /* 0x41ABD0 (ret 4) */
 void CC_THISCALL S4R_CPile_EnterSector(game::simulation::CPile *self, int sector); /* 0x41AB70 (ret 4) */
 void CC_THISCALL S4R_CPile_MoveBetweenSectors(game::simulation::CPile *self, int from, int to); /* 0x41AC00 (ret 8) */
-
-#endif

@@ -1,8 +1,7 @@
 /* ObjectRecord.hpp - one 20-byte entry of the editor's object list (the list allocates them with stride 0x14, see
  * ObjectRecordList). Only x, y, kind, placed and footprint are read by the ported functions; the other names are guesses
  * from the listings. Layout is checked by the static_asserts below. */
-#ifndef EDITOR_OBJECTS_OBJECTRECORD_HPP
-#define EDITOR_OBJECTS_OBJECTRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -32,5 +31,3 @@ static_assert(offsetof(ObjectRecord, flags) == 0x13, "flags at +0x13");
 
 } // namespace objects
 } // namespace editor
-
-#endif

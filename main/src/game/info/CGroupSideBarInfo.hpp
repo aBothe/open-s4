@@ -1,8 +1,7 @@
 /* game/info/CGroupSideBarInfo.hpp - the info record CGroupSideBarInfo (RTTI), a fixed-address object of S4_Main.exe at 0x00794b58.
    Vtable 0x005d74bc (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9390), constructor 0x004a9370.
    Group side bar entry. Registered as the target of a logic command by 0x4ACCB0 (the command function 0x475090 gets this record as its first argument). */
-#ifndef S4R_CGROUPSIDEBARINFO_HPP
-#define S4R_CGROUPSIDEBARINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -43,6 +42,3 @@ static_assert(offsetof(CGroupSideBarInfo, states) == 0x08, "CGroupSideBarInfo::s
 static_assert(offsetof(CGroupSideBarInfo, kind) == 0x4, "CGroupSideBarInfo::kind");
 
 } /* namespace game::info */
-
-
-#endif

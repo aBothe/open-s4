@@ -1,8 +1,7 @@
 /* game/info/CBarracksInfo.hpp - the info record CBarracksInfo (RTTI), a fixed-address object of S4_Main.exe at 0x00794230.
    Vtable 0x005d73f0 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a8f40), constructor 0x004a8f20.
    Barracks info record. Its address is the data word of an event built in the function around 0x41E361 and posted to the engine at 0xA32A10 when that is set. */
-#ifndef S4R_CBARRACKSINFO_HPP
-#define S4R_CBARRACKSINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -59,6 +58,3 @@ static_assert(offsetof(CBarracksInfo, inhabitant) == 0x11, "CBarracksInfo::inhab
 static_assert(offsetof(CBarracksInfo, pairs) == 0x14, "CBarracksInfo::pairs");
 
 } /* namespace game::info */
-
-
-#endif

@@ -4,8 +4,7 @@
    stack tables of SAISquadTable and the lists of SAISquadList (owner+0x108, +0x294, +0x420, +0x5AC, +0x738) and gives
    the orders; its two helpers 0x506E20 (AttachMembers) and 0x506F00 (LinkNodes) are rebuilt too. Load and Save are the
    base's (slots 3 and 4). Namespace game::ai. */
-#ifndef S4R_CAIAGENTSQUADS_HPP
-#define S4R_CAIAGENTSQUADS_HPP
+#pragma once
 
 #include "game/ai/config/CAIConfigInt.hpp"
 #include "msvc6.h"
@@ -53,5 +52,3 @@ void CC_THISCALL S4R_CAIAgentSquads_DtorBody(game::ai::agents::CAIAgentSquads *s
 uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(game::ai::agents::CAIAgentSquads *self, uint32_t now, uint32_t budget);                   /* 0x506F80 (slot 1, ret 8) */
 void CC_THISCALL S4R_CAIAgentSquads_AttachMembers(game::ai::agents::CAIAgentSquads *self, uint32_t slot, uint32_t typeIndex, uint32_t limit); /* 0x506E20 (ret 12) */
 void CC_THISCALL S4R_CAIAgentSquads_LinkNodes(game::ai::agents::CAIAgentSquads *self, uint32_t slot);                                 /* 0x506F00 (ret 4) */
-
-#endif

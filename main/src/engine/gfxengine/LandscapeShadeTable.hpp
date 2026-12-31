@@ -4,8 +4,7 @@
  * 0x18C27ED0 (a static initializer of GfxEngine.dll) fills it. The landscape draws read it by byte offset; the entries
  * from +0x1000 on are also read as the cell flags (CellFlagTable). The names of the four indices are a GUESS.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPESHADETABLE_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPESHADETABLE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -27,5 +26,3 @@ public:
 static_assert(sizeof(LandscapeShadeTable) == 0x20000, "LandscapeShadeTable size");
 
 } /* namespace engine::gfxengine */
-
-#endif

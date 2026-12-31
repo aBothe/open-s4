@@ -3,8 +3,7 @@
  * followed by sixteen words set to constants by the constructor 0x1A801D70. The meaning of the words is not known yet,
  * so they are named by their offsets (ValueNN); the owner is not identified yet.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENSCANSTATE_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENSCANSTATE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -46,5 +45,3 @@ static_assert(sizeof(MapGenScanState) == 0x54, "MapGenScanState size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

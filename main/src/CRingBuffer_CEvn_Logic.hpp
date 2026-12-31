@@ -6,8 +6,7 @@
  *   +0x04 capacity, +0x08 head, +0x0C tail, +0x10 savedHead
  *   +0x14 the entries, 0x20 bytes each (EventEngine.dll CEvn_Logic), with their count in the dword before them
  */
-#ifndef S4R_CRINGBUFFER_CEVNLOGIC_HPP
-#define S4R_CRINGBUFFER_CEVNLOGIC_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -67,5 +66,3 @@ void CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SaveHead(CRingBuffer_CEvn_Logic *sel
 bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SavedHeadIsNotTail(const CRingBuffer_CEvn_Logic *self); /* 0x4E7380 */
 bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_PutTailEntry(CRingBuffer_CEvn_Logic *self, const void *source); /* 0x4E72A0 */
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeSavedEntry(CRingBuffer_CEvn_Logic *self); /* 0x4E7390 */
-
-#endif

@@ -1,8 +1,7 @@
 /* game/roles/buildings/BuildingFootprintTable.hpp - the footprint table of S4_Main.exe at 0x68CFB0 (the same address as the
    building-type table of BuildingTypeTable.hpp). The barrack, farm and storage roles read their footprint records from it;
    each role keeps its own record size. */
-#ifndef S4R_GAME_ROLES_BUILDINGS_BUILDINGFOOTPRINTTABLE_HPP
-#define S4R_GAME_ROLES_BUILDINGS_BUILDINGFOOTPRINTTABLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include <stdint.h>
@@ -19,5 +18,3 @@ struct BuildingFootprintTable {
 }
 }
 }
-
-#endif

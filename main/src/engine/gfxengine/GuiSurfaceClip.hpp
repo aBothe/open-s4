@@ -1,8 +1,7 @@
 /*
  * GuiSurfaceClip.hpp - 0x18C08920: the clipped rects of a GUI surface slot (the tables of GfxGuiSurfaceTable).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GUISURFACECLIP_HPP
-#define S4R_ENGINE_GFXENGINE_GUISURFACECLIP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

@@ -1,8 +1,7 @@
 /*
  * GfxHardwareState.hpp - GfxHardwareState: the globals that the hardware init reads and writes.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXHARDWARESTATE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXHARDWARESTATE_HPP
+#pragma once
 
 #include "engine/gfxengine/ObjectProcSlot.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -30,5 +29,3 @@ struct GfxHardwareState {
 };
 
 } // namespace engine::gfxengine
-
-#endif

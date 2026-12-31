@@ -2,8 +2,7 @@
  * GfxHardwareInit.hpp - GfxHardwareInit: the steps of 0x18C0DEA0, the hardware init of the render engine
  * (GfxDevice_InitHardware.cpp). InitHardware (GfxDevice_InitHardware.hpp) calls Run.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXHARDWAREINIT_HPP
-#define S4R_ENGINE_GFXENGINE_GFXHARDWAREINIT_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxDeviceFields.hpp"
@@ -25,5 +24,3 @@ private:
 };
 
 } // namespace engine::gfxengine
-
-#endif

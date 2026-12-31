@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog2DPanel.hpp - the refresh of dialog 0x2D (the panel of object type 18): the percent rows, the two count texts and the
    enable and select state of control 0x5A4. A free function: the owner is a guess from the dialog number. */
-#ifndef S4R_GUIREFRESHDIALOG2DPANEL_HPP
-#define S4R_GUIREFRESHDIALOG2DPANEL_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -26,5 +25,3 @@ namespace GuiRefreshDialog2DPanel {
 inline uint8_t &RowSelectFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshDialog2DPanel */
-
-#endif

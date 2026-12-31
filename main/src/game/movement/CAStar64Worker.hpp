@@ -2,8 +2,7 @@
    object at 0x81FDF0). Its setup (0x519D50) takes the class value of the start cell (the record of the cell in the table
    at 0x681DFC) into 0x81FDF8 and returns whether that value is set; its callbacks are 0x519DB0 (passable when the cell's
    class in 0x9A4124 is at least 10 and the record has the same value) and 0x519DE0 (StepCost with mask 7). */
-#ifndef S4R_CASTAR64WORKER_HPP
-#define S4R_CASTAR64WORKER_HPP
+#pragma once
 
 #include "game/astar/PathSearchState.hpp"
 #include "msvc6.h"
@@ -39,5 +38,3 @@ void CC_CDECL S4R_CAStar64Worker_Construct();
 bool CC_THISCALL S4R_CAStar64Worker_Setup(game::movement::CAStar64Worker *self);
 int CC_FASTCALL S4R_CAStar64Worker_CellPassable(unsigned cell);
 int CC_FASTCALL S4R_CAStar64Worker_CellCost(unsigned cell, unsigned dir);
-
-#endif

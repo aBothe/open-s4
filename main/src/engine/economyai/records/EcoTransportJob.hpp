@@ -3,8 +3,7 @@
  * the constructor takes seven arguments and stores most of them. The field names are guesses from the two callers of the
  * constructor and from Review. Not mapped: the words the constructor does not write (padding).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOTRANSPORTJOB_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOTRANSPORTJOB_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -61,5 +60,3 @@ static_assert(offsetof(EcoTransportJob, shortfallAsked) == 0x55, "EcoTransportJo
 static_assert(sizeof(EcoTransportJob) == 0x58, "EcoTransportJob size");
 
 } /* namespace engine::economyai */
-
-#endif

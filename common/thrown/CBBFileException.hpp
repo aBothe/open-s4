@@ -3,8 +3,7 @@
  * clause matches a thrown object by its decorated name, ".?AVCBBFileException@@", so this declaration stays in the global
  * namespace.
  */
-#ifndef S4R_THROWN_CBBFILEEXCEPTION_HPP
-#define S4R_THROWN_CBBFILEEXCEPTION_HPP
+#pragma once
 
 #include "io/FileExceptionCause.hpp"
 #include "thrown/CBBException.hpp"
@@ -21,5 +20,3 @@ public:
 };
 
 static_assert(sizeof(CBBFileException) == 0x118, "CBBFileException size");
-
-#endif

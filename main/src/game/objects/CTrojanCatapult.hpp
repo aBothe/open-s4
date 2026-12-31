@@ -2,8 +2,7 @@
    matched by RTTI yet). The object is a CCatapult, and this class holds no fields of its own that are named yet. Only the
    body is rebuilt here: DtorBody (0x464C40) is a jump to the CCatapult base body (0x463830), so it forwards the call with the
    same object. Namespace game::simulation. */
-#ifndef S4R_CTROJANCATAPULT_HPP
-#define S4R_CTROJANCATAPULT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -58,5 +57,3 @@ game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_Construct(gam
                                  uint32_t type, uint32_t heading, uint32_t finished); /* 0x464BC0 (thiscall, ret 0x1C) */
 
 game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_ConstructForLoad(game::simulation::CTrojanCatapult *self, void *stream); /* 0x464C50 (ret 4; returns this) */
-
-#endif

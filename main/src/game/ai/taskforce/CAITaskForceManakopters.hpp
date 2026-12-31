@@ -3,8 +3,7 @@
    (0x517D60, StepState) is its own; slot 11 is the shared SetCurrent (0x516130). It does not derive from CAITaskForceDerived:
    its slot 10 is not 0x516DD0. The members of the child list are flying entities by id (see FlyingEntityOfId, 0x46F3D0).
    Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCEMANAKOPTERS_HPP
-#define S4R_CAITASKFORCEMANAKOPTERS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -48,4 +47,3 @@ void CC_CDECL S4R_CAITaskForceManakopters_SetTargetOf_508750(uint32_t id, int32_
 uint8_t CC_CDECL S4R_CAITaskForceManakopters_IsReadyOf_508780(uint32_t id);                                                                                  /* 0x508780 (cdecl, ret 0) */
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceManakopters_ScalarDtor_5153C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x5153C0 (slot 2, ret 4) */
-#endif

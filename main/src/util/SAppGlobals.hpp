@@ -4,8 +4,7 @@
  * WinMain (winmain.cpp) and startup.cpp fill in. The struct has no fields: each accessor is the global at its address.
  * The class is new (a guess by job: the original has no class for these globals).
  */
-#ifndef S4R_UTIL_SAPPGLOBALS_HPP
-#define S4R_UTIL_SAPPGLOBALS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -32,5 +31,3 @@ struct SAppGlobals {
 };
 
 }
-
-#endif

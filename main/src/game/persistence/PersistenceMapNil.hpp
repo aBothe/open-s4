@@ -1,6 +1,5 @@
 /* game/persistence/PersistenceMapNil.hpp - PersistenceMapNil */
-#ifndef S4R_GAME_PERSISTENCEMAPNIL_HPP
-#define S4R_GAME_PERSISTENCEMAPNIL_HPP
+#pragma once
 
 #include "msvc6/SharedMapNil.hpp"
 #include "msvc6.h"
@@ -19,5 +18,3 @@ struct PersistenceMapNil {
 };
 
 } /* namespace game::persistence */
-
-#endif

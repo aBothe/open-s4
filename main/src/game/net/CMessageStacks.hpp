@@ -1,6 +1,5 @@
 /* game/net/CMessageStacks.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CMESSAGESTACKS_HPP
-#define S4R_CMESSAGESTACKS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/net/CMessageStack.hpp"
@@ -115,5 +114,3 @@ engine::CEvn_Logic *CC_THISCALL S4R_CMessageStacks_FrontOfFirstBusyStack(game::n
 engine::CEvn_Logic *CC_THISCALL S4R_CMessageStacks_FrontOfFirstBusyStackViaStack(game::net::CMessageStacks *self, engine::CEvn_Logic *out); /* 0x57e1c0 (ret 4) */
 bool CC_THISCALL S4R_CMessageStacks_HasStateAt(game::net::CMessageStacks *self, int tick, uint32_t player); /* 0x57e310 (ret 8) */
 bool CC_THISCALL S4R_CMessageStacks_HasQueuedMessage(game::net::CMessageStacks *self, engine::CEvn_Logic *ev); /* 0x57df90 (ret 4) */
-
-#endif

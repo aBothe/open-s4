@@ -1,6 +1,5 @@
 /* game/simulation/ObjectIds.hpp - lookups by id in the shared object list (CObjectList.hpp) */
-#ifndef S4R_OBJECTIDS_HPP
-#define S4R_OBJECTIDS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -23,5 +22,3 @@ void *CC_STDCALL S4R_FlyingEntityOfId(int id);
 /* 0x46F3B0 (stdcall, one stack argument: the id; ret 4): the twin of FlyingEntityOfId (ObjectIds_FlyingEntity46F3B0.cpp) */
 void *CC_STDCALL S4R_FlyingEntityOfId_46F3B0(int id);
 void CC_STDCALL S4R_ReleaseObjectInCell(game::simulation::ObjectBase *obj);
-
-#endif

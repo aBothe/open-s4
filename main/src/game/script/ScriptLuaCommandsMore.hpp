@@ -1,8 +1,7 @@
 /* game/script/ScriptLuaCommandsMore.hpp - Lua commands of the script code (ScriptLuaCommandsMore.cpp, namespace game::script).
  * All are cdecl Lua C functions without arguments (the arguments come from the Lua stack). The getters push one number; the
  * others push nothing. Their eax at the ret is not reproduced (as for the other void commands of ScriptLuaCommands.cpp). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTLUACOMMANDSMORE_HPP
-#define S4R_GAME_SCRIPT_SCRIPTLUACOMMANDSMORE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -32,5 +31,3 @@ void CC_CDECL S4R_LuaCommand_483840(void);
 void CC_CDECL S4R_LuaCommand_483D70(void);
 
 } /* namespace game::script */
-
-#endif

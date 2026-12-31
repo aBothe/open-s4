@@ -3,8 +3,7 @@
    candidate for the planter (PLANTER, role id 6; see RoleCatalog.hpp). Raw offsets used for the fields the base
    interface does not name: +0x24 and +0x28 (floats, the walk target), +0x2C and +0x30 (floats, the walk step).
    In this class the base interface's byte at +0x2C is a float (the walk step). */
-#ifndef S4R_CHOUSEWORKERROLE_HPP
-#define S4R_CHOUSEWORKERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -155,5 +154,3 @@ game::roles::settlers::CHouseWorkerRole *CC_THISCALL S4R_CHouseWorkerRole_Scalar
 void CC_THISCALL S4R_CHouseWorkerRole_TickStep(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CHouseWorkerRole_WalkAdvance(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CHouseWorkerRole_Dump(game::roles::settlers::CHouseWorkerRole *self, io::stream::TextWriter *stream); /* 0x44EEF0, ret 4 */
-
-#endif

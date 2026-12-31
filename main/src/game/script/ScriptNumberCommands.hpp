@@ -1,6 +1,5 @@
 /* game/script/ScriptNumberCommands.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_GAME_SCRIPT_SCRIPTNUMBERCOMMANDS_HPP
-#define S4R_GAME_SCRIPT_SCRIPTNUMBERCOMMANDS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -35,5 +34,3 @@ inline constexpr float kSecondsPerTick = 0x1.22d0e60000000p-4f;
 inline const float &SecondsPerTick() { return kSecondsPerTick; }
 
 } /* namespace game::script */
-
-#endif

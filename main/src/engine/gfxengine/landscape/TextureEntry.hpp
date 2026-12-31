@@ -3,8 +3,7 @@
  * types gives the entry, the entry and the column's variant give the u/v record of the three vertices. The original has
  * this lookup inline wherever it picks a triangle's texture.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_TEXTUREENTRY_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_TEXTUREENTRY_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -32,5 +31,3 @@ struct TextureEntry {
 };
 
 } // namespace engine::gfxengine::landscape
-
-#endif

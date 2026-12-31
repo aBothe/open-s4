@@ -1,6 +1,5 @@
 /* game/ecosector/supply/SupplyKindMapNil.hpp - SupplyKindMapNil */
-#ifndef S4R_GAME_ECOSECTOR_SUPPLYKINDMAPNIL_HPP
-#define S4R_GAME_ECOSECTOR_SUPPLYKINDMAPNIL_HPP
+#pragma once
 
 #include "game/ecosector/supply/SupplyKindNode.hpp"
 
@@ -13,5 +12,3 @@ struct SupplyKindMapNil {
 };
 
 } /* namespace game::ecosector::supply */
-
-#endif

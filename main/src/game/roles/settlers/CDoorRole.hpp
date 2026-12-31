@@ -7,8 +7,7 @@
    Also rebuilt: the deleting destructor (slot 2, 0x449A30; its body 0x449A50 is still called by address).
    Also rebuilt: the dump (slot 1, 0x449A60).
    Still the original code: the constructors (see CDoorRole.cpp). */
-#ifndef S4R_CDOORROLE_HPP
-#define S4R_CDOORROLE_HPP
+#pragma once
 
 #include "config/ConfigVariables.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -165,5 +164,3 @@ int CC_THISCALL S4R_CDoorRole_CheckTask(game::roles::settlers::CDoorRole *self, 
 void CC_THISCALL S4R_CDoorRole_CountGoal(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler);
 game::roles::settlers::CDoorRole *CC_THISCALL S4R_CDoorRole_ScalarDeleting(game::roles::settlers::CDoorRole *self, unsigned flags); /* 0x449A30 */
 void CC_THISCALL S4R_CDoorRole_Dump(game::roles::settlers::CDoorRole *self, void *stream); /* 0x449A60 */
-
-#endif

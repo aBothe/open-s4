@@ -1,8 +1,7 @@
 /* game/ecosector/CGoodTransportPriority.hpp - CGoodTransportPriority (RTTI name, vtable 0x5D7298), the sub-object of
    CEcoSector at +0x240: one priority per good (GoodKind), filled for the tribe from the TransportPriority configuration
    variables <TRIBE>_<GOOD>. Goods the tribe has no variable for stay 0. */
-#ifndef S4R_CGOODTRANSPORTPRIORITY_HPP
-#define S4R_CGOODTRANSPORTPRIORITY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -71,5 +70,3 @@ void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(game::ecosector::CGoo
 void CC_THISCALL S4R_CGoodTransportPriority_Save(game::ecosector::CGoodTransportPriority *self, io::stream::TextWriter *stream);
 /* 0x4A57D0 (thiscall, ret 4): the reader of Save */
 game::ecosector::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Read(game::ecosector::CGoodTransportPriority *self, io::stream::TextReader *stream);
-
-#endif

@@ -1,6 +1,5 @@
 /* EditorDialogMessages.hpp - message boxes and status bar texts of S4Editor.exe (0x410560, 0x410640, 0x410C30). */
-#ifndef S4E_DIALOGS_EDITORDIALOGMESSAGES_HPP
-#define S4E_DIALOGS_EDITORDIALOGMESSAGES_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -25,5 +24,3 @@ void __cdecl ShowMessageForCode(int32_t code);
 
 } // namespace dialogs
 } // namespace editor
-
-#endif

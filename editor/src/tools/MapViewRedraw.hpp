@@ -1,6 +1,5 @@
 /* MapViewRedraw.hpp - 0x417BA0, the redraw of the map view at new scroll offsets. */
-#ifndef EDITOR_TOOLS_MAPVIEWREDRAW_HPP
-#define EDITOR_TOOLS_MAPVIEWREDRAW_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ public:
 
 } // namespace tools
 } // namespace editor
-
-#endif

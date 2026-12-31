@@ -2,8 +2,7 @@
    constructor is inline in the owner's constructor (0x512910, original), so it is not rebuilt and its size is not asserted.
    Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506440) is a stub that returns 0 (BUGS.md 109), rebuilt as the stub. Load and
    Save are the base's (slots 3 and 4). Namespace game::ai. */
-#ifndef S4R_CAIAGENTTHIEVES_HPP
-#define S4R_CAIAGENTTHIEVES_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -35,5 +34,3 @@ game::ai::agents::CAIAgentThieves *CC_THISCALL S4R_CAIAgentThieves_DeletingDtor(
 void CC_THISCALL S4R_CAIAgentThieves_DtorBody(game::ai::agents::CAIAgentThieves *self);                                              /* 0x512CB0 (ret 0) */
 
 uint32_t CC_THISCALL S4R_CAIAgentThieves_Tick(game::ai::agents::CAIAgentThieves *self, uint32_t now, uint32_t budget);  /* 0x506440 (slot 1, ret 8: returns 0) */
-
-#endif

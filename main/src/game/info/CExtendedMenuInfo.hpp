@@ -1,8 +1,7 @@
 /* game/info/CExtendedMenuInfo.hpp - the info record CExtendedMenuInfo (RTTI), a fixed-address object of S4_Main.exe at 0x00794610.
    Vtable 0x005d74a4 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9310), constructor 0x004a92f0.
    Statistics of the current player for the extended menu. S4R_PlayerStatSums4BA360 (0x4BA360) calls Reset on it through the vtable (slot 0), fills +8..+0x30 from the statistics (names stat08..stat30 are by the derivation in the comment of each field), writes 0x25 to +4 and posts an event. The label loop of 0x528650 ends at this address (its numbers are in CFerryLoadInfo). */
-#ifndef S4R_CEXTENDEDMENUINFO_HPP
-#define S4R_CEXTENDEDMENUINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -59,6 +58,3 @@ static_assert(offsetof(CExtendedMenuInfo, stat2C) == 0x2c, "CExtendedMenuInfo::s
 static_assert(offsetof(CExtendedMenuInfo, stat30) == 0x30, "CExtendedMenuInfo::stat30");
 
 } /* namespace game::info */
-
-
-#endif

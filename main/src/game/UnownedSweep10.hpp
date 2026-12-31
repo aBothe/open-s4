@@ -1,8 +1,7 @@
 /* UnownedSweep10.hpp - original functions of S4_Main.exe that no class owns (sweep 10): constant getters, byte and
    dword getters, argument returns, and small buffer helpers. Their owners are unknown, so they are free functions in
    namespace game::unowned; the owner is still to be found from the callers. */
-#ifndef S4R_GAME_UNOWNEDSWEEP10_HPP
-#define S4R_GAME_UNOWNEDSWEEP10_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -50,5 +49,3 @@ uint32_t CC_STDCALL S4R_FillDwords_594660(uint32_t *destination, uint32_t count,
 
 } /* namespace unowned */
 } /* namespace game */
-
-#endif

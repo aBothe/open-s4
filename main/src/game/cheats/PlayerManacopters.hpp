@@ -1,8 +1,7 @@
 /* game/cheats/PlayerManacopters.hpp - not in the original: the manacopters that the cheat "!manacopter" gives the player,
    used as a flying passenger ship. Only manacopters with the flag Selectable are affected (the cheat sets it); those of
    the Dark Tribe AI and of scripts stay as they are. */
-#ifndef S4R_PLAYERMANACOPTERS_HPP
-#define S4R_PLAYERMANACOPTERS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
@@ -66,5 +65,4 @@ private:
 
 }
 
-#endif
 #endif

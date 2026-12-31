@@ -1,7 +1,6 @@
 /* game/objects/VehicleTypeData.hpp - VehicleTypeData: the record of a vehicle type, at CVehicle::typeData (+0x60). The name
    and the field names are guesses from the readers; only the fields the rebuilt code reads are named. */
-#ifndef S4R_GAME_OBJECTS_VEHICLETYPEDATA_HPP
-#define S4R_GAME_OBJECTS_VEHICLETYPEDATA_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -57,5 +56,3 @@ static_assert(offsetof(VehicleTypeData, turnEventBase) == 0x48, "turnEventBase")
 static_assert(offsetof(VehicleTypeData, ammoCapacity54) == 0x54, "ammoCapacity54");
 
 } /* namespace game::simulation */
-
-#endif

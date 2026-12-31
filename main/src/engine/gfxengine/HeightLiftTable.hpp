@@ -3,8 +3,7 @@
  * for the camera window: entry i is i times the view's triangle scale. The pointer 0x18C76738 selects the table the
  * draw code reads.
  */
-#ifndef S4R_ENGINE_GFXENGINE_HEIGHTLIFTTABLE_HPP
-#define S4R_ENGINE_GFXENGINE_HEIGHTLIFTTABLE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -31,5 +30,3 @@ static_assert(HeightLiftTable::kEntries * sizeof(int32_t) == 0x18C7545C - 0x18C7
 static_assert(HeightLiftTable::kEntries * sizeof(int32_t) == 0x18C74A3C - 0x18C7423C, "camera lift table size");
 
 } /* namespace engine::gfxengine */
-
-#endif

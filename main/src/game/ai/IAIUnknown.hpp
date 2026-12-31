@@ -1,7 +1,6 @@
 /* game/ai/IAIUnknown.hpp - IAIUnknown (RTTI name, vtable 0x5F6114: two pure slots), the root interface of the AI objects
    (CAIPlayerAI, CAISectorAI, CAIDarkTribe). Both slots are stdcall with the object (ret 4). The method names are guesses. */
-#ifndef S4R_GAME_AI_IAIUNKNOWN_HPP
-#define S4R_GAME_AI_IAIUNKNOWN_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -14,5 +13,3 @@ public:
     virtual void CC_STDCALL Update() = 0;
 };
 }
-
-#endif

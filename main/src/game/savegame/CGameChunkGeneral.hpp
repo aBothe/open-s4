@@ -14,8 +14,7 @@
  *   +0x838 value (or -1), +0x83C, +0x83D bytes, +0x840 checksum (16 bits), +0x844 byte
  *   +0x848 value (the getter 0x57A2E0), +0x84C, +0x850, +0x854 values
  */
-#ifndef S4R_CGAMECHUNKGENERAL_HPP
-#define S4R_CGAMECHUNKGENERAL_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/CMapFile.hpp"
@@ -98,5 +97,3 @@ void CC_THISCALL S4R_CrcByte(uint32_t *crc, uint32_t b);                        
 void CC_THISCALL S4R_CrcBuffer(uint32_t *crc, const uint8_t *p, uint32_t n);     /* 0x407F30 */
 uint32_t CC_FASTCALL S4R_CrcHigh16(uint32_t *crc);                               /* 0x407EF0 */
 msvc6::MsvcString *CC_CDECL S4R_DateString(msvc6::MsvcString *out, int shortForm); /* 0x4E2070 */
-
-#endif

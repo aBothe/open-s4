@@ -2,8 +2,7 @@
  * slot 0 (0x55F860, the event dispatcher), slot 1 (0x55F7F0, the deleting destructor), slot 2 (0x560930), the body of the
  * destructor 0x55F810 (ResetFields: stores the vtable and clears the fields) and the notice text 0x554500 (SetNoticeText).
  * Field names are guesses from how slot 0 uses them. */
-#ifndef S4R_CGUIEVENTHANDLER_HPP
-#define S4R_CGUIEVENTHANDLER_HPP
+#pragma once
 
 #include "engine/IEngineEventHandler.hpp"
 #include "game/InGameDialogState.hpp"
@@ -240,5 +239,3 @@ void CC_CDECL S4R_CGuiEventHandler_SetMenuFontsAndSendEvent();                  
 void CC_THISCALL S4R_CGuiEventHandler_OpenTypePanel(CGuiEventHandler *self, const engine::CEvn_Event *message);    /* 0x560D90 */
 void CC_THISCALL S4R_CGuiEventHandler_RefreshTypePanel(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x5618F0 */
 void CC_THISCALL S4R_CGuiEventHandler_RefreshInfoPanel(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x561B10 */
-
-#endif

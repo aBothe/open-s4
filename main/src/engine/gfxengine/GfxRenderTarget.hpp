@@ -10,8 +10,7 @@
  * Unknown: whether it is an IDirectDraw7 (the NT4 path's object has the same role) or another interface. Slots 0..1 and
  * 3..7 are placeholders; each named slot is pinned by a static_assert.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXRENDERTARGET_HPP
-#define S4R_ENGINE_GFXENGINE_GFXRENDERTARGET_HPP
+#pragma once
 
 #include "msvc6.h"
 #include <stddef.h>
@@ -34,5 +33,3 @@ struct GfxRenderTarget {
 static_assert(offsetof(GfxRenderTarget, vtable) == 0, "the vtable pointer is the first field of a COM-like object");
 
 } // namespace engine::gfxengine
-
-#endif

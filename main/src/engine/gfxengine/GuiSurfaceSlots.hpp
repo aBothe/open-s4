@@ -1,8 +1,7 @@
 /*
  * GuiSurfaceSlots.hpp - the 14 GUI surface slots of the device (GfxSurface pointers at +0x110).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GUISURFACESLOTS_HPP
-#define S4R_ENGINE_GFXENGINE_GUISURFACESLOTS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/gfxengine/GfxSurface.hpp"
@@ -31,5 +30,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

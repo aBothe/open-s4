@@ -1,8 +1,7 @@
 /* game/map/CTiling.hpp - the game's tiling object, the pointer at 0x5F916C (named CTiling in the notes of CGameRun and the
    dark tribe; no RTTI check yet, the name is a guess). Its virtual methods are named by use (guesses); it has no data members of
    its own (the tile data lies behind it in CTilingState). */
-#ifndef S4R_GAME_CTILING_HPP
-#define S4R_GAME_CTILING_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/map/CTilingState.hpp"
@@ -730,5 +729,3 @@ void CC_CDECL S4R_CTiling_SplitOwnerEcoSectors(uint32_t owner);                 
 void CC_CDECL S4R_CTiling_CompactWordPool(int32_t budget);                                          /* 0x51EE50 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_FindWordPoolMarks();                                                     /* 0x51ED70 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_FloodEcoSectorTiles(uint32_t seed);                                       /* 0x5211B0 (cdecl, ret 0) */
-
-#endif

@@ -2,8 +2,7 @@
  * GfxFrameCalls.hpp - the original functions of GfxEngine.dll that the frame draw calls at their addresses (not rebuilt
  * here, or hooked elsewhere).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXFRAMECALLS_HPP
-#define S4R_ENGINE_GFXENGINE_GFXFRAMECALLS_HPP
+#pragma once
 
 #include "engine/gfxengine/drawobjects/DrawObjects.hpp"
 #include "engine/WinApi.hpp"
@@ -42,5 +41,3 @@ struct GfxFrameCalls {
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

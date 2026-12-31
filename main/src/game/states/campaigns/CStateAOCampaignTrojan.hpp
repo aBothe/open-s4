@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateAOCampaignTrojan.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEAOCAMPAIGNTROJAN_HPP
-#define S4R_CSTATEAOCAMPAIGNTROJAN_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -36,5 +35,3 @@ bool CC_THISCALL S4R_CStateAOCampaignTrojan_HandleEvent(::game::states::addons::
 void CC_THISCALL S4R_CStateAOCampaignTrojan_dtor(::game::states::addons::CStateAOCampaignTrojan *self);
 void CC_THISCALL S4R_CStateAOCampaignTrojan_Open(::game::states::addons::CStateAOCampaignTrojan *self);
 void CC_CDECL S4R_CStateAOCampaignTrojan_InitTexts();
-
-#endif

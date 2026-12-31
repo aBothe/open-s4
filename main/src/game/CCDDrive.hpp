@@ -3,8 +3,7 @@
  * it, so io::CFileSystem::StartupCheck and FindFile are its vtable slots 1 and 2 (defined in CCDDrive.cpp). Rebuilt here: DriveType
  * (0x4DFE10), ProbeDrive (virtual slot 0, 0x4DFE50), SetDriveLetter (virtual slot 1, 0x4DFEF0), FindOnDrive (virtual slot 2, 0x4E0050)
  * and the file test FileExists (0x4DFDC0). */
-#ifndef S4R_CCDDRIVE_HPP
-#define S4R_CCDDRIVE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -58,5 +57,3 @@ bool CC_THISCALL S4R_CCDDrive_FindOnDrive(CCDDrive *self, msvc6::MsvcString *out
 static_assert(offsetof(CCDDrive, driveTypeCache) == 0x4, "CCDDrive::driveTypeCache");
 static_assert(offsetof(CCDDrive, driveLetters) == 0x8, "CCDDrive::driveLetters");
 static_assert(sizeof(CCDDrive) == 0x14, "CCDDrive");
-
-#endif

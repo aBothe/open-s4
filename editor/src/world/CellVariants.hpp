@@ -1,7 +1,6 @@
 /* CellVariants.hpp - the variant byte of each cell (CellInformation()[cell].unknown3), set from the landscape type (0x41FB50).
  * The names are guesses from use. */
-#ifndef S4E_WORLD_CELLVARIANTS_HPP
-#define S4E_WORLD_CELLVARIANTS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

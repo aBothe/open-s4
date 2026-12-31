@@ -4,8 +4,7 @@
    Fields as the insert 0x462FF0 copies them (it copies +0, the byte at +4, +8 and +0xC; the pad bytes +5..+7 are not copied,
    the rebuilt insert copies the whole struct, which differs only in those pads). The copy 0x4632A0 (CopyDown) copies all
    four dwords, so it is exact. */
-#ifndef S4R_GARRISONSLOT_HPP
-#define S4R_GARRISONSLOT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_vector.h"
@@ -44,5 +43,3 @@ void CC_THISCALL S4R_CGarrisonSlotList_InsertN(game::garrison::CGarrisonSlotList
                                                unsigned count, const game::garrison::CGarrisonSlot *value);
 /* 0x463600 (cdecl, ret 0): thunk to CGarrisonSlot::CopyElement */
 void CC_CDECL S4R_CGarrisonSlot_CopyElement(game::garrison::CGarrisonSlot *dest, const game::garrison::CGarrisonSlot *src);
-
-#endif

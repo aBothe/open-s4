@@ -5,8 +5,7 @@
    The table: entries[kind][word] (kind < GoalTable::kRows, word < GoalTable::kColumns) are dwords of the object, each a pointer to
    a list object (0xC bytes: allocator byte, head pointer at +4, size at +8) of CEntityTask records. Some callees are called
    through the typedefs below; their argument order and cleanup follow the disassembly. */
-#ifndef S4R_GOALTABLECONSTRUCT_HPP
-#define S4R_GOALTABLECONSTRUCT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -137,5 +136,3 @@ inline void GoalTableInsertRecord(game::tasks::EntityTaskList *list, const game:
 
 /* hook entry: the constructor 0x00473030 (thiscall, no arguments; ret 0; eax = this) */
 game::roles::GoalTable *CC_THISCALL S4R_GoalTable_Construct(game::roles::GoalTable *self); /* 0x473030 */
-
-#endif

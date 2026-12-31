@@ -1,6 +1,5 @@
 /* config/TStaticConfigIntArray.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_TSTATICCONFIGINTARRAY_HPP
-#define S4R_TSTATICCONFIGINTARRAY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "config/CConfigVar.hpp"
@@ -45,5 +44,3 @@ config::TStaticConfigIntArray<4> *CC_THISCALL S4R_TStaticConfigIntArray_Construc
 static_assert(sizeof(config::TStaticConfigIntArray<8>) == 0x28, "TStaticConfigIntArray size");
 static_assert(sizeof(config::TStaticConfigIntArray<6>) == 0x20, "TStaticConfigIntArray size");
 static_assert(sizeof(config::TStaticConfigIntArray<4>) == 0x18, "TStaticConfigIntArray size");
-
-#endif

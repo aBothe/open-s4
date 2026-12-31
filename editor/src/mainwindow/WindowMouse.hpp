@@ -1,7 +1,6 @@
 /* WindowMouse.hpp - the mouse messages (0x200 to 0x233) of the window procedure of the editor's main window, 0x4086C0
  * (see WindowMouse.cpp; the switch at 0x40C016 and its blocks). */
-#ifndef S4E_MAINWINDOW_WINDOWMOUSE_HPP
-#define S4E_MAINWINDOW_WINDOWMOUSE_HPP
+#pragma once
 
 #include <windows.h>
 
@@ -13,5 +12,3 @@ namespace editor::mainwindow {
 bool HandleMouseMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam, LRESULT &result);
 
 } // namespace editor::mainwindow
-
-#endif

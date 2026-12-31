@@ -4,8 +4,7 @@
  *
  * 0x4A96A0 writes the record at 0x794C08 (the selectedIds record of the CInputProcessor object; the same 16-byte layout).
  */
-#ifndef S4R_UTIL_STATICSTRINGINITIALISERS_HPP
-#define S4R_UTIL_STATICSTRINGINITIALISERS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -30,5 +29,3 @@ void CC_THISCALL S4R_StaticStringInit_4E83A0(uintptr_t registerValue);
 void CC_THISCALL S4R_StaticStringInit_4F5790(uintptr_t registerValue);
 /* 0x4E9BB0 (thiscall, the string at ecx; the flag is the top byte of ecx; ret 0) */
 void CC_THISCALL S4R_StaticString_Construct_4E9BB0(msvc6::MsvcString *string);
-
-#endif

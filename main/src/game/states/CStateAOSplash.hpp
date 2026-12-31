@@ -1,6 +1,5 @@
 /* game/states/CStateAOSplash.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEAOSPLASH_HPP
-#define S4R_CSTATEAOSPLASH_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -34,5 +33,3 @@ void CC_THISCALL S4R_CStateAOSplash_dtor(::game::states::addons::CStateAOSplash 
 void CC_THISCALL S4R_CStateAOSplash_Open(::game::states::addons::CStateAOSplash *self);
 bool CC_THISCALL S4R_CStateAOSplash_CreateGui(::game::states::addons::CStateAOSplash *self, void *guiSet);
 bool CC_CDECL S4R_CStateAOSplash_DialogProc(int event, int ctrl, int param); /* 0x532AD0: GuiDialogProc of dialog 8 */
-
-#endif

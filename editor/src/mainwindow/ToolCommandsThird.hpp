@@ -2,8 +2,7 @@
  * 0x4086C0 (their blocks are 0x40B06C, 0x40A411, 0x40A4C8 and 0x40A30C of the listing 0040a2b0.asm and 00408fb0.asm).
  * They use the procedure's frame and leave through its epilogue, so nothing is hooked here. Free functions: the window
  * procedure has no class. */
-#ifndef S4E_MAINWINDOW_TOOLCOMMANDSTHIRD_HPP
-#define S4E_MAINWINDOW_TOOLCOMMANDSTHIRD_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -15,5 +14,3 @@ namespace editor::mainwindow {
 bool HandleToolCommandThird(HWND window, uint32_t command, LPARAM lParam);
 
 } // namespace editor::mainwindow
-
-#endif

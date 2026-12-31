@@ -18,8 +18,7 @@
      +0x20  ObjectBase: playerAndRace (high nibble: player)                 CWalking: playerAndRace / cell20
    The registry (WalkRegistry, CWalking.cpp) reads and links only id, pos, type, flags, playerAndRace, flag and prevId/nextId,
    for every entry of the table. Changing a common offset changes both classes. */
-#ifndef S4R_OBJECTPROPERTIES_HPP
-#define S4R_OBJECTPROPERTIES_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -59,5 +58,3 @@ static_assert(offsetof(ObjectProperties, playerAndRace) == 0x20, "playerAndRace"
 } /* namespace simulation */
 
 } /* namespace game */
-
-#endif

@@ -3,8 +3,7 @@
    nibble (the low 4 bits of +0x14), and the cell of the object (ObjectBase::CellIndex, 0x472930). The cell's word of table A
    (the pointer 0x9A4124, one word per cell) selects a 20-byte record at 0x9040FC; the key is the low word of that record's
    first dword (the sector key of the cell). No check of the object or of the record, as the original. Namespace game::ai. */
-#ifndef S4R_GAME_AI_OBJECTKINDSECTORKEY_HPP
-#define S4R_GAME_AI_OBJECTKINDSECTORKEY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ void ObjectKindAndSectorKey(uint32_t id, uint32_t *kind, uint32_t *key);
 
 /* the hook entry of 0x508520 (cdecl, three arguments; ret 0) */
 void CC_CDECL S4R_ObjectKindSectorKey_508520(uint32_t id, uint32_t *kind, uint32_t *key);
-
-#endif

@@ -7,8 +7,7 @@
    the role factory 0x41B2D0 (PileRoleFactory.hpp) and the owned-pair transfer 0x41BA20 (PileRoleOwner). The object id
    allocator 0x475F50 (ObjectIds, rebuilt), the CPile constructor 0x419AD0 (rebuilt) and operator new 0x5B0242 (the game's heap,
    boundary) are called as they are. */
-#ifndef S4R_CPILEMANAGER_HPP
-#define S4R_CPILEMANAGER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -91,5 +90,3 @@ uint32_t CC_THISCALL S4R_CPileManager_KillPile_41B600(game::simulation::CPileMan
 void CC_STDCALL S4R_CPileManager_IgnoreId_41B620(uint32_t id); /* 0x41B620 (ret 4) */
 void CC_THISCALL S4R_CPileManager_Load(game::simulation::CPileManager *self, io::CMapFile *file); /* 0x41AF30 (ret 4) */
 uint32_t CC_THISCALL S4R_CPileManager_LoadStartPiles(game::simulation::CPileManager *self, io::CMapFile *file, unsigned unusedArgument); /* 0x41B940 (ret 8) */
-
-#endif

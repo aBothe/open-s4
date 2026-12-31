@@ -1,6 +1,5 @@
 /* game/net/SPollMessage.hpp - one message as the network engine's PopMessage (slot 7) hands it to CGameHost's receive step */
-#ifndef S4R_SPOLLMESSAGE_HPP
-#define S4R_SPOLLMESSAGE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -28,5 +27,3 @@ static_assert(sizeof(SPollMessage) == 6, "game::net::SPollMessage");
 static_assert(offsetof(SPollMessage, stamp) == 2, "game::net::SPollMessage::stamp");
 
 } // namespace game::net
-
-#endif

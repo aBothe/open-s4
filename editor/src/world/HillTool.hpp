@@ -1,7 +1,6 @@
 /* HillTool.hpp - the hill tool of the landscape: raises hills over a rectangle of the map (0x41FD30). Static: the grids are
  * globals (WorldMapGlobals.hpp). The name of the class is a guess from what the function does. */
-#ifndef S4E_WORLD_HILLTOOL_HPP
-#define S4E_WORLD_HILLTOOL_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -20,5 +19,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

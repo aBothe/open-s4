@@ -1,7 +1,6 @@
 /* game/GuiRefreshRaceRows.hpp - GUI refresh of dialog 0x10: the race header (image, type text, count texts, select control) and twenty
    row controls (ten left, ten right) whose kind bytes pick the images, tooltips, sliders and visibility. A free function. */
-#ifndef S4R_GUIREFRESHRACEROWS_HPP
-#define S4R_GUIREFRESHRACEROWS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -18,5 +17,3 @@ inline int32_t &RaceIndex() { static int32_t value{}; return value; }
    byte is above 0, else control 0x3CF is hidden), control 0x3CC is selected when the byte 0x79425C is 0 and shown with the byte 0x79425B.
    Then the twenty rows are applied in order, left (row k) and right (row k + 10) for k = 0..9; the busy flag is cleared. */
 void CC_CDECL S4R_RefreshRaceRows(void);
-
-#endif

@@ -1,7 +1,6 @@
 /* io/OpenFileEntry.hpp - one entry of BaseLib's list of open files (the debug bookkeeping of its tracked fopen).
  * The list is a static array of 36-byte entries at 0x00A32ED8; its count is at 0x00666FEC (see io/OpenFileList.hpp). */
-#ifndef S4R_OPENFILEENTRY_HPP
-#define S4R_OPENFILEENTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -35,5 +34,3 @@ static_assert(offsetof(OpenFileEntry, sourceFile) == 0x10, "sourceFile");
 static_assert(offsetof(OpenFileEntry, modeIndex) == 0x14, "modeIndex");
 
 } // namespace io
-
-#endif

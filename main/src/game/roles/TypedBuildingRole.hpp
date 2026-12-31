@@ -1,8 +1,7 @@
 /* game/roles/TypedBuildingRole.hpp - a view of the first fields after IBuildingRole (0x178 bytes) that the building roles
    share, for code that holds a role without knowing its class (CBuilding::Refresh, the house worker). No class of the
    original: each role class declares the same fields under its own names. */
-#ifndef S4R_TYPEDBUILDINGROLE_HPP
-#define S4R_TYPEDBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -35,5 +34,3 @@ static_assert(offsetof(TypedBuildingRole, byte17C) == 0x17C, "byte17C");
 
 /* the hook entry of TypedBuildingRole::MarkMaskCells (0x42A690, thiscall, one stack argument; ret 4) */
 void CC_THISCALL S4R_TypedBuildingRole_MarkMaskCells42A690(game::roles::TypedBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x42A690 */
-
-#endif

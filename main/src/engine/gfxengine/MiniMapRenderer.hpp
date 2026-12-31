@@ -7,8 +7,7 @@
  * The minimap has 160 rows of 160 pixels; row y starts y/2 pixels further left (the slanted map), from x = 80 in the
  * surface. The incremental passes handle one pixel (terrain) or map cell (objects) of every 8x8 block per frame.
  */
-#ifndef S4R_ENGINE_GFXENGINE_MINIMAPRENDERER_HPP
-#define S4R_ENGINE_GFXENGINE_MINIMAPRENDERER_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -67,5 +66,3 @@ static_assert(sizeof(MiniMapRenderer::TerrainColour) == 3, "terrain colour entry
 void CC_CDECL S4R_MiniMapRenderer_CopyOwnerColours();
 
 } /* namespace engine::gfxengine */
-
-#endif

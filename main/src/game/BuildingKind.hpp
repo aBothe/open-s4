@@ -1,7 +1,6 @@
 /* game/BuildingKind.hpp - BuildingKind: the building ids of the game. Ids 0x00 to 0x52 of the table. The numbers and names are those of
    the {id, name} tables the exe keeps for its script engine. */
-#ifndef S4R_BUILDINGKIND_HPP
-#define S4R_BUILDINGKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -94,5 +93,3 @@ enum class BuildingKind : uint16_t {
 };
 
 }
-
-#endif

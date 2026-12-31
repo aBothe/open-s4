@@ -1,7 +1,6 @@
 /* util/BuildInfo.hpp - the commit this build is made from (tools\gen_build_info.ps1). Only BuildInfo.cpp includes the
    generated header, so a new commit recompiles that one file. */
-#ifndef S4R_UTIL_BUILDINFO_HPP
-#define S4R_UTIL_BUILDINFO_HPP
+#pragma once
 
 namespace util {
 struct BuildInfo {
@@ -10,5 +9,3 @@ struct BuildInfo {
     static const char *CommitTimestamp();
 };
 }
-
-#endif

@@ -1,7 +1,6 @@
 /* game/simulation/INotifyFilter.hpp - the filter of a notification (RTTI INotifyFilter): the notified side asks slot 0 whether
    an object takes part. */
-#ifndef S4R_INOTIFYFILTER_HPP
-#define S4R_INOTIFYFILTER_HPP
+#pragma once
 
 namespace game::simulation {
 
@@ -13,5 +12,3 @@ public:
 };
 
 }
-
-#endif

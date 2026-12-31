@@ -1,8 +1,7 @@
 /* game/script/ScriptLuaCellCommands.hpp - Lua commands of the script code that change map cells (ScriptLuaCellCommands.cpp,
  * namespace game::script). All are cdecl Lua 3.2 functions without arguments (the arguments come from the Lua stack) and
  * return nothing. */
-#ifndef S4R_GAME_SCRIPT_SCRIPTLUACELLCOMMANDS_HPP
-#define S4R_GAME_SCRIPT_SCRIPTLUACELLCOMMANDS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -34,5 +33,3 @@ void CC_CDECL S4R_LuaCommand_482350(void);
 void CC_CDECL S4R_LuaCommand_4825E0(void);
 
 } /* namespace game::script */
-
-#endif

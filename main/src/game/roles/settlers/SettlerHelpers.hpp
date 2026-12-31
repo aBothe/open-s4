@@ -1,6 +1,5 @@
 /* game/roles/settlers/SettlerHelpers.hpp - the helper calls that the settler roles share (CPioneerRole, CPriestRole). */
-#ifndef S4R_ROLES_SETTLERS_SETTLERHELPERS_HPP
-#define S4R_ROLES_SETTLERS_SETTLERHELPERS_HPP
+#pragma once
 
 #include "game/ai/CAIMain.hpp"
 
@@ -17,5 +16,3 @@ inline void NotifyGui(int code, int player, int id, int value)
 }
 }
 }
-
-#endif

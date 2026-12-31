@@ -3,8 +3,7 @@
    to the base body 0x5030F0) and the tick (slot 1, 0x5066F0: the owner's player record, a candidate count, the game's LCG and a
    switch on the player's value; it posts events through 0x5096E0 with the candidates' predicate 0x5089C0). Load and Save are the
    base's. Namespace game::ai. */
-#ifndef S4R_CAIAGENTRECRUITMENT_HPP
-#define S4R_CAIAGENTRECRUITMENT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -35,5 +34,3 @@ uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(game::ai::agents::CAIAgentRecr
 
 static_assert(offsetof(game::ai::agents::CAIAgentRecruitment, owner) == 0x24, "CAIAgentRecruitment layout");
 static_assert(offsetof(game::ai::agents::CAIAgentRecruitment, field28) == 0x28, "CAIAgentRecruitment layout");
-
-#endif

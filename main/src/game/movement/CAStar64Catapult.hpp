@@ -2,8 +2,7 @@
    the object at 0x81FE04). Its setup (0x519E80) installs the passable test of the word class (0x68299C, passable when the word
    minus one is below 0xBFFF) and the step cost (0x519EC0): the number of neighbours whose cost word is 1 to 7 decides the
    value, with the offsets of the neighbours in the table at 0x681E58. */
-#ifndef S4R_CASTAR64CATAPULT_HPP
-#define S4R_CASTAR64CATAPULT_HPP
+#pragma once
 
 #include "game/astar/PathSearchState.hpp"
 #include "msvc6.h"
@@ -36,5 +35,3 @@ void CC_CDECL S4R_CAStar64Catapult_Construct();
 bool CC_THISCALL S4R_CAStar64Catapult_Setup(game::movement::CAStar64Catapult *self);
 int CC_FASTCALL S4R_CAStar64Catapult_CellPassable(unsigned cell);
 int CC_FASTCALL S4R_CAStar64Catapult_CellCost(unsigned cell, unsigned dir);
-
-#endif

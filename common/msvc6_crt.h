@@ -1,7 +1,6 @@
 /* The C runtime functions under the names of the game's imports from MSVCRT.DLL, with the signatures the callers use: the
  * UCRT's, or crt/Msvcrt.hpp where MSVCRT.DLL behaved differently. Also the game's atexit and purecall. */
-#ifndef S4R_MSVC6_CRT_H
-#define S4R_MSVC6_CRT_H
+#pragma once
 
 #include "msvc6.h"
 #include "MsvcTm.hpp"
@@ -95,5 +94,3 @@ inline char *crt_mbscpy(char *to, const char *from) { return strcpy(to, from); }
 #define game_atexit                              msvc6::AtExit
 extern "C" int CC_CDECL _purecall(void); /* runtime.cpp */
 #define game_purecall                            _purecall
-
-#endif /* S4R_MSVC6_CRT_H */

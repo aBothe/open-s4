@@ -2,8 +2,7 @@
  * GfxConstants.hpp - the constants of GfxEngine.dll's read-only data that the code reads. The floats are written in
  * hexadecimal so that their bits are the original's.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXCONSTANTS_HPP
-#define S4R_ENGINE_GFXENGINE_GFXCONSTANTS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -45,5 +44,3 @@ inline constexpr uint8_t kIidDirectDraw7[16] = { /* 0x18C355E8 */
     0xC0, 0x5E, 0xE6, 0x15, 0x9C, 0x3B, 0xD2, 0x11, 0xB9, 0x2F, 0x00, 0x60, 0x97, 0x97, 0xEA, 0x5B};
 
 } // namespace engine::gfxengine::constants
-
-#endif

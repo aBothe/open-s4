@@ -3,8 +3,7 @@
  * S[N / 4] is [esp+N] after the prologue (sub esp,0xcc and four pushes): the return address is at 0xDC and the two
  * arguments are at 0xE0 and 0xE4. result is the return value of the draw.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DELTA_DELTABODYSTATE_HPP
-#define S4R_ENGINE_GFXENGINE_DELTA_DELTABODYSTATE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ struct DeltaBodyState {
 };
 
 } // namespace engine::gfxengine::delta
-
-#endif

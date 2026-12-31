@@ -2,8 +2,7 @@
    catapult: the object is a CCatapult, and this class holds no fields of its own that are named yet. Only the Roman kind's
    body is rebuilt here: DtorBody (0x4645B0) is a jump to the CCatapult base body (0x463830), so it forwards the call with the
    same object. The name of the class is the RTTI name; the layout is the CCatapult's. Namespace game::simulation. */
-#ifndef S4R_CROMANCATAPULT_HPP
-#define S4R_CROMANCATAPULT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -56,5 +55,3 @@ void *CC_THISCALL S4R_CRomanCatapult_DeletingDestructor(game::simulation::CRoman
 void CC_THISCALL S4R_CRomanCatapult_Dump(game::simulation::CRomanCatapult *self, void *stream); /* 0x464650 (thiscall, ret 4) */
 void CC_CDECL S4R_CRomanCatapult_FreeBlock_4646F0(void *block); /* 0x4646F0 (cdecl, ret 0) */
 game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_ConstructForLoad(game::simulation::CRomanCatapult *self, void *stream); /* 0x4645C0 (ret 4; returns this) */
-
-#endif

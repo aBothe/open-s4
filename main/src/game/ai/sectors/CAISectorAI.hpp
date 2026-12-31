@@ -3,8 +3,7 @@
    fifteen task force pointers at +0x20, the task force group at +0x5C and a 0x20-byte block at +0xE8. The field names are
    guesses from the code. This is the object that the agents keep as their owner (+0x24): the constructors of the two derived
    classes (0x512650, 0x511040) set it on each agent through 0x513260 and 0x511850. */
-#ifndef S4R_CAISECTORAI_HPP
-#define S4R_CAISECTORAI_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_heap.h"
@@ -162,5 +161,3 @@ void CC_THISCALL S4R_CAISectorAI_AssignToNode(game::ai::sectors::CAISectorAI *se
 bool CC_THISCALL S4R_CAISectorAI_FindAssignPosition(game::ai::sectors::CAISectorAI *self, uint32_t *x, uint32_t *y, uint32_t preferredMinDistance, uint32_t maxBaseDistance); /* 0x511B50 (thiscall, ret 0x10) */
 game::ai::entities::CAIEntityInfoEx *CC_THISCALL S4R_CAISectorAI_FillDefenceRecord(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t *out); /* 0x510800 (thiscall, ret 8) */
 uint32_t CC_CDECL S4R_CAISectorAI_TallyBlocks(uint32_t player, int32_t x, int32_t y, uint32_t *out); /* 0x5090F0 (cdecl) */
-
-#endif

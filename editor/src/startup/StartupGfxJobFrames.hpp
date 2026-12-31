@@ -1,7 +1,6 @@
 /* StartupGfxJobFrames.hpp - the frame count of a job of the editor's GfxManager (S4Editor.exe): the hook entry point of
  * StartupGfxJobFrames.cpp. */
-#ifndef S4E_STARTUP_STARTUPGFXJOBFRAMES_HPP
-#define S4E_STARTUP_STARTUPGFXJOBFRAMES_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ uintptr_t CC_THISCALL S4R_GfxManager_GetJobFrameCount(void *self, uintptr_t file
 
 } // namespace startup
 } // namespace editor
-
-#endif

@@ -1,7 +1,6 @@
 /* game/buildings/BuildingSettlerRecord.hpp - BuildingSettlerRecord: one settler of a building footprint (12 bytes, at +0xE0 + 12 * index
    of BuildingFootprint). Written by the building info loader 0x420B50 (LoadBuildingInfoXml.cpp). */
-#ifndef S4R_GAME_BUILDINGS_BUILDINGSETTLERRECORD_HPP
-#define S4R_GAME_BUILDINGS_BUILDINGSETTLERRECORD_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ struct BuildingSettlerRecord {
 static_assert(sizeof(BuildingSettlerRecord) == 0xC, "BuildingSettlerRecord is 0xC bytes");
 
 } /* namespace game::buildings */
-
-#endif

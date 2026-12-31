@@ -1,8 +1,7 @@
 /* game/script/ScriptLuaSearchCommands.hpp - Lua commands that search the building lists and the cell maps (ScriptLuaSearchCommands.cpp,
  * namespace game::script). All are cdecl Lua C functions without arguments (the arguments come from the Lua stack); each pushes
  * one number and returns the eax the original leaves after lua_pushnumber (the Lua state pointer). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTLUASEARCHCOMMANDS_HPP
-#define S4R_GAME_SCRIPT_SCRIPTLUASEARCHCOMMANDS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -23,5 +22,3 @@ int CC_CDECL S4R_LuaCommand_483280(void);
 int CC_CDECL S4R_LuaCommand_483A10(void);
 
 } /* namespace game::script */
-
-#endif

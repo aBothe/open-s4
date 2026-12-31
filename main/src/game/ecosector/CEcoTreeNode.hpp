@@ -1,7 +1,6 @@
 /* A node of a quadtree over the map's sectors. The type name is a guess; the byte +0x3C (the level store of Construct, dead)
    and +0x60..+0x67 are not known, and the meaning of arg08 is not known. The leaf's candidate vector sits at +0x40..+0x48. */
-#ifndef S4R_CECOTREENODE_HPP
-#define S4R_CECOTREENODE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -91,5 +90,3 @@ uint16_t CC_THISCALL S4R_CEcoTreeNode_HistogramWord(const game::ecosector::CEcoT
 bool CC_THISCALL S4R_CEcoTreeNode_Aggregate(game::ecosector::CEcoTreeNode *self);
 /* 0x4FDB80 (thiscall, three stack arguments; ret 0xC; returns al) */
 bool CC_THISCALL S4R_CEcoTreeNode_AddSiteCandidates(game::ecosector::CEcoTreeNode *self, int32_t siteX, int32_t siteY, game::ecosector::CEcoSiteCandidateList *candidates);
-
-#endif

@@ -6,8 +6,7 @@
    global table "AI" filled with the constants of the table at 0x5F6E60 (name, int) and the C functions of the tables at
    0x5F6EC0 and 0x5F6EE8 (name, function). It uses no `this`. The class declares no fields.
    Namespace game::ai. */
-#ifndef S4R_CAISCRIPTING_HPP
-#define S4R_CAISCRIPTING_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -104,5 +103,3 @@ uint32_t CC_CDECL S4R_CAIScripting_AttackNow(void);                  /* 0x50FAE0
 uint32_t CC_CDECL S4R_CAIScripting_SetFlagBits(void);                /* 0x50FB40 */
 uint32_t CC_CDECL S4R_CAIScripting_ClearFlagBits(void);              /* 0x50FBA0 */
 uint32_t CC_CDECL S4R_CAIScripting_DarkTribeUseDarkGardeners(void);  /* 0x50FC00 */
-
-#endif

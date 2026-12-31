@@ -4,8 +4,7 @@
    the tile records (game/map/TileRecord.hpp); the cell flag bytes are at the pointer 0x681CF0 (one byte per cell); the cell records
    (4 bytes per cell) are at the pointer 0x6829A0, the kind byte at +1.
    The names are guesses from what the readers return; the original names are not known. Namespace game::ai. */
-#ifndef S4R_AIMAPCELLS_HPP
-#define S4R_AIMAPCELLS_HPP
+#pragma once
 
 #include "game/movement/WalkTables.hpp"
 #include "msvc6.h"
@@ -83,4 +82,3 @@ int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t x, int32_t y, in
 int32_t CC_CDECL S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y, int32_t radius, uint32_t mask); /* 0x51DA40 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(int32_t x, int32_t y, int32_t radius, uint32_t player); /* 0x51D0F0 (cdecl, four arguments) */
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t x, int32_t y, int32_t radius, uint32_t player); /* 0x51D120 (cdecl, four arguments) */
-#endif

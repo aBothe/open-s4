@@ -2,8 +2,7 @@
    The vehicle is a MovingEntity (RTTI: CVehicle derives from IMovingEntity); its damage is the distance-based amount of the hit (see CVehicle::TakeDamage), taken from
    the health by ObjectBase::SubHealth. The vehicle families have their own vtables (CCatapult 0x5C9D58..., CWarShip 0x5CB250,
    CVehicle 0x5CA9AC); slot 8 of CVehicle 0x5CA9AC is this function. The other vehicle classes are not rebuilt yet. */
-#ifndef S4R_CVEHICLE_HPP
-#define S4R_CVEHICLE_HPP
+#pragma once
 
 #include "game/objects/SelectionMark.hpp"
 #include "msvc6.h"
@@ -436,5 +435,3 @@ void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self);
 int CC_THISCALL S4R_CVehicle_UpdateProgress(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self);
 game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_ConstructCreated(game::simulation::CVehicle *self, int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished); /* 0x468F60 (ret 0x1C) */
-
-#endif

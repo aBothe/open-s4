@@ -1,6 +1,5 @@
 /* game/objects/BuildOverRule.hpp - BuildOverRule */
-#ifndef S4R_GAME_OBJECTS_BUILDOVERRULE_HPP
-#define S4R_GAME_OBJECTS_BUILDOVERRULE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -13,5 +12,3 @@ enum class BuildOverRule : uint8_t {
 };
 
 } /* namespace game::simulation */
-
-#endif

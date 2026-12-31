@@ -7,8 +7,7 @@
  * 0x6E40 at +0x6E84, 0x6E40 at +0xDCC4 and 0xC4 at +0x14B04. Load reads the blocks only when the flag is 1.
  * The header values are named by their place in the constructor (their meaning is not known).
  * Namespace game::simulation, next to CStatistic (the statistics that it archives). */
-#ifndef S4R_CSTATISTICARCHIVE_HPP
-#define S4R_CSTATISTICARCHIVE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -125,5 +124,3 @@ uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveKind1ByAttackerTotal(game::sta
 uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveKind1ByOwnerTotal(game::statistics::CStatisticArchive *self, uint32_t player);    /* 0x4BAEC0 */
 uint32_t CC_THISCALL S4R_CStatisticArchive_ArchivePlayerWordE40(game::statistics::CStatisticArchive *self, uint32_t player);       /* 0x4BAF10 */
 uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveKindCounts(game::statistics::CStatisticArchive *self, uint32_t player);          /* 0x4BAF60 */
-
-#endif

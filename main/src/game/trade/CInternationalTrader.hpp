@@ -2,8 +2,7 @@
    the two virtual slots 0 (Load, 0x4B1360) and 1 (Save, 0x4B1560), both stdcall; no destructor slot. The object is 0xC bytes. The table of entries the
    slots walk is the global at 0x794F24 (begin) and 0x794F28 (end); the element type is decoded from the two slots only. The
    trading building role frees a vector of these objects in its destructor (CTradingBuildingRole.hpp, field +0x2AC). */
-#ifndef S4R_CINTERNATIONALTRADER_HPP
-#define S4R_CINTERNATIONALTRADER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_list.h"
@@ -114,5 +113,3 @@ void CC_STDCALL S4R_CInternationalTrader_SetFlag(uint32_t player, uint32_t offse
 void CC_STDCALL S4R_CInternationalTrader_ToggleFlag(uint32_t player, uint32_t offset); /* 0x4B1680 */
 uint32_t CC_STDCALL S4R_CInternationalTrader_GetFlag(uint32_t player, uint32_t offset); /* 0x4B16B0 */
 uint8_t CC_THISCALL S4R_CInternationalTrader_ReleaseObject(game::trade::CInternationalTrader *self, game::simulation::ObjectBase *object); /* 0x4B0B10 (ret 4) */
-
-#endif

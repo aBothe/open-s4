@@ -1,6 +1,5 @@
 /* config/CConfigVar.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CCONFIGVAR_HPP
-#define S4R_CCONFIGVAR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -101,5 +100,3 @@ int32_t CC_THISCALL S4R_CConfigVar_SetCellRaw(config::CConfigVar *self, int32_t 
 int64_t CC_THISCALL S4R_CConfigVarFloat_GetCellAsInt(config::CConfigVar *self);                   /* 0x599780: fld [ecx+8]; jmp _ftol */
 float CC_THISCALL S4R_CConfigVarFloat_GetCell(config::CConfigVar *self);                          /* 0x599790: fld [ecx+8]; ret */
 void CC_THISCALL S4R_CConfigVarFloat_SetCellFromInt(config::CConfigVar *self, int32_t v);         /* 0x5997A0: fild v; fstp [ecx+8]; ret 4 */
-
-#endif

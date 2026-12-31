@@ -1,6 +1,5 @@
 /* game/EventSettlerSend.hpp - the event that carries a settler value to the event engine (EventSettlerSend.cpp). */
-#ifndef S4R_GAME_EVENTSETTLERSEND_HPP
-#define S4R_GAME_EVENTSETTLERSEND_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -14,5 +13,3 @@ void CC_CDECL S4R_SendSettlerEvent47(uint32_t value);
 inline uint32_t &LastSettlerValue() { static uint32_t value; return value; }
 
 }
-
-#endif

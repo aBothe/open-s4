@@ -2,8 +2,7 @@
  * ObjectDrawHardwareSlot6.hpp - the hardware object draw at GfxEngine.dll 0x18C09110 (table position 6 of the object draws,
  * the table at 0x18C7673C). See ObjectDrawHardwareSlot6.cpp for the record lookup and the arguments of the helper.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT6_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT6_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -17,5 +16,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

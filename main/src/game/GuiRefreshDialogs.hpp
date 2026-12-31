@@ -3,8 +3,7 @@
    class is known for the dialogs. The record owners are the info records of game::info (CAddVehicleBarInfo, CEyeCatcherBarInfo,
    CGoodsStatisticInfo); the tables of the dialogs (0xA17B88, 0xA17E78, 0x600368, 0x600784, 0x794B60, 0xA18158 ...) are guesses from
    their use, see GuiRefreshDialogs.cpp. All are cdecl; the caller pops the arguments. */
-#ifndef S4R_GUIREFRESHDIALOGS_HPP
-#define S4R_GUIREFRESHDIALOGS_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include "msvc6.h"
@@ -133,5 +132,3 @@ namespace GuiRefreshDialogs {
 inline uint8_t &GoodsBusyFlag() { return ::game::InGameDialogState::Instance().goodsBusy; }
 
 } /* namespace GuiRefreshDialogs */
-
-#endif

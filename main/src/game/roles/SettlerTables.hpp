@@ -1,8 +1,7 @@
 /* game/roles/SettlerTables.hpp - the settler type data that was at 0x72E0B4..0x731D90 of the exe: the flag and class bytes
    of the types, the 350 settler type entries and the values CSettlers::LoadXml derives from them. One block, because readers
    index past the end of the entries into the values behind them. */
-#ifndef S4R_GAME_ROLES_SETTLERTABLES_HPP
-#define S4R_GAME_ROLES_SETTLERTABLES_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -35,5 +34,3 @@ static_assert(offsetof(SettlerTables, raceDamageScale) == 0x3CC8, "race damage s
 
 }
 }
-
-#endif

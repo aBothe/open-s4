@@ -1,6 +1,5 @@
 /* game/net/CNetGame.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CNETGAME_HPP
-#define S4R_CNETGAME_HPP
+#pragma once
 
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
@@ -94,5 +93,3 @@ uint32_t CC_THISCALL S4R_CNetGame_SendNetMessage(game::net::CNetGame *self, uint
 
 /* 0x57C730 NetGame::Start (ret 0x10), rebuilt in CNetGame.cpp; the helpers it still calls are original, see there */
 bool CC_THISCALL S4R_CNetGame_Start(game::net::CNetGame *self, bool localCreator, int messagePairFlag, int playerCount, const char *iniName);
-
-#endif

@@ -1,6 +1,5 @@
 /* ToolKindTables.hpp - constant tables of S4Editor.exe about the entry kinds of the tools. */
-#ifndef EDITOR_TOOLS_TOOLKINDTABLES_HPP
-#define EDITOR_TOOLS_TOOLKINDTABLES_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -27,5 +26,3 @@ inline constexpr uint8_t kKindAllowed[0x43 * 5] = {
 
 } // namespace tools
 } // namespace editor
-
-#endif

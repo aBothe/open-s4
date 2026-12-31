@@ -2,8 +2,7 @@
  * TerrainCells.hpp - GfxEngine's own view of the map cell array (set by 0x18C02050, which SetGfxLayerAccess calls): the
  * redraw marking, the slope shading and the ground type check on it. The class name is from the job of the functions.
  */
-#ifndef S4R_ENGINE_GFXENGINE_TERRAINCELLS_HPP
-#define S4R_ENGINE_GFXENGINE_TERRAINCELLS_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -57,5 +56,3 @@ static_assert(offsetof(TerrainCells::Cell, flags) == 3, "TerrainCells::Cell::fla
 bool CC_CDECL S4R_TerrainCells_MayBorder(int32_t type, int32_t neighbourType);
 
 } /* namespace engine::gfxengine */
-
-#endif

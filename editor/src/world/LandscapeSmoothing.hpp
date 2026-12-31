@@ -1,7 +1,6 @@
 /* LandscapeSmoothing.hpp - after a change of landscape types, retypes the cells around it until neighbouring types fit
  * each other. Static: the grids are globals. The class and function names are guesses. */
-#ifndef S4E_WORLD_LANDSCAPESMOOTHING_HPP
-#define S4E_WORLD_LANDSCAPESMOOTHING_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -29,5 +28,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

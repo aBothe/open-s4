@@ -1,6 +1,5 @@
 /* PlaylistTitle.hpp - a title of a playlist */
-#ifndef S4R_AUDIO_PLAYLISTTITLE_HPP
-#define S4R_AUDIO_PLAYLISTTITLE_HPP
+#pragma once
 
 namespace engine {
 namespace audio {
@@ -12,5 +11,3 @@ struct PlaylistTitle {
 
 } // namespace audio
 } // namespace engine
-
-#endif

@@ -1,8 +1,7 @@
 /* game/info/CAddVehicleBarInfo.hpp - the info record CAddVehicleBarInfo (RTTI), a fixed-address object of S4_Main.exe at 0x007945c0.
    Vtable 0x005d751c (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9590), constructor 0x004a9570.
    Side bar entry 'add vehicle'. Registered as the target of a logic command by 0x4AD000 (thunk 0x426AB0, which passes this record as the first argument to CWorkshopBuildingRole::FillVehicleBarInfo, 0x443A40). 0x7945C0 is also the end bound of a 2-byte table loop in 0x52E060. */
-#ifndef S4R_CADDVEHICLEBARINFO_HPP
-#define S4R_CADDVEHICLEBARINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -43,6 +42,3 @@ static_assert(sizeof(CAddVehicleBarInfo) == CAddVehicleBarInfo::kSize, "CAddVehi
 static_assert(offsetof(CAddVehicleBarInfo, kind) == 0x4, "CAddVehicleBarInfo::kind");
 
 } /* namespace game::info */
-
-
-#endif

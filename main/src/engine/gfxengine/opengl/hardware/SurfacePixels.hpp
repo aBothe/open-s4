@@ -1,6 +1,5 @@
 /* SurfacePixels.hpp - SurfacePixels: the pixels of a surface, as its GPU copy needs them. No original counterpart. */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_HARDWARE_SURFACEPIXELS_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_HARDWARE_SURFACEPIXELS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -13,5 +12,3 @@ struct SurfacePixels {
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

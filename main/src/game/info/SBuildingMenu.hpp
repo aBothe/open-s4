@@ -3,8 +3,7 @@
    the size function, vtable slot 1 GetSize 0x004A9100 (mov eax, 0xAC; ret), are rebuilt. Slot 0 is CInfoExchange::Reset (0x4A95A0).
    Only the vtable pointer, +0x04 and the rest of the record are named; the rest is not decoded. The name follows
    CExtendedMenuInfo::GetSize, the same role in the same table of info records. */
-#ifndef S4R_GAME_INFO_SBUILDINGMENU_HPP
-#define S4R_GAME_INFO_SBUILDINGMENU_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/info/CInfoExchange.hpp"
@@ -64,5 +63,3 @@ static_assert(offsetof(SBuildingMenu, rows) == 0x0C, "SBuildingMenu: rows at +0x
 void CC_CDECL S4R_SBuildingMenu_Construct();
 /* the hook entry for 0x004a9100 (thiscall: the object in ecx; no stack argument; ret 0) */
 uint32_t CC_THISCALL S4R_SBuildingMenu_GetSize(game::info::SBuildingMenu *self);
-
-#endif

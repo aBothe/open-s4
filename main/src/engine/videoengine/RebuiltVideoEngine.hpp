@@ -5,8 +5,7 @@
  * The constructor (0x19401104) is ported (Construct): its SEH frame is the UnwindGuard below, whose only action is a delete
  * of the new block when the body is left by a throw.
  */
-#ifndef S4R_VIDEOENGINE_REBUILTVIDEOENGINE_HPP
-#define S4R_VIDEOENGINE_REBUILTVIDEOENGINE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/videoengine/VideoPlayer.hpp"
@@ -65,5 +64,3 @@ static_assert(offsetof(RebuiltVideoEngine, marker) == 0x00, "RebuiltVideoEngine:
 
 } /* namespace videoengine */
 } /* namespace engine */
-
-#endif

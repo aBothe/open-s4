@@ -4,8 +4,7 @@
    the CRT's static initializer calls it through the thunk 0x004A8FD0. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
    Readers (Ghidra XrefsAll, the object address): 2 data references (CInputProcessor::DispatchSelectedKind); the constructor store at 0x004A8FEA.
    The original's other data is not decoded; the object is a fixed-address global, read through Instance(). */
-#ifndef S4R_CSPECIALISTSINFO_HPP
-#define S4R_CSPECIALISTSINFO_HPP
+#pragma once
 
 #include "game/GuiPercentRow.hpp"
 #include "msvc6.h"
@@ -52,5 +51,3 @@ static_assert(offsetof(CSpecialistsInfo, firstDword) == 0x04, "CSpecialistsInfo:
 } /* namespace game::info */
 
 uint32_t CC_CDECL S4R_CSpecialistsInfo_Command457BC0(game::info::CSpecialistsInfo *record, uint32_t flag); /* 0x457BC0 */
-
-#endif

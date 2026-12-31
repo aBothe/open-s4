@@ -1,8 +1,7 @@
 /* ToolGlobals.hpp - the editor globals that the tool functions read and write. They stay in S4Editor.exe's memory while
  * original code uses them too (Original.hpp). The names are guesses from the code that uses them, except MapWidth, which
  * is the same global as mapsupport::MapWidth. */
-#ifndef EDITOR_TOOLS_TOOLGLOBALS_HPP
-#define EDITOR_TOOLS_TOOLGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -81,5 +80,3 @@ inline void RecordUndoChange(uint32_t key, uint32_t tag, uint32_t value) {
 
 } // namespace tools
 } // namespace editor
-
-#endif

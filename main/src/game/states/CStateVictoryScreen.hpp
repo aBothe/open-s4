@@ -1,6 +1,5 @@
 /* game/states/CStateVictoryScreen.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEVICTORYSCREEN_HPP
-#define S4R_CSTATEVICTORYSCREEN_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -30,5 +29,3 @@ bool CC_THISCALL S4R_CStateVictoryScreen_Run(::game::states::menus::CStateVictor
 bool CC_THISCALL S4R_CStateVictoryScreen_HandleEvent(::game::states::menus::CStateVictoryScreen *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateVictoryScreen_Open(::game::states::menus::CStateVictoryScreen *self);
 bool CC_THISCALL S4R_CStateVictoryScreen_CreateGui(::game::states::menus::CStateVictoryScreen *self, void *guiSet);
-
-#endif

@@ -1,8 +1,7 @@
 /*
  * EcoKindSlotTable.hpp - the search of the seven EcoKindSlot objects by their key. The class name is a guess.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOKINDSLOTTABLE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOKINDSLOTTABLE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -18,5 +17,3 @@ public:
 };
 
 } /* namespace engine::economyai */
-
-#endif

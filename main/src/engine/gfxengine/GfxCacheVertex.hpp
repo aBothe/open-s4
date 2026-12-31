@@ -1,6 +1,5 @@
 /* GfxCacheVertex.hpp - a vertex of the cache manager's DrawPrimitive, FVF 0x1C4 (XYZRHW | DIFFUSE | SPECULAR | TEX1) */
-#ifndef S4R_ENGINE_GFXENGINE_GFXCACHEVERTEX_HPP
-#define S4R_ENGINE_GFXENGINE_GFXCACHEVERTEX_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ struct GfxCacheVertex {
 static_assert(sizeof(GfxCacheVertex) == 0x20, "GfxCacheVertex");
 
 } // namespace engine::gfxengine
-
-#endif

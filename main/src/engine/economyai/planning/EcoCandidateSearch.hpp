@@ -3,8 +3,7 @@
  * member names are guesses; the class has no state. The originals are thiscall members of the node registry (0x1980A1E0,
  * 0x1980A750) and of the sector storage (0x1980E240, 0x1980E030); here the object is the first parameter.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOCANDIDATESEARCH_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOCANDIDATESEARCH_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -43,5 +42,3 @@ public:
 };
 
 } /* namespace engine::economyai */
-
-#endif

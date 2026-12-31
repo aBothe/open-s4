@@ -7,8 +7,7 @@
  *
  * Bug of the original not reproduced: the DLL frees the planes of the previous logo a second time when a later logo is
  * not 20 x 20. */
-#ifndef S4R_LOGO_IMAGE_HPP
-#define S4R_LOGO_IMAGE_HPP
+#pragma once
 
 #include "resources/logos/ColorQuad.hpp"
 #include "resources/logos/LogoError.hpp"
@@ -52,5 +51,3 @@ private:
 };
 
 }
-
-#endif

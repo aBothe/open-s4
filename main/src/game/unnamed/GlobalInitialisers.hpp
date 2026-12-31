@@ -5,8 +5,7 @@
  *   0x581BE0: calls 0x4E3A20 (thiscall, one argument, ret 4) on the object 0xA325AC with the string "F_NO_CD_FND" (0x6545B0).
  *   0x52FB30: calls CTextScroller::Init (0x572750) on the object 0xA09518 with (7, 3, 7, 0x0E, 7).
  * All four are plain cdecl functions without arguments. */
-#ifndef S4R_GAME_UNNAMED_GLOBALINITIALISERS_HPP
-#define S4R_GAME_UNNAMED_GLOBALINITIALISERS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -18,5 +17,3 @@ int32_t CC_CDECL S4R_NegativeOnePair_4F0830(void);
 void CC_CDECL S4R_NoCdFndInit_581BE0(void);
 /* 0x52FB30 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_TextScrollerInit_52FB30(void);
-
-#endif

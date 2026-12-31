@@ -2,8 +2,7 @@
  * original's layout, checked with the compiler's record layout: the CFile part at +0x00, the vbptr at +0x30, mapPosition +0x34,
  * isFromArchive +0x38, isMapped +0x39, archiveHandle +0x3C, fileSize +0x40, mappingHandle +0x44, mappedView +0x48, the vtordisp
  * at +0x4C, the IFileEx subobject at +0x50; 0x54 bytes. */
-#ifndef S4R_CFILEEX_HPP
-#define S4R_CFILEEX_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/CFile.hpp"
@@ -92,5 +91,3 @@ int      CC_THISCALL S4R_CFileEx_Slot6(void *self, long offset, int origin, cons
 long     CC_THISCALL S4R_CFileEx_Slot7(void *self); /* 0x407630 */
 int      CC_THISCALL S4R_CFileEx_Slot8(void *self, const char *file, int line); /* 0x407640 */
 void     CC_THISCALL S4R_CFileEx_Slot9(void *self); /* 0x407650 */
-
-#endif

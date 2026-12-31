@@ -1,8 +1,7 @@
 /* game/GuiPercentRow.hpp - one row of a GuiEngine2 dialog: a slider that shows a percentage and a text that shows a count. The rows
  * are the 12-byte entries of the tables at 0x794A4C and 0x794558 (drawn by S4R_RefreshPercentRow2D and 2C, GuiRefresh.hpp).
  * Field names are guesses from the calls. */
-#ifndef S4R_GUIPERCENTROW_HPP
-#define S4R_GUIPERCENTROW_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ struct GuiPercentRow {
 static_assert(sizeof(GuiPercentRow) == 0xC, "GuiPercentRow");
 
 } /* namespace game */
-
-#endif

@@ -1,7 +1,6 @@
 /* game/roles/settlers/DonkeyTableEntry.hpp - one of the two 12-byte entries of the donkey role's table at +0x54
    (CDonkeyRole::HasTableEntry) */
-#ifndef S4R_DONKEYTABLEENTRY_HPP
-#define S4R_DONKEYTABLEENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ struct DonkeyTableEntry {
 static_assert(sizeof(DonkeyTableEntry) == 0x0C, "a donkey table entry is 12 bytes");
 
 }
-
-#endif

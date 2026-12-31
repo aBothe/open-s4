@@ -4,8 +4,7 @@
    Only the small slots are rebuilt here: the destructor (slot 2), the type and kind (slots 0 and 28), the constant slots (10, 13,
    14, 17, 23), the base step forward (slot 5), the table entry setter (slot 7) and the dump (slot 1, 0x4374E0), slot 3 (0x437690), slot 11 (0x437930) and slot 6 (0x437540). Still original:
    slot 22 (0x437970) is rebuilt too (see the .cpp). Also rebuilt: the helper 0x437670 (FreeCount, called by slot 22). */
-#ifndef S4R_CRESIDENCEBUILDINGROLE_HPP
-#define S4R_CRESIDENCEBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -146,5 +145,3 @@ uint8_t CC_THISCALL S4R_CResidenceBuildingRole_SubtractLimitFromStatistic(game::
 void CC_THISCALL S4R_CResidenceBuildingRole_Start(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CResidenceBuildingRole_RunState(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);
 int32_t CC_THISCALL S4R_CResidenceBuildingRole_FreeCount(game::roles::buildings::CResidenceBuildingRole *self); /* 0x437670 (ret 0) */
-
-#endif

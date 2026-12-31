@@ -1,6 +1,5 @@
 /* GfxObjectBlock.hpp - the object info block of SetGfxObject at 0x18C3A038 (0xB8 dwords) */
-#ifndef S4R_ENGINE_GFXENGINE_GFXOBJECTBLOCK_HPP
-#define S4R_ENGINE_GFXENGINE_GFXOBJECTBLOCK_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -32,5 +31,3 @@ static_assert(offsetof(GfxObjectBlock, draw) == 0x2DC, "GfxObjectBlock::draw");
 static_assert(sizeof(GfxObjectBlock) == 0x2E0, "GfxObjectBlock size");
 
 } /* namespace engine::gfxengine */
-
-#endif

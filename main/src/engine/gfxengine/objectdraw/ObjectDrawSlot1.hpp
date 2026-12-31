@@ -4,8 +4,7 @@
  *
  * GUESS: the class name (slot 1 of the seven object draws).
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -53,5 +52,3 @@ private:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

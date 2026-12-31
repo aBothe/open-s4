@@ -3,8 +3,7 @@
  * name is a guess from its constructor (0x19802690) and the list calls it forwards (0x19802700..0x19802730). The size of the
  * object that contains this part is not known; only the pointer at +0x00 is mapped.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOLISTOWNER_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOLISTOWNER_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -44,5 +43,3 @@ public:
 static_assert(offsetof(EcoListOwner, list) == 0x00, "EcoListOwner::list");
 
 } /* namespace engine::economyai */
-
-#endif

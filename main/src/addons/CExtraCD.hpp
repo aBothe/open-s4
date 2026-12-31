@@ -1,6 +1,5 @@
 /* addons/CExtraCD.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CEXTRACD_HPP
-#define S4R_CEXTRACD_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "addons/IExtraCD.hpp"
@@ -39,5 +38,3 @@ void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, int a, int b
 void CC_THISCALL S4R_ExtraCD_LoadGuiSet(addons::CExtraCD *self, const char *guiSetFile); /* 0x4e4180, ret 4 */
 void CC_THISCALL S4R_ExtraCD_Destructor(addons::CExtraCD *self);                       /* 0x4e3eb0, ret */
 void *CC_THISCALL S4R_ExtraCD_DeletingDestructor(addons::CExtraCD *self, uint8_t flags); /* 0x4e3e90, ret 4 */
-
-#endif

@@ -3,8 +3,7 @@
  * own class. Object size 0xC10.
  * Rewrite boundary: Init, EnableGfxFile, the load steps and the two file functions are rebuilt. The constructor, destructor
  * and DisableGfxFile are in src\startup; the message box (0x403950) and the string helper 0x401280 stay original. */
-#ifndef S4E_GFX_GFXMANAGER_HPP
-#define S4E_GFX_GFXMANAGER_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -99,5 +98,3 @@ bool CC_THISCALL S4R_GfxManager_LoadPaletteIndex(GfxManager *self, int file, int
 uint8_t *CC_THISCALL S4R_GfxManager_LoadFile(GfxManager *self, msvc6::MsvcString name, uint32_t *size, int version); /* 0x403A80 */
 io::CFileEx *CC_THISCALL S4R_GfxManager_MapFile(GfxManager *self, msvc6::MsvcString name, int version);              /* 0x4042D0 */
 } // namespace editor
-
-#endif

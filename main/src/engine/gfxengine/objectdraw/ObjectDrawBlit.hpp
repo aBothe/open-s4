@@ -4,8 +4,7 @@
  * listing's register loops (ebx = cols, ecx = acc, edx = ofs, edi = dst, esi = in) and the spill globals 0x18CB7Dxx,
  * which are members here. See ObjectDrawBlit.cpp for the states.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWBLIT_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWBLIT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -79,5 +78,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

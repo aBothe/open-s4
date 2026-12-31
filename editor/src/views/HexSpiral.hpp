@@ -1,8 +1,7 @@
 /* HexSpiral.hpp - two iterators over the cells around a centre in the hexagon grid: 0x4286C0 goes outward ring by ring,
  * 0x428960 walks the rings up to growing radius the same way, but starts at another step. Both keep their state in
  * globals of S4Editor.exe and are free functions, as no object is passed. */
-#ifndef S4E_VIEWS_HEXSPIRAL_HPP
-#define S4E_VIEWS_HEXSPIRAL_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ void CC_CDECL S4R_NextRingOffset(int32_t *x, int32_t *y, int32_t startRadius);
 
 } // namespace views
 } // namespace editor
-
-#endif

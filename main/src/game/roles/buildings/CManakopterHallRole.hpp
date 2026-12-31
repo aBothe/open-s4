@@ -11,8 +11,7 @@
    Also rebuilt: slot 5 (0x431A10, the job counters and the building image).
    Also rebuilt: slot 1 (0x431630, the debug dump), slot 3 (0x4317F0, Step).
    Not rebuilt (original code): slot 22 (0x431A90). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
-#ifndef S4R_CMANAKOPTERHALLROLE_HPP
-#define S4R_CMANAKOPTERHALLROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/ai/config/CAIConfigInt.hpp"
@@ -186,5 +185,3 @@ void CC_THISCALL S4R_CManakopterHallRole_StepAndDraw(game::roles::buildings::CMa
 void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopterHallRole *self, void *stream); /* 0x431630 */
 game::roles::buildings::CManakopterHallRole *CC_THISCALL S4R_CManakopterHallRole_ConstructForLoad(game::roles::buildings::CManakopterHallRole *self, void *stream); /* 0x431530 (ret 4; returns this) */
 game::roles::buildings::CManakopterHallRole *CC_THISCALL S4R_CManakopterHallRole_Construct(game::roles::buildings::CManakopterHallRole *self); /* 0x431460 */
-
-#endif

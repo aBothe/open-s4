@@ -12,8 +12,7 @@
  *     the rebuild is compiled without C++ exceptions, see winmain.cpp and CConfigManager.cpp
  * No C++ standard library is used (its std::string is not VC6's).
  */
-#ifndef S4R_MSVC6_H
-#define S4R_MSVC6_H
+#pragma once
 
 #include <windows.h>
 #include <stdarg.h>
@@ -172,5 +171,3 @@ inline void *InitListSentinel(void *node)
 
 
 #include "msvc6_exception.h"
-
-#endif

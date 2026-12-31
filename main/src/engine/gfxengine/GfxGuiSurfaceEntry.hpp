@@ -3,8 +3,7 @@
  * from the surface's description and the description's fifth dword (its flags). Nonzero low byte of the flags: the
  * surface is blitted with a colour key (0x18C08560).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXGUISURFACEENTRY_HPP
-#define S4R_ENGINE_GFXENGINE_GFXGUISURFACEENTRY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ struct GfxGuiSurfaceEntry {
 static_assert(sizeof(GfxGuiSurfaceEntry) == 0x14, "GfxGuiSurfaceEntry");
 
 } /* namespace engine::gfxengine */
-
-#endif

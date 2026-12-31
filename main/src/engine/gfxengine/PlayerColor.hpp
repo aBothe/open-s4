@@ -1,8 +1,7 @@
 /*
  * PlayerColor.hpp - a player colour as IGfxEngine::SetPlayerColor takes it: three dwords.
  */
-#ifndef S4R_ENGINE_GFXENGINE_PLAYERCOLOR_HPP
-#define S4R_ENGINE_GFXENGINE_PLAYERCOLOR_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ struct PlayerColor {
 static_assert(sizeof(PlayerColor) == 0xC, "PlayerColor is three dwords");
 
 } /* namespace engine::gfxengine */
-
-#endif

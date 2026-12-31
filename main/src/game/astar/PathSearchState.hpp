@@ -1,8 +1,7 @@
 /* game/astar/PathSearchState.hpp - the variables of the two path searches (CAStar64 and AStarTiling), 0x81F9E8 to 0x81FE44
  * in the original, one block: AStarTiling::FindPath reads a table through modeSlotPointer, which can point at modeSlot and
  * then runs on into the members behind it. */
-#ifndef S4R_GAME_ASTAR_PATHSEARCHSTATE_HPP
-#define S4R_GAME_ASTAR_PATHSEARCHSTATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -49,5 +48,3 @@ static_assert(offsetof(PathSearchState, startTile) == 0x450, "startTile");
 static_assert(offsetof(PathSearchState, cost) == 0x458, "cost");
 
 } // namespace game::astar
-
-#endif

@@ -1,7 +1,6 @@
 /* MainWindowGlobals.hpp - globals of S4Editor.exe used by the functions of the mainwindow range (mainwindow.txt). Names come
  * from their use; a guess is marked. */
-#ifndef S4E_MAINWINDOW_MAINWINDOWGLOBALS_HPP
-#define S4E_MAINWINDOW_MAINWINDOWGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -37,5 +36,3 @@ inline editor::GfxManager *&GfxManagerInstance() { return OriginalGlobal<editor:
 inline void *&GfxEngineObject() { return OriginalGlobal<void *>(0x46CE60); }
 
 } // namespace editor::mainwindow
-
-#endif

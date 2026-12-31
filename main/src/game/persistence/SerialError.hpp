@@ -1,8 +1,7 @@
 /* game/persistence/SerialError.hpp - CPersistence::SerialError, the persistence (de)-serialisation error (RTTI
  * .?AVSerialError@CPersistence@@). The original nests it in CPersistence; it has its own header here, as the task asks for one
  * header per type. */
-#ifndef S4R_GAME_PERSISTENCE_SERIALERROR_HPP
-#define S4R_GAME_PERSISTENCE_SERIALERROR_HPP
+#pragma once
 
 #include "game/persistence/Error.hpp"
 
@@ -23,5 +22,3 @@ public:
 
 /* 0x408970 (the thunk of What for the hook; thiscall, no stack argument, ret) */
 const char *CC_THISCALL S4R_SerialError_What(game::persistence::SerialError *self);
-
-#endif

@@ -2,8 +2,7 @@
  * The object is a vptr only (size 4). It was the fixed global at 0x00795920 of the original; the rebuild keeps it in DLL
  * storage (Instance()), constructed by ConstructInstance (the start-up code runs the hook of SetVtableOnly, 0x4B87D0).
  * The command dispatch (Process) is virtual slot 0 of the class, as in the original vtable. */
-#ifndef S4R_CNETINPUTPROCESSOR_HPP
-#define S4R_CNETINPUTPROCESSOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
@@ -33,5 +32,3 @@ static_assert(sizeof(CNetInputProcessor) == 4, "CNetInputProcessor is the vptr o
 void CC_CDECL S4R_CNetInputProcessor_SetVtableOnly();
 /* hook thunk of CNetInputProcessor::Process (0x4B7BB0; thiscall, one stack argument; ret 4) */
 void CC_THISCALL S4R_CNetInputProcessor_Process(CNetInputProcessor *self, engine::CEvn_Logic *event);
-
-#endif

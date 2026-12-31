@@ -1,7 +1,6 @@
 /* game/CFerrySearch.hpp - the search for a ferry ship next to a cell (a guess: no RTTI class of its own; the ferry ship's
    class is not rebuilt yet). */
-#ifndef S4R_CFERRYSEARCH_HPP
-#define S4R_CFERRYSEARCH_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -20,5 +19,3 @@ public:
 
 /* the hook entry (cdecl; ret 0) */
 void *CC_CDECL S4R_CFerrySearch_Find(int x, int y);
-
-#endif

@@ -3,8 +3,7 @@
  * itself, and an old Intel one does so at about 20 million pixels a second: 50 ms for one screen. Read-backs and
  * pictures with alpha stay 16 bit: 32 bit made the first slower and the second no faster. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_PIXELTRANSFER_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_PIXELTRANSFER_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ public:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

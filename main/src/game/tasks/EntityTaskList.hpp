@@ -5,8 +5,7 @@
    next one) and erase a range (0x4598A0, thiscall, out, first, last; ret 0xC; returns the out pointer; out = last).
    The element copy (CEntityTask::Copy, 0x413E30), the allocator (0x5B0242) and the free (0x5AFEF6) are called at their
    addresses. The names are guesses from the use (the list of the settler's tasks in 0x459260). */
-#ifndef S4R_ENTITYTASKLIST_HPP
-#define S4R_ENTITYTASKLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/tasks/CEntityTask.hpp"
@@ -53,5 +52,3 @@ game::tasks::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_Insert(game::tasks:
 game::tasks::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_EraseOne(game::tasks::EntityTaskList *self, game::tasks::EntityTaskNode **out, game::tasks::EntityTaskNode *where);
 game::tasks::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_EraseRange(game::tasks::EntityTaskList *self, game::tasks::EntityTaskNode **out, game::tasks::EntityTaskNode *first, game::tasks::EntityTaskNode *last);
 game::tasks::EntityTaskNode *CC_CDECL S4R_CSlaveRole_ConstructReleaseList();   /* 0x45A1D0 (cdecl, no arguments; ret 0) */
-
-#endif /* S4R_ENTITYTASKLIST_HPP */

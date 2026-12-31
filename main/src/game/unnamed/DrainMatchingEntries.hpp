@@ -4,8 +4,7 @@
  * index; zero returns 0 at once. The loop reads table 0x738A4C [index] and keeps the entry only when its byte at +0xA is 8; then it
  * calls 0x4202D0 on the entry (thiscall, no arguments) and, when the result equals the word at this + 0x10, calls 0x43AED0 (thiscall,
  * one stack argument) with ecx = [entry + 0x58]. The loop repeats until a callee changes the state; nothing else leaves it. */
-#ifndef S4R_GAME_UNNAMED_DRAINMATCHINGENTRIES_HPP
-#define S4R_GAME_UNNAMED_DRAINMATCHINGENTRIES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ uint32_t DrainMatchingEntries(void *self);
 
 /* hook entry (thiscall, no stack arguments; plain ret) */
 uint32_t CC_THISCALL S4R_DrainMatchingEntries_49B720(void *self); /* 0x49B720 */
-
-#endif

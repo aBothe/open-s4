@@ -1,6 +1,5 @@
 /* game/movement/CWalkingNormal.hpp - the walker of the normal kind (RTTI CWalkingNormal, vtable 0x5F93C8), see CWalking.hpp */
-#ifndef S4R_CWALKINGNORMAL_HPP
-#define S4R_CWALKINGNORMAL_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/movement/CWalkingBase.hpp"
@@ -27,5 +26,3 @@ public:
 CC_THISCALL game::movement::CWalking *S4R_CWalkingNormal_Construct(game::movement::CWalking *self, int arg);
 CC_THISCALL void *S4R_CWalkingNormal_DeletingDestructor(game::movement::CWalking *self, int flags);
 CC_THISCALL int S4R_CWalkingNormal_Kind(game::movement::CWalking *self);
-
-#endif

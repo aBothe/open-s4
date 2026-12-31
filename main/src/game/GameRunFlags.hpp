@@ -1,6 +1,5 @@
 /* game/GameRunFlags.hpp - the flag byte of the game run at 0x7B8B64, see s4.h */
-#ifndef S4R_GAME_GAMERUNFLAGS_HPP
-#define S4R_GAME_GAMERUNFLAGS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -10,5 +9,3 @@ namespace GameRunFlags {
 inline uint8_t &Byte7B8B64() { static uint8_t value{}; return value; } /* 0x7B8B64 */
 
 } /* namespace GameRunFlags */
-
-#endif

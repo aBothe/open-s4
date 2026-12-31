@@ -1,6 +1,5 @@
 /* game/simulation/CObjectView.hpp - read-only view of the shared object table (CObjectList) by kind (own helper, no original class) */
-#ifndef S4R_COBJECTVIEW_HPP
-#define S4R_COBJECTVIEW_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/objects/ObjectBase.hpp"
@@ -23,5 +22,3 @@ public:
 };
 
 }
-
-#endif

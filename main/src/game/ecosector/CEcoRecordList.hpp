@@ -1,8 +1,7 @@
 /* game/ecosector/CEcoRecordList.hpp - CEcoRecordList: a vector of 76-byte CEcoRecord elements. The begin, end and storage
    end are at +0x04, +0x08 and +0x0C; +0x00 is not known. It is the vector that CEcoManager slot 8 pushes to through the
    insert 0x4FC7E0. The owner of the vector is not identified yet, so the name is provisional. Namespace game::ecosector. */
-#ifndef S4R_CECORECORDLIST_HPP
-#define S4R_CECORECORDLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ecosector/CEcoRecord.hpp"
@@ -29,5 +28,3 @@ static_assert(offsetof(CEcoRecordList, storageEnd) == 0x0C, "CEcoRecordList::sto
 } /* namespace game::ecosector */
 
 void CC_THISCALL S4R_CEcoRecordList_Insert(game::ecosector::CEcoRecordList *self, game::ecosector::CEcoRecord *pos, uint32_t count, const game::ecosector::CEcoRecord *value);
-
-#endif

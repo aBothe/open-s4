@@ -1,7 +1,6 @@
 /* game/animals/AnimalKind.hpp - the animal kinds and the effects (0x28-byte entries; the kinds at 0x68C9A0 (18), the
    effects at 0x68CC78 (8); no RTTI, a guess), see s4.h. The values come from the animal config (LoadAnimalData). */
-#ifndef S4R_GAME_ANIMALS_ANIMALKIND_HPP
-#define S4R_GAME_ANIMALS_ANIMALKIND_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -54,5 +53,3 @@ game::animals::AnimalKind *CC_STDCALL S4R_FindKind(int index);
 game::animals::AnimalKind *CC_STDCALL S4R_FindEffect(int index); /* 0x415320 (stdcall, ret 4) */
 uint8_t CC_STDCALL S4R_KindFlag(int index);
 const char *CC_CDECL S4R_KindName(int index);
-
-#endif

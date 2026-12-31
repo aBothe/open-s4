@@ -7,8 +7,7 @@
  * slot. The object argument is not used: there is one manager. Save and Load use the stream's virtual slots (see
  * CPlayerGameData.cpp): slot 1 reads a dword between two bounds, slot 2 reads a dword, slot 5 writes a dword.
  * Namespace game. */
-#ifndef S4R_CPLAYERMANAGER_HPP
-#define S4R_CPLAYERMANAGER_HPP
+#pragma once
 
 #include "game/PlayerTeams.hpp"
 #include "msvc6.h"
@@ -123,5 +122,3 @@ inline int32_t CC_CDECL S4R_CPlayerManager_Race(uint32_t player)
 {
     return game::CPlayerManager::Info(static_cast<int>(player)).race;
 }
-
-#endif

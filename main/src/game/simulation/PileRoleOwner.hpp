@@ -2,8 +2,7 @@
    passes around: the byte is nonzero when the role object belongs to the pile that is being made. The name and the layout
    are a guess from the code of 0x41B1D0 and 0x41BA20 (no RTTI): the copy moves the flag and the role to the new pair and
    clears the flag of the source, so the source no longer frees the role. */
-#ifndef S4R_PILEROLEOWNER_HPP
-#define S4R_PILEROLEOWNER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -38,5 +37,3 @@ static_assert(sizeof(PileRoleOwner) == 8, "PileRoleOwner is the 8-byte pair of t
 /* the hook entry (thiscall, one stack argument) */
 game::simulation::PileRoleOwner *CC_THISCALL S4R_PileRoleOwner_MoveFrom(game::simulation::PileRoleOwner *self,
                                                                        game::simulation::PileRoleOwner *src);
-
-#endif

@@ -1,7 +1,6 @@
 /* util/IntegerSector.hpp - the sector of an integer vector (a free helper: no class owns it). The name is a guess from the result:
    0 for (0, 0), otherwise 0..5 for the vector folded into a half plane. The callers are not identified yet. */
-#ifndef S4R_UTIL_INTEGERSECTOR_HPP
-#define S4R_UTIL_INTEGERSECTOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ struct IntegerSector {
 
 /* the hook entry (cdecl, plain ret) */
 int32_t CC_CDECL S4R_IntegerSector_Of_51BA40(int32_t x, int32_t y); /* 0x51BA40 (cdecl, plain ret) */
-
-#endif

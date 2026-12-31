@@ -1,7 +1,6 @@
 /* game/roles/GoalTable.hpp - the goal table object at *0xA32A24 (guess: no RTTI class) and the goal table at 0x72E148,
    shared by the settler roles. See CHunterRole.cpp and CPioneerRole.cpp for their use. */
-#ifndef S4R_GOALTABLE_HPP
-#define S4R_GOALTABLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/RaceKind.hpp"
@@ -75,5 +74,3 @@ void CC_THISCALL S4R_GoalTable_SendOwnGoalStep(void *unused, game::simulation::O
 
 /* the hook entry (thiscall, the settler in ecx, one stack argument: the index) */
 void CC_THISCALL S4R_GoalTable_SendIndexed(game::simulation::ObjectBase *settler, unsigned index);
-
-#endif

@@ -1,6 +1,5 @@
 /* addons/IExtraCD.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_IEXTRACD_HPP
-#define S4R_IEXTRACD_HPP
+#pragma once
 
 
 /* Add-ons ("extra CDs"), CExtraCD.cpp. The interface of RTTI IExtraCD (vtable 0x5DC2FC): slot 0 is the destructor, slots 1 to 5
@@ -16,5 +15,3 @@ public:
     virtual bool Detect() = 0;
 };
 }
-
-#endif

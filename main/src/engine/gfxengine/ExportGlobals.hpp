@@ -1,6 +1,5 @@
 /* ExportGlobals.hpp - the single globals behind the small setters and getters of IGfxEngine */
-#ifndef S4R_ENGINE_GFXENGINE_EXPORTGLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_EXPORTGLOBALS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -17,5 +16,3 @@ struct ExportGlobals {
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

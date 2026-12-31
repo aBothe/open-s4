@@ -1,6 +1,5 @@
 /* config/ConfigVariable.hpp - ConfigVariable: the names of the integer configuration variables, <section>_<key> */
-#ifndef S4R_CONFIGVARIABLE_HPP
-#define S4R_CONFIGVARIABLE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ enum class ConfigVariable : uint32_t {
 };
 
 } // namespace config
-
-#endif

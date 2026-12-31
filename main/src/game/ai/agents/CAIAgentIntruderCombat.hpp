@@ -3,8 +3,7 @@
    name "intruder combat"; its owner (+0x24) is that player's AI object. Its tick (slot 1, 0x505AB0) walks the owner's
    intruder task force (+0x964); the helpers 0x505BE0, 0x505C70 and 0x505CA0 are rebuilt too
    (CAIAgentIntruderCombat.cpp). Load and Save are the base's (slots 3 and 4). Namespace game::ai. */
-#ifndef S4R_CAIAGENTINTRUDERCOMBAT_HPP
-#define S4R_CAIAGENTINTRUDERCOMBAT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -46,5 +45,3 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_ScanKind(game::ai::agents::CAIAg
 /* 0x509A40 (the scan iterator's init, defined in CAIAgentIntruderCombat.cpp with the struct SAIIntruderIterator (SAIIntruderIterator.hpp); thiscall, three stack
    arguments, ret 0xC; returns the iterator in eax). The iterator is a void pointer here. */
 void *CC_THISCALL S4R_SAIIntruderIterator_Init(void *iter, uint32_t playerId, uint32_t kind, uint32_t value);
-
-#endif

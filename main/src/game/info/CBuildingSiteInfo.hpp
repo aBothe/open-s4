@@ -1,8 +1,7 @@
 /* game/info/CBuildingSiteInfo.hpp - the info record CBuildingSiteInfo (RTTI), a fixed-address object of S4_Main.exe at 0x00794af0.
    Vtable 0x005d739c (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a8d80), constructor 0x004a8d60.
    Building site info record. Its address is the data word of an event built in 0x42D8BA (posted like the others). */
-#ifndef S4R_CBUILDINGSITEINFO_HPP
-#define S4R_CBUILDINGSITEINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -85,6 +84,3 @@ static_assert(offsetof(CBuildingSiteInfo, pile14Amount) == 0x1F, "CBuildingSiteI
 static_assert(offsetof(CBuildingSiteInfo, claimMode) == 0x20, "CBuildingSiteInfo::claimMode");
 
 } /* namespace game::info */
-
-
-#endif

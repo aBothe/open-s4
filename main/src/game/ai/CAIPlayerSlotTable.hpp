@@ -3,8 +3,7 @@
    DefaultRows(). No RTTI: the class name is a guess from its job. Rebuilt: the reset of all slots (0x50F590) and of
    one (0x50F430), the load (0x50F5B0) with the load of one slot (0x50F470), the save (0x50F630) with the save of one
    slot (0x50F540), and the initialisation of the default rows (0x50FE40, InitDefaultRows). */
-#ifndef S4R_CAIPLAYERSLOTTABLE_HPP
-#define S4R_CAIPLAYERSLOTTABLE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -90,5 +89,3 @@ void CC_CDECL S4R_CAIPlayerSlotTable_InitDefaultRows(void);                     
 void CC_STDCALL S4R_CAIPlayerSlotTable_SelectRow(int32_t player, uint32_t kind);                                  /* 0x507980 (stdcall, ret 8) */
 
 }
-
-#endif

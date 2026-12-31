@@ -3,8 +3,7 @@
  * from the kind, the method names are guesses. Slots 2 to 5 are in EcoKindEightRecord_Slots.cpp, the building walks in
  * EcoKindEightRecord_Buildings.cpp.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOKINDEIGHTRECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOKINDEIGHTRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -61,5 +60,3 @@ static_assert(offsetof(EcoKindEightRecord, countdown) == 0x40, "EcoKindEightReco
 static_assert(sizeof(EcoKindEightRecord) == 0x44, "EcoKindEightRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

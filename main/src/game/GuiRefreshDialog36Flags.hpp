@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog36Flags.hpp - GUI refresh of dialog 0x36 (the flags of the four option controls 0x346 .. 0x349, the rows of the key
    0xA18130 and the nine player controls 0x6615C0). A free function: the owner is not known, see GuiRefreshDialog36Flags.cpp. */
-#ifndef S4R_GUIREFRESHDIALOG36FLAGS_HPP
-#define S4R_GUIREFRESHDIALOG36FLAGS_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include "msvc6.h"
@@ -28,5 +27,3 @@ namespace GuiRefreshDialog36Flags {
 inline int32_t &Dialog36Key() { return ::game::InGameDialogState::Instance().dialog36Category; }
 
 } /* namespace GuiRefreshDialog36Flags */
-
-#endif

@@ -4,8 +4,7 @@
  * type, the processor, the memory. The struct has no fields: each accessor is the global at its address. The class is new
  * (a guess by job: the original has no class for these globals). The OS names table at 0x7B8A28 is kept here too.
  */
-#ifndef S4R_UTIL_SSYSTEMINFO_HPP
-#define S4R_UTIL_SSYSTEMINFO_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "util/SystemInformationBlock.hpp"
@@ -51,5 +50,3 @@ struct SSystemInfo {
 void CC_CDECL S4R_SSystemInfo_ReleaseStrings(void);
 /* 0x4E2720: the hook thunk of ConstructOsNames */
 void CC_CDECL S4R_SSystemInfo_ConstructOsNames(void);
-
-#endif

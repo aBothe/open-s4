@@ -2,8 +2,7 @@
  * GfxTemporaryText.hpp - the temporary text of IGfxEngine::SetTemporaryText, and 0x18C075D0 which draws it on the final
  * render surface.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXTEMPORARYTEXT_HPP
-#define S4R_ENGINE_GFXENGINE_GFXTEMPORARYTEXT_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/TemporaryText.hpp"
@@ -29,5 +28,3 @@ private:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

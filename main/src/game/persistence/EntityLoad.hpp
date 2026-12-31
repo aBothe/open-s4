@@ -1,8 +1,7 @@
 /* game/persistence/EntityLoad.hpp - the bad-version exit of the entity load constructors (CBuilding, CPile). The original throws its
    invalid-map exception with _CxxThrowException (0x5B0280); the EH frame of the original is not reproduced, as in the other
    constructors. */
-#ifndef S4R_GAME_ENTITYLOAD_HPP
-#define S4R_GAME_ENTITYLOAD_HPP
+#pragma once
 
 #include "CS4InvalidMapException.hpp"
 #include "game/EntityConstants.hpp"
@@ -19,5 +18,3 @@ __attribute__((noinline)) inline void ThrowInvalidEntityVersion()
 }
 
 }
-
-#endif

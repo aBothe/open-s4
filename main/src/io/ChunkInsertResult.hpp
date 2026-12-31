@@ -1,5 +1,4 @@
-#ifndef S4R_IO_CHUNKINSERTRESULT_HPP
-#define S4R_IO_CHUNKINSERTRESULT_HPP
+#pragma once
 
 #include "io/CMapFile.hpp"
 
@@ -14,5 +13,3 @@ struct ChunkInsertResult {
 } /* namespace io */
 
 static_assert(sizeof(io::ChunkInsertResult) == 8, "io::ChunkInsertResult");
-
-#endif

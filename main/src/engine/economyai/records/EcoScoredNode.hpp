@@ -3,8 +3,7 @@
  * orders its list by it. EcoBudgetEstimate, EcoRateRecord and EcoLinkedRecord are the three such classes. The class name is
  * a guess.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSCOREDNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSCOREDNODE_HPP
+#pragma once
 
 #include "engine/economyai/nodes/EcoListNode.hpp"
 
@@ -19,5 +18,3 @@ public:
 static_assert(sizeof(EcoScoredNode) == 0x0C, "EcoScoredNode size");
 
 } /* namespace engine::economyai */
-
-#endif

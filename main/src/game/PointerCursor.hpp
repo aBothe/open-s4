@@ -1,6 +1,5 @@
 /* game/PointerCursor.hpp - the object of 0x410A70: a cursor over a vector of element pointers */
-#ifndef S4R_POINTERCURSOR_HPP
-#define S4R_POINTERCURSOR_HPP
+#pragma once
 
 #include "s4.h"
 #include "msvc6_vector.h"
@@ -15,5 +14,3 @@ struct PointerCursor {
 static_assert(offsetof(PointerCursor, cursor) == 4, "cursor");
 
 }
-
-#endif

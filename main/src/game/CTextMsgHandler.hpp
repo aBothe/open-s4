@@ -1,6 +1,5 @@
 /* game/CTextMsgHandler.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CTEXTMSGHANDLER_HPP
-#define S4R_CTEXTMSGHANDLER_HPP
+#pragma once
 
 #include "engine/IEngineEventHandler.hpp"
 #include "config/ConfigVariables.hpp"
@@ -84,5 +83,3 @@ public:
 
 static_assert(sizeof(CTextMsgHandler) == 4, "CTextMsgHandler is the vptr only");
 }
-
-#endif

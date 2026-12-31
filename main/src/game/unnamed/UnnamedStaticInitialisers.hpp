@@ -5,8 +5,7 @@
      0x48B450: the once-guard of the config object at 0x779818 (flag bit 0x01 of 0x7793E9); the same store as CConfigVar::SetVtableOnly.
      0x4875D0: the flying entity whose id is the first dword of the FlyingEntityBuckets object (0x732BC0) unloads its passengers
                (a tail call of IFlyingEntity::UnloadPassengers, 0x470380). */
-#ifndef S4R_GAME_UNNAMED_UNNAMEDSTATICINITIALISERS_HPP
-#define S4R_GAME_UNNAMED_UNNAMEDSTATICINITIALISERS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -18,5 +17,3 @@ void CC_CDECL S4R_KindFlagTableAt681CF8_Init();
 void CC_CDECL S4R_ConfigVarOnceGuardAt779818();
 /* 0x4875D0 (cdecl, no arguments, ret 0) */
 void CC_CDECL S4R_UnloadPassengersOfBucketsHead();
-
-#endif

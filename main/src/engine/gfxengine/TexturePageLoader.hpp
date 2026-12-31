@@ -2,8 +2,7 @@
  * TexturePageLoader.hpp - 0x18C0F780, "Read in all texture pages": the texture set, and in software mode the
  * luminance tables.
  */
-#ifndef S4R_ENGINE_GFXENGINE_TEXTUREPAGELOADER_HPP
-#define S4R_ENGINE_GFXENGINE_TEXTUREPAGELOADER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -33,5 +32,3 @@ public:
 bool CC_CDECL S4R_TexturePageLoader_CopyPage(uint32_t index, const void *source, uint8_t hardware, uint8_t wide);
 
 } // namespace engine::gfxengine
-
-#endif

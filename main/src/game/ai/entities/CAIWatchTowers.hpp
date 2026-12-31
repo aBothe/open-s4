@@ -10,8 +10,7 @@
    exe's old place 0x807380 is a moved global and ConstructGlobal constructs it.
    The field names are guesses from the code: +8 is the live count (Allocate adds one, Remove takes one), +0xC the top index.
    The class has no base. Namespace game::ai::entities. */
-#ifndef S4R_CAIWATCHTOWERS_HPP
-#define S4R_CAIWATCHTOWERS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -106,5 +105,3 @@ void CC_THISCALL S4R_CAIWatchTowers_SetEntryValue(void *entry, uint32_t value); 
 
 game::ai::entities::CAIWatchTowers *CC_CDECL S4R_CAIWatchTowers_ConstructGlobal(); /* 0x518310 (cdecl; ret 0; eax = the object) */
 game::ai::entities::CAIWatchTowers *CC_THISCALL S4R_CAIWatchTowers_ConstructInPlace(game::ai::entities::CAIWatchTowers *self); /* 0x518160 (ret 0; eax = this) */
-
-#endif

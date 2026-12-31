@@ -2,8 +2,7 @@
  * Names are guesses from the code (the original has no symbols): the index is 3 * (col + 6 * row), the two rows of
  * the table are read by the flag. The address of the function is in the comment.
  */
-#ifndef S4R_GAME_CELLWORDTABLE_HPP
-#define S4R_GAME_CELLWORDTABLE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -11,5 +10,3 @@
    3 * (col + 6 * row) + 15 plus the word of table 0x731F18 at 3 * (col + 6 * row); otherwise the word of table 0x731F14 at
    3 * (col + 6 * row) + flag. Each word is zero-extended. */
 uint32_t CC_CDECL S4R_LookupCellWord(uint32_t row, uint32_t col, uint32_t flag);
-
-#endif

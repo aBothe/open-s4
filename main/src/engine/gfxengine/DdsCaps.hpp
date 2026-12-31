@@ -2,8 +2,7 @@
  * DdsCaps.hpp - the DDSCAPS dwCaps bits (DDSCAPS_* of ddraw.h) that the surface creation 0x18C04450 sets.
  * The names carry a k prefix so that they do not clash with the macros of ddraw.h.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DDSCAPS_HPP
-#define S4R_ENGINE_GFXENGINE_DDSCAPS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -22,5 +21,3 @@ enum DdsCaps : uint32_t {
 };
 
 } // namespace engine::gfxengine
-
-#endif

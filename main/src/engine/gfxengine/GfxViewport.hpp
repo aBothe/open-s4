@@ -2,8 +2,7 @@
  * GfxViewport.hpp - the viewport that the device keeps at +0x1C (x, y, width, height) and 0x18C0E910, which sets it
  * on the landscape and on the object renderer.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXVIEWPORT_HPP
-#define S4R_ENGINE_GFXENGINE_GFXVIEWPORT_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -24,5 +23,3 @@ struct GfxViewport {
 static_assert(sizeof(GfxViewport) == 0x10, "GfxViewport");
 
 } /* namespace engine::gfxengine */
-
-#endif

@@ -1,8 +1,7 @@
 /*
  * Math.hpp - x87 expressions that several pieces of DrawObjects share.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_MATH_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_MATH_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
@@ -22,5 +21,3 @@ inline int32_t HeightOffset(uint8_t height)
 }
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

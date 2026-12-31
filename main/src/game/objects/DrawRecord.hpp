@@ -2,8 +2,7 @@
    the building roles) fills: the image words that the graphics manager writes, then what the object adds to them. The map
    object's StepAndDraw returns its address. No RTTI: the name and the field names are guesses from the writers; the parts
    that no rebuilt code names are padding. */
-#ifndef S4R_DRAWRECORD_HPP
-#define S4R_DRAWRECORD_HPP
+#pragma once
 
 #include "CInputProcessor.hpp"
 #include "game/objects/SelectionMark.hpp"
@@ -108,5 +107,3 @@ static_assert(offsetof(DrawRecord, direction) == 0x2CD, "direction");
 
 }
 }
-
-#endif

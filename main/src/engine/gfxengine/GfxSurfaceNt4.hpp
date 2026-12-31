@@ -3,8 +3,7 @@
  * the constructor 0x18C049A0; the name is a GUESS from the path). Its methods use the surface at +0x08. All methods are
  * thiscall with the arguments of GfxSurface.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXSURFACENT4_HPP
-#define S4R_ENGINE_GFXENGINE_GFXSURFACENT4_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxSurface.hpp"
 
@@ -49,5 +48,3 @@ public:
 static_assert(sizeof(GfxSurfaceNt4) == 0x10, "GfxSurfaceNt4");
 
 } /* namespace engine::gfxengine */
-
-#endif

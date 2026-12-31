@@ -1,7 +1,6 @@
 /* game/ai/AIEvaluationState.hpp - the evaluation table (CAIEvaluationTable, 0x7D8978) and the area table (CAIAreaTable,
  * 0x7D8C90) in one block: an evaluation entry read past the last player runs on into the area table, as in the original. */
-#ifndef S4R_GAME_AI_AIEVALUATIONSTATE_HPP
-#define S4R_GAME_AI_AIEVALUATIONSTATE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ struct AIEvaluationState {
 static_assert(sizeof(AIEvaluationState) == 0x61C, "AIEvaluationState size");
 
 } // namespace game::ai
-
-#endif

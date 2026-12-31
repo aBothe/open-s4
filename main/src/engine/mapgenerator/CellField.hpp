@@ -3,8 +3,7 @@
  * Layout: +0 vtable (0x1A80805C), +4 Grid (MapGenGrid, 8 bytes), +0xC Extent (the second constructor argument).
  * 16 bytes. The big generator 0x1A801030 (thiscall, a port is pending) works on this object.
  */
-#ifndef S4R_MAPGENERATOR_CELLFIELD_HPP
-#define S4R_MAPGENERATOR_CELLFIELD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -71,5 +70,3 @@ static_assert(sizeof(CellField) == 0x10, "CellField size");
 
 } // namespace mapgenerator
 } // namespace engine
-
-#endif

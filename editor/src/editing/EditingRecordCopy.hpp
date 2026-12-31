@@ -2,8 +2,7 @@
  * meaning is not known). The copy runs forward in 20 dwords, one word and one byte, as the original's rep movsd / movsw /
  * movsb do. Ten 16-bit words at offset 0x0A are then mapped: each low byte 0x08 becomes 0xFF (0x42D120), or 0xFF becomes
  * 0x08 (0x42D150). No class of the rebuild owns these copies, so they are free functions. */
-#ifndef S4E_EDITING_EDITINGRECORDCOPY_HPP
-#define S4E_EDITING_EDITINGRECORDCOPY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -20,5 +19,3 @@ uint8_t *CC_CDECL S4R_CopyRecordMapFfToEight(uint8_t *destination, const uint8_t
 
 } // namespace editing
 } // namespace editor
-
-#endif

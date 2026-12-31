@@ -3,8 +3,7 @@
  * minimap pixel and the drawing of the frame into the minimap area surface (the trace strings of 0x18C11720 name
  * "Clear mini map surface" and "LockMiniMapAreaSurface"). The minimap is 160 units wide: scale = 160 / map size.
  */
-#ifndef S4R_ENGINE_GFXENGINE_MINIMAP_HPP
-#define S4R_ENGINE_GFXENGINE_MINIMAP_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
@@ -53,5 +52,3 @@ private:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

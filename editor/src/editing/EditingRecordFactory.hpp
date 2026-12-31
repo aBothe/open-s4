@@ -2,8 +2,7 @@
  * and returns it. The three constructors it chooses from (0x428CB0, 0x428CD0, 0x428CF0) store a vptr into the middle of
  * the original vtable at 0x448558 and are still in S4Editor.exe, so they are called through Original<>. No class of the
  * rebuild owns the factory, so it is a free function. */
-#ifndef S4E_EDITING_EDITINGRECORDFACTORY_HPP
-#define S4E_EDITING_EDITINGRECORDFACTORY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -20,5 +19,3 @@ void *CC_CDECL S4R_CreateTwoByteRecord(uint8_t first, uint8_t second);
 
 } // namespace editing
 } // namespace editor
-
-#endif

@@ -3,8 +3,7 @@
  * 0x1980A940, 0x1980A9D0, 0x1980A9F0). Its constructor and destructor run those of EcoValueListNode (0x1980A8C0, 0x1980A930).
  * The class name is a guess from the destructor, which clears and frees the list.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECONODEHOLDINGLIST_HPP
-#define S4R_ENGINE_ECONOMYAI_ECONODEHOLDINGLIST_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -30,5 +29,3 @@ static_assert(offsetof(EcoNodeHoldingList, list) == 0x30, "EcoNodeHoldingList::l
 static_assert(sizeof(EcoNodeHoldingList) == 0x34, "EcoNodeHoldingList size");
 
 } /* namespace engine::economyai */
-
-#endif

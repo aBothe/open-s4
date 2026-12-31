@@ -1,7 +1,6 @@
 /* game/ecosector/supply/SupplyInsertResult.hpp - SupplyInsertResult: what insert() of the supply maps returns,
    a pair<iterator, bool> (the iterator is the node pointer) */
-#ifndef S4R_GAME_ECOSECTOR_SUPPLYINSERTRESULT_HPP
-#define S4R_GAME_ECOSECTOR_SUPPLYINSERTRESULT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -13,5 +12,3 @@ template <class Node> struct SupplyInsertResult {
 };
 
 }
-
-#endif

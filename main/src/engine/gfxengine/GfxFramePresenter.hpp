@@ -2,8 +2,7 @@
  * GfxFramePresenter.hpp - GfxFramePresenter: 0x18C0EA50 (rebuilt), the frame blit of the device to the primary surface.
  * In the original a thiscall member of the device; ShowFrame calls it when videoModeActive is clear.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXFRAMEPRESENTER_HPP
-#define S4R_ENGINE_GFXENGINE_GFXFRAMEPRESENTER_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxDeviceFields.hpp"
@@ -28,5 +27,3 @@ private:
 bool CC_THISCALL S4R_GfxFramePresenter_Present(GfxDevice *device);
 
 } // namespace engine::gfxengine
-
-#endif

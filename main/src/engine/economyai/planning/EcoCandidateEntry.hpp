@@ -4,8 +4,7 @@
  * EcoOwnerNode owns at +0x14). The constructor (0x19802110) writes the list count as 1, not 0 as EcoNodeList::Construct does;
  * the meaning of that is not known. The three dwords after the list are named by position.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOCANDIDATEENTRY_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOCANDIDATEENTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -34,5 +33,3 @@ static_assert(sizeof(EcoCandidateEntry) == 0x18, "EcoCandidateEntry size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

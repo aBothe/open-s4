@@ -2,8 +2,7 @@
    member is the settlers' block pool (the same util::BlockPool as the animals', piles', buildings' and deco objects'); then come
    three tables of 9 x 67 dwords (the savegame writes them after the settler list, chunk 0xA1). The object is not constructed by
    the rebuild (it lives at its fixed address), so sizeof(CSettlers) is only a lower bound of the original's size. */
-#ifndef S4R_CSETTLERS_HPP
-#define S4R_CSETTLERS_HPP
+#pragma once
 
 #include "s4.h"
 #include "msvc6.h"
@@ -187,5 +186,3 @@ uint32_t CC_THISCALL S4R_CSettlers_TakeNearestForVehicle(game::simulation::CSett
 
 void CC_THISCALL S4R_CSettlers_Load(game::simulation::CSettlers *self, io::CMapFile *file); /* 0x454DD0 (ret 4) */
 game::roles::ISettlerRole *CC_CDECL S4R_CSettlers_LoadRole(io::stream::TextReader *stream, int kind); /* 0x4563B0 (plain ret) */
-
-#endif

@@ -5,8 +5,7 @@
    A record is copy constructed into raw memory (placement new: the list nodes, the vehicle's vector) and copy assigned
    over a constructed one; the implicit assignment moves the fields and leaves the vptr, as the original's element copy
    does. The default constructor is defaulted, so that "CEntityTask record = {};" clears every field. */
-#ifndef S4R_CENTITYTASK_HPP
-#define S4R_CENTITYTASK_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -109,5 +108,3 @@ game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_FillRecords_46B3B0(game::task
 game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_CopyRecordsBackward_46B430(const game::tasks::CEntityTask *first,
                                                                                const game::tasks::CEntityTask *last,
                                                                                game::tasks::CEntityTask *dstEnd); /* 0x46B430 (cdecl, ret 0) */
-
-#endif

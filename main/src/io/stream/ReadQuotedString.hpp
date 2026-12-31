@@ -2,8 +2,7 @@
  * string in quotes from a text save into out: the opening quote, then the characters up to the closing quote, with the escapes
  * of io/stream/ReadEscapedChar.hpp. A stream that does not start with a quote gets failbit and out is not changed. out is
  * cleared first. Implementation: io/stream/ReadQuotedString.cpp. */
-#ifndef S4R_IO_STREAM_READQUOTEDSTRING_HPP
-#define S4R_IO_STREAM_READQUOTEDSTRING_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -19,5 +18,3 @@ void CC_CDECL S4R_ReadQuotedString(io::stream::TextReader *stream, msvc6::MsvcSt
 
 }
 }
-
-#endif

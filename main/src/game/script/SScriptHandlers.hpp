@@ -1,6 +1,5 @@
 /* game/script/SScriptHandlers.hpp - SScriptHandlers */
-#ifndef S4R_GAME_SCRIPT_SSCRIPTHANDLERS_HPP
-#define S4R_GAME_SCRIPT_SSCRIPTHANDLERS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -24,5 +23,3 @@ void CC_THISCALL S4R_SScriptHandlers_Add(game::script::SScriptHandlers *self, in
 void CC_THISCALL S4R_SScriptHandlers_Remove(game::script::SScriptHandlers *self, int fn);
 void CC_THISCALL S4R_SScriptHandlers_Load(game::script::SScriptHandlers *self, void *s);   /* 0x47d6c0 */
 void CC_THISCALL S4R_SScriptHandlers_Save(game::script::SScriptHandlers *self, void *s);   /* 0x47d700 */
-
-#endif

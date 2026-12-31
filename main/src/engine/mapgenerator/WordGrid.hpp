@@ -3,8 +3,7 @@
  * Layout: +0 Data (operator new block of Width*Height*2 bytes), +4 Width, +8 Height. 12 bytes.
  * Functions: 0x1A801C90 Construct, 0x1A801CC0 Free, 0x1A801CD0 Get, 0x1A801D10 Set, 0x1A801D50 Clear.
  */
-#ifndef S4R_MAPGENERATOR_WORDGRID_HPP
-#define S4R_MAPGENERATOR_WORDGRID_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -38,5 +37,3 @@ static_assert(sizeof(WordGrid) == 0xC, "WordGrid size");
 
 } // namespace mapgenerator
 } // namespace engine
-
-#endif

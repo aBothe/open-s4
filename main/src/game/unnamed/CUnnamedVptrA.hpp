@@ -1,7 +1,6 @@
 /* game/unnamed/CUnnamedVptrA.hpp - a class without a known name (dummy name, see the notes). Its vtable is 0x00604CD4 (no RTTI).
    The destructor at 0x58A890 calls the base-part store below before it frees the object. */
-#ifndef S4R_CUNNAMEDVPTRA_HPP
-#define S4R_CUNNAMEDVPTRA_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -44,5 +43,3 @@ static_assert(offsetof(CUnnamedVptrA, previousColumnNumber) == 0x18, "CUnnamedVp
 void CC_THISCALL S4R_CUnnamedVptrA_SetVtableOnly(game::unnamed::CUnnamedVptrA *self);
 void *CC_THISCALL S4R_CUnnamedVptrA_Construct(game::unnamed::CUnnamedVptrA *self);                /* 0x58A870 */
 void *CC_THISCALL S4R_CUnnamedVptrA_ScalarDeletingDtor(game::unnamed::CUnnamedVptrA *self, uint32_t flags); /* 0x58A890 */
-
-#endif

@@ -2,8 +2,7 @@
  * 0x413110 stores the S4Editor vtable 0x445BFC at +0, the count at +4, a capacity at +8 and 0 at +0xC; the entries start
  * at +0x10. The vtable is kept only for the layout; no code here calls through it except ResetAll (slot 0, meaning not
  * known). Nothing after +0x14 is known. The ported members stay on this object and the globals of ToolGlobals.hpp. */
-#ifndef EDITOR_TOOLS_TOOLENTRYLIST8_HPP
-#define EDITOR_TOOLS_TOOLENTRYLIST8_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -135,5 +134,3 @@ int32_t CC_THISCALL S4R_ToolEntryList8_Remove(ToolEntryList8 *self, int32_t x, i
 
 } // namespace tools
 } // namespace editor
-
-#endif

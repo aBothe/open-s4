@@ -3,8 +3,7 @@
  * values are the original addresses, so their order is the order of the code, which Body::Run uses to pick the method.
  * The names come from the comments at the blocks and are partly guesses.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_BODYBLOCK_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_BODYBLOCK_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -44,5 +43,3 @@ enum class BodyBlock : uint32_t {
 };
 
 } /* namespace engine::gfxengine::landscape */
-
-#endif

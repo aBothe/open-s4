@@ -5,8 +5,7 @@
  *
  * The names of the object block and of its fields are GUESSES; the offsets are the ones the listing uses.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT2_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT2_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -55,5 +54,3 @@ static_assert(offsetof(ObjectDrawHardwareSlot2::Info, anchorY) == 0x74, "anchorY
 static_assert(offsetof(ObjectDrawHardwareSlot2::Info, paletteIndex) == 0x2CB, "paletteIndex");
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

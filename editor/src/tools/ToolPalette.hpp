@@ -1,7 +1,6 @@
 /* ToolPalette.hpp - 256 colours as 16-bit words and as three bytes each (guess: the colours of the ground types in the
  * editor's overview; the object is built by 0x411620). */
-#ifndef EDITOR_TOOLS_TOOLPALETTE_HPP
-#define EDITOR_TOOLS_TOOLPALETTE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -28,5 +27,3 @@ ToolPalette *CC_THISCALL S4R_ToolPalette_Construct(ToolPalette *self); /* 0x4116
 
 } // namespace tools
 } // namespace editor
-
-#endif

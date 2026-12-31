@@ -1,6 +1,5 @@
 /* game/CEcoSectorManager.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CECOSECTORMANAGER_HPP
-#define S4R_CECOSECTORMANAGER_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/CPlayerManager.hpp"
@@ -179,4 +178,3 @@ void CC_THISCALL S4R_CEcoSectorManager_ReassignSector(game::ecosector::CEcoSecto
 uint32_t CC_THISCALL S4R_CEcoSectorManager_FindNearestPile(game::ecosector::CEcoSectorManager *self, uint32_t player, int32_t x, int32_t y, uint32_t kind); /* 0x4A1BA0 (ret 0x10) */
 int  CC_THISCALL S4R_CEcoSectorManager_FindFreeSlot(game::ecosector::CEcoSectorManager *self); /* 0x4A0040 (ret 0) */
 int  CC_THISCALL S4R_CEcoSectorManager_AddSector(game::ecosector::CEcoSectorManager *self, int owner); /* 0x4A0C80 (ret 4) */
-#endif

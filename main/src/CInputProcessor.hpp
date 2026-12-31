@@ -9,8 +9,7 @@
  * The handlers take the event the state machine dispatches (engine::CEvn_Event: wParam at +8, lParam at +0xC; the
  * CEvn_Logic sender byte at +0x1E).
  */
-#ifndef S4R_CINPUTPROCESSOR_HPP
-#define S4R_CINPUTPROCESSOR_HPP
+#pragma once
 
 #include "IEventHandler.hpp"
 #include "game/map/CellRectangle.hpp"
@@ -731,5 +730,3 @@ void CC_THISCALL S4R_CursorCell4CA970(void *self, int32_t *outX, int32_t *outY);
 void CC_CDECL S4R_SelectionCounts46C500(void *record, uint32_t eventFlag);
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4AC550 */
-
-#endif

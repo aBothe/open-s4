@@ -1,7 +1,6 @@
 /* WorldConstants.hpp - small lookups of the world functions (0x418000-0x423FFF) that return a constant or one byte of a
  * table. Free functions: no class owns them yet. */
-#ifndef S4E_WORLD_WORLDCONSTANTS_HPP
-#define S4E_WORLD_WORLDCONSTANTS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ uint32_t CC_FASTCALL S4R_ByteTableEntry(uint32_t index);
 
 } // namespace world
 } // namespace editor
-
-#endif

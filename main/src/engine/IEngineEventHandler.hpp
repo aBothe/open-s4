@@ -1,8 +1,7 @@
 /* engine/IEngineEventHandler.hpp - what the event engine calls: virtual slot 0 of every registered handler object
  * (CSystemEventHandler, CGuiEventHandler, CTextMsgHandler, CTutorial). Stdcall: the handler and the event are both on the
  * stack. The answer in al is nonzero when the event is consumed. */
-#ifndef S4R_IENGINEEVENTHANDLER_HPP
-#define S4R_IENGINEEVENTHANDLER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ public:
 };
 
 } // namespace engine
-
-#endif

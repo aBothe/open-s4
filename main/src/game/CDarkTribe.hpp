@@ -1,8 +1,7 @@
 /* game/CDarkTribe.hpp - the dark tribe object (RTTI ".?AVCDarkTribe@@", vtable 0x005D69E0). It is the fixed global object at 0x0077986C;
  * its virtual slots are 0 to 7 (0x48F0C0, 0x48F1F0, 0x48F2D0, 0x48F330, 0x48F640, 0x48F840, 0x48EE30, 0x48F9A0), with no
  * destructor slot; the object has no fields. */
-#ifndef S4R_CDARKTRIBE_HPP
-#define S4R_CDARKTRIBE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -147,5 +146,3 @@ void CC_THISCALL S4R_CDarkTribe_SpreadDarkLand(CDarkTribe *self, uint32_t x, uin
 void CC_THISCALL S4R_CDarkTribe_SetDarkLandFromDeco(CDarkTribe *self, uint32_t id, uint32_t x, uint32_t y, uint32_t flag); /* 0x0048F670 (ret 0x10) */
 int32_t CC_STDCALL S4R_CDarkTribe_FirstObjectOfKind32Or33(uint32_t id); /* 0x0048EE00 (stdcall, ret 4) */
 bool CC_STDCALL S4R_CDarkTribe_BuildingWithBit25OfPlayer(uint32_t player, game::simulation::ObjectBase **building, uint32_t *value); /* 0x0048EE70 (stdcall, ret 0xC) */
-
-#endif

@@ -1,7 +1,6 @@
 /* ObjectGlobals.hpp - the editor's globals of the object code that the ported functions read or write. They stay in
  * S4Editor.exe's memory while original code uses them too (Original.hpp). The map width is mapsupport::MapWidth(). */
-#ifndef EDITOR_OBJECTS_OBJECTGLOBALS_HPP
-#define EDITOR_OBJECTS_OBJECTGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -47,5 +46,3 @@ inline void UpdateWorldAround(int32_t cell) {
 
 } // namespace objects
 } // namespace editor
-
-#endif

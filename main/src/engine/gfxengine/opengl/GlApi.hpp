@@ -2,8 +2,7 @@
  * GlApi.hpp - GlApi: the OpenGL calls above 1.1 (framebuffer objects, secondary colour) and the constants that
  * GL/gl.h lacks. Loaded from the current context. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_GLAPI_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_GLAPI_HPP
+#pragma once
 
 #include <windows.h>
 #include <GL/gl.h>
@@ -51,5 +50,3 @@ struct GlApi {
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

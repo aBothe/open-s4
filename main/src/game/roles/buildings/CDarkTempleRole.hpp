@@ -7,8 +7,7 @@
    Also rebuilt: slot 3 (0x42ED30), slot 5 (0x42F540, the base step and the building image), slot 6 (0x42EC90, the reset) and
    slot 19 (0x42F440).
    The base slots (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
-#ifndef S4R_CDARKTEMPLEROLE_HPP
-#define S4R_CDARKTEMPLEROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -231,5 +230,3 @@ int32_t CC_THISCALL S4R_CDarkTempleRole_CountVisit(game::roles::buildings::CDark
 uint32_t CC_THISCALL S4R_CDarkTempleRole_PlaceSettler(game::roles::buildings::CDarkTempleRole *self, uint32_t player, uint32_t kind, uint32_t flag); /* 0x42EE30 (ret 0xC) */
 game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_ConstructForLoad(game::roles::buildings::CDarkTempleRole *self, void *stream); /* 0x42E9A0 (ret 4) */
 game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_Construct(game::roles::buildings::CDarkTempleRole *self); /* 0x42E7D0 (ret 0) */
-
-#endif

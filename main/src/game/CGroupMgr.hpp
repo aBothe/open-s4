@@ -3,8 +3,7 @@
  * (a and b are the two stack arguments of the slots); a and b are not range checked, as in the original: a bug of the original kept.
  * Persistence: the object is saved as the GROUPS chunk (0x86) through the generic chunk layer (CMapFile), which calls slots 0 and 1; the
  * class has no class id of its own. */
-#ifndef S4R_GAME_CGROUPMGR_HPP
-#define S4R_GAME_CGROUPMGR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -154,5 +153,3 @@ void CC_STDCALL S4R_CGroupMgr_FillMagicSpellSideBar(void *exchange, uint32_t fla
 CGroupMgr::CellList *CC_THISCALL S4R_CGroupMgr_FillCells(CGroupMgr::CellList *self, int32_t x, int32_t y, int32_t count, uint32_t mode, int32_t target);
 uint32_t CC_FASTCALL S4R_CGroupMgr_CellValue(int32_t x, int32_t y);
 uint32_t CC_FASTCALL S4R_CGroupMgr_MaskedCellValue(int32_t x, int32_t y);
-
-#endif

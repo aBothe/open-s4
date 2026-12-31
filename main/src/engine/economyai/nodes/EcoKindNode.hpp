@@ -3,8 +3,7 @@
  * The class name is a guess: a node of an EcoNodeList with an id and a kind (the two values the constructor stores at +0x0C
  * and +0x10). Its destructor does nothing of its own.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOKINDNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOKINDNODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -26,5 +25,3 @@ static_assert(offsetof(EcoKindNode, kind) == 0x10, "EcoKindNode::kind");
 static_assert(sizeof(EcoKindNode) == 0x14, "EcoKindNode size");
 
 } /* namespace engine::economyai */
-
-#endif

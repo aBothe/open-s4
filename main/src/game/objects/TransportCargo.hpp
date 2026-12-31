@@ -1,7 +1,6 @@
 /* game/objects/TransportCargo.hpp - TransportCargo: one of the eight 12-byte cargo elements of CTransportShip (+0xC0). The
    names are guesses. */
-#ifndef S4R_GAME_OBJECTS_TRANSPORTCARGO_HPP
-#define S4R_GAME_OBJECTS_TRANSPORTCARGO_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -15,5 +14,3 @@ struct TransportCargo {
 static_assert(sizeof(TransportCargo) == 12, "TransportCargo is 12 bytes");
 
 } /* namespace game::simulation */
-
-#endif

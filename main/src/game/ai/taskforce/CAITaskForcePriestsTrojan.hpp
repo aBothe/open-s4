@@ -1,8 +1,7 @@
 /* game/ai/taskforce/CAITaskForcePriestsTrojan.hpp - CAITaskForcePriestsTrojan (vtable 0x5F7880): the trojan priest task force (race 4 of CreateByRace). It derives from
    CAITaskForcePriests; its vtable differs from the other priests in slot 2 (the scalar deleting destructor, 0x516CF0), slot 12 (Pick,
    the candidate roll) and slot 13 (Search, NearestObject at 0x517650). Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCEPRIESTSTROJAN_HPP
-#define S4R_CAITASKFORCEPRIESTSTROJAN_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
@@ -26,5 +25,3 @@ static_assert(sizeof(CAITaskForcePriestsTrojan) == sizeof(CAITaskForcePriests), 
 
 /* hook entry point (CAITaskForcePriestsTrojan.cpp): the scalar deleting destructor of vtable 0x5F7880 (slot 2) */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsTrojan_ScalarDtor_516CF0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x516CF0 (slot 2, ret 4) */
-
-#endif

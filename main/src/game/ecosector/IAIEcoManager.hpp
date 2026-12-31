@@ -2,8 +2,7 @@
    the deleting destructor (slot 1) are pure. EconomyAI.dll receives the object and calls these slots, so their order, stack
    arguments and calling conventions are those of the original: stdcall (this is the first stack argument), except slots 74 to 81,
    which are thiscall. The slot names are the slot numbers; CEcoManager.hpp says what they do. */
-#ifndef S4R_IAIECOMANAGER_HPP
-#define S4R_IAIECOMANAGER_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -108,5 +107,3 @@ public:
 };
 
 } /* namespace game::ecosector */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/script/ScriptTeamNatives.hpp - a Lua C function of the script code about the teams (ScriptTeamNatives.cpp): cdecl, plain ret. */
-#ifndef S4R_GAME_SCRIPT_SCRIPTTEAMNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTTEAMNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -11,5 +10,3 @@ namespace game::script {
 void CC_CDECL S4R_LuaTeamCheckPushZero(void);
 
 }
-
-#endif

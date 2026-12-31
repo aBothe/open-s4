@@ -6,8 +6,7 @@
    An object counts when its hex distance from (x, y) is at most the radius and the tile under its position (TileIds, of the
    TileRecord) is in the sector. The count stops at the limit. The return value is the count (at the limit) or the count plus one
    (at the end of the lists): the original's two exits differ, and both are kept. */
-#ifndef S4R_GAME_MAP_COUNTSETTLERSONSECTOR_HPP
-#define S4R_GAME_MAP_COUNTSETTLERSONSECTOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -22,5 +21,3 @@ uint32_t CountSettlersOnSector(int32_t x, int32_t y, int32_t radius, const uint3
 /* the hook entry (cdecl, seven stack arguments) */
 uint32_t CC_CDECL S4R_CountSettlersOnSector(int32_t x, int32_t y, int32_t radius, const uint32_t *players, const uint32_t *kinds,
                                             uint32_t sector, int32_t limit); /* 0x51DBE0 (cdecl, plain ret) */
-
-#endif

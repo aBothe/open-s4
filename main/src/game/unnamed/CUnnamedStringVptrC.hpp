@@ -3,8 +3,7 @@
    its own vtable is not known. The narrow string at +0x04 is its only other field. The body 0x590BE0 (thiscall, no
    arguments; ret 0) releases the string and then stores the vptr; the scalar deleting destructor 0x590DB0 calls it by
    address (XmlNodeScalarDtors.cpp). */
-#ifndef S4R_GAME_UNNAMED_CUNNAMEDSTRINGVPTRC_HPP
-#define S4R_GAME_UNNAMED_CUNNAMEDSTRINGVPTRC_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -26,5 +25,3 @@ static_assert(offsetof(CUnnamedStringVptrC, textAt04) == 0x04, "CUnnamedStringVp
 
 /* hook thunk of CUnnamedStringVptrC::Body (0x590BE0) */
 void CC_THISCALL S4R_CUnnamedStringVptrC_Body(game::unnamed::CUnnamedStringVptrC *self);
-
-#endif

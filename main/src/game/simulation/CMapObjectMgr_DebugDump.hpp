@@ -1,7 +1,6 @@
 /* game/simulation/CMapObjectMgr_DebugDump.hpp - the hook entry for 0x481E20 (the debug switch of the owner dump; plain ret, no
    arguments). Implemented in CMapObjectMgr_DebugDump.cpp. */
-#ifndef S4R_CMAPOBJECTMGR_DEBUGDUMP_HPP
-#define S4R_CMAPOBJECTMGR_DEBUGDUMP_HPP
+#pragma once
 
 namespace game::simulation {
 
@@ -11,5 +10,3 @@ namespace game::simulation {
 void S4R_CMapObjectMgr_DebugDumpOwnersIfDevelopment();
 
 }  // namespace game::simulation
-
-#endif

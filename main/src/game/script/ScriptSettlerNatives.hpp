@@ -1,7 +1,6 @@
 /* game/script/ScriptSettlerNatives.hpp - Lua C functions of the script code about the settlers (ScriptSettlerNatives.cpp):
    cdecl, plain ret; each reads its Lua arguments itself (holder select and LuaCheckArg before each read). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTSETTLERNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTSETTLERNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -13,5 +12,3 @@ namespace game::script {
 void CC_CDECL S4R_LuaAddSettlers(void);
 
 }
-
-#endif

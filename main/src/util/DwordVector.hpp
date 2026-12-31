@@ -1,6 +1,5 @@
 /* util/DwordVector.hpp - a vector of dwords as the game's MSVC 6 code uses it (no game class: a helper, see s4.h) */
-#ifndef S4R_DWORDVECTOR_HPP
-#define S4R_DWORDVECTOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_vector.h"
@@ -34,5 +33,3 @@ util::DwordVector *CC_THISCALL S4R_DwordVector_Construct_5015F0(util::DwordVecto
 uint32_t *CC_CDECL S4R_CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest);
 uint32_t CC_CDECL S4R_DwordVector_MaxDword(const util::DwordVector *vec); /* 0x40DF00 (cdecl, ret): util::MaxDword */
 util::DwordVector *CC_CDECL S4R_DwordVector_ConstructWithValue_410AB0(util::DwordVector *vector, const uint32_t *value); /* 0x410AB0 (cdecl, two arguments; ret 0; returns the vector) */
-
-#endif

@@ -3,8 +3,7 @@
  * The six neighbour steps of the walker are stored at +0x2C (dx) and +0x44 (dy): (-1,0) (0,1) (1,1) (1,0) (0,-1) (-1,-1).
  * Slots: 0 = Trace (0x1A802BB0), 1 = MarkCell (0x1A801C60), 2 = RelaxCell (0x1A802E70).
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDB_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDB_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -43,5 +42,3 @@ static_assert(sizeof(MapGenDiamondB) == 0x5C, "MapGenDiamondB size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

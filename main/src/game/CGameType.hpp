@@ -1,6 +1,5 @@
 /* game/CGameType.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CGAMETYPE_HPP
-#define S4R_CGAMETYPE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -84,5 +83,3 @@ bool CC_THISCALL S4R_CGameType_Flag67(game::CGameType *self);
 msvc6::MsvcString *CC_THISCALL S4R_CGameType_CopyTypeName(const game::CGameType *self, msvc6::MsvcString *result); /* 0x4C50F0 */
 msvc6::MsvcString *CC_THISCALL S4R_CGameType_CopyModeName(const game::CGameType *self, msvc6::MsvcString *result); /* 0x4C4FB0 */
 void CC_THISCALL S4R_CGameType_Destruct(game::CGameType *self); /* 0x4C5250 */
-
-#endif

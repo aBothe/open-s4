@@ -4,8 +4,7 @@
  * (0x19811220), the destructor body (0x19811330) and the slots. The virtuals keep the original's slot order: slot 0 is the
  * deleting destructor (0x198113A0).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSECTORAIOBJECT_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSECTORAIOBJECT_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -61,5 +60,3 @@ static_assert(sizeof(EcoSectorAiObject) == 0x24, "EcoSectorAiObject size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

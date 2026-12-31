@@ -5,8 +5,7 @@
    The original passes the addresses of two bytes of its own `push ecx` temporary, so the node's key and value are bytes 2 and 3 of
    the ecx on entry. The hooks therefore take that ecx as their one register argument (thiscall with no stack argument: the caller's
    cdecl `ret 0` is unchanged). */
-#ifndef S4R_GAME_UNNAMED_UNNAMEDBYTEKEYTREEWRAPPERS_HPP
-#define S4R_GAME_UNNAMED_UNNAMEDBYTEKEYTREEWRAPPERS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -14,5 +13,3 @@
 void *CC_THISCALL S4R_ByteKeyTreeInsert408610(uintptr_t entryEcx);
 /* 0x40BF60 (ecx = the entry ecx, no stack argument; ret 0; returns the tree in eax) */
 void *CC_THISCALL S4R_ByteKeyTreeInsert40BF60(uintptr_t entryEcx);
-
-#endif

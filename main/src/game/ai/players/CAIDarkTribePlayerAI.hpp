@@ -1,8 +1,7 @@
 /* game/ai/players/CAIDarkTribePlayerAI.hpp - CAIDarkTribePlayerAI (primary vtable 0x5F6A9C, secondary 0x5F6A90 at +4): the AI
    of one dark tribe player. It has one sector AI (the first of the base's list), made for the player's first building of kind
    0x32 or else 0x33. Namespace game::ai::players. */
-#ifndef S4R_CAIDARKTRIBEPLAYERAI_HPP
-#define S4R_CAIDARKTRIBEPLAYERAI_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -54,5 +53,3 @@ void CC_THISCALL S4R_CAIDarkTribePlayerAI_NotifyCellItems(game::ai::players::CAI
 void CC_THISCALL S4R_CAIDarkTribePlayerAI_DispatchListNodes(game::ai::players::CAIDarkTribePlayerAI *self);                 /* 0x50D050 (thiscall, ret 0) */
 void *CC_CDECL S4R_CAIDarkTribePlayerAI_CreateListObject(void *secondary, uint32_t value);                                  /* 0x5103A0 (cdecl) */
 void *CC_THISCALL S4R_CAIDarkTribePlayerAI_Construct(void *object, int32_t player);                                        /* 0x50D760 (thiscall, ret 4; eax) */
-
-#endif

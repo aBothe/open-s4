@@ -6,8 +6,7 @@
    the table at 0x66E6EC + index * 4 (the first at +0, the second at +1) through two out pointers. The tables are constant data
    of the exe; their names are not known.
    Namespace game::ecosector. */
-#ifndef S4R_CECOMANAGER_HPP
-#define S4R_CECOMANAGER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/EvnEventType.hpp"
@@ -473,5 +472,3 @@ bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(game::ecosector::CEcoManage
 int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(game::ecosector::CEcoManager *self); /* 0x4FBB70 (thiscall: this is ecx, ret 0) */
 bool CC_THISCALL S4R_CEcoManager_BlockHasFlaggedRecord(game::ecosector::CEcoManager *self, uint32_t x, uint32_t y); /* 0x4FBBE0 (thiscall: this is ecx, ret 8) */
 bool CC_THISCALL S4R_CEcoManager_CellSuitsKind(game::ecosector::CEcoManager *self, uint32_t kind, uint32_t xx, uint32_t yy, uint32_t value); /* 0x4FB6A0 (thiscall: this is ecx, ret 0x10) */
-
-#endif

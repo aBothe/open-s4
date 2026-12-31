@@ -1,7 +1,6 @@
 /* game/GuiRefreshResourceCollector.hpp - GUI refresh of dialog 0x12 (the resource collector panel, type 2 of the table kTypeRefresh in
    CGuiEventHandler_Panels.cpp; see GuiRefreshResourceCollector.cpp). A free function, as GuiRefresh.hpp. */
-#ifndef S4R_GUIREFRESHRESOURCECOLLECTOR_HPP
-#define S4R_GUIREFRESHRESOURCECOLLECTOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -18,5 +17,3 @@ namespace GuiRefreshResourceCollector {
 inline uint8_t &RefreshBusyFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshResourceCollector */
-
-#endif

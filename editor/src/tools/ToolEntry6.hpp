@@ -1,7 +1,6 @@
 /* ToolEntry6.hpp - one record of ToolEntryList6 (6 bytes). Same first four fields as ToolEntry8; x and y are the cell
  * position, kind and value are guesses. */
-#ifndef EDITOR_TOOLS_TOOLENTRY6_HPP
-#define EDITOR_TOOLS_TOOLENTRY6_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -22,5 +21,3 @@ static_assert(offsetof(ToolEntry6, value) == 5, "ToolEntry6::value");
 
 } // namespace tools
 } // namespace editor
-
-#endif

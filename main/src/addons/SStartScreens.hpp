@@ -1,6 +1,5 @@
 /* addons/SStartScreens.hpp - the start screens' GUI set, loaded from "Menu\GUISetStartscreens.dat" */
-#ifndef S4R_SSTARTSCREENS_HPP
-#define S4R_SSTARTSCREENS_HPP
+#pragma once
 
 
 namespace addons {
@@ -9,5 +8,3 @@ struct SStartScreens {
     static void *&GuiSet() { static void *value{}; return value; }
 };
 }
-
-#endif

@@ -3,8 +3,7 @@
    a seed, 0x12CC2A5 at creation, and the draw count). Four quota triples follow, each (limit, count, overflow):
    +0x08/+0x0C/+0x10, +0x14/+0x18/+0x1C, +0x20/+0x24/+0x28, +0x2C/+0x30/+0x34. The constructor (0x413F40) does not
    set the last four bytes of the object. */
-#ifndef S4R_CANIMALQUOTAS_HPP
-#define S4R_CANIMALQUOTAS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "util/CRandom.hpp"
@@ -93,5 +92,3 @@ bool CC_THISCALL S4R_CAnimalQuotas_MoveBird(game::animals::CAnimalQuotas *self, 
                                            uint32_t stepAndDirection); /* 0x4145F0 (ret 0x10) */
 bool CC_THISCALL S4R_CAnimalQuotas_MoveSeagull(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
                                               uint32_t stepAndDirection); /* 0x414880 (ret 0x10) */
-
-#endif

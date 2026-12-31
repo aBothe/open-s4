@@ -1,8 +1,7 @@
 /* game/savegame/LoadMenuGlobals.hpp - the globals of the "Load Game" and "Load Type" menus and of the save list (the
  * in-game save dialog uses the scroll too). The struct is new: no class owns these addresses, the users are the two
  * menu states (CStateLoadGame.cpp, CStateLoadType.cpp) and SaveList.cpp. Holds only static accessors. */
-#ifndef S4R_LOADMENUGLOBALS_HPP
-#define S4R_LOADMENUGLOBALS_HPP
+#pragma once
 
 #include "game/LobbyScreenState.hpp"
 #include "game/InGameDialogState.hpp"
@@ -36,5 +35,3 @@ struct LoadMenuGlobals {
 };
 
 } /* namespace game::savegame */
-
-#endif

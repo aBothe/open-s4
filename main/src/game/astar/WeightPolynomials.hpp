@@ -1,8 +1,7 @@
 /* game/astar/WeightPolynomials.hpp - WeightPolynomials (the name is a guess): eight quadratic terms, one per weight. Each term has four
    dwords: a at +0x00, b at +0x04, c at +0x08 and a threshold at +0x0C (the threshold is read by the original only for a count that the
    caller does not use). The weights are eight words given by the caller at its +0x10. Namespace game::astar. */
-#ifndef S4R_WEIGHTPOLYNOMIALS_HPP
-#define S4R_WEIGHTPOLYNOMIALS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -31,5 +30,3 @@ public:
 static_assert(sizeof(game::astar::WeightPolynomials) == 0x80, "WeightPolynomials is eight four-dword terms");
 
 int32_t CC_THISCALL S4R_WeightPolynomials_Sum(game::astar::WeightPolynomials *self, const void *record); /* 0x50DE60 (ret 4) */
-
-#endif

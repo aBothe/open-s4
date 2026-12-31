@@ -2,8 +2,7 @@
    The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole. The word at +0x2C (the walk's byte2C
    and byte2D together) and the byte at +0x2E are not named by ISettlerRole: TargetHeight() and Byte2E() read them.
    Still the original code: the stream constructor (0x447630) and the base functions. The cell check 0x447D70 is LevelSiteCell. */
-#ifndef S4R_CDIGGERROLE_HPP
-#define S4R_CDIGGERROLE_HPP
+#pragma once
 
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -167,5 +166,3 @@ game::roles::settlers::CDiggerRole *CC_THISCALL S4R_CDiggerRole_ConstructForLoad
 void CC_THISCALL S4R_CDiggerRole_Dump(game::roles::settlers::CDiggerRole *self, void *stream); /* 0x4476D0 */
 uint8_t CC_THISCALL S4R_CDiggerRole_LevelSiteCell(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler); /* 0x447D70 (ret 4) */
 void CC_THISCALL S4R_CDiggerRole_WalkStep(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler); /* 0x447AB0 (ret 4) */
-
-#endif

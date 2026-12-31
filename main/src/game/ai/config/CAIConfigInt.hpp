@@ -9,8 +9,7 @@
    Stays original: slot 2 (0x431180, an empty std::string through the hidden pointer; the same code is
    the slot 2 of CConfigVar and CAIConfigIntEx) and the base destructor body 0x431300 (inlined in the rebuilt destructor).
    Namespace game::ai::config. */
-#ifndef S4R_CAICONFIGINT_HPP
-#define S4R_CAICONFIGINT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "config/CConfigVar.hpp"
@@ -220,5 +219,3 @@ void CC_CDECL S4R_CAIConfigInt_OnceGuardManaCostEnslave();            /* 0x459A7
 void CC_CDECL S4R_CAIConfigInt_OnceGuardShamanManaPool();             /* 0x459AD0 */
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterHitpoints();        /* 0x46F640 */
 void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterArmor();            /* 0x46F6A0 */
-
-#endif

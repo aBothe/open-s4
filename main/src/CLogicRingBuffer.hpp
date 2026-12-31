@@ -3,8 +3,7 @@
  * It derives from CRingBuffer_CEvn_Logic (offset 0; its vtable 0x5DC3FC has the ring's seven slots) and from
  * io::ISaveChunkObject (offset 0x18, vtable 0x5DC3F0: load 0x4E4A30, save 0x4E4B20). The save files write it as chunk 0x84.
  */
-#ifndef S4R_CLOGICRINGBUFFER_HPP
-#define S4R_CLOGICRINGBUFFER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "CRingBuffer_CEvn_Logic.hpp"
@@ -31,5 +30,3 @@ static_assert(sizeof(CLogicRingBuffer) == 0x1C, "the logic ring buffer is 0x1C b
 void *CC_THISCALL S4R_CLogicRingBuffer_DeletingDestructor(CLogicRingBuffer *self, uint8_t flags); /* 0x4E4B90 */
 uint32_t CC_STDCALL S4R_CLogicRingBuffer_DrainSaved(void *secondary, void *stream); /* 0x4E4B20 */
 uint32_t CC_STDCALL S4R_CLogicRingBuffer_LoadSavedEntries(void *secondary, void *stream); /* 0x4E4A30 */
-
-#endif

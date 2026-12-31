@@ -2,8 +2,7 @@
  * ViewFrame.hpp - the locals of the landscape draw function (0x18C230F0) that the code after the view setup
  * reads. The comments give the original's stack slot (esp+N after the prologue, before its pushes).
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_VIEWFRAME_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_VIEWFRAME_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ struct ViewFrame {
 };
 
 } // namespace engine::gfxengine::landscape
-
-#endif

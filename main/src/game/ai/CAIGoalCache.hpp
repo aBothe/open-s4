@@ -6,8 +6,7 @@
    The names are guesses. CAINormalSectorAI builds five of them and also works on each through CAIKeyedRecordList, a view of the
    same bytes: the list's count is value4, its records are in block, and Reset also clears the dword at +0x188, behind this
    class (the parts are 0x18C bytes apart). Namespace game::ai. */
-#ifndef S4R_CAIGOALCACHE_HPP
-#define S4R_CAIGOALCACHE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/ISaveChunkObject.hpp"
@@ -31,5 +30,3 @@ static_assert(sizeof(game::ai::CAIGoalCache) == 0x188, "CAIGoalCache layout");
 /* hook entry points (the rebuilt code of CAIGoalCache.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAIGoalCache_Load(game::ai::CAIGoalCache *self, io::stream::CMemStream *stream); /* 0x50B720 (slot 0) */
 void CC_STDCALL S4R_CAIGoalCache_Save(game::ai::CAIGoalCache *self, io::stream::CMemStream *stream); /* 0x50B770 (slot 1) */
-
-#endif

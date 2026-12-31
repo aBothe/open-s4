@@ -1,7 +1,6 @@
 /* VictoryConditionScript.hpp - writes the Lua script of the victory conditions into the script buffer 0x49474C
  * (0x42A830) and tells whether a category has anything to check (0x42D560). Free functions. */
-#ifndef S4E_EDITING_VICTORYCONDITIONSCRIPT_HPP
-#define S4E_EDITING_VICTORYCONDITIONSCRIPT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ int32_t CC_CDECL S4R_HasVictoryCondition(VictoryConditionRecord record, int32_t 
 
 } // namespace editing
 } // namespace editor
-
-#endif

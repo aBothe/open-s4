@@ -3,8 +3,7 @@
  *
  * Layout (from the listings): values[3 * column + row] holds the record byte footprint[3 * row + column]. The sums of a
  * row (RowSum) decide whether a footprint fits a kind (FitsKind). Names are guesses; the arithmetic is the original's. */
-#ifndef EDITOR_OBJECTS_OBJECTFOOTPRINT_HPP
-#define EDITOR_OBJECTS_OBJECTFOOTPRINT_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -43,5 +42,3 @@ int32_t CC_STDCALL S4R_ObjectFootprint_FitsKind(const ObjectFootprint *footprint
 
 } // namespace objects
 } // namespace editor
-
-#endif

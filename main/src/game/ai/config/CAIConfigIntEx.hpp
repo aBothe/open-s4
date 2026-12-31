@@ -6,8 +6,7 @@
    and 4 return). The constructor 0x50EC90 is rebuilt as Construct (below); it writes +0x0C, +0x10 and +0x14 as well, so the object
    is 0x18 bytes. The registrars call the constructor through its address (CAIConfigIntEx.cpp), which reaches the hook.
    Namespace game::ai::config. */
-#ifndef S4R_CAICONFIGINTEX_HPP
-#define S4R_CAICONFIGINTEX_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -136,5 +135,3 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraMan
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaAmountPerFarm2();   /* 0x50F1C0 */
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaDelay();   /* 0x50F210 */
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterUsePioneers();   /* 0x50F2B0 */
-
-#endif

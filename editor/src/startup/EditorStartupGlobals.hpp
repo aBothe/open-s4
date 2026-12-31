@@ -1,8 +1,7 @@
 /* EditorStartupGlobals.hpp - globals of S4Editor.exe that the entry (0x405900, EditorStartup.cpp) reads or writes. They stay in
  * the exe's memory while original code still uses them (see Original.hpp). The names of the flags and counters are guesses
  * from how the entry and its neighbours use them. */
-#ifndef S4E_STARTUP_EDITORSTARTUPGLOBALS_HPP
-#define S4E_STARTUP_EDITORSTARTUPGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -45,5 +44,3 @@ inline char *SecondWindowClassBuffer() { return &OriginalGlobal<char>(0x463B20);
 inline void *ArchiveObject() { return reinterpret_cast<void *>(static_cast<uintptr_t>(0x4A87B8)); }
 
 } // namespace editor::startup
-
-#endif

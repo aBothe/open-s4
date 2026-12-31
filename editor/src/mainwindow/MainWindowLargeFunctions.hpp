@@ -1,6 +1,5 @@
 /* MainWindowLargeFunctions.hpp - the functions of mainwindow_large.txt that are not dialog procedures (all cdecl). */
-#ifndef S4E_MAINWINDOW_MAINWINDOWLARGEFUNCTIONS_HPP
-#define S4E_MAINWINDOW_MAINWINDOWLARGEFUNCTIONS_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -32,5 +31,3 @@ void LoadUserSettings(UserSettingsBlock *settings);
 LRESULT WINAPI MainWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
 } // namespace editor::mainwindow
-
-#endif

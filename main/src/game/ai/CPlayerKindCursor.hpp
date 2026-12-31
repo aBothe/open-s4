@@ -5,8 +5,7 @@
    the dword at +0x14 has bit 24 or 25 (0x3000000) set. The three Next functions differ only in how the first object of a kind is
    found: CSettlers::Lookup (0x455720), the word table at 0x732058 (index kind + 6 * player) or CBuildingLists::FirstObject (0x426020).
    Namespace game::ai. */
-#ifndef S4R_CPLAYERKINDCURSOR_HPP
-#define S4R_CPLAYERKINDCURSOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -83,5 +82,3 @@ uint32_t CC_THISCALL S4R_CPlayerKindCursor_BeginSettler(game::ai::CPlayerKindCur
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_BeginWordHead(game::ai::CPlayerKindCursor *self); /* 0x50BF50 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_BeginBuilding(game::ai::CPlayerKindCursor *self); /* 0x50C220 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekWordHead(game::ai::CPlayerKindCursor *self); /* 0x50BEB0 (thiscall, ret 0) */
-
-#endif

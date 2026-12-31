@@ -1,8 +1,7 @@
 /*
  * GfxPresentState.hpp - GfxPresentState: the globals of the frame blit to the primary surface (GfxFramePresenter).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXPRESENTSTATE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXPRESENTSTATE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -19,5 +18,3 @@ struct GfxPresentState {
 };
 
 } // namespace engine::gfxengine
-
-#endif

@@ -1,7 +1,6 @@
 /* Windows API functions, through the DLL's own import slots: winapi::<dll>::Name is the slot itself, so a call is the indirect
  * call the game makes. */
-#ifndef S4R_WIN32_IMPORTS_H
-#define S4R_WIN32_IMPORTS_H
+#pragma once
 
 #include "msvc6.h"
 
@@ -80,5 +79,3 @@ S4R_WIN32_IMPORT(timeGetTime, "__imp__timeGetTime@0", uint32_t(CC_STDCALL*)(void
 } /* namespace winmm */
 
 } /* namespace winapi */
-
-#endif /* S4R_WIN32_IMPORTS_H */

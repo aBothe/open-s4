@@ -4,8 +4,7 @@
    Init (0x47B350); slots 1 to 4 are pure (0x5B037A) in this vtable, and the soldier's live vtable 0x5C9664 replaces
    them with its own overrides. The field +4 points into a table of 100-byte records at 0x778A68 (one per warrior
    state), not to a vtable. The field names come from the code of Init; the owners of the fields are not known. */
-#ifndef S4R_CWARRIORBEHAVIOR_HPP
-#define S4R_CWARRIORBEHAVIOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -188,5 +187,3 @@ int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarBuilding(game::roles::CWarriorBe
 int32_t CC_THISCALL S4R_CWarriorBehavior_FindSecondFarTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos); /* 0x47CE60 (ret 8) */
 int32_t CC_CDECL S4R_CWarriorBehavior_FindBuildingTarget(game::simulation::ObjectBase *settler, int32_t radius, int32_t reach, uint32_t classFilter, uint32_t *outPos); /* 0x47C6D0 */
 uint8_t CC_CDECL S4R_CWarriorBehavior_RateApproachCells(int32_t x, int32_t y, int32_t reach, game::simulation::ObjectBase *building, int32_t *best, uint32_t *outPos); /* 0x47C7A0 */
-
-#endif

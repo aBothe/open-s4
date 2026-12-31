@@ -1,8 +1,7 @@
 /*
  * AccessoryIcons.hpp - the accessory icons of IGfxEngine::PutAccessoryIcon.
  */
-#ifndef S4R_ENGINE_GFXENGINE_ACCESSORYICONS_HPP
-#define S4R_ENGINE_GFXENGINE_ACCESSORYICONS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -19,5 +18,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

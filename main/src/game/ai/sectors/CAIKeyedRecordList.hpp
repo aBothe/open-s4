@@ -2,8 +2,7 @@
    12-byte records (the key dword first). Record k (1-based, up to the count) starts at +0x8 + 12 * k. The lists of
    CAINormalSectorAI at +0x420, +0x5AC and +0x738 have this layout (their insert, 0x50B5D0, is not rebuilt yet). Namespace
    game::ai::sectors. */
-#ifndef S4R_CAIKEYEDRECORDLIST_HPP
-#define S4R_CAIKEYEDRECORDLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -62,5 +61,3 @@ void CC_THISCALL S4R_CAIKeyedRecordList_EraseAt(game::ai::sectors::CAIKeyedRecor
 void CC_THISCALL S4R_CAIKeyedRecordList_RemoveKey(game::ai::sectors::CAIKeyedRecordList *self, uint32_t key);   /* 0x50B5B0 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAIKeyedRecordList_Insert(game::ai::sectors::CAIKeyedRecordList *self, uint32_t key, uint32_t third); /* 0x50B5D0 (thiscall, ret 8) */
 void CC_THISCALL S4R_CAIKeyedRecordList_Reset(game::ai::sectors::CAIKeyedRecordList *self); /* 0x50B510 (thiscall, ret 0) */
-
-#endif

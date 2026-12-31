@@ -1,8 +1,7 @@
 /* game/TableNameComparators_Sweep6.hpp - the four cdecl comparators that the game passes to bsearch (its name tables
    are searched with case-insensitive string keys). Their owners are not known, so they are free functions in
    namespace game::tables. Two pairs have identical bodies: they are separate instantiations in the original. */
-#ifndef S4R_TABLENAMECOMPARATORS_SWEEP6_HPP
-#define S4R_TABLENAMECOMPARATORS_SWEEP6_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -23,5 +22,3 @@ int CC_CDECL S4R_CompareElementNames_59BE00(const void *first, const void *secon
 
 } // namespace tables
 } // namespace game
-
-#endif

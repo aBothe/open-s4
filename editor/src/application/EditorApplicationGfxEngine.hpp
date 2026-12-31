@@ -1,7 +1,6 @@
 /* EditorApplicationGfxEngine.hpp - the GfxEngine.dll exports the application functions call. The editor calls them through
  * import slots of S4Editor.exe (`call dword ptr [slot]`); the slot holds the export's address once the loader has filled it. */
-#ifndef S4E_APPLICATION_GFX_ENGINE_HPP
-#define S4E_APPLICATION_GFX_ENGINE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -30,5 +29,3 @@ using GfxEngineGetScreenOffsetsByMapIndices = int32_t(__stdcall *)(int32_t, int3
 constexpr uintptr_t kGfxEngineGetScreenOffsetsByMapIndicesSlot = 0x445084;
 
 } // namespace editor::application
-
-#endif

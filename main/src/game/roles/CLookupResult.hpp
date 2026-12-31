@@ -2,8 +2,7 @@
    found flag at +0x00 and the object pointer at +0x04 (the lookup sets the flag to 1 when the pointer is not null).
    The move 0x4580B0 (TakeFrom) copies the flag and the pointer to the destination and clears the source's flag; the
    source's pointer is kept as it is. */
-#ifndef S4R_CLOOKUPRESULT_HPP
-#define S4R_CLOOKUPRESULT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -26,5 +25,3 @@ static_assert(offsetof(CLookupResult, object) == 0x04, "object");
 
 /* the hook entry (thiscall: the destination in ecx, the source as the stack argument) */
 void CC_THISCALL S4R_CLookupResult_TakeFrom(game::roles::CLookupResult *self, game::roles::CLookupResult *src);
-
-#endif

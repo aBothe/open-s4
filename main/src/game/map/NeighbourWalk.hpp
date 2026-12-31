@@ -4,8 +4,7 @@
    per index), stores i + 1 back into the state, and tests the cell (baseX + dx, baseY + dy): it is taken when both coordinates
    are below the map size (unsigned). The walk ends with false when the index passes the end (signed compare). The callers are
    CSoldierRole (its state is the same four dwords) and CAIAgentPioneers (its state has more fields after these four). */
-#ifndef S4R_GAME_MAP_NEIGHBOURWALK_HPP
-#define S4R_GAME_MAP_NEIGHBOURWALK_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -34,5 +33,3 @@ static_assert(offsetof(NeighbourWalk, end) == 0x0C, "end");
 
 /* the hook entry of NeighbourWalk::Step (0x434140, thiscall, two stack arguments; ret 8) */
 bool CC_THISCALL S4R_NeighbourWalk_Step(game::map::NeighbourWalk *self, int32_t *x, int32_t *y);
-
-#endif

@@ -1,6 +1,5 @@
 /* game/states/SGameOptions.hpp - SGameOptions */
-#ifndef S4R_GAME_STATES_SGAMEOPTIONS_HPP
-#define S4R_GAME_STATES_SGAMEOPTIONS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/ScreenMode.hpp"
@@ -58,5 +57,3 @@ struct SGameOptions {
 };
 
 } /* namespace game::states::game */
-
-#endif

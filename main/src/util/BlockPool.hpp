@@ -2,8 +2,7 @@
    hand out game objects: the animals (CAnimalManager, 0x68CDB8), the buildings (CBuildingLists, 0x6E4F80), the piles
    (0x68CF60), the settlers (0x72C450) and the deco objects (0x682A38). 0x588820 constructs it (block size, blocks per
    chunk). The alloc and free of each pool are functions of their own in the original. */
-#ifndef S4R_UTIL_BLOCKPOOL_HPP
-#define S4R_UTIL_BLOCKPOOL_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -77,5 +76,3 @@ void CC_CDECL S4R_BlockPool_FreeShipPool_468510(void *block); /* 0x468510 (cdecl
 void CC_THISCALL S4R_BlockPool_FreeBlock(util::BlockPool *self, void *block); /* 0x43CA40 (a pool of its own, the same code) */
 void *CC_THISCALL S4R_BlockPool_Init588820(util::BlockPool *self, uint32_t size, int32_t blocksPerChunk, uint32_t debugFlag); /* 0x588820 (ret 0xC) */
 void *CC_THISCALL S4R_BlockPool_InitWrapper4036E0(util::BlockPool *self, int32_t blocksPerChunk, uint32_t debugFlag); /* 0x4036E0 (ret 8): Init with size 12 */
-
-#endif

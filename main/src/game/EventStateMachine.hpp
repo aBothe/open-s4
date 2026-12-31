@@ -1,8 +1,7 @@
 /* game/EventStateMachine.hpp - game::EventStateMachine, the state machine that maps (state, event) to a handler and a next
    state (built by 0x59B810, cleared by 0x59B8B0, fed by 0x59B920 and 0x59BAB0). CInputProcessor (+0x08) and CGameHost
    (+0x0C, its send target) own one each. The name is a guess; the machine has no RTTI. 0x1C bytes. */
-#ifndef S4R_GAME_EVENTSTATEMACHINE_HPP
-#define S4R_GAME_EVENTSTATEMACHINE_HPP
+#pragma once
 
 #include "IEventHandler.hpp"
 #include "msvc6.h"
@@ -42,5 +41,3 @@ static_assert(offsetof(EventStateMachine, owner) == 0x18, "EventStateMachine::ow
 static_assert(sizeof(EventStateMachine) == 0x1C, "EventStateMachine is 0x1C bytes");
 
 }
-
-#endif

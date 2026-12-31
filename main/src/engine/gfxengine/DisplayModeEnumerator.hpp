@@ -2,8 +2,7 @@
  * DisplayModeEnumerator.hpp - the two callbacks of the display mode enumeration (IsResolutionPossible): they mark the
  * 16 bit modes of the five resolutions in GfxDevice::resolutionPossible. Both originals have the same body.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DISPLAYMODEENUMERATOR_HPP
-#define S4R_ENGINE_GFXENGINE_DISPLAYMODEENUMERATOR_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -24,5 +23,3 @@ private:
 };
 
 } // namespace engine::gfxengine
-
-#endif

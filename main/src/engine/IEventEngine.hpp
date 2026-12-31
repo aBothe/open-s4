@@ -3,8 +3,7 @@
  * procedure and then to the registered handles; the window procedure turns window messages into events. One thread only, no
  * locking, as the original.
  */
-#ifndef S4R_IEVENTENGINE_HPP
-#define S4R_IEVENTENGINE_HPP
+#pragma once
 
 #include "engine/IEngineEventHandler.hpp"
 #include "msvc6.h"
@@ -76,5 +75,3 @@ static_assert(sizeof(IEventEngine) == 0x28, "IEventEngine size");
 } // namespace engine
 
 void *CC_THISCALL S4R_IEventEngine_DeletingDestructor(engine::IEventEngine *self, uint8_t flags); /* 0x583230 */
-
-#endif

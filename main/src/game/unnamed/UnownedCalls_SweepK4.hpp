@@ -13,8 +13,7 @@
  *             at +0, then zeroes the dwords at +4, +8 and +0xC. The rebuilt function does the same with the high byte of this.
  *   0x4E1E60: cdecl, no arguments: IGfxEngine::DestroyGuiSurface (import, stdcall) on the engine at 0xA32A08 with the int at 0x653E60;
  *             the bool is the import's return value. */
-#ifndef S4R_GAME_UNNAMED_UNOWNEDCALLS_SWEEPK4_HPP
-#define S4R_GAME_UNNAMED_UNOWNEDCALLS_SWEEPK4_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -34,5 +33,3 @@ void *CC_CDECL S4R_UnownedCalls_NewVptr5D816C(void);
 void CC_THISCALL S4R_UnownedCalls_ResetRecordByThisHighByte(void *record);
 /* 0x4E1E60 (cdecl, no arguments; ret 0; returns al, the bool of the import) */
 bool CC_CDECL S4R_UnownedCalls_DestroyEngineGuiSurface(void);
-
-#endif

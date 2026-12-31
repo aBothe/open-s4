@@ -1,7 +1,6 @@
 /* EditorApplicationFunctions.hpp - the rebuilt functions of the application range (0x405000 - 0x406FFF) of S4Editor.exe.
  * Each is a cdecl function (arguments on the stack, the caller pops them) and returns what the original leaves in eax. */
-#ifndef S4E_APPLICATION_FUNCTIONS_HPP
-#define S4E_APPLICATION_FUNCTIONS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -31,5 +30,3 @@ uint32_t RegisterEditorWindowClasses(HINSTANCE instance);
 void InvalidateClientArea(HWND window);
 
 } // namespace editor::application
-
-#endif

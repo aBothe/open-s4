@@ -3,8 +3,7 @@
  * name is a guess: it keeps five and ten dword slots and eleven EcoSlotRecord entries. Names of the counters and of the request
  * fields are guesses from their use in Update and SelectRequest.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOGOALSLOTS_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOGOALSLOTS_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -89,5 +88,3 @@ static_assert(offsetof(EcoGoalSlots, tenSlots) == 0x124, "EcoGoalSlots::tenSlots
 static_assert(sizeof(EcoGoalSlots) == 0x14C, "EcoGoalSlots size");
 
 } /* namespace engine::economyai */
-
-#endif

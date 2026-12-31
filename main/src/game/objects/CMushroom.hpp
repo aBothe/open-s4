@@ -4,8 +4,7 @@
    helper 0x411560 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Also rebuilt and hooked: the tick of slot 5 (0x411790, Tick) and the step of slot 8 (0x411900, AdvanceFrames).
    Also rebuilt and hooked: the debug dump of slot 1 (0x411630, Dump). Not rebuilt (still original): the load and the remaining slots. */
-#ifndef S4R_CMUSHROOM_HPP
-#define S4R_CMUSHROOM_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
@@ -88,5 +87,3 @@ void CC_THISCALL S4R_CMushroom_AdvanceFrames(game::simulation::CMushroom *self, 
 game::simulation::DrawRecord *CC_THISCALL S4R_CMushroom_StepAndDraw(game::simulation::CMushroom *self); /* 0x411790 */
 void CC_THISCALL S4R_CMushroom_LogicUpdate(game::simulation::CMushroom *self); /* 0x411810 */
 void CC_THISCALL S4R_CMushroom_Dump(game::simulation::CMushroom *self, void *stream); /* 0x411630 */
-
-#endif

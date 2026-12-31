@@ -2,8 +2,7 @@
  * DeltaBody.hpp - the landscape delta draw, 0x18C25610 ("RenderLandscapeDelta"): it redraws the cells marked as changed.
  * The blocks are in DeltaBody_*.cpp, one file per address range; inside a range the original jumps are gotos.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DELTA_DELTABODY_HPP
-#define S4R_ENGINE_GFXENGINE_DELTA_DELTABODY_HPP
+#pragma once
 
 #include "engine/gfxengine/delta/DeltaBlock.hpp"
 #include "engine/gfxengine/delta/DeltaBodyState.hpp"
@@ -29,5 +28,3 @@ private:
 };
 
 } // namespace engine::gfxengine::delta
-
-#endif

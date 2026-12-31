@@ -1,7 +1,6 @@
 /* game/persistence/UniqueStream_Sweep13.hpp - the stream functions of the unique id (CUnique.hpp). The stream functions are free
  * functions in game::persistence (sweep 13). The global at 0x626874 holds the id last read by ReadUniqueIdIfGood. */
-#ifndef S4R_GAME_PERSISTENCE_UNIQUESTREAM_SWEEP13_HPP
-#define S4R_GAME_PERSISTENCE_UNIQUESTREAM_SWEEP13_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -31,5 +30,3 @@ uint32_t CC_CDECL S4R_ReadUniqueIdIfGood(void *stream);                       /*
 void *CC_CDECL S4R_WriteLastUniqueIdSpaced(void *stream);                     /* 0x40C4B0 (cdecl; ret 0) */
 void *CC_THISCALL S4R_ConstructUniqueFromStream(void *self, void *stream);    /* 0x40C4E0 (thiscall; ret 4) */
 void *CC_THISCALL S4R_WriteUniqueIdOfObject(void *self, void *stream);        /* 0x40C520 (thiscall; ret 4) */
-
-#endif

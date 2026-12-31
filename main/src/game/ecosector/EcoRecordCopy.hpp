@@ -1,7 +1,6 @@
 /* game/ecosector/EcoRecordCopy.hpp - the copy and fill helpers of the eco sector's 8-byte pairs and 12-byte records (free of any
    vector: they take the addresses they work on). Used by CEcoSector_PairInsert.cpp through the original's addresses. */
-#ifndef S4R_GAME_ECOSECTOR_ECORECORDCOPY_HPP
-#define S4R_GAME_ECOSECTOR_ECORECORDCOPY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -42,5 +41,3 @@ uint32_t CC_STDCALL S4R_EcoRecordCopy_CopyTripleRange(uint32_t first, uint32_t l
 uint32_t CC_STDCALL S4R_EcoRecordCopy_FillTriples(uint32_t dst, uint32_t count, uint32_t src);     /* 0x49E990 (ret 0xC) */
 uint32_t CC_CDECL S4R_EcoRecordCopy_CopyPair(uint32_t dst, uint32_t src);                           /* 0x49FC30, 0x49FC70 (ret 0) */
 uint32_t CC_CDECL S4R_EcoRecordCopy_CopyTriple(uint32_t dst, uint32_t src);                         /* 0x49FC50 (ret 0) */
-
-#endif

@@ -4,8 +4,7 @@
    Not rebuilt yet: the tick (slot 1, 0x506580, a real tick: it reads the owner's record at +0x24, calls 0x508140, 0x5082E0,
    0x514760, 0x513E90 and the slots 8, 0x14 and 0x20 of objects), Load and Save (the base's, slots 3 and 4).
    Namespace game::ai. */
-#ifndef S4R_CAIAGENTMOVINGHOME_HPP
-#define S4R_CAIAGENTMOVINGHOME_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -34,5 +33,3 @@ void CC_THISCALL S4R_CAIAgentMovingHome_DtorBody(game::ai::agents::CAIAgentMovin
 uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(game::ai::agents::CAIAgentMovingHome *self, uint32_t now, uint32_t budget);              /* 0x506580 (slot 1, ret 8) */
 
 static_assert(offsetof(game::ai::agents::CAIAgentMovingHome, owner) == 0x24, "CAIAgentMovingHome layout");
-
-#endif

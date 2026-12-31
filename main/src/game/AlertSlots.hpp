@@ -2,8 +2,7 @@
    for 0x1A4 ticks, and a new alert is announced with the event 0x992 to the local player).
 
    Each slot is 16 bytes: used (byte, +0), x (+4), y (+8), expiry tick (+0xC). */
-#ifndef S4R_GAME_ALERTSLOTS_HPP
-#define S4R_GAME_ALERTSLOTS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -52,5 +51,3 @@ void CC_THISCALL S4R_AlertSlots_Add(game::AlertSlots *self, int x, int y);
 bool CC_THISCALL S4R_AlertSlots_SlotFill(game::AlertSlots::Slot *self, int tick, int x, int y);
 /* hook entry of 0x487F00 (AlertSlots::NearActive): thiscall on the slot, two stack arguments x and y (ret 8) */
 bool CC_THISCALL S4R_AlertSlots_NearActive(const game::AlertSlots::Slot *self, int x, int y);
-
-#endif

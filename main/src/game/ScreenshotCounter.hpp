@@ -1,7 +1,6 @@
 /* game/ScreenshotCounter.hpp - the number of the next screenshot file (Grab\frameNNNNNN.bmp), the original's counter. The
  * struct is new: no class owns the address; the user is Screenshot.cpp. Holds only static accessors. */
-#ifndef S4R_SCREENSHOTCOUNTER_HPP
-#define S4R_SCREENSHOTCOUNTER_HPP
+#pragma once
 
 #include "config/ConfigVariables.hpp"
 
@@ -14,5 +13,3 @@ struct ScreenshotCounter {
 };
 
 } /* namespace game */
-
-#endif

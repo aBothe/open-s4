@@ -2,8 +2,7 @@
  * EcoKindFourRecord.hpp - the record of kind 4 of EconomyAI.dll (vtable 0x198161AC of the original). The class name is a guess
  * from the kind. Slot 3 is in EcoKindFourRecord_AddNextRecord.cpp, slot 5 in EcoKindFourRecord_AdvanceState.cpp.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOKINDFOURRECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOKINDFOURRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -50,5 +49,3 @@ static_assert(offsetof(EcoKindFourRecord, secondArgument) == 0x40, "EcoKindFourR
 static_assert(sizeof(EcoKindFourRecord) == 0x44, "EcoKindFourRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

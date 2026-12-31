@@ -2,8 +2,7 @@
  * globals 0x48ED50 (the seed) and 0x48ED54 (the number of draws). StartTickMeasurement (0x4267F0, info/TickMeasurement)
  * stores GetTickCount() in the seed and resets the draw count, so the seed starts from the clock. The multiplier
  * 0x6C078965 and the bit 16 / modulo use are read from the listings. */
-#ifndef S4E_EDITING_EDITINGRANDOMSEQUENCE_HPP
-#define S4E_EDITING_EDITINGRANDOMSEQUENCE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -33,5 +32,3 @@ uint32_t CC_CDECL S4R_RandomSequence_NextBelow(uint32_t bound); /* 0x4285D0 hook
 
 } // namespace editing
 } // namespace editor
-
-#endif

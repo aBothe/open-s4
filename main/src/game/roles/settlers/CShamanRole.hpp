@@ -5,8 +5,7 @@
    Rebuilt: the constructor 0x459AF0, the stream constructor 0x459B80, the body of the destructor 0x459B60, the scalar
    deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 1 (Dump), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
    22 (SecondaryBase), the second base's slot 3 (0x45A050, SecondarySlot3), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), 6 (StepTarget, 0x458C10), 15 (StepSectorOfSettler, 0x4597F0), 10 (TakeJob, 0x45C1E0), 9 (AdvanceJob, 0x45C550), 3 (SetGoalEntry, 0x45B710) and 8 (UpdateJob, 0x45BE40) and 27 (RankSelectionMark, 0x45D060). The other own slots are still the original code (see CShamanRole.cpp). */
-#ifndef S4R_CSHAMANROLE_HPP
-#define S4R_CSHAMANROLE_HPP
+#pragma once
 
 #include "game/ai/config/CAIConfigInt.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -147,5 +146,3 @@ void CC_THISCALL S4R_CShamanRole_StepTarget(game::roles::ISettlerRole *self, gam
 void CC_THISCALL S4R_CShamanRole_TakeJob(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_AdvanceJob(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler);
 uint32_t CC_THISCALL S4R_CShamanRole_SecondarySlot3(void *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t unused); /* 0x45A050 (sub = this + 0x30) */
-
-#endif

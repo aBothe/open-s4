@@ -1,8 +1,7 @@
 /* game/LobbyScreenState.hpp - LobbyScreenState (name is a guess): the variables of the lobby and map screens, 0x7B75C0 to
    0x7B872C in the exe, all zero at the start. The layout is the exe's, as the static object at 0x7B76E8 spans several of them
    (StaticStringsAt7B76E8, the summary record). The accessors that use them name each one. A variable of the rebuild now. */
-#ifndef S4R_GAME_LOBBYSCREENSTATE_HPP
-#define S4R_GAME_LOBBYSCREENSTATE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -154,5 +153,3 @@ static_assert(offsetof(LobbyScreenState, playerRecords) == 0x9C, "LobbyScreenSta
 static_assert(sizeof(LobbyScreenState) == 0x116C, "LobbyScreenState");
 
 } // namespace game
-
-#endif

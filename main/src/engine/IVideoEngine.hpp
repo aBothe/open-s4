@@ -1,6 +1,5 @@
 /* engine/IVideoEngine.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_IVIDEOENGINE_HPP
-#define S4R_IVIDEOENGINE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/videoengine/RebuiltVideoEngine.hpp"
@@ -29,5 +28,3 @@ private:
     videoengine::RebuiltVideoEngine &Engine() { return *reinterpret_cast<videoengine::RebuiltVideoEngine *>(this); }
 };
 }
-
-#endif

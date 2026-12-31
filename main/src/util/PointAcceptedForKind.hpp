@@ -1,7 +1,6 @@
 /* util/PointAcceptedForKind.hpp - the point test of the object pool at 0x731EF8 (0x46C1F0; the name is a guess from its uses:
    CWorkshopBuildingRole::CheckPoolPosition and the moving entity's slot 0x40 test). It ignores the ecx of its caller. */
-#ifndef S4R_UTIL_POINTACCEPTEDFORKIND_HPP
-#define S4R_UTIL_POINTACCEPTEDFORKIND_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ uint8_t CC_STDCALL PointAcceptedForKind(uint32_t x, uint32_t y, uint32_t index);
 
 /* the hook entry of util::PointAcceptedForKind (0x46C1F0, stdcall, three stack arguments; ret 0xC; the low byte is the answer) */
 uint32_t CC_STDCALL S4R_PointAcceptedForKind46C1F0(uint32_t x, uint32_t y, uint32_t index); /* 0x46C1F0 */
-
-#endif

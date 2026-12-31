@@ -1,8 +1,7 @@
 /* game/script/ScriptSettlerKillNatives.hpp - Lua C functions of the script code that kill settlers in an area
    (ScriptSettlerKillNatives.cpp): cdecl, plain ret; each reads its Lua arguments itself (holder select and LuaCheckArg before
    each read). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTSETTLERKILLNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTSETTLERKILLNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ namespace game::script {
 void CC_CDECL S4R_LuaKillSelectableSettlers(void);
 
 }
-
-#endif

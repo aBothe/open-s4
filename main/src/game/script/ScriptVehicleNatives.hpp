@@ -1,7 +1,6 @@
 /* game/script/ScriptVehicleNatives.hpp - Lua C functions of the script code about the vehicles and the ferries (ScriptVehicleNatives.cpp):
    cdecl, plain ret; each reads its Lua arguments itself (holder select and LuaCheckArg before each read). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTVEHICLENATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTVEHICLENATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -40,5 +39,3 @@ void CC_CDECL S4R_LuaKillVehicles(void);
 void CC_CDECL S4R_LuaGetFerryCargoInArea(void);
 
 }
-
-#endif

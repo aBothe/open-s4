@@ -1,8 +1,7 @@
 /*
  * DarkLandMap.hpp - the dark land bits of GfxEngine.dll's map table (the export SetDarkLand).
  */
-#ifndef S4R_ENGINE_GFXENGINE_DARKLANDMAP_HPP
-#define S4R_ENGINE_GFXENGINE_DARKLANDMAP_HPP
+#pragma once
 
 #include "s4.h"
 #include "engine/gfxengine/GfxMapCell.hpp"
@@ -45,5 +44,3 @@ void CC_CDECL S4R_DarkLandMap_UpdateCell(int32_t index, int32_t x, int32_t y, in
 bool CC_CDECL S4R_DarkLandMap_NeighbourTagsMatch(int32_t x, int32_t y, int32_t index, int32_t tag);
 
 } /* namespace engine::gfxengine */
-
-#endif

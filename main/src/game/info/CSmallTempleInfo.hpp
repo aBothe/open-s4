@@ -4,8 +4,7 @@
    the CRT's static initializer calls it through the thunk 0x004A8ED0. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
    Readers (Ghidra XrefsAll, the object address): 1 data references (no named function, and 1 in unnamed code); the constructor store at 0x004A8EEA.
    The original's other data is not decoded; the object is a fixed-address global, read through Instance(). */
-#ifndef S4R_CSMALLTEMPLEINFO_HPP
-#define S4R_CSMALLTEMPLEINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -60,6 +59,3 @@ static_assert(offsetof(CSmallTempleInfo, slot15Value) == 0x14, "CSmallTempleInfo
 static_assert(offsetof(CSmallTempleInfo, statValue) == 0x18, "CSmallTempleInfo::statValue");
 
 } /* namespace game::info */
-
-
-#endif

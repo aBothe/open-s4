@@ -1,7 +1,6 @@
 /* util/SystemInformationBlock.hpp - the system information block CheckSystem clears and fills (0x7B8AD8, 0x17 dwords in the
  * original). The accessors with their meanings are in util::SSystemInfo. */
-#ifndef S4R_UTIL_SYSTEMINFORMATIONBLOCK_HPP
-#define S4R_UTIL_SYSTEMINFORMATIONBLOCK_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -36,5 +35,3 @@ static_assert(offsetof(SystemInformationBlock, unknownString) == 0x44, "unknownS
 static_assert(offsetof(SystemInformationBlock, hasWinsock2) == 0x58, "hasWinsock2");
 
 }
-
-#endif

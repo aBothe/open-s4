@@ -4,8 +4,7 @@
  * is reported as not available there, and a configuration that asks for it is drawn in software. The game keeps its
  * settings: its own fallback would set the resolution to 800x600. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_QUIRKS_SOFTWAREONLYQUIRK_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_QUIRKS_SOFTWAREONLYQUIRK_HPP
+#pragma once
 
 #include <windows.h>
 #include "engine/IGfxEngine.hpp"
@@ -30,5 +29,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl::quirks
-
-#endif

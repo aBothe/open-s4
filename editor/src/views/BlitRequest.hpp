@@ -1,7 +1,6 @@
 /* BlitRequest.hpp - the fourteen stack arguments of the six scaled 16-bit copies of S4Editor.exe (virtual slots 0 and 1
  * of the three record kinds that 0x428E50 makes). Passed by value, so the thunks keep ret 0x38. */
-#ifndef S4E_VIEWS_BLITREQUEST_HPP
-#define S4E_VIEWS_BLITREQUEST_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -29,5 +28,3 @@ static_assert(sizeof(BlitRequest) == 0x38, "BlitRequest size");
 
 } // namespace views
 } // namespace editor
-
-#endif

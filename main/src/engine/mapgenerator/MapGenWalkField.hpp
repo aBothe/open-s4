@@ -2,8 +2,7 @@
  * MapGenWalkField.hpp - a CellField with the vtable 0x1A8080D8 (constructor 0x1A806080). Its slot 0 places the points
  * mirrored.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENWALKFIELD_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENWALKFIELD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -35,5 +34,3 @@ static_assert(sizeof(MapGenWalkField) == 0x10, "MapGenWalkField size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

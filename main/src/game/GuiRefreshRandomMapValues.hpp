@@ -1,7 +1,6 @@
 /* game/GuiRefreshRandomMapValues.hpp - the value refresh of the random map parameters dialog after an arrow (0x5478F0).
    A free function: see GuiRefreshRandomMapValues.cpp. */
-#ifndef S4R_GUIREFRESHRANDOMMAPVALUES_HPP
-#define S4R_GUIREFRESHRANDOMMAPVALUES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -10,5 +9,3 @@
    the name, the map size, unk14, the land mass, the seed, the mineral resources, and the preview text when the flag 0xA171D0 is set). The last call of
    the original is the counts refresh 0x5477D0 (S4R_RefreshRandomMapCounts, GuiRefresh.hpp). */
 void CC_CDECL S4R_RefreshRandomMapParameterValues(void);
-
-#endif

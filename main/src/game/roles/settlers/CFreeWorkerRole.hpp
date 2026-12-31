@@ -5,8 +5,7 @@
    The constructor (0x44A240) reads the role from the save stream.
    The derived fields start at 0x30 (ISettlerRole is 0x30 bytes); the float at +0x30 and +0x34 are read by the load and the dump
    (walkIncrementX, walkIncrementY). The byte at +0x2D is inside the base interface's union with walkStepX (+0x2C) and is addressed as a byte. */
-#ifndef S4R_CFREEWORKERROLE_HPP
-#define S4R_CFREEWORKERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -178,5 +177,3 @@ void CC_THISCALL S4R_CFreeWorkerRole_WalkAdvance(game::roles::settlers::CFreeWor
 void CC_THISCALL S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, io::stream::TextWriter *stream); /* 0x44A3A0, ret 4 */
 void CC_THISCALL S4R_CFreeWorkerRole_LogicStep(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44AB80, ret 4 */
 void CC_CDECL S4R_CFreeWorkerRole_LogNotRegistered(const char *text, game::simulation::ObjectBase *settler); /* 0x44A190 (cdecl; ret 0) */
-
-#endif

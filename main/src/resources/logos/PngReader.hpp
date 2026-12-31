@@ -7,8 +7,7 @@
  * In the original every libpng error or warning crashes the program: its handlers (0x100073B0 for warnings) take the
  * address of the import slot of _iob for the array and print to 0x1001909C, which is read-only. Here a damaged file is
  * reported as unreadable and a damaged ancillary chunk is ignored. */
-#ifndef S4R_PNG_READER_HPP
-#define S4R_PNG_READER_HPP
+#pragma once
 
 #include "resources/logos/PngHeader.hpp"
 
@@ -50,5 +49,3 @@ private:
 };
 
 }
-
-#endif

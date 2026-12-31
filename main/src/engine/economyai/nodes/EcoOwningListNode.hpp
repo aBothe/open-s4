@@ -3,8 +3,7 @@
  * name is a guess from its constructor, destructor and the list calls it forwards (0x19802A80, 0x19802AF0, 0x19802B10,
  * 0x19802B70..0x19802B90). 0x19802430 has the same body as the list count 0x19802B70.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOOWNINGLISTNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOOWNINGLISTNODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -40,5 +39,3 @@ static_assert(offsetof(EcoOwningListNode, list) == 0x0C, "EcoOwningListNode::lis
 static_assert(sizeof(EcoOwningListNode) == 0x10, "EcoOwningListNode size");
 
 } /* namespace engine::economyai */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/movement/WalkRegistry.hpp - WalkRegistry */
-#ifndef S4R_GAME_MOVEMENT_WALKREGISTRY_HPP
-#define S4R_GAME_MOVEMENT_WALKREGISTRY_HPP
+#pragma once
 
 #include "game/map/MapPosition.hpp"
 #include "game/simulation/ObjectProperties.hpp"
@@ -17,5 +16,3 @@ struct WalkRegistry {
 };
 
 } /* namespace game::movement */
-
-#endif

@@ -7,8 +7,7 @@
    and the slots that return or do nothing (10, 11, 17, 23, 28).
    Also rebuilt: slots 3 (0x436690), 5 (0x436B90), 6 (0x436370) and 22 (0x437120). Also rebuilt: slot 19 (0x436520; EH frame not reproduced, x87 as inline asm). The stream constructor (ConstructForLoad) is rebuilt; still original: the factory's
    inline constructor. */
-#ifndef S4R_CPRODUCTIONBUILDINGROLE_HPP
-#define S4R_CPRODUCTIONBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -214,5 +213,3 @@ uint8_t CC_THISCALL S4R_CProductionBuildingRole_SumListASlot10BelowEight(game::r
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_AllListBSlot10Hold(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436B40 (ret 4; obj unused) */
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_PickListEntry(game::roles::buildings::CProductionBuildingRole *self); /* 0x436860 (ret 0) */
 game::roles::buildings::CProductionBuildingRole *CC_THISCALL S4R_CProductionBuildingRole_ConstructForLoad(game::roles::buildings::CProductionBuildingRole *self, void *stream); /* 0x435F90 (ret 4) */
-
-#endif

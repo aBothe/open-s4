@@ -11,8 +11,7 @@
    (0x4E1250), and the file routine they call, FileRoutine (0x4E0F60: a file read whose Adler-32 is the flag accumulator).
    The installation check (CheckInstallation, 0x4E1920) is rebuilt, with its callee the Gfx\34 check (CheckGfx34, 0x4E19A0),
    and the table checks it calls are the free functions of game/InstallationCheck.hpp (rebuilt). Namespace game::info. */
-#ifndef S4R_CINSTALLATIONINFO_HPP
-#define S4R_CINSTALLATIONINFO_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -91,5 +90,3 @@ uint32_t CC_CDECL S4R_CInstallationInfo_FileRoutine(const char *name, uint32_t f
 
 bool CC_THISCALL S4R_CInstallationInfo_CheckInstallation(game::info::CInstallationInfo *self, int flags); /* 0x4E1920 (slot 3, ret 4) */
 void CC_THISCALL S4R_CInstallationInfo_CheckGfx34(game::info::CInstallationInfo *self);                 /* 0x4E19A0 (ret 0) */
-
-#endif

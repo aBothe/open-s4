@@ -4,8 +4,7 @@
  *   0x4084F0: the object's slot 1 is called twice on a CMemStream: first without a buffer (it counts), then with an owned
  *   buffer (it stores). The buffer's base and size are written out, base first.
  *   0x408D40: a quoted string read through io::stream::ReadQuotedString into a temporary, then copied into the result. */
-#ifndef S4R_IO_STREAM_STREAMBLOCKREADERS_SWEEP12_HPP
-#define S4R_IO_STREAM_STREAMBLOCKREADERS_SWEEP12_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -31,5 +30,3 @@ msvc6::MsvcString *CC_CDECL S4R_ReadQuotedStringValue(msvc6::MsvcString *result,
 
 }
 }
-
-#endif

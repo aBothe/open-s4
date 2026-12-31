@@ -5,8 +5,7 @@
  * original's operator new; its value is not used. Only the layout is shared with the original: the rebuilt code
  * builds and walks the list in the same way.
  */
-#ifndef S4R_MSVC6_LIST_H
-#define S4R_MSVC6_LIST_H
+#pragma once
 
 #include "msvc6.h"
 #include "util/GameHeap.hpp"
@@ -114,5 +113,3 @@ static_assert(offsetof(List<uint32_t>, size) == 0x08, "List::size");
 static_assert(offsetof(ListNode<uint32_t>, value) == 0x08, "ListNode::value");
 
 }
-
-#endif

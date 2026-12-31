@@ -8,8 +8,7 @@
  * The class has no fields: the object is the vptr only (size 4). The object is kept in DLL storage (Instance()) and is
  * constructed by the start-up code (ConstructInstance); the game's pointer 0x653FA8 is read through Instance().
  */
-#ifndef S4R_CCLIPBOARD_HPP
-#define S4R_CCLIPBOARD_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -49,5 +48,3 @@ int32_t CC_THISCALL S4R_CClipboard_GetText(CClipboard *self, msvc6::MsvcString *
 void CC_CDECL S4R_CClipboard_ConstructInstance(); /* 0x4E2590 */
 
 static_assert(sizeof(CClipboard) == 4, "CClipboard is the vptr only");
-
-#endif

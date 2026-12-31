@@ -3,8 +3,7 @@
  * stored int at +0x10 and an EcoNodeList at +0x14. The class name and the names of the two owned parts are guesses from the
  * constructor (0x19802560) and the destructor (0x198024F0).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOKEYEDLISTNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOKEYEDLISTNODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -36,5 +35,3 @@ static_assert(offsetof(EcoKeyedListNode, list) == 0x14, "EcoKeyedListNode::list"
 static_assert(sizeof(EcoKeyedListNode) == 0x18, "EcoKeyedListNode size");
 
 } /* namespace engine::economyai */
-
-#endif

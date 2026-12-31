@@ -5,8 +5,7 @@
    Still the original code: the flee search (slot 6, 0x449DD0: map scan with the RNG, the settler's flee target) and the
    stream loader constructor (0x449CA0, not a vtable slot).
    The object's own fields: none found yet (the allocation size is not known; the class adds no fields in the rebuilt code). */
-#ifndef S4R_CFLEEROLE_HPP
-#define S4R_CFLEEROLE_HPP
+#pragma once
 
 #include "game/RingStepTable.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -179,5 +178,3 @@ void CC_THISCALL S4R_CFleeRole_Dump(game::roles::settlers::CFleeRole *self, void
 game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_ConstructForLoad(game::roles::settlers::CFleeRole *self, void *stream); /* 0x449CA0 (ret 4; returns this) */
 void CC_THISCALL S4R_CFleeRole_FleeSearch(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler); /* 0x449DD0, ret 4 */
 bool CC_CDECL S4R_CFleeRole_FindCellNearSector(int player, int32_t *x, int32_t *y); /* 0x51E100, cdecl, ret 0 */
-
-#endif

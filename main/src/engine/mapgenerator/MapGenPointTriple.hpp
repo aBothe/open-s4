@@ -2,8 +2,7 @@
  * MapGenPointTriple.hpp - three (x, y) int pairs at +0, +8 and +0x10 (MapGenerator.dll). The DLL's functions only copy
  * the pairs in and out, so the names First/Second/Third are guesses. The owning generator is not identified yet.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENPOINTTRIPLE_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENPOINTTRIPLE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -45,5 +44,3 @@ static_assert(sizeof(MapGenPointTriple) == 0x18, "MapGenPointTriple size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

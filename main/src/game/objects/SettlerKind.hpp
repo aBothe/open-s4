@@ -1,6 +1,5 @@
 /* game/objects/SettlerKind.hpp - SettlerKind: ObjectBase::type of a settler. Numbers and names of the {id, name} table at 0x5C8390. */
-#ifndef S4R_GAME_OBJECTS_SETTLERKIND_HPP
-#define S4R_GAME_OBJECTS_SETTLERKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -78,5 +77,3 @@ enum class SettlerKind : uint16_t {
 };
 
 }
-
-#endif

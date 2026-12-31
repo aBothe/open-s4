@@ -1,8 +1,7 @@
 /* game/info/CBuildingInfoEx.hpp - the info record CBuildingInfoEx (RTTI), a fixed-address object of S4_Main.exe at 0x00794648.
    Vtable 0x005d7390 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a8d40), constructor 0x004a8d20.
    Building info record (extended). Its address is the data word of five events built in 0x41EAE4, 0x42FC0E, 0x431056, 0x437A46 and 0x439247 (CEvn_Event vtable 0x5C10A8 in the last two). */
-#ifndef S4R_CBUILDINGINFOEX_HPP
-#define S4R_CBUILDINGINFOEX_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -59,6 +58,3 @@ static_assert(offsetof(CBuildingInfoEx, inhabitant) == 0x11, "CBuildingInfoEx::i
 static_assert(offsetof(CBuildingInfoEx, freeCount) == 0x13, "CBuildingInfoEx::freeCount");
 
 } /* namespace game::info */
-
-
-#endif

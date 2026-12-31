@@ -6,8 +6,7 @@
  * offsets (the layout is not declared yet, see GfxManager.hpp), and the tables are pointers to arrays with a 0x14-byte header.
  * Rewrite boundary: the helpers 0x4032F0, 0x4033A0, 0x4033C0, 0x4033E0 and 0x403420 stay in S4Editor.exe (0x403420 is not
  * ported). */
-#ifndef S4E_STARTUP_STARTUPGFXFILETABLES_HPP
-#define S4E_STARTUP_STARTUPGFXFILETABLES_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -54,5 +53,3 @@ bool CC_THISCALL S4R_GfxManager_PutAccessoryIcons(void *self);
 
 } // namespace startup
 } // namespace editor
-
-#endif

@@ -5,8 +5,7 @@
  *    checked (1) or not (0) in its byte. The ids 0x51B to 0x51F do nothing.
  *  - WM_NOTIFY (0x4E) with NMHDR code -202 copies the settings record 0x4A4750 to 0x4906F8 and sets 0x4A87A4 to 1.
  * The code at 0x42B5D0 to 0x42B6xx and 0x42B74C is part of this procedure (its jump-table targets), so it is ported with it. */
-#ifndef S4E_EDITING_EDITINGCHECKBOXDIALOG_HPP
-#define S4E_EDITING_EDITINGCHECKBOXDIALOG_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -20,5 +19,3 @@ int32_t CC_STDCALL S4R_CheckboxDialogProc(void *dialog, uint32_t message, uint32
 
 } // namespace editing
 } // namespace editor
-
-#endif

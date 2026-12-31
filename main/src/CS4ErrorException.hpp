@@ -3,8 +3,7 @@
  * The exception the game throws on a fatal error (RTTI name .?AVCS4ErrorException@@), derived from CBBException of
  * BB_Support.dll: the vptr and the error code.
  */
-#ifndef S4R_CS4ERROREXCEPTION_HPP
-#define S4R_CS4ERROREXCEPTION_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -31,5 +30,3 @@ static_assert(offsetof(CS4ErrorException, errorCode) == 4, "CS4ErrorException::e
 void *CC_THISCALL S4R_CS4ErrorException_DeletingDestructor(CS4ErrorException *self, uint8_t flags); /* 0x4E3B60 */
 void *CC_THISCALL S4R_CS4ErrorException_ConstructFrom(CS4ErrorException *self, const uint32_t *source); /* 0x4E3B30 (ret 4) */
 bool CC_THISCALL S4R_CS4ErrorException_CopyTextTo(CS4ErrorException *self, char *buf, uint32_t size); /* 0x4E3B90 (slot 1, ret 8) */
-
-#endif

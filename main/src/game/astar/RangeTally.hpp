@@ -1,8 +1,7 @@
 /* game/astar/RangeTally.hpp - RangeTally (the name is a guess): the tally of the objects around a position within a radius, by owner
    relation to a player (own, not allied, and the sum of their weights). Namespace game::astar. The class holds no state: the
    function is a static member because the original is a plain cdecl routine with no object. */
-#ifndef S4R_RANGETALLY_HPP
-#define S4R_RANGETALLY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -28,5 +27,3 @@ public:
 
 void CC_CDECL S4R_RangeTally_Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int32_t player); /* 0x51D530 (ret 0) */
 void CC_CDECL S4R_RangeTally_CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius, int32_t player); /* 0x51D740 (ret 0) */
-
-#endif

@@ -6,8 +6,7 @@
    Rebuilt here: the scalar deleting destructor (slot 2, 0x425A10) and its body (0x425A30), slot 0 (type id), slot 10,
    11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10), and 5 (0x42E120, the building image), and 6 (0x42DD70, the frame count), and 3 (0x42DE70, the state machine), and its helper 0x42E330 (SendTargetToPlant). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: the shared slots of the
    interface (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31). */
-#ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
-#define S4R_CDARKMUSHROOMFARMROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/CPlayerManager.hpp"
@@ -182,5 +181,3 @@ uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_FlagGate(game::roles::buildings::C
 uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_SearchTargetCell(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42E1A0 */
 uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_SendTargetToPlant(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42E330 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_CounterEventSlot30(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42E670 */
-
-#endif

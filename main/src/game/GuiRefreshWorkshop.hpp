@@ -1,7 +1,6 @@
 /* game/GuiRefreshWorkshop.hpp - GUI refresh of the workshop panel (dialog 0x18; see GuiRefreshWorkshop.cpp). Free function, as
    GuiRefreshBuildings.hpp. Reached from the panel dispatcher table of CGuiEventHandler_Panels.cpp (type 9, kTypeRefresh). */
-#ifndef S4R_GUIREFRESHWORKSHOP_HPP
-#define S4R_GUIREFRESHWORKSHOP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ namespace GuiRefreshWorkshop {
 inline uint8_t &RefreshBusyFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshWorkshop */
-
-#endif

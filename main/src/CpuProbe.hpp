@@ -5,8 +5,7 @@
  * measurement. The class is new (a guess by job: the original has no class for these free helpers; SystemInfo.cpp keeps the
  * rest of the start-up). The class has no fields: the results go to the globals the original writes (see CpuProbe.cpp).
  */
-#ifndef S4R_CPUPROBE_HPP
-#define S4R_CPUPROBE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -89,5 +88,3 @@ uint32_t CC_CDECL S4R_CpuProbe_CpuType();                    /* 0x4E34C0 */
 uint32_t *CC_CDECL S4R_CpuProbe_SpeedLoop(uint32_t *out, uint32_t period); /* 0x4E31B0 */
 uint32_t *CC_CDECL S4R_CpuProbe_TscSpeed(uint32_t *out);      /* 0x4E3290 */
 uint32_t *CC_CDECL S4R_CpuProbe_CmosSpeed(uint32_t *out);     /* 0x4E3590 */
-
-#endif

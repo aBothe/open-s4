@@ -1,6 +1,5 @@
 /* EditorDialogProcs.hpp - dialog procedures of S4Editor.exe (DLGPROC: stdcall, four arguments, ret 0x10, result in eax). */
-#ifndef S4E_DIALOGS_EDITORDIALOGPROCS_HPP
-#define S4E_DIALOGS_EDITORDIALOGPROCS_HPP
+#pragma once
 
 #include <windows.h>
 
@@ -22,5 +21,3 @@ INT_PTR WINAPI SettingsDialogProc(HWND dialog, UINT message, WPARAM wParam, LPAR
 
 } // namespace dialogs
 } // namespace editor
-
-#endif

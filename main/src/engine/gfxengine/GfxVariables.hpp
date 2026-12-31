@@ -2,8 +2,7 @@
  * GfxVariables.hpp - the variables of GfxEngine.dll that the rebuild owns now. Each block keeps the layout of the
  * original: several names index the same memory. The comments give the original address of the block.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXVARIABLES_HPP
-#define S4R_ENGINE_GFXENGINE_GFXVARIABLES_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -57,5 +56,3 @@ extern uint32_t S4R_vertexTemplates[0x240];   /* 0x18CA08C8: the texture templat
 extern uint32_t S4R_landscapeState[0xE];   /* 0x18CA11C8: the landscape draw variables */
 
 } /* extern "C" */
-
-#endif

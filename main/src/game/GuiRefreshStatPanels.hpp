@@ -1,7 +1,6 @@
 /* game/GuiRefreshStatPanels.hpp - GUI refresh functions of the building statistic panels of the storage (dialog 0x17) and of the barracks
    (dialog 0x16); see GuiRefreshStatPanels.cpp. Free functions, as GuiRefreshBuildings.hpp. Both are cdecl without arguments. */
-#ifndef S4R_GUIREFRESHSTATPANELS_HPP
-#define S4R_GUIREFRESHSTATPANELS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -40,5 +39,3 @@ namespace GuiRefreshStatPanels {
 inline uint8_t &StoragePendingFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshStatPanels */
-
-#endif

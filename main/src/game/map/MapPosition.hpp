@@ -8,8 +8,7 @@
    block. There are no flags in the dword. The int value is (y << 16) + x, which is how the writers pack it (CSettler, CPile,
    CBuilding, the spiral of CWalking). The conversions to and from int are implicit for now, so existing code that still reads the
    position as an int compiles unchanged. */
-#ifndef S4R_GAME_MAPPOSITION_HPP
-#define S4R_GAME_MAPPOSITION_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -93,5 +92,3 @@ inline TextWriter &operator<<(TextWriter &s, game::map::MapPosition v)
 }
 
 }
-
-#endif

@@ -4,8 +4,7 @@
    slots 0 and 18 (TypeId, Kind), 1 (Dump), 3 (CleanWalk), 5 (CreateWalk), 7 (StateSwitch), 8 (CounterStep),
    9 (ReleaseStep), 10 (LogicStep), 11 (Reset), 14 (EventSwitch), 15 (Slot15), 16 (Release) and 19 (IsFree), and the
    helper 0x45B090 (ReleaseCellFlag), the helper 0x45B060 (ReserveCell) and slot 33 (SpiralStep). */
-#ifndef S4R_CSLAVEROLE_HPP
-#define S4R_CSLAVEROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -231,5 +230,3 @@ void CC_THISCALL S4R_CSlaveRole_ReleaseCellFlag(game::roles::settlers::CSlaveRol
 bool CC_THISCALL S4R_CSlaveRole_SpiralStep(game::roles::settlers::CSlaveRole *self, void *center);
 void CC_THISCALL S4R_CSlaveRole_ReserveCell(game::roles::settlers::CSlaveRole *self, int x, int y);
 void CC_CDECL S4R_CSlaveRole_ClearReleaseList(void); /* 0x45A210 (no arguments; ret 0): ReleaseList().Clear() */
-
-#endif

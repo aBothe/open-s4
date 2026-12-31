@@ -1,6 +1,5 @@
 /* game/FogLevel.hpp - FogLevel */
-#ifndef S4R_GAME_FOGLEVEL_HPP
-#define S4R_GAME_FOGLEVEL_HPP
+#pragma once
 
 
 namespace game::map {
@@ -15,5 +14,3 @@ enum FogLevel {
 };
 
 } /* namespace game::map */
-
-#endif

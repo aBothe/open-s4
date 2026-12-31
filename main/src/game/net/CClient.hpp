@@ -1,6 +1,5 @@
 /* game/net/CClient.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CCLIENT_HPP
-#define S4R_CCLIENT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -42,5 +41,3 @@ game::net::CClient *CC_THISCALL S4R_CClient_ScalarDeleting(game::net::CClient *s
 game::net::CClient *CC_THISCALL S4R_CClient_CopyConstruct(game::net::CClient *self, const game::net::CClient *src); /* 0x572CE0 */
 game::net::CClient *CC_THISCALL S4R_CClient_Construct(game::net::CClient *self, unsigned addr, unsigned arg2); /* 0x572D20 */
 game::net::CClient *CC_THISCALL S4R_CClient_ConstructEmpty(game::net::CClient *self); /* 0x572C90 */
-
-#endif

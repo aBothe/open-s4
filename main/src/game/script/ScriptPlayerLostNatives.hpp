@@ -1,7 +1,6 @@
 /* game/script/ScriptPlayerLostNatives.hpp - three Lua C functions about the lost state of a player (ScriptPlayerLostNatives.cpp):
    cdecl, plain ret, one integer argument each. Namespace game::script. */
-#ifndef S4R_GAME_SCRIPT_SCRIPTPLAYERLOSTNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTPLAYERLOSTNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ void CC_CDECL S4R_LuaEnemyPlayersLost(void);
 void CC_CDECL S4R_LuaDefaultPlayerLostCheck(void);
 
 }
-
-#endif

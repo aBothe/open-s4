@@ -8,8 +8,7 @@
  *
  * Names are guesses from the layout; the addresses are in the comments.
  */
-#ifndef S4R_PACKEDDECODER_HPP
-#define S4R_PACKEDDECODER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -45,5 +44,3 @@ int CC_CDECL S4R_PackedDecoder_Core(io::PackedDecoder *self, uint8_t *dst, int *
 
 io::PackedDecoder *CC_CDECL S4R_PackedDecoder_New();                                  /* 0x589230 */
 void CC_CDECL S4R_PackedDecoder_Delete(io::PackedDecoder *self);                      /* 0x589270 */
-
-#endif

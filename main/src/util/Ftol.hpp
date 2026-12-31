@@ -1,6 +1,5 @@
 /* util/Ftol.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_FTOL_HPP
-#define S4R_FTOL_HPP
+#pragma once
 
 #include "crt/Msvcrt.hpp"
 
@@ -21,5 +20,3 @@ namespace util {
 inline int32_t TruncateToInt(double value) { return static_cast<int32_t>(static_cast<int64_t>(value)); }
 
 } /* namespace util */
-
-#endif

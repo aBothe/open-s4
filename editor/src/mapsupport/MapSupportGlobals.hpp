@@ -1,7 +1,6 @@
 /* MapSupportGlobals.hpp - the editor's globals that the map support functions read (0x48DB24, 0x4571A0). They stay in
  * S4Editor.exe's memory while original code uses them too (Original.hpp). */
-#ifndef S4E_MAPSUPPORT_MAPSUPPORTGLOBALS_HPP
-#define S4E_MAPSUPPORT_MAPSUPPORTGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -18,5 +17,3 @@ inline int32_t &MapWidth() { return OriginalGlobal<int32_t>(0x4571A0); }
 
 } // namespace mapsupport
 } // namespace editor
-
-#endif

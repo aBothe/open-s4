@@ -2,8 +2,7 @@
    records mean). Each index has a record of fifteen pairs (120 bytes), the list ends at the first pair with key 0. The lookup
    is used by the cell code of the pile role (0x41B6F0) and by other cell functions of the original; their meaning is not known
    yet, so the name stays a description of the table. */
-#ifndef S4R_CELLRECORDMAP_HPP
-#define S4R_CELLRECORDMAP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -20,5 +19,3 @@ public:
 
 /* the hook entry (stdcall, ret 8) */
 uint32_t CC_STDCALL S4R_CellRecordMap_Find(uint32_t key, uint32_t index);
-
-#endif

@@ -3,8 +3,7 @@
  * and 0x3D bytes (constructor 0x1A802F60, nine arguments). The ninth argument's role in the base is the grid; the fifth
  * argument is stored as a flag byte at +0x3C. The midpoint and the float are computed like MapGenDiamondD, with 20.0f.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDF_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDF_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -46,5 +45,3 @@ static_assert(sizeof(MapGenDiamondF) == 0x40, "MapGenDiamondF size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

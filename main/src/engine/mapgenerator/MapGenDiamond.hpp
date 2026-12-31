@@ -8,8 +8,7 @@
  * Virtual slots of 0x1A808078: 0 = Flood (0x1A801A40), 1 = MarkCell (0x1A801C60), 2 = pure call (no implementation).
  * The derived classes replace the slots; DrawEdges dispatches through the object's own vtable.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENDIAMOND_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENDIAMOND_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -70,5 +69,3 @@ static_assert(sizeof(MapGenDiamond) == 0x2C, "MapGenDiamond size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

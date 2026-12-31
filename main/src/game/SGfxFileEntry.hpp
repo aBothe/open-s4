@@ -1,6 +1,5 @@
 /* game/SGfxFileEntry.hpp - SGfxFileEntry */
-#ifndef S4R_GAME_SGFXFILEENTRY_HPP
-#define S4R_GAME_SGFXFILEENTRY_HPP
+#pragma once
 
 
 struct SGfxFileEntry {      /* the table at 0x5DBA40: ends with a negative number */
@@ -8,5 +7,3 @@ struct SGfxFileEntry {      /* the table at 0x5DBA40: ends with a negative numbe
     int pad;
     int flags;
 };
-
-#endif

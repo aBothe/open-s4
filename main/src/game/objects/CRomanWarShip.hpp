@@ -3,8 +3,7 @@
    the kind getter (slot 0), the save writer (slot 1) and the scalar deleting destructor (slot 2). Not rebuilt: the constructor
    0x46D890, which reads the record from a stream (exception frame).
    Namespace game::simulation. */
-#ifndef S4R_CROMANWARSHIP_HPP
-#define S4R_CROMANWARSHIP_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -53,5 +52,3 @@ void *CC_THISCALL S4R_CRomanWarShip_DeletingDestructor(game::simulation::CRomanW
 
 game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_Construct(game::simulation::CRomanWarShip *self, int32_t x, uint32_t y, uint32_t player, uint32_t id,
                                  uint32_t type, uint32_t heading, uint32_t finished); /* 0x0046D800 (thiscall, ret 0x1C) */
-
-#endif

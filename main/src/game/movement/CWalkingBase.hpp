@@ -1,6 +1,5 @@
 /* game/movement/CWalkingBase.hpp - CWalkingBase (RTTI, vtable 0x5F937C): the walker methods shared by the four kinds, see CWalking.hpp */
-#ifndef S4R_CWALKINGBASE_HPP
-#define S4R_CWALKINGBASE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/movement/CWalking.hpp"
@@ -95,5 +94,3 @@ CC_THISCALL int S4R_CWalkingBase_ArgLowNibble(game::movement::CWalking *self);
 CC_THISCALL int S4R_CWalkingBase_PendingNextPos(game::movement::CWalking *self);
 CC_THISCALL int S4R_CWalkingBase_Priority(game::movement::CWalking *self, int unused);
 CC_THISCALL int S4R_CWalkingBase_NextStep(game::movement::CWalking *self, int from, int to, int unused);
-
-#endif

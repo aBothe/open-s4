@@ -1,6 +1,5 @@
 /* game/info/SlotValuePair.hpp - SlotValuePair: the two bytes an info record keeps of one listed object (the info panel pairs). */
-#ifndef S4R_GAME_INFO_SLOTVALUEPAIR_HPP
-#define S4R_GAME_INFO_SLOTVALUEPAIR_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -13,5 +12,3 @@ struct SlotValuePair {
 static_assert(sizeof(SlotValuePair) == 2, "SlotValuePair is two bytes");
 
 } /* namespace game::info */
-
-#endif

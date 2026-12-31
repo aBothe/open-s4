@@ -1,7 +1,6 @@
 /* msvc6_runtime.hpp - the C runtime functions the game code uses, by name: the UCRT's, or crt/Msvcrt.hpp where MSVCRT.DLL
  * behaved differently. The address in a comment is the exe's thunk for it. Included from msvc6.h. */
-#ifndef S4R_MSVC6_RUNTIME_HPP
-#define S4R_MSVC6_RUNTIME_HPP
+#pragma once
 
 #include <stdlib.h>
 
@@ -52,5 +51,3 @@ inline void CxxThrowException(void *object, const void *throwInfo)
 }
 
 } /* namespace msvc6 */
-
-#endif

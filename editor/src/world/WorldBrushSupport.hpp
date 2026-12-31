@@ -1,8 +1,7 @@
 /* WorldBrushSupport.hpp - globals and small helpers shared by the landscape tools of src\world (the brush 0x4182F0, the
  * landscape smoothing 0x41E2E0, the height smoothing 0x41F200 / 0x420070 and the hills 0x41FD30). The helpers hold code
  * that the originals repeat inline; they are not functions of the original. Names of globals are guesses from their use. */
-#ifndef S4E_WORLD_WORLDBRUSHSUPPORT_HPP
-#define S4E_WORLD_WORLDBRUSHSUPPORT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -74,5 +73,3 @@ inline void ClearSmoothingMarks() {
 
 } // namespace world
 } // namespace editor
-
-#endif

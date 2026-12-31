@@ -1,8 +1,7 @@
 /*
  * DelayedDraw.hpp - an object held back for a few cells (stack array at ebp-0x4498, indexed by the column map's byte).
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_DELAYEDDRAW_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_DELAYEDDRAW_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -18,5 +17,3 @@ struct DelayedDraw {
 static_assert(sizeof(DelayedDraw) == 16, "DelayedDraw size");
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

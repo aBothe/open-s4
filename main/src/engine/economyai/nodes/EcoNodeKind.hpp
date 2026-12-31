@@ -2,8 +2,7 @@
  * EcoNodeKind.hpp - the kind numbers of EcoNode that the ported functions of EconomyAI.dll test (image base 0x19800000).
  * The names are guesses: nothing in the DLL names them, they are only the numbers the listing compares.
  */
-#ifndef S4R_ECONOMYAI_ECONODEKIND_HPP
-#define S4R_ECONOMYAI_ECONODEKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ enum EcoNodeKind : int32_t {
 };
 
 } /* namespace engine::economyai */
-
-#endif

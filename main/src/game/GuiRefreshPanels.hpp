@@ -1,7 +1,6 @@
 /* game/GuiRefreshPanels.hpp - GUI refresh function of dialog 0x2E (GuiEngine2 enable, select and value texts). A free function: the
    original code belongs to no class that is known. The owner of the records at 0x794830 is not known, see GuiRefreshPanels.cpp. */
-#ifndef S4R_GUIREFRESHPANELS_HPP
-#define S4R_GUIREFRESHPANELS_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include "game/info/CWeaponSideBarInfo.hpp"
@@ -26,5 +25,3 @@ namespace GuiRefreshPanels {
 inline uint8_t &Dialog2EFlag() { return ::game::info::CWeaponSideBarInfo::Instance().flag08; }
 
 } /* namespace GuiRefreshPanels */
-
-#endif

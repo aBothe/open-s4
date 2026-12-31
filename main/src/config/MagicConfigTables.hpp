@@ -2,8 +2,7 @@
  * 0x5D79C8 in the exe's data). The exe's own tables point at the exe's globals, which the rebuild does not fill, so the
  * tables are built here. Each table has one entry per race, and the tables of a group lie one after the other, as in the
  * original: an index past 4 reads the next table. The class name is a guess from the section. */
-#ifndef S4R_MAGICCONFIGTABLES_HPP
-#define S4R_MAGICCONFIGTABLES_HPP
+#pragma once
 
 #include <stdint.h>
 #include "config/TStaticConfigIntArray.hpp"
@@ -30,5 +29,3 @@ public:
 };
 
 } /* namespace config */
-
-#endif

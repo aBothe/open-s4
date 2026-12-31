@@ -1,7 +1,6 @@
 /* engine/ISoundEngine.hpp - the sound engine the game holds: music streams in playlists, samples from memory and speech
  * files. The original was a class of SoundEngine.dll (Miles based); the work is done by engine::audio::MiniaudioSoundEngine. */
-#ifndef S4R_ISOUNDENGINE_HPP
-#define S4R_ISOUNDENGINE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
@@ -51,5 +50,3 @@ public:
 }
 
 void *CC_THISCALL S4R_ISoundEngine_DeletingDestructor(engine::ISoundEngine *self, uint8_t flags); /* 0x4EC8E0 */
-
-#endif

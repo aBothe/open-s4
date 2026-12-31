@@ -1,6 +1,5 @@
 /* game/FogMask.hpp - FogMask */
-#ifndef S4R_GAME_FOGMASK_HPP
-#define S4R_GAME_FOGMASK_HPP
+#pragma once
 
 
 namespace game::map {
@@ -13,5 +12,3 @@ enum FogMask {
 };
 
 } /* namespace game::map */
-
-#endif

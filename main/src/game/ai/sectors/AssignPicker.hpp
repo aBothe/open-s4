@@ -2,8 +2,7 @@
    0x3350-byte object on the original's frame: a position, a count per row, 80 rows of 40 entries, and the current row and counter
    of Pick. The rows are the distances of the members (AddList) from the position, by 8 (below 0x138) or the last row 0x26.
    The name is a guess from its use. Namespace game::ai::sectors. */
-#ifndef S4R_ASSIGNPICKER_HPP
-#define S4R_ASSIGNPICKER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -58,5 +57,3 @@ void CC_THISCALL S4R_AssignPicker_AddList(game::ai::sectors::AssignPicker *self,
 int32_t CC_THISCALL S4R_AssignPicker_Pick(game::ai::sectors::AssignPicker *self); /* 0x50B8F0 (ret 0) */
 void CC_THISCALL S4R_AssignPicker_Push(game::ai::sectors::AssignPicker *self, uint32_t pos, uint32_t id); /* 0x50B7F0 (ret 8) */
 void CC_THISCALL S4R_AssignPicker_AddKindMembers(game::ai::sectors::AssignPicker *self, const game::ai::taskforce::CAITaskForce *list, uint32_t kindMask); /* 0x50B890 (ret 8) */
-
-#endif

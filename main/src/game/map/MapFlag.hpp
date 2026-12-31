@@ -1,6 +1,5 @@
 /* game/map/MapFlag.hpp - MapFlag */
-#ifndef S4R_GAME_MAPFLAG_HPP
-#define S4R_GAME_MAPFLAG_HPP
+#pragma once
 
 
 namespace game::map {
@@ -22,5 +21,3 @@ enum MapFlag : unsigned {
 };
 
 } /* namespace game::map */
-
-#endif

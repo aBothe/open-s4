@@ -1,6 +1,5 @@
 /* game/simulation/CLogic.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CLOGIC_HPP
-#define S4R_CLOGIC_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "config/CConfigManager.hpp"
@@ -92,5 +91,3 @@ void CC_THISCALL S4R_CLogic_DtorBody(game::simulation::CLogic *self); /* 0x4B273
 game::simulation::CLogic *CC_THISCALL S4R_CLogic_Construct(game::simulation::CLogic *self); /* 0x4B2680 (ret 0; returns this) */
 game::simulation::CLogic *CC_THISCALL S4R_CLogic_ScalarDtor(game::simulation::CLogic *self, uint8_t flags); /* 0x4B2710 (ret 4) */
 uint32_t CC_CDECL S4R_CLogic_ModifierKeys(void); /* 0x4C73F0 (cdecl, no argument, ret 0) */
-
-#endif

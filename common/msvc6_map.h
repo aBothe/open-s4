@@ -16,8 +16,7 @@
  *
  * Maps whose element type is not known yet use TreeNode<Opaque<N>>: the element is N bytes of unknown content.
  */
-#ifndef S4R_MSVC6_MAP_H
-#define S4R_MSVC6_MAP_H
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6/ContainerLock.hpp"
@@ -136,4 +135,3 @@ template <class V> void TreeDecrementNode(TreeNode<V> **it, const TreeNode<V> *n
 }
 
 }
-#endif

@@ -2,8 +2,7 @@
  * ObjectDrawSlot2.hpp - the software object draw at GfxEngine.dll 0x18C1EF70 (slot 2 of the ObjectProcs table).
  * See ObjectDrawSlot2.cpp for the five record draws it makes and their order.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT2_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT2_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -63,5 +62,3 @@ static_assert(offsetof(ObjectDrawSlot2::DrawObject, shade) == 0x5C, "shade");
 static_assert(offsetof(ObjectDrawSlot2::DrawObject, paletteIndex) == 0x2CB, "paletteIndex");
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

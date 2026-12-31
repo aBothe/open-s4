@@ -2,8 +2,7 @@
    Its first member is the deco objects' block pool (trees, stones, plants, mushrooms, hives and shadow herbs are blocks of it),
    a flag byte at +0x1C that the savegame writes first, and the cell functions the gardener, the mushroom farmer and the
    landscape tick call. The object is not constructed by the rebuild (fixed address), so sizeof is only a lower bound. */
-#ifndef S4R_CDECOOBJECTS_HPP
-#define S4R_CDECOOBJECTS_HPP
+#pragma once
 
 #include "s4.h"
 #include "msvc6.h"
@@ -214,5 +213,3 @@ int CC_THISCALL S4R_CDecoObjects_CreateObjectByteFlag(game::simulation::CDecoObj
 /* 0x410E90 (cdecl, one argument: the size; ret 0): a third copy of 0x40DCD0 (the same AllocBlock on the deco pool 0x682A38) */
 void *CC_CDECL S4R_CDecoObjects_AllocBlock_410E90(int size);
 int CC_THISCALL S4R_CDecoObjects_CreateObject(game::simulation::CDecoObjects *self, int x, int y, int kind, int variant, int pooled, int id, void *stream); /* 0x40EFD0 (ret 0x1C) */
-
-#endif

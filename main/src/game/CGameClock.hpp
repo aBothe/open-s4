@@ -3,8 +3,7 @@
    (CStateGame::Current); both names refer to the one global, and only the +0x20 field is used here.
    The global instance is CGameClock::Instance(), a reference to the object the global pointer holds. The object is not
    constructed by the rebuild (it is made by the game), so sizeof is only a lower bound. */
-#ifndef S4R_CGAMECLOCK_HPP
-#define S4R_CGAMECLOCK_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -52,5 +51,3 @@ static_assert(offsetof(CGameClock, randomSeed) == 0x4C, "CGameClock::randomSeed 
 static_assert(offsetof(CGameClock, randomCount) == 0x50, "CGameClock::randomCount is at +0x50");
 
 } /* namespace game */
-
-#endif

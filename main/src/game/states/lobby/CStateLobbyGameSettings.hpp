@@ -1,6 +1,5 @@
 /* game/states/lobby/CStateLobbyGameSettings.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATELOBBYGAMESETTINGS_HPP
-#define S4R_CSTATELOBBYGAMESETTINGS_HPP
+#pragma once
 
 #include "game/CLineList.hpp"
 #include "game/LobbyScreenState.hpp"
@@ -254,5 +253,3 @@ void CC_THISCALL S4R_CStateLobbyGameSettings_AddNamedLine(::game::states::lobby:
 void CC_CDECL S4R_CStateLobbyGameSettings_ShowNamedLine(const wchar_t *name, const wchar_t *text); /* 0x57d350 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_OpenDialog(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4cf330 (ret 0) */
 ::game::states::lobby::CStateLobbyGameSettings *CC_THISCALL S4R_CStateLobbyGameSettings_Construct(::game::states::lobby::CStateLobbyGameSettings *self, int flag); /* 0x4cd0a0 (ret 4; returns this) */
-
-#endif

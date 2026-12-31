@@ -3,8 +3,7 @@
  * itself (surfaces in memory, the picture presented with OpenGL: SoftDirectDraw7, SoftSurface, GlPresenter). The
  * system's ddraw.dll is not used. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_DIRECTDRAWBACKEND_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_DIRECTDRAWBACKEND_HPP
+#pragma once
 
 #include "msvc6.h"
 #include <stdint.h>
@@ -27,5 +26,3 @@ public:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

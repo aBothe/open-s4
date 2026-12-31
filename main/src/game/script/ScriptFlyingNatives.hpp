@@ -1,7 +1,6 @@
 /* game/script/ScriptFlyingNatives.hpp - Lua C functions of the script code about the flying entities (ScriptFlyingNatives.cpp):
    cdecl, plain ret; each reads its Lua arguments itself (holder select and LuaCheckArg before each read). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTFLYINGNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTFLYINGNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ void CC_CDECL S4R_LuaSpawnFlyingEntity(void);
 void CC_CDECL S4R_LuaSetFlyingTarget(void);
 
 }
-
-#endif

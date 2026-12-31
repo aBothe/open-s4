@@ -2,8 +2,7 @@
  * EcoOwnerNode.hpp - a list node of EconomyAI.dll that owns a node (+0x10) and a candidate entry (+0x14) (DLL table
  * 0x198160D8, derived from EcoListNode). The class name is a guess from the destructor, which deletes both owned objects.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOOWNERNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOOWNERNODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -35,5 +34,3 @@ static_assert(sizeof(EcoOwnerNode) == 0x18, "EcoOwnerNode size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

@@ -6,8 +6,7 @@
 
    The original has no capacity check: a ninth entry (count 8) writes over the count byte itself, and the entries past 8 are
    outside the 0x21 bytes. That is kept (see the comments of Add). */
-#ifndef S4R_CTASKENTRYLIST_HPP
-#define S4R_CTASKENTRYLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -85,5 +84,3 @@ CC_THISCALL game::tasks::CTaskEntryList *S4R_CTaskEntryList_Load(game::tasks::CT
 CC_THISCALL int32_t S4R_CTaskEntryList_Remove(game::tasks::CTaskEntryList *self, uint32_t objectId); /* 0x41BB10 (ret 4) */
 CC_THISCALL int32_t S4R_CTaskEntryList_FindIndex(game::tasks::CTaskEntryList *self, uint32_t objectId); /* 0x41BC10 (ret 4) */
 CC_THISCALL void S4R_CTaskEntryList_Save(game::tasks::CTaskEntryList *self, void *stream); /* 0x41BCF0 (ret 4) */
-
-#endif

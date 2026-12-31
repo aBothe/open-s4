@@ -2,8 +2,7 @@
  * GfxGuiSurfaceTable.hpp - the 14 GUI surface slots (the wrappers at GfxDevice +0x110 and their tables) and 0x18C08560,
  * which blits them.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXGUISURFACETABLE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXGUISURFACETABLE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxGuiScreenRects.hpp"
 #include "msvc6.h"
@@ -43,5 +42,3 @@ private:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

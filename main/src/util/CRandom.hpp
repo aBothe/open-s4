@@ -1,7 +1,6 @@
 /* util/CRandom.hpp - the game's random generator state: two dwords, the seed and the number of draws (no class name of its
    own in the original: a guess, named after its job; CGameType holds one at +0x2C). */
-#ifndef S4R_UTIL_CRANDOM_HPP
-#define S4R_UTIL_CRANDOM_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -30,5 +29,3 @@ static_assert(sizeof(CRandom) == 8, "seed and counter");
 
 /* the hook entry (thiscall, no arguments) */
 uint32_t CC_THISCALL S4R_CRandom_Next(util::CRandom *self);
-
-#endif

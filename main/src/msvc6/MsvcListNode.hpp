@@ -9,8 +9,7 @@
  * Guess: this is the list node constructor behind _Buynode in VC6's std::list, named after
  * its use. The original takes two stack arguments: the first becomes next, the second prev.
  */
-#ifndef S4R_MSVC6_MSVCLISTNODE_HPP
-#define S4R_MSVC6_MSVCLISTNODE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -30,5 +29,3 @@ static_assert(sizeof(MsvcListNode) == 0x08, "size of the linked fields");
 MsvcListNode *CC_STDCALL S4R_MsvcListNode_Construct(MsvcListNode *next, MsvcListNode *prev);
 
 } /* namespace msvc6 */
-
-#endif

@@ -1,8 +1,7 @@
 /*
  * MapProjection.hpp - the conversion between map cells and screen positions of GfxEngine.dll (image base 0x18C00000).
  */
-#ifndef S4R_ENGINE_GFXENGINE_MAPPROJECTION_HPP
-#define S4R_ENGINE_GFXENGINE_MAPPROJECTION_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -63,5 +62,3 @@ private:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

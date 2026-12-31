@@ -3,8 +3,7 @@
  * are guesses. The constructor takes five arguments and keeps the third one (+0x54) as a mode; its meaning is not known.
  * Review and the helpers that only it calls are in EcoModeTask_Choose.cpp, Execute and CheckSupply in EcoModeTask_Step.cpp.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOMODETASK_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOMODETASK_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -84,5 +83,3 @@ static_assert(offsetof(EcoModeTask, counterAt68) == 0x68, "EcoModeTask::counterA
 static_assert(sizeof(EcoModeTask) == 0x70, "EcoModeTask size");
 
 } /* namespace engine::economyai */
-
-#endif

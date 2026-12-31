@@ -2,8 +2,7 @@
  * editor's import address table at each call (the slot address is the original's), so the same DLL entry is called as before.
  * GfxEngine.dll exports are stdcall members: the engine object is the first stack argument. advapi32 is not in the DLL's link line,
  * so its functions are called through the editor's slots too. */
-#ifndef S4E_SETTINGS_EDITORSETTINGSIMPORTS_HPP
-#define S4E_SETTINGS_EDITORSETTINGSIMPORTS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -57,5 +56,3 @@ inline FreeFunction CrtFree() { return Original<FreeFunction>(0x44452E); }
 } // namespace imports
 } // namespace settings
 } // namespace editor
-
-#endif

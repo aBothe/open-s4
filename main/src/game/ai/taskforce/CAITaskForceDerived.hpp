@@ -4,8 +4,7 @@
    0x516DD0), slot 12 Pick (the candidate roll of each family, pure here), slot 13 Search (the family's search, pure here).
    The Priests classes are abstract (Pick and Search stay pure); the four variants are final.
    Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCEDERIVED_HPP
-#define S4R_CAITASKFORCEDERIVED_HPP
+#pragma once
 
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 
@@ -60,5 +59,3 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce
 int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags); /* 0x516F40 (stdcall, ret 8; slot 12) */
 int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags); /* 0x517380 (stdcall, ret 8; slot 12) */
 int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags); /* 0x517580 (stdcall, ret 8; slot 12) */
-
-#endif

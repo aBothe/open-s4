@@ -1,6 +1,5 @@
 /* game/astar/WeightRecord.hpp - the record that S4R_WeightPolynomials_Sum reads its weights from: its class is not known */
-#ifndef S4R_WEIGHTRECORD_HPP
-#define S4R_WEIGHTRECORD_HPP
+#pragma once
 
 #include "s4.h"
 
@@ -13,5 +12,3 @@ struct WeightRecord {
 static_assert(offsetof(WeightRecord, weights) == 0x10, "weights");
 
 }
-
-#endif

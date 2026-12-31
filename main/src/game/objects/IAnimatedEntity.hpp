@@ -1,8 +1,7 @@
 /* game/objects/IAnimatedEntity.hpp - the animated entity's interface part (RTTI IAnimatedEntity, vtable 0x5C2530; the base part of
    CBuilding and CPile, see EntityConstants.hpp). Only the scalar deleting destructor (slot 2) is rebuilt here.
    Namespace game::simulation. */
-#ifndef S4R_IANIMATEDENTITY_HPP
-#define S4R_IANIMATEDENTITY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_vector.h"
@@ -80,5 +79,3 @@ game::simulation::IAnimatedEntity *CC_THISCALL S4R_IAnimatedEntity_ScalarDeletin
 void CC_THISCALL S4R_IAnimatedEntity_DestructBody(game::simulation::IAnimatedEntity *self);
 /* the hook entry for 0x4709C0 (thiscall: the entity in ecx; the stream is the stack argument; ret 4) */
 void CC_THISCALL S4R_IAnimatedEntity_LoadBase(game::simulation::IAnimatedEntity *self, void *stream);
-
-#endif

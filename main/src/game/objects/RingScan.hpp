@@ -1,5 +1,4 @@
-#ifndef GAME_OBJECTS_RINGSCAN_HPP
-#define GAME_OBJECTS_RINGSCAN_HPP
+#pragma once
 
 #include "game/RingStepTable.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -56,5 +55,3 @@ uint8_t ScanRingForTarget(void *self, Mixin &mixin, uint32_t x, int32_t y)
 
 }
 }
-
-#endif

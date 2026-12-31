@@ -3,8 +3,7 @@
  *
  * Owner: these belong to editor::GfxManager (gfx area, GfxManager.hpp). They are free functions here because this area may
  * not change GfxManager.hpp; the gfx area should move them into the class. */
-#ifndef S4E_STARTUP_STARTUPGFXMANAGEROBJECT_HPP
-#define S4E_STARTUP_STARTUPGFXMANAGEROBJECT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -31,5 +30,3 @@ uintptr_t CC_THISCALL S4R_MsvcString_InitSubstring(void *self, const void *sourc
 
 } // namespace startup
 } // namespace editor
-
-#endif

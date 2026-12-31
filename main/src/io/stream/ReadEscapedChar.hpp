@@ -3,8 +3,7 @@
  * escape: "\\" stores a backslash, "\XY" with two hex digits stores the byte (X high nibble). The result is true for every
  * escape, also a broken one, which sets failbit and stores nothing. skipWhitespace false clears the skipws flag while the read
  * runs, so a space is read as a character. Implementation: io/stream/ReadEscapedChar.cpp. */
-#ifndef S4R_IO_STREAM_READESCAPEDCHAR_HPP
-#define S4R_IO_STREAM_READESCAPEDCHAR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -22,5 +21,3 @@ bool CC_CDECL S4R_ReadEscapedChar(io::stream::TextReader *stream, char *out, boo
 
 }
 }
-
-#endif

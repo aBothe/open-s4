@@ -2,8 +2,7 @@
  * 0x576678, an unidentified function, passes a stack object whose first dword is the text, with the key
  * "LocalPlayerSlot=" and default -1; the class is named after its job). Original functions: 0x575450 (Find) and 0x575490 (ParseInt). The object has one field, the text at +0.
  * Boundary: the CRT strstr and strtol (msvc6_crt.h). */
-#ifndef S4R_UTIL_CKEYVALUETEXT_HPP
-#define S4R_UTIL_CKEYVALUETEXT_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -29,5 +28,3 @@ static_assert(offsetof(CKeyValueText, text) == 0, "CKeyValueText::text is at +0x
 /* Hook thunks of the two functions above (the hook table in GameStart.cpp). */
 const char *CC_THISCALL S4R_CKeyValueText_Find(util::CKeyValueText *self, const char *key);
 int32_t CC_THISCALL S4R_CKeyValueText_ParseInt(util::CKeyValueText *self, const char *key, int32_t fallback);
-
-#endif

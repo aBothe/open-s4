@@ -1,8 +1,7 @@
 /*
  * CameraGlobals.hpp - GfxEngine globals of the camera window draw (0x18C2C240), set by EnableCameraWindow (0x18C07D10).
  */
-#ifndef S4R_ENGINE_GFXENGINE_CAMERA_CAMERAGLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_CAMERA_CAMERAGLOBALS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -31,5 +30,3 @@ inline int32_t &CameraDeltaSumX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_camer
 inline int32_t &CameraDeltaSumY() { return GAME_VAR(int32_t, GFX_ADDR(S4R_cameraState)); }
 
 } // namespace engine::gfxengine::camera
-
-#endif

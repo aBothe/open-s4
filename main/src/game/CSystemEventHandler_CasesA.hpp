@@ -1,7 +1,6 @@
 /* game/CSystemEventHandler_CasesA.hpp - five cases of the event switch of CSystemEventHandler (0x4E9F30, slot 0), see
  * CSystemEventHandler.hpp. The cases 0x02, 0x0D, 0x14, 0x6C and 0x76 are in CSystemEventHandler_CasesA.cpp. */
-#ifndef S4R_CSYSTEMEVENTHANDLER_CASESA_HPP
-#define S4R_CSYSTEMEVENTHANDLER_CASESA_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/IEventEngine.hpp"
@@ -36,5 +35,3 @@ int32_t Case6C(const engine::CEvn_Event *event);
 
 } // namespace system_event
 } // namespace game
-
-#endif

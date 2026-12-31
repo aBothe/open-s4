@@ -1,7 +1,6 @@
 /* game/statistics/CLocalStatisticGraph.hpp - the state of the statistic graph of the panel dialog 0x4C (globals at 0xA30CC0; no vtable):
    one curve, of the local player. The class and field names are guesses from the drawing body 0x5687D0. */
-#ifndef S4R_CLOCALSTATISTICGRAPH_HPP
-#define S4R_CLOCALSTATISTICGRAPH_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -77,5 +76,3 @@ void CC_CDECL S4R_CLocalStatisticGraph_DrawAxisMarks(); /* 0x568700 */
 void CC_CDECL S4R_CLocalStatisticGraph_RedrawRescaled(); /* 0x569260 */
 void CC_STDCALL S4R_CLocalStatisticGraph_PlotPoint(int32_t x, int32_t y, uint16_t colour); /* 0x5691F0 (stdcall, ret 0xC) */
 bool CC_CDECL S4R_CLocalStatisticGraph_DialogProc(int32_t event, int32_t control, int32_t parameter); /* 0x5693F0 */
-
-#endif

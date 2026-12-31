@@ -7,8 +7,7 @@
  * Evidence: GfxDevice.cpp and GfxDevice_InitCommon.cpp call slots 0x10, 0x20, 0x2C, 0x50 and 0x54 on the object at
  * GfxDevice::dd (+0x04); RebuiltGfxEngine.cpp calls 0x20 (EnumDisplayModes) with the callback 0x18C10180.
  */
-#ifndef S4R_ENGINE_DIRECTX_IDIRECTDRAW7_HPP
-#define S4R_ENGINE_DIRECTX_IDIRECTDRAW7_HPP
+#pragma once
 
 #include "msvc6.h"
 #include <stddef.h>
@@ -40,5 +39,3 @@ struct IDirectDraw7 {
 static_assert(offsetof(IDirectDraw7, vtable) == 0, "the vtable pointer is the first field of a COM object");
 
 } // namespace engine::directx
-
-#endif

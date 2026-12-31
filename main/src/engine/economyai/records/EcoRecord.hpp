@@ -4,8 +4,7 @@
  * deleting destructor (0x19810FF0), whose body 0x1980EA00 releases the vector block (outside this range).
  * The vector is an MSVC6 std::vector: its allocator byte is at +0x3C and its three pointers at +0x40 to +0x48.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECORECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECORECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -57,5 +56,3 @@ static_assert(sizeof(EcoRecord) == 0x4C, "EcoRecord size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/states/lobby/SLobbyPlayerSlot.hpp - SLobbyPlayerSlot */
-#ifndef S4R_SLOBBYPLAYERSLOT_HPP
-#define S4R_SLOBBYPLAYERSLOT_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -44,5 +43,3 @@ static_assert(offsetof(SLobbyPlayerSlot, isFreeSlot) == 0x835, "SLobbyPlayerSlot
 
 /* 0x4D0550 (thiscall, no arguments; plain ret; returns this): the thunk of SLobbyPlayerSlot::Construct */
 void *CC_THISCALL S4R_SLobbyPlayerSlot_Construct(game::states::lobby::SLobbyPlayerSlot *self);
-
-#endif

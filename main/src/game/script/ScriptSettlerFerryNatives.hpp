@@ -1,7 +1,6 @@
 /* game/script/ScriptSettlerFerryNatives.hpp - Lua C function of the script code that puts settlers on a ferry (ScriptSettlerFerryNatives.cpp):
    cdecl, plain ret; it reads its Lua arguments itself (holder select and LuaCheckArg before each read). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTSETTLERFERRYNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTSETTLERFERRYNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ namespace game::script {
 void CC_CDECL S4R_LuaAddSettlersToFerry(void);
 
 }
-
-#endif

@@ -2,8 +2,7 @@
    rebuilt roles use: the target of a goal (0x458FE0), the word at +0x22 (0x444AA0) and the goal check (0x459750).
    The role object: the vtable at +0x00, the target position at +0x18 (x low word, y high word), the position the
    settler had before at +0x1C, the target object's id at +0x20, the current task's object id at +0x22 and a byte at +0x2C. See s4.h. */
-#ifndef S4R_ISETTLERROLE_HPP
-#define S4R_ISETTLERROLE_HPP
+#pragma once
 
 #include "game/objects/SelectionMark.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
@@ -493,5 +492,3 @@ class CSettler;
 }
 void CC_THISCALL S4R_CSettler_ChangeType(game::simulation::CSettler *self, unsigned newType, unsigned sendGoal, unsigned addToSector);
 #define SettlerCallWithFlag(self, flag, a, b) S4R_CSettler_ChangeType(reinterpret_cast<game::simulation::CSettler *>(self), (flag), (a), (b))
-
-#endif

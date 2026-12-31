@@ -1,6 +1,5 @@
 /* game/CCameraFollow.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CCAMERAFOLLOW_HPP
-#define S4R_CCAMERAFOLLOW_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include <stdint.h>
@@ -16,5 +15,3 @@ struct CCameraFollow {
     static int &ViewCellY() { return ::game::InGameDialogState::Instance().viewCellY; }
 };
 }
-
-#endif

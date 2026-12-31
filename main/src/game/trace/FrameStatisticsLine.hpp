@@ -2,8 +2,7 @@
 // (the statistics text, the copy of the formatted line) and 0x7B8EA0 (the trace text 0x7B8E90 followed by the statistics text);
 // the names are guesses from what the function does with them. The text format is " - FPS: %3.2f Total: %3.0f%% Logic:
 // %3.0f%% AI: %3.0f%% Script: %3.0f%% Tiling: %3.0f%% Animals: %3.0f%% NetSent: %d" (seven floats, then an int).
-#ifndef S4R_GAME_TRACE_FRAMESTATISTICSLINE_HPP
-#define S4R_GAME_TRACE_FRAMESTATISTICSLINE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -29,5 +28,3 @@ void CC_CDECL S4R_FrameStatisticsLine_Update_581760(float fps, float total, floa
 
 } // namespace trace
 } // namespace game
-
-#endif

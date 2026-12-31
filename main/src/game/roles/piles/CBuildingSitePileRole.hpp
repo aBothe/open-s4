@@ -3,8 +3,7 @@
    Overrides: TypeId (slot 0, 0x4196D0), Dump (slot 1, 0x419710), slot 2 (0x4197A0, the building of the pile's word at +0x52 releases the
    pile's value), Attach (slot 9, 0x419740), slot 16 (0x419760), slot 17 (0x419780) and the destructor (slot 19, 0x4196E0).
    Also rebuilt: the load constructor (0x419650, the factory's stream case). Slot 4 is the shared base step (0x4193E0), not this class's. */
-#ifndef S4R_CBUILDINGSITEPILEROLE_HPP
-#define S4R_CBUILDINGSITEPILEROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -67,5 +66,3 @@ game::roles::piles::CBuildingSitePileRole *CC_THISCALL S4R_CBuildingSitePileRole
 void CC_THISCALL S4R_CBuildingSitePileRole_Dump(game::roles::piles::CBuildingSitePileRole *self, void *stream); /* 0x419710 */
 
 game::roles::piles::CBuildingSitePileRole *CC_THISCALL S4R_CBuildingSitePileRole_ConstructForLoad(game::roles::piles::CBuildingSitePileRole *self, void *stream); /* 0x419650 (ret 4; returns this) */
-
-#endif

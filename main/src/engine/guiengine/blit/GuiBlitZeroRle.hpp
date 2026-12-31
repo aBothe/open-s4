@@ -3,8 +3,7 @@
  * pixels where RlePalette skips them, and control byte 1 writes zero pixels that do not wrap to the next row. The original returns
  * eax = the stride argument (the last value loaded before its pushal/popal); no caller in this rebuild reads it, and nothing in the
  * DLL calls 0x18801260 directly. */
-#ifndef S4R_GUI_GUIBLITZERORLE_HPP
-#define S4R_GUI_GUIBLITZERORLE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -21,5 +20,3 @@ public:
 };
 
 } /* namespace engine::guiengine::blit */
-
-#endif

@@ -2,8 +2,7 @@
    player's value and the next id of an id. The chains run through MovingEntity::nextListId (+0x2A, a word) of the objects of the
    shared object list (CObjectList); an id is a candidate when IsFree holds for its object. Rebuilt: 0x508E50, 0x508F00, 0x508EA0 and
    0x508F40, all cdecl with a plain ret. The name is a guess from the caller. Namespace game::ai::players. */
-#ifndef S4R_GAME_AI_PLAYERS_CAIFREEOBJECTCHAIN_HPP
-#define S4R_GAME_AI_PLAYERS_CAIFREEOBJECTCHAIN_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -37,5 +36,3 @@ public:
 uint32_t CC_CDECL S4R_CAIFreeObjectChain_FirstOfPlayerValue(uint32_t player, uint32_t value);   /* 0x508E50 (ret 0) */
 uint32_t CC_CDECL S4R_CAIFreeObjectChain_FirstOfSettlerLookup(uint32_t player, uint32_t value); /* 0x508F00 (ret 0) */
 uint32_t CC_CDECL S4R_CAIFreeObjectChain_NextAfter(uint32_t id);                                 /* 0x508EA0 and 0x508F40 (ret 0) */
-
-#endif

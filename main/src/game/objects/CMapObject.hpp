@@ -1,6 +1,5 @@
 /* game/objects/CMapObject.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CMAPOBJECT_HPP
-#define S4R_CMAPOBJECT_HPP
+#pragma once
 
 
 /* CMapObject.cpp */
@@ -13,4 +12,3 @@ public:
     static CMapObject *Valid(unsigned id); /* the object of an id if it is a valid one (type byte at +0xA is 1), else NULL */
 };
 }
-#endif

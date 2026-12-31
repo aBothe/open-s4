@@ -1,6 +1,5 @@
 /* game/net/CGameHost.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CGAMEHOST_HPP
-#define S4R_CGAMEHOST_HPP
+#pragma once
 
 #include "game/EventStateMachine.hpp"
 #include "config/ConfigVariables.hpp"
@@ -495,5 +494,3 @@ bool CC_THISCALL S4R_CGameHost_OnMapBlockRequest(game::net::CGameHost *self, con
 bool CC_THISCALL S4R_CGameHost_OnMapBlockArrived(game::net::CGameHost *self, const void *record); /* 0x578840 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnMapCheckRecord(game::net::CGameHost *self, const void *arg);     /* 0x577260 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSettingsRecord(game::net::CGameHost *self, const void *arg);     /* 0x578220 (ret 4) */
-
-#endif

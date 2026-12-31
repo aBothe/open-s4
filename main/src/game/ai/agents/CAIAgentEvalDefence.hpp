@@ -2,8 +2,7 @@
    player's AI object (embedded in it, built by the player's constructor at 0x5127xx, not rebuilt). Its layout: the CAIAgent
    part, then the owner (+0x24) and the value (+0x28). Its tick (slot 1) runs the defence evaluation of the owner (0x5123B0,
    original); Load and Save add two tags and the value to the base's. Namespace game::ai. */
-#ifndef S4R_CAIAGENTEVALDEFENCE_HPP
-#define S4R_CAIAGENTEVALDEFENCE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -49,5 +48,3 @@ uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(game::ai::agents::CAIAgentEval
 void CC_STDCALL S4R_CAIAgentEvalDefence_Load(game::ai::agents::CAIAgentEvalDefence *self, io::stream::CMemStream *stream);                         /* 0x505720 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentEvalDefence_Save(game::ai::agents::CAIAgentEvalDefence *self, io::stream::CMemStream *stream);                         /* 0x505770 (slot 4, ret 8) */
 void CC_THISCALL S4R_CAIAgentEvalDefence_SetOwner(game::ai::agents::CAIAgentEvalDefence *self, game::ai::sectors::CAINormalSectorAI *owner); /* 0x5057D0 (ret 4) */
-
-#endif

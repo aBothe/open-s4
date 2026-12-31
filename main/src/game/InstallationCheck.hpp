@@ -1,6 +1,5 @@
 /* game/InstallationCheck.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_INSTALLATIONCHECK_HPP
-#define S4R_INSTALLATIONCHECK_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -15,5 +14,3 @@ bool CC_CDECL S4R_CheckGfxFiles(int flags);
 /* 0x4e1600: CheckInstallationScript(flags): the check file, then the flag constants and the functions CheckFile and
    CheckFiles are registered and the script Script\Internal\CheckInstallation.txt is run; the result is the check flag */
 bool CC_CDECL S4R_CheckInstallationScript(int flags);
-
-#endif

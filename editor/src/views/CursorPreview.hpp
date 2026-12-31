@@ -2,8 +2,7 @@
  * into GUI surface 1) and 0x429B90 (draws a hexagon outline into it). The same object is settings::EditorSettings, which
  * holds the functions 0x429920 to 0x429F80; here only the fields these three functions use are declared. The class name
  * and the member names are guesses from the listings. */
-#ifndef S4E_VIEWS_CURSORPREVIEW_HPP
-#define S4E_VIEWS_CURSORPREVIEW_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -73,5 +72,3 @@ void CC_THISCALL S4R_CursorPreview_DrawOutline(CursorPreview *self, int32_t zoom
 
 } // namespace views
 } // namespace editor
-
-#endif

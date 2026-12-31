@@ -1,6 +1,5 @@
 /* RowRange.hpp - an inclusive row range of GfxEngine.dll: the fogging range and the row range of the delta draw */
-#ifndef S4R_ENGINE_GFXENGINE_ROWRANGE_HPP
-#define S4R_ENGINE_GFXENGINE_ROWRANGE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -18,5 +17,3 @@ struct RowRange {
 static_assert(sizeof(RowRange) == 8, "RowRange size");
 
 } /* namespace engine::gfxengine */
-
-#endif

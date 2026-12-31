@@ -1,6 +1,5 @@
 /* game/movement/ship/CShipMark.hpp - the cell marking of the ship word table (see CShipMark.cpp) */
-#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPMARK_HPP
-#define S4R_GAME_MOVEMENT_SHIP_CSHIPMARK_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
@@ -20,5 +19,3 @@ public:
 }
 
 void CC_CDECL S4R_ShipMark_MarkCell(uint32_t cell);
-
-#endif

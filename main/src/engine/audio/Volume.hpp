@@ -1,7 +1,6 @@
 /* Volume.hpp - the game's volume (0..127) and pan (0..127) as mixer values. Volume is taken as linear amplitude; the curve
  * of Miles has not been measured. */
-#ifndef S4R_AUDIO_VOLUME_HPP
-#define S4R_AUDIO_VOLUME_HPP
+#pragma once
 
 namespace engine {
 namespace audio {
@@ -20,5 +19,3 @@ public:
 
 } // namespace audio
 } // namespace engine
-
-#endif

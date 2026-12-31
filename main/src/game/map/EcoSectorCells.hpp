@@ -2,8 +2,7 @@
    each eco sector, one EcoSector per eco sector id. The ids 1 to 0x3FFF are used (PositionOfEcoSector, 0x522DF0); the table
    has 0x4000 entries, which RebuildSectors (0x520B30) sets to -1, and NegativeOrZeroTable8F3E0C (0x522DC0) reads for an
    argument below 0x4000. CountSectors (0x520AB0) adds one per cell with that eco sector. Namespace game::map. */
-#ifndef S4R_GAME_MAP_ECOSECTORCELLS_HPP
-#define S4R_GAME_MAP_ECOSECTORCELLS_HPP
+#pragma once
 
 #include "game/map/CTilingState.hpp"
 #include <stdint.h>
@@ -33,5 +32,3 @@ public:
 };
 
 }
-
-#endif

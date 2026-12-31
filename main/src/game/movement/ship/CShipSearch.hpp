@@ -1,6 +1,5 @@
 /* game/movement/ship/CShipSearch.hpp - the ship's path search and its checks (see CShipSearch.cpp) */
-#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPSEARCH_HPP
-#define S4R_GAME_MOVEMENT_SHIP_CSHIPSEARCH_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/movement/CWalking.hpp"
@@ -43,5 +42,3 @@ int CC_CDECL S4R_ShipSearch_RemoveAndRegister(uint32_t to, uint32_t from);
 uint32_t CC_CDECL S4R_ShipSearch_RegisterAndMarkWhenWordSet(uint32_t position); /* 0x526E00 */
 uint32_t CC_CDECL S4R_ShipSearch_RemoveAndRecomputeWhenWordSet(uint32_t position); /* 0x526E40 */
 int CC_THISCALL S4R_CWalkingShip_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
-
-#endif

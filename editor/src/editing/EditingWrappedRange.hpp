@@ -1,8 +1,7 @@
 /* EditingWrappedRange.hpp - 0x428640: a test on five 32-bit values (cdecl, five stack arguments, ret; the result is 0 or 1 in
  * eax). Its meaning is not known (guess: whether a range of length `size` that starts at `origin` and wraps at `secondOrigin`
  * contains `position` at `offset`). */
-#ifndef S4E_EDITING_EDITINGWRAPPEDRANGE_HPP
-#define S4E_EDITING_EDITINGWRAPPEDRANGE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ int32_t CC_CDECL S4R_WrappedRangeContains(int32_t origin, int32_t secondOrigin, 
 
 } // namespace editing
 } // namespace editor
-
-#endif

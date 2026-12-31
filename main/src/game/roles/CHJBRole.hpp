@@ -1,7 +1,6 @@
 /* game/roles/CHJBRole.hpp - the CHJBRole class (RTTI CHJBRole; the HJB helper role). The vtable at +0 is 0x5C768C (RTTI offset 0);
    0x5C7674 is at +0x30 (RTTI offset 48). Only the slots rebuilt so far are here. */
-#ifndef S4R_CHJBROLE_HPP
-#define S4R_CHJBROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -134,5 +133,3 @@ void CC_THISCALL S4R_CHJBRole_DestructorBody(CHJBRole *self); /* 0x44E4D0 */
 int32_t CC_THISCALL S4R_CHJBRole_ChoosePosition(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E940 */
 uint32_t CC_THISCALL S4R_CHJBRole_SendAndSearch(CHJBRole *self, game::simulation::ObjectBase *settler, int32_t fx, int32_t fy); /* 0x44EBD0 */
 int32_t CC_STDCALL S4R_CHJBRole_FindKeyCell(int32_t x, int32_t y, uint32_t key); /* 0x44EAC0, ret 0xC */
-
-#endif

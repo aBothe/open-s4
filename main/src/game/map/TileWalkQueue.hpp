@@ -1,8 +1,7 @@
 /* game/map/TileWalkQueue.hpp - the fixed object at 0x903E10 that the tile walk (0x51FB90) uses as its queue. The owner class is
    not named in the original; the class name is a guess after its job. Layout as read from 0x51FAC0: a count byte at +0xC, and
    0x90 dwords from +0xD on, which Reset fills with -1. */
-#ifndef S4R_GAME_MAP_TILEWALKQUEUE_HPP
-#define S4R_GAME_MAP_TILEWALKQUEUE_HPP
+#pragma once
 
 #include "game/map/CTilingState.hpp"
 #include "msvc6.h"
@@ -79,5 +78,3 @@ CC_THISCALL void S4R_TileWalkQueue_Push(void *self, uint32_t a, uint32_t b);
 CC_CDECL uint32_t S4R_TileWalkQueue_FloodFill(void *set, uint32_t tid, uint32_t pos);
 CC_CDECL bool S4R_TileWalkQueue_FloodContainsValue(uint32_t recordIndex, uint32_t value); /* 0x520400 (cdecl, ret 0) */
 CC_CDECL int32_t S4R_TileWalkQueue_CountFloodMismatches(uint32_t recordIndex, uint32_t value); /* 0x520460 (cdecl, ret 0) */
-
-#endif

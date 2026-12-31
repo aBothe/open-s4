@@ -1,8 +1,7 @@
 /* game/states/campaigns/AOCampaignCommon.hpp - what the six Add-On campaign screens share (the helper of the
  * CStateAOCampaign* files, not a state): the start of a screen, its frame, its events and its dialog. The screens
  * differ in their constants only, which each .cpp file keeps in its own table (ScreenLayout). */
-#ifndef S4R_AOCAMPAIGNCOMMON_HPP
-#define S4R_AOCAMPAIGNCOMMON_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/IGuiEngine.hpp"
@@ -36,5 +35,3 @@ bool DialogProc(int event, int ctrl, int param, const ScreenLayout &layout, int 
 
 }
 }
-
-#endif

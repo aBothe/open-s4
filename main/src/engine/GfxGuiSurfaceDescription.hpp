@@ -1,7 +1,6 @@
 /* engine/GfxGuiSurfaceDescription.hpp - GFX_ENGINE_GUI_SURFACE_DESCRIPTION of GfxEngine.dll, as the slideshow fills it
  * (the global at 0x007B89F0; the original writes +0x00 to +0x10 and leaves +0x14 alone) */
-#ifndef S4R_GFXGUISURFACEDESCRIPTION_HPP
-#define S4R_GFXGUISURFACEDESCRIPTION_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -15,5 +14,3 @@ struct GfxGuiSurfaceDescription {
 };
 }
 static_assert(sizeof(engine::GfxGuiSurfaceDescription) == 0x14, "GfxGuiSurfaceDescription is 0x14 bytes");
-
-#endif

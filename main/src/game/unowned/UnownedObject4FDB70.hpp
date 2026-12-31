@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject4FDB70.hpp - the object of 0x4FDB70: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT4FDB70_HPP
-#define S4R_UNOWNEDOBJECT4FDB70_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -13,5 +12,3 @@ struct UnownedObject4FDB70 {
 static_assert(offsetof(UnownedObject4FDB70, entries) == 0x10, "entries");
 
 }
-
-#endif

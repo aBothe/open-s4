@@ -2,8 +2,7 @@
  * EcoCandidateArea.hpp - the object that 0x1980E240 of EconomyAI.dll takes its candidate points from (its second argument).
  * The class name is a guess; only the fields that function reads are declared.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOCANDIDATEAREA_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOCANDIDATEAREA_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -30,5 +29,3 @@ static_assert(offsetof(EcoCandidateArea, pointsBegin) == 0x40, "EcoCandidateArea
 static_assert(offsetof(EcoCandidateArea, pointsEnd) == 0x44, "EcoCandidateArea::pointsEnd");
 
 } /* namespace engine::economyai */
-
-#endif

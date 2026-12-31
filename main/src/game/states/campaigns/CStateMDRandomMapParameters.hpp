@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateMDRandomMapParameters.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMDRANDOMMAPPARAMETERS_HPP
-#define S4R_CSTATEMDRANDOMMAPPARAMETERS_HPP
+#pragma once
 
 #include "game/MineralResourceLevel.hpp"
 #include "game/LobbyScreenState.hpp"
@@ -100,5 +99,3 @@ bool CC_THISCALL S4R_CStateMDRandomMapParameters_HandleEvent(::game::states::add
                                                               const engine::CEvn_Event *ev); /* 0x4daf60 */
 /* hook entry of 0x548070 (cdecl, three stack arguments; plain ret) */
 bool CC_CDECL S4R_CStateMDRandomMapParameters_DialogProcedure(int32_t message, int32_t wParam, int32_t lParam);
-
-#endif

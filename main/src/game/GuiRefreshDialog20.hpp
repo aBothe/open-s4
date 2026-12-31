@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog20.hpp - GUI refresh of dialog 0x20 (the panel of the type 31 in CGuiEventHandler_Panels.cpp). A free function:
    no owner class is known for its values. */
-#ifndef S4R_GUIREFRESHDIALOG20_HPP
-#define S4R_GUIREFRESHDIALOG20_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -10,5 +9,3 @@
    (hidden otherwise), 0x2FA and 0x2FB as "%u" and 0x304 and 0x305 as "+%d" (a value below 0 as "%d"), both shown; 0x306 and 0x307 as
    "%d" without visibility change. The images of 0x2F1 (byte 0x793F9C: 0x1BB, else 0x1F6) and 0x2F2 (byte 0x793F8C: 0x1B5, else 0x1F4). */
 void CC_CDECL S4R_RefreshDialog20Values(void);
-
-#endif

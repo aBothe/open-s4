@@ -1,7 +1,6 @@
 /* game/roles/CEventHelper.hpp - the settler roles' helper for an event that a ferry ship or the role's target object can take
    (a guess: no RTTI class of its own; the helper is a method of the settler role family, called from several roles). */
-#ifndef S4R_CEVENTHELPER_HPP
-#define S4R_CEVENTHELPER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -29,5 +28,3 @@ public:
 
 /* the hook entry (thiscall; ret 8) */
 bool CC_THISCALL S4R_CEventHelper_Take(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
-
-#endif

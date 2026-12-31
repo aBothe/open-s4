@@ -1,8 +1,7 @@
 /* game/RingStepTable.hpp - the words at 0x66E5B8..0x66E6EC of the exe: for each radius of the spiral of cell offsets
    (CellOffsetTable) the first and last step of its ring, two words per radius from 0x66E5B8. The readers index it at several
    byte offsets, as the original does, so it is reached by offset from 0x66E5B8. */
-#ifndef S4R_GAME_RINGSTEPTABLE_HPP
-#define S4R_GAME_RINGSTEPTABLE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -30,5 +29,3 @@ struct RingStepTable {
 };
 
 }
-
-#endif

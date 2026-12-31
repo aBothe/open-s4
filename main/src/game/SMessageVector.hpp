@@ -1,6 +1,5 @@
 /* game/SMessageVector.hpp - SMessageVector */
-#ifndef S4R_GAME_SMESSAGEVECTOR_HPP
-#define S4R_GAME_SMESSAGEVECTOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_vector.h"
@@ -14,5 +13,3 @@ struct SMessageVector : msvc6::Vector<SGameMessage *> {
 };
 
 } /* namespace game */
-
-#endif

@@ -3,8 +3,7 @@
    byte at p[-1] pairs with x, the byte at p[0] with y.
    The bytes are copied from the exe: 0x66E6EC up to 0x681CB0, the 19825 steps of the spiral. What follows in the exe
    is not part of the table: a runtime type record, which is not copied, and then the variables the game writes. */
-#ifndef S4R_GAME_CELLOFFSETTABLE_HPP
-#define S4R_GAME_CELLOFFSETTABLE_HPP
+#pragma once
 
 #include "game/RingStepTable.hpp"
 #include "msvc6.h"
@@ -43,5 +42,3 @@ struct CellOffsetTable {
 };
 
 }
-
-#endif

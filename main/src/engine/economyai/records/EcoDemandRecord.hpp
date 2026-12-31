@@ -2,8 +2,7 @@
  * EcoDemandRecord.hpp - the record of kind 10 of EconomyAI.dll (vtable 0x19816220 of the original). The class name and the
  * field names are guesses from what the code does with them. Slot 3 is in EcoDemandRecord_Plan.cpp.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECODEMANDRECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECODEMANDRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -65,5 +64,3 @@ static_assert(offsetof(EcoDemandRecord, fifthValueCopy) == 0x6C, "EcoDemandRecor
 static_assert(sizeof(EcoDemandRecord) == 0x70, "EcoDemandRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

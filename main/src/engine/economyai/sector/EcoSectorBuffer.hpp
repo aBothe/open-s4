@@ -2,8 +2,7 @@
  * EcoSectorBuffer.hpp - a block owned by an object of EconomyAI.dll at +0x40, with two counters after it. The class name is a
  * guess; the object's fields before +0x40 are not known (kept as bytes) and the counters are named after their position.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSECTORBUFFER_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSECTORBUFFER_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -28,5 +27,3 @@ static_assert(offsetof(EcoSectorBuffer, blockCountA) == 0x44, "EcoSectorBuffer::
 static_assert(offsetof(EcoSectorBuffer, blockCountB) == 0x48, "EcoSectorBuffer::blockCountB");
 
 } /* namespace engine::economyai */
-
-#endif

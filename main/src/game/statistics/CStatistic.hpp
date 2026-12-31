@@ -1,6 +1,5 @@
 /* game/statistics/CStatistic.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATISTIC_HPP
-#define S4R_CSTATISTIC_HPP
+#pragma once
 
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
@@ -433,5 +432,3 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAtADC(game::statistics::CStatistic 
 void CC_THISCALL S4R_CStatistic_SetPlayerShares(game::statistics::CStatistic *self);
 /* 0x4B7360 (cdecl, two arguments; ret 0): thunk to CStatistic::CodedSlotWordTable; returns the eax of the original */
 uint32_t CC_CDECL S4R_CStatistic_CodedSlotWordTable(uint32_t player, uint32_t slot);
-
-#endif

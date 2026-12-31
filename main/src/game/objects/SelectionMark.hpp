@@ -1,6 +1,5 @@
 /* game/objects/SelectionMark.hpp - SelectionMark: DrawRecord::selectionMark, the mark drawn over a selected object. */
-#ifndef S4R_GAME_OBJECTS_SELECTIONMARK_HPP
-#define S4R_GAME_OBJECTS_SELECTIONMARK_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ enum class SelectionMark : uint8_t {
 };
 
 }
-
-#endif

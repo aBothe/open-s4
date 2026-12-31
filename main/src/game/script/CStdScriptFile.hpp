@@ -1,6 +1,5 @@
 /* game/script/CStdScriptFile.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTDSCRIPTFILE_HPP
-#define S4R_CSTDSCRIPTFILE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/script/IScriptFile.hpp"
@@ -35,5 +34,3 @@ void CC_THISCALL S4R_CStdScriptFile_dtor(game::script::CStdScriptFile *self);
 game::script::CStdScriptFile *CC_THISCALL S4R_CStdScriptFile_DeletingDtor(game::script::CStdScriptFile *self, int flags);
 const void *CC_THISCALL S4R_CStdScriptFile_Data(game::script::CStdScriptFile *self);
 unsigned CC_THISCALL S4R_CStdScriptFile_Size(game::script::CStdScriptFile *self);
-
-#endif

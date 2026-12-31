@@ -1,6 +1,5 @@
 /* game/CEcoSector.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CECOSECTOR_HPP
-#define S4R_CECOSECTOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -432,5 +431,3 @@ uint8_t CC_THISCALL S4R_CEcoSector_AddPairV1A8(game::ecosector::CEcoSector *self
 uint8_t CC_THISCALL S4R_CEcoSector_AddTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49ADA0 (ret 0xC) */
 void CC_THISCALL S4R_CEcoSector_IncrementCellCount(game::ecosector::CEcoSector *self); /* 0x49A700 */
 void CC_THISCALL S4R_CEcoSector_DecrementCellCount(game::ecosector::CEcoSector *self); /* 0x49A710 */
-
-#endif

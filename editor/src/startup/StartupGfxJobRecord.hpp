@@ -1,7 +1,6 @@
 /* StartupGfxJobRecord.hpp - the job record filler of the editor's GfxManager (S4Editor.exe): the hook entry point of
  * StartupGfxJobRecord.cpp. */
-#ifndef S4E_STARTUP_STARTUPGFXJOBRECORD_HPP
-#define S4E_STARTUP_STARTUPGFXJOBRECORD_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -18,5 +17,3 @@ uintptr_t CC_THISCALL S4R_GfxManager_FillJobRecord(void *self, uint8_t *record, 
 
 } // namespace startup
 } // namespace editor
-
-#endif

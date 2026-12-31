@@ -2,8 +2,7 @@
    a 16-byte block at +0x2C, a byte at +0x3C and a vector of 8-byte items at +0x40 (begin, end, storage end). It is the
    element of a vector that the slot 8 of CEcoManager pushes to (0x4FC7E0 is the insert). The owner and the meaning of
    the fields are not known yet; the name and the layout are provisional. Namespace game::ecosector. */
-#ifndef S4R_CECORECORD_HPP
-#define S4R_CECORECORD_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ecosector/CEcoPairList.hpp"
@@ -41,5 +40,3 @@ game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_Assign(game::ecosector::
 bool CC_STDCALL S4R_CEcoRecord_CopyReusingItems(const game::ecosector::CEcoRecord *src, game::ecosector::CEcoRecord *dst);
 game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_CopyConstruct(game::ecosector::CEcoRecord *self, const game::ecosector::CEcoRecord *src);
 game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_InitEmpty(game::ecosector::CEcoRecord *self);
-
-#endif

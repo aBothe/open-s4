@@ -2,8 +2,7 @@
  * VideoEngineImports.hpp - the functions of binkw32.dll that the video engine uses, fetched by name. binkw32.dll is loaded on
  * the first use.
  */
-#ifndef S4R_VIDEOENGINE_VIDEOENGINEIMPORTS_HPP
-#define S4R_VIDEOENGINE_VIDEOENGINEIMPORTS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/videoengine/BinkHandle.hpp"
@@ -49,5 +48,3 @@ private:
 
 } /* namespace videoengine */
 } /* namespace engine */
-
-#endif

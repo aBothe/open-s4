@@ -2,8 +2,7 @@
  * game's save parts write their data into it through this class. The chunk level (the chunk records, the section
  * headers, the object chunks) stays in io::CMapFile; the progress bar, the trace messages and the choice of
  * the parts' ids and their order are here. See SaveGameWriter.cpp. */
-#ifndef S4R_SAVEGAMEWRITER_HPP
-#define S4R_SAVEGAMEWRITER_HPP
+#pragma once
 
 #include "game/unnamed/StaticStringsAt7B43D8.hpp"
 #include "msvc6.h"
@@ -62,5 +61,3 @@ private:
 
 void CC_CDECL S4R_SaveGameWriter_SetProgress(int32_t percent); /* 0x55E400 (ret 0) */
 void CC_THISCALL S4R_SaveGameWriter_PrepareEcoSectors(void *manager); /* 0x4A1E40 (thiscall: manager in ecx; ret 0) */
-
-#endif

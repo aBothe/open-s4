@@ -8,8 +8,7 @@
    (slot 10, 0x44BCD0; the EH frame of the original is not reproduced: it only guards the job object's allocation).
    Still the original code: the destructor body 0x44B660 (called by address by the scalar deleting destructor, slot 2, 0x44B640, which is rebuilt),
    the global name (slot 0, 0x44B630). */
-#ifndef S4R_CGARDENERROLE_HPP
-#define S4R_CGARDENERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -210,5 +209,3 @@ bool CC_THISCALL S4R_CGardenerRole_SearchCell(game::roles::settlers::CGardenerRo
 void CC_THISCALL S4R_CGardenerRole_DestroyBody(game::roles::settlers::CGardenerRole *self); /* 0x44B660, ret 0 */
 
 bool CC_STDCALL S4R_CGardenerRole_TestCell(int x, int y, int searchType, uint8_t flag);
-
-#endif

@@ -1,6 +1,5 @@
 /* game/ecosector/supply/SupplyKindTableNode.hpp - SupplyKindTableNode: a tree node of CSupplyKindTable (0x24 bytes, VC6 _Tree) */
-#ifndef S4R_GAME_ECOSECTOR_SUPPLYKINDTABLENODE_HPP
-#define S4R_GAME_ECOSECTOR_SUPPLYKINDTABLENODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include "game/ecosector/supply/SupplyKindTableEntry.hpp"
@@ -20,5 +19,3 @@ static_assert(offsetof(SupplyKindTableNode, value) == 0x0C, "SupplyKindTableNode
 static_assert(offsetof(SupplyKindTableNode, color) == 0x20, "SupplyKindTableNode::color");
 
 }
-
-#endif

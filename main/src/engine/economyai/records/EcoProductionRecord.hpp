@@ -4,8 +4,7 @@
  * of 0x19809AC0 into the row in order: field 0 is the first argument, field N is argument N + 1.
  * Names are guesses from the readers (0x19809BB0, 0x19809C30, 0x19809C00); fields no ported function reads are unknownNN.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOPRODUCTIONRECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOPRODUCTIONRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -37,5 +36,3 @@ static_assert(offsetof(EcoProductionRecord, matchKey) == 0x20, "EcoProductionRec
 static_assert(offsetof(EcoProductionRecord, searchKey) == 0x28, "EcoProductionRecord::searchKey");
 
 } /* namespace engine::economyai */
-
-#endif

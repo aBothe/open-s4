@@ -10,8 +10,7 @@
    Fields after the interface's 0x178 bytes (the body 0x439E00, the slot 3 0x43A3D0, the slot 7 0x43A2C0):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7 (SelectFootprint)
      +0x1B0 ids / +0x1B4 idsEnd / +0x1B8 idsCap: a vector of 16-bit object ids (the body frees the begin pointer) */
-#ifndef S4R_CSTORAGEBUILDINGROLE_HPP
-#define S4R_CSTORAGEBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CStorageInfo.hpp"
@@ -276,5 +275,3 @@ game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRo
 game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_Construct(game::roles::buildings::CStorageBuildingRole *self); /* 0x439D00 (ret 0) */
 void CC_THISCALL S4R_CStorageBuildingRole_ProduceForNextKey(game::roles::buildings::CStorageBuildingRole *self); /* 0x43AA50 (ret 0) */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_TakeFirstStateZeroPile(game::roles::buildings::CStorageBuildingRole *self, uint8_t kind); /* 0x43ACA0 (ret 4) */
-
-#endif

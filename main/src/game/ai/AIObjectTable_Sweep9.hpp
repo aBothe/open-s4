@@ -1,8 +1,7 @@
 /* game/ai/AIObjectTable_Sweep9.hpp - four lookups of the sweep K=9 in the object table at 0x738A4C (one pointer per id) and the sector
  * table at 0x7798A4 (one pointer per id). Namespace game::ai, next to AIObjectTable.hpp. The names describe what the code reads: the
  * owners of the fields are not known. */
-#ifndef S4R_GAME_AI_AIOBJECTTABLE_SWEEP9_HPP
-#define S4R_GAME_AI_AIOBJECTTABLE_SWEEP9_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -33,5 +32,3 @@ void CC_CDECL S4R_AIObjectTable_ReadFieldsAt0A0C18_508490(uint32_t id, uint32_t 
 int32_t CC_CDECL S4R_AIObjectTable_BuildingFlag1DOrMinusOne_508A80(uint32_t id); /* 0x508A80 */
 uint32_t CC_CDECL S4R_AIObjectTable_SectorTableEntryPresent_509760(uint32_t id); /* 0x509760 */
 bool CC_THISCALL S4R_AIObjectTable_ReplaceIdWithBuildingWord2A_509A00(int32_t *idPointer, uint32_t *result); /* 0x509A00 (ret 4) */
-
-#endif

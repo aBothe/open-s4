@@ -1,8 +1,7 @@
 /* game/ai/IAIMain.hpp - IAIMain (RTTI name, vtable 0x5F6668): the interface of the AI manager. A chunk object (Load, Save)
    with thirteen further slots, all thiscall. Code outside the class calls some of them by their index, so the order is fixed.
    Method names other than those of the logged calls are guesses. */
-#ifndef S4R_IAIMAIN_HPP
-#define S4R_IAIMAIN_HPP
+#pragma once
 
 #include "game/map/MapPosition.hpp"
 #include "io/ISaveChunkObject.hpp"
@@ -25,5 +24,3 @@ public:
     virtual void NoOpSlot14(int arg) = 0;                   /* slot 14, ret 4 */
 };
 }
-
-#endif

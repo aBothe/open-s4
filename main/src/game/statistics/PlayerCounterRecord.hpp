@@ -4,8 +4,7 @@
  * AI random table (0x4B7280). The values are coded: the mana is an EncodedMana, valueB is XOR 0x17A65B3C, and a slot word is XOR the
  * key (-1 - slot) * 0x6CB89CBB. The row of slot words is 36 dwords from +0x10 (Slot), so for slots of 8 and more it runs into the
  * next player's record; only the accessor reads it that way. */
-#ifndef S4R_PLAYERCOUNTERRECORD_HPP
-#define S4R_PLAYERCOUNTERRECORD_HPP
+#pragma once
 
 #include "game/CPlayerManager.hpp"
 #include <stdint.h>
@@ -47,5 +46,3 @@ static_assert(offsetof(PlayerCounterRecord, spellCount30) == 0x30, "PlayerCounte
 static_assert(offsetof(PlayerCounterRecord, cache50) == 0x50, "PlayerCounterRecord::cache50");
 
 } /* namespace game::statistics */
-
-#endif

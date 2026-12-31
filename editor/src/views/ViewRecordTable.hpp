@@ -1,7 +1,6 @@
 /* ViewRecordTable.hpp - a table of records of 199 dwords (796 bytes), 84 records per group (guess from 0x425850: the table
  * is only read there). The table is the object the caller passes as this; its layout beyond the records is not known. */
-#ifndef S4E_VIEWS_VIEWRECORDTABLE_HPP
-#define S4E_VIEWS_VIEWRECORDTABLE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ void CC_THISCALL S4R_ViewRecordTable_CopyRecord(ViewRecordTable *self, uint32_t 
 
 } // namespace views
 } // namespace editor
-
-#endif

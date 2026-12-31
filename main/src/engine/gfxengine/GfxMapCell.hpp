@@ -1,8 +1,7 @@
 /*
  * GfxMapCell.hpp - one 4-byte cell of the map arrays GfxEngine.dll draws from.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXMAPCELL_HPP
-#define S4R_ENGINE_GFXENGINE_GFXMAPCELL_HPP
+#pragma once
 
 #include "s4.h"
 
@@ -20,5 +19,3 @@ struct GfxMapCell {
 static_assert(sizeof(GfxMapCell) == 4, "GfxMapCell size");
 
 } /* namespace engine::gfxengine */
-
-#endif

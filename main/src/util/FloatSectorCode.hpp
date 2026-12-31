@@ -1,7 +1,6 @@
 /* util/FloatSectorCode.hpp - a table code of a float pair (a free helper: no class owns it; the name is a guess). The code is a byte of
    the game's table at 0x5F8000, read at run time, so the table's values stay the game's. */
-#ifndef S4R_UTIL_FLOATSECTORCODE_HPP
-#define S4R_UTIL_FLOATSECTORCODE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -21,5 +20,3 @@ struct FloatSectorCode {
 
 /* the hook entry (cdecl, plain ret) */
 uint32_t CC_CDECL S4R_FloatSectorCode_Of_51BC20(float a, float b); /* 0x51BC20 (cdecl, plain ret) */
-
-#endif

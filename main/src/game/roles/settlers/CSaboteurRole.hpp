@@ -2,8 +2,7 @@
    The object's first part is the ISelectableSettlerRole subobject (vtable 0x5C7F80 at +0x00, shared slots with the
    vtable 0x5C7F68 that starts at +0x30, as the RTTI offset 48 says). Only the functions below are rebuilt; the rest of
    the vtable (the walk, the state machines, the save) is still the original code. The object size is not known. */
-#ifndef S4R_CSABOTEURROLE_HPP
-#define S4R_CSABOTEURROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -133,5 +132,3 @@ void CC_THISCALL S4R_CSaboteurRole_Slot6(game::roles::settlers::CSaboteurRole *s
 uint32_t CC_THISCALL S4R_CSaboteurRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode); /* 0x452BB0 */
 void *CC_THISCALL S4R_CSaboteurRole_Load(game::roles::settlers::CSaboteurRole *self, void *stream);
 void CC_THISCALL S4R_CSaboteurRole_Dump(game::roles::settlers::CSaboteurRole *self, void *stream); /* 0x452A60 */
-
-#endif

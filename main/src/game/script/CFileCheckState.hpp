@@ -1,6 +1,5 @@
 /* game/script/CFileCheckState.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CFILECHECKSTATE_HPP
-#define S4R_CFILECHECKSTATE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -13,5 +12,3 @@ public:
     static int &Mask() { static int value{}; return value; }          /* flags every check starts with */
 };
 }
-
-#endif

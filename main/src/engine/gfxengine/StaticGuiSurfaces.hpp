@@ -1,8 +1,7 @@
 /*
  * StaticGuiSurfaces.hpp - 0x18C08A40, the creation of the static gui surfaces at the render object setup.
  */
-#ifndef S4R_ENGINE_GFXENGINE_STATICGUISURFACES_HPP
-#define S4R_ENGINE_GFXENGINE_STATICGUISURFACES_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/IGfxEngine.hpp"
@@ -21,5 +20,3 @@ private:
 };
 
 } // namespace engine::gfxengine
-
-#endif

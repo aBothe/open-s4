@@ -6,8 +6,7 @@
    the work step (slot 7), the logic step (slot 10) and the event handler (slot 14) are rebuilt; the state
    machine of slot 17 is still the original code.
    The layout of the list and the counters is from the constructor and the save: see the notes in the .cpp. */
-#ifndef S4R_CGEOLOGISTROLE_HPP
-#define S4R_CGEOLOGISTROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -230,5 +229,3 @@ bool CC_THISCALL S4R_CGeologistRole_SearchTarget(game::roles::settlers::CGeologi
 bool CC_THISCALL S4R_CGeologistRole_CellFreeOrSearchTarget(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D890 (ret 4) */
 void CC_THISCALL S4R_CGeologistRole_DestroyBody(game::roles::settlers::CGeologistRole *self);
 void CC_THISCALL S4R_CGeologistRole_ReportDeposits(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D940, ret 4 */
-
-#endif

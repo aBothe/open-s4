@@ -3,8 +3,7 @@
  * whose fields that function reads at +0x0C, +0x10, +0x14 and +0x18. The class name and the field names are guesses from
  * the reads (the callers are not ported); the size of the record is not known beyond +0x18.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOPLANREQUEST_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOPLANREQUEST_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -28,5 +27,3 @@ static_assert(offsetof(EcoPlanRequest, thirdValue) == 0x18, "EcoPlanRequest::thi
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

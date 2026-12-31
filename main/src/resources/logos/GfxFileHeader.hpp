@@ -1,6 +1,5 @@
 /* resources/logos/GfxFileHeader.hpp - the 20 bytes each file of a compiled logo set starts with */
-#ifndef S4R_GFX_FILE_HEADER_HPP
-#define S4R_GFX_FILE_HEADER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ struct GfxFileHeader {
 static_assert(sizeof(GfxFileHeader) == 0x14, "GfxFileHeader");
 
 }
-
-#endif

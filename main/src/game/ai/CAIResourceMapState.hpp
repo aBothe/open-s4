@@ -1,7 +1,6 @@
 /* game/ai/CAIResourceMapState.hpp - the variables of CAIResourceMap (0x7DA8D8 to 0x805EC4 in the original), one block. The
  * meaning of the members is described in CAIResourceMap.hpp. */
-#ifndef S4R_GAME_AI_CAIRESOURCEMAPSTATE_HPP
-#define S4R_GAME_AI_CAIRESOURCEMAPSTATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -42,5 +41,3 @@ static_assert(offsetof(CAIResourceMapState, bucketLimits) == 0x2B59C, "bucketLim
 static_assert(offsetof(CAIResourceMapState, readyFlag) == 0x2B5E8, "readyFlag");
 
 }
-
-#endif

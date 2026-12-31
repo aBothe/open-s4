@@ -1,7 +1,6 @@
 /* game/GoodKind.hpp - GoodKind: the good ids of the game, all 43. The numbers and names are those of the {id, name} table
    the exe keeps for its script engine. */
-#ifndef S4R_GOODKIND_HPP
-#define S4R_GOODKIND_HPP
+#pragma once
 
 namespace game {
 
@@ -54,5 +53,3 @@ enum class GoodKind : int {
 constexpr int kGoodKindCount = 43;
 
 }
-
-#endif

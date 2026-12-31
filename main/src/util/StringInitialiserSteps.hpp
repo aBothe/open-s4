@@ -5,8 +5,7 @@
  * ptr, len and res, then runs one of three paths. The allocator byte is cleared here instead of the flag byte stored: the
  * byte is the empty std::allocator object of MSVC6 and nothing reads it.
  */
-#ifndef S4R_UTIL_STRINGINITIALISERSTEPS_HPP
-#define S4R_UTIL_STRINGINITIALISERSTEPS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -55,5 +54,3 @@ inline void AssignLiteralInlined(msvc6::MsvcString &string, const char *text)
 }
 
 }
-
-#endif

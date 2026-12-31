@@ -2,8 +2,7 @@
  * pops them). The name is a guess from the listing: the routine copies words as they are (no palette lookup; the palette copy is
  * PaletteBlit::CopyRows at 0x18802150). Nothing in the DLL calls 0x188010B0 directly. The original returns eax = the dstRow
  * argument (the last value loaded before its pushal/popal); no caller in this rebuild reads it. */
-#ifndef S4R_GUI_GUIBLITCOPY_HPP
-#define S4R_GUI_GUIBLITCOPY_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -21,5 +20,3 @@ public:
 };
 
 } /* namespace engine::guiengine::blit */
-
-#endif

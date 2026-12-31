@@ -2,8 +2,7 @@
  * EcoCopyDwordRange.hpp - copies a range of dwords into an out buffer (a free helper of EconomyAI.dll that no class owns;
  * the name is a guess from its body: it is called by the list helpers of 0x19805630 and 0x198057F0).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_SUPPORT_ECOCOPYDWORDRANGE_HPP
-#define S4R_ENGINE_ECONOMYAI_SUPPORT_ECOCOPYDWORDRANGE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -14,5 +13,3 @@ namespace engine::economyai {
 int32_t *EcoCopyDwordRange(const int32_t *begin, const int32_t *end, int32_t *out);
 
 } /* namespace engine::economyai */
-
-#endif

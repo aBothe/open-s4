@@ -2,8 +2,7 @@
  * ObjectDrawSlot5.hpp - the software object draw at GfxEngine.dll 0x18C22550 (slot 5 of the ObjectProcs table).
  * See ObjectDrawSlot5.cpp for what differs from the slot 4 draw (ObjectDrawSlot4) and for the stream format.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT5_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT5_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -80,5 +79,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

@@ -1,8 +1,7 @@
 /* game/ai/taskforce/CAITaskForcePriests.hpp - CAITaskForcePriests (vtable 0x5F7844): the priest task force, derived from
    CAITaskForceDerived. Its vtable slot 9 (0x516DA0, IsAddEntityOk) is its own; slot 10
    (0x516DD0, TimedRetarget) and the rest come from the base. IsAddEntityOk takes no object (no this): it is a static member. Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCEPRIESTS_HPP
-#define S4R_CAITASKFORCEPRIESTS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
@@ -45,5 +44,3 @@ uint32_t CC_CDECL S4R_CAITaskForcePriests_CreateByRace_516AE0(uint32_t race, uin
 
 /* 0x516AB0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriests_ScalarDtor_516AB0(game::ai::taskforce::CAITaskForce *self, uint32_t flags);
-
-#endif

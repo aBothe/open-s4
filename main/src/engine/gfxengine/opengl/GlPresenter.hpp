@@ -2,8 +2,7 @@
  * GlPresenter.hpp - GlPresenter: shows a 16 bit surface in the game window with OpenGL. The surface is the whole
  * screen; the window shows the part under its client area. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_GLPRESENTER_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_GLPRESENTER_HPP
+#pragma once
 
 #include <windows.h>
 #include <stdint.h>
@@ -26,5 +25,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

@@ -1,6 +1,5 @@
 /* util/CTraceRing.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CTRACERING_HPP
-#define S4R_CTRACERING_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -48,5 +47,3 @@ util::STraceEntry *CC_THISCALL S4R_CTraceRing_Next(util::CTraceRing *self);
 void CC_THISCALL S4R_CTraceRing_Stop(util::CTraceRing *self);
 void CC_THISCALL S4R_CTraceRing_Reset(util::CTraceRing *self); /* 0x4f06f0 */
 void CC_THISCALL S4R_CTraceRing_Dump(util::CTraceRing *self, unsigned level, int unused);
-
-#endif

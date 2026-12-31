@@ -1,6 +1,5 @@
 /* game/savegame/LoadStateCommon.hpp - what the "Load Game" states, the save list and the loader share (private to those files) */
-#ifndef S4R_LOADSTATECOMMON_HPP
-#define S4R_LOADSTATECOMMON_HPP
+#pragma once
 
 #include "s4.h"
 
@@ -69,5 +68,3 @@ static inline void RenderMenu(uint8_t &init, DWORD &last)
 
 static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
 static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
-
-#endif

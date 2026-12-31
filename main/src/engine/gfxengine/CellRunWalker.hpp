@@ -6,8 +6,7 @@
  * GUESS: the class name, from what the state machine does (it hands out the first and second value of each step).
  * The original has no name for it.
  */
-#ifndef S4R_ENGINE_GFXENGINE_CELLRUNWALKER_HPP
-#define S4R_ENGINE_GFXENGINE_CELLRUNWALKER_HPP
+#pragma once
 
 #include "s4.h"
 
@@ -31,5 +30,3 @@ private:
 uint32_t CC_CDECL S4R_CellRunWalker_Step(int32_t *first, int32_t *second, int32_t value);
 
 } // namespace engine::gfxengine
-
-#endif

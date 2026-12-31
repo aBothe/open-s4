@@ -1,6 +1,5 @@
 /* resources/CTextManager.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CTEXTMANAGER_HPP
-#define S4R_CTEXTMANAGER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "util/CStringEngineEx.hpp"
@@ -38,5 +37,3 @@ static_assert(sizeof(CTextManager) == 8, "CTextManager is the string engine: the
 bool CC_THISCALL S4R_CTextManager_ExtractStrings(resources::CTextManager *self, const uint8_t *data, int32_t length, bool append); /* 0x4F5090 */
 bool CC_THISCALL S4R_CTextManager_Load(resources::CTextManager *self, const char *path, bool append); /* 0x4F5250 */
 char **CC_THISCALL S4R_CTextManager_FillMissingWithKeyNames(resources::CTextManager *self); /* 0x4F5580 */
-
-#endif

@@ -4,8 +4,7 @@
  * do not have. Every shared object is a rebuilt class, so the cast is answered here by the object's class id (deco objects by
  * their kind byte) from the classes each one derives from, and the exe's cast is never given an object.
  */
-#ifndef S4R_GAME_OBJECTS_CASTENTITY_HPP
-#define S4R_GAME_OBJECTS_CASTENTITY_HPP
+#pragma once
 
 #include "game/objects/CastTarget.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -74,5 +73,3 @@ inline void *CastEntity(void *object, CastTarget toType)
 }
 
 }  // namespace game::simulation
-
-#endif

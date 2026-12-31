@@ -1,6 +1,5 @@
 /* game/map/MapCells.hpp - queries of the map cells, part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_MAPCELLS_HPP
-#define S4R_MAPCELLS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/map/CellIndex.hpp"
@@ -20,5 +19,3 @@ simulation::ObjectBase *ObjectOnCell(CellIndex cell);
 bool CC_STDCALL S4R_CellObjectInRange(int cell);
 
 }
-
-#endif

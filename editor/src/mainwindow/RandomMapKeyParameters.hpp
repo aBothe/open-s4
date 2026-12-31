@@ -1,8 +1,7 @@
 /* RandomMapKeyParameters.hpp - the random map settings record of S4Editor.exe (0x463B48, 0xB8 bytes), shared by the
  * random map dialog (265, 0x407220) and the key text (0x4070A0). Field names follow the dialog's labels; bytes that the
  * ported functions do not touch are unknown. */
-#ifndef S4E_MAINWINDOW_RANDOMMAPKEYPARAMETERS_HPP
-#define S4E_MAINWINDOW_RANDOMMAPKEYPARAMETERS_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -28,5 +27,3 @@ static_assert(offsetof(RandomMapKeyParameters, landscapeOnly) == 0x24, "RandomMa
 static_assert(sizeof(RandomMapKeyParameters) == 0xB8, "RandomMapKeyParameters size");
 
 } // namespace editor::mainwindow
-
-#endif

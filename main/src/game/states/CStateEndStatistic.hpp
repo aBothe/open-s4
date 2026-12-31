@@ -1,6 +1,5 @@
 /* game/states/CStateEndStatistic.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEENDSTATISTIC_HPP
-#define S4R_CSTATEENDSTATISTIC_HPP
+#pragma once
 
 #include "CClipboard.hpp"
 #include "CRandomMaps.hpp"
@@ -114,5 +113,3 @@ bool CC_THISCALL S4R_CStateEndStatistic_Run(::game::states::menus::CStateEndStat
 bool CC_THISCALL S4R_CStateEndStatistic_HandleEvent(::game::states::menus::CStateEndStatistic *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateEndStatistic_Open(::game::states::menus::CStateEndStatistic *self);
 bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(::game::states::menus::CStateEndStatistic *self, void *guiSet);
-
-#endif

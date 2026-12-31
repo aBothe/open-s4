@@ -1,7 +1,6 @@
 /* game/script/ScriptLuaNatives.hpp - Lua C functions of the script code (ScriptLuaNatives.cpp): cdecl, no arguments;
    each reads its Lua arguments itself and returns the eax the original leaves (the Lua core reads it). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTLUANATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTLUANATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -23,5 +22,3 @@ int CC_CDECL S4R_LuaSetDebugFlag(void);
 int CC_CDECL S4R_LuaDebugOutput(void);
 
 }
-
-#endif

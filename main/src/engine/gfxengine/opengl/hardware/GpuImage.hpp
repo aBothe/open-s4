@@ -3,8 +3,7 @@
  * when the GPU is about to use it, and read back when the CPU is about to touch a surface the GPU has drawn to. A
  * surface that no device uses never gets a texture. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_HARDWARE_GPUIMAGE_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_HARDWARE_GPUIMAGE_HPP
+#pragma once
 
 #include "engine/gfxengine/opengl/hardware/SurfacePixels.hpp"
 #include <windows.h>
@@ -53,5 +52,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

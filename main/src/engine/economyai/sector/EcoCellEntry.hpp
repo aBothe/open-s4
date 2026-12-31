@@ -1,8 +1,7 @@
 /*
  * EcoCellEntry.hpp - the 16-byte element of the cell vectors of EcoSectorStorage. The class name is a guess.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOCELLENTRY_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOCELLENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ public:
 static_assert(sizeof(EcoCellEntry) == 0x10, "EcoCellEntry size");
 
 } /* namespace engine::economyai */
-
-#endif

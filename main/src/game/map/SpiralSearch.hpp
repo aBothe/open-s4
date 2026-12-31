@@ -4,8 +4,7 @@
    table at 0x66E5BE holds the last step of each kind (4 bytes apart; kind 6 is SearchCount at 0x66E5D6). The cell test
    (0x51E360, SpiralSearch::CellObjectId, which calls 0x402D70) is rebuilt here.
    Layout: 0x20 bytes, the fields below. */
-#ifndef S4R_SPIRALSEARCH_HPP
-#define S4R_SPIRALSEARCH_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -60,5 +59,3 @@ game::map::SpiralSearch *CC_THISCALL S4R_SpiralSearch_Construct(game::map::Spira
                                                               uint32_t kind); /* 0x46A8C0, ret 0xC; returns self (eax) */
 uint32_t CC_THISCALL S4R_SpiralSearch_Step(game::map::SpiralSearch *self, game::simulation::ObjectBase **found); /* 0x51E280, ret 4 */
 uint32_t CC_CDECL S4R_SpiralSearch_CellObjectId(int32_t cell); /* 0x51E360 (cdecl, one stack argument; plain ret) */
-
-#endif

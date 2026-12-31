@@ -1,6 +1,5 @@
 /* game/states/lobby/CLobbySession.hpp - CLobbySession */
-#ifndef S4R_GAME_STATES_LOBBY_CLOBBYSESSION_HPP
-#define S4R_GAME_STATES_LOBBY_CLOBBYSESSION_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -37,5 +36,3 @@ static_assert(offsetof(CLobbySession, isSavegame) == 0x44, "CLobbySession::isSav
 static_assert(offsetof(CLobbySession, flag45) == 0x45, "CLobbySession::flag45");
 
 } /* namespace game::states::lobby */
-
-#endif

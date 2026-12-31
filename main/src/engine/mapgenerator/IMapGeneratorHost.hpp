@@ -7,8 +7,7 @@
  *   slot 5 0x4F1710, slot 6 0x4F1990 (ret 0xC, returns al), slot 7 0x4F1C30 (ret 0xC), slot 8 0x4F1720 (returns al),
  *   slot 9 0x4F1730 (ret 4, the scalar deleting destructor).
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_IMAPGENERATORHOST_HPP
-#define S4R_ENGINE_MAPGENERATOR_IMAPGENERATORHOST_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -31,5 +30,3 @@ public:
 
 } // namespace mapgenerator
 } // namespace engine
-
-#endif

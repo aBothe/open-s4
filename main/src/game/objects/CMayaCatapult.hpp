@@ -2,8 +2,7 @@
    catapult: the object is a CCatapult, and this class holds no fields of its own that are named yet. Only the getter is
    rebuilt here: ReturnKindWord (0x464A00) returns the dword at 0x62C218, a constant of the Maya kind (the name is a guess).
    Namespace game::simulation. */
-#ifndef S4R_CMAYACATAPULT_HPP
-#define S4R_CMAYACATAPULT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -63,5 +62,3 @@ game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_Construct(game::s
                                  uint32_t type, uint32_t heading, uint32_t finished); /* 0x4649B0 (thiscall, ret 0x1C) */
 
 game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_ConstructForLoad(game::simulation::CMayaCatapult *self, void *stream); /* 0x464A50 (ret 4; returns this) */
-
-#endif

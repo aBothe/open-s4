@@ -8,8 +8,7 @@
    Also rebuilt (not yet tested in game): the placed constructor 0x4119F0 (ConstructPlaced).
    Not rebuilt (still original): the load 0x411BD0 (EH frame, stream operators) and the remaining slots. The layout is the decorative layout of CDecoObject, so the destructor helper
    reuses CDecoObject's body by a cast (the same as CTree). */
-#ifndef S4R_CPLANT_HPP
-#define S4R_CPLANT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -108,5 +107,3 @@ game::simulation::DrawRecord *CC_THISCALL S4R_CPlant_StepAndDraw(game::simulatio
 void CC_THISCALL S4R_CPlant_LogicUpdate(game::simulation::CPlant *self); /* 0x411EA0 */
 void CC_THISCALL S4R_CPlant_Dump(game::simulation::CPlant *self, void *stream); /* 0x411CA0 */
 game::simulation::CPlant *CC_THISCALL S4R_CPlant_ConstructForLoad(game::simulation::CPlant *self, void *stream); /* 0x411BD0 (ret 4; returns this) */
-
-#endif

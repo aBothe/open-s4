@@ -4,8 +4,7 @@
  *
  * GUESS: the class name. The original has no name for it and its owner is not known.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXEMPTYFUNCTION_HPP
-#define S4R_ENGINE_GFXENGINE_GFXEMPTYFUNCTION_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -22,5 +21,3 @@ public:
 void CC_CDECL S4R_GfxEmptyFunction_Run();
 
 } // namespace engine::gfxengine
-
-#endif

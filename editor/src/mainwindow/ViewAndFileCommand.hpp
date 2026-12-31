@@ -1,7 +1,6 @@
 /* ViewAndFileCommand.hpp - the command ids (LOWORD of WM_COMMAND's wParam) that the case blocks of 0x4086C0 between
  * 0x408FB0 and 0x40A2B0 handle. The names follow the labels of menu 102 and the accelerators of LngSat01.dll. */
-#ifndef S4E_MAINWINDOW_VIEWANDFILECOMMAND_HPP
-#define S4E_MAINWINDOW_VIEWANDFILECOMMAND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -54,5 +53,3 @@ enum class ViewAndFileCommand : uint32_t {
 };
 
 } // namespace editor::mainwindow
-
-#endif

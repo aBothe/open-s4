@@ -5,8 +5,7 @@
    0x439590, 0x439550, 0x4257F0, 0x425800, 0x4257A0, 0x4257B0, 0x4257C0, 0x439C40, 0x425810, 0x4257D0).
    Also rebuilt: slots 3 (0x439810), 19 (0x4396B0) and 22 (0x439AB0); their SEH frames only clean up, see the .cpp.
    Not rebuilt: the stream constructor (0x439440) and the factory (0x42502x, the allocation). */
-#ifndef S4R_CSMALLTEMPLEROLE_HPP
-#define S4R_CSMALLTEMPLEROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -164,5 +163,3 @@ void CC_THISCALL S4R_CSmallTempleRole_Slot22(game::roles::buildings::CSmallTempl
 void CC_THISCALL S4R_CSmallTempleRole_Slot3(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj); /* 0x439810 */
 uint8_t CC_THISCALL S4R_CSmallTempleRole_Slot19(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x4396B0 */
 uint8_t CC_THISCALL S4R_CSmallTempleRole_TargetSlot10NonZero(game::roles::buildings::CSmallTempleRole *self, const void *unused); /* 0x439A80 (ret 4) */
-
-#endif

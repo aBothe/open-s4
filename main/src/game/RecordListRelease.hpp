@@ -1,7 +1,6 @@
 /* game/RecordListRelease.hpp - 0x462CA0 (thiscall, no arguments; ret 0): releases the flagged records of a list of 16-byte
    records and empties the list. */
-#ifndef S4R_RECORDLISTRELEASE_HPP
-#define S4R_RECORDLISTRELEASE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -14,5 +13,3 @@ void ReleaseFlaggedRecords(void *self);
 }
 
 void CC_THISCALL S4R_ReleaseFlaggedRecords(void *self);
-
-#endif

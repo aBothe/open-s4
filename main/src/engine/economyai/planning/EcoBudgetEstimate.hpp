@@ -3,8 +3,7 @@
  * original). The class name and the member names are guesses from the score (slot 2, 0x198050A0), which is
  * amountC - 3 * countE + 1000.
  */
-#ifndef S4R_ECONOMYAI_ECOBUDGETESTIMATE_HPP
-#define S4R_ECONOMYAI_ECOBUDGETESTIMATE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -36,5 +35,3 @@ static_assert(offsetof(EcoBudgetEstimate, countE) == 0x1C, "EcoBudgetEstimate::c
 static_assert(sizeof(EcoBudgetEstimate) == 0x20, "EcoBudgetEstimate size");
 
 } /* namespace engine::economyai */
-
-#endif

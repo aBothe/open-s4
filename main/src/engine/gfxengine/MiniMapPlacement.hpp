@@ -1,8 +1,7 @@
 /*
  * MiniMapPlacement.hpp - where IGfxEngine::EnableMiniMap puts the mini map (the switch is GfxFrameState::MiniMapOn).
  */
-#ifndef S4R_ENGINE_GFXENGINE_MINIMAPPLACEMENT_HPP
-#define S4R_ENGINE_GFXENGINE_MINIMAPPLACEMENT_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -29,5 +28,3 @@ static_assert(sizeof(MiniMapPlacement::Origin) == 8, "MiniMapPlacement::Origin")
 int32_t CC_CDECL S4R_MiniMapPlacement_UpdateScreenRect();
 
 } /* namespace engine::gfxengine */
-
-#endif

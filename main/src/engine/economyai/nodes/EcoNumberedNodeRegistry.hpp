@@ -5,8 +5,7 @@
  * Members by file: EcoNumberedNodeRegistry.cpp (0x19809D10, 0x19809DE0, 0x19809F20), EcoNumberedNodeRegistry_Index.cpp
  * (0x1980A3A0..0x1980A4A0, 0x1980A560).
  */
-#ifndef S4R_ECONOMYAI_ECONUMBEREDNODEREGISTRY_HPP
-#define S4R_ECONOMYAI_ECONUMBEREDNODEREGISTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -58,5 +57,3 @@ static_assert(offsetof(EcoNumberedNodeRegistry, lastNumber) == 0x0C, "EcoNumbere
 static_assert(sizeof(EcoNumberedNodeRegistry) == 0x1C, "EcoNumberedNodeRegistry size");
 
 } /* namespace engine::economyai */
-
-#endif

@@ -2,8 +2,7 @@
    sub-object of the AI manager (CAIMain at +0x5C, 0x2C bytes: the CAIAgent part, then the two fields below, so the
    fields are CAIMain +0x80 and +0x84). Its tick (slot 1) walks the players 1..count, calling the per-player evaluation
    (0x50A4E0, original) on each entry of the array; Load and Save are the base's (slots 3 and 4). Namespace game::ai. */
-#ifndef S4R_CAIAGENTEVALUATION_HPP
-#define S4R_CAIAGENTEVALUATION_HPP
+#pragma once
 
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "msvc6.h"
@@ -35,5 +34,3 @@ game::ai::agents::CAIAgentEvaluation *CC_THISCALL S4R_CAIAgentEvaluation_Ctor(ga
 game::ai::agents::CAIAgentEvaluation *CC_THISCALL S4R_CAIAgentEvaluation_DeletingDtor(game::ai::agents::CAIAgentEvaluation *self, uint32_t flags); /* 0x505470 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentEvaluation_DtorBody(game::ai::agents::CAIAgentEvaluation *self);   /* 0x505490 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentEvaluation_Tick(game::ai::agents::CAIAgentEvaluation *self, uint32_t now, uint32_t budget); /* 0x5054A0 (slot 1, ret 8) */
-
-#endif

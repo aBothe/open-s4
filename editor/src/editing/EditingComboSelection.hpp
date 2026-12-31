@@ -3,8 +3,7 @@
  * (CB_GETCURSEL, 0x147) and stores the low byte of the answer in one byte of the editor's settings block (0x4A4750 range).
  * The eight entries lie inside the 336 bytes of 0x42BA00 in the listing; each one is a separate function that ends in ret
  * 0x10. No class of the rebuild owns them: they are free functions. */
-#ifndef S4E_EDITING_EDITINGCOMBOSELECTION_HPP
-#define S4E_EDITING_EDITINGCOMBOSELECTION_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -32,5 +31,3 @@ int32_t CC_STDCALL S4R_ComboSelectionToByte_52B(void *dialog, uint32_t message, 
 
 } // namespace editing
 } // namespace editor
-
-#endif

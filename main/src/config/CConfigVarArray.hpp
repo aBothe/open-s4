@@ -6,8 +6,7 @@
  * The destructor body 0x599300: stores this vtable, frees the buffer at +8 (operator delete 0x5AFEF6), then runs the base
  * destructor body (CConfigVar::DtorBody, 0x5C5A40). Rename when the real class is known.
  */
-#ifndef S4R_CCONFIGVARARRAY_HPP
-#define S4R_CCONFIGVARARRAY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "config/CConfigVar.hpp"
@@ -39,5 +38,3 @@ config::CConfigVarArray *CC_THISCALL S4R_CConfigVarArray_DeletingDestructor(conf
 void *CC_THISCALL S4R_CConfigVarArray_Buffer(config::CConfigVarArray *self);
 config::CConfigVarArray *CC_THISCALL S4R_CConfigVarArray_Construct(config::CConfigVarArray *self, const void *source, uint32_t count);
 config::CConfigVarArray *CC_THISCALL S4R_CConfigVarArray_DeletingDestructorVtableOnly(config::CConfigVarArray *self, uint32_t flags);
-
-#endif

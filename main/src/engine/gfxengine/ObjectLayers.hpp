@@ -2,8 +2,7 @@
  * ObjectLayers.hpp - the object layer pointers of GfxEngine.dll at 0x18C39054 (SetObjectLayerAccess); the GUI mode of
  * RebuildRenderEnvironment clears them.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTLAYERS_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTLAYERS_HPP
+#pragma once
 
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -23,5 +22,3 @@ static_assert(offsetof(ObjectLayers, unknown3905C) == 8, "ObjectLayers::unknown3
 static_assert(sizeof(ObjectLayers) == 0xC, "ObjectLayers size");
 
 } /* namespace engine::gfxengine */
-
-#endif

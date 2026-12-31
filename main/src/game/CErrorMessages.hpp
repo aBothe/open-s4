@@ -1,6 +1,5 @@
 /* game/CErrorMessages.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CERRORMESSAGES_HPP
-#define S4R_CERRORMESSAGES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -48,5 +47,3 @@ const char *CC_THISCALL S4R_CErrorMessages_Text(CErrorMessages *self, const uint
 uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code); /* 0x4E3AE0 */
 uint32_t *CC_THISCALL S4R_CErrorMessages_FindCode(uint32_t *code, const char *name); /* 0x4E3A20 */
 uint32_t *CC_THISCALL S4R_CErrorMessages_CopyCode(uint32_t *destination, const uint32_t *source); /* 0x4E3AD0 (ret 4) */
-
-#endif

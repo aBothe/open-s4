@@ -1,7 +1,6 @@
 /* MapFixup.hpp - the bits of the second argument of 0x41D1F0 (MapGrids::Fixup). The names are guesses from what each
  * bit does to the grids. */
-#ifndef S4E_WORLD_MAPFIXUP_HPP
-#define S4E_WORLD_MAPFIXUP_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -27,5 +26,3 @@ enum MapFixup : uint32_t {
 
 } // namespace world
 } // namespace editor
-
-#endif

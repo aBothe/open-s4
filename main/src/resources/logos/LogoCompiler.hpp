@@ -3,8 +3,7 @@
  *
  * The object of RTComp.dll ("run time compiler"; GetLibInstance, 0x50 bytes, constructor 0x100026D0, vtable 0x100190AC),
  * rebuilt as a class of the program. The name is a guess after its job. The methods follow the five vtable slots. */
-#ifndef S4R_LOGO_COMPILER_HPP
-#define S4R_LOGO_COMPILER_HPP
+#pragma once
 
 #include "resources/logos/LogoError.hpp"
 
@@ -46,5 +45,3 @@ private:
 };
 
 }
-
-#endif

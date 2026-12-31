@@ -4,8 +4,7 @@
  * CBBException of BB_Support.dll: the vptr and nothing else. A catch clause matches it by its decorated name, so it stays
  * in the global namespace.
  */
-#ifndef S4R_CS4INVALIDMAPEXCEPTION_HPP
-#define S4R_CS4INVALIDMAPEXCEPTION_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "thrown/CBBException.hpp"
@@ -25,5 +24,3 @@ static_assert(sizeof(CS4InvalidMapException) == 4, "CS4InvalidMapException is it
 
 void *CC_THISCALL S4R_CS4InvalidMapException_DeletingDestructor(CS4InvalidMapException *self, uint8_t flags); /* 0x4041E0 */
 void *CC_THISCALL S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(CS4InvalidMapException *self); /* 0x404200 */
-
-#endif

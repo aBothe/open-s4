@@ -1,7 +1,6 @@
 /* game/roles/settlers/CHunterRole.hpp - the hunter's settler role (RTTI CHunterRole, vtable 0x5C79F8), see s4.h.
    The fields are those of the settler role interface (ISettlerRole.hpp). */
-#ifndef S4R_CHUNTERROLE_HPP
-#define S4R_CHUNTERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -174,5 +173,3 @@ void CC_THISCALL S4R_CHunterRole_LogicStep(game::roles::settlers::CHunterRole *s
 bool CC_THISCALL S4R_CHunterRole_HasChaseTarget(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FAD0, ret 4 */
 void CC_THISCALL S4R_CHunterRole_ReleaseTarget(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FF50, ret 4 */
 void CC_THISCALL S4R_CHunterRole_Harvest(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FE80, ret 4 */
-
-#endif

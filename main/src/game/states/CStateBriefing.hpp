@@ -1,6 +1,5 @@
 /* game/states/CStateBriefing.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEBRIEFING_HPP
-#define S4R_CSTATEBRIEFING_HPP
+#pragma once
 
 #include "game/unnamed/StaticStringsAt7B43D8.hpp"
 #include "msvc6.h"
@@ -62,5 +61,3 @@ void CC_THISCALL S4R_CStateBriefing_Open(::game::states::campaigns::CStateBriefi
 void CC_THISCALL S4R_CStateBriefing_ShowPreview(::game::states::campaigns::CStateBriefing *self, bool show);
 bool CC_THISCALL S4R_CStateBriefing_CreateGui(::game::states::campaigns::CStateBriefing *self, void *guiSet);
 ::game::CTextScroller *CC_CDECL S4R_CStateBriefing_InitBodyScroller(); /* 0x534420 (cdecl, ret; eax = scroller) */
-
-#endif

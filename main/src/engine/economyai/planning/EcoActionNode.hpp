@@ -3,8 +3,7 @@
  * derived from EcoListNode). The class name is a guess: the debug output at 0x19801FB0 prints "ActionId = " and ",PrNr = " for
  * these two fields, so the member names come from that text. Its destructor (0x19801F90 / 0x19801FF0) does nothing of its own.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOACTIONNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOACTIONNODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -28,5 +27,3 @@ static_assert(sizeof(EcoActionNode) == 0x14, "EcoActionNode size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

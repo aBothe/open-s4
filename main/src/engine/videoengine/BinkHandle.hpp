@@ -3,8 +3,7 @@
  * width and height (the size checks of VideoPlayer::Open and the getters), the frame count and the number of the current frame
  * (VideoPlayer::RenderToSurface). The names of the last two are deduced from the listing; the layout is the one of Bink's BINK struct.
  */
-#ifndef S4R_VIDEOENGINE_BINKHANDLE_HPP
-#define S4R_VIDEOENGINE_BINKHANDLE_HPP
+#pragma once
 
 #include <stddef.h>
 
@@ -25,5 +24,3 @@ static_assert(offsetof(BinkHandle, frameNum) == 0x0C, "BinkHandle::frameNum");
 
 } /* namespace videoengine */
 } /* namespace engine */
-
-#endif

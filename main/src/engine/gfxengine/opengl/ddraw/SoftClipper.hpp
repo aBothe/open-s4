@@ -2,8 +2,7 @@
  * SoftClipper.hpp - SoftClipper: the IDirectDrawClipper of the software DirectDraw. It only holds its window; a surface
  * with a clipper clips blits to its bounds. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTCLIPPER_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTCLIPPER_HPP
+#pragma once
 
 #include <windows.h>
 #include <ddraw.h>
@@ -52,5 +51,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

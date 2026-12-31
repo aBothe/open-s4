@@ -1,8 +1,7 @@
 /* game/persistence/CPersistenceRegistry.hpp - the registry of the persistent classes by class id (a guess: no RTTI class).
    Its tree object is at 0x6829E0 (msvc6::Tree layout: head at +4 = 0x6829E4, size at +0xC); its nil node is the
    pointer at 0x6829F8. The node has the class id (uint32) at +0xC, where the generic map nodes keep padding. */
-#ifndef S4R_CPERSISTENCEREGISTRY_HPP
-#define S4R_CPERSISTENCEREGISTRY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_map.h"
@@ -77,5 +76,3 @@ msvc6::Tree<game::persistence::PersistenceRegistryNode> *CC_THISCALL S4R_Persist
 
 /* 0x408770 (cdecl, three stack arguments; plain ret): game::persistence::RegisterClass */
 void CC_CDECL S4R_PersistenceRegistry_Register(uint32_t *idVariable, void *factory, uint32_t id);
-
-#endif

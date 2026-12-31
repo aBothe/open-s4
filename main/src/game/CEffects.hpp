@@ -2,8 +2,7 @@
    (offset 4, vtable 0x5D6F68: load and save) and util::CBBObject (offset 8, vtable 0x5D6F60: the destructor).
    The object holds the effect table: 0x1000 entries of 60 bytes, a 64x64 grid of entry chains, 16 draw rings and the
    per-frame counters. Names are taken from the use in the code; a name marked "guess" has no caller that settles it yet. */
-#ifndef S4R_CEFFECTS_HPP
-#define S4R_CEFFECTS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -551,5 +550,3 @@ void CC_FASTCALL S4R_CEffects_Draw_Settler(game::CEffects::Entry *self, void *ou
 void CC_FASTCALL S4R_CEffects_Draw_Arc(game::CEffects::Entry *self, void *out, uint32_t age);         /* 0x4A2BA0 */
 void CC_FASTCALL S4R_CEffects_Draw_ArcCopy(game::CEffects::Entry *self, void *out, uint32_t age);     /* 0x4A2CD0 */
 void CC_FASTCALL S4R_CEffects_Draw_ArcTicks(game::CEffects::Entry *self, void *out, uint32_t age);    /* 0x4A2C70 */
-
-#endif

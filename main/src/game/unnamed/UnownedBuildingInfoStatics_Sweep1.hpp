@@ -1,8 +1,7 @@
 /* game/unnamed/UnownedBuildingInfoStatics_Sweep1.hpp - game functions around the static BuildingInfoOnce object at 0x68CFAC, the
  * byte flag at 0x6E4F74 (cleared by ResetBuildingInfoRows, 0x420970) and the NameValueMapHolder read at 0x423860. The owners are
  * named in the comments only. The hook entries are declared at the bottom. */
-#ifndef S4R_GAME_UNNAMED_UNOWNEDBUILDINGINFOSTATICS_SWEEP1_HPP
-#define S4R_GAME_UNNAMED_UNOWNEDBUILDINGINFOSTATICS_SWEEP1_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -38,5 +37,3 @@ void CC_THISCALL S4R_ClearFlagByteAt6E4F74_420960(); /* 0x420960 */
 void CC_THISCALL S4R_LoadStaticBuildingInfoOnceWithFalse_425D40(); /* 0x425D40 */
 void CC_THISCALL S4R_EmptyStaticBuildingInfoOnceDestructor_423900(); /* 0x423900 */
 void *CC_THISCALL S4R_ReadNameValueMapHolderMapPointer_423860(); /* 0x423860 */
-
-#endif

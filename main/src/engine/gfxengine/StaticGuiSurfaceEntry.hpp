@@ -1,8 +1,7 @@
 /*
  * StaticGuiSurfaceEntry.hpp - one row of the static gui surface table of GfxEngine.dll (14 rows at 0x18C33470).
  */
-#ifndef S4R_ENGINE_GFXENGINE_STATICGUISURFACEENTRY_HPP
-#define S4R_ENGINE_GFXENGINE_STATICGUISURFACEENTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -46,5 +45,3 @@ static_assert(sizeof(StaticGuiSurfaceEntry) == 0x1C, "StaticGuiSurfaceEntry");
 static_assert(offsetof(StaticGuiSurfaceEntry, minimumClass) == 0x18, "StaticGuiSurfaceEntry::minimumClass");
 
 } // namespace engine::gfxengine
-
-#endif

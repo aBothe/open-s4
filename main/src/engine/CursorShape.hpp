@@ -1,7 +1,6 @@
 /* engine/CursorShape.hpp - CursorShape: the index of a mouse pointer of GfxEngine (IGfxEngine::SetCursorShape; 36 pointers, the
    resources of GfxResources::kCursorIds). Only the ones the game code asks for are listed; the names follow their pictures. */
-#ifndef S4R_ENGINE_CURSORSHAPE_HPP
-#define S4R_ENGINE_CURSORSHAPE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -29,5 +28,3 @@ enum class CursorShape : int32_t {
 };
 
 }
-
-#endif

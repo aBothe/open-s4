@@ -1,6 +1,5 @@
 /* game/savegame/SaveEntry.hpp - SaveEntry */
-#ifndef S4R_GAME_SAVEGAME_SAVEENTRY_HPP
-#define S4R_GAME_SAVEGAME_SAVEENTRY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -15,5 +14,3 @@ struct SaveEntry {    /* 0x30 bytes */
 } /* namespace game::states::menus */
 
 void CC_THISCALL  S4R_SaveEntry_dtor(::game::states::menus::SaveEntry *self);                          /* 0x4cb560 */
-
-#endif

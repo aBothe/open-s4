@@ -1,8 +1,7 @@
 /* game/roles/KindEntry.hpp - KindEntry: one record of the kind table at 0x6E2E68 (0x24 bytes; the index is race * 47 + kind; 235
    records, 0x210C bytes). Written by the building info loader 0x420B50 (BuildingTrigger.xml part, LoadBuildingInfoXml.cpp) and read by
    0x42A3C0 (ApplyKind, IBuildingRole.cpp). The field names follow the XML names of the loader. */
-#ifndef S4R_GAME_ROLES_KINDENTRY_HPP
-#define S4R_GAME_ROLES_KINDENTRY_HPP
+#pragma once
 
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include <stdint.h>
@@ -44,5 +43,3 @@ static_assert(offsetof(KindEntry, level) == 0x10, "KindEntry::level");
 
 } /* namespace roles */
 } /* namespace game */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateMD2Campaigns.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMD2CAMPAIGNS_HPP
-#define S4R_CSTATEMD2CAMPAIGNS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -38,5 +37,3 @@ bool CC_THISCALL S4R_CStateMD2Campaigns_HandleEvent(::game::states::addons::CSta
 ::game::states::addons::CStateMD2Campaigns *CC_THISCALL S4R_CStateMD2Campaigns_DeletingDtor(::game::states::addons::CStateMD2Campaigns *self, int flags);
 void CC_THISCALL S4R_CStateMD2Campaigns_dtor(::game::states::addons::CStateMD2Campaigns *self);
 void CC_THISCALL S4R_CStateMD2Campaigns_Open(::game::states::addons::CStateMD2Campaigns *self);
-
-#endif

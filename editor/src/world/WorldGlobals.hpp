@@ -1,7 +1,6 @@
 /* WorldGlobals.hpp - the globals of S4Editor.exe read or written by the functions of src\world\ (0x418000-0x423FFF).
  * They stay in the exe while original code uses them (Original.hpp). Names are guesses from the functions that use them. */
-#ifndef S4E_WORLD_WORLDGLOBALS_HPP
-#define S4E_WORLD_WORLDGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -29,5 +28,3 @@ inline void *PendingObjectSecond() { return OriginalGlobal<void *>(0x48DAFC); }
 
 } // namespace world
 } // namespace editor
-
-#endif

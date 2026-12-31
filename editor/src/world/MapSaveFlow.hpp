@@ -1,8 +1,7 @@
 /* MapSaveFlow.hpp - the save of the map from the save and save-as commands (0x4107E0): the file is written with the
  * extension .edm and the title of the window is set; with a map check, the check's report or an error is shown, and a
  * second copy of the map goes to the user's map directory of the registry. Static: no object. */
-#ifndef S4E_WORLD_MAPSAVEFLOW_HPP
-#define S4E_WORLD_MAPSAVEFLOW_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -24,5 +23,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

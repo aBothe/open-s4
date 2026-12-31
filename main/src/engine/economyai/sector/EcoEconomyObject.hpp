@@ -5,8 +5,7 @@
  * The object has no vtable. It is 0x328 bytes (the allocation of the storage) and not initialised beyond the two fields
  * the constructor writes.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOECONOMYOBJECT_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOECONOMYOBJECT_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -76,5 +75,3 @@ static_assert(offsetof(EcoEconomyObject, storage) == 0x324, "EcoEconomyObject::s
 static_assert(sizeof(EcoEconomyObject) == 0x328, "EcoEconomyObject size");
 
 } /* namespace engine::economyai */
-
-#endif

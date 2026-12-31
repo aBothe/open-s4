@@ -3,8 +3,7 @@
  * ?CreateEcoSectorAI@IAIEcoSectorAI@@SGPAV1@PAVIAIEcoManager@@@Z). The class name comes from the export name. The
  * manager's slots 83, 32 and 34 supply the three values that the object is initialised with.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_SECTOR_IAIECOSECTORAI_HPP
-#define S4R_ENGINE_ECONOMYAI_SECTOR_IAIECOSECTORAI_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -21,5 +20,3 @@ public:
 };
 
 } /* namespace engine::economyai */
-
-#endif

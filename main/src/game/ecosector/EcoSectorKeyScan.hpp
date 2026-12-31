@@ -1,8 +1,7 @@
 /* game/ecosector/EcoSectorKeyScan.hpp - the scan of the eco sector registry for the next sector whose tile has a given key
    (0x5098F0, cdecl, two arguments: the key and the previous sector id; plain ret; returns the id or 0). The name is a guess from
    the code: the scan is through the tiling object's slot 11 (CTiling::PositionOfEcoSector, 0x522DF0). Namespace game::ecosector. */
-#ifndef S4R_GAME_ECOSECTOR_ECOSECTORKEYSCAN_HPP
-#define S4R_GAME_ECOSECTOR_ECOSECTORKEYSCAN_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ int FindSectorIdByKey(unsigned key, int prev);
 
 /* the hook entry (cdecl, two arguments; plain ret) */
 int CC_CDECL S4R_FindSectorIdByKey(unsigned key, int prev); /* 0x5098F0 */
-
-#endif

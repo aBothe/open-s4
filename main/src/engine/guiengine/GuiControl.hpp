@@ -1,7 +1,6 @@
 /* GuiControl.hpp - one control record of a GuiEngine2 dialog (0x24 bytes), at dialog + 0x10 + i * 0x24.
  * Offsets from the listing of GuiEngine2.dll (image base 0x18800000). Names marked (guess) are not confirmed. */
-#ifndef S4R_GUI_GUICONTROL_HPP
-#define S4R_GUI_GUICONTROL_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -69,5 +68,3 @@ static_assert(offsetof(GuiControl, wrapSkip) == 0x22, "wrapSkip at +0x22");
 static_assert(offsetof(GuiControl, dirty) == 0x23, "dirty at +0x23");
 
 } /* namespace engine::guiengine */
-
-#endif

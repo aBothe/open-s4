@@ -1,8 +1,7 @@
 /* game/info/CInfoExchangeEx.hpp - the info record CInfoExchangeEx (RTTI), a fixed-address object of S4_Main.exe at 0x007940d8.
    Vtable 0x005d7378 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a8cc0), constructor 0x004a8ca0.
    Exchange info record (extended, 8 bytes). Only its constructor and the vtable reference the address; no other code reads it. */
-#ifndef S4R_CINFOEXCHANGEEX_HPP
-#define S4R_CINFOEXCHANGEEX_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -35,6 +34,3 @@ static_assert(sizeof(CInfoExchangeEx) == CInfoExchangeEx::kSize, "CInfoExchangeE
 static_assert(offsetof(CInfoExchangeEx, kind) == 0x4, "CInfoExchangeEx::kind");
 
 } /* namespace game::info */
-
-
-#endif

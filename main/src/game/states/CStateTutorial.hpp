@@ -1,6 +1,5 @@
 /* game/states/CStateTutorial.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATETUTORIAL_HPP
-#define S4R_CSTATETUTORIAL_HPP
+#pragma once
 
 #include "util/MapFileNameFormats.hpp"
 #include "config/ConfigVariables.hpp"
@@ -42,5 +41,3 @@ bool CC_THISCALL S4R_CStateTutorial_Run(::game::states::menus::CStateTutorial *s
 bool CC_THISCALL S4R_CStateTutorial_HandleEvent(::game::states::menus::CStateTutorial *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateTutorial_Open(::game::states::menus::CStateTutorial *self);
 bool CC_CDECL S4R_CStateTutorial_DialogProc(int event, int ctrl, int param); /* 0x5433B0: GuiDialogProc of dialog 0xB */
-
-#endif

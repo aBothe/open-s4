@@ -1,6 +1,5 @@
 /* game/movement/CWalkingWorker.hpp - the walker of the worker kind (RTTI CWalkingWorker, vtable 0x5F9414), see CWalking.hpp */
-#ifndef S4R_CWALKINGWORKER_HPP
-#define S4R_CWALKINGWORKER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/movement/CWalkingBase.hpp"
@@ -38,5 +37,3 @@ CC_THISCALL int S4R_CWalkingWorker_Kind(game::movement::CWalking *self);
 CC_THISCALL int S4R_CWalkingWorker_CellFlagClear(game::movement::CWalking *self, int cell);
 CC_THISCALL int S4R_CWalkingWorker_RecordValue(game::movement::CWalking *self, int index);
 CC_THISCALL int S4R_CWalkingWorker_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
-
-#endif

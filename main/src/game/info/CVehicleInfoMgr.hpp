@@ -6,8 +6,7 @@
    in CVehicleInfoMgr_LoadXml.cpp). The init's done-flag is the byte at 0x00732B98.
    The object is the DLL variable behind Instance(): its vtable pointer is the compiler's, and the exe's 0x732B94 is a moved global
   . */
-#ifndef S4R_CVEHICLEINFOMGR_HPP
-#define S4R_CVEHICLEINFOMGR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -52,5 +51,3 @@ void CC_THISCALL S4R_CVehicleInfoMgr_Init(game::info::CVehicleInfoMgr *self, uin
 
 /* Hook entry point: the XML loader 0x0046C810 (thiscall, no arguments, ret 0). */
 void CC_THISCALL S4R_CVehicleInfoMgr_LoadXml(game::info::CVehicleInfoMgr *self);
-
-#endif

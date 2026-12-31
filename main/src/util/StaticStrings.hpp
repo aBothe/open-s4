@@ -5,8 +5,7 @@
  * returns at once. The owners of the globals are not known (the objects are guesses by address), so the thunks are named by
  * their destructor address (S4R_StaticString_<address>).
  */
-#ifndef S4R_UTIL_STATICSTRINGS_HPP
-#define S4R_UTIL_STATICSTRINGS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -60,5 +59,3 @@ void CC_CDECL S4R_StaticString_5326F0(void);  /* unguarded: the string at 0xA0A5
 /* 0x532600 (cdecl, no arguments; ret 0): the dynamic initializer of the string at 0xA0A520 from the literal at 0x660A58
  * ("Snd\\Campaign\\ao_picture%1i.mp3"); its destructor 0x5326F0 is the one above (StaticStrings.cpp). */
 void CC_CDECL S4R_StaticString_532600(void);
-
-#endif

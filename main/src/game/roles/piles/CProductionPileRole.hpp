@@ -5,8 +5,7 @@
    Overrides: TypeId (slot 0, 0x41B450), Dump (slot 1, the save, 0x41C170), slot 2 (0x41C240, CountStatistics), Attach (slot 9, 0x41C1A0),
    slot 10 (0x41C1D0, ProduceStep), slot 11 (0x41C230, HalveCounter) and the destructor (slot 19, 0x41B460).
    Also rebuilt: the load constructor (0x41C0F0, the factory's stream case). The family base 0x41BF50 (slot 2 of IPileRole) is shared. */
-#ifndef S4R_CPRODUCTIONPILEROLE_HPP
-#define S4R_CPRODUCTIONPILEROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -74,5 +73,3 @@ void CC_THISCALL S4R_CProductionPileRole_HalveCounter(game::roles::piles::CProdu
 game::roles::piles::CProductionPileRole *CC_THISCALL S4R_CProductionPileRole_ScalarDeleting(game::roles::piles::CProductionPileRole *self, uint8_t flags);
 
 game::roles::piles::CProductionPileRole *CC_THISCALL S4R_CProductionPileRole_ConstructForLoad(game::roles::piles::CProductionPileRole *self, void *stream); /* 0x41C0F0 (ret 4; returns this) */
-
-#endif

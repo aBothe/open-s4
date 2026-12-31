@@ -1,6 +1,5 @@
 /* game/GuiRefreshDialogCImage.hpp - the image of control 0xA00 of dialog 0xC, chosen by the state kind (0x7B8950). A free function. */
-#ifndef S4R_GUIREFRESHDIALOGCIMAGE_HPP
-#define S4R_GUIREFRESHDIALOGCIMAGE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -15,5 +14,3 @@ namespace GuiRefreshDialogCImage {
 inline int32_t &StateKind() { static int32_t value{}; return value; }
 
 } /* namespace GuiRefreshDialogCImage */
-
-#endif

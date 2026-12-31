@@ -1,6 +1,5 @@
 /* startup.hpp - declarations of the start-up helpers in startup.cpp (called by WinMain and hooked) */
-#ifndef S4R_STARTUP_HPP
-#define S4R_STARTUP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -10,5 +9,3 @@ void CC_CDECL S4R_ShowVersionTxt(void);
 bool CC_CDECL S4R_ExtractCommandLineFile(void);
 /* 0x582000 (cdecl, no arguments; ret 0): writes the lobby ini file %SYSTEMROOT%\Settlers4.ini (WriteLobbyIniFile.cpp) */
 void CC_CDECL S4R_WriteLobbyIniFile(void);
-
-#endif

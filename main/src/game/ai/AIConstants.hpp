@@ -8,8 +8,7 @@
 /* game/ai/AIConstants.hpp - the game addresses and layouts that the files of game/ai share (the attack family and its
    helpers). Namespace game::ai (the addresses are macros, so the namespace only holds the layout constants).
    The per-player records and tables are indexed by the player index p (CAISectorAI::PlayerIndex). */
-#ifndef S4R_AICONSTANTS_HPP
-#define S4R_AICONSTANTS_HPP
+#pragma once
 
 #include "game/ai/AIEvaluationState.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
@@ -67,5 +66,3 @@ static inline uint32_t AIDrawBits(uint32_t mask)
 {
     return AIRandom().Next() & mask;
 }
-
-#endif

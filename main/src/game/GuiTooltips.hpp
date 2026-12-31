@@ -1,7 +1,6 @@
 /* game/GuiTooltips.hpp - the tooltip procedures of the GUI event handlers: a text id is looked up in CTextManager and shown as the plain
    tooltip (SetTooltip) or the ext tooltip (SetTooltipExt). Free functions: the original code belongs to no class that is known. */
-#ifndef S4R_GUITOOLTIPS_HPP
-#define S4R_GUITOOLTIPS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ bool CC_CDECL S4R_DialogProc_554720(int32_t event, int32_t ctrl, int32_t param);
 bool CC_CDECL S4R_DialogProc_55F170(int32_t event, int32_t ctrl, int32_t param); /* 0x55F170 (dialog 1) */
 
 bool CC_CDECL S4R_DialogProc_540B80(int32_t event, int32_t ctrl, int32_t param); /* 0x540B80 */
-
-#endif

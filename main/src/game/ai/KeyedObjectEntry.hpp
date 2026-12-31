@@ -1,8 +1,7 @@
 /* game/ai/KeyedObjectEntry.hpp - the layout of the object entries read by the keyed nearest search (0x508BB0): the object of an id
    from the object table (0x738A4C, one pointer per id). Only the fields the search reads are named; the others are not known here.
    The names are guesses from the uses. Namespace game::ai. */
-#ifndef S4R_GAME_AI_KEYEDOBJECTENTRY_HPP
-#define S4R_GAME_AI_KEYEDOBJECTENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -26,5 +25,3 @@ static_assert(offsetof(KeyedObjectEntry, nextId) == 0x2A, "nextId");
 static_assert(offsetof(KeyedObjectEntry, cell) == 0x4C, "cell");
 
 } // namespace game::ai
-
-#endif

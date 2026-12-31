@@ -4,8 +4,7 @@
    here; its _Decrement is msvc6::TreeDecrementNode on the same node (TreeNode<Opaque<4>> has the colour at +0x14). The nil
    node is shared by the trees of one node type and reference counted under _Lockit. Used by CPersistenceRegistry_Construct.cpp
    (0x408E60) and CLoadedObjectMap_Construct.cpp (0x40C560). */
-#ifndef S4R_GAME_PERSISTENCE_IDTREECONSTRUCT_HPP
-#define S4R_GAME_PERSISTENCE_IDTREECONSTRUCT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_map.h"
@@ -63,5 +62,3 @@ msvc6::Tree<Node> *ConstructIdTree(msvc6::Tree<Node> *tree, const uint8_t *first
 }
 
 }
-
-#endif

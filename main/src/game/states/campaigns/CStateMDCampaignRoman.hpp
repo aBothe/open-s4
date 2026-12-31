@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateMDCampaignRoman.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMDCAMPAIGNROMAN_HPP
-#define S4R_CSTATEMDCAMPAIGNROMAN_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -36,5 +35,3 @@ bool CC_THISCALL S4R_CStateMDCampaignRoman_HandleEvent(::game::states::addons::C
 void CC_THISCALL S4R_CStateMDCampaignRoman_dtor(::game::states::addons::CStateMDCampaignRoman *self);
 void CC_THISCALL S4R_CStateMDCampaignRoman_Open(::game::states::addons::CStateMDCampaignRoman *self);
 void CC_CDECL S4R_CStateMDCampaignRoman_InitButtons();
-
-#endif

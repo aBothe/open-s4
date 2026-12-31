@@ -2,8 +2,7 @@
  * VertexBuffer.hpp - the landscape vertex buffer of the device (GfxDevice +0x00, the address of the 32-byte vertices that
  * TextureBatch fills), and the luminance tables of the software landscape mode.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_VERTEXBUFFER_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_VERTEXBUFFER_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ public:
 };
 
 } // namespace engine::gfxengine::landscape
-
-#endif

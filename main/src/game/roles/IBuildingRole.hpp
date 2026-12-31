@@ -19,8 +19,7 @@
 
    Fields, from the base step 0x429E00, the slots above and the dump 0x429070 (the dump's order gives the printed type of
    each field). The names come from the use; the meaning of the job and sound parts is a guess (see the field comments). */
-#ifndef S4R_IBUILDINGROLE_HPP
-#define S4R_IBUILDINGROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -351,5 +350,3 @@ uint8_t CC_THISCALL S4R_IBuildingRole_SearchCandidate(game::roles::IBuildingRole
 
 uint32_t CC_THISCALL S4R_IBuildingRole_LoadSoundSlots(game::roles::IBuildingRole *self); /* 0x42A210 (ret 0) */
 void CC_THISCALL S4R_IBuildingRole_ApplyKind(game::roles::IBuildingRole *self, int kind); /* 0x42A3C0 (ret 4) */
-
-#endif

@@ -5,8 +5,7 @@
    type entry setter (slot 7, 0x42FA20), the empty slots 3, 17, 23, and the constant slots 10, 11, 13, 14.
    The dump (slot 1, 0x42F9F0), slot 5 (0x42FAA0), slot 6 (0x42FA60) and slot 22 (0x42FB40, the statistics writer) are rebuilt too.
    The base slots (4, 8, 9, 12, 15, 16, 18, 19, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
-#ifndef S4R_CEYECATCHERROLE_HPP
-#define S4R_CEYECATCHERROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CBuildingInfoEx.hpp"
@@ -148,5 +147,3 @@ void CC_THISCALL S4R_CEyeCatcherRole_Slot6(game::roles::buildings::CEyeCatcherRo
 void CC_THISCALL S4R_CEyeCatcherRole_Slot22(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object, uint8_t flag); /* 0x42FB40 (ret 8) */
 
 game::roles::buildings::CEyeCatcherRole *CC_THISCALL S4R_CEyeCatcherRole_ConstructForLoad(game::roles::buildings::CEyeCatcherRole *self, void *stream); /* 0x42F970 (ret 4; returns this) */
-
-#endif

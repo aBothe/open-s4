@@ -2,8 +2,7 @@
  * (all thiscall with the fourteen arguments of BlitRequest, ret 0x38). The originals are hand-written assembly that
  * differs only in the pixel conversion. Free functions: the record objects they are slots of are still made by
  * S4Editor.exe. Display only. */
-#ifndef S4E_VIEWS_SCALEDBLIT_HPP
-#define S4E_VIEWS_SCALEDBLIT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -26,5 +25,3 @@ void CC_THISCALL S4R_Blit4444Grey(void *self, BlitRequest request);
 
 } // namespace views
 } // namespace editor
-
-#endif

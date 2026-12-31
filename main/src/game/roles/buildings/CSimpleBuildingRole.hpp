@@ -4,8 +4,7 @@
    setter (slot 7), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
    Also rebuilt: slot 3 (0x438BF0, the state machine), slot 5 (0x4390B0), slot 6 (0x438A70, the start) and slot 22 (0x439140, the
    selection message). Also rebuilt: slot 19 (0x438B00; x87 as inline asm). Still original: the stream constructor (0x438920). */
-#ifndef S4R_CSIMPLEBUILDINGROLE_HPP
-#define S4R_CSIMPLEBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -150,5 +149,3 @@ uint32_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnZeroSlot13(game::roles::build
 uint32_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnZeroSlot14(game::roles::buildings::CSimpleBuildingRole *self, int unused);
 void CC_THISCALL S4R_CSimpleBuildingRole_NoOpSlot17(game::roles::buildings::CSimpleBuildingRole *self, int unused);
 void CC_THISCALL S4R_CSimpleBuildingRole_NoOpSlot23(game::roles::buildings::CSimpleBuildingRole *self, int a, int b);
-
-#endif

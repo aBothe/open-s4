@@ -1,7 +1,6 @@
 /* game/objects/TypeByteTable.hpp - the byte table at 0x72E0B4, one byte per type number: the settler flags or'ed into a
    settler of that type (CShamanRole, CSettler) and the class of each statistic kind (CStatistic_Count, the same bytes). */
-#ifndef S4R_TYPEBYTETABLE_HPP
-#define S4R_TYPEBYTETABLE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/roles/SettlerTables.hpp"
@@ -14,5 +13,3 @@ struct TypeByteTable {
 };
 
 } /* namespace game::simulation */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/animals/RingNode.hpp - RingNode */
-#ifndef S4R_GAME_ANIMALS_RINGNODE_HPP
-#define S4R_GAME_ANIMALS_RINGNODE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ struct RingNode {
 };
 
 } /* namespace game::animals */
-
-#endif

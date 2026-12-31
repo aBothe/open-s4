@@ -1,8 +1,7 @@
 /* game/map/CTilingBlock.hpp - the object at 0x8348C0 (a plain global, no vtable): the work tables of one 16 x 16 block of
    cells. Its caller is the block loop that RebuildSectors runs (0x52033E). The indices of its tables are not checked, as in
    the original (an overrun goes into the next table). */
-#ifndef S4R_GAME_MAP_CTILINGBLOCK_HPP
-#define S4R_GAME_MAP_CTILINGBLOCK_HPP
+#pragma once
 
 #include "game/map/CTilingState.hpp"
 #include "msvc6.h"
@@ -107,5 +106,3 @@ void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t p1
 void CC_CDECL S4R_CTilingBlock_LabelComponents();
 void CC_CDECL S4R_CTilingBlock_Publish(uint32_t pass);
 void CC_CDECL S4R_CTilingBlock_ClearLists();
-
-#endif

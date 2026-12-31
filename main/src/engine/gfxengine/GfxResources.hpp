@@ -2,8 +2,7 @@
  * GfxResources.hpp - GfxResources: the cursors and bitmaps of the graphics engine, read at run time from the
  * GfxEngine.dll beside S4Rebuild.exe. The file is read as data (PeResourceFile): it is not loaded.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXRESOURCES_HPP
-#define S4R_ENGINE_GFXENGINE_GFXRESOURCES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -32,5 +31,3 @@ private:
 };
 
 } // namespace engine::gfxengine
-
-#endif

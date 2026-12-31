@@ -3,8 +3,7 @@
  * +0x04 and +0x08, and a pointer at +0x40 to a table of EcoLinkedRecordTableEntry. The name is a guess; the rest of the
  * object is not mapped.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOLINKEDRECORDSOURCE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOLINKEDRECORDSOURCE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -26,5 +25,3 @@ static_assert(offsetof(EcoLinkedRecordSource, wordAt08) == 0x08, "EcoLinkedRecor
 static_assert(offsetof(EcoLinkedRecordSource, table) == 0x40, "EcoLinkedRecordSource::table");
 
 } /* namespace engine::economyai */
-
-#endif

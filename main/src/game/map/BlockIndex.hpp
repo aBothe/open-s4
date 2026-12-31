@@ -5,8 +5,7 @@
    Namespace game::map. 
  *   Used by `CTiling::MarkOwnerBits`, `LinkTile` and `UnlinkTile`; no hook of its own.
 */
-#ifndef S4R_GAME_MAP_BLOCKINDEX_HPP
-#define S4R_GAME_MAP_BLOCKINDEX_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/map/MapPosition.hpp"
@@ -40,5 +39,3 @@ private:
 };
 
 } /* namespace game::map */
-
-#endif

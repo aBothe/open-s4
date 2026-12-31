@@ -1,8 +1,7 @@
 /*
  * ObjectRecord.hpp - what DrawObjects reads of an object's draw record (the game's S4R_GfxObjectInfo, and the extra list).
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_OBJECTRECORD_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_OBJECTRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -63,5 +62,3 @@ static_assert(offsetof(ObjectRecord, kind) == 0x2C8, "ObjectRecord::kind");
 static_assert(offsetof(ObjectRecord, variant) == 0x2CD, "ObjectRecord::variant");
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

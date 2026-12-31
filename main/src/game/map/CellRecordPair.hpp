@@ -1,6 +1,5 @@
 /* game/CellRecordPair.hpp - CellRecordPair */
-#ifndef S4R_GAME_CELLRECORDPAIR_HPP
-#define S4R_GAME_CELLRECORDPAIR_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -12,5 +11,3 @@ struct CellRecordPair {
 };
 
 } /* namespace game::map */
-
-#endif

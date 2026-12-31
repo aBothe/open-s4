@@ -11,8 +11,7 @@
    Rebuilt also: the stream loader constructor (0x45D900, CThiefRole::Load).
    Rebuilt also: the dump (slot 1, 0x45DA60). Still the original code: the handler's helper
    0x452E80 (a boundary: also called from other subsystems). */
-#ifndef S4R_CTHIEFROLE_HPP
-#define S4R_CTHIEFROLE_HPP
+#pragma once
 
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -219,5 +218,3 @@ void CC_THISCALL S4R_CThiefRole_LogicStep(game::roles::settlers::CThiefRole *sel
 bool CC_THISCALL S4R_CThiefRole_Release(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler, int value);
 void CC_THISCALL S4R_CThiefRole_HandleEvent(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 void CC_THISCALL S4R_CThiefRole_Dump(game::roles::settlers::CThiefRole *self, void *stream); /* 0x45DA60, ret 4 */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/savegame/GeneralEntry.hpp - GeneralEntry */
-#ifndef S4R_GAME_SAVEGAME_GENERALENTRY_HPP
-#define S4R_GAME_SAVEGAME_GENERALENTRY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -24,5 +23,3 @@ static_assert(sizeof(GeneralEntry) == 0x54, "GeneralEntry");
 } /* namespace game::savegame */
 void CC_THISCALL S4R_GeneralEntry_Load(game::savegame::GeneralEntry *self, void *stream); /* 0x407750 */
 void CC_THISCALL S4R_GeneralEntry_Save(game::savegame::GeneralEntry *self, void *stream); /* 0x4076E0 */
-
-#endif

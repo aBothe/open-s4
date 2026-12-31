@@ -18,8 +18,7 @@
    Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
    deleting destructor 0x41EDF0 (slot 2). Kept original: the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x47A340 and the
    role factory 0x425A40. The building pool alloc and free (0x41EF40 and 0x41EFB0) are CBuildingLists::AllocBlock / FreeBlock. */
-#ifndef S4R_CBUILDING_HPP
-#define S4R_CBUILDING_HPP
+#pragma once
 
 #include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/buildings/BuildingMaskList.hpp"
@@ -317,5 +316,3 @@ void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, cons
 void CC_THISCALL S4R_CBuilding_RemoveFromWorld(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_BecomeOwned41F3D0(game::simulation::CBuilding *self); /* 0x41F3D0 (ret 0) */
 void CC_STDCALL S4R_CBuilding_RemoveIdFromObjects_42A660(game::simulation::CBuilding *building, uint32_t id); /* 0x42A660 (stdcall, ret 8) */
-
-#endif

@@ -7,8 +7,7 @@
      +0xF0  the filter byte: when set, only an object whose class nibble (flags & 0xF) is 0xC counts
      +0xF4  the index of the next block      +0xF8  the id found last (0 when none)      +0xFC  the object found last (null when none)
    Namespace game::simulation. */
-#ifndef S4R_GAME_SIMULATION_FILTEREDOBJECTITERATOR_HPP
-#define S4R_GAME_SIMULATION_FILTEREDOBJECTITERATOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -49,5 +48,3 @@ static_assert(offsetof(FilteredObjectIterator, object) == 0xFC, "object");
 
 game::simulation::FilteredObjectIterator *CC_THISCALL S4R_FilteredObjectIterator_Start(game::simulation::FilteredObjectIterator *self, int32_t x, int32_t y, int32_t radius, uint32_t maskIndex, uint8_t filter); /* 0x51C890 (ret 0x14) */
 uint8_t CC_THISCALL S4R_FilteredObjectIterator_Next(game::simulation::FilteredObjectIterator *self); /* 0x51C900 (ret 0) */
-
-#endif

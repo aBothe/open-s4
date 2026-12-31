@@ -2,8 +2,7 @@
  * not labelled yet), and a byte kind per cell from +0x0C on (the byte array is 1 MB inside the object, cleared by 0x424FA0).
  * The owner allocates the object; the layout is the one of info::CellWordGrid (whose release is ported in info). The name
  * is a guess from the labelling of connected cells (0x425020, 0x425080). */
-#ifndef S4E_VIEWS_VIEWREGIONGRID_HPP
-#define S4E_VIEWS_VIEWREGIONGRID_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -49,5 +48,3 @@ void CC_THISCALL S4R_ViewRegionGrid_LabelRun(ViewRegionGrid *self, int32_t x, in
 
 } // namespace views
 } // namespace editor
-
-#endif

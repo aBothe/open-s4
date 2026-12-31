@@ -1,8 +1,7 @@
 /*
  * TutorialFlagsInit.hpp - the tutorial flag setup of 0x4BC700 (the caller and its meaning are not named)
  */
-#ifndef S4R_TUTORIALFLAGSINIT_HPP
-#define S4R_TUTORIALFLAGSINIT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -10,5 +9,3 @@
    five flags are set through CTutorial::SetFlag22, and the bits of four game words are cleared. Returns the value the original
    leaves in eax (the last word it stores, 0x7B41F4). Hook entry point. */
 uint32_t CC_CDECL S4R_TutorialFlagsInit_4BC700(void);
-
-#endif

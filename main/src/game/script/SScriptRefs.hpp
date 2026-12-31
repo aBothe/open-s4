@@ -1,6 +1,5 @@
 /* game/script/SScriptRefs.hpp - SScriptRefs */
-#ifndef S4R_GAME_SCRIPT_SSCRIPTREFS_HPP
-#define S4R_GAME_SCRIPT_SSCRIPTREFS_HPP
+#pragma once
 
 #include "game/script/SLuaHolder.hpp"
 
@@ -16,5 +15,3 @@ struct SScriptRefs {
 };
 
 } /* namespace game::script */
-
-#endif

@@ -1,8 +1,7 @@
 /*
  * EngineCallbacks.hpp - the globals of GfxEngine.dll that keep the game's callbacks.
  */
-#ifndef S4R_ENGINE_GFXENGINE_ENGINECALLBACKS_HPP
-#define S4R_ENGINE_GFXENGINE_ENGINECALLBACKS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -19,5 +18,3 @@ struct EngineCallbacks {
 };
 
 } // namespace engine::gfxengine
-
-#endif

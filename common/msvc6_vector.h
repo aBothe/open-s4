@@ -15,8 +15,7 @@
  *
  * Growth (VC6 _Insert_n): when the new count does not fit into the capacity, the new capacity is size + max(size, count).
  */
-#ifndef S4R_MSVC6_VECTOR_H
-#define S4R_MSVC6_VECTOR_H
+#pragma once
 
 #include "msvc6.h"
 #include "util/GameHeap.hpp"
@@ -175,5 +174,3 @@ template <class T> void Vector<T>::InsertN(T *pos, unsigned count, const T *valu
 }
 
 }
-
-#endif

@@ -3,8 +3,7 @@
  * and a list of rate records ordered by score (+0x54). Names are guesses from the bodies. Slot 2 is in
  * EcoTaskRecord_Recompute.cpp.
  */
-#ifndef S4R_ECONOMYAI_ECOTASKRECORD_HPP
-#define S4R_ECONOMYAI_ECOTASKRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -67,5 +66,3 @@ static_assert(offsetof(EcoTaskRecord, counter) == 0x60, "EcoTaskRecord::counter"
 static_assert(sizeof(EcoTaskRecord) == 0x64, "EcoTaskRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

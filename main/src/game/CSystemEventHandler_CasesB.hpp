@@ -1,8 +1,7 @@
 /* game/CSystemEventHandler_CasesB.hpp - the case bodies of the event switch of CSystemEventHandler (0x4E9F30), part B.
  * The switch is in CSystemEventHandler_OnEvent.cpp. The bodies are in
  * CSystemEventHandler_CasesB.cpp. Each one returns the eax the switch returns to its caller. */
-#ifndef S4R_CSYSTEMEVENTHANDLER_CASESB_HPP
-#define S4R_CSYSTEMEVENTHANDLER_CASESB_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -32,5 +31,3 @@ uint32_t Case04(const uint8_t *event);
 
 } // namespace system_event
 } // namespace game
-
-#endif

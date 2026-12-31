@@ -1,8 +1,7 @@
 /* game/ecosector/CEcoFlaggedPairList.hpp - CEcoFlaggedPairList: the 16-byte tail of CEcoRecord (0x4C): a flag byte at +0x00 and a
    CEcoPairList at +0x04 (begin, end, storage end). It is the block CEcoManager slot 6 builds on the stack and copies into the
    record at +0x3C. The meaning of the flag is not known; the name is provisional. Namespace game::ecosector. */
-#ifndef S4R_CECOFLAGGEDPAIRLIST_HPP
-#define S4R_CECOFLAGGEDPAIRLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ecosector/CEcoPairList.hpp"
@@ -37,5 +36,3 @@ game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_Assign
 game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_CopyFrom(game::ecosector::CEcoFlaggedPairList *self, const game::ecosector::CEcoFlaggedPairList *src);
 void CC_THISCALL S4R_CEcoFlaggedPairList_ClearItems(game::ecosector::CEcoFlaggedPairList *self);
 game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_InitZero(game::ecosector::CEcoFlaggedPairList *self); /* 0x4FE0C0 (ret 0) */
-
-#endif

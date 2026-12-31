@@ -1,7 +1,6 @@
 /* GfxLoadHelpers.hpp - what GfxManager_Load.cpp and GfxManager_Files.cpp share: the std::string steps the listings
  * inline, the trace import of BB_Support.dll and the source path the original hands to BaseLib. No types. */
-#ifndef S4E_GFX_GFXLOADHELPERS_HPP
-#define S4E_GFX_GFXLOADHELPERS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -36,5 +35,3 @@ inline void ReleaseString(msvc6::MsvcString &text)
 }
 
 } // namespace editor
-
-#endif

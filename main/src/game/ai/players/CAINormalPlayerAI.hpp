@@ -1,8 +1,7 @@
 /* game/ai/players/CAINormalPlayerAI.hpp - CAINormalPlayerAI (primary vtable 0x5F6B8C, secondary 0x5F6B80 at +4): the normal AI
    of one player. It adds no fields to CAIPlayerAI. Its Load and Save run the base's and then handle the sector list: each
    sector is made by the factory 0x510330 and loaded or saved through its vtable. Namespace game::ai::players. */
-#ifndef S4R_CAINORMALPLAYERAI_HPP
-#define S4R_CAINORMALPLAYERAI_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -33,5 +32,3 @@ void *CC_THISCALL S4R_CAINormalPlayerAI_Construct(void *object, int32_t player);
 void CC_THISCALL S4R_CAINormalPlayerAI_AddChainSectors(game::ai::players::CAINormalPlayerAI *self); /* 0x50CCE0 (thiscall, ret 0) */
 void CC_STDCALL S4R_CAINormalPlayerAI_Save(io::ISaveChunkObject *self, io::stream::CMemStream *stream);                 /* 0x50DC40 (slot 1) */
 void CC_THISCALL S4R_CAINormalPlayerAI_Slot5(game::ai::players::CAINormalPlayerAI *self);                              /* 0x50DCB0 (slot 2, ret 0) */
-
-#endif

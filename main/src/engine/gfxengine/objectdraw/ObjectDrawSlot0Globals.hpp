@@ -2,8 +2,7 @@
  * ObjectDrawSlot0Globals.hpp - the GfxEngine.dll globals that the software object draw at 0x18C160A0 (ObjectDrawSlot0)
  * reads or writes. Names are GUESSES from their use in that draw.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT0GLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT0GLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -60,5 +59,3 @@ struct ObjectDrawSlot0Globals {
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/statistics/StatisticSnapshot.hpp - a copy of CStatistic passed by value (the stack argument of CEndStatistic::Store, 0x4A42A0) */
-#ifndef S4R_STATISTICSNAPSHOT_HPP
-#define S4R_STATISTICSNAPSHOT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ struct StatisticSnapshot {
 static_assert(sizeof(StatisticSnapshot) == 0x9A70, "StatisticSnapshot is the size of CStatistic");
 
 } /* namespace game::statistics */
-
-#endif

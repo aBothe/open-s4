@@ -1,7 +1,6 @@
 /* game/buildings/BuildingPatchRecord.hpp - BuildingPatchRecord: one patch of a building footprint (16 bytes, at +0x1F8 + 16 * index of
    BuildingFootprint). Written by the building info loader 0x420B50 (LoadBuildingInfoXml.cpp). */
-#ifndef S4R_GAME_BUILDINGS_BUILDINGPATCHRECORD_HPP
-#define S4R_GAME_BUILDINGS_BUILDINGPATCHRECORD_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ struct BuildingPatchRecord {
 static_assert(sizeof(BuildingPatchRecord) == 0x10, "BuildingPatchRecord is 0x10 bytes");
 
 } /* namespace game::buildings */
-
-#endif

@@ -1,7 +1,6 @@
 /* game/unnamed/Sweep9_Helpers.hpp - helpers of the sweep K=9 whose owner is not known (the name describes the code). Each hook entry names
  * the original address. No class owns these records: the 16-byte records and the dword blocks are read at fixed offsets only. */
-#ifndef S4R_GAME_UNNAMED_SWEEP9_HELPERS_HPP
-#define S4R_GAME_UNNAMED_SWEEP9_HELPERS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -37,5 +36,3 @@ uint32_t CC_THISCALL S4R_ReleaseDwordBlockAt4_501610(void *record);     /* 0x501
 uint32_t CC_THISCALL S4R_ReleaseDwordBlockAtC_507B70(void *record);     /* 0x507B70 (thiscall, ret 0) */
 uint32_t CC_STDCALL S4R_ObjectFlagPairCall_503E20(const void *object); /* 0x503E20 (stdcall, ret 4) */
 uint32_t CC_THISCALL S4R_ForwardThroughStoredPointer_5057E0(void *self, uint32_t a, uint32_t b); /* 0x5057E0 (thiscall, ret 8) */
-
-#endif

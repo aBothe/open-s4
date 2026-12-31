@@ -8,8 +8,7 @@
  * cases run (its only writes are in the case 0x9C9F block of 0x40B0C0), so the original reads an uninitialised stack byte.
  * Decided with the coordinator: RecreateGfxManager is called unconditionally on these paths. The byte written to
  * [esp + 0x17] is past the argument area of RebuildRenderEnvironment and is never read again: it is not kept. */
-#ifndef S4E_MAINWINDOW_TOOLCOMMANDSSECOND_HPP
-#define S4E_MAINWINDOW_TOOLCOMMANDSSECOND_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -22,5 +21,3 @@ namespace editor::mainwindow {
 bool HandleToolCommandSecond(HWND window, uint32_t command, LPARAM lParam);
 
 } // namespace editor::mainwindow
-
-#endif

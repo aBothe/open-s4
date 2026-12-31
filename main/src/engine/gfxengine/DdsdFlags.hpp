@@ -2,8 +2,7 @@
  * DdsdFlags.hpp - the DDSURFACEDESC dwFlags bits (DDSD_* of ddraw.h) that the surface creation 0x18C04450 sets.
  * The names carry a k prefix so that they do not clash with the macros of ddraw.h.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DDSDFLAGS_HPP
-#define S4R_ENGINE_GFXENGINE_DDSDFLAGS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -18,5 +17,3 @@ enum DdsdFlags : uint32_t {
 };
 
 } // namespace engine::gfxengine
-
-#endif

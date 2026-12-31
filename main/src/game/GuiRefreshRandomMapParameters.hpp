@@ -1,7 +1,6 @@
 /* game/GuiRefreshRandomMapParameters.hpp - GUI refresh of the random map parameters dialog (the current dialog 0x7B774C; the state block
    of CStateMDRandomMapParameters at 0x7B8860). A free function: see GuiRefreshRandomMapParameters.cpp. */
-#ifndef S4R_GUIREFRESHRANDOMMAPPARAMETERS_HPP
-#define S4R_GUIREFRESHRANDOMMAPPARAMETERS_HPP
+#pragma once
 
 #include "game/LobbyScreenState.hpp"
 #include "msvc6.h"
@@ -40,5 +39,3 @@ namespace GuiRefreshRandomMapParameters {
 inline uint8_t &Byte76EC() { return ::game::LobbyScreenState::Instance().byte76EC; }
 
 } /* namespace GuiRefreshRandomMapParameters */
-
-#endif

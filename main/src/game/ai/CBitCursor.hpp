@@ -2,8 +2,7 @@
    the mask at +0x00, the start index at +0x04, the limit at +0x08 (the number of bits), the current index at +0x0C and the current
    bit (1 << index-1, as the original's shift-and-halve gives) at +0x10. Used by the iterator at 0x50C330 (not rebuilt). Namespace
    game::ai. */
-#ifndef S4R_CBITCURSOR_HPP
-#define S4R_CBITCURSOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -39,5 +38,3 @@ static_assert(sizeof(game::ai::CBitCursor) == 0x14, "CBitCursor is five dwords")
 bool CC_THISCALL S4R_CBitCursor_Init(game::ai::CBitCursor *self, uint32_t mask); /* 0x50BB00 (thiscall, ret 4) */
 int32_t CC_THISCALL S4R_CBitCursor_Start(game::ai::CBitCursor *self); /* 0x50BB70 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CBitCursor_Advance(game::ai::CBitCursor *self); /* 0x50BB90 (thiscall, ret 0) */
-
-#endif

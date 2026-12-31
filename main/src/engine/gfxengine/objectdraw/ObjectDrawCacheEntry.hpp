@@ -7,8 +7,7 @@
  * limit, otherwise a raw pass) and records the draw (GfxRecordTable::Append). When the key is already in the cache it
  * only appends the record. The names of the arguments are GUESSES. See ObjectDrawCacheEntry.cpp for the branches.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWCACHEENTRY_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWCACHEENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -33,5 +32,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

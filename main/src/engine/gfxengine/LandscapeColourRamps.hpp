@@ -3,8 +3,7 @@
  * 16 A8R8G8B8 colours that the landscape draws index (0x18C76B9C and 0x18C76BDC). The name is from that use.
  * 0x18C27D30 (rebuilt) fills them.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPECOLOURRAMPS_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPECOLOURRAMPS_HPP
+#pragma once
 
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -46,5 +45,3 @@ static_assert(sizeof(LandscapeColourRamps) == 0x8611 * 4, "the whole of S4R_land
 void CC_THISCALL S4R_LandscapeColourRamps_Fill(LandscapeColourRamps *self);
 
 } // namespace engine::gfxengine
-
-#endif

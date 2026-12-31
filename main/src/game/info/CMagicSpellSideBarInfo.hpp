@@ -1,8 +1,7 @@
 /* game/info/CMagicSpellSideBarInfo.hpp - the info record CMagicSpellSideBarInfo (RTTI), a fixed-address object of S4_Main.exe at 0x007941a8.
    Vtable 0x005d74b0 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9350), constructor 0x004a9330.
    Magic spell side bar entry. Registered as the target of a logic command by 0x4ACCE0 (the command function 0x4750B0 gets this record as its first argument). */
-#ifndef S4R_CMAGICSPELLSIDEBARINFO_HPP
-#define S4R_CMAGICSPELLSIDEBARINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -54,6 +53,3 @@ static_assert(offsetof(CMagicSpellSideBarInfo, entries) == 0x8, "CMagicSpellSide
 static_assert(sizeof(CMagicSpellSideBarInfo::Entry) == 0x10, "CMagicSpellSideBarInfo::Entry");
 
 } /* namespace game::info */
-
-
-#endif

@@ -2,8 +2,7 @@
  * SoftDirectDraw.hpp - SoftDirectDraw: the older IDirectDraw of the software DirectDraw (the engine's probe and its
  * "Interface 3" path), on top of a SoftDirectDraw7. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTDIRECTDRAW_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTDIRECTDRAW_HPP
+#pragma once
 
 #include <windows.h>
 #include <ddraw.h>
@@ -46,5 +45,3 @@ private:
 };
 
 } // namespace engine::gfxengine::opengl
-
-#endif

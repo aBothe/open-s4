@@ -2,8 +2,7 @@
    building lists it looks for. The base is at offset 0, so the fields are: the cursor's five dwords (CBitCursor, +0x00 .. +0x10),
    the value at +0x14 (set to the kind by Begin), the found object at +0x18 and the kind at +0x1C (input). Used by the caller
    at 0x50C330 (not a caller in the rebuild yet). Namespace game::ai. */
-#ifndef S4R_CBUILDINGKINDCURSOR_HPP
-#define S4R_CBUILDINGKINDCURSOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/CBitCursor.hpp"
@@ -43,5 +42,3 @@ static_assert(sizeof(game::ai::CBuildingKindCursor) == 0x24, "CBuildingKindCurso
 bool CC_THISCALL S4R_CBuildingKindCursor_Setup(game::ai::CBuildingKindCursor *self, uint32_t mask, uint32_t kindArg, uint32_t kindLimitArg); /* 0x50C2F0 (thiscall, ret 0xC) */
 uint32_t CC_THISCALL S4R_CBuildingKindCursor_Begin(game::ai::CBuildingKindCursor *self); /* 0x50C330 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CBuildingKindCursor_Next(game::ai::CBuildingKindCursor *self); /* 0x50C370 (thiscall, ret 0) */
-
-#endif

@@ -1,7 +1,6 @@
 /* game/ai/taskforce/CAITaskForceGlobals.hpp - the globals of the list of all task forces (0x807070 to 0x807277 in the
  * original), which CAITaskForce::Reset clears as one block. */
-#ifndef S4R_CAITASKFORCEGLOBALS_HPP
-#define S4R_CAITASKFORCEGLOBALS_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -25,5 +24,3 @@ struct CAITaskForceGlobals {
 static_assert(sizeof(CAITaskForceGlobals) == 0x82 * 4, "CAITaskForceGlobals size");
 
 }
-
-#endif

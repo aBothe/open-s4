@@ -2,8 +2,7 @@
  * ObjectDrawHardwareSlot1Globals.hpp - the two float constants of the hardware object draw at GfxEngine.dll 0x18C09F30
  * (ObjectDrawHardwareSlot1). The draw reads them from memory, so the addresses are kept. The meanings are GUESSES.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT1GLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT1GLOBALS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
@@ -18,5 +17,3 @@ struct ObjectDrawHardwareSlot1Globals {
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

@@ -1,8 +1,7 @@
 /* game/statistics/EncodedMana.hpp - EncodedMana (namespace game::statistics): the mana of a player as the game stores it, a
  * dword XOR kKey. No type of the original: the game has the XOR inline. The key alone (no mana) is what SPlayerBlock::Init
  * stores. Plain data, 4 bytes, so it can be a member of a record at a fixed address. */
-#ifndef S4R_ENCODEDMANA_HPP
-#define S4R_ENCODEDMANA_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -28,5 +27,3 @@ struct EncodedMana {
 static_assert(sizeof(EncodedMana) == 4, "EncodedMana is one dword");
 
 } /* namespace game::statistics */
-
-#endif

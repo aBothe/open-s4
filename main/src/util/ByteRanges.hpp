@@ -1,7 +1,6 @@
 /* util/ByteRanges.hpp - the byte copy and byte fill helpers of the game's runtime (free functions).
    No class owns them: the vector code of the CEcoSector constructor (0x4975A0) calls them, and they are named after their job. */
-#ifndef S4R_BYTERANGES_HPP
-#define S4R_BYTERANGES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -43,5 +42,3 @@ uint32_t CC_STDCALL S4R_WordCopy(uint32_t first, uint32_t last, uint32_t dst); /
 uint16_t *CC_CDECL S4R_WordCopyUnchecked(uint16_t *first, uint16_t *last, uint16_t *dst); /* 0x434940 (plain ret) */
 uint32_t CC_CDECL S4R_CopyTriples(uint32_t first, uint32_t last, uint32_t dst); /* 0x4708E0 (plain ret) */
 uint32_t CC_STDCALL S4R_WordFill(uint32_t dst, uint32_t count, uint32_t src);  /* 0x442750 (ret 0xC) */
-
-#endif

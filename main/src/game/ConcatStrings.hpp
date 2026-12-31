@@ -4,8 +4,7 @@
  * the original does it: a temporary from std::operator+ (0x5B00C4), copied into out (allocator byte, then assign of the
  * whole temporary) and released.
  */
-#ifndef S4R_GAME_CONCATSTRINGS_HPP
-#define S4R_GAME_CONCATSTRINGS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -15,5 +14,3 @@ msvc6::MsvcString *CC_CDECL ConcatStringsCopy(msvc6::MsvcString *out, const msvc
 
 /* hook thunk: 0x581A40 */
 msvc6::MsvcString *CC_CDECL S4R_ConcatStrings_581A40(msvc6::MsvcString *out, const msvc6::MsvcString *left, const msvc6::MsvcString *right);
-
-#endif

@@ -1,7 +1,6 @@
 /* game/ecosector/SectorKeyEntry.hpp - one entry of the key tables of CEcoSector (0x64FFB0 and 0x64FFE0): a key and a slot.
    The name is a guess from the uses (KeyValueByte, KeyedSectorByte, ProcessPendingKinds, ProcessKindFlags). */
-#ifndef S4R_GAME_ECOSECTOR_SECTORKEYENTRY_HPP
-#define S4R_GAME_ECOSECTOR_SECTORKEYENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -16,5 +15,3 @@ static_assert(sizeof(SectorKeyEntry) == 8, "SectorKeyEntry");
 static_assert(offsetof(SectorKeyEntry, slot) == 4, "SectorKeyEntry::slot");
 
 } /* namespace game::ecosector */
-
-#endif

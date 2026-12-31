@@ -1,8 +1,7 @@
 /* game/ai/darktribe/SAIKindIterator.hpp - SAIKindIterator: the object iterator of the Dark Tribe's squad manager (MarkObjects),
    a stack object of three dwords (kind at +0, the id of the current object at +4, the player at +8). Init (0x50BBC0) and Next
    (0x50BC00) are rebuilt, and First (0x50BBE0) too. Namespace game::ai::darktribe. */
-#ifndef S4R_SAIKINDITERATOR_HPP
-#define S4R_SAIKINDITERATOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -41,5 +40,3 @@ void *CC_THISCALL S4R_SAIKindIterator_Next(game::ai::darktribe::SAIKindIterator 
 void *CC_THISCALL S4R_SAIKindIterator_First(game::ai::darktribe::SAIKindIterator *self);
 /* hook entry point (thiscall, ret 0; 0x50BC30; SAIKindIterator.cpp) */
 void *CC_THISCALL S4R_SAIKindIterator_KeepOrNext(game::ai::darktribe::SAIKindIterator *self);
-
-#endif

@@ -1,6 +1,5 @@
 /* game/CEcoSectorIterator.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CECOSECTORITERATOR_HPP
-#define S4R_CECOSECTORITERATOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_list.h"
@@ -26,4 +25,3 @@ public:
 
 void CC_THISCALL S4R_CEcoSectorIterator_Reset(game::ecosector::CEcoSectorIterator *self);
 int  CC_THISCALL S4R_CEcoSectorIterator_Next(game::ecosector::CEcoSectorIterator *self);
-#endif

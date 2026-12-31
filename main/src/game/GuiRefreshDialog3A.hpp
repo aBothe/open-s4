@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog3A.hpp - GUI refresh function of dialog 0x3A (see GuiRefreshDialog3A.cpp). A free function: the dialog is opened
    by CGuiEventHandler (case 4, procedure 0x55C0B0); the owner of the records is CStateGame (0xA32A04), read as the original does. */
-#ifndef S4R_GUIREFRESHDIALOG3A_HPP
-#define S4R_GUIREFRESHDIALOG3A_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include "msvc6.h"
@@ -23,5 +22,3 @@ namespace GuiRefreshDialog3A {
 inline uint8_t &Dialog3ABusyFlag() { return ::game::InGameDialogState::Instance().dialog3ABusy; }
 
 } /* namespace GuiRefreshDialog3A */
-
-#endif

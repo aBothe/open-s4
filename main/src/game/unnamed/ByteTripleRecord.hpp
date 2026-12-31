@@ -2,8 +2,7 @@
  * describes the fields). The original 0x496410 (thiscall, three stack arguments: a pointer to a byte, a byte value, a pointer to a byte;
  * ret 0xc; returns this). It stores *third at +0, *first at +1 and the value at +8, then calls 0x496B40 (thiscall, no arguments, plain
  * ret) on the record. The bytes +2..+7 are not written here. */
-#ifndef S4R_GAME_UNNAMED_BYTETRIPLERECORD_HPP
-#define S4R_GAME_UNNAMED_BYTETRIPLERECORD_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -27,5 +26,3 @@ static_assert(offsetof(ByteTripleRecord, byteAtEight) == 0x08, "ByteTripleRecord
 
 /* hook entry (thiscall, three stack arguments; ret 0xc; returns this in eax) */
 void *CC_THISCALL S4R_ByteTripleRecord_Initialise_496410(void *self, const void *firstSource, uint32_t secondByte, const void *thirdSource); /* 0x496410 */
-
-#endif

@@ -1,7 +1,6 @@
 /* game/map/Landscape.hpp - the map's per-cell tables: the cell array (MapCell.hpp) and the word tables beside it, read through
    their pointer globals each time (the original's pointers can be replaced when a map is loaded). */
-#ifndef S4R_GAME_LANDSCAPE_HPP
-#define S4R_GAME_LANDSCAPE_HPP
+#pragma once
 
 #include "game/map/LandscapeState.hpp"
 #include "game/map/CTilingState.hpp"
@@ -354,5 +353,3 @@ int32_t CC_CDECL S4R_Landscape_CellFlag4Clear(int32_t x, int32_t y);       /* 0x
 const game::map::CellSearchKind *CC_CDECL S4R_Landscape_SearchKindOrNone(int32_t index); /* 0x438860 */
 uint32_t CC_STDCALL S4R_Landscape_CellFlagAt(uint32_t x, uint32_t y);     /* 0x5236E0 */
 bool CC_STDCALL S4R_Landscape_FreeCellWithFreeNeighbour(int32_t x, int32_t y); /* 0x416280 (stdcall; ret 8) */
-
-#endif

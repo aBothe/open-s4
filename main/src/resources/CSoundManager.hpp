@@ -1,6 +1,5 @@
 /* resources/CSoundManager.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSOUNDMANAGER_HPP
-#define S4R_CSOUNDMANAGER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/CFileEx.hpp"
@@ -111,5 +110,3 @@ const char *CC_CDECL S4R_CSoundManager_SoundName(unsigned id); /* 0x4F31E0 (cdec
 unsigned CC_THISCALL S4R_CSoundManager_PlayLoopingGuiSound_4F3660(resources::CSoundManager *self, unsigned id); /* 0x4F3660 (ret 4) */
 bool CC_STDCALL S4R_CSoundManager_FadeSound_4F4660(unsigned handle, int volume, int ms); /* 0x4F4660 (ret 0xC) */
 void CC_STDCALL S4R_CSoundManager_PausePlayback_4F4AE0(bool pause); /* 0x4F4AE0 (ret 4) */
-
-#endif

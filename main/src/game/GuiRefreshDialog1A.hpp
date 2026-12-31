@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog1A.hpp - GUI refresh of dialog 0x1A (the entry panel of the table at 0x7943A0: sliders, images and texts). A free
    function: the owner is not known, see GuiRefreshDialog1A.cpp. */
-#ifndef S4R_GUIREFRESHDIALOG1A_HPP
-#define S4R_GUIREFRESHDIALOG1A_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -12,5 +11,3 @@
    slider of control 0x66173C[i] is set to the value. Otherwise the entry's controls 0x661764[i], 0x661728[i], 0x66173C[i] and
    0x661750[i] are hidden and the slider is set to 0. */
 void CC_CDECL S4R_RefreshDialog1ASliders(void);
-
-#endif

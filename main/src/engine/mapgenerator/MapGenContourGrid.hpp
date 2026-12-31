@@ -5,8 +5,7 @@
  * Layout: +0 cells, +4 side (MapGenGrid); +8 Bound8, +0xC Bound12, +0x10 Bound16 (ints); +0x14 DirX[8]; +0x34 DirY[8].
  * The cells are read as bytes in two ways: plane 0 and plane 1 at (y*side+x)*2 and +1, and bytes at (2y+1)*side+2x and +1.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENCONTOURGRID_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENCONTOURGRID_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -39,5 +38,3 @@ static_assert(sizeof(MapGenContourGrid) == 0x54, "MapGenContourGrid size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

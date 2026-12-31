@@ -1,6 +1,5 @@
 /* game/EntityAction.hpp - EntityAction, what a moving entity is doing */
-#ifndef S4R_GAME_ENTITYACTION_HPP
-#define S4R_GAME_ENTITYACTION_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ enum class EntityAction : uint8_t {
 static_assert(sizeof(EntityAction) == 1, "the action is one byte");
 
 }
-
-#endif

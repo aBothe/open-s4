@@ -1,8 +1,7 @@
 /*
  * SoftwareTriangle.hpp - the software triangle routine (SoftwareTriangle.cpp).
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_SOFTWARETRIANGLE_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_SOFTWARETRIANGLE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -106,5 +105,3 @@ public:
 void CC_CDECL S4R_SoftwareTriangle_Draw(uint32_t vertex1, uint32_t vertex2, uint32_t vertex3, uint32_t texels, uint32_t shift);
 
 } // namespace engine::gfxengine::landscape
-
-#endif

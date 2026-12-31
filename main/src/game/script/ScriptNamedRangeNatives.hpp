@@ -1,7 +1,6 @@
 /* game/script/ScriptNamedRangeNatives.hpp - Lua C function of the script code that stores three clamped arguments into the range
    tables of the players (ScriptNamedRangeNatives.cpp): cdecl, plain ret, no results. Lua name not known (guess). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTNAMEDRANGENATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTNAMEDRANGENATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ namespace game::script {
 void CC_CDECL S4R_LuaSetNamedRangeRow(void);
 
 }
-
-#endif

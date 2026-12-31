@@ -4,8 +4,7 @@
    The step (slot 10) switches on subState over the values 0x6B..0x70; 0x6D, 0x6E and every other value go to RunSubState
    (0x516260), which is not rebuilt yet and is called by address.
    Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCESHAMANS_HPP
-#define S4R_CAITASKFORCESHAMANS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -42,4 +41,3 @@ uint8_t CC_CDECL S4R_CAITaskForceShamans_SendEvent3IfKind36_508800(uint32_t id, 
 uint8_t CC_CDECL S4R_CAITaskForceShamans_IsShamanGoalStateAtMostZero_5087D0(uint32_t id);                  /* 0x5087D0 (cdecl, ret 0) */
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceShamans_ScalarDtor_515390(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515390 (slot 2, ret 4) */
-#endif

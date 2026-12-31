@@ -7,8 +7,7 @@
    GEOLOGIST 0xC, SHAMAN 0x10, SLAVE 0x11, TOWER_SOLDIER 0x16, SQUAD_LEADER 0x17.
    From the type cases of CSettlers::CreateRole only (no RoleId() or RoleCatalog id yet): DIGGER 2, BUILDER 3,
    SOLDIER 7, SABOTEUR 0xA. Kinds without any known id (none found in the role table) cannot be listed here. */
-#ifndef S4R_GAME_ROLES_SETTLERROLEID_HPP
-#define S4R_GAME_ROLES_SETTLERROLEID_HPP
+#pragma once
 
 namespace game {
 namespace roles {
@@ -42,5 +41,3 @@ enum class SettlerRoleId : int {
 
 }
 }
-
-#endif

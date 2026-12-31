@@ -1,6 +1,5 @@
 /* game/tasks/EntityTaskNode.hpp - EntityTaskNode */
-#ifndef S4R_GAME_ENTITYTASKNODE_HPP
-#define S4R_GAME_ENTITYTASKNODE_HPP
+#pragma once
 
 #include "game/tasks/CEntityTask.hpp"
 
@@ -14,5 +13,3 @@ struct EntityTaskNode {
 static_assert(sizeof(EntityTaskNode) == 0x20, "EntityTaskNode is 0x20 bytes");
 
 } /* namespace game::tasks */
-
-#endif

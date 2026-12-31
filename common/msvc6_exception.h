@@ -2,8 +2,7 @@
  *
  * A catch clause of the original (catch (T &)) is a real catch clause; the types it names are in thrown/.
  */
-#ifndef S4R_MSVC6_EXCEPTION_H
-#define S4R_MSVC6_EXCEPTION_H
+#pragma once
 
 #include "msvc6.h"
 
@@ -22,5 +21,3 @@
 
 /* a char* thrown (".PAD": char * const); ".PBD" is const char * */
 #define MSVC_TYPE_CHAR_POINTER             ".PAD"
-
-#endif

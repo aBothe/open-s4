@@ -1,7 +1,6 @@
 /* game/map/CellSearchKind.hpp - one 16-byte record of the table at 0x629228 (guess: no RTTI; the name is from the use). The
    settler types' "search" items are built from it (CSettlers::LoadXml): the roles call the function on a cell. */
-#ifndef S4R_GAME_MAP_CELLSEARCHKIND_HPP
-#define S4R_GAME_MAP_CELLSEARCHKIND_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -19,5 +18,3 @@ static_assert(offsetof(CellSearchKind, cellOffsetX) == 0x08, "cellOffsetX");
 static_assert(offsetof(CellSearchKind, cellOffsetY) == 0x0C, "cellOffsetY");
 
 } /* namespace game::map */
-
-#endif

@@ -1,8 +1,7 @@
 /* game/astar/WindowSearchState.hpp - the ship search object, the open list and the cell records of the window search
  * (CAStar64), 0x8079D8 to 0x81F9E7 in the original, one block: an open list that grows past its items runs on into the
  * members behind it. */
-#ifndef S4R_GAME_ASTAR_WINDOWSEARCHSTATE_HPP
-#define S4R_GAME_ASTAR_WINDOWSEARCHSTATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -25,5 +24,3 @@ static_assert(sizeof(WindowSearchState) == 0x18010, "WindowSearchState size");
 static_assert(offsetof(WindowSearchState, startCell) == 0x1000C, "startCell");
 
 } // namespace game::astar
-
-#endif

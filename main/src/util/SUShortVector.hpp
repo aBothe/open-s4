@@ -1,6 +1,5 @@
 /* util/SUShortVector.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_SUSHORTVECTOR_HPP
-#define S4R_SUSHORTVECTOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_vector.h"
@@ -27,5 +26,3 @@ uint16_t *CC_CDECL S4R_SUShortVector_CopyWord(uint16_t *dest, const uint16_t *sr
 /* 0x41E3C0 (thiscall, no arguments; plain ret): the vector destructor of the 16-byte vectors (the eco sector ids): operator delete of
    the block at first (+4, not checked for null, as the original), then first, last and end are null */
 void CC_THISCALL S4R_SUShortVector_Free(util::SUShortVector *self);
-
-#endif

@@ -1,6 +1,5 @@
 /* game/movement/ship/CWalkingShip.hpp - the walker of the ship kind (RTTI CWalkingShip, vtable 0x5F94AC), see CWalking.hpp */
-#ifndef S4R_CWALKINGSHIP_HPP
-#define S4R_CWALKINGSHIP_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/movement/CWalkingBase.hpp"
@@ -46,5 +45,3 @@ CC_THISCALL int S4R_CWalkingShip_Kind(game::movement::CWalking *self);
 CC_THISCALL int S4R_CWalkingShip_Scan(game::movement::CWalking *self, int pos, int b);
 CC_THISCALL int S4R_CWalkingShip_CellFlagClear(game::movement::CWalking *self, int cell);
 CC_THISCALL int S4R_CWalkingShip_CellClosed(game::movement::CWalking *self, int cell);
-
-#endif

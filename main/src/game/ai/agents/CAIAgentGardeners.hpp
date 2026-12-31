@@ -4,8 +4,7 @@
    (the same shape as CAIAgentThieves, BUGS.md 109). Load and Save are the base's (slots 3 and 4, 0x503110 and 0x503160).
    Rebuilt: the deleting destructor (slot 0, 0x512C00), the body (0x512C20, a jump to the base body 0x5030F0), and the tick stub.
    Namespace game::ai. */
-#ifndef S4R_CAIAGENTGARDENERS_HPP
-#define S4R_CAIAGENTGARDENERS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -30,5 +29,3 @@ public:
 game::ai::agents::CAIAgentGardeners *CC_THISCALL S4R_CAIAgentGardeners_DeletingDtor(game::ai::agents::CAIAgentGardeners *self, uint32_t flags); /* 0x512C00 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentGardeners_DtorBody(game::ai::agents::CAIAgentGardeners *self);                                              /* 0x512C20 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentGardeners_Tick(game::ai::agents::CAIAgentGardeners *self, uint32_t now, uint32_t budget);              /* 0x505800 (slot 1, ret 8: returns 0) */
-
-#endif

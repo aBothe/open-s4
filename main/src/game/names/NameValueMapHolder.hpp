@@ -2,8 +2,7 @@
    the layout of a std::auto_ptr<CNameValueMap>. Instance() makes the name table once (the guard byte 0x779870, bit 0), keeps the
    result of its Build (0x48FF30) and registers Destroy with atexit. The name is a guess: the holder of the name table that the
    game's name lookups use (12 callers of 0x48FE80). Namespace game::names. */
-#ifndef S4R_NAMEVALUEMAPHOLDER_HPP
-#define S4R_NAMEVALUEMAPHOLDER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/names/CNameValueMap.hpp"
@@ -40,5 +39,3 @@ game::names::NameValueMapHolder *CC_CDECL S4R_NameValueMapHolder_Instance();
 
 /* hook entry: 0x48FF00 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_NameValueMapHolder_Destroy();
-
-#endif

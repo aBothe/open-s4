@@ -1,5 +1,4 @@
-#ifndef S4R_GAME_STATES_STATEFACTORIES_HPP
-#define S4R_GAME_STATES_STATEFACTORIES_HPP
+#pragma once
 
 /* The state factories of the rebuilt states (the values the state list stores, GameStateFactory). Each macro is the Create
  * member that the hook at the original address installs (the same symbol as its kHooks line in GameStart.cpp): the original
@@ -73,5 +72,3 @@
 #define STATE_LOAD_TYPE          (&::game::states::menus::CStateLoadType::Create)
 /* the list of saves (CStateLoadGame, parameter = kind of save) */
 #define STATE_LOAD_GAME          (&::game::states::menus::CStateLoadGame::Create)
-
-#endif

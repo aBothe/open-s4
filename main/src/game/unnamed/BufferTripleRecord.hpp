@@ -1,8 +1,7 @@
 /* game/unnamed/BufferTripleRecord.hpp - a record whose buffer triple sits at +0x40 (pointer, count, capacity). The owner is not
    known (the destructor 0x4FD9A0 runs from an unwind funclet at 0x5BA203), so the name says what the record holds. The
    destructor frees the buffer without a reference count and clears the triple. */
-#ifndef S4R_GAME_UNNAMED_BUFFERTRIPLERECORD_HPP
-#define S4R_GAME_UNNAMED_BUFFERTRIPLERECORD_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -26,5 +25,3 @@ static_assert(offsetof(BufferTripleRecord, bufferCapacity) == 0x48, "bufferCapac
 
 /* hook thunk of BufferTripleRecord::ReleaseBuffer (0x4FD9A0) */
 void CC_THISCALL S4R_BufferTripleRecord_ReleaseBuffer(game::unnamed::BufferTripleRecord *self);
-
-#endif

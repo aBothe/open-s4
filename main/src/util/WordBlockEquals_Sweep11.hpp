@@ -1,7 +1,6 @@
 /* util/WordBlockEquals_Sweep11.hpp - a compare of two blocks of 21 words that no class owns (0x50DE40, cdecl).
    Definitions in WordBlockEquals_Sweep11.cpp. */
-#ifndef S4R_UTIL_WORDBLOCKEQUALS_SWEEP11_HPP
-#define S4R_UTIL_WORDBLOCKEQUALS_SWEEP11_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -12,5 +11,3 @@ bool WordsEqual21(const uint16_t *first, const uint16_t *second);
 }
 
 bool CC_CDECL S4R_WordsEqual21_50DE40(const uint16_t *first, const uint16_t *second); /* 0x50DE40 */
-
-#endif

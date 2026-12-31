@@ -1,8 +1,7 @@
 /* GuiEventProc.hpp - GuiEngine2_EventProc (export, 0x18804B60; stdcall, ret 4) split into one member per case of its event
  * switch. The dispatch (byte table 0x18805F3C, jump table 0x18805F14, types 5..21) and the shared start and end of the
  * original are in GuiEventProc.cpp; the cases are in GuiEventProc_*.cpp. */
-#ifndef S4R_GUI_GUIEVENTPROC_HPP
-#define S4R_GUI_GUIEVENTPROC_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -30,5 +29,3 @@ public:
 };
 
 } /* namespace engine::guiengine */
-
-#endif

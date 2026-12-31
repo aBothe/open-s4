@@ -3,8 +3,7 @@
  * node, newest handle first. The nodes come from the C runtime heap. IEventEngine::SendAMessage walks the ring itself, as a
  * handler may register or unregister handles while it runs.
  */
-#ifndef S4R_EVENTHANDLELIST_HPP
-#define S4R_EVENTHANDLELIST_HPP
+#pragma once
 
 #include "engine/EventHandleNode.hpp"
 
@@ -23,5 +22,3 @@ public:
 };
 
 } // namespace engine
-
-#endif

@@ -1,8 +1,7 @@
 /* game/objects/ObjectIdList.hpp - a list of object ids: the walker of MovingEntity (this+0x54) and CCart (this+0x98) hold one.
    Layout: +4 the sentinel node, +8 the count (dword). A node: +0 next, +4 prev, +8 the id (word). The list has no class of its
    own in the original; the name is a guess from its job. */
-#ifndef S4R_OBJECTIDLIST_HPP
-#define S4R_OBJECTIDLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -67,5 +66,3 @@ void CC_THISCALL S4R_ObjectIdList_NotifyWhere(game::simulation::ObjectIdList *se
 
 CC_THISCALL void S4R_ObjectIdList_RemoveNotPilesAndNotify(game::simulation::ObjectIdList *self); /* 0x47A1D0 */
 game::simulation::ObjectIdList *CC_THISCALL S4R_ObjectIdList_Load(game::simulation::ObjectIdList *self, void *stream); /* 0x47A340 (ret 4) */
-
-#endif

@@ -5,8 +5,7 @@
  * function throws, the originals destroy the elements already built (0x5B0306). The game's exceptions are not emulated
  * through these iterators (see msvc6_exception.h), so the port keeps only the normal path. The runtime helpers belong to no
  * class, so they are free functions in namespace msvc6. */
-#ifndef S4R_MSVC6_EHVEC_H
-#define S4R_MSVC6_EHVEC_H
+#pragma once
 
 #include "msvc6.h"
 
@@ -26,5 +25,3 @@ void EhVectorConstructorIterator(void *base, uint32_t elementSize, int32_t count
 void CC_STDCALL S4R_EhVectorDestructorIterator(void *base, uint32_t elementSize, int32_t count, void (CC_THISCALL *destructor)(void *));
 void CC_STDCALL S4R_EhVectorConstructorIterator(void *base, uint32_t elementSize, int32_t count, void (CC_THISCALL *constructor)(void *),
                                                 void (CC_THISCALL *destructor)(void *));
-
-#endif

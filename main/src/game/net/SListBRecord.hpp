@@ -1,6 +1,5 @@
 /* game/net/SListBRecord.hpp - the 0x169-byte record of the game host's second list (CGameHost::ListBNode keeps it at node + 8) */
-#ifndef S4R_SLISTBRECORD_HPP
-#define S4R_SLISTBRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -43,5 +42,3 @@ static_assert(offsetof(SListBRecord, byte168) == 0x168, "SListBRecord::byte168")
 static_assert(sizeof(SListBRecord) == 0x169, "SListBRecord is 0x169 bytes");
 
 }
-
-#endif

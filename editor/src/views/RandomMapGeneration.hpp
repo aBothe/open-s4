@@ -1,6 +1,5 @@
 /* RandomMapGeneration.hpp - 0x424490: runs MapGenerator.dll with the parameters of the dialog. A free function. */
-#ifndef S4E_VIEWS_RANDOMMAPGENERATION_HPP
-#define S4E_VIEWS_RANDOMMAPGENERATION_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters);
 
 } // namespace views
 } // namespace editor
-
-#endif

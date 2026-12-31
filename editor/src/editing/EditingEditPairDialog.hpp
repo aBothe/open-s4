@@ -5,8 +5,7 @@
  * characters, sets the second text; WM_COMMAND (0x111) with notification 0x100 selects the text of both boxes, then
  * reads the box named by the control id into its buffer. 0x42C880 uses the boxes 0x3F4 and 0x3F5 (buffers 0x49274C and
  * 0x4A47A4); 0x42C9E0 uses 0x542 and 0x543 (buffers 0x4A67A4 and 0x49074C). The text buffers are 0x2000 bytes. */
-#ifndef S4E_EDITING_EDITINGEDITPAIRDIALOG_HPP
-#define S4E_EDITING_EDITINGEDITPAIRDIALOG_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ int32_t CC_STDCALL S4R_EditPairDialog_SecondPair(void *dialog, uint32_t message,
 
 } // namespace editing
 } // namespace editor
-
-#endif

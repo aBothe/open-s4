@@ -10,8 +10,7 @@
  *     static bool Less(const Node *, const Value &);      key of the node < key of the value
  *     static void Construct(Node *node, const Value &);   the element of a new node
  * The order of the comparisons, stores and rotations is the original's (read at 0x405090, 0x405190, 0x405C90). */
-#ifndef S4R_MSVC6_TREE_H
-#define S4R_MSVC6_TREE_H
+#pragma once
 
 #include "msvc6_map.h"
 
@@ -217,5 +216,3 @@ typename P::Node *TreeInsert(Tree<typename P::Node> &tree, const typename P::Val
 }
 
 }
-
-#endif

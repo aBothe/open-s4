@@ -1,6 +1,5 @@
 /* game/script/ScriptWaitDialogNatives.hpp - the Lua native that opens the wait dialog with a countdown (ScriptWaitDialogNatives.cpp). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTWAITDIALOGNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTWAITDIALOGNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -13,5 +12,3 @@ namespace game::script {
 void CC_CDECL S4R_LuaOpenWaitDialog(void);
 
 }
-
-#endif

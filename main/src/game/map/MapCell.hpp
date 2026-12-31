@@ -7,8 +7,7 @@
          only mark water. The AI tests the kind for Rock (MapCellIsRock).
          CLogic and CStateGame_Render call it the ground type, and CLandAnimal reads its high nibble (0xF0) as a type.
      +2  word2: not known; no reader found yet. */
-#ifndef S4R_GAME_MAPCELL_HPP
-#define S4R_GAME_MAPCELL_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/CellKind.hpp"
@@ -24,5 +23,3 @@ struct MapCell {
 static_assert(sizeof(MapCell) == 4, "a map cell is four bytes");
 
 } /* namespace game::map */
-
-#endif

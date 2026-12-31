@@ -2,8 +2,7 @@
  * EcoGridArithmetic.hpp - two small arithmetic helpers of EconomyAI.dll (image base 0x19800000). No class owns them; they take
  * no `this`. The names are guesses from the listings: a 16.16 fixed-point position and a 10-wide row-major index.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOGRIDARITHMETIC_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOGRIDARITHMETIC_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -17,5 +16,3 @@ bool EcoPositionsShareBlock(int32_t first, int32_t second);
 int32_t EcoIndexInTenWideRows(int32_t row, int32_t column);
 
 } /* namespace engine::economyai */
-
-#endif

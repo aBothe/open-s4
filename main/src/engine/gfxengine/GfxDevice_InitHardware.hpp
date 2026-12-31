@@ -3,8 +3,7 @@
  * (implemented in GfxDevice_InitHardware.cpp). The original is a thiscall on the GfxDevice object with no stack
  * arguments; the rebuild takes the object as a parameter.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXDEVICE_INITHARDWARE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXDEVICE_INITHARDWARE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxDevice.hpp"
 
@@ -15,5 +14,3 @@ namespace engine::gfxengine {
 bool InitHardware(GfxDevice *device);
 
 } /* namespace engine::gfxengine */
-
-#endif

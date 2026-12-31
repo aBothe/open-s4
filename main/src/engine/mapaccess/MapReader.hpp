@@ -9,8 +9,7 @@
  * The DLL's other code (chunk packing and encoding, file encryption, catalog editing) had no caller: the game does not
  * write maps through it.
  */
-#ifndef S4R_ENGINE_MAPACCESS_MAPREADER_HPP
-#define S4R_ENGINE_MAPACCESS_MAPREADER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/mapaccess/MapCatalog.hpp"
@@ -130,5 +129,3 @@ private:
 
 } /* namespace mapaccess */
 } /* namespace engine */
-
-#endif

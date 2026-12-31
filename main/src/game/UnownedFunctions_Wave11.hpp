@@ -1,8 +1,7 @@
 /* UnownedFunctions_Wave11.hpp - original functions of S4_Main.exe that no class owns (sweep 11). Their owners are not
    known yet, so they are free functions in namespace game::unowned. The naked ones are transcriptions of the listing
    (see UnownedFunctions_Wave11.cpp); the owners are named in the comments of each declaration. */
-#ifndef S4R_GAME_UNOWNEDFUNCTIONS_WAVE11_HPP
-#define S4R_GAME_UNOWNEDFUNCTIONS_WAVE11_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -51,5 +50,3 @@ uint32_t *CC_CDECL S4R_CopyDwordWhenOutNotNull_5951D0(uint32_t *out, const uint3
 
 } /* namespace unowned */
 } /* namespace game */
-
-#endif

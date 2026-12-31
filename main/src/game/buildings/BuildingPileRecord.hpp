@@ -1,8 +1,7 @@
 /* game/buildings/BuildingPileRecord.hpp - BuildingPileRecord: one pile of a building footprint (16 bytes, at +0x3C + 16 * index of
    BuildingFootprint; the piles of a building overlap the settler records from the tenth pile on, as the original's layout does).
    Written by the building info loader 0x420B50 (LoadBuildingInfoXml.cpp). */
-#ifndef S4R_GAME_BUILDINGS_BUILDINGPILERECORD_HPP
-#define S4R_GAME_BUILDINGS_BUILDINGPILERECORD_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -22,5 +21,3 @@ struct BuildingPileRecord {
 static_assert(sizeof(BuildingPileRecord) == 0x10, "BuildingPileRecord is 0x10 bytes");
 
 } /* namespace game::buildings */
-
-#endif

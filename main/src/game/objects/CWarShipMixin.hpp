@@ -4,8 +4,7 @@
    sits at this-0xA8 (the constructor stores the mixin vtable at owner+0xA8 and calls the base init 0x47B350 on it).
    Slot 0 is the shared stub 0x47B350, so only slots 1 to 3 are rebuilt here. Slot 4 (0x46D560) calls
    0x46A420 on the owner (this-0xA8). */
-#ifndef S4R_CWARSHIPMIXIN_HPP
-#define S4R_CWARSHIPMIXIN_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/CVehicle.hpp"
@@ -56,5 +55,3 @@ uint32_t CC_THISCALL S4R_CWarShipMixin_Slot1(game::simulation::CWarShipMixin *se
 uint32_t CC_THISCALL S4R_CWarShipMixin_Slot2(game::simulation::CWarShipMixin *self, uint32_t unusedA);
 void CC_THISCALL S4R_CWarShipMixin_Slot3(game::simulation::CWarShipMixin *self, uint32_t unusedA, uint32_t id, uint32_t unusedC);
 void CC_THISCALL S4R_CWarShipMixin_Slot4(game::simulation::CWarShipMixin *self, uint32_t unusedA);
-
-#endif

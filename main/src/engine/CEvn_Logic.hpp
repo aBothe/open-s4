@@ -4,8 +4,7 @@
  * receiver does not use it). logic18 is the address of a block of logic1c bytes that follows the event in save games and
  * packets.
  */
-#ifndef S4R_CEVN_LOGIC_HPP
-#define S4R_CEVN_LOGIC_HPP
+#pragma once
 
 #include "engine/CEvn_Event.hpp"
 
@@ -55,5 +54,3 @@ void *CC_CDECL S4R_CEvn_Logic_CopyTo(void *dst, const void *src); /* 0x57C0B0 (c
 void CC_THISCALL S4R_CEvn_Logic_ConstructDefault(engine::CEvn_Logic *self); /* 0x4E73E0 (thiscall, no argument; ret 0) */
 /* the element destructor for the CRT vector iterators: nothing to release */
 void CC_THISCALL S4R_CEvn_Logic_DestructElement(void *self);
-
-#endif

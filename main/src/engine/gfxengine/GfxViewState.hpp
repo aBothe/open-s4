@@ -2,8 +2,7 @@
  * GfxViewState.hpp - the globals that describe the view being drawn, and the swap between the main view and the camera
  * window (0x18C05420). The draws read only the "current" set; Swap exchanges it with the camera's set.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXVIEWSTATE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXVIEWSTATE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -56,5 +55,3 @@ public:
 int32_t CC_CDECL S4R_GfxViewState_SetPair408F4(int32_t x, int32_t y);
 
 } /* namespace engine::gfxengine */
-
-#endif

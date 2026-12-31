@@ -1,8 +1,7 @@
 /* game/ai/agents/SAIIntruderIterator.hpp - SAIIntruderIterator (namespace game::ai::agents): the scan iterator of the intruder
    combat agent. Init (0x509A40) and Next (0x509A90) are rebuilt in CAIAgentIntruderCombat.cpp; the struct is 0x14 bytes, the room
    of the scan's frame. */
-#ifndef S4R_SAIINTRUDERITERATOR_HPP
-#define S4R_SAIINTRUDERITERATOR_HPP
+#pragma once
 
 #include "game/PlayerTeams.hpp"
 #include "msvc6.h"
@@ -40,5 +39,3 @@ static_assert(offsetof(game::ai::agents::SAIIntruderIterator, current) == 0x10, 
 
 /* hook entry point (CAIAgentIntruderCombat.cpp; thiscall, one stack argument; ret 4) */
 uint8_t CC_THISCALL S4R_SAIIntruderIterator_Next(void *iter, uint32_t *id); /* 0x509A90 */
-
-#endif

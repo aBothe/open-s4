@@ -1,7 +1,6 @@
 /* Original.hpp - what still lives in S4Editor.exe while the editor is being ported: functions that are not rebuilt and
  * global variables that rebuilt and original code share. Every use goes through these two, so grep finds what is left. */
-#ifndef S4E_ORIGINAL_HPP
-#define S4E_ORIGINAL_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ template <class Function> inline Function Original(uintptr_t address) { return r
 template <class Type> inline Type &OriginalGlobal(uintptr_t address) { return *reinterpret_cast<Type *>(address); }
 
 } // namespace editor
-
-#endif

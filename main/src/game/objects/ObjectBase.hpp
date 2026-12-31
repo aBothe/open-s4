@@ -1,7 +1,6 @@
 /* game/objects/ObjectBase.hpp - the base of the objects of the shared object table (no class of its own in the original:
    a guess from the constructor 0x4724C0, vtable 0x5CBEE0). The walkers and the animals start with this part too. */
-#ifndef S4R_OBJECTBASE_HPP
-#define S4R_OBJECTBASE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/RaceKind.hpp"
@@ -323,5 +322,3 @@ uint16_t CC_STDCALL S4R_ObjectStoreWordAtAnchor(game::simulation::ObjectBase *ob
 /* 0x459140 (thiscall on the target, two stack arguments: the source object and a record entry index; ret 8; returns al):
    game::objects::WalkNeighbourCallbacks (the name is a guess) */
 bool CC_THISCALL S4R_WalkNeighbourCallbacks(game::simulation::ObjectBase *self, game::simulation::ObjectBase *source, int32_t index);
-
-#endif

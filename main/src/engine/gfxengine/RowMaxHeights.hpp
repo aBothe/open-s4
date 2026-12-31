@@ -2,8 +2,7 @@
  * RowMaxHeights.hpp - one byte per map row at 0x18C76790: the largest byte 0 (the height) of the row's cells. The
  * landscape and camera draws add a fifth of it to the row; UpdateWorldPosition raises it for a changed cell.
  */
-#ifndef S4R_ENGINE_GFXENGINE_ROWMAXHEIGHTS_HPP
-#define S4R_ENGINE_GFXENGINE_ROWMAXHEIGHTS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -19,5 +18,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

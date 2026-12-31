@@ -1,6 +1,5 @@
 /* resources/logos/LogoError.hpp - the result codes of the logo compiler (RTComp.dll, compile 0x10002830) */
-#ifndef S4R_LOGO_ERROR_HPP
-#define S4R_LOGO_ERROR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -24,5 +23,3 @@ enum class LogoError : int32_t {
 };
 
 }
-
-#endif

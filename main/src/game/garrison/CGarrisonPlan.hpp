@@ -1,8 +1,7 @@
 /* game/garrison/CGarrisonPlan.hpp - CGarrisonPlan (a guess, no RTTI: the 20-byte record of a garrison building's second list):
    five dwords, copied as a whole. The list is msvc6::Vector<CGarrisonPlan>, in the building object at +0xC0: first at
    +0xC4, last at +0xC8, end at +0xCC. The copy 0x4635C0 (CopyDown) is the list's clear when called with first and last. */
-#ifndef S4R_GARRISONPLAN_HPP
-#define S4R_GARRISONPLAN_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_vector.h"
@@ -36,5 +35,3 @@ void CC_THISCALL S4R_CGarrisonPlanList_InsertN(game::garrison::CGarrisonPlanList
                                                unsigned count, const game::garrison::CGarrisonPlan *value);
 /* 0x463630 (cdecl, ret 0): thunk to CGarrisonPlan::CopyElement */
 void CC_CDECL S4R_CGarrisonPlan_CopyElement(game::garrison::CGarrisonPlan *dest, const game::garrison::CGarrisonPlan *src);
-
-#endif

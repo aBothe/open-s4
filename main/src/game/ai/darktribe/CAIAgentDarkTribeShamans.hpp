@@ -2,8 +2,7 @@
    Tribe's AI. Its constructor is stored inline in the original function 0x511040 (the vtable store at 0x5110F9), so it is
    not rebuilt. Its deleting destructor (slot 0, 0x511450) and body (0x511470, a jump to the base body) are rebuilt. Its tick
    (slot 1, 0x504E10) is rebuilt too. Load and Save (slots 3 and 4) are the base's. Namespace game::ai. */
-#ifndef S4R_CAIAGENTDARKTRIBESHAMANS_HPP
-#define S4R_CAIAGENTDARKTRIBESHAMANS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -34,5 +33,3 @@ static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeShamans, owner) == 
 game::ai::darktribe::CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeShamans *self, uint32_t flags); /* 0x511450 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(game::ai::darktribe::CAIAgentDarkTribeShamans *self);                                           /* 0x511470 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(game::ai::darktribe::CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t budget); /* 0x504E10 (slot 1, ret 8) */
-
-#endif

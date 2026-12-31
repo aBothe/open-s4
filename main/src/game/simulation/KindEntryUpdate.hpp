@@ -1,8 +1,7 @@
 /*
  * KindEntryUpdate.hpp - the update of a kind entry of 0x4A5590 (the owning class is not named)
  */
-#ifndef S4R_KINDENTRYUPDATE_HPP
-#define S4R_KINDENTRYUPDATE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -12,5 +11,3 @@
    cleared, the CMapObjectMgr release of the kind runs, and a settler is added (CSettlers::AddSettler). Returns the eax the original
    leaves at its ret. Hook entry point. */
 uint32_t CC_THISCALL S4R_KindEntryUpdate_4A5590(void *self);
-
-#endif

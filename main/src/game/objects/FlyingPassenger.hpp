@@ -1,7 +1,6 @@
 /* game/objects/FlyingPassenger.hpp - one record of a flying entity's passenger list (12 bytes, the element of FlyingPassengerList).
    The field names come from their use in IFlyingEntity::AddPassenger and UnloadPassengers (a guess for the meaning). */
-#ifndef S4R_FLYINGPASSENGER_HPP
-#define S4R_FLYINGPASSENGER_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -15,5 +14,3 @@ struct FlyingPassenger {
 static_assert(sizeof(FlyingPassenger) == 0x0C, "FlyingPassenger is 12 bytes");
 
 }
-
-#endif

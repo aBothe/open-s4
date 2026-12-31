@@ -5,8 +5,7 @@
    scheduler at +0x30 (agents::CAIScheduler, an agent with the child list; the list helpers are rebuilt, the ctor and tick are not),
    a sub-object at +0x5C (agents::CAIAgentEvaluation, see SubObject) and the active flag at +4. The same pointer is also used by the event
    code of the eco sector manager and the roles (vtable slot 11). */
-#ifndef S4R_CAIMAIN_HPP
-#define S4R_CAIMAIN_HPP
+#pragma once
 
 #include "game/simulation/CSettlers.hpp"
 #include "msvc6.h"
@@ -205,5 +204,3 @@ void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, io::stream::CMemStream
 void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
 
 static_assert(sizeof(game::ai::CAIMain) == sizeof S4R_AIMainStorage, "CAIMain size");
-
-#endif

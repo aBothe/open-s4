@@ -1,6 +1,5 @@
 /* config/CConfigManager.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CCONFIGMANAGER_HPP
-#define S4R_CCONFIGMANAGER_HPP
+#pragma once
 
 #include "config/ConfigVariables.hpp"
 #include "msvc6_string.h"
@@ -296,5 +295,3 @@ float CC_THISCALL S4R_CConfigManager_GetFloatIfPresent(config::CConfigManager *s
 msvc6::MsvcString *CC_THISCALL S4R_CConfigManager_GetStringIfPresent(config::CConfigManager *self, msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def); /* 0x598BA0 */
 int32_t CC_THISCALL S4R_CConfigManager_LookupDelimitedValue(config::CConfigManager *self, msvc6::MsvcString *name); /* 0x597DC0 */
 config::CConfigVar *CC_THISCALL S4R_CConfigManager_FindVar(config::CConfigManager *self, const char *sec, const char *key); /* 0x596790 */
-
-#endif

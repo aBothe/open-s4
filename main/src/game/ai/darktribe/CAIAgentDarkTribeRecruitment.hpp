@@ -3,8 +3,7 @@
    it is not rebuilt. Its deleting destructor (slot 0, 0x511420) and body (0x511440, a jump to the base body) are rebuilt. Its
    tick (slot 1, 0x504640) and the scale helper 0x5048E0 (cdecl) are rebuilt too. Load and Save (slots 3 and 4) are the base's.
    Namespace game::ai. */
-#ifndef S4R_CAIAGENTDARKTRIBERECRUITMENT_HPP
-#define S4R_CAIAGENTDARKTRIBERECRUITMENT_HPP
+#pragma once
 
 #include "game/ai/config/CAIConfigInt.hpp"
 #include "msvc6.h"
@@ -54,5 +53,3 @@ game::ai::darktribe::CAIAgentDarkTribeRecruitment *CC_THISCALL S4R_CAIAgentDarkT
 void CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DtorBody(game::ai::darktribe::CAIAgentDarkTribeRecruitment *self);                  /* 0x511440 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(game::ai::darktribe::CAIAgentDarkTribeRecruitment *self, uint32_t unusedArg1, uint32_t unusedArg2); /* 0x504640 (slot 1, ret 8) */
 int32_t CC_CDECL S4R_CAIAgentDarkTribeRecruitment_Scale(int32_t sum, int32_t factorA, int32_t offsetA, int32_t factorB, int32_t offsetB, int32_t cap); /* 0x5048E0 (ret 0) */
-
-#endif

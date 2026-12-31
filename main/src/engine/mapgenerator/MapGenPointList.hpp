@@ -2,8 +2,7 @@
  * MapGenPointList.hpp - a list of MapGenerator.dll with a count at +0 and two int arrays at +4 and +8 (names are guesses:
  * the arrays are used as x and y by the list walker at 0x1A807040, which is not ported yet).
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENPOINTLIST_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENPOINTLIST_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -43,5 +42,3 @@ static_assert(offsetof(MapGenPointList, ys) == 0x08, "MapGenPointList::ys");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

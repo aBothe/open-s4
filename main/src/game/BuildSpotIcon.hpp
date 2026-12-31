@@ -1,7 +1,6 @@
 /* game/BuildSpotIcon.hpp - the icon layer values of the building spot markers. GfxEngine draws each value with the picture
  * of the same index; a value without a picture draws nothing. */
-#ifndef S4R_GAME_BUILDSPOTICON_HPP
-#define S4R_GAME_BUILDSPOTICON_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/buildings/LevellingRating.hpp"
@@ -24,5 +23,3 @@ inline uint8_t BuildSpotValue(BuildSpotIcon first, buildings::LevellingRating ra
 }
 
 } // namespace game
-
-#endif

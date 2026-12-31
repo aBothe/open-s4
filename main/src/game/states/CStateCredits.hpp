@@ -1,6 +1,5 @@
 /* game/states/CStateCredits.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATECREDITS_HPP
-#define S4R_CSTATECREDITS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -79,5 +78,3 @@ bool CC_CDECL S4R_CStateCredits_DialogProc3(int event, int ctrl, int param); /* 
 bool CC_CDECL S4R_CStateCredits_DialogProc4(int event, int ctrl, int param); /* 0x534A90 */
 void CC_CDECL S4R_CStateCredits_UpdateTexts(); /* 0x534AF0 */
 void CC_CDECL S4R_CStateCredits_Scroll(); /* 0x534CB0 */
-
-#endif

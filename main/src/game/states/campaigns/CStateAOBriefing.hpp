@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateAOBriefing.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEAOBRIEFING_HPP
-#define S4R_CSTATEAOBRIEFING_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -56,5 +55,3 @@ bool CC_THISCALL S4R_CStateAOBriefing_HandleEvent(::game::states::addons::CState
 void CC_THISCALL S4R_CStateAOBriefing_Open(::game::states::addons::CStateAOBriefing *self);
 void CC_CDECL S4R_CStateAOBriefing_SetTexts(int campaign, int mission);
 void CC_CDECL S4R_CStateAOBriefing_InitTexts();
-
-#endif

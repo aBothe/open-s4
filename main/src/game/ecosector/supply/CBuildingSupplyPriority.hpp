@@ -3,8 +3,7 @@
    Romans -> 0x4892A0, Vikings -> 0x489970, Mayans -> 0x48A290, DarkTribe -> none, Trojans -> 0x48AAF0. Each initializer
    starts with InitCommon (0x488B30) and fills the map, a CSupplyKindTable (Table()).
    The map is its only field. */
-#ifndef S4R_CBUILDINGSUPPLYPRIORITY_HPP
-#define S4R_CBUILDINGSUPPLYPRIORITY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -110,5 +109,3 @@ void CC_THISCALL S4R_CBuildingSupplyPriority_SetPriorities(game::ecosector::supp
 void CC_THISCALL S4R_CBuildingSupplyPriority_ChangePriority(game::ecosector::supply::CBuildingSupplyPriority *self,
     game::GoodKind good, int building, int change);                 /* 0x488A60 */
 void CC_THISCALL S4R_CBuildingSupplyPriority_Dump(game::ecosector::supply::CBuildingSupplyPriority *self, void *stream); /* 0x488630 */
-
-#endif

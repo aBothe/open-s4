@@ -5,8 +5,7 @@
  * Each initialiser calls the TStaticConfigIntArray<7> constructor 0x4B3040 (thiscall, ten stack arguments: the section, the key and
  * eight ints; ret 0x28; returns the object) on a fixed global object, and returns the eax of that call. Its wrappers (0x4B3F90,
  * 0x4B4000, ...) call it, register the destructor with atexit (0x5B0204) and discard eax. */
-#ifndef S4R_CONFIG_PRESENTCONFIGS_HPP
-#define S4R_CONFIG_PRESENTCONFIGS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "config/TStaticConfigIntArray.hpp"
@@ -84,5 +83,3 @@ config::TStaticConfigIntArray<8> *CC_CDECL S4R_PresentConfigs_InitGoodsRoman(voi
 config::TStaticConfigIntArray<8> *CC_CDECL S4R_PresentConfigs_InitGoodsViking(void);     /* 0x4B3E20 */
 config::TStaticConfigIntArray<8> *CC_CDECL S4R_PresentConfigs_InitGoodsMaya(void);       /* 0x4B3E80 */
 config::TStaticConfigIntArray<8> *CC_CDECL S4R_PresentConfigs_InitGoodsDark(void);       /* 0x4B3EE0 */
-
-#endif

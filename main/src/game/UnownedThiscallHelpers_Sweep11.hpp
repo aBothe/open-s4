@@ -1,8 +1,7 @@
 /* game/UnownedThiscallHelpers_Sweep11.hpp - three thiscall functions of the exe whose owner is not known (0x50C720, 0x50CCB0,
    0x5232C0). They are free functions with neutral names; `self` is the object the original gets in ecx. The field offsets
    are the original's. Definitions in UnownedThiscallHelpers_Sweep11.cpp. */
-#ifndef S4R_GAME_UNOWNEDTHISCALLHELPERS_SWEEP11_HPP
-#define S4R_GAME_UNOWNEDTHISCALLHELPERS_SWEEP11_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ uint32_t CC_THISCALL S4R_CellWordAtSelfRow_50C720(void *self, uint32_t column, u
 /* 0x5232C0 (thiscall, one stack argument: the mask byte; ret 4; returns eax): the number of the 0x8000 bytes that start at
    self + 4 whose bits under the mask are all set ((byte & mask) == mask). */
 int32_t CC_THISCALL S4R_CountBytesWithMask_5232C0(void *self, uint8_t mask);
-
-#endif

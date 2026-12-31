@@ -4,8 +4,7 @@
 
    Overrides: TypeId (slot 0, 0x41B490), Dump (slot 1, the save, 0x41C3A0), Attach (slot 9, 0x41C3D0) and the destructor (slot 19, 0x41B4A0).
    Also rebuilt: the load constructor (0x41C320, the factory's stream case). */
-#ifndef S4R_CSTORAGEPILEROLE_HPP
-#define S4R_CSTORAGEPILEROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -57,5 +56,3 @@ uint32_t CC_THISCALL S4R_CStoragePileRole_Attach(game::roles::piles::CStoragePil
 game::roles::piles::CStoragePileRole *CC_THISCALL S4R_CStoragePileRole_ScalarDeleting(game::roles::piles::CStoragePileRole *self, uint8_t flags);
 
 game::roles::piles::CStoragePileRole *CC_THISCALL S4R_CStoragePileRole_ConstructForLoad(game::roles::piles::CStoragePileRole *self, void *stream); /* 0x41C320 (ret 4; returns this) */
-
-#endif

@@ -1,6 +1,5 @@
 /* resources/logos/GfxImageHeader.hpp - the 12 bytes before each image of a compiled .gfx file */
-#ifndef S4R_GFX_IMAGE_HEADER_HPP
-#define S4R_GFX_IMAGE_HEADER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -18,5 +17,3 @@ struct GfxImageHeader {
 static_assert(sizeof(GfxImageHeader) == 0xC, "GfxImageHeader");
 
 }
-
-#endif

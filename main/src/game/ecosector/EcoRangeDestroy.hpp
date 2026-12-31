@@ -2,8 +2,7 @@
    +0x1A8 of CEcoSector), 0x49E770 (+0x1B8), 0x49E780 (+0x1C8) and 0x423B50 (the byte vectors of CEcoSector_Ctor.cpp) are all
    `ret 8` (thiscall, two stack arguments: first and last), so they do nothing. The rebuilt code calls this template; the
    addresses are hooked with S4R_EcoRangeDestroy. */
-#ifndef S4R_GAME_ECOSECTOR_ECORANGEDESTROY_HPP
-#define S4R_GAME_ECOSECTOR_ECORANGEDESTROY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -25,5 +24,3 @@ inline void CC_THISCALL S4R_EcoRangeDestroy(void *self, uint32_t first, uint32_t
 }
 
 } /* namespace game::ecosector */
-
-#endif

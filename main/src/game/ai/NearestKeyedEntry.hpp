@@ -1,8 +1,7 @@
 /* game/ai/NearestKeyedEntry.hpp - the search for the nearest entry of a list whose cell record has a given key (0x508BB0, cdecl,
    six arguments: listArgument and listSecondArgument (the list head index 0x426020 on the object 0x6E4F80), x, y, the key and the output; plain ret; returns
    al: 1 when an entry was found, else 0). The name is a guess from the code. Namespace game::ai. */
-#ifndef S4R_GAME_AI_NEARESTKEYEDENTRY_HPP
-#define S4R_GAME_AI_NEARESTKEYEDENTRY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ uint8_t FindNearestKeyedEntry(uint32_t listArgument, uint32_t listSecondArgument
 
 /* the hook entry (cdecl, six arguments; the result is al) */
 uint8_t CC_CDECL S4R_FindNearestKeyedEntry(uint32_t listArgument, uint32_t listSecondArgument, uint32_t x, uint32_t y, uint32_t key, uint32_t *out); /* 0x508BB0 */
-
-#endif

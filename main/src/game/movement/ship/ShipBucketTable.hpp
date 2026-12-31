@@ -1,7 +1,6 @@
 /* game/movement/ship/ShipBucketTable.hpp - the ship buckets of the map, 0x9F8CB4 to 0xA094B3 in the original: 64 x 64
  * buckets with a guard row before and after them. */
-#ifndef S4R_SHIPBUCKETTABLE_HPP
-#define S4R_SHIPBUCKETTABLE_HPP
+#pragma once
 
 #include "game/movement/ship/ShipCellBucket.hpp"
 
@@ -17,5 +16,3 @@ struct ShipBucketTable {
 static_assert(sizeof(ShipBucketTable) == 0x10800, "0x4200 dwords");
 
 } /* namespace game::movement::ship */
-
-#endif

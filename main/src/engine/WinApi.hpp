@@ -3,8 +3,7 @@
  * engine::winapi::kernel32, user32, gdi32, advapi32 and oleaut32. Each name is a using-declaration of the windows.h
  * function, so a call such as engine::winapi::user32::GetDC(hwnd) is the direct Win32 call (no import-slot cast).
  */
-#ifndef S4R_ENGINE_WINAPI_HPP
-#define S4R_ENGINE_WINAPI_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -79,5 +78,3 @@ using ::SysAllocString;
 } /* namespace oleaut32 */
 
 } /* namespace engine::winapi */
-
-#endif /* S4R_ENGINE_WINAPI_HPP */

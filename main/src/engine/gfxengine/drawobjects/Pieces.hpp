@@ -1,8 +1,7 @@
 /*
  * Pieces.hpp - the pieces of DrawObjects (0x18C11BB0), one .cpp each; DrawObjects.cpp has the loops.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_PIECES_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_PIECES_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -26,5 +25,3 @@ struct Pieces {
 };
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

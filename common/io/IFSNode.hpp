@@ -1,6 +1,5 @@
 /* io/IFSNode.hpp - the file system node interface (RTTI ".?AVIFSNode@@", vtable 0x5C1B48), the base of io::CFile */
-#ifndef S4R_IFSNODE_HPP
-#define S4R_IFSNODE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -37,5 +36,3 @@ static_assert(sizeof(IFSNode) == 4, "io::IFSNode is the vptr only");
 /* 0x403AE0 (virtual slot 6 of the IFSNode vtable; thiscall, one argument: the flags; ret 4; returns this): the scalar deleting
  * destructor: the destructor, then operator delete when bit 0 of the flags is set */
 io::IFSNode *CC_THISCALL S4R_IFSNode_ScalarDeleting(io::IFSNode *self, uint8_t flags);
-
-#endif

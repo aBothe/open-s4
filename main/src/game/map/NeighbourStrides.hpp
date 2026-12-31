@@ -1,8 +1,7 @@
 /* game/map/NeighbourStrides.hpp - NeighbourStrides (a guess: the original has no class). The objects are plain buffers filled by the
    setup at 0x4015F0: at 0x681E20 (the six neighbour strides, 12 dwords) and at 0x681E58 (the ring strides, 721 dwords). The class
    has no fields: the writes are at byte offsets of `this`. Namespace game::map. */
-#ifndef S4R_GAME_MAP_NEIGHBOURSTRIDES_HPP
-#define S4R_GAME_MAP_NEIGHBOURSTRIDES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -33,5 +32,3 @@ public:
 
 int32_t CC_THISCALL S4R_NeighbourStrides_FillSixStrides(game::map::NeighbourStrides *self, int32_t width);  /* 0x51BA10 (ret 4) */
 void CC_THISCALL S4R_NeighbourStrides_FillRingStrides(game::map::NeighbourStrides *self, int32_t width); /* 0x51BD20 (ret 4) */
-
-#endif

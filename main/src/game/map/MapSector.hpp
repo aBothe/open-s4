@@ -1,8 +1,7 @@
 /* game/map/MapSector.hpp - one sector of the map: the 0x2A-byte records of the table at 0x7DB3A8, 64 x 64 of them, index
    (y << 6) + x (a sector is a 16 x 16 block of cells). The names are by use (darktribe::CAIDarkTribe, CSoundManager, the animal code read them);
    the bytes not listed are not named yet. */
-#ifndef S4R_GAME_MAPSECTOR_HPP
-#define S4R_GAME_MAPSECTOR_HPP
+#pragma once
 
 #include "game/ai/CAIResourceMap.hpp"
 #include <stdint.h>
@@ -63,5 +62,3 @@ static_assert(offsetof(MapSector, flags) == 0x27, "MapSector layout");
 static_assert(offsetof(MapSector, neighbourFlags28) == 0x28, "MapSector layout");
 
 } /* namespace game::map */
-
-#endif

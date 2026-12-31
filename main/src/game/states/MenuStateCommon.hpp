@@ -1,7 +1,6 @@
 /* game/states/MenuStateCommon.hpp - what the single player menu states share: dialog and command ids, the globals
  * of their dialogs and small helpers (private to the CState* files of the single player menus) */
-#ifndef S4R_MENUSTATECOMMON_HPP
-#define S4R_MENUSTATECOMMON_HPP
+#pragma once
 
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
@@ -104,6 +103,3 @@ static inline void ShowError(int dialog, const char *text)
     engine::IGuiEngine::Current()->CloseDialog(dialog);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }
-
-
-#endif

@@ -1,7 +1,6 @@
 /* game/DialogGoodsRow.hpp - DialogGoodsRow: one row of the two goods tables of the in-game dialogs 0x35 and 0x36 (16 bytes; the
    names are guesses from the refreshes) */
-#ifndef S4R_DIALOGGOODSROW_HPP
-#define S4R_DIALOGGOODSROW_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -15,5 +14,3 @@ struct DialogGoodsRow {
 };
 
 } // namespace game
-
-#endif

@@ -1,7 +1,6 @@
 /* config/ConfigVariables.hpp - ConfigVariables: the storage of the integer configuration variables (in the original each one
    is a global of its own). The objects are constructed by their start-up entries (CConfigVar.cpp). */
-#ifndef S4R_CONFIGVARIABLES_HPP
-#define S4R_CONFIGVARIABLES_HPP
+#pragma once
 
 #include "config/CConfigVar.hpp"
 #include "config/ConfigVariable.hpp"
@@ -23,5 +22,3 @@ private:
 };
 
 } // namespace config
-
-#endif

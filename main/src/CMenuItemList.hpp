@@ -2,8 +2,7 @@
  * id (+0x186E0) and a text of at most 500 bytes (+0x40, the text is kept with its NUL). The rows at +0 are the dialog controls that
  * show the items (GuiEngine2 SetControlVisibility). Field names are guesses from the menu messages 0x264..0x27A that use it.
  * Rebuilt here: 0x562540 (Reset), 0x5624C0 (RemoveAt), 0x562360 (Add), 0x562420 (Refresh) and 0x562600 (WrapItem). */
-#ifndef S4R_CMENUITEMLIST_HPP
-#define S4R_CMENUITEMLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -88,5 +87,3 @@ bool CC_THISCALL S4R_CMenuItemList_Add(CMenuItemList *self, uint32_t id, const c
 bool CC_THISCALL S4R_CMenuItemList_Refresh(CMenuItemList *self, int32_t scroll);               /* 0x562420 */
 bool CC_THISCALL S4R_CMenuItemList_SetRows(CMenuItemList *self, int32_t count, const CMenuItemList::Row *rows); /* 0x562560 */
 bool CC_THISCALL S4R_CMenuItemList_SetSelected(CMenuItemList *self, int32_t item); /* 0x5623F0 */
-
-#endif

@@ -1,7 +1,6 @@
 /* LandscapeHeightSmoothing.hpp - 0x41F200: the height pass of the landscape smoothing of src\world. It walks the rings around
  * (x, y) and evens out the heights of the marked cells (the names are guesses from the use of the functions it calls). */
-#ifndef S4E_WORLD_LANDSCAPEHEIGHTSMOOTHING_HPP
-#define S4E_WORLD_LANDSCAPEHEIGHTSMOOTHING_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

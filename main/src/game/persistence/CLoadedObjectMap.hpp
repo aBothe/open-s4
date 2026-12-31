@@ -1,8 +1,7 @@
 /* game/persistence/CLoadedObjectMap.hpp - a std::map from an id read from a stream to the object that read it (a guess: no
    RTTI; the only caller is the constructor at 0x40C4E0, which reads the id through 0x408BD0). The tree object is at
    0x682A08 (msvc6::Tree layout), its shared nil node is the pointer at 0x682A20. */
-#ifndef S4R_CLOADEDOBJECTMAP_HPP
-#define S4R_CLOADEDOBJECTMAP_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_map.h"
@@ -66,5 +65,3 @@ void *CC_CDECL S4R_CLoadedObjectMap_ReadFindObject(io::stream::TextReader *in); 
    constructor of the tree at 0x682A08 (CLoadedObjectMap_Construct.cpp) */
 msvc6::Tree<game::persistence::CLoadedObjectMap::Node> *CC_THISCALL S4R_CLoadedObjectMap_ConstructTree(
     msvc6::Tree<game::persistence::CLoadedObjectMap::Node> *tree, const uint8_t *firstByte, const uint8_t *secondByte);
-
-#endif

@@ -3,8 +3,7 @@
    kind table (MiniMapPalette::Initialise), and the player colours of CPlayerViewColors lie inside the colour slots. A variable
    of the rebuild now. Colour slot 0 is not used:
    MiniMapPalette::Player takes it from the trace ring, as the exe does. */
-#ifndef S4R_GAME_MINIMAPPALETTESTATE_HPP
-#define S4R_GAME_MINIMAPPALETTESTATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -43,5 +42,3 @@ static_assert(offsetof(MiniMapPaletteState, categories) == 0x38C, "MiniMapPalett
 static_assert(sizeof(MiniMapPaletteState) == 0x59C, "MiniMapPaletteState");
 
 } // namespace game
-
-#endif

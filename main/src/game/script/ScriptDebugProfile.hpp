@@ -1,7 +1,6 @@
 /* game/script/ScriptDebugProfile.hpp - the two profiling Lua functions of the debug script library (Debug.ProfileCheckBuild and
  * Debug.ProfileMiniMap). Both are cdecl with no stack arguments and plain ret. */
-#ifndef S4R_GAME_SCRIPT_SCRIPTDEBUGPROFILE_HPP
-#define S4R_GAME_SCRIPT_SCRIPTDEBUGPROFILE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -21,5 +20,3 @@ void ProfileMiniMap();
 /* the hook thunks (cdecl, no arguments, plain ret) */
 void CC_CDECL S4R_ProfileCheckBuild(); /* 0x481880 */
 void CC_CDECL S4R_ProfileMiniMap();    /* 0x481940 */
-
-#endif

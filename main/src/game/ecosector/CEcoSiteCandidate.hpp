@@ -1,7 +1,6 @@
 /* game/ecosector/CEcoSiteCandidate.hpp - CEcoSiteCandidate (provisional name): the 8-byte item CEcoManager::StepSiteSearch
    collects per kind: a packed position and the result of the site search there. Namespace game::ecosector. */
-#ifndef S4R_CECOSITECANDIDATE_HPP
-#define S4R_CECOSITECANDIDATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/buildings/LevellingRating.hpp"
@@ -16,5 +15,3 @@ struct CEcoSiteCandidate {
 static_assert(sizeof(CEcoSiteCandidate) == 8, "CEcoSiteCandidate size");
 
 } /* namespace game::ecosector */
-
-#endif

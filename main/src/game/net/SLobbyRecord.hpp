@@ -2,8 +2,7 @@
  * 0x577ED0 builds it from them (and sends it with SendToEachClient, kind 0x402 or 0x408).
  * Offsets are the record's own. The two wide names are kept as bytes (unaligned): name 1 at +5, name 2 at +0x45
  * (both read with wcslen, so their length is not fixed by the record). */
-#ifndef S4R_SLOBBYRECORD_HPP
-#define S4R_SLOBBYRECORD_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -60,5 +59,3 @@ static_assert(__builtin_offsetof(SLobbyRecord, addOnFlags) == 0x73, "SLobbyRecor
 static_assert(__builtin_offsetof(SLobbyRecord, timeDelayMs) == 0x6D, "SLobbyRecord::timeDelayMs");
 
 }
-
-#endif

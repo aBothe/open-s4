@@ -5,8 +5,7 @@
  *
  * Names are guesses from the layout (the original has no symbols); the addresses are in the comments.
  */
-#ifndef S4R_PACKEDENCODER_HPP
-#define S4R_PACKEDENCODER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -73,5 +72,3 @@ static_assert(sizeof(io::PackedCode) == 4, "io::PackedCode");
 static_assert(sizeof(io::PackedCodeTable) == 0x0C, "io::PackedCodeTable");
 static_assert(sizeof(io::PackedEncoder) == 0x18, "io::PackedEncoder");
 static_assert(sizeof(io::PackedBits) == 0x1C, "io::PackedBits");
-
-#endif

@@ -2,8 +2,7 @@
    original does not reach through its own named entry). No owning class is known for these: they are free functions in the
    global namespace, declared here for the hook table in GameStart.cpp. Each entry keeps its original address, convention and ret
    size in its definition's comment. */
-#ifndef S4R_CURSOR_ENTRY_TAILS_SWEEP10_HPP
-#define S4R_CURSOR_ENTRY_TAILS_SWEEP10_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -25,5 +24,3 @@ int32_t CC_THISCALL S4R_StoreSecondAndZeroFirst_50BE90(void *self, int32_t first
 int32_t CC_THISCALL S4R_StoreSecondAndZeroFirst_50C160(void *self, int32_t firstArgument, int32_t secondArgument);
 int32_t CC_THISCALL S4R_FirstObjectThenSeekFound_50C180(void *self);
 int32_t CC_THISCALL S4R_CallCdeclWithField0xC_50C700(void *self, int32_t firstArgument, int32_t secondArgument);
-
-#endif

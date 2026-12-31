@@ -1,6 +1,5 @@
 /* game/CPlayerViewColors.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CPLAYERVIEWCOLORS_HPP
-#define S4R_CPLAYERVIEWCOLORS_HPP
+#pragma once
 
 #include "game/MiniMapPaletteState.hpp"
 
@@ -15,5 +14,3 @@ struct CPlayerViewColors {
     static int *Enemy() { return reinterpret_cast<int *>(&::game::MiniMapPaletteState::Instance().playerColours[11]); }
 };
 }
-
-#endif

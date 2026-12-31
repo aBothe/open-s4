@@ -2,8 +2,7 @@
    Its virtual slot 5 (0x466E00) runs the ship step 0x467600 (not rebuilt), then, when the state word at +0x14 has bit 9 (mask 0x200)
    set, stores the health frame (CVehicle::HealthFrame) in the byte at 0x732CAC; it returns the address 0x732C98. The inheritance from
    CVehicle is taken from the ship family's place in the vehicle layer, the layout of the ship's own fields is not decoded. */
-#ifndef S4R_CFERRYSHIP_HPP
-#define S4R_CFERRYSHIP_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
@@ -250,5 +249,3 @@ game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulat
 bool CC_THISCALL S4R_CFerryShip_HasEntryWithKey(game::simulation::CFerryShip *self, uint32_t key); /* 0x466D10 (thiscall, ret 4) */
 void CC_THISCALL S4R_CFerryShip_RemoveEntryMatching(game::simulation::CFerryShip *self, const game::simulation::FerryEntry *pattern); /* 0x466D70 (thiscall, ret 4) */
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_ConstructForLoad(game::simulation::CFerryShip *self, void *stream); /* 0x464F50 (thiscall, ret 4) */
-
-#endif

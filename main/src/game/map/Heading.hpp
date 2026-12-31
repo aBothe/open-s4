@@ -1,6 +1,5 @@
 /* game/map/Heading.hpp - Heading, a direction on the hex map */
-#ifndef S4R_GAME_HEADING_HPP
-#define S4R_GAME_HEADING_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ enum class Heading : uint8_t {
 static_assert(sizeof(Heading) == 1, "the heading is one byte");
 
 }
-
-#endif

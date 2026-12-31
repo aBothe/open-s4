@@ -1,8 +1,7 @@
 /* game/ecosector/CEcoTriple.hpp - CEcoTriple: the 12-byte element of CEcoTripleList, as CEcoManager slot 62 (0x4FA350)
    writes it: an owner dword, then a word value, the cell x and the cell y, and a flag byte (1 for every element slot 62
    adds). Namespace game::ecosector. The name is provisional: the list's owner is not identified. */
-#ifndef S4R_CECOTRIPLE_HPP
-#define S4R_CECOTRIPLE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -25,5 +24,3 @@ static_assert(offsetof(CEcoTriple, y) == 0x08, "CEcoTriple::y");
 static_assert(offsetof(CEcoTriple, flag) == 0x0A, "CEcoTriple::flag");
 
 } /* namespace game::ecosector */
-
-#endif

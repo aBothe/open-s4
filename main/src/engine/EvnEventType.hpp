@@ -2,8 +2,7 @@
  * trace strings in main\src. The field stays unsigned; the enumerators have the values of the original, so comparisons and
  * switches on the field compile unchanged. A name marked "guess" says what the code around the sender or handler suggests; the
  * id's meaning is not settled by the code that shows it. Ids that are not listed here are still plain numbers in the code. */
-#ifndef S4R_EVNEVENTTYPE_HPP
-#define S4R_EVNEVENTTYPE_HPP
+#pragma once
 
 namespace engine {
 struct EvnEventType {
@@ -165,5 +164,3 @@ struct EvnEventType {
     };
 };
 }
-
-#endif

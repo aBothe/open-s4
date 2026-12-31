@@ -1,8 +1,7 @@
 /*
  * RenderConfigurationCheck.hpp - 0x18C10520: reports the requested render configuration and corrects it.
  */
-#ifndef S4R_ENGINE_GFXENGINE_RENDERCONFIGURATIONCHECK_HPP
-#define S4R_ENGINE_GFXENGINE_RENDERCONFIGURATIONCHECK_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/IGfxEngine.hpp"
@@ -25,5 +24,3 @@ bool CC_STDCALL S4R_RenderConfigurationCheck_CheckRenderConfiguration(engine::IG
                                                                       engine::SGfxRenderConfiguration cfg);
 
 } // namespace engine::gfxengine
-
-#endif

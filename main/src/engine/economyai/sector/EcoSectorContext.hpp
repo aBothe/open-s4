@@ -3,8 +3,7 @@
  * offsets the constructor reads are known; the names are guesses. The object at +0x18 has a vtable (the constructor calls its
  * interface slot 34, offset 0x88).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSECTORCONTEXT_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSECTORCONTEXT_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -32,5 +31,3 @@ static_assert(sizeof(EcoSectorContext) == 0x1C, "EcoSectorContext size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

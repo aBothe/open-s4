@@ -1,7 +1,6 @@
 /* MapMarks.hpp - the marks shown on the map cells and the straight fill (0x423E20, 0x423F70, 0x424640). Free functions:
  * they work on the global map arrays. Names are guesses. */
-#ifndef S4E_VIEWS_MAPMARKS_HPP
-#define S4E_VIEWS_MAPMARKS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -20,5 +19,3 @@ void CC_CDECL S4R_RefreshMapMarks(int32_t size, uint8_t force);
 
 } // namespace views
 } // namespace editor
-
-#endif

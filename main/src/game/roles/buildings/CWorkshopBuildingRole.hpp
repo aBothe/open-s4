@@ -9,8 +9,7 @@
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt code are named):
      +0x188 ids / +0x18C idsEnd / +0x190 idsCap: a vector of 16-bit object ids (the destructor body frees the begin pointer) */
-#ifndef S4R_CWORKSHOPBUILDINGROLE_HPP
-#define S4R_CWORKSHOPBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -263,5 +262,3 @@ uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_IsKindSetInField194(game::roles::b
 void CC_THISCALL S4R_CWorkshopBuildingRole_FootprintPoint(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, int32_t *x, int32_t *y); /* 0x4434B0 (ret 0xC) */
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_CheckPoolPosition(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index); /* 0x443460 (ret 8) */
 int32_t CC_STDCALL S4R_CWorkshopBuildingRole_ProductKindOfBuilding(game::simulation::ObjectBase *obj); /* 0x4434F0 (stdcall, ret 4) */
-
-#endif

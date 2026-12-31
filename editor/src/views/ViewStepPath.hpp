@@ -1,7 +1,6 @@
 /* ViewStepPath.hpp - the step path between two map points (guess: the walk of a line on the map, recorded as (dx, dy) byte
  * pairs). It has no object: the pairs go to the editor's buffer at 0x48DB78 (StepPathBuffer). */
-#ifndef S4E_VIEWS_VIEWSTEPPATH_HPP
-#define S4E_VIEWS_VIEWSTEPPATH_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ uintptr_t CC_CDECL TraceStepPath(int32_t startX, int32_t startY, int32_t endX, i
 
 } // namespace views
 } // namespace editor
-
-#endif

@@ -1,8 +1,7 @@
 /* util/Crc32.hpp - the game's CRC-32: the dword table at 0xA34120, no inversion of the state. The record checksum
    (0x404DA0), the map file checksum (CMapFile), the general chunk (0x407F80, 0x407F30, 0x407EF0) and the campaign save
    check (0x4E99D0) use it. The 16-bit values the game stores are the low word of the state with its two bytes swapped. */
-#ifndef S4R_CRC32_HPP
-#define S4R_CRC32_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -49,5 +48,3 @@ public:
 unsigned CC_CDECL S4R_Crc16Swapped(const void *data, int length); /* 0x4e99d0 */
 void CC_CDECL S4R_Crc32_InitTable(); /* 0x406a30 (cdecl, ret): util::Crc32::InitTable; 0x407fb0 is the same code */
 void CC_CDECL S4R_Crc32_AtExitNoOp(); /* 0x406b00 (cdecl, ret 0): util::Crc32::AtExitNoOp */
-
-#endif

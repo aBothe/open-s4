@@ -1,6 +1,5 @@
 /* game/net/SMsgNode.hpp - SMsgNode */
-#ifndef S4R_GAME_NET_SMSGNODE_HPP
-#define S4R_GAME_NET_SMSGNODE_HPP
+#pragma once
 
 #include "engine/CEvn_Logic.hpp"
 
@@ -16,5 +15,3 @@ struct SMsgNode {
 static_assert(sizeof(SMsgNode) == 0x28, "SMsgNode size");
 
 } /* namespace game::net */
-
-#endif

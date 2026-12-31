@@ -1,7 +1,6 @@
 /* game/script/ScriptPileNatives.hpp - two Lua C functions about the piles of an area (ScriptPileNatives.cpp): cdecl, plain ret.
    Both are registered in the script table of S4_Main.exe (names from the table at 0x62FB7C). Namespace game::script. */
-#ifndef S4R_GAME_SCRIPT_SCRIPTPILENATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTPILENATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ void CC_CDECL S4R_LuaGetAmountInArea(void);
 void CC_CDECL S4R_LuaDeletePileAmounts(void);
 
 }
-
-#endif

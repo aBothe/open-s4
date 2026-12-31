@@ -1,8 +1,7 @@
 /* game/ai/sectors/CAIDarkTribeSectorAI.hpp - CAIDarkTribeSectorAI (vtable 0x5F7178): the dark tribe AI of one sector, derived from
    CAISectorAI. Its Load and Save call the base's and then load or save eight embedded agents at +0x108, +0x14C, +0x174,
    +0x19C, +0x1C4, +0x214, +0x1EC and +0x240. The SEH frames of the original are not kept. */
-#ifndef S4R_CAIDARKTRIBESECTORAI_HPP
-#define S4R_CAIDARKTRIBESECTORAI_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
@@ -121,4 +120,3 @@ void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot7(game::ai::sectors::CAIDarkTribeS
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Release(game::ai::sectors::CAIDarkTribeSectorAI::Entries16 *self); /* 0x50A140 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_RegisterAgent(game::ai::sectors::CAIDarkTribeSectorAI *self, void *agent, uint32_t number, uint32_t a, uint32_t b); /* 0x511850 (thiscall, ret 0x10) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_DtorBody(game::ai::sectors::CAIDarkTribeSectorAI *self); /* 0x511560 (thiscall, no argument, ret 0) */
-#endif

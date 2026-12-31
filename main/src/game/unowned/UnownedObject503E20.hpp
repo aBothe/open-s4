@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject503E20.hpp - the object of 0x503E20: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT503E20_HPP
-#define S4R_UNOWNEDOBJECT503E20_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ static_assert(offsetof(UnownedObject503E20, flags) == 0x38, "flags");
 static_assert(offsetof(UnownedObject503E20, second) == 0x40, "second");
 
 }
-
-#endif

@@ -1,7 +1,6 @@
 /* game/SortedEntry.hpp - the element of the lists that the function at 0x57D810 sorts (its class is not known; the name is a guess
    from the sort). Namespace game. */
-#ifndef S4R_SORTEDENTRY_HPP
-#define S4R_SORTEDENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ struct SortedEntry {
 static_assert(sizeof(SortedEntry) == 0x20, "SortedEntry: the list nodes are 0x28 bytes");
 
 } /* namespace game */
-
-#endif

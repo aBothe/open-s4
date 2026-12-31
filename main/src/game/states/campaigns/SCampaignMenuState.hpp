@@ -1,7 +1,6 @@
 /* game/states/campaigns/SCampaignMenuState.hpp - the campaign menu globals shared by the single player campaign screens
  * (Mission CD, Add-On and the 3x3 campaigns); see MenuStateCommon.hpp and AOCampaignCommon.hpp */
-#ifndef S4R_SCAMPAIGNMENUSTATE_HPP
-#define S4R_SCAMPAIGNMENUSTATE_HPP
+#pragma once
 
 
 namespace game::states::campaigns {
@@ -13,5 +12,3 @@ struct SCampaignMenuState {
     static int &Progress(int race) { static int progress[4]{}; return progress[race]; } /* 0x7B44F4 */
 };
 }
-
-#endif

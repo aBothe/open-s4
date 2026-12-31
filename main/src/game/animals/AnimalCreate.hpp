@@ -1,6 +1,5 @@
 /* game/animals/AnimalCreate.hpp - the creation of an animal (free function), see s4.h */
-#ifndef S4R_ANIMALCREATE_HPP
-#define S4R_ANIMALCREATE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ int CreateAnimal(int x, int y, int kind);
 
 /* the hook entry (cdecl) */
 int CC_CDECL S4R_CreateAnimal(int x, int y, int kind);
-
-#endif

@@ -3,8 +3,7 @@
    each). Entries are 1-based: entry p is at +0x08 + 12 * p for p = 1 to count (count at +0x04); entry[0] at +0x08 is not
    used. The time of the last refresh is at +0x188. The layout is from the disassembly of 0x50B6A0 (refresh) and 0x50B560
    (remove, CAIKeyedRecordList::EraseAt); the names are guesses from their use. Namespace game::ai. */
-#ifndef S4R_SAISQUADLIST_HPP
-#define S4R_SAISQUADLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/SAISquadListEntry.hpp"
@@ -37,5 +36,3 @@ static_assert(sizeof(game::ai::agents::SAISquadList) == 0x18C, "SAISquadList siz
 /* hook entry points (SAISquadList.cpp) */
 void CC_THISCALL S4R_SAISquadList_Refresh(game::ai::agents::SAISquadList *self);                           /* 0x50B6A0 (ret 0) */
 void CC_THISCALL S4R_SAISquadList_RefreshIfStale(game::ai::agents::SAISquadList *self);                    /* 0x50B700 (ret 0) */
-
-#endif

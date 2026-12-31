@@ -1,6 +1,5 @@
 /* game/objects/VehicleKind.hpp - VehicleKind: ObjectBase::type of a vehicle (kind 2 or 4). Numbers and names of the {id, name} table in 0x5D41B8. */
-#ifndef S4R_GAME_OBJECTS_VEHICLEKIND_HPP
-#define S4R_GAME_OBJECTS_VEHICLEKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ enum class VehicleKind : uint16_t {
 };
 
 }
-
-#endif

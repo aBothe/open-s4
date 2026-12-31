@@ -2,8 +2,7 @@
  * (guess: a record class with two byte fields at offsets 4 and 5, its vtable at offset 0). Each is thiscall with the two
  * bytes as stack arguments (ret 8), stores the first byte at +4 and the second at +5, sets the vtable pointer and returns
  * this in eax. The three vtables differ: 0x448558, 0x448560 and 0x448568 (addresses in S4Editor.exe). */
-#ifndef S4E_EDITING_EDITINGTWOBYTERECORDCONSTRUCTORS_HPP
-#define S4E_EDITING_EDITINGTWOBYTERECORDCONSTRUCTORS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ void *CC_THISCALL S4R_TwoByteRecord_InitThirdKind(void *self, uint8_t first, uin
 
 } // namespace editing
 } // namespace editor
-
-#endif

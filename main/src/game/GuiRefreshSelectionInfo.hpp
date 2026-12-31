@@ -1,8 +1,7 @@
 /* game/GuiRefreshSelectionInfo.hpp - refresh of the selection info panel (dialog 0x14, the panel of object type 8 in the handler's
    table). Free function: the owner is a guess from the globals it reads (0x7944B0 .. 0x7944C0, written by the function 0x439AB0 from the
    selected object), see GuiRefreshSelectionInfo.cpp. */
-#ifndef S4R_GUIREFRESHSELECTIONINFO_HPP
-#define S4R_GUIREFRESHSELECTIONINFO_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -18,5 +17,3 @@ namespace GuiRefreshSelectionInfo {
 inline uint8_t &RefreshBusyFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshSelectionInfo */
-
-#endif

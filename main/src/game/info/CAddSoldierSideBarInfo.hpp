@@ -1,8 +1,7 @@
 /* game/info/CAddSoldierSideBarInfo.hpp - the info record CAddSoldierSideBarInfo (RTTI), a fixed-address object of S4_Main.exe at 0x007940f0.
    Vtable 0x005d74c8 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a93d0), constructor 0x004a93b0.
    Side bar entry 'add soldier'. Registered as the target of a logic command by 0x4ACD20 (thunk 0x4268D0, which passes this record as the first argument to 0x41E0B0). */
-#ifndef S4R_CADDSOLDIERSIDEBARINFO_HPP
-#define S4R_CADDSOLDIERSIDEBARINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -46,6 +45,3 @@ static_assert(offsetof(CAddSoldierSideBarInfo, total) == 0x14, "CAddSoldierSideB
 static_assert(offsetof(CAddSoldierSideBarInfo, kind) == 0x4, "CAddSoldierSideBarInfo::kind");
 
 } /* namespace game::info */
-
-
-#endif

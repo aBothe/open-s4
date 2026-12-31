@@ -2,8 +2,7 @@
  * 0x408FB0 to 0x40A2B0 (the listing shows it as the two pieces 0x408FB0 and 0x409A80). They are not functions of the
  * original: they use the procedure's frame and leave through its epilogue, so nothing is hooked here. The port of
  * 0x4086C0 calls HandleViewAndFileCommand. Free functions: the window procedure has no class. */
-#ifndef S4E_MAINWINDOW_VIEWANDFILECOMMANDS_HPP
-#define S4E_MAINWINDOW_VIEWANDFILECOMMANDS_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -27,5 +26,3 @@ void SaveMapAsCommand(HWND window);
 void CheckMapCommand(HWND window);
 
 } // namespace editor::mainwindow
-
-#endif

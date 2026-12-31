@@ -4,8 +4,7 @@
    the CRT's static initializer calls it through the thunk 0x004A9210. Fields: +0x08 valid and, from +0x0C, the goods in priority order (filled by CEcoSector 0x49CCB0); the constructor clears +0x04, +0x08 and +0x0C after the vtable store.
    Readers (Ghidra XrefsAll, the object address): 3 data references (CEcoSectorManager::ChangeTransportPriorityAndNotify, CInputProcessor::RegisterTransportPriorityInfo); the constructor store at 0x004A9222.
    The object is a fixed-address global, read through Instance(). */
-#ifndef S4R_CTRANSPORTPRIORITYINFO_HPP
-#define S4R_CTRANSPORTPRIORITYINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -53,6 +52,3 @@ static_assert(offsetof(CTransportpriorityInfo, count) == 0x0C, "CTransportpriori
 static_assert(offsetof(CTransportpriorityInfo, goods) == 0x10, "CTransportpriorityInfo: +0x10");
 
 } /* namespace game::info */
-
-
-#endif

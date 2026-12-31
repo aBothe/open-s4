@@ -1,7 +1,6 @@
 /* EditorStartup.hpp - the entry of S4Editor.exe (0x405900, a WinMain): the registry checks, the language module, the
  * GfxEngine and its GfxManager, the main window and the message loop. See EditorStartup.cpp. */
-#ifndef S4E_STARTUP_EDITORSTARTUP_HPP
-#define S4E_STARTUP_EDITORSTARTUP_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ namespace editor::startup {
 int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance, char *commandLine, int32_t showCommand);
 
 } // namespace editor::startup
-
-#endif

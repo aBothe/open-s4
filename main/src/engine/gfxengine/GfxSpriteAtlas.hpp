@@ -2,8 +2,7 @@
  * GfxSpriteAtlas.hpp - GfxSpriteAtlas: one large texture that keeps decoded object pictures across frames. No original
  * counterpart: the original decodes into a 512 x 512 cache texture that every flush of the record table empties.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXSPRITEATLAS_HPP
-#define S4R_ENGINE_GFXENGINE_GFXSPRITEATLAS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/opengl/hardware/GpuImage.hpp"
@@ -79,5 +78,3 @@ private:
 };
 
 } // namespace engine::gfxengine
-
-#endif

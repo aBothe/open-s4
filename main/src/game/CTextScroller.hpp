@@ -1,6 +1,5 @@
 /* game/CTextScroller.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CTEXTSCROLLER_HPP
-#define S4R_CTEXTSCROLLER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -43,5 +42,3 @@ const char *CC_THISCALL S4R_CTextScroller_WrapLine(game::CTextScroller *self, co
 void CC_THISCALL S4R_CTextScroller_Layout(game::CTextScroller *self);
 void CC_THISCALL S4R_CTextScroller_SetText(game::CTextScroller *self, const char *text);
 const char *CC_STDCALL S4R_CTextScroller_SkipLineEnd(const char *from, const char *end);
-
-#endif

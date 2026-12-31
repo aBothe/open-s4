@@ -4,8 +4,7 @@
  * the thunk S4R_CFogging_ctor, destroyed at exit); the pointer at 0x66063C points to it. The savegame writes it as "FOG".
  * The class derives from IFogging (the interface with the 20 slots of the exe's vtable, in its order). Only the fields and
  * methods that are rebuilt are named here. */
-#ifndef S4R_CFOGGING_HPP
-#define S4R_CFOGGING_HPP
+#pragma once
 
 #include "game/RingStepTable.hpp"
 #include "game/PlayerTeams.hpp"
@@ -221,5 +220,3 @@ void CC_THISCALL S4R_CFogging_ClearSectorLevels(game::map::CFogging *self);
 void CC_THISCALL S4R_CFogging_CopyLevelRows(game::map::CFogging *self, int start, int end);
 void CC_THISCALL S4R_CFogging_CopyLevelsToGrid(game::map::CFogging *self);
 void CC_THISCALL S4R_CFogging_Update(game::map::CFogging *self);
-
-#endif

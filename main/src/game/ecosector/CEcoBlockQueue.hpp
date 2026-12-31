@@ -7,8 +7,7 @@
    Open question: the constructor reads the same global (0x6829A8) for both blocksX and blocksY, so the two counts are always equal.
    Whether the original meant a second global for the height is not checked.
    Namespace game::ecosector. */
-#ifndef S4R_CECOBLOCKQUEUE_HPP
-#define S4R_CECOBLOCKQUEUE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -56,5 +55,3 @@ void CC_THISCALL S4R_CEcoBlockQueue_DtorBody(game::ecosector::CEcoBlockQueue *se
 void CC_THISCALL S4R_CEcoBlockQueue_FindStart(game::ecosector::CEcoBlockQueue *self);
 bool CC_THISCALL S4R_CEcoBlockQueue_OwnsEntryChain(const game::ecosector::CEcoBlockQueue *self, uint32_t entry);
 int32_t CC_THISCALL S4R_CEcoBlockQueue_NextCell(game::ecosector::CEcoBlockQueue *self);
-
-#endif

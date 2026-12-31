@@ -1,6 +1,5 @@
 /* game/map/CMapHeader.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CMAPHEADER_HPP
-#define S4R_CMAPHEADER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ struct CMapHeader {
 };
 }
 bool CC_CDECL S4R_MapAddOnsAvailable(void *archive, void *header);
-
-#endif

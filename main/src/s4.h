@@ -22,8 +22,7 @@
  * Class names come from the game's RTTI (".?AVCStateLocalType@@" etc.) where it
  * has them; tools\rtti.py lists them with their vtables.
  */
-#ifndef S4R_S4_H
-#define S4R_S4_H
+#pragma once
 
 /* Namespaces of the classes. Every class is declared in one of them (in its header). They are declared
  * here, and brought into scope with using-directives, before any header is included: the headers name
@@ -338,5 +337,3 @@ void *CC_STDCALL S4R_GfxReload(int what, bool high, bool software);             
 
 /* diagnostics of the rebuild itself */
 void S4R_Log(const char *fmt, ...);
-
-#endif

@@ -1,6 +1,5 @@
 /* game/net/CMessageStack.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CMESSAGESTACK_HPP
-#define S4R_CMESSAGESTACK_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/net/SMsgNode.hpp"
@@ -62,5 +61,3 @@ bool CC_THISCALL S4R_CMessageStack_CountMatchesState(game::net::CMessageStack *s
 engine::CEvn_Logic *CC_THISCALL S4R_CMessageStack_PopFront(game::net::CMessageStack *self, engine::CEvn_Logic *out);    /* 0x57d5e0 (ret 4) */
 bool CC_THISCALL S4R_CMessageStack_HasHandled(game::net::CMessageStack *self, uint32_t handled);                       /* 0x57d7e0 (ret 4) */
 uint32_t CC_THISCALL S4R_CMessageStack_SetState(game::net::CMessageStack *self, int32_t value); /* 0x57d770 (ret 4) */
-
-#endif

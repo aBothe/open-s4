@@ -1,6 +1,5 @@
 /* game/states/lobby/CStateLobbyConnect.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATELOBBYCONNECT_HPP
-#define S4R_CSTATELOBBYCONNECT_HPP
+#pragma once
 
 #include "game/LobbyScreenState.hpp"
 #include <stddef.h>
@@ -80,5 +79,3 @@ void CC_CDECL S4R_CStateLobbyConnect_SetScrollTarget(int offset);               
 void CC_CDECL S4R_CStateLobbyConnect_RefreshDialog();                                                            /* 0x5332e0 */
 void CC_CDECL S4R_CStateLobbyConnect_RebuildSessionList();                                                       /* 0x57d0e0 */
 bool CC_CDECL S4R_CStateLobbyConnect_DialogProc(int event, int ctrl, int param);                                 /* 0x5335f0: GuiDialogProc of dialog 2 */
-
-#endif

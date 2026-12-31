@@ -1,8 +1,7 @@
 /* MapData.hpp - creation and release of the two objects that hold the map's data: the one at 0x48DB04 (0x51B98 bytes,
  * constructor 0x425820) and the object catalog at 0x48DB08 (0x494 bytes, constructor 0x4255A0). Static: no object. The
  * name of the class is a guess. */
-#ifndef EDITOR_TOOLS_MAPDATA_HPP
-#define EDITOR_TOOLS_MAPDATA_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -22,5 +21,3 @@ public:
 
 } // namespace tools
 } // namespace editor
-
-#endif

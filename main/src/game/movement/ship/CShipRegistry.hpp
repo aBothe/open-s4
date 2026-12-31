@@ -1,6 +1,5 @@
 /* game/movement/ship/CShipRegistry.hpp - the small routines of the ship registry (see CShipRegistry.cpp) */
-#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPREGISTRY_HPP
-#define S4R_GAME_MOVEMENT_SHIP_CSHIPREGISTRY_HPP
+#pragma once
 
 #include "game/movement/ship/ShipBucketTable.hpp"
 #include "msvc6.h"
@@ -53,5 +52,3 @@ int CC_FASTCALL S4R_ShipRegistry_IncCounter(int value);
 void CC_CDECL S4R_ShipRegistry_DecCounter();
 void CC_CDECL S4R_ShipRegistry_CleanUp();
 void CC_CDECL S4R_ShipRegistry_Begin(uint16_t *words);
-
-#endif

@@ -1,8 +1,7 @@
 /*
  * DeviceQueries.hpp - the small functions of GfxEngine.dll that ask the current device (0x18C664F4).
  */
-#ifndef S4R_ENGINE_GFXENGINE_DEVICEQUERIES_HPP
-#define S4R_ENGINE_GFXENGINE_DEVICEQUERIES_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -27,5 +26,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

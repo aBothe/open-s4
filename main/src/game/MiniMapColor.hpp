@@ -1,6 +1,5 @@
 /* game/MiniMapColor.hpp - MiniMapColor */
-#ifndef S4R_GAME_MINIMAPCOLOR_HPP
-#define S4R_GAME_MINIMAPCOLOR_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -12,5 +11,3 @@ struct MiniMapColor {
 };
 
 } /* namespace game */
-
-#endif

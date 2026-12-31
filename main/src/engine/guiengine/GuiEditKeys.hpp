@@ -2,8 +2,7 @@
  * groups that the same procedure moves): 0x18806A40, 0x18806AF0, 0x18806BE0, 0x18806DA0, 0x18806EB0 and 0x18807060 of
  * GuiEngine2.dll (image base 0x18800000). Each member names its original address, convention and arguments.
  * Names marked (guess) are not confirmed. */
-#ifndef S4R_GUI_GUIEDITKEYS_HPP
-#define S4R_GUI_GUIEDITKEYS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/guiengine/GuiControl.hpp"
@@ -50,5 +49,3 @@ public:
 };
 
 } /* namespace engine::guiengine */
-
-#endif

@@ -5,8 +5,7 @@
    original (0x5B3634) is not. Also rebuilt: the dump (slot 1, 0x452030).
    Also rebuilt: slot 7 (0x452130, Slot7). Slots 17 and 23 to 26 are the functions of ISelectableSettlerRole (0x5C80DC),
    inherited unchanged; the base functions are those of ISettlerRole. */
-#ifndef S4R_CPRIESTROLE_HPP
-#define S4R_CPRIESTROLE_HPP
+#pragma once
 
 #include "config/MagicConfigTables.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -233,5 +232,3 @@ int32_t CC_CDECL S4R_CPriestRole_CastSpell(int32_t player, int32_t spell, int32_
 int32_t CC_CDECL S4R_CPriestRole_SpellDuration(int32_t race, int32_t spell); /* 0x4B7230, cdecl, ret 0 */
 int32_t CC_CDECL S4R_CPriestRole_SpellAmount(int32_t race, int32_t spell); /* 0x4B71A0, cdecl, ret 0 */
 int32_t *CC_CDECL S4R_PriestSpellCast_GetConvertGoods(uint32_t race, int32_t *source, int32_t *target); /* 0x4B73E0, cdecl, ret 0, eax = target */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject4141D0.hpp - the object of 0x4141D0: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT4141D0_HPP
-#define S4R_UNOWNEDOBJECT4141D0_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -13,5 +12,3 @@ struct UnownedObject4141D0 {
 static_assert(offsetof(UnownedObject4141D0, field0C) == 0xC, "field0C");
 
 }
-
-#endif

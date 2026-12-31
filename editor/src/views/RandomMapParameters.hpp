@@ -1,7 +1,6 @@
 /* RandomMapParameters.hpp - the 0xB8 bytes that the dialogs pass by value to 0x424490 and on to MapGenerator.dll. Only the
  * fields 0x424490 writes are named; the names are guesses. */
-#ifndef S4E_VIEWS_RANDOMMAPPARAMETERS_HPP
-#define S4E_VIEWS_RANDOMMAPPARAMETERS_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -27,5 +26,3 @@ static_assert(offsetof(RandomMapParameters, playerCount) == 0x20, "RandomMapPara
 
 } // namespace views
 } // namespace editor
-
-#endif

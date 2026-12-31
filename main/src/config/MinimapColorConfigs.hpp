@@ -4,8 +4,7 @@
  * Each initialiser calls the four-int TStaticConfigIntArray::Initialise (0x4F0910, thiscall, six stack arguments; ret 0x18) on a
  * fixed global object with the values 0xFF, 0xFF, 0xFF, 0xBF, and returns the eax of that call (the object). Its CRT wrapper
  * (0x4F08E0, 0x4F09B0, 0x4F0A10) calls it, registers the destructor with atexit and discards eax. */
-#ifndef S4R_CONFIG_MINIMAPCOLORCONFIGS_HPP
-#define S4R_CONFIG_MINIMAPCOLORCONFIGS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "config/TStaticConfigIntArray.hpp"
@@ -26,5 +25,3 @@ public:
 config::TStaticConfigIntArray<4> *CC_CDECL S4R_MinimapColorConfigs_InitRed(void);   /* 0x4F08E0 */
 config::TStaticConfigIntArray<4> *CC_CDECL S4R_MinimapColorConfigs_InitGreen(void); /* 0x4F09B0 */
 config::TStaticConfigIntArray<4> *CC_CDECL S4R_MinimapColorConfigs_InitBlue(void);  /* 0x4F0A10 */
-
-#endif

@@ -4,8 +4,7 @@
  * vector is a VC6 std::vector of pointers (allocator byte, begin, end, capacity); the sort of it at shutdown
  * (0x59B4C0, ShutdownVector) and its sort helpers (SortInsert, SortMedian, SortPartition, SortLoop, SortUnguarded) and the
  * exit routine (Exit, 0x59B430) are rebuilt; only the vector's clear (0x59B460) stays original. */
-#ifndef S4R_STATICREGISTRY_HPP
-#define S4R_STATICREGISTRY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_vector.h"
@@ -73,5 +72,3 @@ void CC_CDECL S4R_RegistryHolder_SortLoop(uint32_t first, uint32_t last, uint32_
 /* 0x59B6C0 (cdecl, ret 0): RegistryHolder::SortUnguarded */
 void CC_CDECL S4R_RegistryHolder_SortUnguarded(uint32_t pos, uint32_t value);
 }
-
-#endif

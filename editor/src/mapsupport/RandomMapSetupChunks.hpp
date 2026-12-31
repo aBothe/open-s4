@@ -2,8 +2,7 @@
  * the teams chunk (one row). Both take the chunk header by value (6 dwords on the stack), so the replacements keep the
  * original's convention: thiscall on the setup in ecx, ret 0x20. They read through ReadFile and unpack with
  * tools::ChunkCodec::Decode (0x410E30), as the original does. */
-#ifndef S4E_MAPSUPPORT_RANDOMMAPSETUPCHUNKS_HPP
-#define S4E_MAPSUPPORT_RANDOMMAPSETUPCHUNKS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -25,5 +24,3 @@ int32_t CC_THISCALL S4R_RandomMapSetup_ReadRow(RandomMapSetup *self, uint8_t *bu
 
 } // namespace mapsupport
 } // namespace editor
-
-#endif

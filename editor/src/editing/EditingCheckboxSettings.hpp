@@ -2,8 +2,7 @@
  * page). Five readers store one check box as a 0/1 byte, one writer sets nine check boxes from their bytes, and one WM_NOTIFY
  * handler copies the settings record on apply. All are stdcall with four arguments (ret 0x10); the dialog is the first. The return
  * value is 0 (FALSE), as the original leaves it in eax. */
-#ifndef S4E_EDITING_EDITINGCHECKBOXSETTINGS_HPP
-#define S4E_EDITING_EDITINGCHECKBOXSETTINGS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -35,5 +34,3 @@ int32_t CC_STDCALL S4R_CheckboxNotify_CopyDefault(HWND dialog, UINT message, WPA
 
 } // namespace editing
 } // namespace editor
-
-#endif

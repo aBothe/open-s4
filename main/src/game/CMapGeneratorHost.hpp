@@ -2,8 +2,7 @@
    engine interface IMapGeneratorHost, whose virtuals are the exe's slots 0 to 9 in the same order. The fields that the
    methods use are named; their meaning is partly guessed. 0x0C..0xC3 is the parameter block of the constructor.
    The class name comes from the RTTI name. */
-#ifndef S4R_CMAPGENERATORHOST_HPP
-#define S4R_CMAPGENERATORHOST_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -174,5 +173,3 @@ void CC_THISCALL S4R_CMapGeneratorHost_Cleanup(CMapGeneratorHost *self); /* 0x4F
 void CC_THISCALL S4R_CMapGeneratorHost_SetVtableAndCleanup(CMapGeneratorHost *self); /* 0x4F1750 (ret 0) */
 void CC_THISCALL S4R_CMapGeneratorHost_SetVerticalNibble(CMapGeneratorHost *self, int32_t i); /* 0x4F1760 (ret 4) */
 void CC_THISCALL S4R_CMapGeneratorHost_WriteBlocks(CMapGeneratorHost *self, io::CMapFile *file); /* 0x4F1C60 (ret 4) */
-
-#endif

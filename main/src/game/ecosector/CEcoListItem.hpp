@@ -2,8 +2,7 @@
    slot 66 helpers and the insert 0x4FC4A0 move around. It holds a word key at +0x00, a flag byte at +0x04, a dword vector at
    +0x08 (begin, end, storage end) and a byte vector at +0x18 (begin, end, storage end), with one byte at +0x14 between them.
    The meaning of the fields is not known yet; the name and the layout are provisional. Namespace game::ecosector. */
-#ifndef S4R_CECOLISTITEM_HPP
-#define S4R_CECOLISTITEM_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -44,5 +43,3 @@ static_assert(offsetof(CEcoListItem, bytes) == 0x18, "CEcoListItem::bytes");
 
 void CC_CDECL S4R_CEcoListItem_CopyConstruct(game::ecosector::CEcoListItem *dst, const game::ecosector::CEcoListItem *src);
 void CC_THISCALL S4R_CEcoListItem_ReleaseVectors(game::ecosector::CEcoListItem *self); /* 0x4F7AF0 */
-
-#endif

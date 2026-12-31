@@ -1,7 +1,6 @@
 /* io/CFile.hpp - BaseLib's io::CFile (File.h, RTTI ".?AVCFile@@"): a C stdio FILE* with a name and delimiters. It is an
  * IFSNode (vtable 0x5C1B68 in the original); its out-of-line members are rebuilt in CFile.cpp. */
-#ifndef S4R_CFILE_HPP
-#define S4R_CFILE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/IFSNode.hpp"
@@ -85,5 +84,3 @@ io::CFile *CC_THISCALL S4R_CFile_ConstructDiscardingTemporary(io::CFile *self, c
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...);
 #include "msvc6_exception.h"
 #define CBBFILEEXCEPTION_TYPE MSVC_TYPE_CBBFILEEXCEPTION /* what BaseLib's file functions throw */
-
-#endif

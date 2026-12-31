@@ -1,8 +1,7 @@
 /*
  * TemporaryText.hpp - the text of IGfxEngine::SetTemporaryText: the drawing parameters (0x18C40928) and the string.
  */
-#ifndef S4R_ENGINE_GFXENGINE_TEMPORARYTEXT_HPP
-#define S4R_ENGINE_GFXENGINE_TEMPORARYTEXT_HPP
+#pragma once
 
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -29,5 +28,3 @@ static_assert(offsetof(TemporaryText, fontWidth) == 0x14, "TemporaryText::fontWi
 static_assert(sizeof(TemporaryText) == 0x18, "TemporaryText");
 
 } /* namespace engine::gfxengine */
-
-#endif

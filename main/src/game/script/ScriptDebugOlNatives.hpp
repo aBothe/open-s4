@@ -1,7 +1,6 @@
 /* game/script/ScriptDebugOlNatives.hpp - the Lua script command registered under the name "ol" (its library is not identified; the
    name is from the registration table at 0x4819F0). Cdecl, plain ret, no Lua result. */
-#ifndef S4R_GAME_SCRIPT_SCRIPTDEBUGOLNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTDEBUGOLNATIVES_HPP
+#pragma once
 
 namespace game::script {
 
@@ -14,5 +13,3 @@ namespace game::script {
 void CC_CDECL S4R_LuaOl(void);
 
 }
-
-#endif

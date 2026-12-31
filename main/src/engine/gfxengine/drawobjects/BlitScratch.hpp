@@ -3,8 +3,7 @@
  * start). The field names are GUESSES from their uses in Fill.cpp and Lists.cpp. The inline asm of Lists.cpp addresses the
  * fields by offset from the symbol, so the layout is fixed.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_BLITSCRATCH_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_BLITSCRATCH_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -40,5 +39,3 @@ static_assert(sizeof(BlitScratch) == 0x54 && offsetof(BlitScratch, clipRight) ==
 
 /* one instance, with a C symbol for the inline asm (defined in Fill.cpp) */
 extern "C" engine::gfxengine::drawobjects::BlitScratch S4R_blitScratch;
-
-#endif

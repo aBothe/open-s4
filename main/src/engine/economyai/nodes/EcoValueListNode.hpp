@@ -3,8 +3,7 @@
  * a guess: the node carries three values after the list fields; EcoNumberedNodeRegistry reads it as an EcoNode: id, kind,
  * stateFlag). Its destructor (0x1980A8E0 / 0x1980A930) does nothing of its own.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOVALUELISTNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOVALUELISTNODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -35,5 +34,3 @@ static_assert(offsetof(EcoValueListNode, thirdValue) == 0x14, "EcoValueListNode:
 static_assert(sizeof(EcoValueListNode) == 0x2C, "EcoValueListNode size");
 
 } /* namespace engine::economyai */
-
-#endif

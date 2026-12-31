@@ -1,7 +1,6 @@
 /* game/movement/WalkFrame.hpp - the state variables of one call of CWalkingBase::Walk (CWalking_Walk.cpp); the kinds'
    end handlers (WalkKinds.hpp) take it too */
-#ifndef S4R_WALKFRAME_HPP
-#define S4R_WALKFRAME_HPP
+#pragma once
 
 #include "game/map/MapPosition.hpp"
 
@@ -19,5 +18,3 @@ struct WalkFrame {
 
 }
 }
-
-#endif

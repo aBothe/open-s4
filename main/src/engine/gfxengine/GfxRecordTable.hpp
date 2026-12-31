@@ -4,8 +4,7 @@
  * GUESS: the name comes from its use (records appended one after the other, flushed when full); the original has no
  * name for it. When the count reaches kCapacity the table is flushed (Flush, 0x18C0C320).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXRECORDTABLE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXRECORDTABLE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
@@ -68,5 +67,3 @@ void CC_CDECL S4R_GfxRecordTable_Append(uint32_t colour, uint32_t xBits, uint32_
                                         uint8_t flagDExtraBits, uint8_t fraction);
 
 } // namespace engine::gfxengine
-
-#endif

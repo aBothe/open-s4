@@ -4,8 +4,7 @@
    the CRT's static initializer calls it through the thunk 0x004A9420. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
    Readers (Ghidra XrefsAll, the object address): 2 data references (no named function, and 2 in unnamed code); the constructor store at 0x004A943A.
    The original's other data is not decoded; the object is a fixed-address global, read through Instance(). */
-#ifndef S4R_CWEAPONSIDEBARINFO_HPP
-#define S4R_CWEAPONSIDEBARINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -57,6 +56,3 @@ static_assert(offsetof(CWeaponSideBarInfo, records) == 0x0C, "CWeaponSideBarInfo
 static_assert(offsetof(CWeaponSideBarInfo, firstDword) == 0x04, "CWeaponSideBarInfo: +0x04");
 
 } /* namespace game::info */
-
-
-#endif

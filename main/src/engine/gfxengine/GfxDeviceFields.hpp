@@ -3,8 +3,7 @@
  * destructor and the hardware init use. A view of GfxDevice (GfxDevice.hpp keeps most of these as reserved bytes, and
  * names +0x10 and +0x14 surface10 and surface14, which is not what the hardware init stores there).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXDEVICEFIELDS_HPP
-#define S4R_ENGINE_GFXENGINE_GFXDEVICEFIELDS_HPP
+#pragma once
 
 #include "engine/ScreenMode.hpp"
 #include <stddef.h>
@@ -77,5 +76,3 @@ static_assert(offsetof(GfxDeviceFields, moveCursor) == 0x71C, "moveCursor");
 static_assert(sizeof(GfxDeviceFields) == sizeof(GfxDevice), "GfxDeviceFields covers GfxDevice");
 
 } // namespace engine::gfxengine
-
-#endif

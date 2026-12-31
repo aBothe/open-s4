@@ -1,8 +1,7 @@
 /*
  * PlayerColorTable.hpp - the colours of the 8 players (0x18C739EC, right behind the PlayerShadeTable).
  */
-#ifndef S4R_ENGINE_GFXENGINE_PLAYERCOLORTABLE_HPP
-#define S4R_ENGINE_GFXENGINE_PLAYERCOLORTABLE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -21,5 +20,3 @@ struct PlayerColorTable {
 static_assert(sizeof(PlayerColorTable) == 0x60, "PlayerColorTable ends at 0x18C73A4C");
 
 } /* namespace engine::gfxengine */
-
-#endif

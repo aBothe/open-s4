@@ -1,6 +1,5 @@
 /* game/movement/CWalking.hpp - the walking objects of the game: the abstract base of the walker classes, see s4.h */
-#ifndef S4R_CWALKING_HPP
-#define S4R_CWALKING_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/simulation/ObjectProperties.hpp"
@@ -255,5 +254,3 @@ void CC_THISCALL S4R_CWalking_SetPos(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalking_SetStepCount(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalking_SetNextPos(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalking_SetStateFlags(game::movement::CWalking *self, int value);
-
-#endif

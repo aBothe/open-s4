@@ -3,8 +3,7 @@
  * 0x18C10260 (Construct) and its draw 0x18C104E0 (Blit) are rebuilt; 0x18C10340 (Load) loads the cursor bitmap into
  * its surface. Its position setter 0x18C10290 is GfxCursorPlacement::Set.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXCURSOR_HPP
-#define S4R_ENGINE_GFXENGINE_GFXCURSOR_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -49,5 +48,3 @@ void CC_THISCALL S4R_GfxCursor_Load(GfxCursor *self, uint32_t resourceId, GfxSur
                                     uint32_t otherColour);
 
 } // namespace engine::gfxengine
-
-#endif

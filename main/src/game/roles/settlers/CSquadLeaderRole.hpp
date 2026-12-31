@@ -2,8 +2,7 @@
    +0x00, the ISettlerRole vtable 0x5C7718 at +0x30; the five own slots of 0x5C7718 are 0x45D370, 0x45D3A0, 0x45D4C0,
    0x45D4F0, 0x45D520). The constructor 0x45D170 calls the soldier's constructor 0x45B200, so the class derives from
    CSoldierRole. Only the overrides rebuilt here are declared; the others are the soldier's (see CSquadLeaderRole.cpp). */
-#ifndef S4R_CSQUADLEADERROLE_HPP
-#define S4R_CSQUADLEADERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -176,5 +175,3 @@ void CC_THISCALL S4R_CSquadLeaderRole_MixinSlot4(game::roles::CWarriorBehavior *
 uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot1(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45D3A0 */
 uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot2(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45D4C0 */
 uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode); /* 0x45D4F0 */
-
-#endif

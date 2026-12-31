@@ -5,8 +5,7 @@
  * CConfigVar vtable 0x5C5A40. Its own vtable is 0x604E5C (no RTTI record found in S4_Main.exe). The constructor and the other
  * virtual slots are not rebuilt yet. Rename when the real class is known.
  */
-#ifndef S4R_CCONFIGVARSTRING_HPP
-#define S4R_CCONFIGVARSTRING_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "config/CConfigVar.hpp"
@@ -36,5 +35,3 @@ config::CConfigVarString *CC_THISCALL S4R_CConfigVarString_DeletingDestructor(co
 msvc6::MsvcString *CC_THISCALL S4R_CConfigVarString_Value(config::CConfigVarString *self, msvc6::MsvcString *out);
 void CC_THISCALL S4R_CConfigVarString_SetString(config::CConfigVarString *self, const msvc6::MsvcString *src);
 void CC_THISCALL S4R_CConfigVarString_SetText(config::CConfigVarString *self, const char *text);
-
-#endif

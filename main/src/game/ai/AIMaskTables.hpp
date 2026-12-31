@@ -1,7 +1,6 @@
 /* game/ai/AIMaskTables.hpp - the per-player mask tables of the AI (game addresses, see AIConstants.hpp for the rest of the
    AI's layouts). Both are a dword per player index. */
-#ifndef S4R_GAME_AI_AIMASKTABLES_HPP
-#define S4R_GAME_AI_AIMASKTABLES_HPP
+#pragma once
 
 #include "game/PlayerTeams.hpp"
 #include <stdint.h>
@@ -22,5 +21,3 @@ struct AIMaskTables {
 
 }
 }
-
-#endif

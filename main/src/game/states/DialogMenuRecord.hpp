@@ -5,8 +5,7 @@
  *   tab (+0x08): the tab byte (gActiveMenu minus 0xD60 in CTutorial), 0 to 4 here.
  *   rows[i].key (+0x0C + 0x10 * i): the key of row i, i = 0..9. The values of the rows are not written here.
  * Inline helpers and constants in game::states::dialogproc; no types. */
-#ifndef S4R_GAME_STATES_DIALOGMENURECORD_HPP
-#define S4R_GAME_STATES_DIALOGMENURECORD_HPP
+#pragma once
 
 #include "s4.h"
 #include "game/info/SBuildingMenu.hpp"
@@ -52,5 +51,3 @@ inline void SendMenuOpen(uint8_t tab, const unsigned (&keys)[MENU_ROW_COUNT])
 } // namespace dialogproc
 } // namespace states
 } // namespace game
-
-#endif

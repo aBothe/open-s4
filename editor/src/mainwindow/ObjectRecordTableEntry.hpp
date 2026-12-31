@@ -1,7 +1,6 @@
 /* ObjectRecordTableEntry.hpp - one of the 541 records of 56 bytes of S4Editor.exe at 0x44F0C0 (also read by
  * world\WorldRecords, from 0x44F0C6). Only the fields that the ported functions use are named. */
-#ifndef S4E_MAINWINDOW_OBJECTRECORDTABLEENTRY_HPP
-#define S4E_MAINWINDOW_OBJECTRECORDTABLEENTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -24,5 +23,3 @@ static_assert(offsetof(ObjectRecordTableEntry, name) == 0x0B, "ObjectRecordTable
 static_assert(sizeof(ObjectRecordTableEntry) == 56, "ObjectRecordTableEntry size");
 
 } // namespace editor::mainwindow
-
-#endif

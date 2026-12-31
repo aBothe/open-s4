@@ -2,8 +2,7 @@
  * placed just before the data). The layout is from 0x589AC0: the word at +0 is not used here, the data pointer at +4 (its
  * byte at data - 1 is the count), and the words at +8 and +0xC are cleared by the release. Namespace game.
  */
-#ifndef S4R_GAME_COUNTEDHANDLE_HPP
-#define S4R_GAME_COUNTEDHANDLE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -24,5 +23,3 @@ static_assert(sizeof(CountedHandle) == 0x10, "CountedHandle has 0x10 bytes");
    count byte before it is decremented, or the data block is freed when the count is 0 or 0xFF. The data and the two words
    at +8 and +0xC are cleared. */
 void *CC_THISCALL S4R_CountedHandle_Release(game::CountedHandle *self, uint8_t flags);
-
-#endif

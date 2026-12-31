@@ -1,6 +1,5 @@
 /* game/DialogCategoryButton.hpp - DialogCategoryButton: one of the four category buttons of a goods dialog (8 bytes) */
-#ifndef S4R_DIALOGCATEGORYBUTTON_HPP
-#define S4R_DIALOGCATEGORYBUTTON_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -13,5 +12,3 @@ struct DialogCategoryButton {
 };
 
 } // namespace game
-
-#endif

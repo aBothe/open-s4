@@ -2,8 +2,7 @@
    the object is a CWarShip, and this class holds no fields of its own that are named yet. The kind getter, the destructor and the save writer are rebuilt:
    ReturnKindWord (0x46DCD0) returns the dword at 0x62C51C, a constant of the Trojan kind (the name is a guess).
    Namespace game::simulation. */
-#ifndef S4R_CTROJANWARSHIP_HPP
-#define S4R_CTROJANWARSHIP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -47,5 +46,3 @@ void *CC_THISCALL S4R_CTrojanWarShip_DeletingDestructor(game::simulation::CTroja
 void CC_THISCALL S4R_CTrojanWarShip_Save(game::simulation::CTrojanWarShip *self, io::stream::TextWriter *stream); /* 0x46DDA0 (thiscall, ret 4) */
 game::simulation::CTrojanWarShip *CC_THISCALL S4R_CTrojanWarShip_Construct(game::simulation::CTrojanWarShip *self, int32_t x, uint32_t y,
                                  uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished); /* 0x46DC80 (thiscall, ret 0x1C) */
-
-#endif

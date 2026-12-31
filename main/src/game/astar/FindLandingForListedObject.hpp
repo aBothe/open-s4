@@ -3,8 +3,7 @@
    plain ret; returns eax: 0, or the result of FindPathLandingCell).
    The choice: the first id whose object has type 0x2C and kind byte bit 0 set; when there is none, the first id of the list.
    The name is a guess: no caller of 0x4679E0 was found in S4_Main.exe (no direct call, no stored pointer). Namespace game::astar. */
-#ifndef S4R_GAME_ASTAR_FINDLANDINGFORLISTEDOBJECT_HPP
-#define S4R_GAME_ASTAR_FINDLANDINGFORLISTEDOBJECT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/astar/ObjectIdVector.hpp"
@@ -17,5 +16,3 @@ int FindLandingForListedObject(const ObjectIdVector *ids, unsigned goal, int32_t
 
 /* the hook entry (cdecl, three arguments; plain ret) */
 int CC_CDECL S4R_FindLandingForListedObject(const game::astar::ObjectIdVector *ids, unsigned goal, int32_t *out); /* 0x4679E0 */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/net/CClientList.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CCLIENTLIST_HPP
-#define S4R_CCLIENTLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/net/CClient.hpp"
@@ -83,5 +82,3 @@ bool CC_THISCALL S4R_CClientList_ContainsAddress(const game::net::CClientList *s
 int32_t CC_THISCALL S4R_CClientList_IndexOfAddress(const game::net::CClientList *self, unsigned addr); /* 0x573160 (ret 4) */
 bool CC_THISCALL S4R_CClientList_AddClient(game::net::CClientList *self, unsigned addr, unsigned fieldAt1C); /* 0x572ED0 (ret 8) */
 void CC_THISCALL S4R_CClientList_SetFlagByAddress(game::net::CClientList *self, unsigned addr, uint8_t flag); /* 0x573200 (ret 8) */
-
-#endif

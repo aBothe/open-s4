@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateMDCampaignMayan.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMDCAMPAIGNMAYAN_HPP
-#define S4R_CSTATEMDCAMPAIGNMAYAN_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -36,5 +35,3 @@ bool CC_THISCALL S4R_CStateMDCampaignMayan_HandleEvent(::game::states::addons::C
 void CC_THISCALL S4R_CStateMDCampaignMayan_dtor(::game::states::addons::CStateMDCampaignMayan *self);
 void CC_THISCALL S4R_CStateMDCampaignMayan_Open(::game::states::addons::CStateMDCampaignMayan *self);
 void CC_CDECL S4R_CStateMDCampaignMayan_InitButtons();
-
-#endif

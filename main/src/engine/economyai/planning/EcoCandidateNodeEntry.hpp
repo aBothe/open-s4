@@ -3,8 +3,7 @@
  * reads: 0x2C bytes, behind a header of 0x0C bytes (Buffer). The class name is a guess. The entry is free when its id is 0.
  * It is the same block that EcoSectorStorage::CopyKind9Entries fills (its OutputEntry), with the fields of a node.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOCANDIDATENODEENTRY_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOCANDIDATENODEENTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -36,5 +35,3 @@ static_assert(offsetof(EcoCandidateNodeEntry, blockedPosition) == 0x18, "EcoCand
 static_assert(offsetof(EcoCandidateNodeEntry::Buffer, entries) == 0x0C, "EcoCandidateNodeEntry::Buffer::entries");
 
 } /* namespace engine::economyai */
-
-#endif

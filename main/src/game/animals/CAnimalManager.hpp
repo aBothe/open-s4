@@ -1,7 +1,6 @@
 /* game/animals/CAnimalManager.hpp - the animal manager (global at 0x68CDB8; no RTTI: a guess from the code),
    see s4.h. Only the members the rebuilt code uses are named; the rest of its fields are not rebuilt yet. */
-#ifndef S4R_CANIMALMANAGER_HPP
-#define S4R_CANIMALMANAGER_HPP
+#pragma once
 
 #include "game/animals/AnimalKind.hpp"
 #include "game/map/CTilingState.hpp"
@@ -188,5 +187,3 @@ void CC_THISCALL S4R_CAnimalManager_SpawnButterflies(game::animals::CAnimalManag
 void CC_THISCALL S4R_CAnimalManager_SpawnBirds(game::animals::CAnimalManager *self); /* 0x417980 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAnimalManager_SpawnSeagulls(game::animals::CAnimalManager *self); /* 0x417AE0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAnimalManager_SpawnDucks(game::animals::CAnimalManager *self); /* 0x417C40 (thiscall, ret 0) */
-
-#endif

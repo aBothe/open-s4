@@ -9,8 +9,7 @@
    and the destructor (slot 19, 0x41C4B0; the compiler's).
    Also rebuilt: Construct (0x41C480, the field clearing), the load constructor (0x41C4E0), and the helpers State (0x41CB60), Counter (0x41CB80),
    SetCounter (0x41CB70), TakeAmountFromPile (0x41CD50), SetState (0x41CAC0) and Field10 (0x41CDA0). */
-#ifndef S4R_CTRADEPILEROLE_HPP
-#define S4R_CTRADEPILEROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -189,5 +188,3 @@ void CC_THISCALL S4R_CTradePileRole_SetState(game::roles::piles::CTradePileRole 
 uint32_t CC_THISCALL S4R_CTradePileRole_Field10(game::roles::piles::CTradePileRole *self); /* 0x41CDA0 */
 void CC_THISCALL S4R_CTradePileRole_Dump(game::roles::piles::CTradePileRole *self, void *stream); /* 0x41C5A0 */
 game::roles::piles::CTradePileRole *CC_THISCALL S4R_CTradePileRole_ConstructForLoad(game::roles::piles::CTradePileRole *self, void *stream); /* 0x41C4E0 (ret 4; returns this) */
-
-#endif

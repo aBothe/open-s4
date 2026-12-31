@@ -1,6 +1,5 @@
 /* io/FileLookup.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_FILELOOKUP_HPP
-#define S4R_FILELOOKUP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -23,5 +22,3 @@ bool CanOpenFile(const char *name);
 /* 0x4e3f60 (io/FileExists.cpp): true if the file can be opened through io::CFileEx (archive or disk) */
 bool CC_CDECL S4R_FileExists(const char *name);
 }
-
-#endif

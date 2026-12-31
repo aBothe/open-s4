@@ -10,8 +10,7 @@
  * The game's one object (0x7D2088 in the exe, Instance() here) is constructed in place by the startup thunk. The fields are named after their use;
  * their meaning is not fully known yet (the names are guesses).
  */
-#ifndef S4R_CRANDOMMAPS_HPP
-#define S4R_CRANDOMMAPS_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -245,5 +244,3 @@ void CC_THISCALL S4R_CRandomMaps_FormatSettingsName(CRandomMaps *self, msvc6::Ms
 void CC_STDCALL S4R_CRandomMaps_WrapInBrackets(msvc6::MsvcString *out, const msvc6::MsvcString *name); /* 0x4F2970 (ret 8) */
 void CC_STDCALL S4R_CRandomMaps_WrapNameInBrackets(msvc6::MsvcString *out, const char *name); /* 0x4F26F0 (ret 8) */
 void CC_THISCALL S4R_CRandomMaps_ResolveMapName(CRandomMaps *self, msvc6::MsvcString *s); /* 0x4F2C20 (ret 4) */
-
-#endif

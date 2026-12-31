@@ -1,8 +1,7 @@
 /* ChunkHeader.hpp - the 24-byte header in front of a packed data chunk of a map file. ChunkCodec::Encode (0x410F10) writes it
  * encrypted; the load functions of the lists take it decrypted and by value. The names are guesses, except that the sizes
  * and the count follow from how the codec and the loaders use them. */
-#ifndef EDITOR_TOOLS_CHUNKHEADER_HPP
-#define EDITOR_TOOLS_CHUNKHEADER_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -26,5 +25,3 @@ static_assert(offsetof(ChunkHeader, count) == 0x14, "ChunkHeader::count");
 
 } // namespace tools
 } // namespace editor
-
-#endif

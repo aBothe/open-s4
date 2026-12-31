@@ -5,8 +5,7 @@
  *   0x4B95B0: byte number j at +0xBCC
  *   0x4BA260: setter, dword at +0x106C = second argument
  * The index is 32-bit as in the original (lea/shl wrap). Names describe the layout only: the meaning of the fields is not known. */
-#ifndef S4R_GAME_UNNAMED_RECORDTABLE1128_SWEEPK4_HPP
-#define S4R_GAME_UNNAMED_RECORDTABLE1128_SWEEPK4_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -41,5 +40,3 @@ uint32_t CC_THISCALL S4R_RecordTable1128_DwordNumberAtF54(void *table, uint32_t 
 uint32_t CC_THISCALL S4R_RecordTable1128_ByteNumberAtBCC(void *table, uint32_t recordIndex, uint32_t byteNumber);
 /* 0x4BA260 (thiscall, two arguments: record index, value; ret 8; stores the value, returns nothing) */
 void CC_THISCALL S4R_RecordTable1128_SetDwordAt106C(void *table, uint32_t recordIndex, uint32_t value);
-
-#endif

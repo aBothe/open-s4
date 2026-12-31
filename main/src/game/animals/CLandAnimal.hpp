@@ -1,7 +1,6 @@
 /* game/animals/CLandAnimal.hpp - the land animal (RTTI CLandAnimal, vtable 0x5C3558): the same 0xAC bytes as CAnimal,
    its constructor 0x417F30 (thiscall, four arguments: x, y, the kind's index, the object id). See s4.h. */
-#ifndef S4R_CLANDANIMAL_HPP
-#define S4R_CLANDANIMAL_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -121,5 +120,3 @@ struct SearchList;   /* the direction list of the target search (CLandAnimal_Sea
 }
 void CC_THISCALL S4R_SearchListClear(game::animals::SearchList *self);
 void CC_THISCALL S4R_SearchListAdd(game::animals::SearchList *self, int direction);
-
-#endif

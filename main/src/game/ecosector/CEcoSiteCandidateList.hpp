@@ -1,7 +1,6 @@
 /* game/ecosector/CEcoSiteCandidateList.hpp - CEcoSiteCandidateList (provisional name): the VC6 vector of CEcoSiteCandidate,
    one per kind in CEcoManager's tables. Namespace game::ecosector. */
-#ifndef S4R_CECOSITECANDIDATELIST_HPP
-#define S4R_CECOSITECANDIDATELIST_HPP
+#pragma once
 
 #include "game/ecosector/CEcoSiteCandidate.hpp"
 #include "msvc6_vector.h"
@@ -22,5 +21,3 @@ struct CEcoSiteCandidateList {
 static_assert(sizeof(CEcoSiteCandidateList) == 0x10, "CEcoSiteCandidateList size");
 
 } /* namespace game::ecosector */
-
-#endif

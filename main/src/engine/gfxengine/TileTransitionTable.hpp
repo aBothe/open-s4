@@ -3,8 +3,7 @@
  * (0x18C76C18, behind the LandscapeColourRamps). The meaning of the four bytes is not known. Its constructor, part of
  * 0x18C27ED0 (rebuilt), is a static initializer of GfxEngine.dll.
  */
-#ifndef S4_TILETRANSITIONTABLE_HPP
-#define S4_TILETRANSITIONTABLE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include <stdint.h>
@@ -24,5 +23,3 @@ public:
 static_assert(sizeof(TileTransitionTable) == 0x5F1 * 4, "TileTransitionTable size");
 
 } /* namespace engine::gfxengine */
-
-#endif

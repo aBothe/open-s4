@@ -1,7 +1,6 @@
 /* io/FileCommon.hpp - what io::CFile and io::CFileEx share: the C runtime's FILE, the tracked fopen, the archive, the
  * exception a failed file operation throws (private to CFile.cpp and CFileEx.cpp) */
-#ifndef S4R_FILECOMMON_HPP
-#define S4R_FILECOMMON_HPP
+#pragma once
 
 #include "io/ThrowFileException.hpp"
 #include "io/CFile.hpp"
@@ -24,5 +23,3 @@ static inline io::MsvcFile *&FileFp(io::CFile *f) { return *(io::MsvcFile **)&f-
 
 /* CFile.cpp: shared with CFileEx.cpp */
 void ModeString(io::CFile *self, unsigned mode, char *out); /* the fopen mode text of a BaseLib mode */
-
-#endif

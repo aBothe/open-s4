@@ -1,7 +1,6 @@
 /* game/simulation/CMapObjectMgr.hpp - CMapObjectMgr (no RTTI; the name is in the game's trace lines): the object manager whose object is
    the pointer at 0xA32A2C. It schedules the logic updates of the entities and kills objects. */
-#ifndef S4R_CMAPOBJECTMGR_HPP
-#define S4R_CMAPOBJECTMGR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_deque.h"
@@ -123,5 +122,3 @@ void CC_THISCALL S4R_CMapObjectMgr_DumpObjectOwners(game::simulation::CMapObject
 
 /* the hook entry for 0x476070 (thiscall; ret 8) */
 uint32_t CC_THISCALL S4R_CMapObjectMgr_Kill(game::simulation::CMapObjectMgr *self, uint32_t id, int attacker);
-
-#endif

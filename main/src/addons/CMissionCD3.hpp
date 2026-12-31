@@ -1,6 +1,5 @@
 /* addons/CMissionCD3.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CMISSIONCD3_HPP
-#define S4R_CMISSIONCD3_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "addons/CExtraCD.hpp"
@@ -30,5 +29,3 @@ bool CC_THISCALL S4R_MissionCD3_Detect(addons::CMissionCD3 *self);
 void CC_THISCALL S4R_MissionCD3_ShowStartScreen(addons::CMissionCD3 *self, int a, int b);
 /* 0x4e3e40 (vtable slot 0; thiscall, one stack argument; ret 4): the scalar deleting destructor of CMissionCD3 */
 void *CC_THISCALL S4R_MissionCD3_DeletingDestructor(addons::CMissionCD3 *self, uint8_t flags);
-
-#endif

@@ -1,6 +1,5 @@
 /* game/SGameMessage.hpp - SGameMessage */
-#ifndef S4R_GAME_SGAMEMESSAGE_HPP
-#define S4R_GAME_SGAMEMESSAGE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ struct SGameMessage {
 };
 
 } /* namespace game */
-
-#endif

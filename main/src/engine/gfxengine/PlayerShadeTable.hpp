@@ -1,8 +1,7 @@
 /*
  * PlayerShadeTable.hpp - 32 shades of each player colour as 16-bit pixels (0x18C737E0).
  */
-#ifndef S4R_ENGINE_GFXENGINE_PLAYERSHADETABLE_HPP
-#define S4R_ENGINE_GFXENGINE_PLAYERSHADETABLE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -27,5 +26,3 @@ public:
 static_assert(sizeof(PlayerShadeTable) == 0x200, "PlayerShadeTable: 8 * 32 words");
 
 } /* namespace engine::gfxengine */
-
-#endif

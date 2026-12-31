@@ -1,7 +1,6 @@
 /* game/CameraView.hpp - the values of the map view. triangleSize is the width of a map triangle on screen in pixels, the
    camera triangle size GfxEngine gets as 16.16 fixed point (0x66177C in the exe). */
-#ifndef S4R_GAME_CAMERAVIEW_HPP
-#define S4R_GAME_CAMERAVIEW_HPP
+#pragma once
 
 namespace game {
 
@@ -10,5 +9,3 @@ struct CameraView {
 };
 
 }
-
-#endif

@@ -4,8 +4,7 @@
  * Virtual method: slot 0 HandleEvent (0x004BC040, stdcall with the object, ret 8). There is no other slot and no
  * destructor. ConstructInstance (0x004BBE20) stores the class's own vptr at the object and nothing else. */
 
-#ifndef S4R_CTUTORIAL_HPP
-#define S4R_CTUTORIAL_HPP
+#pragma once
 
 #include "engine/IEngineEventHandler.hpp"
 #include "msvc6.h"
@@ -146,5 +145,3 @@ bool CC_STDCALL S4R_CTutorial_CtrlStatusB(uint32_t stateBit, uint32_t control, u
 
 /* 0x004BC8C0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CTutorial_ReleaseHandle(game::CTutorial *self);
-
-#endif

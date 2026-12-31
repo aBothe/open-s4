@@ -3,8 +3,7 @@
  * @brief Declarations of the small accessors of Sweep5_Accessors.cpp (free functions, global namespace).
  */
 
-#ifndef SWEEP5_ACCESSORS_HPP
-#define SWEEP5_ACCESSORS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ int32_t CC_CDECL S4R_CounterIncrementCapped_572BF0();
 void CC_CDECL S4R_SetFlagWhenA32A3CNonZero_56DA40();
 void CC_CDECL S4R_CopyPairIfTargetNonNull_4FD3A0(uint32_t *target, const uint32_t *source);
 uint32_t CC_STDCALL S4R_WordTableAt21Times_4FBB20(int32_t a, uint32_t b, uint32_t c);
-
-#endif

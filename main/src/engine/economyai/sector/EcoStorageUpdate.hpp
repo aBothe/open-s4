@@ -4,8 +4,7 @@
  * unit. Both are thiscall with the storage as this; they are static members here, apart from EcoSectorStorage. The class
  * name and the function names are guesses.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSTORAGEUPDATE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSTORAGEUPDATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -32,5 +31,3 @@ public:
 };
 
 } /* namespace engine::economyai */
-
-#endif

@@ -4,8 +4,7 @@
    Layout: 18 buckets. The head of bucket i (an object id, 0 = none) is the dword at +4 + 4 * i; its count is the dword at
    +0x4C + 4 * i (the count is decremented by 0x46F540, not rebuilt). The bucket of an entity is word +0x0C + 2 * owner, where
    the owner is the high nibble of the byte at +0x20. Each object's next id in its bucket is the word at +0x2A. */
-#ifndef S4R_GAME_FLYINGENTITYBUCKETS_HPP
-#define S4R_GAME_FLYINGENTITYBUCKETS_HPP
+#pragma once
 
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "msvc6.h"
@@ -112,5 +111,3 @@ uint8_t CC_THISCALL S4R_FlyingEntityBuckets_Spawn(game::simulation::FlyingEntity
 
 /* the hook entry of Load: thiscall, the list in ecx, one stack argument (ret 4; 0x46F030) */
 void CC_THISCALL S4R_FlyingEntityBuckets_Load(game::simulation::FlyingEntityBuckets *self, io::CMapFile *file);
-
-#endif

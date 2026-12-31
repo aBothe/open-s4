@@ -2,8 +2,7 @@
  * caller's buffer and clears five flag bytes. The record is built on the stack byte by byte in the original and copied
  * with rep movsd / movsw / movsb; its words at 0x0A to 0x1D are 0x01FF (low byte 0xFF, high byte 1), and the bytes at
  * 0x4C, 0x4F and 0x52 are 1 (guess: the defaults of the editor's entries). No class of the rebuild owns it: free function. */
-#ifndef S4E_EDITING_EDITINGRECORDDEFAULTS_HPP
-#define S4E_EDITING_EDITINGRECORDDEFAULTS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -18,5 +17,3 @@ uint32_t CC_CDECL S4R_InitRecordDefaults(uint8_t *record, uint8_t *clearedByte2,
 
 } // namespace editing
 } // namespace editor
-
-#endif

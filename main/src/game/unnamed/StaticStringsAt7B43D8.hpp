@@ -1,8 +1,7 @@
 /* game/unnamed/StaticStringsAt7B43D8.hpp - the strings of the static object at 0x7B43D8 (no class name is known; the name is
    its address). Its destructor 0x4C0D90 is the atexit entry of the static (the wrapper at 0x4C0D80 loads ECX). All four
    strings are narrow. */
-#ifndef S4R_GAME_UNNAMED_STATICSTRINGSAT7B43D8_HPP
-#define S4R_GAME_UNNAMED_STATICSTRINGSAT7B43D8_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -42,5 +41,3 @@ static_assert(offsetof(StaticStringsAt7B43D8, stringAt34) == 0x34, "stringAt34")
 void CC_THISCALL S4R_StaticStringsAt7B43D8_Destroy(game::unnamed::StaticStringsAt7B43D8 *self);
 /* hook thunk of StaticStringsAt7B43D8::Construct (0x4C0E60) */
 void CC_THISCALL S4R_StaticStringsAt7B43D8_Construct(game::unnamed::StaticStringsAt7B43D8 *self);
-
-#endif

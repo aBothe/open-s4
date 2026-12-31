@@ -1,6 +1,5 @@
 /* game/CGameSettings.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CGAMESETTINGS_HPP
-#define S4R_CGAMESETTINGS_HPP
+#pragma once
 
 #include "game/CMapCheck.hpp"
 #include "game/StartResourceLevel.hpp"
@@ -212,5 +211,3 @@ int32_t     CC_STDCALL S4R_CGameSettings_FindAddressSlot(int32_t address);      
 bool        CC_STDCALL S4R_CGameSettings_SlotTeamIsUnique(int32_t slot);              /* 0x57BC20 (stdcall; ret 4) */
 void        CC_CDECL S4R_CGameSettings_SetupPlayers_4E5390(void);                     /* 0x4E5390 (cdecl, no arguments; ret 0; CGameSettings_SetupPlayers.cpp) */
 }
-
-#endif

@@ -3,8 +3,7 @@
  * used as a key (the copy of 0x19802920 treats them as one key). The class name and the key word names are guesses from that
  * use; the meaning of each word is not known. It is also the "part" that EcoPartHolderNode owns.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOKEYNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOKEYNODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -43,5 +42,3 @@ static_assert(offsetof(EcoKeyNode, keyWordD) == 0x18, "EcoKeyNode::keyWordD");
 static_assert(sizeof(EcoKeyNode) == 0x1C, "EcoKeyNode size");
 
 } /* namespace engine::economyai */
-
-#endif

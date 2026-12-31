@@ -4,8 +4,7 @@
  *   +0x00 the BinkHandle of the open movie, null when none is open
  *   +0x04 the surface format that RenderToSurface passes to BinkCopyToBuffer; -1 until Set_555/Set_565 is called
  */
-#ifndef S4R_VIDEOENGINE_VIDEOPLAYER_HPP
-#define S4R_VIDEOENGINE_VIDEOPLAYER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/videoengine/BinkHandle.hpp"
@@ -48,5 +47,3 @@ static_assert(sizeof(VideoPlayer) == 8, "VideoPlayer is 8 bytes (operator new(8)
 
 } /* namespace videoengine */
 } /* namespace engine */
-
-#endif

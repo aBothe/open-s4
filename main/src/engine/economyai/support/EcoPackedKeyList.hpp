@@ -3,8 +3,7 @@
  * (begin, end, capacity end) of packed keys; the class name is a guess from the list operations. Slot 2 refreshes the list and
  * plans an EcoGoalPlan from time to time.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOPACKEDKEYLIST_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOPACKEDKEYLIST_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -63,5 +62,3 @@ static_assert(offsetof(EcoPackedKeyList, planArgumentIndex) == 0x50, "EcoPackedK
 static_assert(sizeof(EcoPackedKeyList) == 0x70, "EcoPackedKeyList size");
 
 } /* namespace engine::economyai */
-
-#endif

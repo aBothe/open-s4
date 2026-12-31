@@ -1,7 +1,6 @@
 /* game/objects/CWheeler.hpp - the wheeled vehicle base (RTTI CWheeler, vtable 0x5CB800). It derives from CVehicle. Only the
    virtual slot 5 is rebuilt here; the other slots and the rest of the class are not. */
-#ifndef S4R_CWHEELER_HPP
-#define S4R_CWHEELER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
@@ -91,5 +90,3 @@ game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simu
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simulation::CWheeler *self, int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished); /* 0x46DEA0 (ret 0x1C) */
 void CC_THISCALL S4R_CWheeler_Slot37(game::simulation::CWheeler *self, uint32_t arg);
 void CC_THISCALL S4R_CWheeler_Slot55(game::simulation::CWheeler *self, uint32_t arg);
-
-#endif

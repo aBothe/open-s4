@@ -1,6 +1,5 @@
 /* game/movement/CWalkingCatapult.hpp - the walker of the catapult kind (RTTI CWalkingCatapult, vtable 0x5F9460), see CWalking.hpp */
-#ifndef S4R_CWALKINGCATAPULT_HPP
-#define S4R_CWALKINGCATAPULT_HPP
+#pragma once
 
 #include "game/map/CTilingState.hpp"
 #include "msvc6.h"
@@ -51,5 +50,3 @@ CC_THISCALL int S4R_CWalkingCatapult_CellClosed(game::movement::CWalking *self, 
 CC_THISCALL int S4R_CWalkingCatapult_RecordValue(game::movement::CWalking *self, int index);
 CC_THISCALL int S4R_CWalkingCatapult_RecordIndex(game::movement::CWalking *self, int index);
 CC_THISCALL int S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
-
-#endif

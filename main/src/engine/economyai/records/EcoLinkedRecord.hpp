@@ -3,8 +3,7 @@
  * ordered by the double at +0x20. The class name is a guess. The fields of the constructor (+0x0C to +0x34) are mapped; the rest
  * of the object is not.
  */
-#ifndef S4R_ECONOMYAI_ECOLINKEDRECORD_HPP
-#define S4R_ECONOMYAI_ECOLINKEDRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -50,5 +49,3 @@ static_assert(offsetof(EcoLinkedRecord, fourthArgument) == 0x34, "EcoLinkedRecor
 static_assert(sizeof(EcoLinkedRecord) == 0x38, "EcoLinkedRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

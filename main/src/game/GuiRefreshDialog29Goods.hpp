@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog29Goods.hpp - GUI refresh of dialog 0x29 (the goods and garrison panel of the cart state at 0x794294). A free
    function: the owner is not known, see GuiRefreshDialog29Goods.cpp. */
-#ifndef S4R_GUIREFRESHDIALOG29GOODS_HPP
-#define S4R_GUIREFRESHDIALOG29GOODS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -10,5 +9,3 @@
    0x79438A and 0x794388. Then fifteen entries (12 bytes from 0x794298: kind, current, max) are shown with their images, texts and
    tooltips, and the counter 0x79438C (with the limit 0x794390 when 0x794389 is set) is written to control 0x6C5. */
 void CC_CDECL S4R_RefreshDialog29Goods(void);
-
-#endif

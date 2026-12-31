@@ -1,8 +1,7 @@
 /* WorldRecords.hpp - lookups in the record table of S4Editor.exe at 0x44F0C6 (records of 56 bytes: a key word at the start,
  * the value word at +2; the kind 0x1F5 is the one the first lookup counts) and in the word lists at 0x4576FC (32 bytes
  * per list, ended by the word 0xFFFF). Free functions: no class owns these tables yet. */
-#ifndef S4E_WORLD_WORLDRECORDS_HPP
-#define S4E_WORLD_WORLDRECORDS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -29,5 +28,3 @@ int32_t CC_CDECL S4R_ListContainsWord(int32_t listIndex, int32_t wanted);
 
 } // namespace world
 } // namespace editor
-
-#endif

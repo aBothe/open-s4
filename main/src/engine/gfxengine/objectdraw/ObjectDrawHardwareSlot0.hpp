@@ -7,8 +7,7 @@
  * (0x18C0AC40). Then it appends the three queues (flags +0x16, +0x14, +0x15) like the software draw does.
  * The names are GUESSES.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT0_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT0_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -49,5 +48,3 @@ private:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

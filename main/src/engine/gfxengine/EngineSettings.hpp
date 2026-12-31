@@ -2,8 +2,7 @@
  * EngineSettings.hpp - plain setting globals of GfxEngine.dll that RebuiltGfxEngine.cpp reads and writes and that
  * have no other owner. The names come from the exports that store them and from the code that reads them.
  */
-#ifndef S4R_ENGINE_GFXENGINE_ENGINESETTINGS_HPP
-#define S4R_ENGINE_GFXENGINE_ENGINESETTINGS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -21,5 +20,3 @@ struct EngineSettings {
 };
 
 } // namespace engine::gfxengine
-
-#endif

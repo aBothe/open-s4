@@ -1,7 +1,6 @@
 /* game/InstallationTables.hpp - the installation check's tables of files (read by InstallationCheck.cpp). The struct is new:
  * no class owns the two addresses. Holds only static accessors. */
-#ifndef S4R_INSTALLATIONTABLES_HPP
-#define S4R_INSTALLATIONTABLES_HPP
+#pragma once
 
 #include "game/SConfigFileEntry.hpp"
 #include "game/SGfxFileEntry.hpp"
@@ -16,5 +15,3 @@ struct InstallationTables {
 };
 
 } /* namespace game */
-
-#endif

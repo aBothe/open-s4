@@ -5,8 +5,7 @@
    Overrides: TypeId (slot 0, 0x4198D0), Dump (slot 1, the save, 0x419910), slot 2 (0x419A20, ReleaseTarget), Attach (slot 9, 0x419940),
    slot 10 (0x4199B0, DeliverStep), slot 16 (0x419960, Stop), slot 17 (0x419980, Restart) and the destructor (slot 19, 0x4198E0).
    Also rebuilt: the load constructor (0x419850, the factory's stream case). */
-#ifndef S4R_CDELIVERPILEROLE_HPP
-#define S4R_CDELIVERPILEROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -76,5 +75,3 @@ void CC_THISCALL S4R_CDeliverPileRole_Stop(game::roles::piles::CDeliverPileRole 
 void CC_THISCALL S4R_CDeliverPileRole_Restart(game::roles::piles::CDeliverPileRole *self, game::simulation::CPile *pile);
 game::roles::piles::CDeliverPileRole *CC_THISCALL S4R_CDeliverPileRole_ScalarDeleting(game::roles::piles::CDeliverPileRole *self, uint8_t flags);
 game::roles::piles::CDeliverPileRole *CC_THISCALL S4R_CDeliverPileRole_ConstructForLoad(game::roles::piles::CDeliverPileRole *self, void *stream); /* 0x419850 (ret 4; returns this) */
-
-#endif

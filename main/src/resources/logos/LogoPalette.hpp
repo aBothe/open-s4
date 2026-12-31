@@ -1,6 +1,5 @@
 /* resources/logos/LogoPalette.hpp - the 256 colours of a logo as four planes (RTComp.dll keeps four pointers) */
-#ifndef S4R_LOGO_PALETTE_HPP
-#define S4R_LOGO_PALETTE_HPP
+#pragma once
 
 #include "resources/logos/ColorQuad.hpp"
 
@@ -31,5 +30,3 @@ private:
 };
 
 }
-
-#endif

@@ -1,6 +1,5 @@
 /* io/CFileSystem.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CFILESYSTEM_HPP
-#define S4R_CFILESYSTEM_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -20,5 +19,3 @@ public:
     bool FindFile(msvc6::MsvcString *out, const char *pattern, int flags);
 };
 }
-
-#endif

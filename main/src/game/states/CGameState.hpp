@@ -1,6 +1,5 @@
 /* game/states/CGameState.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CGAMESTATE_HPP
-#define S4R_CGAMESTATE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
@@ -59,5 +58,3 @@ bool CC_THISCALL S4R_CGameState_Run(game::states::CGameState *self);
 bool CC_THISCALL S4R_CGameState_HandleEvent(game::states::CGameState *self, const engine::CEvn_Event *ev);
 /* hook entry for the base deleting destructor CGameState::ScalarDtor (0x4BCA30, slot 0; thiscall, one argument, ret 4) */
 game::states::CGameState *CC_THISCALL S4R_CGameState_ScalarDtor(game::states::CGameState *self, uint32_t flags);
-
-#endif

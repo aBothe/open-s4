@@ -2,8 +2,7 @@
  * ObjectDrawSlot0.hpp - the software object draw at GfxEngine.dll 0x18C160A0 (proc slot 0 of GfxHardwareState::ObjectProcs).
  * See ObjectDrawSlot0.cpp for the stream format.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT0_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT0_HPP
+#pragma once
 
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include <stdint.h>
@@ -71,5 +70,3 @@ private:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

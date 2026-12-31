@@ -1,8 +1,7 @@
 /*
  * HicolColour.hpp - colours as 16-bit pixels of GfxEngine.dll (the export ConvertRgbToHicol).
  */
-#ifndef S4R_ENGINE_GFXENGINE_HICOLCOLOUR_HPP
-#define S4R_ENGINE_GFXENGINE_HICOLCOLOUR_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "s4.h"
@@ -21,5 +20,3 @@ private:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

@@ -2,8 +2,7 @@
    BUILDINGSUPPLYPRIORITY, constructed by 0x48B3C0: six ints after the CConfigVar base (the
    original class is TStaticConfigIntArray<6>).
    The static initializers (0x48B720 to 0x48C2F0, cdecl, no arguments) construct one global each of these variables. */
-#ifndef S4R_CSUPPLYPRIORITYVAR_HPP
-#define S4R_CSUPPLYPRIORITYVAR_HPP
+#pragma once
 
 #include "config/CConfigVar.hpp"
 #include "game/RaceKind.hpp"
@@ -159,5 +158,3 @@ int CC_CDECL S4R_CSupplyPriorityVar_RegisterBreadStonemine();  /* 0x48BE80 */
 /* 0x48B3C0 (thiscall, eight stack arguments, ret 0x20; returns this): the constructor, as a hook */
 game::ecosector::supply::CSupplyPriorityVar *CC_THISCALL S4R_CSupplyPriorityVar_Ctor(game::ecosector::supply::CSupplyPriorityVar *self,
     const char *section, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2, int byTribe3, int byTribe4);
-
-#endif

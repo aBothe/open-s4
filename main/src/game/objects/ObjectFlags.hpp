@@ -1,7 +1,6 @@
 /* game/objects/ObjectFlags.hpp - ObjectFlags: the bits of ObjectBase::flags (+0x14). The exe has no names for them; each name is
    taken from the code that sets or tests the bit. BitN = meaning not known (N is the bit number). */
-#ifndef S4R_GAME_OBJECTS_OBJECTFLAGS_HPP
-#define S4R_GAME_OBJECTS_OBJECTFLAGS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/objects/ObjectClass.hpp"
@@ -57,5 +56,3 @@ constexpr ObjectFlags ClassValue(ObjectClass c) { return static_cast<ObjectFlags
 constexpr ObjectClass ClassOf(ObjectFlags f) { return static_cast<ObjectClass>(Bits(f & ObjectFlags::ClassMask)); }
 
 }
-
-#endif

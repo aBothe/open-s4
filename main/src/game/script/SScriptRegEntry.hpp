@@ -1,6 +1,5 @@
 /* game/script/SScriptRegEntry.hpp - one {name, function} entry of a registration table */
-#ifndef S4R_GAME_SCRIPT_SSCRIPTREGENTRY_HPP
-#define S4R_GAME_SCRIPT_SSCRIPTREGENTRY_HPP
+#pragma once
 
 
 namespace game::script {
@@ -11,5 +10,3 @@ struct SScriptRegEntry {
 };
 
 } /* namespace game::script */
-
-#endif

@@ -1,8 +1,7 @@
 ﻿/* game/RaceKind.hpp - the races (tribes) of the game: the low nibble of an object's byte +0x20, a player's race, and the
    kind number the race-based priority classes take (the low byte of the constructor's argument). DarkTribe is played only by the AI, so it has no building supply priority and no
    good transport table. */
-#ifndef S4R_RACEKIND_HPP
-#define S4R_RACEKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ constexpr bool IsRace(int race, RaceKind kind)
 }
 
 }
-
-#endif

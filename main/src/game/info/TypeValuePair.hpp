@@ -1,7 +1,6 @@
 /* game/info/TypeValuePair.hpp - TypeValuePair: one garrison entry of CMilitaryBuildingInfo: the settler type and its health in
    percent (0xFE: a free place, 0xFF: a place the building does not have; the value is 0 for both). */
-#ifndef S4R_GAME_INFO_TYPEVALUEPAIR_HPP
-#define S4R_GAME_INFO_TYPEVALUEPAIR_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ struct TypeValuePair {
 static_assert(sizeof(TypeValuePair) == 2, "TypeValuePair is two bytes");
 
 } /* namespace game::info */
-
-#endif

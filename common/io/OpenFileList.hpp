@@ -1,7 +1,6 @@
 /* io/OpenFileList.hpp - BaseLib's list of open files: a static array of OpenFileEntry (the exe's place was 0x00A32ED8, its
  * count 0x00666FEC; both are variables now). The list is filled by the tracked fopen (0x59ED00, original; it calls the rebuilt RecordOpenFile at 0x59F000). */
-#ifndef S4R_OPENFILELIST_HPP
-#define S4R_OPENFILELIST_HPP
+#pragma once
 
 #include <stdint.h>
 #include "io/FileCommon.hpp"
@@ -81,5 +80,3 @@ CC_CDECL void S4R_io_ReportDebugError(const char *format, const char *srcFile, i
 CC_CDECL io::MsvcFile *S4R_io_TrackedFopen(const char *name, const char *mode, const char *srcFile, int32_t line);     /* 0x59ED00 */
 CC_CDECL void S4R_io_ParseOpenMode(uint32_t fnIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t *flags); /* 0x59EE10 */
 CC_CDECL io::OpenFileEntry *S4R_io_RecordOpenFile(io::MsvcFile *file, int32_t modeIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t flags); /* 0x59F000 */
-
-#endif

@@ -4,8 +4,7 @@
  * with the valid byte 0, kind 3 (+5), count 1 (+6), and the value at +8. Its slots 0, 1, 7 and 8 are the functions named in
  * CConfigVar.hpp (0x599780, 0x599790, 0x5997B0, 0x5997A0). Rename when the real class is known.
  */
-#ifndef S4R_CONFIG_CCONFIGVARFLOAT_HPP
-#define S4R_CONFIG_CCONFIGVARFLOAT_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -34,5 +33,3 @@ static_assert(sizeof(CConfigVarFloat) == 0xC, "CConfigVarFloat is 0xC bytes");
 static_assert(offsetof(CConfigVarFloat, m_value) == 0x08, "CConfigVarFloat::m_value");
 
 }
-
-#endif

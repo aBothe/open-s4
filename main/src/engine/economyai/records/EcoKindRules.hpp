@@ -2,8 +2,7 @@
  * EcoKindRules.hpp - a free function of EconomyAI.dll that belongs to no class (stdcall, one argument: a kind number).
  * The meaning of the kind numbers is not known; the name is a guess from the listing.
  */
-#ifndef S4R_ECONOMYAI_ECOKINDRULES_HPP
-#define S4R_ECONOMYAI_ECOKINDRULES_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -14,5 +13,3 @@ namespace engine::economyai {
 uint8_t IsSelectedKind(int32_t kind);
 
 } /* namespace engine::economyai */
-
-#endif

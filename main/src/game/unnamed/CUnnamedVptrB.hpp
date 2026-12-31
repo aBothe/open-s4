@@ -1,7 +1,6 @@
 /* game/unnamed/CUnnamedVptrB.hpp - a class without a known name (dummy name, see the notes). Its vtable is 0x00604CDC (no RTTI).
    The destructor at 0x58AA90 calls the base-part store below before it frees the object. */
-#ifndef S4R_CUNNAMEDVPTRB_HPP
-#define S4R_CUNNAMEDVPTRB_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -27,5 +26,3 @@ public:
 void CC_THISCALL S4R_CUnnamedVptrB_SetVtableOnly(game::unnamed::CUnnamedVptrB *self);
 void *CC_THISCALL S4R_CUnnamedVptrB_SetVtableOnlyReturnThis(game::unnamed::CUnnamedVptrB *self); /* 0x594060 */
 void *CC_THISCALL S4R_CUnnamedVptrB_ScalarDeletingDtor(game::unnamed::CUnnamedVptrB *self, uint32_t flags); /* 0x58AA90 */
-
-#endif

@@ -13,8 +13,7 @@
  *   slot 6 (+0x18) WriteTag         write a tag through the callback at +0x18
  * The original has no destructor slot, so the destructor is not virtual. The vtable pointer is set by the constructor only; the
  * hook 0x408100 builds the object with placement new. The init routines (InitWrap, InitEmpty, InitOwned) set the fields only. */
-#ifndef S4R_CMEMSTREAM_HPP
-#define S4R_CMEMSTREAM_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -117,5 +116,3 @@ uint32_t CC_THISCALL S4R_CMemStream_Checksum(io::stream::CMemStream *self, uint3
 /* hook entry points of the default callbacks (file scope, defined in CMemStream.cpp) */
 void CC_FASTCALL S4R_CMemStream_DiscardBytes(io::stream::CMemStream *self, const void *src, uint32_t n); /* 0x408400 */
 void CC_FASTCALL S4R_CMemStream_DiscardDword(io::stream::CMemStream *self, uint32_t v);                 /* 0x408450 */
-
-#endif

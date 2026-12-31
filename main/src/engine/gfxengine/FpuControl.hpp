@@ -3,8 +3,7 @@
  * The engine calls _controlfp(0x300, 0x300) (_RC_CHOP under _MCW_RC: fistp truncates) around some float code and
  * restores the old word afterwards.
  */
-#ifndef S4R_ENGINE_GFXENGINE_FPUCONTROL_HPP
-#define S4R_ENGINE_GFXENGINE_FPUCONTROL_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxImports.hpp"
 
@@ -20,5 +19,3 @@ struct FpuControl {
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

@@ -4,8 +4,7 @@
  * (0x19819FF8) that maps (row, column) to an entry number, and the entry counter (0x1981A354). The three keep the DLL's
  * order, so that the unchecked indices of the readers reach the same neighbours.
  */
-#ifndef S4R_ECONOMYAI_ECORECORDTABLE_HPP
-#define S4R_ECONOMYAI_ECORECORDTABLE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -66,5 +65,3 @@ private:
 };
 
 } /* namespace engine::economyai */
-
-#endif

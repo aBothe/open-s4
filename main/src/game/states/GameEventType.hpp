@@ -4,8 +4,7 @@
  * are guesses from the handler each case calls (OnLeftDown, OnChatText, ...); the values 0x191-0x1E8 and 0x1389-0x13BC
  * are not listed here, they go to the GUI controller as ranges. Rename an entry when its meaning is known.
  */
-#ifndef S4R_GAME_STATES_GAMEEVENTTYPE_HPP
-#define S4R_GAME_STATES_GAMEEVENTTYPE_HPP
+#pragma once
 
 
 namespace game::states::game {
@@ -56,5 +55,3 @@ enum class GameEventType : unsigned {
 static_assert(sizeof(GameEventType) == sizeof(unsigned), "the event type is one dword, as CEvn_Event::type");
 
 }
-
-#endif

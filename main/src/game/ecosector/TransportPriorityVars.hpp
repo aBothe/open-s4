@@ -1,7 +1,6 @@
 /* game/ecosector/TransportPriorityVars.hpp - TransportPriorityVars: the 117 variables of the section TransportPriority, by
    their key <TRIBE>_<GOOD> (names as in config/configvars.inc) */
-#ifndef S4R_TRANSPORTPRIORITYVARS_HPP
-#define S4R_TRANSPORTPRIORITYVARS_HPP
+#pragma once
 
 #include "config/ConfigVariables.hpp"
 #include "config/CConfigVar.hpp"
@@ -129,5 +128,3 @@ struct TransportPriorityVars {
 };
 
 }
-
-#endif

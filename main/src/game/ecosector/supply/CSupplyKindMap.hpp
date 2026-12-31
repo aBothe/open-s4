@@ -2,8 +2,7 @@
    CBuildingSupplyPriority initializers fill. The object is the map itself: a msvc6::Tree (0x10 bytes) at +0 with nodes of
    0x18 bytes (SupplyKindNode). One shared nil node for this element type (0x779864) with its reference count (0x779860)
    under std::_Lockit. */
-#ifndef S4R_CSUPPLYKINDMAP_HPP
-#define S4R_CSUPPLYKINDMAP_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_map.h"
@@ -101,5 +100,3 @@ game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_RotateLe
     game::ecosector::supply::SupplyKindNode *x); /* 0x48E9B0 (ret 4) */
 game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_RotateRight(game::ecosector::supply::CSupplyKindMap *self,
     game::ecosector::supply::SupplyKindNode *x); /* 0x48EA30 (ret 4) */
-
-#endif

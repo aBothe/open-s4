@@ -9,8 +9,7 @@
    stream as two arguments, ret 8; the hook thunks keep that). Each reads or writes two dwords through the stream's virtual
    slots: slot 0 (read) and slot 4 (write) of the stream, count 4 each. There is no destructor slot.
    Namespace game::info. */
-#ifndef S4R_CPLAYERINFO_HPP
-#define S4R_CPLAYERINFO_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -73,5 +72,3 @@ void CC_THISCALL S4R_CPlayerInfo_Reset(game::info::CPlayerInfo *self); /* 0x4F10
 game::info::CPlayerInfo *CC_THISCALL S4R_CPlayerInfo_Construct(game::info::CPlayerInfo *self); /* 0x4F0E80 (thiscall, ret 0; returns self) */
 void CC_THISCALL S4R_CPlayerInfo_Destroy(game::info::CPlayerInfo *self); /* 0x4F0F20 (thiscall, ret 0) */
 msvc6::MsvcWString *CC_THISCALL S4R_CPlayerInfo_CopyNameTo(game::info::CPlayerInfo *self, msvc6::MsvcWString *out); /* 0x56ACF0 (thiscall, ret 4; returns out) */
-
-#endif

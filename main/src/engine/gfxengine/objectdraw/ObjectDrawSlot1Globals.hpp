@@ -2,8 +2,7 @@
  * ObjectDrawSlot1Globals.hpp - the GfxEngine.dll globals that the object draw 0x18C1D060 reads. The names are GUESSES
  * from their use; the address is in each comment.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1GLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1GLOBALS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
@@ -49,5 +48,3 @@ struct ObjectDrawSlot1Globals {
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

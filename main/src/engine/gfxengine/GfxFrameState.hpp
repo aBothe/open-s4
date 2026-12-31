@@ -2,8 +2,7 @@
  * GfxFrameState.hpp - the per-frame flags of RenderFrame (0x18C055C0); the names come from their use there. The
  * full-redraw flag (0x18C3906B) is LayerFullRedraw() of GfxEngineGlobals.hpp.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXFRAMESTATE_HPP
-#define S4R_ENGINE_GFXENGINE_GFXFRAMESTATE_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -22,5 +21,3 @@ struct GfxFrameState {
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

@@ -1,7 +1,6 @@
 /* GuiImports.hpp - the imports of GuiEngine2.dll: GfxEngine calls go to the rebuilt engine; MSVCRT calls use the game's
  * runtime; BB_Support through the game's import. */
-#ifndef S4R_GUI_GUIIMPORTS_HPP
-#define S4R_GUI_GUIIMPORTS_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -44,5 +43,3 @@ void GUI_SetWidthOfLeftGuiBorder(void *gfx, int32_t width);
 #define GUI_BBSupportTracePrintF    BBSupportTracePrintF
 
 } /* namespace engine::guiengine */
-
-#endif

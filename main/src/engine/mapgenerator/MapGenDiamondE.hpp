@@ -2,8 +2,7 @@
  * MapGenDiamondE.hpp - a MapGenDiamond with the vtable 0x1A8080E8 (a sub-table of 0x1A8080D8: Flood, MarkCell, 0x1A806820)
  * and 0x38 bytes (constructor 0x1A8067C0, eleven arguments).
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDE_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -42,5 +41,3 @@ static_assert(sizeof(MapGenDiamondE) == 0x38, "MapGenDiamondE size");
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

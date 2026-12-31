@@ -1,7 +1,6 @@
 /* ViewGlobals.hpp - the globals of S4Editor.exe that the view code of this folder uses. Each one is still the original's
  * variable, read through OriginalGlobal, until the code that owns it is ported. */
-#ifndef S4E_VIEWS_VIEWGLOBALS_HPP
-#define S4E_VIEWS_VIEWGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ inline uint8_t *StepPathBuffer() { return &OriginalGlobal<uint8_t>(0x48DB78); }
 
 } // namespace views
 } // namespace editor
-
-#endif

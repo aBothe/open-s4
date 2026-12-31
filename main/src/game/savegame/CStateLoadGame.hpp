@@ -1,6 +1,5 @@
 /* game/savegame/CStateLoadGame.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATELOADGAME_HPP
-#define S4R_CSTATELOADGAME_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
@@ -47,4 +46,3 @@ bool CC_CDECL     S4R_LoadGameDialogProc(int event, int ctrl, int param);       
 void CC_CDECL     S4R_InitLoadGameDialog();                                                     /* 0x53c040 */
 void CC_CDECL     S4R_SelectSaveRow(int row);                                                   /* 0x55e480: in-game save dialog */
 void CC_CDECL     S4R_UpdateSaveListRows();                                                     /* 0x53bd70 */
-#endif

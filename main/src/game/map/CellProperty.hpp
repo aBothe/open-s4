@@ -3,8 +3,7 @@
    "Sector Size"); the lookup at 0x581310 walks the rows and calls the getter of the matching tag. Every getter is stdcall with
    two arguments (x first, then y; the cell is y * Size() + x) and returns eax. The class names are guesses from the table text.
    Namespace game::map. */
-#ifndef S4R_GAME_MAP_CELLPROPERTY_HPP
-#define S4R_GAME_MAP_CELLPROPERTY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -180,5 +179,3 @@ uint32_t CC_CDECL S4R_CellProperty_LookupRowByTag(uint8_t tag);                 
 uint32_t CC_STDCALL S4R_CellProperty_FlagBit2(int32_t x, int32_t y);           /* 0x580B20 */
 uint32_t CC_STDCALL S4R_CellProperty_CastByte67(int32_t x, int32_t y);         /* 0x580AC0 */
 uint32_t CC_FASTCALL S4R_CellProperty_OwningPlayerOfCell(uint32_t cell);       /* 0x402F70 (fastcall; ret 0) */
-
-#endif

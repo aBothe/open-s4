@@ -1,7 +1,6 @@
 /* GroundCell.hpp - one cell of the landscape grid at 0x48DB18 (four bytes; the map is width * width cells). The member
  * names are guesses from the functions of src\world\ that read and write them. */
-#ifndef S4E_WORLD_GROUNDCELL_HPP
-#define S4E_WORLD_GROUNDCELL_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ static_assert(sizeof(GroundCell) == 4, "GroundCell is four bytes");
 
 } // namespace world
 } // namespace editor
-
-#endif

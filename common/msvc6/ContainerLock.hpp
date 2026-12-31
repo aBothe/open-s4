@@ -1,8 +1,7 @@
 /* msvc6/ContainerLock.hpp - the one recursive lock of the program around the data that its containers share between
  * threads (the nil nodes of the maps and their reference counts), as std::_Lockit of MSVCP60 was. It needs no
  * initialisation, so the static initialisers can take it. */
-#ifndef S4R_MSVC6_CONTAINERLOCK_HPP
-#define S4R_MSVC6_CONTAINERLOCK_HPP
+#pragma once
 
 #include "Win32Imports.h"
 
@@ -38,5 +37,3 @@ private:
 };
 
 }
-
-#endif

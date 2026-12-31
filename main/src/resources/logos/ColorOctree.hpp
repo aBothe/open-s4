@@ -1,7 +1,6 @@
 /* resources/logos/ColorOctree.hpp - the octree colour quantizer of RTComp.dll (0x50 bytes, constructor 0x10001000),
  * with sixteen children a node as it covers four channels */
-#ifndef S4R_COLOR_OCTREE_HPP
-#define S4R_COLOR_OCTREE_HPP
+#pragma once
 
 #include "resources/logos/ColorOctreeNode.hpp"
 #include "resources/logos/ColorQuad.hpp"
@@ -42,5 +41,3 @@ private:
 };
 
 }
-
-#endif

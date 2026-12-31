@@ -2,8 +2,7 @@
  * GenerateState.hpp - the locals of GenerateRandomMap (0x1A8042B0) that the parts of the port share. The listing keeps them
  * in the frame at F + n (F = the esp after the prologue's push ebx); the names below are the variables that hold them.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_GENERATESTATE_HPP
-#define S4R_ENGINE_MAPGENERATOR_GENERATESTATE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ public:
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

@@ -10,8 +10,7 @@
  *
  * The object's other fields are not known; only the saved part is named here. The size of the object is 0x90.
  * Namespace game. */
-#ifndef S4R_CPLAYERGAMEDATA_HPP
-#define S4R_CPLAYERGAMEDATA_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/SPlayerBlock.hpp"
@@ -97,5 +96,3 @@ void CC_THISCALL S4R_CPlayerGameData_AppendSlot(game::CPlayerGameData *self, uin
 void CC_THISCALL S4R_CPlayerGameData_RemoveSlot(game::CPlayerGameData *self, uint16_t slot); /* 0x4B8B10 */
 void CC_THISCALL S4R_CPlayerGameData_Reset(game::CPlayerGameData *self); /* 0x4B88C0 (ret 0) */
 game::CPlayerGameData *CC_THISCALL S4R_CPlayerGameData_Construct(game::CPlayerGameData *self); /* 0x4F0F90 (ret 0; returns self) */
-
-#endif

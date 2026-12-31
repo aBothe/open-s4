@@ -7,8 +7,7 @@
  *   +0x30 seqB: eight dwords, the first 0xBDBDBE07, each next one minus 0x38567497;
  *   +0x50 filled: eight dwords of 0xFFFFFFFF.
  * Save and Load of CPlayerGameData move this block as the bytes of its first counted block (0x70 bytes). */
-#ifndef S4R_SPLAYERBLOCK_HPP
-#define S4R_SPLAYERBLOCK_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/statistics/EncodedMana.hpp"
@@ -39,5 +38,3 @@ static_assert(offsetof(SPlayerBlock, filled) == 0x50, "SPlayerBlock::filled");
 
 /* hook entry point (SPlayerBlock.cpp) */
 uint32_t CC_THISCALL S4R_SPlayerBlock_Init(game::SPlayerBlock *self); /* 0x4B8860 (thiscall, ret 0) */
-
-#endif

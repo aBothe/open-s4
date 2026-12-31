@@ -1,6 +1,5 @@
 /* game/movement/TradingBlockRecord.hpp - the 20-byte record of one 16x16 block in the walk cell lists (0x9A4690), as the trading building reads it */
-#ifndef S4R_TRADINGBLOCKRECORD_HPP
-#define S4R_TRADINGBLOCKRECORD_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ static_assert(sizeof(TradingBlockRecord) == 0x14, "TradingBlockRecord");
 static_assert(offsetof(TradingBlockRecord, headId) == 4 && offsetof(TradingBlockRecord, count) == 6, "TradingBlockRecord");
 
 }
-
-#endif

@@ -15,8 +15,7 @@
  *   MsvcString  = BasicString<char>     (std::string)
  *   MsvcWString = BasicString<wchar_t>  (std::wstring, std::basic_string<unsigned short>)
  */
-#ifndef S4R_MSVC6_STRING_H
-#define S4R_MSVC6_STRING_H
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_crt.h"
@@ -141,5 +140,3 @@ inline void InitMsvcStringFromLiteral(MsvcString &object, const char *text)
 void CC_THISCALL S4R_MsvcString_ReleaseShared(msvc6::MsvcString *self);
 /* hook thunk for the std::string clear and release at 0x4E9C00 (thiscall, ret 0); defined in msvc6_string_clear.cpp */
 void CC_THISCALL S4R_MsvcString_ClearAndRelease(msvc6::MsvcString *self);
-
-#endif

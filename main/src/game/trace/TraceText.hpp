@@ -1,8 +1,7 @@
 // game/trace/TraceText.hpp - the global std::string at 0x7B8E90. Its role is a guess from its users: the trace line of the
 // debug output (0x581380 writes "%s (%i)" into it through 0x581450) and the frame statistics (0x581760 builds its text in it).
 // The rebuild covers 0x581450 and 0x5815E0; 0x581760 (FrameStatisticsLine::Update) reads it through Current().value.
-#ifndef S4R_GAME_TRACE_TRACETEXT_HPP
-#define S4R_GAME_TRACE_TRACETEXT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -37,5 +36,3 @@ void CC_CDECL S4R_TraceText_AssignFrom_5815E0(const msvc6::MsvcString *source);
 
 } // namespace trace
 } // namespace game
-
-#endif

@@ -2,8 +2,7 @@
  * CWorldManager (0x4015D0 destructor body, already in the class), CS4InvalidMapException (0x4041D0 destructor body; 0x404210 a
  * copy constructor) and the three CPersistence error classes (0x408990, 0x4089A0, 0x4089B0: copy constructors).
  * A copy constructor returns this in eax; the objects are their vptr only. */
-#ifndef S4R_VTABLESHELLS_SWEEP1_HPP
-#define S4R_VTABLESHELLS_SWEEP1_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "CWorldManager.hpp"
@@ -15,5 +14,3 @@ void *CC_THISCALL S4R_CS4InvalidMapException_StoreVtableReturnThis_404210(CS4Inv
 void *CC_THISCALL S4R_SerialErrorStoreVtableReturnThis_408990(void *self, uint32_t ignoredArgument); /* 0x408990 (ret 4) */
 void *CC_THISCALL S4R_ErrorStoreVtableReturnThis_4089A0(void *self, uint32_t ignoredArgument); /* 0x4089A0 (ret 4) */
 void *CC_THISCALL S4R_BadClassIdStoreVtableReturnThis_4089B0(void *self, uint32_t ignoredArgument); /* 0x4089B0 (ret 4) */
-
-#endif

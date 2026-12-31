@@ -1,6 +1,5 @@
 /* game/script/ScriptLoader.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_SCRIPTLOADER_HPP
-#define S4R_SCRIPTLOADER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/script/CGameScriptManager.hpp"
@@ -21,5 +20,3 @@ bool S4R_ReadScriptText(const char *name, char **buf, unsigned *size);
 /* 0x47f600: the global `name` becomes the number (lo, hi as the two halves of a double); nothing if name is null */
 void CC_THISCALL S4R_SetGlobalValue(SLuaHolder *holder, const char *name, unsigned lo, unsigned hi);
 }
-
-#endif

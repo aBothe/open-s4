@@ -1,8 +1,7 @@
 /* game/unowned/UnownedSweep13.hpp - functions of sweep 13 whose owner class is not identified (free functions, neutral names).
  * Each keeps the binary's calling convention and its ret size; the thunks are declared at the bottom. Callees are called by their
  * original addresses (the comments give them). */
-#ifndef S4R_GAME_UNOWNED_UNOWNEDSWEEP13_HPP
-#define S4R_GAME_UNOWNED_UNOWNEDSWEEP13_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -47,5 +46,3 @@ uint32_t CC_THISCALL S4R_DumpGridRowsIntoBuffer(const uint8_t *grid, uint32_t un
 bool CC_THISCALL S4R_ScanIndexedRecordsWithinLimits(void *self, uint32_t unusedArgument);                                    /* 0x443580 (ret 4) */
 uint32_t CC_THISCALL S4R_ForwardToSlot20WhenNonNull(void *self, void *target);                                               /* 0x459770 (ret 4) */
 uint32_t CC_THISCALL S4R_ForwardAddToOwnerBucketKind406(void *self, uint32_t argument1, uint32_t argument2, uint32_t argument3, uint32_t argument4); /* 0x46BD90 (ret 0x10) */
-
-#endif

@@ -1,7 +1,6 @@
 /* msvc6/OutOfRangeError.hpp - thrown for a position behind the end of a string (std::out_of_range of MSVCP60's
  * std::_Xran). No handler names the type: only a catch (...) takes it. */
-#ifndef S4R_MSVC6_OUTOFRANGEERROR_HPP
-#define S4R_MSVC6_OUTOFRANGEERROR_HPP
+#pragma once
 
 namespace msvc6 {
 
@@ -12,5 +11,3 @@ class OutOfRangeError {};
 void ThrowOutOfRange();
 
 }
-
-#endif

@@ -1,7 +1,6 @@
 /* MainWindowLargeGlobals.hpp - globals of S4Editor.exe used by the functions of mainwindow_large.txt. Names come from
  * their use; a guess is marked. */
-#ifndef S4E_MAINWINDOW_MAINWINDOWLARGEGLOBALS_HPP
-#define S4E_MAINWINDOW_MAINWINDOWLARGEGLOBALS_HPP
+#pragma once
 
 #include "mainwindow/ToolTreeItem.hpp"
 #include <stdint.h>
@@ -92,5 +91,3 @@ inline objects::ObjectFootprint &TrialGarrison() { return OriginalGlobal<objects
 inline int32_t &GarrisonBuildingIndex() { return OriginalGlobal<int32_t>(0x46CD80); }
 
 } // namespace editor::mainwindow
-
-#endif

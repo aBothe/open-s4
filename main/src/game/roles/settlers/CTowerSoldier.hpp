@@ -1,8 +1,7 @@
 /* game/roles/settlers/CTowerSoldier.hpp - the tower soldier's settler role (RTTI CTowerSoldier, vtable 0x5C9A1C).
    Derives from ISettlerRole (0x30 bytes). The stream constructor reads four bytes (+0x2C to +0x2F) and a dword (+0x30). Rebuilt: the default constructor 0x45E820 (Construct), the stream constructor 0x45E8B0 (Load) and the scalar deleting destructor 0x45E880.
    The other CTowerSoldier functions (0x45E850 to 0x45F580, except 0x45F540 SetAssignment) are not rebuilt yet. */
-#ifndef S4R_CTOWERSOLDIER_HPP
-#define S4R_CTOWERSOLDIER_HPP
+#pragma once
 
 #include "game/RingStepTable.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -223,5 +222,3 @@ void CC_THISCALL S4R_CTowerSoldier_Slot6(game::roles::settlers::CTowerSoldier *s
 void CC_THISCALL S4R_CTowerSoldier_NotifyTargetRole(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_WalkOrNotify(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 game::roles::settlers::CTowerSoldier *CC_THISCALL S4R_CTowerSoldier_Construct(game::roles::settlers::CTowerSoldier *self);
-
-#endif /* S4R_CTOWERSOLDIER_HPP */

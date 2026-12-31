@@ -2,8 +2,7 @@
  * EcoSlotRecord.hpp - a 16-byte record of EconomyAI.dll: a key dword, then three dwords that the constructor sets. The class
  * name is a guess; eleven records follow the header of EcoGoalSlots at +0x60. The meaning of the last three dwords is not known.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSLOTRECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSLOTRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -34,5 +33,3 @@ static_assert(offsetof(EcoSlotRecord, constantWord) == 0xC, "EcoSlotRecord::cons
 static_assert(sizeof(EcoSlotRecord) == 0x10, "EcoSlotRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

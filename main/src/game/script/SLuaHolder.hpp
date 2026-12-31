@@ -1,6 +1,5 @@
 /* game/script/SLuaHolder.hpp - SLuaHolder */
-#ifndef S4R_GAME_SCRIPT_SLUAHOLDER_HPP
-#define S4R_GAME_SCRIPT_SLUAHOLDER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "lua/LuaCore.hpp"
@@ -38,5 +37,3 @@ int CC_THISCALL S4R_SLuaHolder_ForEachGlobalCount(SLuaHolder *self, const char *
 void CC_CDECL S4R_LuaForEachCount(void); /* 0x47F9E0: the counting closure of ForEachGlobalCount */
 
 } /* namespace game::script */
-
-#endif

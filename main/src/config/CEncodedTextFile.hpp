@@ -1,8 +1,7 @@
 /* config/CEncodedTextFile.hpp - the 0x18-byte object that CConfigManager::LoadFileImpl builds from a path (constructor 0x5A2D50,
    rebuilt as Construct; destructor 0x5A2FC0, Destruct): the path and the decoded text of the file. The original class name is
    not known (no vtable); the name is a guess from the constructor. */
-#ifndef S4R_CENCODEDTEXTFILE_HPP
-#define S4R_CENCODEDTEXTFILE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -28,5 +27,3 @@ static_assert(sizeof(CEncodedTextFile) == 0x18, "CEncodedTextFile is 0x18 bytes"
 
 config::CEncodedTextFile *CC_THISCALL S4R_CEncodedTextFile_Construct(config::CEncodedTextFile *self, const char *pathText); /* 0x5A2D50 */
 void CC_THISCALL S4R_CEncodedTextFile_Destruct(config::CEncodedTextFile *self); /* 0x5A2FC0 */
-
-#endif

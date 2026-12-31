@@ -1,8 +1,7 @@
 /* game/objects/IFlyingEntity.hpp - the flying entity's part of its object (the interface IFlyingEntity, RTTI, the exe's vtable
    0x5CB9BC), a C++ class between IAnimatedEntity and CManakopter (a guess for the layout of the fields below, named after their
    use). The object is the one whose kind (+0x0A) is FlyingEntity (see FlyingEntityOfId). */
-#ifndef S4R_IFLYINGENTITY_HPP
-#define S4R_IFLYINGENTITY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -134,5 +133,3 @@ void CC_THISCALL S4R_IFlyingEntity_DetachAllObservers(game::simulation::IFlyingE
 void CC_THISCALL S4R_IFlyingEntity_DestructBody(game::simulation::IFlyingEntity *self);
 /* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor, see IFlyingEntity::ConstructForLoad */
 game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ConstructForLoad(game::simulation::IFlyingEntity *self, void *stream);
-
-#endif

@@ -1,6 +1,5 @@
 /* util/CopyOut.hpp - small copies into an out parameter. The class name is a guess (the game has no name for these). */
-#ifndef S4R_UTIL_COPYOUT_HPP
-#define S4R_UTIL_COPYOUT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -28,5 +27,3 @@ void *CC_CDECL S4R_CopyOut_Byte_49FB70(void *dst, const void *src); /* 0x49FB70 
 void *CC_CDECL S4R_CopyOut_Qword_4069F0(void *dst, const void *src); /* 0x4069F0 */
 void *CC_CDECL S4R_CopyOut_Qword_406A10(void *dst, const void *src); /* 0x406A10 */
 void *CC_CDECL S4R_CopyOut_Qword_4096D0(void *dst, const void *src); /* 0x4096D0 */
-
-#endif

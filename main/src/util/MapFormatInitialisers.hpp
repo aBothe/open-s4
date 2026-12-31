@@ -5,8 +5,7 @@
  * The originals take no stack arguments and return with a plain ret. They read only the top byte of ecx (see
  * StringInitialiserSteps.hpp), so the thunks take no arguments.
  */
-#ifndef S4R_UTIL_MAPFORMATINITIALISERS_HPP
-#define S4R_UTIL_MAPFORMATINITIALISERS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ void CC_THISCALL S4R_StaticStringInit_4D6280(void);
 void CC_THISCALL S4R_StaticStringInit_4DE410(void);
 /* 0x4DCF20 (thiscall, no stack arguments; ret 0): the tutorial map format at 0x7B8930 */
 void CC_THISCALL S4R_StaticStringInit_4DCF20(void);
-
-#endif

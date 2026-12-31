@@ -1,6 +1,5 @@
 /* game/states/GraphicsPanelControl.hpp - GraphicsPanelControl */
-#ifndef S4R_GAME_STATES_GRAPHICSPANELCONTROL_HPP
-#define S4R_GAME_STATES_GRAPHICSPANELCONTROL_HPP
+#pragma once
 
 namespace game::states::game {
 
@@ -19,5 +18,3 @@ enum GraphicsPanelControl {
 };
 
 } /* namespace game::states::game */
-
-#endif

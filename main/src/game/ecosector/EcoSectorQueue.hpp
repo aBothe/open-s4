@@ -1,6 +1,5 @@
 /* game/ecosector/EcoSectorQueue.hpp - EcoSectorQueue: one of the 43 records of CEcoSector::kindQueues */
-#ifndef S4R_GAME_ECOSECTOR_ECOSECTORQUEUE_HPP
-#define S4R_GAME_ECOSECTOR_ECOSECTORQUEUE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -13,5 +12,3 @@ struct EcoSectorQueue {
 static_assert(sizeof(EcoSectorQueue) == 0x30, "EcoSectorQueue is 0x30 bytes");
 
 } /* namespace game::ecosector */
-
-#endif

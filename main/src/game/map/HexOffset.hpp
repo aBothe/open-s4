@@ -1,7 +1,6 @@
 /* game/map/HexOffset.hpp - one (dx, dy) step of the hex grid. The six neighbour steps are copied from the exe's table at
    0x5F7F68 (read-only data: eight bytes each, the first dx, the second dy); the callers walk them in that order. */
-#ifndef S4R_GAME_HEXOFFSET_HPP
-#define S4R_GAME_HEXOFFSET_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -30,5 +29,3 @@ inline const HexOffset *HexOffset::Neighbours()
 }
 
 } /* namespace game::map */
-
-#endif

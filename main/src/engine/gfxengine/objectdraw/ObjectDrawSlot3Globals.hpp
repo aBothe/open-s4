@@ -2,8 +2,7 @@
  * ObjectDrawSlot3Globals.hpp - the GfxEngine.dll globals of the software object draw at 0x18C17350 that
  * ObjectDrawGlobals.hpp does not have. The addresses are in the comments; the names are GUESSES.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT3GLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT3GLOBALS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
@@ -16,5 +15,3 @@ struct ObjectDrawSlot3Globals {
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

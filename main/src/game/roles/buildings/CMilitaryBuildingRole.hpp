@@ -5,8 +5,7 @@
    the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slot 6 (0x432270).
    Slot 4 (0x432F40, the base step override) is rebuilt here too, shared with CCastleRole.
    Also rebuilt, shared with CCastleRole: slots 3, 10, 11, 20, 23, 25, 29 and 31 (the bodies below). Slot 22 is rebuilt too (0x434300; its EH frame is not reproduced). Slot 19 (0x432790) is rebuilt too (its EH frame is not reproduced). */
-#ifndef S4R_CMILITARYBUILDINGROLE_HPP
-#define S4R_CMILITARYBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/RingStepTable.hpp"
@@ -511,5 +510,3 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_AdjustLevel(game::roles::buildings::C
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_FindGarrisonSlot(game::roles::buildings::CMilitaryBuildingRole *self, uint8_t recordFlag, uint8_t skipField184); /* 0x434680 (ret 8) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_UpdateGarrisonCounters(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4338D0 (ret 4) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_SeekGarrisonTarget(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x433E70 (ret 0) */
-
-#endif

@@ -4,8 +4,7 @@
  * the object address when the constructor is called as a member, or whatever the caller left in ecx for the static
  * initialisers. The port reads the same byte from ecx (TopByteOfRegister), so it does exactly what the original does.
  */
-#ifndef S4R_UTIL_CONSTRUCTORINITIALISE_HPP
-#define S4R_UTIL_CONSTRUCTORINITIALISE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -37,5 +36,3 @@ inline void InitWideString(msvc6::MsvcWString &string, uint8_t allocator)
 }
 
 } /* namespace util */
-
-#endif

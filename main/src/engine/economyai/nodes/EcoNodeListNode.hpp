@@ -4,8 +4,7 @@
  * another one, and the original calls EcoOwningListNode's members on it; it is therefore derived from that class. The class
  * name is a guess.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECONODELISTNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECONODELISTNODE_HPP
+#pragma once
 
 #include "engine/economyai/nodes/EcoOwningListNode.hpp"
 
@@ -19,5 +18,3 @@ static_assert(sizeof(EcoNodeListNode) == 0x10, "EcoNodeListNode size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

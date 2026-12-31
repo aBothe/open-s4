@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog13.hpp - GUI refresh of dialog 0x13 (the panel whose refresh function is 0x52B670; see GuiRefreshDialog13.cpp).
    A free function, as GuiRefreshBuildings.hpp: no owner class is known. cdecl without arguments; the caller pops nothing. */
-#ifndef S4R_GUIREFRESHDIALOG13_HPP
-#define S4R_GUIREFRESHDIALOG13_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -20,5 +19,3 @@ namespace GuiRefreshDialog13 {
 inline uint8_t &Dialog13BusyFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshDialog13 */
-
-#endif

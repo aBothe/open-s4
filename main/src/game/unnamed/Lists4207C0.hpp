@@ -3,8 +3,7 @@
    the address, and the lists are a guess from the body. Layout from +0x2C0 to +0x350 as the body uses it; the bytes before +0x2C0
    are not known and are not declared. The four EcoVectors (begin at +4) are released by EcoVector::ReleaseStorage (0x423910, the
    same code as 0x417DB0); the five DwordStorage triples (begin at +0) by their own release. */
-#ifndef S4R_GAME_UNNAMED_LISTS4207C0_HPP
-#define S4R_GAME_UNNAMED_LISTS4207C0_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ecosector/EcoVector.hpp"
@@ -59,5 +58,3 @@ static_assert(sizeof(Lists4207C0::DwordStorage) == 0x0C, "Lists4207C0::DwordStor
 
 /* the hook entry: 0x4207C0 (thiscall, no arguments; ret 0) */
 void CC_THISCALL S4R_Lists4207C0_Release(game::unnamed::Lists4207C0 *self);
-
-#endif

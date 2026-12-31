@@ -10,8 +10,7 @@
    the other slots (0x413230, ...). The debug dump of slot 1 (0x412DC0, Dump) is rebuilt. The class
    has the same member layout as CDecoObject (the interface part at +0x38 to +0x4C), so Destruct reuses CDecoObject's
    destructor on this object by a cast. The class word 0x626CE0 is read from the game global. */
-#ifndef S4R_CTREE_HPP
-#define S4R_CTREE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -116,5 +115,3 @@ void CC_THISCALL S4R_CTree_LogicUpdate(game::simulation::CTree *self); /* 0x412F
 void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream); /* 0x412DC0 */
 game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructForLoad(game::simulation::CTree *self, void *stream); /* 0x412D00 (ret 4; returns this) */
 game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructPlaced(game::simulation::CTree *self, int x, int y, int word0C, int id, int flag); /* 0x412B40 (ret 0x14; returns this) */
-
-#endif

@@ -3,8 +3,7 @@
    per eco sector id (0x4000 entries, 0x8000 bytes). RebuildSectors (0x520B30) clears the cursor and the table (0x2000 dwords).
    Bug of the original kept: the scan of PositionOfEcoSector stores at the key of any record with a positive eco sector word,
    which can reach 0xFFFF, past the 0x4000 entries. Namespace game::map. */
-#ifndef S4R_GAME_MAP_ECOSECTORRECORDCACHE_HPP
-#define S4R_GAME_MAP_ECOSECTORRECORDCACHE_HPP
+#pragma once
 
 #include "game/map/CTilingState.hpp"
 #include <stdint.h>
@@ -34,5 +33,3 @@ public:
 };
 
 }
-
-#endif

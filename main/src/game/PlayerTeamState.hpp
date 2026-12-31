@@ -1,7 +1,6 @@
 /* game/PlayerTeamState.hpp - the team variables of the players (0x8076C8 to 0x8079D8 in the original), one block that
  * PlayerTeams::Reset clears. PlayerTeams holds the object and the meaning of the members. */
-#ifndef S4R_GAME_PLAYERTEAMSTATE_HPP
-#define S4R_GAME_PLAYERTEAMSTATE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -33,5 +32,3 @@ static_assert(offsetof(PlayerTeamState, otherTeamPlayers) == 0x1E8, "otherTeamPl
 static_assert(offsetof(PlayerTeamState, teamsOpen) == 0x308, "teamsOpen");
 
 }
-
-#endif

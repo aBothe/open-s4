@@ -1,7 +1,6 @@
 /* game/GuiRefreshTradeStats.hpp - GUI refresh of the trade statistic panel (0x52A450, dialog 0x11; see GuiRefreshTradeStats.cpp).
    A free function, as GuiRefresh.hpp. cdecl, no arguments, ret 0. */
-#ifndef S4R_GUIREFRESHTRADESTATS_HPP
-#define S4R_GUIREFRESHTRADESTATS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ namespace GuiRefreshTradeStats {
 inline uint8_t &TradeStatsBusyFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshTradeStats */
-
-#endif

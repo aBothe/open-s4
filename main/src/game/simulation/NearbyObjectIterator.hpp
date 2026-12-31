@@ -10,8 +10,7 @@
    chain's objects are looked up in the object table 0x738A4C (CObjectList). An object counts when it is a building (kind 8)
    with bit 0x02000000 of its flags, and when its distance from the origin is at most the radius (the distance is the larger of
    the two axis distances when the signs of the offsets agree, their sum when they differ: game::map::HexDistance is not used). */
-#ifndef S4R_GAME_SIMULATION_NEARBYOBJECTITERATOR_HPP
-#define S4R_GAME_SIMULATION_NEARBYOBJECTITERATOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -57,5 +56,3 @@ static_assert(offsetof(NearbyObjectIterator, object) == 0xF4, "object");
 game::simulation::NearbyObjectIterator *CC_THISCALL S4R_NearbyObjectIterator_Start(game::simulation::NearbyObjectIterator *self, int32_t x, int32_t y, int32_t radius); /* 0x51C730 (ret 0xC) */
 uint8_t CC_THISCALL S4R_NearbyObjectIterator_Next(game::simulation::NearbyObjectIterator *self); /* 0x51C780 (ret 0) */
 uint8_t CC_CDECL S4R_NearbyObjectIterator_HasObjectOfPlayerWithin(int32_t x, int32_t y, int32_t radius, int32_t player); /* 0x51CF60 (cdecl, ret 0) */
-
-#endif

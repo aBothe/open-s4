@@ -1,6 +1,5 @@
 /* game/astar/PathResult.hpp - the answer of the path search (0x58 bytes): a ring of the last 16 path positions */
-#ifndef S4R_PATHRESULT_HPP
-#define S4R_PATHRESULT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -22,5 +21,3 @@ static_assert(offsetof(PathResult, entries) == 0x14, "entries");
 static_assert(sizeof(PathResult) == 0x58, "PathResult is 0x58 bytes");
 
 }
-
-#endif

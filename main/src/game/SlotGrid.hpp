@@ -4,8 +4,7 @@
  * (thiscall, one stack argument, ret 4), which appends columns until n of them exist. The layout below is the
  * one 0x57DEC0 reads and writes; the fields at +0x00, +0x0C and anything else are not touched by it.
  */
-#ifndef S4R_SLOTGRID_HPP
-#define S4R_SLOTGRID_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -40,5 +39,3 @@ bool CC_THISCALL S4R_SlotGrid_AppendColumn(game::SlotGrid *self);
 
 /* hook thunk: 0x57DE90 (thiscall, one stack argument, ret 4) */
 bool CC_THISCALL S4R_SlotGrid_EnsureColumnCount(game::SlotGrid *self, uint32_t columnCount);
-
-#endif

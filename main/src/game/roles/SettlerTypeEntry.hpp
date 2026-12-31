@@ -2,8 +2,7 @@
    the table is the goal table of the roles, GoalTable::Table). One entry per settler type and race: index = type + 70 * race.
    Entry k is at 0x72E148 + 44 * k. Offsets with a name are read by the settler roles and the info classes; the others are
    not named yet. */
-#ifndef S4R_GAME_ROLES_SETTLERTYPEENTRY_HPP
-#define S4R_GAME_ROLES_SETTLERTYPEENTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -69,5 +68,3 @@ static_assert(offsetof(SettlerTypeEntry, damage3) == 0x29, "damage3 at +0x29");
 
 }
 }
-
-#endif

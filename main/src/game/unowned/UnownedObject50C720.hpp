@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject50C720.hpp - the object of 0x50C720: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT50C720_HPP
-#define S4R_UNOWNEDOBJECT50C720_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -13,5 +12,3 @@ struct UnownedObject50C720 {
 static_assert(offsetof(UnownedObject50C720, row) == 0xC, "row");
 
 }
-
-#endif

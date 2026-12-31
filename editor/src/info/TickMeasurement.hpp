@@ -1,7 +1,6 @@
 /* TickMeasurement.hpp - starts a measurement with GetTickCount (guess from 0x4267F0: the two globals are a start stamp and a
  * counter that is reset). */
-#ifndef EDITOR_INFO_TICKMEASUREMENT_HPP
-#define EDITOR_INFO_TICKMEASUREMENT_HPP
+#pragma once
 
 namespace editor {
 namespace info {
@@ -11,5 +10,3 @@ void StartTickMeasurement();
 
 } // namespace info
 } // namespace editor
-
-#endif

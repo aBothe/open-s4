@@ -17,8 +17,7 @@
      0x522490, 0x522B40, 0x521164  the sector
      0x5223B0, 0x5216A9, 0x52176B  the eco sector
      0x51EDF0, 0x51F100, 0x520CA2, 0x520D0B  the pointer to the link list */
-#ifndef S4R_GAME_MAP_TILERECORD_HPP
-#define S4R_GAME_MAP_TILERECORD_HPP
+#pragma once
 
 #include "game/map/CTilingState.hpp"
 #include "msvc6.h"
@@ -128,5 +127,3 @@ private:
 CC_CDECL void S4R_TileRecord_Release(uint32_t index);
 CC_CDECL uint32_t S4R_TileRecord_CopyWordBlock(uint32_t dstIndex, uint32_t srcIndex); /* 0x51EDF0 (ret 0, length in eax) */
 CC_STDCALL bool S4R_TileRecord_FindLinkedMatch(int32_t x, int32_t y, uint32_t a, uint32_t b);
-
-#endif

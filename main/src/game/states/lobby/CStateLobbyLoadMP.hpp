@@ -1,6 +1,5 @@
 /* game/states/lobby/CStateLobbyLoadMP.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATELOBBYLOADMP_HPP
-#define S4R_CSTATELOBBYLOADMP_HPP
+#pragma once
 
 #include "game/LobbyScreenState.hpp"
 #include "msvc6.h"
@@ -47,5 +46,3 @@ void CC_THISCALL S4R_CStateLobbyLoadMP_dtor(::game::states::lobby::CStateLobbyLo
 bool CC_THISCALL S4R_CStateLobbyLoadMP_HandleEvent(::game::states::lobby::CStateLobbyLoadMP *self, const engine::CEvn_Event *ev); /* 0x4d1270 */
 void CC_CDECL S4R_CStateLobbyLoadMP_SetupSettings(void); /* 0x4d1300 */
 void CC_THISCALL S4R_CStateLobbyLoadMP_FillMapRecord(::game::states::lobby::CStateLobbyLoadMP *self, ::game::states::lobby::CStateLobbyLoadMP::Record *rec, const msvc6::MsvcString *title); /* 0x4d14c0 */
-
-#endif

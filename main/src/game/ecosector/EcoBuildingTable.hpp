@@ -3,8 +3,7 @@
    (buildings::BuildingFootprint, index column + 83 * race; the column is the building type): the extent of the footprint, the
    number of cells of the site mask and the three building costs. Column 0 of each row is not written.
    Namespace game::ecosector. */
-#ifndef S4R_GAME_ECOSECTOR_ECOBUILDINGTABLE_HPP
-#define S4R_GAME_ECOSECTOR_ECOBUILDINGTABLE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -76,5 +75,3 @@ private:
 };
 
 } /* namespace game::ecosector */
-
-#endif

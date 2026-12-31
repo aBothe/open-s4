@@ -6,8 +6,7 @@
    Rebuilt: the state machine (slot 3, 0x41D140, see Slot3).
    Still original (see the .cpp): the slots shared with CWorkUpBuildingRole (5, 10, 11, 13, 14, 17, 18, 19, 22, 23).
    The base slots (4, 8, 9, 12, 15, 16, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
-#ifndef S4R_CANIMALRANCHROLE_HPP
-#define S4R_CANIMALRANCHROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -89,5 +88,3 @@ void CC_THISCALL S4R_CAnimalRanchRole_Destruct(game::roles::buildings::CAnimalRa
 void CC_THISCALL S4R_CAnimalRanchRole_SetTableEntry(game::roles::buildings::CAnimalRanchRole *self, game::simulation::ObjectBase *object);
 void CC_THISCALL S4R_CAnimalRanchRole_Slot6(game::roles::buildings::CAnimalRanchRole *self, game::simulation::ObjectBase *object);
 void CC_THISCALL S4R_CAnimalRanchRole_Slot3(game::roles::buildings::CAnimalRanchRole *self, game::simulation::ObjectBase *obj); /* 0x41D140 */
-
-#endif

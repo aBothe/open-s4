@@ -5,8 +5,7 @@
  * Layout (from the listings): +0 active (1 after setup and reset), +4 and +8 zero, +0xC entries (allocated with 8 bytes
  * per entry), +0x10 capacity, +0x14 next index, +0x18 zero, +0x1C tag (the first argument of the setup), +0x20 zero,
  * +0x24 buffer (set means: undo to the mark), +0x28 set to 1 while Undo or Redo run. */
-#ifndef EDITOR_OBJECTS_OBJECTENTRYLOG_HPP
-#define EDITOR_OBJECTS_OBJECTENTRYLOG_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -93,5 +92,3 @@ void CC_THISCALL S4R_ObjectEntryLog_Redo(ObjectEntryLog *self);                 
 
 } // namespace objects
 } // namespace editor
-
-#endif

@@ -12,8 +12,7 @@
 
    The object is 0x14 bytes: the vtable (+0), the kind byte (+4), and three dwords (+8, +0xC, +0x10) that the constructor
    clears; their use is not known and they are not named after one. A real C++ class, final. Namespace game::ai. */
-#ifndef S4R_CAIENTITYINFOTOWER_HPP
-#define S4R_CAIENTITYINFOTOWER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/entities/CAIEntityInfoEx.hpp"
@@ -57,5 +56,3 @@ static_assert(offsetof(game::ai::entities::CAIEntityInfoTower, field10) == 0x10,
 game::ai::entities::CAIEntityInfoTower *CC_CDECL S4R_CAIEntityInfoTower_AttachToId(uint32_t id);                              /* 0x508560 (ret 0) */
 game::ai::entities::CAIEntityInfoTower *CC_CDECL S4R_CAIEntityInfoTower_Create(uint32_t infoKind);                             /* 0x507F50 (ret 0) */
 game::ai::entities::CAIEntityInfoTower *CC_THISCALL S4R_CAIEntityInfoTower_ScalarDtor(game::ai::entities::CAIEntityInfoTower *self, uint32_t flags); /* 0x507FD0 (slot 0, ret 4) */
-
-#endif

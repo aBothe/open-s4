@@ -1,8 +1,7 @@
 /*
  * ShadeFormat.hpp - the 16-bit pixel format of the player colour shades (returned by 0x18C0DE80).
  */
-#ifndef S4R_ENGINE_GFXENGINE_SHADEFORMAT_HPP
-#define S4R_ENGINE_GFXENGINE_SHADEFORMAT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -15,5 +14,3 @@ enum class ShadeFormat : int32_t {
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

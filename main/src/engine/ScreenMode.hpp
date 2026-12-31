@@ -2,8 +2,7 @@
  * ScreenMode.hpp - the game's screen modes: the value of the GAMESETTINGS "Screenmode" entry and the size it stands for.
  * The graphics menu and F2..F4 offer 1..3; mode 4 is set in GameSettings.cfg.
  */
-#ifndef S4R_ENGINE_SCREENMODE_HPP
-#define S4R_ENGINE_SCREENMODE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -33,5 +32,3 @@ struct ScreenMode {
 };
 
 } // namespace engine
-
-#endif

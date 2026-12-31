@@ -3,8 +3,7 @@
  * shade level of the column. The original has this inline four times (from 0x18C2399E, 0x18C23AE7, 0x18C23CA9 and
  * 0x18C23DEF); each block stores the results in its own stack slots.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_CORNERSAMPLE_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_CORNERSAMPLE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/CellKind.hpp"
@@ -70,5 +69,3 @@ struct CornerSample {
 };
 
 } // namespace engine::gfxengine::landscape
-
-#endif

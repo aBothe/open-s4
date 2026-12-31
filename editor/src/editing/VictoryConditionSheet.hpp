@@ -1,7 +1,6 @@
 /* VictoryConditionSheet.hpp - 0x42AFF0: the property sheet "IDD_DIALOG_VICTORY_SHEET1" with its seven pages. A free
  * function. */
-#ifndef S4E_EDITING_VICTORYCONDITIONSHEET_HPP
-#define S4E_EDITING_VICTORYCONDITIONSHEET_HPP
+#pragma once
 
 #include <windows.h>
 
@@ -21,5 +20,3 @@ int32_t CC_CDECL S4R_ShowVictoryConditionSheet(HWND owner, HINSTANCE resources, 
 
 } // namespace editing
 } // namespace editor
-
-#endif

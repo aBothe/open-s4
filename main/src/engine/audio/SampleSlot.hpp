@@ -1,6 +1,5 @@
 /* SampleSlot.hpp - one of the effect voices (the game asks for 28) */
-#ifndef S4R_AUDIO_SAMPLESLOT_HPP
-#define S4R_AUDIO_SAMPLESLOT_HPP
+#pragma once
 
 #include "Mixer.h"
 
@@ -29,5 +28,3 @@ private:
 
 } // namespace audio
 } // namespace engine
-
-#endif

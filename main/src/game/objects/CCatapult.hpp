@@ -2,8 +2,7 @@
    sub-object at +0xB0 is CCatapultMixin, vtable 0x5C9D40). The target index is the dword at +0xCC (the mixin reads it as
    mixin+0x1C). PARTIAL: the virtual slots 2, 3, 5, 27, 31, 33, 34, 35, 36, 47, 56 and 57 are rebuilt here; slot 1 (the debug dump, 0x463940) and the
    rest of the class are not. */
-#ifndef S4R_CCATAPULT_HPP
-#define S4R_CCATAPULT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
@@ -211,5 +210,3 @@ uint8_t CC_THISCALL S4R_CCatapult_ScanRingCells(game::simulation::CCatapult *sel
 
 void CC_THISCALL S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *stream); /* 0x463940 (thiscall, ret 4) */
 game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_ConstructForLoad(game::simulation::CCatapult *self, io::stream::TextReader *stream); /* 0x463850 (ret 4) */
-
-#endif

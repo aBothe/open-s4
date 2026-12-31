@@ -3,8 +3,7 @@
    (CEcoTreeNode). FindByKey (0x4FE600) searches them by key pair, and Lookup (0x4FE4E0) and LookupInRange (0x4FE580) walk the
    tree levels by a kind (0x10, 0x20, 0x40). The owner of the list is not identified yet; the type and its layout are
    provisional. Bytes +0x00..+0x03 and the rest of the object are not known. Namespace game::ecosector. */
-#ifndef S4R_CECOPOINTERLIST_HPP
-#define S4R_CECOPOINTERLIST_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -80,5 +79,3 @@ bool CC_THISCALL S4R_CEcoPointerList_RemoveLookupMatch(game::ecosector::CEcoPoin
 uint8_t CC_THISCALL S4R_CEcoPointerList_AddSite_4FE1D0(game::ecosector::CEcoPointerList *self, uint32_t kind, uint32_t x, uint32_t y, game::ecosector::CEcoSiteCandidateList *candidates); /* 0x4FE1D0 (ret 0x10) */
 void CC_THISCALL S4R_CEcoPointerList_ReleaseNodes(game::ecosector::CEcoPointerList *self); /* 0x4FE0F0 */
 uint32_t CC_THISCALL S4R_CEcoPointerList_AggregateAt_4FE430(game::ecosector::CEcoPointerList *self, int32_t index); /* 0x4FE430 (ret 4) */
-
-#endif

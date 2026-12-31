@@ -2,8 +2,7 @@
  * EcoIndexPair.hpp - an 8-byte element of the vectors of EconomyAI.dll (two dwords, copied as one unit by the original).
  * The names of the two dwords are guesses: the listings only copy the 8 bytes.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOINDEXPAIR_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOINDEXPAIR_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -23,5 +22,3 @@ static_assert(sizeof(EcoIndexPair) == 0x08, "EcoIndexPair size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

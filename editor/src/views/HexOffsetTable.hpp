@@ -1,7 +1,6 @@
 /* HexOffsetTable.hpp - the object that 0x4252F0 fills and info::PointPairCursor reads: (x, y) int16 pairs around a cell
  * of the hexagon grid, nearest first. The cursor at +0x7D00 and +0x7D04 belongs to the reader. Names are guesses. */
-#ifndef S4E_VIEWS_HEXOFFSETTABLE_HPP
-#define S4E_VIEWS_HEXOFFSETTABLE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -35,5 +34,3 @@ HexOffsetTable *CC_THISCALL S4R_HexOffsetTable_Fill(HexOffsetTable *self);
 
 } // namespace views
 } // namespace editor
-
-#endif

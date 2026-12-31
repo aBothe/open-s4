@@ -2,8 +2,7 @@
  * PeResourceFile.hpp - PeResourceFile: the resources of a PE file, read from the file's bytes. The file is not loaded as a
  * module; only its resource directory is parsed. No counterpart in the game.
  */
-#ifndef S4R_ENGINE_GFXENGINE_PERESOURCEFILE_HPP
-#define S4R_ENGINE_GFXENGINE_PERESOURCEFILE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -32,5 +31,3 @@ private:
 };
 
 } // namespace engine::gfxengine
-
-#endif

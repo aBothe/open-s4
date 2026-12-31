@@ -1,8 +1,7 @@
 /* LargeDialogProcs.hpp - dialog procedures of mainwindow_large.txt (stdcall, four arguments, ret 0x10, result in eax).
  * Those of 0x407220,
  * 0x407840 and 0x40FAC0 return 1 for WM_CLOSE, WM_INITDIALOG and every WM_COMMAND, else 0. */
-#ifndef S4E_DIALOGS_LARGEDIALOGPROCS_HPP
-#define S4E_DIALOGS_LARGEDIALOGPROCS_HPP
+#pragma once
 
 #include <windows.h>
 
@@ -35,5 +34,3 @@ INT_PTR WINAPI PartySettingsDialogProc(HWND dialog, UINT message, WPARAM wParam,
 INT_PTR WINAPI ToolSettingsDialogProc(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam);
 
 } // namespace editor::dialogs
-
-#endif

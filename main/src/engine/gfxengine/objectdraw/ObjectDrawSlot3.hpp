@@ -3,8 +3,7 @@
  * (listing 18C191F1..18C1D054) are in 17350groups/ObjectDrawSlot3_Groups.cpp. See 17350groups/NOTES.md for the
  * additions made to this copy.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT3_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT3_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -91,5 +90,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

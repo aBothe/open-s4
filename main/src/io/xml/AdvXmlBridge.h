@@ -5,8 +5,7 @@
    Lookups never return null for a missing child: they return the library's empty element, whose text is "" and which has
    no children (the original's "empty token"). AdvXml_Exists tells the two apart. Returned strings live as long as the
    document. */
-#ifndef S4R_ADVXMLBRIDGE_H
-#define S4R_ADVXMLBRIDGE_H
+#pragma once
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,6 +32,4 @@ const char *AdvXml_Attribute(AdvXmlDocument *document, const AdvXmlElement *elem
 
 #ifdef __cplusplus
 }
-#endif
-
 #endif

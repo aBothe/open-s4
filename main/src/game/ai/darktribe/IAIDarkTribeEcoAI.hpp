@@ -1,7 +1,6 @@
 /* game/ai/darktribe/IAIDarkTribeEcoAI.hpp - IAIDarkTribeEcoAI (RTTI name, vtable 0x5F57B0: four pure slots), the base of
    CAIDarkTribe: IAIUnknown and two queries, stdcall with the object. */
-#ifndef S4R_GAME_AI_DARKTRIBE_IAIDARKTRIBEECOAI_HPP
-#define S4R_GAME_AI_DARKTRIBE_IAIDARKTRIBEECOAI_HPP
+#pragma once
 
 #include "game/ai/IAIUnknown.hpp"
 
@@ -14,5 +13,3 @@ public:
     virtual uint32_t CC_STDCALL Slot3() = 0;
 };
 }
-
-#endif

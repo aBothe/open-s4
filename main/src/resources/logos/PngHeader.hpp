@@ -1,6 +1,5 @@
 /* resources/logos/PngHeader.hpp - what PngReader knows of a PNG file after its information chunks */
-#ifndef S4R_PNG_HEADER_HPP
-#define S4R_PNG_HEADER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -28,5 +27,3 @@ struct PngHeader {
 };
 
 }
-
-#endif

@@ -2,8 +2,7 @@
    catapult: the object is a CCatapult, and this class holds no fields of its own that are named yet. Only the getter is
    rebuilt here: ReturnKindWord (0x464780) returns the dword at 0x62C214, a constant of the Viking kind (the name is a guess).
    Namespace game::simulation. */
-#ifndef S4R_CVIKINGCATAPULT_HPP
-#define S4R_CVIKINGCATAPULT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -76,5 +75,3 @@ game::simulation::CVikingCatapult *CC_THISCALL S4R_CVikingCatapult_Construct(gam
                                  uint32_t type, uint32_t heading, uint32_t finished); /* 0x464730 (thiscall, ret 0x1C) */
 
 game::simulation::CVikingCatapult *CC_THISCALL S4R_CVikingCatapult_ConstructForLoad(game::simulation::CVikingCatapult *self, void *stream); /* 0x4647D0 (ret 4; returns this) */
-
-#endif

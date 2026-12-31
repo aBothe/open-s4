@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateMDCampaignsEcoConflict.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMDCAMPAIGNSECOCONFLICT_HPP
-#define S4R_CSTATEMDCAMPAIGNSECOCONFLICT_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -37,5 +36,3 @@ bool CC_THISCALL S4R_CStateMDCampaignsEcoConflict_HandleEvent(::game::states::ad
 void CC_THISCALL S4R_CStateMDCampaignsEcoConflict_dtor(::game::states::addons::CStateMDCampaignsEcoConflict *self);
 void CC_THISCALL S4R_CStateMDCampaignsEcoConflict_Open(::game::states::addons::CStateMDCampaignsEcoConflict *self);
 void CC_CDECL S4R_CStateMDCampaignsEcoConflict_InitButtons();
-
-#endif

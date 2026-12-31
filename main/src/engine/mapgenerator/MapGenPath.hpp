@@ -10,8 +10,7 @@
  *   0x1A807780 Trace (cdecl, ret 0)
  *   0x1A8075F0 CountFreeNeighbours (cdecl, ret 0)
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENPATH_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENPATH_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -61,5 +60,3 @@ private:
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

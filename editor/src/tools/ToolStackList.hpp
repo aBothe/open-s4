@@ -1,8 +1,7 @@
 /* ToolStackList.hpp - a list of ToolEntry8 records for the stacks of the map (guess: the stack list of the map grids, see
  * MapGrids.cpp). Same layout as ToolEntryList8: the vtable at +0 (here 0x445BF4, the derived class's vtable of the original),
  * the count at +4, a capacity at +8, unknownC at +0xC and the entries at +0x10. Nothing after +0x14 is known. */
-#ifndef EDITOR_TOOLS_TOOLSTACKLIST_HPP
-#define EDITOR_TOOLS_TOOLSTACKLIST_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -39,5 +38,3 @@ ToolStackList *CC_THISCALL S4R_ToolStackList_Construct(ToolStackList *self); /* 
 
 } // namespace tools
 } // namespace editor
-
-#endif

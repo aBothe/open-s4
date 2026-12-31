@@ -2,8 +2,7 @@
  * EcoRateRecord.hpp - a list node of three values of EconomyAI.dll (vtable 0x19816214 of the original: deleting destructor,
  * IndexAsFloat, the third value as score). Class and field names are guesses.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECORATERECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECORATERECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -31,5 +30,3 @@ static_assert(offsetof(EcoRateRecord, thirdValue) == 0x14, "EcoRateRecord::third
 static_assert(sizeof(EcoRateRecord) == 0x18, "EcoRateRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

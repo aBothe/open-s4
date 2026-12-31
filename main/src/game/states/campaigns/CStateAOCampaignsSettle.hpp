@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateAOCampaignsSettle.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEAOCAMPAIGNSSETTLE_HPP
-#define S4R_CSTATEAOCAMPAIGNSSETTLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -35,5 +34,3 @@ bool CC_THISCALL S4R_CStateAOCampaignsSettle_HandleEvent(::game::states::addons:
 void CC_THISCALL S4R_CStateAOCampaignsSettle_dtor(::game::states::addons::CStateAOCampaignsSettle *self);
 void CC_THISCALL S4R_CStateAOCampaignsSettle_Open(::game::states::addons::CStateAOCampaignsSettle *self);
 void CC_CDECL S4R_CStateAOCampaignsSettle_InitTexts();
-
-#endif

@@ -3,8 +3,7 @@
    The raw offsets of the original functions that read a field through the object (this + 0x1128 * p + X, e.g. the getters)
    are X - 4 here. Only the fields with evidence are named; the rest is padding, listed in the comments.
    Names are guesses where the comment says so. */
-#ifndef S4R_STATISTICPLAYERRECORD_HPP
-#define S4R_STATISTICPLAYERRECORD_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -172,5 +171,3 @@ static_assert(offsetof(StatisticPlayerRecord, forcedStrength) == 0x1124, "forced
 static_assert(sizeof(StatisticPlayerRecord) == 0x1128, "StatisticPlayerRecord is 0x1128 bytes");
 
 } /* namespace game::statistics */
-
-#endif

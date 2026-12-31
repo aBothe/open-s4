@@ -6,8 +6,7 @@
  * Slot numbers are 1-based as the original's functions take them: slot n is Slots[n - 1]. The cell byte accessors read
  * the byte before a cell (see CellFirstByte). Thunks S4R_* keep the original's convention (ecx = this, ret N).
  */
-#ifndef S4E_MAPSUPPORT_RANDOMMAPSETUP_HPP
-#define S4E_MAPSUPPORT_RANDOMMAPSETUP_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -120,5 +119,3 @@ int32_t CC_THISCALL S4R_RandomMapSetup_CellsAreValid(RandomMapSetup *self);
 
 } // namespace mapsupport
 } // namespace editor
-
-#endif

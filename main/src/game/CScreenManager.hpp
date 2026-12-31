@@ -1,6 +1,5 @@
 /* game/CScreenManager.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSCREENMANAGER_HPP
-#define S4R_CSCREENMANAGER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/IGuiEngine.hpp"
@@ -31,5 +30,3 @@ void CC_CDECL S4R_CScreenManager_Destroy();
 game::CScreenManager *CC_THISCALL S4R_CScreenManager_Construct(game::CScreenManager *self);
 bool CC_THISCALL S4R_CScreenManager_Show(game::CScreenManager *self, int screen, void *guiSet, int dialog, GuiDialogProc proc);
 int CC_THISCALL S4R_CScreenManager_Current(game::CScreenManager *self);
-
-#endif

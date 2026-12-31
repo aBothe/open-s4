@@ -15,8 +15,7 @@
  *                     the free head, +0x3E); records 2..0x21 are the 32 time buckets (the next word of record 2 + slot is the
  *                     head of bucket slot, +0x56 + slot * 24, the chain that Sweep walks).
  */
-#ifndef S4R_CFUTUREEVENTS_HPP
-#define S4R_CFUTUREEVENTS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "FutureEventKind.hpp"
@@ -188,5 +187,3 @@ static_assert(offsetof(CFutureEvents::Record, arg4) == 0x0C, "arg4");
 static_assert(offsetof(CFutureEvents::Record, arg5) == 0x10, "arg5");
 static_assert(offsetof(CFutureEvents::Record, prev) == 0x14, "prev");
 static_assert(offsetof(CFutureEvents::Record, next) == 0x16, "next");
-
-#endif

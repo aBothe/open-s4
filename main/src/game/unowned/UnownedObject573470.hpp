@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject573470.hpp - the object of 0x573470: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT573470_HPP
-#define S4R_UNOWNEDOBJECT573470_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ struct UnownedObject573470 {
 static_assert(offsetof(UnownedObject573470, records) == 0x8, "records");
 
 }
-
-#endif

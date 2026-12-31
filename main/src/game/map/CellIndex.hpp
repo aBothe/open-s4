@@ -1,6 +1,5 @@
 /* game/map/CellIndex.hpp - CellIndex */
-#ifndef S4R_GAME_CELLINDEX_HPP
-#define S4R_GAME_CELLINDEX_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/map/MapPosition.hpp"
@@ -48,5 +47,3 @@ inline CellIndex PositionIndex(MapPosition p)
 }
 
 } /* namespace game::map */
-
-#endif

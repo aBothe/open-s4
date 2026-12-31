@@ -3,8 +3,7 @@
  * (index = y * side + x). Byte +0 is a value that the generator raises by 5, byte +1 is a kind (0x10 and 7 are the kinds
  * that Bump() handles). The DLL global at 0x1A80905C holds the pointer to the cell array.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENCELLMAP_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENCELLMAP_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -30,5 +29,3 @@ static_assert(offsetof(MapGenCellMap::Cell, Kind) == 1, "MapGenCellMap::Cell::Ki
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

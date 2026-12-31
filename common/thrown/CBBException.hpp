@@ -3,8 +3,7 @@
  * its vtable pointer only. A catch clause matches it by its decorated name, ".?AVCBBException@@", so it stays in the global
  * namespace.
  */
-#ifndef S4R_THROWN_CBBEXCEPTION_HPP
-#define S4R_THROWN_CBBEXCEPTION_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -22,5 +21,3 @@ public:
 };
 
 static_assert(sizeof(CBBException) == 4, "CBBException is its vtable pointer");
-
-#endif

@@ -1,6 +1,5 @@
 /* PaletteBlit.hpp - the palette blitter of GuiEngine2 (0x18802150, cdecl, 11 stack arguments). */
-#ifndef S4R_GUI_PALETTEBLIT_HPP
-#define S4R_GUI_PALETTEBLIT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -15,5 +14,3 @@ struct PaletteBlit {
 };
 
 } /* namespace engine::guiengine::blit */
-
-#endif

@@ -3,8 +3,7 @@
  * guess: it has no object and no vtable; the weights (20 for kind 0x60, 5 for kind 0x70, 1 otherwise) and the meaning of the
  * kind codes are not known.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOWEIGHTEDMATCHES_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOWEIGHTEDMATCHES_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -20,5 +19,3 @@ public:
 };
 
 } /* namespace engine::economyai */
-
-#endif

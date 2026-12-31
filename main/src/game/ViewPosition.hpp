@@ -1,6 +1,5 @@
 /* game/ViewPosition.hpp - ViewPosition: the fields of a CStateGame view object that the projection 0x4CA970 reads */
-#ifndef S4R_VIEWPOSITION_HPP
-#define S4R_VIEWPOSITION_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -17,5 +16,3 @@ static_assert(offsetof(ViewPosition, x) == 0x34, "ViewPosition::x");
 static_assert(offsetof(ViewPosition, scale) == 0x3C, "ViewPosition::scale");
 
 } /* namespace game */
-
-#endif

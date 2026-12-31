@@ -1,7 +1,6 @@
 /* game/roles/piles/PileRoleFactory.hpp - the pile role factory of the creation (CPileManager::Create, 0x41B1D0): the role object
    of a kind, 0x41B2D0. The load factory 0x41B4D0 (with the stream) is a different function and stays original (see CPile.cpp). */
-#ifndef S4R_PILEROLEFACTORY_HPP
-#define S4R_PILEROLEFACTORY_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -24,5 +23,3 @@ IPileRole *CreatePileRole(unsigned kind);
 
 /* the hook entry (cdecl, one argument) */
 game::roles::IPileRole *CC_CDECL S4R_PileRoleFactory_Create(unsigned kind);
-
-#endif

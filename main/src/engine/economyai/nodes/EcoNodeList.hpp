@@ -4,8 +4,7 @@
  * Rebuilt: 0x19802C10..0x19802E40. It has no destructor on purpose: the owners call Clear (0x19802C20 is a jump to it)
  * before they free a list, and EcoCandidateEntry frees its list part without clearing it.
  */
-#ifndef S4R_ECONOMYAI_ECONODELIST_HPP
-#define S4R_ECONOMYAI_ECONODELIST_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -46,5 +45,3 @@ static_assert(offsetof(EcoNodeList, cursor) == 0x08, "EcoNodeList::cursor");
 static_assert(sizeof(EcoNodeList) == 0x0C, "EcoNodeList size");
 
 } /* namespace engine::economyai */
-
-#endif

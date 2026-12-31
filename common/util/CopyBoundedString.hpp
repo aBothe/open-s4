@@ -1,6 +1,5 @@
 /* util/CopyBoundedString.hpp - BB_Support.dll's bounded string copy */
-#ifndef S4R_COPYBOUNDEDSTRING_HPP
-#define S4R_COPYBOUNDEDSTRING_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -20,5 +19,3 @@ inline void CopyBoundedString(char *destination, const char *source, uint32_t si
 }
 
 } /* namespace util */
-
-#endif

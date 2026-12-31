@@ -2,8 +2,7 @@
  * MapViewGeometry.hpp - the globals of GfxEngine.dll (image base 0x18C00000) that place the map on the screen, as read
  * by the map and screen coordinate functions. The names follow RebuiltGfxEngine_Camera.cpp, which writes most of them.
  */
-#ifndef S4R_ENGINE_GFXENGINE_MAPVIEWGEOMETRY_HPP
-#define S4R_ENGINE_GFXENGINE_MAPVIEWGEOMETRY_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -41,5 +40,3 @@ struct MapViewGeometry {
 uint32_t CC_CDECL S4R_MapViewGeometry_UpdateCellScreenScale();
 
 } /* namespace engine::gfxengine */
-
-#endif

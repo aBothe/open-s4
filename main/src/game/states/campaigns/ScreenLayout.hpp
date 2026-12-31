@@ -1,6 +1,5 @@
 /* game/states/campaigns/ScreenLayout.hpp - ScreenLayout */
-#ifndef S4R_GAME_STATES_CAMPAIGNS_SCREENLAYOUT_HPP
-#define S4R_GAME_STATES_CAMPAIGNS_SCREENLAYOUT_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/states/campaigns/ButtonText.hpp"
@@ -28,5 +27,3 @@ struct ScreenLayout {
 };
 
 } /* namespace game::states::addons::aocampaign */
-
-#endif

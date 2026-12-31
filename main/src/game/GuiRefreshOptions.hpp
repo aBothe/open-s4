@@ -1,8 +1,7 @@
 /* game/GuiRefreshOptions.hpp - refresh functions of the in-game options panels (GuiEngine2 controls of dialog 0x25, the sound
    panel, and dialog 0x26, the game options panel). Free functions: the dialogs are guesses from the controls and the options they
    show, see GuiRefreshOptions.cpp. The values come from CStateGame::Current()->Options() (SGameOptions at +0xE4). */
-#ifndef S4R_GUIREFRESHOPTIONS_HPP
-#define S4R_GUIREFRESHOPTIONS_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include "msvc6.h"
@@ -55,5 +54,3 @@ namespace GuiRefreshOptions {
 inline uint8_t &SoundBusyFlag() { return ::game::InGameDialogState::Instance().soundBusy; }
 
 } /* namespace GuiRefreshOptions */
-
-#endif

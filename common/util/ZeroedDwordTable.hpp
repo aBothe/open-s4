@@ -1,8 +1,7 @@
 /* util/ZeroedDwordTable.hpp - a block of 137 zeroed DWORDs (0x224 bytes) whose pointer is kept in a slot of its owner. The owner
  * is not known: the packed-file decoder (io/PackedDecoder.cpp) is not rebuilt, so the name is a guess.
  */
-#ifndef S4R_UTIL_ZEROEDDWORDTABLE_HPP
-#define S4R_UTIL_ZEROEDDWORDTABLE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -15,5 +14,3 @@ void **AllocZeroedDwordTable(void **slot);
 }
 
 void **CC_THISCALL S4R_AllocZeroedDwordTable(void **slot); /* 0x59FFD0 */
-
-#endif

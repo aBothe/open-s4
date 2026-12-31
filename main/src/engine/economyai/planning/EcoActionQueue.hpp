@@ -5,8 +5,7 @@
  * Rebuilt: 0x19801000, 0x198010A0, 0x19801170, 0x19801220, 0x19801300, 0x19801670, 0x198019A0, 0x19801950, 0x19801AC0 and the tree walks.
  * Not reproduced: the exception frames, which would free the temporaries when a callee throws.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOACTIONQUEUE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOACTIONQUEUE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -111,5 +110,3 @@ double CC_THISCALL S4R_EcoActionQueue_ScoreKeyedNode(EcoActionQueue *self, EcoKe
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

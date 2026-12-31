@@ -1,6 +1,5 @@
 /* resources/logos/OutputFile.hpp - a file the logo compiler writes (the DLL uses fopen "wb" and fwrite) */
-#ifndef S4R_OUTPUT_FILE_HPP
-#define S4R_OUTPUT_FILE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -22,5 +21,3 @@ private:
 };
 
 }
-
-#endif

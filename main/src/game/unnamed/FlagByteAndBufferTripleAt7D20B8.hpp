@@ -3,8 +3,7 @@
    The init at 0x4F5790 sets the byte at 0x7D20D0 and clears the triple; the destructor 0x4F57C0 is registered with atexit by the
    wrapper at 0x4F57B0 (push 0x4F57C0, call the atexit import). The two dwords after the pointer are only cleared here: their meaning
    is not known (the names are their place in the triple). */
-#ifndef S4R_GAME_UNNAMED_FLAGBYTEANDBUFFERTRIPLEAT7D20B8_HPP
-#define S4R_GAME_UNNAMED_FLAGBYTEANDBUFFERTRIPLEAT7D20B8_HPP
+#pragma once
 
 #include "game/SMessageVector.hpp"
 #include "msvc6.h"
@@ -33,5 +32,3 @@ public:
 
 /* hook thunk of FlagByteAndBufferTripleAt7D20B8::ReleaseOnce (0x4F57C0, cdecl, no arguments) */
 void CC_CDECL S4R_FlagByteAndBufferTripleAt7D20B8_ReleaseOnce(void);
-
-#endif

@@ -1,8 +1,7 @@
 /* game/persistence/PersistentClassIds.hpp - the class ids of the persistent classes, one variable each. RegisterClasses
    gives them out in the order of its table; the saved games store them. Before that each is -1, as in the exe's data.
    The names are those of the classes that read them. */
-#ifndef S4R_GAME_PERSISTENCE_PERSISTENTCLASSIDS_HPP
-#define S4R_GAME_PERSISTENCE_PERSISTENTCLASSIDS_HPP
+#pragma once
 
 namespace game::persistence {
 
@@ -88,5 +87,3 @@ struct PersistentClassIds {
 };
 
 }
-
-#endif

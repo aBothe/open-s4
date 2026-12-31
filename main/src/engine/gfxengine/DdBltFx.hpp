@@ -1,8 +1,7 @@
 /*
  * DdBltFx.hpp - the DDBLTFX of the solid fills of GfxEngine.dll (0x64 bytes: dwSize at +0x00, dwFillColor at +0x50).
  */
-#ifndef S4R_ENGINE_GFXENGINE_DDBLTFX_HPP
-#define S4R_ENGINE_GFXENGINE_DDBLTFX_HPP
+#pragma once
 
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -49,5 +48,3 @@ static_assert(sizeof(DdBltFx) == 0x64, "DdBltFx is a DDBLTFX");
 uint32_t CC_THISCALL S4R_DdBltFx_SetFillColor4444(DdBltFx *self, int32_t red, int32_t green, int32_t blue, int32_t alpha);
 
 } /* namespace engine::gfxengine */
-
-#endif

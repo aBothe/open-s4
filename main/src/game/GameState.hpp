@@ -1,6 +1,5 @@
 /* game/GameState.hpp - GameState */
-#ifndef S4R_GAME_GAMESTATE_HPP
-#define S4R_GAME_GAMESTATE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_list.h"
@@ -12,5 +11,3 @@ typedef game::states::CGameState *(CC_CDECL *GameStateFactory)(int param);
 struct GameState { GameStateFactory factory; int param; };
 typedef msvc6::ListNode<GameState> StateNode; /* next, prev, value at +8 (0x10 bytes) */
 static_assert(sizeof(StateNode) == 0x10, "StateNode");
-
-#endif

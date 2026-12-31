@@ -1,8 +1,7 @@
 /* game/states/InGameDialogProcs.hpp - the message procedures of the in-game dialogs 3..7 (the dialogs that InGameDialog0MessageProc
  * opens with the controls 0x25E..0x262). Each is cdecl: msg, wParam, lParam; returns false only without the event engine. The
  * bodies are in the files named after each procedure in game/states. */
-#ifndef S4R_GAME_STATES_INGAMEDIALOGPROCS_HPP
-#define S4R_GAME_STATES_INGAMEDIALOGPROCS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -23,5 +22,3 @@ bool CC_CDECL S4R_InGameDialog05_MessageProc(int msg, int wParam, int lParam);
 
 /* 0x570200 (dialog 6): the controls 0x618..0x61A (game/states/InGameDialog06MessageProc.cpp) */
 bool CC_CDECL S4R_InGameDialog06_MessageProc(int msg, int wParam, int lParam);
-
-#endif

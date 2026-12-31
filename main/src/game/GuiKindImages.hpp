@@ -1,8 +1,7 @@
 /* game/GuiKindImages.hpp - four lookup helpers of the GUI refresh functions: the statistic image of a race and a type (0x5706B0),
    the type text (0x571A90), the material image of a kind (0x572190) and the image of an owner and a kind (0x571720). See
    GuiKindImages.cpp. The class has static members; the cdecl hooks are at the end of this file. */
-#ifndef S4R_GUIKINDIMAGES_HPP
-#define S4R_GUIKINDIMAGES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -30,5 +29,3 @@ int32_t CC_CDECL S4R_GuiKindImages_StatisticImage(int32_t race, int32_t type, in
 const char *CC_CDECL S4R_GuiKindImages_TypeText(int32_t race, int32_t type);                /* 0x571A90 */
 int32_t CC_CDECL S4R_GuiKindImages_MaterialImage(int32_t kind);                              /* 0x572190 */
 int32_t CC_CDECL S4R_GuiKindImages_OwnerKindImage(int32_t owner, int32_t kind);             /* 0x571720 */
-
-#endif

@@ -1,8 +1,7 @@
 /* game/persistence/CPersistence.hpp - the base of the persistent objects (RTTI CPersistence): two virtual
    slots, the class stamp and the save; no destructor slot and no fields. CEcoSector and CBuildingSupplyPriority derive
    from it. */
-#ifndef S4R_CPERSISTENCE_HPP
-#define S4R_CPERSISTENCE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextWriter.hpp"
@@ -29,6 +28,3 @@ public:
 static_assert(sizeof(CPersistence) == 4, "CPersistence is its vptr only");
 
 }
-
-
-#endif

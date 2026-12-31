@@ -1,7 +1,6 @@
 /* MapGeneralInformation.hpp - the 24 bytes at 0x457188: the map file's chunk of type 1. The member names are guesses,
  * except the width. */
-#ifndef S4E_WORLD_MAPGENERALINFORMATION_HPP
-#define S4E_WORLD_MAPGENERALINFORMATION_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -23,5 +22,3 @@ static_assert(offsetof(MapGeneralInformation, width) == 0xC, "MapGeneralInformat
 
 } // namespace world
 } // namespace editor
-
-#endif

@@ -1,6 +1,5 @@
 /* engine/CellKind.hpp - CellKind */
-#ifndef S4R_ENGINE_CELLKIND_HPP
-#define S4R_ENGINE_CELLKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -63,5 +62,3 @@ inline bool IsInGroup(CellKind kind, CellKind first)
 }
 
 } /* namespace engine */
-
-#endif

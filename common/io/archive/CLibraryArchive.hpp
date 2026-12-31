@@ -1,8 +1,7 @@
 /* io/archive/CLibraryArchive.hpp - the library archive object at 0xA32D10 (game.lib, gfx.lib): the libraries, the
  * directories and the files of the packed library files. The class name is a guess (the object has no RTTI of its own);
  * the layout is checked by the static_asserts in CLibraryArchive.cpp. The rest of the object is not named. */
-#ifndef S4R_CLIBRARYARCHIVE_HPP
-#define S4R_CLIBRARYARCHIVE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/archive/SArchiveWriteState.hpp"
@@ -224,7 +223,5 @@ io::archive::SArchiveFile *CC_STDCALL S4R_ArchiveFindFile(const char *name, io::
 
 }
 }
-
-#endif
 
 void CC_THISCALL S4R_CLibraryArchive_AddRoot(io::archive::CLibraryArchive *self, const char *rootPath, uint32_t flags, const char *fileMask, const char *prefix); /* 0x59be30 */

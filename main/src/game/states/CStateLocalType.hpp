@@ -1,6 +1,5 @@
 /* game/states/CStateLocalType.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATELOCALTYPE_HPP
-#define S4R_CSTATELOCALTYPE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -28,5 +27,3 @@ void CC_THISCALL S4R_CStateLocalType_dtor(::game::states::campaigns::CStateLocal
 bool CC_THISCALL S4R_CStateLocalType_Run(::game::states::campaigns::CStateLocalType *self);
 bool CC_THISCALL S4R_CStateLocalType_HandleEvent(::game::states::campaigns::CStateLocalType *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateLocalType_Open(::game::states::campaigns::CStateLocalType *self);
-
-#endif

@@ -1,6 +1,5 @@
 /* game/objects/ObjectKind.hpp - ObjectKind */
-#ifndef S4R_GAME_OBJECTS_OBJECTKIND_HPP
-#define S4R_GAME_OBJECTS_OBJECTKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ enum class ObjectKind : uint8_t {
 static_assert(sizeof(ObjectKind) == 1, "the kind is one byte");
 
 } /* namespace game::simulation */
-
-#endif

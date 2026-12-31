@@ -1,8 +1,7 @@
 /* game/objects/ObjectClass.hpp - ObjectClass: the low nibble of ObjectBase::flags. The warrior searches use it as the target class
    (CWarriorBehavior::Record::refusedClasses and classPriority). A settler gets it from its type (the static list at 0x5C9120, copied
    to the byte table 0x72E0B4), a vehicle from its type data (the list at 0x5CB058). The names are taken from those lists. */
-#ifndef S4R_GAME_OBJECTS_OBJECTCLASS_HPP
-#define S4R_GAME_OBJECTS_OBJECTCLASS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -27,5 +26,3 @@ enum class ObjectClass : uint8_t {
 };
 
 }
-
-#endif

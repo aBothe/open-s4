@@ -1,8 +1,7 @@
 /*
  * TopDraw.hpp - an entry of the items drawn on top of everything (stack array at ebp-0x6498, count ebp-0x60).
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_TOPDRAW_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_TOPDRAW_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -18,5 +17,3 @@ struct TopDraw {
 static_assert(sizeof(TopDraw) == 16, "TopDraw size");
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

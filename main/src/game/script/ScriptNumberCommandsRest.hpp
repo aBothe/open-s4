@@ -1,6 +1,5 @@
 /* game/script/ScriptNumberCommandsRest.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_GAME_SCRIPT_SCRIPTNUMBERCOMMANDSREST_HPP
-#define S4R_GAME_SCRIPT_SCRIPTNUMBERCOMMANDSREST_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -25,5 +24,3 @@ void CC_CDECL S4R_LuaSendEvent26E(void);             /* 0x486C10: SendAMessage o
 void CC_CDECL S4R_LuaSendLogicEvent198(void);        /* 0x487110: SendAMessage of a CEvn_Logic (type 0x198, lParam = arg1 in 1..0x52, player = byte 0x7D2080) */
 
 } /* namespace game::script */
-
-#endif

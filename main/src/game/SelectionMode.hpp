@@ -2,8 +2,7 @@
  * CLogic::UpdateCursor (0x4B2A20) picks the cursor from it. The names come from the handler that writes each value and the
  * handler the input state machine (BuildEventList) then runs for the left click (event 0x1DD). The values are not the state
  * numbers of that machine: its state 8 (magic spell) writes no mode. 2 and 8 are never written. */
-#ifndef S4R_GAME_SELECTIONMODE_HPP
-#define S4R_GAME_SELECTIONMODE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -24,5 +23,3 @@ enum class SelectionMode : int32_t {
 };
 
 } // namespace game
-
-#endif

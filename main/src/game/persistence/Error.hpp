@@ -1,8 +1,7 @@
 /* game/persistence/Error.hpp - CPersistence::Error, the base of the persistence errors (RTTI .?AVError@CPersistence@@): one
  * virtual slot, pure in the original, and no destructor. It is not declared pure here, because the original's copy
  * constructor (0x4089A0) builds a plain Error: the slot ends the program as a pure call does. */
-#ifndef S4R_GAME_PERSISTENCE_ERROR_HPP
-#define S4R_GAME_PERSISTENCE_ERROR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_crt.h"
@@ -22,5 +21,3 @@ public:
 static_assert(sizeof(Error) == 4, "CPersistence::Error is its vptr only");
 
 }
-
-#endif

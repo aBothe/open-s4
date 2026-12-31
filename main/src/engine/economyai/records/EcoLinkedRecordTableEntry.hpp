@@ -2,8 +2,7 @@
  * EcoLinkedRecordTableEntry.hpp - one 8-byte entry of the table that EcoLinkedRecordSource points to at +0x40 (the table is
  * read by EcoLinkedRecord::ConstructFromSource, 0x19814050). The name is a guess from that use.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOLINKEDRECORDTABLEENTRY_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOLINKEDRECORDTABLEENTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -21,5 +20,3 @@ static_assert(offsetof(EcoLinkedRecordTableEntry, flag) == 0x04, "EcoLinkedRecor
 static_assert(sizeof(EcoLinkedRecordTableEntry) == 0x08, "EcoLinkedRecordTableEntry size");
 
 } /* namespace engine::economyai */
-
-#endif

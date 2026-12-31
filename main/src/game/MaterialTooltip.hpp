@@ -2,8 +2,7 @@
    tooltip text ids that the statistic dialogs show for it. The original has eight identical copies of the table of 43
    records of 20 bytes (0x5F9994, 0x5FAA00, 0x5FAE30, 0x5FB9EC, 0x5FC00C, 0x5FC748, 0x5FE9A8, 0x601698), one per source
    file; this is the one copy. Namespace game. */
-#ifndef S4R_GAME_MATERIALTOOLTIP_HPP
-#define S4R_GAME_MATERIALTOOLTIP_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -72,5 +71,3 @@ inline const MaterialTooltip &MaterialTooltip::Of(int32_t kind)
 }
 
 }
-
-#endif

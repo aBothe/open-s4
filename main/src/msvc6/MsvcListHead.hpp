@@ -6,8 +6,7 @@
  *   +0x04: the sentinel (head) node, a self-linked node of 0xC bytes made by Init
  *   +0x08: the size (a dword; Init sets it to 0, the erase decrements it)
  */
-#ifndef S4R_MSVC6_MSVCLISTHEAD_HPP
-#define S4R_MSVC6_MSVCLISTHEAD_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6/MsvcListNode.hpp"
@@ -45,5 +44,3 @@ void CC_THISCALL S4R_MsvcListHead_Erase(MsvcListHead *self, MsvcListNode **out, 
 int32_t CC_THISCALL S4R_MsvcListHead_Clear(MsvcListHead *self);
 
 } /* namespace msvc6 */
-
-#endif

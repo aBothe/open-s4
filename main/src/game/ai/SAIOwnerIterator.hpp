@@ -3,8 +3,7 @@
    the base owner + 0x5C and the bucket index, ret 8) is rebuilt (SAIOwnerIterator.cpp). Next (0x514FE0: walks next while the
    node's +0xC is not above 0, stores the node as cur and its +0x24 as next, returns 1; at the end cur and next are 0 and it
    returns 0, ret 0) is msvc6::MsvcNodeCursor::SeekNonEmpty. Namespace game::ai. */
-#ifndef S4R_SAIOWNERITERATOR_HPP
-#define S4R_SAIOWNERITERATOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
@@ -33,5 +32,3 @@ static_assert(sizeof(game::ai::SAIOwnerIterator) == 0x08, "SAIOwnerIterator layo
 
 /* hook entry point (thiscall, two stack arguments, ret 8; 0x514FC0; SAIOwnerIterator.cpp) */
 void CC_THISCALL S4R_SAIOwnerIterator_Begin(game::ai::SAIOwnerIterator *self, void *base, uint32_t index);
-
-#endif

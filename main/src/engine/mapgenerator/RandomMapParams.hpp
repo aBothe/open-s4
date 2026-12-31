@@ -5,8 +5,7 @@
  * flag bits 1 and 2 are read by CreatePreview), +0x20 PointCount (byte), +0x24 Flags (byte), and the entry table from
  * +0x2C: 16-byte entries (Key dword, Kind byte; the generator uses Kind & 1). Names are guesses from the listings.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_RANDOMMAPPARAMS_HPP
-#define S4R_ENGINE_MAPGENERATOR_RANDOMMAPPARAMS_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -50,5 +49,3 @@ static_assert(sizeof(RandomMapParams) == 0x2E * 4, "RandomMapParams size");
 
 } // namespace mapgenerator
 } // namespace engine
-
-#endif

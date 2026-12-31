@@ -7,8 +7,7 @@
    chunk with the tag 0x221AE300, the head, the count, the items, and the end tag 0x221AE301. Load empties the vector, reads
    the items and grows the storage when it is full. The class has no base and no virtual destructor (the original's
    destructor is not in the vtable). The field names are guesses from the code. Namespace game::ai. */
-#ifndef S4R_CAIEVENTQUEUE_HPP
-#define S4R_CAIEVENTQUEUE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -111,5 +110,3 @@ void CC_STDCALL S4R_CAIEventQueue_FillItems(game::ai::CAIEventQueue::Item *dest,
 int32_t CC_THISCALL S4R_CAIEventQueue_Items_Size(const game::ai::CAIEventQueue::Items *self);                                                   /* 0x50A170 (thiscall, ret 0; eax) */
 game::ai::CAIEventQueue::Item *CC_THISCALL S4R_CAIEventQueue_Items_EraseRange(game::ai::CAIEventQueue::Items *self, game::ai::CAIEventQueue::Item *first, const game::ai::CAIEventQueue::Item *last); /* 0x50DAA0 (thiscall, ret 8; returns first) */
 void CC_STDCALL S4R_CAIEventQueue_DestroyItems(game::ai::CAIEventQueue::Item *begin, game::ai::CAIEventQueue::Item *end);                       /* 0x50A190 (ret 8) */
-
-#endif

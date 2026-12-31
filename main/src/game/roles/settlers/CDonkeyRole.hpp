@@ -6,8 +6,7 @@
    Fields: the derived fields start at 0x30 (ISettlerRole is 0x30 bytes): donkeyId (+0x30, the object or settler id set by
    Assign), and +0x40 (the dword tested by IsIdle). The other derived fields (+0x34..+0x78: the two table entries at +0x54,
    the manager pointer at +0x58) have neutral names, their meaning is not known. */
-#ifndef S4R_CDONKEYROLE_HPP
-#define S4R_CDONKEYROLE_HPP
+#pragma once
 
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -381,5 +380,3 @@ int CC_THISCALL S4R_CDonkeyRole_TakeCarried(game::roles::settlers::CDonkeyRole *
 int32_t CC_THISCALL S4R_CDonkeyRole_AddCarried(game::roles::settlers::CDonkeyRole *self, int32_t kind, int32_t amount); /* 0x448AE0, ret 8 */
 bool CC_THISCALL S4R_CDonkeyRole_HasCarried(game::roles::settlers::CDonkeyRole *self, int32_t kind); /* 0x448D20, ret 4 */
 uint32_t CC_THISCALL S4R_CDonkeyRole_TargetPlayer(game::roles::settlers::CDonkeyRole *self); /* 0x449160, ret 0 */
-
-#endif

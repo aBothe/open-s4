@@ -1,6 +1,5 @@
 /* MapCellInfo.hpp - one cell of the second grid at 0x48DB1C (four bytes per cell). The member names are guesses. */
-#ifndef S4E_WORLD_MAPCELLINFO_HPP
-#define S4E_WORLD_MAPCELLINFO_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -18,5 +17,3 @@ static_assert(sizeof(MapCellInfo) == 4, "MapCellInfo is four bytes");
 
 } // namespace world
 } // namespace editor
-
-#endif

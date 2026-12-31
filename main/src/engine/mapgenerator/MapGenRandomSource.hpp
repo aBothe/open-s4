@@ -2,8 +2,7 @@
  * MapGenRandomSource.hpp - the random table of MapGenerator.dll: 8000 pairs of 16-bit values read in order, with a
  * position and a phase flag behind them (+0x7D00 position, +0x7D04 phase). The object is larger than this table alone.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENRANDOMSOURCE_HPP
-#define S4R_ENGINE_MAPGENERATOR_MAPGENRANDOMSOURCE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -73,5 +72,3 @@ static_assert(sizeof(MapGenRandomSource::Entry) == 4, "MapGenRandomSource::Entry
 
 } /* namespace mapgenerator */
 } /* namespace engine */
-
-#endif

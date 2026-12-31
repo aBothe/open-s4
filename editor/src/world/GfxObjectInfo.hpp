@@ -1,8 +1,7 @@
 /* GfxObjectInfo.hpp - the 0x2D0 bytes at 0x4852B0 that the object layer callback 0x41B470 fills and returns to the graphics
  * engine (its SGfxObjectInfo). Only the members that the callback writes itself are named (guesses); the rest is written by
  * the functions it calls. */
-#ifndef S4E_WORLD_GFXOBJECTINFO_HPP
-#define S4E_WORLD_GFXOBJECTINFO_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -24,5 +23,3 @@ static_assert(offsetof(GfxObjectInfo, layerFlags) == 0x2C8, "GfxObjectInfo::laye
 
 } // namespace world
 } // namespace editor
-
-#endif

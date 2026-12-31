@@ -4,8 +4,7 @@
  * 0x19816128 (slot 0 0x198051B0, slot 1 0x19802CB0, slots 2..5 pure). The scan of the storage
  * (EcoSectorStorage::ScanRecordsFromCursor) calls the four virtual methods.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSECTORRECORD_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSECTORRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -58,5 +57,3 @@ static_assert(offsetof(EcoSectorRecord, owner) == 0x28, "EcoSectorRecord::owner"
 static_assert(sizeof(EcoSectorRecord) == 0x2C, "EcoSectorRecord size");
 
 } /* namespace engine::economyai */
-
-#endif

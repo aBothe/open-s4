@@ -1,8 +1,7 @@
 /* game/ai/TallyCounts.hpp - eight signed counts with two flag dwords and a counter (the owner class is not identified; no
    caller or vtable of the three functions was found, so the names are guesses from their use).
    0x50DEB0 (Score), 0x50DEF0 (Add) and 0x50DF40 (Covers). The layout is what these functions read; +0x20..+0x3F is not read. */
-#ifndef S4R_GAME_AI_TALLYCOUNTS_HPP
-#define S4R_GAME_AI_TALLYCOUNTS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/TallyContribution.hpp"
@@ -42,5 +41,3 @@ static_assert(offsetof(TallyCounts, count) == 0x48, "TallyCounts::count");
 int32_t CC_THISCALL S4R_TallyCounts_Score(game::ai::TallyCounts *self);
 game::ai::TallyCounts *CC_THISCALL S4R_TallyCounts_Add(game::ai::TallyCounts *self, game::ai::TallyContribution *contribution);
 uint8_t CC_THISCALL S4R_TallyCounts_Covers(game::ai::TallyCounts *self, game::ai::TallyCounts *required);
-
-#endif

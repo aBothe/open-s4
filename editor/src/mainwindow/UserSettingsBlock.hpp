@@ -1,8 +1,7 @@
 /* UserSettingsBlock.hpp - the block of 0x4C0 bytes that S4Editor.exe keeps at 0x46C880 and stores in "S4Editor.uif"
  * behind the dword 0x1DEC0027 (0x406DA0 reads it, 0x40D920 writes it). Fields are named where a ported function shows
  * their use; the others carry their offset. */
-#ifndef S4E_MAINWINDOW_USERSETTINGSBLOCK_HPP
-#define S4E_MAINWINDOW_USERSETTINGSBLOCK_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -79,5 +78,3 @@ static_assert(offsetof(UserSettingsBlock, directory) == 0x3B9, "UserSettingsBloc
 static_assert(sizeof(UserSettingsBlock) == 0x4C0, "UserSettingsBlock size");
 
 } // namespace editor::mainwindow
-
-#endif

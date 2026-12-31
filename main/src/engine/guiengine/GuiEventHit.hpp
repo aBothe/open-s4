@@ -1,8 +1,7 @@
 /* GuiEventHit.hpp - the hit tests and the string edits that the GUI event procedure (0x18804B60) of GuiEngine2.dll uses:
  * 0x18805FF0, 0x188061E0, 0x18806260, 0x18806720 and 0x18806800 (image base 0x18800000). All five are cdecl and take no this.
  * The dialogs are the open slots 0..13 (OpenedDialog); a slot holds the dialog index + 1 of the set (0 = closed). */
-#ifndef S4R_GUI_GUIEVENTHIT_HPP
-#define S4R_GUI_GUIEVENTHIT_HPP
+#pragma once
 
 #include "engine/guiengine/GuiImports.hpp"
 #include <stddef.h>
@@ -47,5 +46,3 @@ struct GuiEventHit {
 };
 
 } /* namespace engine::guiengine */
-
-#endif

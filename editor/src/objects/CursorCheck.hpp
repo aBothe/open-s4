@@ -1,7 +1,6 @@
 /* CursorCheck.hpp - 0x417DF0 with its second part 0x417F00, and 0x4106A0: what the cursor shows over a map cell for the chosen tool
  * command (whether the thing can be put there). The name of the class is a guess. */
-#ifndef EDITOR_OBJECTS_CURSORCHECK_HPP
-#define EDITOR_OBJECTS_CURSORCHECK_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -27,5 +26,3 @@ private:
 
 } // namespace objects
 } // namespace editor
-
-#endif

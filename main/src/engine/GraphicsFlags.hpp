@@ -1,6 +1,5 @@
 /* engine/GraphicsFlags.hpp - GraphicsFlags: the graphics options, from the config files to GfxEngine */
-#ifndef S4R_ENGINE_GRAPHICSFLAGS_HPP
-#define S4R_ENGINE_GRAPHICSFLAGS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -58,5 +57,3 @@ static_assert(WithGraphicsFlag(GraphicsFlags::LandscapeAndObjectHardware, Graphi
 static_assert(WithGraphicsFlag(GraphicsFlags::LandscapeAndObjectHardware, GraphicsFlags::ObjectHardwareBit, false)
                   == GraphicsFlags::LandscapeHardware,
               "the landscape stays without the objects");
-
-#endif /* S4R_ENGINE_GRAPHICSFLAGS_HPP */

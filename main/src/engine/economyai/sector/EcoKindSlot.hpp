@@ -2,8 +2,7 @@
  * EcoKindSlot.hpp - one of the seven 0x204-byte slots of EcoSectorStorage::CollectKindSlotCells (0x1980CF90), which the listing
  * keeps in its frame at 0x54 + k * 0x204. The class name is a guess; +0x1F4 .. +0x200 are used by that function only.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOKINDSLOT_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOKINDSLOT_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -37,5 +36,3 @@ static_assert(offsetof(EcoKindSlot, weightY) == 0x200, "EcoKindSlot::weightY");
 static_assert(sizeof(EcoKindSlot) == 0x204, "EcoKindSlot size");
 
 } /* namespace engine::economyai */
-
-#endif

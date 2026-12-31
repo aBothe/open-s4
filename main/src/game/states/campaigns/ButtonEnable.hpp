@@ -1,6 +1,5 @@
 /* game/states/campaigns/ButtonEnable.hpp - ButtonEnable */
-#ifndef S4R_GAME_STATES_CAMPAIGNS_BUTTONENABLE_HPP
-#define S4R_GAME_STATES_CAMPAIGNS_BUTTONENABLE_HPP
+#pragma once
 
 
 namespace game::states::addons::aocampaign {
@@ -12,5 +11,3 @@ struct ButtonEnable {
 };
 
 } /* namespace game::states::addons::aocampaign */
-
-#endif

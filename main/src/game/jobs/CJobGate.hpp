@@ -8,8 +8,7 @@
      ObjectBase::UnregisterUnlessHeld 0x4729F0 (ObjectBase.cpp)
      ObjectBase::UnregisterFromLogicUpdate   0x470CA0 (ObjectBase.cpp, hooked earlier)
      GoalTable::SendOwnGoal           0x454010 (hooked earlier) */
-#ifndef S4R_JOBGATE_HPP
-#define S4R_JOBGATE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/jobs/CJobRecordList.hpp"
@@ -50,5 +49,3 @@ static_assert(offsetof(CJobGate, limit) == 0xC8, "limit");
 /* the hook entries (thiscall) */
 bool CC_THISCALL S4R_CJobGate_Assign(game::jobs::CJobGate *self, unsigned index);
 bool CC_THISCALL S4R_CJobGate_CanAdd(game::jobs::CJobGate *self, unsigned kind, unsigned word);
-
-#endif

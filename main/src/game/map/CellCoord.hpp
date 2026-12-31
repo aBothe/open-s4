@@ -1,8 +1,7 @@
 /* game/map/CellCoord.hpp - a cell position kept as two separate dwords (x, then y), the form the dark tribe's attack agent stores
    (+0x34, +0x38), saves and hands to the original finder functions as two dword pointers. MapPosition is the same position packed
    into one dword (y << 16 | x). */
-#ifndef S4R_GAME_MAP_CELLCOORD_HPP
-#define S4R_GAME_MAP_CELLCOORD_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/map/MapPosition.hpp"
@@ -30,5 +29,3 @@ struct CellCoord {
 static_assert(sizeof(CellCoord) == 8, "a cell coordinate pair is two dwords");
 
 } /* namespace game::map */
-
-#endif

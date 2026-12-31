@@ -1,8 +1,7 @@
 /* EditorDialogGlobals.hpp - globals and text buffers of S4Editor.exe used by the functions of 0x40F000 - 0x410FFF
  * (dialogs.txt). Names come from their use; a guess is marked. The text buffers are empty in the file: the editor fills
  * them at run time, so they are only addressed here. */
-#ifndef S4E_DIALOGS_EDITORDIALOGGLOBALS_HPP
-#define S4E_DIALOGS_EDITORDIALOGGLOBALS_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -66,5 +65,3 @@ inline const char *EmptyStatusPartTwoText() { return ""; }
 
 } // namespace dialogs
 } // namespace editor
-
-#endif

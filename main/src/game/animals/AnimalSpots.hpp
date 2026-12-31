@@ -1,6 +1,5 @@
 /* game/animals/AnimalSpots.hpp - the map tests of the animal manager (free functions, no class), see s4.h */
-#ifndef S4R_ANIMALSPOTS_HPP
-#define S4R_ANIMALSPOTS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -44,5 +43,3 @@ bool CC_STDCALL S4R_IsAnimalTypeId(int id);
 uint8_t CC_CDECL S4R_MatchesCell(int test, int x, int y);
 bool CC_STDCALL S4R_CellIsFree(int idx);
 int CC_STDCALL S4R_CountCellGroups(int x, int y);
-
-#endif

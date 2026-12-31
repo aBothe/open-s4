@@ -1,6 +1,5 @@
 /* game/GuiRefreshGameClock.hpp - the game clock text: the clear of the flag 0xA161B4 and the call of the clock refresh 0x5420B0. A free function. */
-#ifndef S4R_GUIREFRESHGAMECLOCK_HPP
-#define S4R_GUIREFRESHGAMECLOCK_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -17,5 +16,3 @@ namespace GuiRefreshGameClock {
 inline uint8_t &ClockFlag() { static uint8_t flag; return flag; }
 
 } /* namespace GuiRefreshGameClock */
-
-#endif

@@ -2,8 +2,7 @@
  * GfxLayerAccess.hpp - GfxLayerAccess: the map layer that the game attaches with IGfxEngine::SetGfxLayerAccess (export
  * 0x18C05020, which writes the three globals and sets the redraw flag).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXLAYERACCESS_HPP
-#define S4R_ENGINE_GFXENGINE_GFXLAYERACCESS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -17,5 +16,3 @@ struct GfxLayerAccess {
 };
 
 } // namespace engine::gfxengine
-
-#endif

@@ -1,6 +1,5 @@
 /* game/CPlayTimeReminder.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CPLAYTIMEREMINDER_HPP
-#define S4R_CPLAYTIMEREMINDER_HPP
+#pragma once
 
 
 /* CGameRun.cpp (S4R_CheckPlayTimeReminder, 0x4CAF90): a reminder message every 1800 s of game time */
@@ -10,5 +9,3 @@ struct CPlayTimeReminder {
     static unsigned &LastReminder() { static unsigned value{}; return value; }
 };
 }
-
-#endif

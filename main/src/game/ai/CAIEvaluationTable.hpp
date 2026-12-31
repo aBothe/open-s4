@@ -2,8 +2,7 @@
    of 0x58 bytes, indexed by the player. No RTTI: the class name is a guess from its job. Rebuilt: the reset (0x50AA80, with
    the reset of one entry, 0x50A490), the reset plus first evaluation of every player (0x50AAA0), and the evaluation of one
    player (0x50A4E0) with its three parts (0x50A5C0 goods, 0x50A690 settlers and fighters, 0x50A9B0 military buildings). */
-#ifndef S4R_CAIEVALUATIONTABLE_HPP
-#define S4R_CAIEVALUATIONTABLE_HPP
+#pragma once
 
 #include "game/ai/AIEvaluationState.hpp"
 #include "msvc6.h"
@@ -69,5 +68,3 @@ void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateGoods_50A5C0(game::ai::CAI
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateSettlers_50A690(game::ai::CAIEvaluationTable::Entry *self, uint32_t player);   /* 0x50A690 */
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateMilBuildings_50A9B0(game::ai::CAIEvaluationTable::Entry *self, uint32_t player); /* 0x50A9B0 */
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_TraceTotals_50A550(const game::ai::CAIEvaluationTable::Entry *self);                    /* 0x50A550 (thiscall, ret 0) */
-
-#endif

@@ -1,6 +1,5 @@
 /* game/states/CStateSlideshow.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATESLIDESHOW_HPP
-#define S4R_CSTATESLIDESHOW_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -51,5 +50,3 @@ void CC_THISCALL S4R_CStateSlideshow_dtor(::game::states::menus::CStateSlideshow
 bool CC_CDECL S4R_CStateSlideshow_CountKeyPress(); /* 0x4e1e80 */
 bool CC_CDECL S4R_CStateSlideshow_CreateSlideSurface(int mode); /* 0x4e1db0 */
 bool CC_CDECL S4R_CStateSlideshow_CountKeyBody(); /* 0x4e1e90 */
-
-#endif

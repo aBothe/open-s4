@@ -1,8 +1,7 @@
 /* game/unnamed/UnownedAccessors_Sweep1.hpp - small accessors, constant returns and a forwarding method of game code whose owning
  * class is not known (the names describe the code, not a class). Each original is thiscall; the hook entries are declared at the
  * bottom. */
-#ifndef S4R_GAME_UNNAMED_UNOWNEDACCESSORS_SWEEP1_HPP
-#define S4R_GAME_UNNAMED_UNOWNEDACCESSORS_SWEEP1_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -42,5 +41,3 @@ uint32_t CC_THISCALL S4R_ReturnZero_41B9C0(void *self, uint32_t ignoredArgument)
 bool CC_THISCALL S4R_ReturnTrue_420B40(void *self, uint32_t ignoredFirstArgument, uint32_t ignoredSecondArgument); /* 0x420B40 */
 uint32_t CC_THISCALL S4R_IsFlagAtSecondBaseSet_4075B0(void *self); /* 0x4075B0 */
 uint32_t CC_THISCALL S4R_ForwardThroughVtableSlotFourOfSecondBase_4075A0(void *self); /* 0x4075A0 */
-
-#endif

@@ -1,8 +1,7 @@
 /*
  * Grid.hpp - the landscape grid parameters of GfxEngine.dll: the software triangle routine clips against them.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_GRID_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_GRID_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ public:
 };
 
 } // namespace engine::gfxengine::landscape
-
-#endif

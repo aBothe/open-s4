@@ -9,8 +9,7 @@
  * 0x18C042D0 UnlockSurface0, 0x18C04330 UnlockSurface4, 0x18C04360 FindKey, 0x18C04310 UpdateTextureScale (cdecl).
  * The names of the methods are guesses from what they do; the offsets are the original's.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXCACHEMANAGER_HPP
-#define S4R_ENGINE_GFXENGINE_GFXCACHEMANAGER_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxCacheVertex.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -147,5 +146,3 @@ uint32_t CC_THISCALL S4R_GfxCacheManager_FindKey(GfxCacheManager *self, uint32_t
 uint32_t CC_CDECL S4R_GfxCacheManager_UpdateTextureScale();
 
 } // namespace engine::gfxengine
-
-#endif

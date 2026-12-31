@@ -8,8 +8,7 @@
  * constructors and destructors of the node buffer's elements (0x1980A8C0 and 0x1980A930), whose stores into the frame are
  * overwritten by the zero fill that follows and are not read after the end.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOPLANNERDECISION_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOPLANNERDECISION_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -109,5 +108,3 @@ private:
 };
 
 } /* namespace engine::economyai */
-
-#endif

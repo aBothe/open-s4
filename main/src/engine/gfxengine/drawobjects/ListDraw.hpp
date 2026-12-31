@@ -1,8 +1,7 @@
 /*
  * ListDraw.hpp - an entry of the list drawn after the map (stack array at ebp-0x3498, count ebp-0x14).
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_LISTDRAW_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_LISTDRAW_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -21,5 +20,3 @@ struct ListDraw {
 static_assert(sizeof(ListDraw) == 24, "ListDraw size");
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

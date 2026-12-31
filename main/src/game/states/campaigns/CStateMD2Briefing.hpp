@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateMD2Briefing.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMD2BRIEFING_HPP
-#define S4R_CSTATEMD2BRIEFING_HPP
+#pragma once
 
 #include "util/MapFileNameFormats.hpp"
 #include <stddef.h>
@@ -57,5 +56,3 @@ bool CC_THISCALL S4R_CStateMD2Briefing_HandleEvent(::game::states::addons::CStat
 void CC_THISCALL S4R_CStateMD2Briefing_Open(::game::states::addons::CStateMD2Briefing *self);
 void CC_CDECL S4R_CStateMD2Briefing_InitScroller(); /* 0x543C60 */
 int32_t CC_CDECL S4R_CStateMD2Briefing_TextIdOf(int32_t n); /* 0x542FB0 */
-
-#endif

@@ -1,7 +1,6 @@
 /* GuiRenderControl.hpp - the control draw function of GuiEngine2.dll (0x188040E0, image base 0x18800000).
  * Ported from the listing: cdecl, five stack arguments, plain `ret` (the caller pops them), result in al (bool). */
-#ifndef S4R_GUI_GUIRENDERCONTROL_HPP
-#define S4R_GUI_GUIRENDERCONTROL_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -46,5 +45,3 @@ private:
 };
 
 } /* namespace engine::guiengine */
-
-#endif

@@ -4,8 +4,7 @@
    every agent defines it), 2 a no-op (Virtual2), 3 Load and 4 Save. The links of the scheduler's child list (parent,
    previous, next, sort keys) are fields of the base, so a child of the scheduler is always a CAIAgent (CAIScheduler.hpp
    owns the list). The vptr is the compiler's (offset 0). Namespace game::ai. */
-#ifndef S4R_CAIAGENT_HPP
-#define S4R_CAIAGENT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -67,5 +66,3 @@ void CC_THISCALL S4R_CAIAgent_Virtual2(game::ai::agents::CAIAgent *self, uint32_
 void CC_STDCALL S4R_CAIAgent_Load(game::ai::agents::CAIAgent *self, io::stream::CMemStream *stream);         /* 0x503110 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgent_Save(game::ai::agents::CAIAgent *self, io::stream::CMemStream *stream);         /* 0x503160 (slot 4, ret 8) */
 void CC_THISCALL S4R_CAIAgent_SetOwner(game::ai::agents::CAIAgent *self, void *owner);                       /* 0x504630 (thiscall, ret 4) */
-
-#endif

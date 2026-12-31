@@ -8,8 +8,7 @@
  *   reset clears and the icon code stores a node address in, +0x28 a byte.
  * Each bucket is a sentinel node; its +4 is the first real node. A node is 12 bytes (the util::BlockPool at 0xA34540): key at +0
  * (sorted ascending), next at +4, the value byte at +8 (the first byte of a chunk entry). */
-#ifndef S4R_UTIL_TSPARSEMAPU8_HPP
-#define S4R_UTIL_TSPARSEMAPU8_HPP
+#pragma once
 
 #include "util/BlockPool.hpp"
 #include "msvc6.h"
@@ -110,5 +109,3 @@ int32_t CC_CDECL S4R_TSparseMapU8_ReleaseNodesAtExit();                         
 void *CC_CDECL S4R_TSparseMapU8_SparsePool();                                                              /* 0x403670 (cdecl, no arguments; ret 0; returns the pool at 0xA34540) */
 
 void *CC_THISCALL S4R_TSparseMapU8_Construct(util::TSparseMapU8 *self, uint32_t sentinelKey, uint32_t bucketCount, uint8_t flag); /* 0x403060 (thiscall, three stack arguments; ret 0xC; returns this) */
-
-#endif

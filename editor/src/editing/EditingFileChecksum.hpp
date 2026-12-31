@@ -1,7 +1,6 @@
 /* EditingFileChecksum.hpp - reads a whole file into a buffer and returns the checksum of everything after its first 8
  * bytes (the 8 bytes are a header, guess). No class of the rebuild owns the read, so it is a free function. */
-#ifndef S4E_EDITING_EDITINGFILECHECKSUM_HPP
-#define S4E_EDITING_EDITINGFILECHECKSUM_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -18,5 +17,3 @@ uint32_t CC_CDECL S4R_ReadFileBodyChecksum(void *file, uint32_t *failureFlag);
 
 } // namespace editing
 } // namespace editor
-
-#endif

@@ -1,6 +1,5 @@
 /* game/ecosector/supply/SupplyPriority.hpp - SupplyPriority: one entry of a row of the supply priority table */
-#ifndef S4R_SUPPLYPRIORITY_HPP
-#define S4R_SUPPLYPRIORITY_HPP
+#pragma once
 
 #include "game/GoodKind.hpp"
 
@@ -12,5 +11,3 @@ struct SupplyPriority {
 };
 
 }
-
-#endif

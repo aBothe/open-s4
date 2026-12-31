@@ -1,6 +1,5 @@
 /* resources/logos/ColorQuad.hpp - a colour of the quantizer: four channels in the order of the image's planes */
-#ifndef S4R_COLOR_QUAD_HPP
-#define S4R_COLOR_QUAD_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -11,5 +10,3 @@ struct ColorQuad {
 };
 
 }
-
-#endif

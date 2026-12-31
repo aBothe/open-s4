@@ -1,7 +1,6 @@
 /* BB_Support.dll (Blue Byte support library: tracing, crash handling, exceptions) is not loaded: the calls of the game's code go
  * to engine::BBSupport and the exception classes of thrown/.*/
-#ifndef S4R_BBSUPPORT_IMPORTS_H
-#define S4R_BBSUPPORT_IMPORTS_H
+#pragma once
 
 #include "msvc6.h"
 #include "engine/BBSupport.hpp"
@@ -49,5 +48,3 @@ inline void BBSupportTracePrintF(unsigned, const char *format, ...)
 }
 inline int BBSupportDbgReport(int, const char *, unsigned, const char *) { return 0; }
 inline int BBSupportDbgReportF(int, const char *, unsigned, const char *, ...) { return 0; }
-
-#endif /* S4R_BBSUPPORT_IMPORTS_H */

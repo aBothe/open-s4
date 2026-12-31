@@ -1,8 +1,7 @@
 /* game/roles/piles/PileConstants.hpp - the game addresses and the original functions that the pile roles share
    (CDeliverPileRole, CProductionPileRole, CStoragePileRole, CTradePileRole, CAnyWherePileRole, CBuildingSitePileRole).
    The per-role values (type ids, event types, states) stay in each role's .cpp. */
-#ifndef S4R_ROLES_PILES_PILECONSTANTS_HPP
-#define S4R_ROLES_PILES_PILECONSTANTS_HPP
+#pragma once
 
 #include "game/map/TileRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -31,6 +30,3 @@ inline void *PileTargetOf(unsigned index)
 }
 }
 }
-
-
-#endif

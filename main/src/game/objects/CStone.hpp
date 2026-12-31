@@ -8,8 +8,7 @@
    Also rebuilt and hooked: the debug dump of slot 1 (0x4128C0, Dump), the constructor 0x412760 (Construct) and the load constructor 0x412840 (ConstructForLoad).
    Also rebuilt (not yet tested in game): the placed constructor 0x412690 (ConstructPlaced).
    Not rebuilt (still original): the other slots (0x412A10, 0x412AB0, ...). */
-#ifndef S4R_CSTONE_HPP
-#define S4R_CSTONE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -105,5 +104,3 @@ void CC_THISCALL S4R_CStone_Dump(game::simulation::CStone *self, void *stream); 
 game::simulation::CStone *CC_THISCALL S4R_CStone_Construct(game::simulation::CStone *self, const game::simulation::CDecoObject *source, int id, int x, int y); /* 0x412760 (ret 0x10; returns this) */
 game::simulation::CStone *CC_THISCALL S4R_CStone_ConstructForLoad(game::simulation::CStone *self, void *stream); /* 0x412840 (ret 4; returns this) */
 game::simulation::CStone *CC_THISCALL S4R_CStone_ConstructPlaced(game::simulation::CStone *self, int x, int y, int word0C, int count, int id); /* 0x412690 (ret 0x14; returns this) */
-
-#endif

@@ -1,6 +1,5 @@
 /* HeightSmoothing.hpp - the height helper of the landscape smoothing of src\world (0x41F9A0). Names are guesses from use. */
-#ifndef S4E_WORLD_HEIGHTSMOOTHING_HPP
-#define S4E_WORLD_HEIGHTSMOOTHING_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -21,5 +20,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

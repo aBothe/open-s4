@@ -1,5 +1,4 @@
-#ifndef S4R_SIDEPANELSIZE_HPP
-#define S4R_SIDEPANELSIZE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -24,5 +23,3 @@ struct SidePanelSize {
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

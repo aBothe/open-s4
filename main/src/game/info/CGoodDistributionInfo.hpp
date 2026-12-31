@@ -1,8 +1,7 @@
 /* game/info/CGoodDistributionInfo.hpp - the info record CGoodDistributionInfo (RTTI), a fixed-address object of S4_Main.exe at 0x00794398.
    Vtable 0x005d748c (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9290), constructor 0x004a9260.
    Good distribution info record. Its constructor (0x4A9260, reached from the stub at 0x4A9250) also leaves eax at 0; the rebuilt constructor does not set eax (no reader of eax after the static initializer was found). The function at 0x4AB5E0 stores the caller's dword +8 in +0x3C and registers the record (0x4A18C0 with this record and the caller's byte +0x69). */
-#ifndef S4R_CGOODDISTRIBUTIONINFO_HPP
-#define S4R_CGOODDISTRIBUTIONINFO_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -49,6 +48,3 @@ static_assert(offsetof(CGoodDistributionInfo, good) == 0x3c, "CGoodDistributionI
 static_assert(offsetof(CGoodDistributionInfo, value40) == 0x40, "CGoodDistributionInfo::value40");
 
 } /* namespace game::info */
-
-
-#endif

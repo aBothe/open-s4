@@ -1,8 +1,7 @@
 /*
  * DrawObjects.hpp - GfxEngine.dll 0x18C11BB0, which draws the map's objects after the landscape.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_DRAWOBJECTS_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_DRAWOBJECTS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -16,5 +15,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

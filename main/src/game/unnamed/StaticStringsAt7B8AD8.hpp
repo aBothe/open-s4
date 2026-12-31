@@ -3,8 +3,7 @@
    writes these two strings into it, and the owner is not resolved. The destructor 0x4E2670 releases both strings; their
    reference count is the byte before the buffer and the block is freed with operator delete, so both are narrow std::string. The constructor is called through the static wrapper at 0x4E2630 (loads ECX).
    The destructor 0x4E2670 is called from 0x4E2669 (the static wrapper of the object's exit code). */
-#ifndef S4R_GAME_UNNAMED_STATICSTRINGSAT7B8AD8_HPP
-#define S4R_GAME_UNNAMED_STATICSTRINGSAT7B8AD8_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -32,5 +31,3 @@ static_assert(offsetof(StaticStringsAt7B8AD8, stringAt44) == 0x44, "stringAt44")
 void CC_THISCALL S4R_StaticStringsAt7B8AD8_Construct(game::unnamed::StaticStringsAt7B8AD8 *self);
 /* hook thunk of StaticStringsAt7B8AD8::Destruct (0x4E2670) */
 void CC_THISCALL S4R_StaticStringsAt7B8AD8_Destruct(game::unnamed::StaticStringsAt7B8AD8 *self);
-
-#endif

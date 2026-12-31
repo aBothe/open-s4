@@ -4,8 +4,7 @@
    helper 0x410CE0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Also rebuilt and hooked: the tick of slot 5 (0x410F40, Tick) and the sequence roll of slot 8 (0x4111B0, RollSequence).
    Also rebuilt and hooked: the debug dump of slot 1 (0x410DC0, Dump). Not rebuilt (still original): the remaining slots. */
-#ifndef S4R_CHIVE_HPP
-#define S4R_CHIVE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
@@ -95,5 +94,3 @@ game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructPlaced(game::simulation:
 game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructForLoad(game::simulation::CHive *self, void *stream); /* 0x410CF0 (ret 4; returns this) */
 void CC_THISCALL S4R_CHive_Dump(game::simulation::CHive *self, void *stream); /* 0x410DC0 */
 game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructCopy(game::simulation::CHive *self, const game::simulation::CHive *source, uint32_t baseArgument2, uint32_t baseArgument3, uint32_t baseArgument4); /* 0x410C80 (ret 0x10; returns this) */
-
-#endif

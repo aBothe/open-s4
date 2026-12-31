@@ -1,8 +1,7 @@
 /* util/CStringEngineEx.hpp - the string table of the game (RTTI CStringEngineEx, vtable 0x5F4DA0; its base is CStringEngine,
    vtable 0x5F4DAC). Layout: +0 the vptr, +4 the table of string pointers (0xEFC entries, indexed by the id). The empty string at
    0x7D20B4 is returned for a missing id. CTextManager is the object of this class in the game. */
-#ifndef S4R_CSTRINGENGINEEX_HPP
-#define S4R_CSTRINGENGINEEX_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "util/CStringEngine.hpp"
@@ -32,5 +31,3 @@ static_assert(offsetof(CStringEngineEx, table) == 4, "CStringEngineEx::table mus
 
 /* the hook entry (thiscall) */
 const char *CC_THISCALL S4R_CStringEngineEx_Lookup(util::CStringEngineEx *self, int32_t index); /* 0x4F5620 */
-
-#endif

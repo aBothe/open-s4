@@ -1,8 +1,7 @@
 /*
  * ObjectDrawQueueEntry.hpp - ObjectDrawQueueEntry: an entry that the third object draw appends to its caller's queue.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWQUEUEENTRY_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWQUEUEENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -20,5 +19,3 @@ struct ObjectDrawQueueEntry {
 static_assert(sizeof(ObjectDrawQueueEntry) == 0x18, "ObjectDrawQueueEntry size");
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

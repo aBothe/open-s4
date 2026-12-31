@@ -1,8 +1,7 @@
 /* game/StateList.hpp - the list of game states of CGameStateHandler (std::list<GameState>, the global g_stateList at
  * 0x7B93C8). The class name is a guess (the object has no RTTI of its own): it is the VC6 list, an allocator byte, the
  * end sentinel (the head node, g_stateListHead) and the size (g_stateCount). The nodes are StateNode (CGameStateHandler.hpp). */
-#ifndef S4R_STATELIST_HPP
-#define S4R_STATELIST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_list.h"
@@ -50,5 +49,3 @@ void CC_CDECL S4R_StateList_Initialize();
 /* the node factory of the list (stdcall, ret 8; ECX is not read): next and prev, a null one stands for the node itself */
 StateNode *CC_STDCALL S4R_StateNode_New(StateNode *next, StateNode *prev);                                      /* 0x4c0200 */
 }
-
-#endif

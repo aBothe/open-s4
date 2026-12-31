@@ -1,6 +1,5 @@
 /* game/objects/DecoKind.hpp - DecoKind: ObjectBase::type of a deco object. Numbers and names of the script engine {id, name} table. */
-#ifndef S4R_GAME_OBJECTS_DECOKIND_HPP
-#define S4R_GAME_OBJECTS_DECOKIND_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -301,5 +300,3 @@ enum class DecoKind : uint16_t {
 };
 
 }
-
-#endif

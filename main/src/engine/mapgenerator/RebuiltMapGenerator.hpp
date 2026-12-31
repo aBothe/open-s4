@@ -6,8 +6,7 @@
  * The first two leave the _controlfp result of the restore call in eax (the stdcall return value).
  * These replace the DLL, which the launcher takes out of the game's imports; CRandomMaps calls them.
  */
-#ifndef S4R_ENGINE_MAPGENERATOR_REBUILTMAPGENERATOR_HPP
-#define S4R_ENGINE_MAPGENERATOR_REBUILTMAPGENERATOR_HPP
+#pragma once
 
 #include <float.h>
 #include "msvc6.h"
@@ -81,5 +80,3 @@ private:
 
 } // namespace mapgenerator
 } // namespace engine
-
-#endif

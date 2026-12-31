@@ -1,8 +1,7 @@
 /* game/GoalFinder.hpp - the goal finder of the kind managers. The global pointer at 0x64F0C0 is never written and always
    holds the static object of CDarkTribe (0x0077986C; its static constructor 0x48FB20 constructs it), so
    Current() returns it as a CDarkTribe. The callers use its slots through the CDarkTribe wrappers (CallSlot0 to CallSlot6). */
-#ifndef S4R_GAME_GOALFINDER_HPP
-#define S4R_GAME_GOALFINDER_HPP
+#pragma once
 
 #include "game/CDarkTribe.hpp"
 
@@ -16,5 +15,3 @@ struct GoalFinder {
 };
 
 } /* namespace game */
-
-#endif

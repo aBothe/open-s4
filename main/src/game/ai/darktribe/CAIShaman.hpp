@@ -3,8 +3,7 @@
    original's order: 0 Search (0x514100, thiscall, five stack arguments, ret 0x14), 1 SearchByMask (0x514360, four stack arguments,
    ret 0x10), 2 NearestObject (0x5143C0, three stack arguments, ret 0xC), 3 FindNearby (0x5144C0, three stack arguments, ret 0xC).
    The vptr at +0x00 is the compiler's; SetVtableOnly stores it (the original code's store of 0x5F74DC is redirected to it). */
-#ifndef S4R_CAISHAMAN_HPP
-#define S4R_CAISHAMAN_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -75,5 +74,3 @@ void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key
 /* the callees the searches used to reach through FUN macros, now rebuilt (CAIShaman.cpp) */
 uint32_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind);  /* 0x49A9A0 (ret 4) */
 uint32_t CC_THISCALL S4R_CAIShaman_SubKindScore(void *obj);           /* 0x431AF0 (ret 0) */
-
-#endif

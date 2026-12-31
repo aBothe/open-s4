@@ -3,8 +3,7 @@
    0x51115C), so it is not rebuilt. Its deleting destructor (slot 0, 0x5114F0) and body (0x511510, a jump to the base body) are
    rebuilt. Its tick (slot 1, 0x505250) is rebuilt too. Its own Load (slot 3, 0x505320) and Save (slot 4, 0x505370) are rebuilt:
    they write one dword after the base's part (the tags 0xA59F1003 to 0xA59F1005). Namespace game::ai. */
-#ifndef S4R_CAIAGENTDARKTRIBEMANAKOPTERHALLS_HPP
-#define S4R_CAIAGENTDARKTRIBEMANAKOPTERHALLS_HPP
+#pragma once
 
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "msvc6.h"
@@ -49,5 +48,3 @@ void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(game::ai::darktri
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t budget); /* 0x505250 (slot 1, ret 8) */
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, io::stream::CMemStream *stream);       /* 0x505320 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, io::stream::CMemStream *stream);       /* 0x505370 (slot 4, ret 8) */
-
-#endif

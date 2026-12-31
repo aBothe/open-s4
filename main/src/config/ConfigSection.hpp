@@ -4,8 +4,7 @@
  * makes an empty key map there (head node allocated at +0x14, multi 0 at +0x18, size 0 at +0x1C).
  * The key map is a std::map<std::string, CConfigVar *>-like tree (the elements are configuration variables; GetInt 0x598270 calls
  * virtual slot 0 of the element). The type name is a guess. */
-#ifndef S4R_CONFIG_CONFIGSECTION_HPP
-#define S4R_CONFIG_CONFIGSECTION_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6/StringMap.hpp"
@@ -70,5 +69,3 @@ void CC_THISCALL S4R_ConfigSection_StoreString(config::ConfigSection *self, cons
 void CC_THISCALL S4R_ConfigSection_StoreIntArray(config::ConfigSection *self, const msvc6::MsvcString *key, const int32_t *values, uint32_t count); /* 0x595810 */
 void CC_THISCALL S4R_ConfigSection_SetVariableIfMissing(config::ConfigSection *self, const msvc6::MsvcString *key, config::CConfigVar *variable); /* 0x595C80 */
 void CC_THISCALL S4R_ConfigSection_DestructBody(config::ConfigSection *self); /* 0x595610 */
-
-#endif

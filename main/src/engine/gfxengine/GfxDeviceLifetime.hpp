@@ -2,8 +2,7 @@
  * GfxDeviceLifetime.hpp - GfxDeviceLifetime: the constructor 0x18C0EE50 and the destructor 0x18C0EF70 (rebuilt) of the
  * device object. In the original thiscall members of the device.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXDEVICELIFETIME_HPP
-#define S4R_ENGINE_GFXENGINE_GFXDEVICELIFETIME_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -34,5 +33,3 @@ void CC_THISCALL S4R_GfxDeviceLifetime_Destruct(GfxDevice *device);
 bool CC_CDECL S4R_GfxDeviceLifetime_ReleaseDevice();
 
 } // namespace engine::gfxengine
-
-#endif

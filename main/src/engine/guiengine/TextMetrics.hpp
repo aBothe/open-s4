@@ -1,6 +1,5 @@
 /* TextMetrics.hpp - text measuring of GuiEngine2 (0x18807F80), on a memory DC with the GUI font. */
-#ifndef S4R_GUI_TEXTMETRICS_HPP
-#define S4R_GUI_TEXTMETRICS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -14,5 +13,3 @@ struct TextMetrics {
 };
 
 } /* namespace engine::guiengine */
-
-#endif

@@ -7,8 +7,7 @@
    Rebuilt: slot 1, the save (0x514ED0; it walks eight lists from +0x6C, so the list at +0x68 is not saved; see the .cpp). Rebuilt: slot 0, the load (0x514DE0, which takes its members from the bucket 0x514CD0). Not rebuilt: CreateTaskForce (0x514CD0 is the bucket getter, see AIConstants.hpp); the factory 0x515060 is not analysed yet, which
    factory 0x515060, not analysed yet). The binary's size of the object is 0x8C (the constructor zeroes up to there).
    Namespace game::ai. */
-#ifndef S4R_CAITASKFORCEGROUP_HPP
-#define S4R_CAITASKFORCEGROUP_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -76,5 +75,3 @@ game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceGroup_CreateTaskF
 void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(game::ai::taskforce::CAITaskForceGroup *self, game::ai::taskforce::CAITaskForce *tf);       /* 0x514D80 (ret 4) */
 void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream);                             /* 0x514ED0 (slot 1, ret 8) */
 void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream);                             /* 0x514DE0 (slot 0, ret 8) */
-
-#endif

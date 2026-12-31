@@ -5,8 +5,7 @@
  * Each initialiser calls the TStaticConfigIntArray<7> constructor 0x4B3040 through PresentConfigs::Construct (thiscall, ten stack
  * arguments: the section, the key and eight ints; ret 0x28; returns the object) on a fixed global object, and returns the eax of that
  * call. Plain cdecl functions without argument. */
-#ifndef S4R_CONFIG_SPELLCONFIGS_HPP
-#define S4R_CONFIG_SPELLCONFIGS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "config/TStaticConfigIntArray.hpp"
@@ -160,5 +159,3 @@ config::TStaticConfigIntArray<8> *CC_CDECL S4R_SpellConfigs_InitLimitsMaxDark(vo
 config::TStaticConfigIntArray<8> *CC_CDECL S4R_SpellConfigs_InitLimitsMaxTrojan(void);    /* 0x4B3B80 */
 config::TStaticConfigIntArray<8> *CC_CDECL S4R_SpellConfigs_InitDurationsRoman(void);     /* 0x4B3BE0 */
 config::TStaticConfigIntArray<8> *CC_CDECL S4R_SpellConfigs_InitDurationsViking(void);    /* 0x4B3C40 */
-
-#endif

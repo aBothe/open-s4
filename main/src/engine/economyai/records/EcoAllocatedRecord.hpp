@@ -2,8 +2,7 @@
  * EcoAllocatedRecord.hpp - a list of EconomyAI.dll that keeps its items (EcoScoredNode) ordered by score (table 0x198162D8,
  * only the deleting destructor 0x19813EB0). It owns an EcoNodeList. The class name is a guess.
  */
-#ifndef S4R_ECONOMYAI_ECOALLOCATEDRECORD_HPP
-#define S4R_ECONOMYAI_ECOALLOCATEDRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -53,5 +52,3 @@ static_assert(sizeof(EcoAllocatedRecord) == 0x14, "EcoAllocatedRecord size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

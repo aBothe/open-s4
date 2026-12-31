@@ -3,8 +3,7 @@
  *
  * A graded table holds the colour and its shades by 0.85, 0.7 and 0.45; its four banks are written (1.p44, 1.p45, 1.p46).
  * A halved table holds the colour and its half; only these two banks are written (1.p24, 1.p25, 1.p26). */
-#ifndef S4R_SHADE_TABLE_HPP
-#define S4R_SHADE_TABLE_HPP
+#pragma once
 
 #include "resources/logos/LogoPalette.hpp"
 #include "resources/logos/OutputFile.hpp"
@@ -33,5 +32,3 @@ private:
 };
 
 }
-
-#endif

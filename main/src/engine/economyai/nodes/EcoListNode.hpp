@@ -3,8 +3,7 @@
  * from the list code (0x19802C10..0x19802E80). The DLL's table of this class is 0x198160D0: slot 0 the scalar deleting
  * destructor (0x19802000), slot 1 the index as a float (0x19802CB0).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOLISTNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOLISTNODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -34,5 +33,3 @@ static_assert(sizeof(EcoListNode) == 0x0C, "EcoListNode size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

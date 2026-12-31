@@ -1,6 +1,5 @@
 /* game/script/IScriptFile.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_ISCRIPTFILE_HPP
-#define S4R_ISCRIPTFILE_HPP
+#pragma once
 
 
 namespace game::script {
@@ -15,5 +14,3 @@ public:
 };
 
 }
-
-#endif

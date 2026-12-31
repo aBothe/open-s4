@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject443580.hpp - the object of 0x443580: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT443580_HPP
-#define S4R_UNOWNEDOBJECT443580_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -15,5 +14,3 @@ static_assert(offsetof(UnownedObject443580, begin) == 0x188, "begin");
 static_assert(offsetof(UnownedObject443580, end) == 0x18C, "end");
 
 }
-
-#endif

@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject4206B0.hpp - the object of 0x4206B0: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT4206B0_HPP
-#define S4R_UNOWNEDOBJECT4206B0_HPP
+#pragma once
 
 #include "msvc6_vector.h"
 #include "msvc6.h"
@@ -14,5 +13,3 @@ struct UnownedObject4206B0 {
 static_assert(offsetof(UnownedObject4206B0, vectors) == 0x2C0, "vectors");
 
 }
-
-#endif

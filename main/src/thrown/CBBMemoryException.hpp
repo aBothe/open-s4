@@ -3,8 +3,7 @@
  * original, vtable 0x180051DC, throw info 0x180055D0 with the catchable types CBBMemoryException and CBBException). A catch
  * clause matches it by name, so it stays in the global namespace.
  */
-#ifndef S4R_THROWN_CBBMEMORYEXCEPTION_HPP
-#define S4R_THROWN_CBBMEMORYEXCEPTION_HPP
+#pragma once
 
 #include "thrown/CBBException.hpp"
 
@@ -15,5 +14,3 @@ public:
 };
 
 static_assert(sizeof(CBBMemoryException) == 4, "CBBMemoryException is its vtable pointer");
-
-#endif

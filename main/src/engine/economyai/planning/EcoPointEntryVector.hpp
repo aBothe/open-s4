@@ -2,8 +2,7 @@
  * EcoPointEntryVector.hpp - a VC6 std::vector of EcoPointEntry as the eco manager fills it (game::ecosector::CEcoTripleList
  * seen from EconomyAI.dll). The buffer is freed with the DLL's operator delete.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOPOINTENTRYVECTOR_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOPOINTENTRYVECTOR_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -27,5 +26,3 @@ static_assert(offsetof(EcoPointEntryVector, end) == 0x08, "EcoPointEntryVector::
 static_assert(sizeof(EcoPointEntryVector) == 0x10, "EcoPointEntryVector size");
 
 } /* namespace engine::economyai */
-
-#endif

@@ -2,8 +2,7 @@
  * ObjectProcSlot.hpp - which object draw of GfxHardwareState::ObjectProcs draws what. The names come from screenshots of
  * a map with one slot switched off at a time; the classes ObjectDrawSlot<n> / ObjectDrawHardwareSlot<n> keep the number.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTPROCSLOT_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTPROCSLOT_HPP
+#pragma once
 
 namespace engine::gfxengine {
 
@@ -18,5 +17,3 @@ enum class ObjectProcSlot : int {
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

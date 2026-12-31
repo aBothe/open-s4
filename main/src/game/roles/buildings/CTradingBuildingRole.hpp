@@ -26,8 +26,7 @@
      +0x264 pileIds: the ids of the trade piles, from pileIds to pileEnd
      +0x268 pileEnd: the end of the trade pile ids
      +0x2AC list2AC: the block that slot 7 passes to 0x4B16F0 and slot 11 to 0x4B1720 (its dword +4 gets the owner player) */
-#ifndef S4R_CTRADINGBUILDINGROLE_HPP
-#define S4R_CTRADINGBUILDINGROLE_HPP
+#pragma once
 
 #include "game/info/CPortInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -790,5 +789,3 @@ uint8_t CC_THISCALL S4R_CTradingBuildingRole_HasShipAssigned(game::roles::buildi
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_IsActiveShipType(void *unusedEcx, uint32_t shipType); /* 0x43F7A0 (ret 4) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_ApplyIndexKind(game::roles::buildings::CTradingBuildingRole *self, uint32_t index, uint32_t kind); /* 0x4420A0 (ret 8) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_SumMatchedPileSlot10(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *building); /* 0x441BA0 (ret 4) */
-
-#endif

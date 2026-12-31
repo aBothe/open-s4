@@ -1,8 +1,7 @@
 /* game/map/EcoSector.hpp - EcoSector (no RTTI, the name is a guess): one entry of the table of cell counts of the eco
    sectors at 0x8F3E0C, one dword per eco sector id. It is not the game's CEcoSector object (the objects by id are at
    0x7798A4, see game/ecosector/CEcoSector.hpp); the name is the entry's. Namespace game::map. */
-#ifndef S4R_GAME_MAP_ECOSECTOR_HPP
-#define S4R_GAME_MAP_ECOSECTOR_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ private:
 static_assert(sizeof(EcoSector) == 4, "EcoSector is one dword of the table at 0x8F3E0C");
 
 }
-
-#endif

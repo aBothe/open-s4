@@ -6,8 +6,7 @@
    Virtual slots, in the original's order: slot 0 Reset (0x4A95A0, shared by all records), slot 1 GetSize (the record's size in
    bytes, per class). Slot 2 is not in the original: TypeId, a per-class number that replaces the RTTI cast (__RTDynamicCast)
    of the original. There is no virtual destructor (the original's vtables have two slots only). Namespace game::info. */
-#ifndef S4R_CINFOEXCHANGE_HPP
-#define S4R_CINFOEXCHANGE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -32,5 +31,3 @@ static_assert(sizeof(CInfoExchange) == 4, "CInfoExchange is the vptr only");
 
 /* Hook entry point of game::info::CInfoExchange::Reset (CInfoExchange.cpp). */
 void CC_THISCALL S4R_CInfoExchange_Reset(game::info::CInfoExchange *self);
-
-#endif

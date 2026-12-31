@@ -3,8 +3,7 @@
    (the path search, the walking code, the distance tests), so it is shared, not owned by one class.
    Rule of the original: when the two differences have the same sign the result is the larger of their absolute values; when
    their signs differ it is the sum of the absolute values. */
-#ifndef S4R_HEXDISTANCE_HPP
-#define S4R_HEXDISTANCE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/map/Heading.hpp"
@@ -29,5 +28,3 @@ int HexSector(int dx, int dy);
 int CC_FASTCALL S4R_HexDistance(int dx, int dy);
 int CC_CDECL S4R_HexDirection(int dx, int dy);
 int CC_CDECL S4R_HexSector(int dx, int dy);
-
-#endif

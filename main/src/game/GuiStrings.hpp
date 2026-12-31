@@ -1,7 +1,6 @@
 /* game/GuiStrings.hpp - the constant strings of S4_Main.exe that the GUI and the statistics pass to wsprintf and SetText.
    The names are guesses from the uses (the strings are read from the exe's data, see the addresses). Namespace game. */
-#ifndef S4R_GAME_GUISTRINGS_HPP
-#define S4R_GAME_GUISTRINGS_HPP
+#pragma once
 
 
 namespace game {
@@ -24,5 +23,3 @@ struct GuiStrings {
 };
 
 } /* namespace game */
-
-#endif

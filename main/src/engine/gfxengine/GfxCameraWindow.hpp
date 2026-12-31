@@ -1,8 +1,7 @@
 /*
  * GfxCameraWindow.hpp - the camera window pass of RenderFrame (0x18C0586F..0x18C05A03 in 0x18C055C0).
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXCAMERAWINDOW_HPP
-#define S4R_ENGINE_GFXENGINE_GFXCAMERAWINDOW_HPP
+#pragma once
 
 #include <stdint.h>
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -22,5 +21,3 @@ private:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

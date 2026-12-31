@@ -1,7 +1,6 @@
 /* game/EntityConstants.hpp - the game addresses that the object classes of game/ share (CBuilding, CPile and the
    base helpers of ObjectBase). Each one is named once here; a file keeps only the names it alone uses. */
-#ifndef S4R_GAME_ENTITYCONSTANTS_HPP
-#define S4R_GAME_ENTITYCONSTANTS_HPP
+#pragma once
 
 #include "game/CellOffsetTable.hpp"
 
@@ -12,5 +11,3 @@
 #define CALL_OPERATOR_DELETE(block)   msvc6::OperatorDelete((block))
 /* the signed hex step table (0x66E70C, 6 entries of 4 bytes: dx, dy, then two bytes unused): index (heading + 3) % 6 */
 #define HEX_STEP_TABLE                (::game::CellOffsetTable::Spiral() + 0x20)
-
-#endif

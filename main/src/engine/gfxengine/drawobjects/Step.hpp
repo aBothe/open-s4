@@ -1,8 +1,7 @@
 /*
  * Step.hpp - where the loop of DrawObjects goes on after a piece.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_STEP_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_STEP_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -19,5 +18,3 @@ enum class Step {
 };
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

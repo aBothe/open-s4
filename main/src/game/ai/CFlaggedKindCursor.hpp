@@ -4,8 +4,7 @@
    when none). Then the chain is followed through the word at +0x2A of each object (the same chain as CKindHeadCursor). NextFlagged
    returns the first object with UnderConstruction (0x1000000) or Bit25 (0x2000000) set. Unlike CKindHeadCursor::NextWordHead
    (0x50C0A0) it has no OutOfAction test and no kind counting: it is a single walk. Namespace game::ai. */
-#ifndef S4R_GAME_AI_CFLAGGEDKINDCURSOR_HPP
-#define S4R_GAME_AI_CFLAGGEDKINDCURSOR_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -32,5 +31,3 @@ static_assert(sizeof(game::ai::CFlaggedKindCursor) == 0xC, "three dwords: player
 
 /* the hook entry (thiscall, no arguments; ret 0) */
 game::simulation::ObjectBase *CC_THISCALL S4R_CFlaggedKindCursor_NextFlagged(game::ai::CFlaggedKindCursor *self); /* 0x46C6B0 */
-
-#endif

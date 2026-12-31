@@ -3,8 +3,7 @@
    0x511099), so it is not rebuilt (no entry to hook). Its deleting destructor (slot 0, 0x5113C0) and body (0x5113E0, a jump
    to the base body) are rebuilt. Its tick (slot 1, 0x504F40) is rebuilt too. Load and Save (slots 3 and 4) are the base's.
    Namespace game::ai. */
-#ifndef S4R_CAIAGENTDARKTRIBEDARKGARDENERS_HPP
-#define S4R_CAIAGENTDARKTRIBEDARKGARDENERS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -35,5 +34,3 @@ static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners, owne
 game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *self, uint32_t flags); /* 0x5113C0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *self);                  /* 0x5113E0 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *self, uint32_t time, uint32_t budget); /* 0x504F40 (slot 1, ret 8) */
-
-#endif

@@ -1,8 +1,7 @@
 /* game/ai/taskforce/CAITaskForcePriestsRoman.hpp - CAITaskForcePriestsRoman (vtable 0x5F7934): the roman priest task force (race 0 of CreateByRace). It derives from
    CAITaskForcePriests; its vtable differs from the other priests in slot 2 (the scalar deleting destructor, 0x516C60), slot 12 (Pick,
    the candidate roll) and slot 13 (Search, KindSearch at 0x517120). Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCEPRIESTSROMAN_HPP
-#define S4R_CAITASKFORCEPRIESTSROMAN_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
@@ -26,5 +25,3 @@ static_assert(sizeof(CAITaskForcePriestsRoman) == sizeof(CAITaskForcePriests), "
 
 /* hook entry point (CAITaskForcePriestsRoman.cpp): the scalar deleting destructor of vtable 0x5F7934 (slot 2) */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsRoman_ScalarDtor_516C60(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x516C60 (slot 2, ret 4) */
-
-#endif

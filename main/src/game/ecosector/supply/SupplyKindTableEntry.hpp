@@ -1,7 +1,6 @@
 /* game/ecosector/supply/SupplyKindTableEntry.hpp - SupplyKindTableEntry: the element of CSupplyKindTable,
    a pair<const int, map<int, int>> (name is a guess) */
-#ifndef S4R_GAME_ECOSECTOR_SUPPLYKINDTABLEENTRY_HPP
-#define S4R_GAME_ECOSECTOR_SUPPLYKINDTABLEENTRY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ecosector/supply/CSupplyKindMap.hpp"
@@ -47,5 +46,3 @@ game::ecosector::supply::SupplyKindTableEntry *CC_THISCALL S4R_SupplyKindTableEn
 /* 0x48EB80 hook entry (cdecl) */
 void CC_CDECL S4R_SupplyKindTableEntry_CopyEntry(game::ecosector::supply::SupplyKindTableEntry *dst,
                                                  const game::ecosector::supply::SupplyKindTableEntry *src);
-
-#endif

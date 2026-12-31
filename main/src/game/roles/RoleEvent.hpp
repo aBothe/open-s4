@@ -1,7 +1,6 @@
 /* game/roles/RoleEvent.hpp - the goal event that a settler role gets (the second argument of CHunterRole::HandleEvent,
    0x4502B0). Guess: no RTTI class of its own; only the fields the rebuilt role code reads are named. */
-#ifndef S4R_ROLEEVENT_HPP
-#define S4R_ROLEEVENT_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -25,5 +24,3 @@ static_assert(offsetof(RoleEvent, flags) == 0x14, "flags");
 
 }
 }
-
-#endif

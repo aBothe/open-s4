@@ -1,6 +1,5 @@
 /* game/cheats/CHJBMgr.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CHJBMGR_HPP
-#define S4R_CHJBMGR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "resources/CGfxManager.hpp"
@@ -61,5 +60,3 @@ void CC_THISCALL S4R_CHJBMgr_Activate(game::cheats::CHJBMgr *self, int player);
 bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(game::cheats::CHJBMgr *self);
 game::cheats::CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(game::cheats::CHJBMgr *self);
 game::cheats::CHJBMgr *CC_CDECL S4R_CHJBMgr_StaticInit(); /* 0x44E3C0: the constructor on the object at 0x72C408, entered by a jump */
-
-#endif

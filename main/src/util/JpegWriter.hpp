@@ -1,8 +1,7 @@
 /* util/JpegWriter.hpp - writes a baseline JPEG file, for the screenshot (game/Screenshot.cpp). It stands in for SaveJpeg of
  * Utility.DLL, which used libjpeg: same quality scale and standard tables, but no chroma subsampling, so the files are
  * not byte for byte those of the original. */
-#ifndef S4R_JPEGWRITER_HPP
-#define S4R_JPEGWRITER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -46,5 +45,3 @@ private:
 };
 
 } /* namespace util */
-
-#endif

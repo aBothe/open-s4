@@ -3,8 +3,7 @@
    dword is above 0 (0x50ACF0). Rebuilt: the reset (0x50AC10), the load (0x50AC50) with the load of one entry (0x50AB20),
    the save (0x50ACA0) with the save of one entry (0x50AB50), the recount (0x50ACF0), the clear of one entry (0x50ABD0) and
    the setter (0x50AB80). The clear of the block (0x50AC30) is in CursorEntryTails_Sweep10.cpp. */
-#ifndef S4R_CAIAREATABLE_HPP
-#define S4R_CAIAREATABLE_HPP
+#pragma once
 
 #include "game/ai/AIEvaluationState.hpp"
 #include "msvc6.h"
@@ -61,5 +60,3 @@ void CC_THISCALL S4R_CAIAreaTable_ClearEntry(CAIAreaTable *self, uint32_t index)
 void CC_THISCALL S4R_CAIAreaTable_SetEntry(CAIAreaTable *self, uint32_t index, uint32_t a, uint32_t b, int32_t used); /* 0x50AB80 */
 
 }
-
-#endif

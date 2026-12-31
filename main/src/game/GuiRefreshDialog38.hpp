@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog38.hpp - GUI refresh function of dialog 0x38 (see GuiRefreshDialog38.cpp). A free function: no owner class is
    known; it reads the eight records at 0x7941B0 that the other refreshes of the game write. */
-#ifndef S4R_GUIREFRESHDIALOG38_HPP
-#define S4R_GUIREFRESHDIALOG38_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -11,5 +10,3 @@
    dialog 0x38. Other kinds set nothing. Called through kTypeRefresh (CGuiEventHandler_Panels.cpp). The eax left after the last
    SetText is not reproduced; the callers checked do not read it. */
 void CC_CDECL S4R_RefreshDialog38Texts(void);
-
-#endif

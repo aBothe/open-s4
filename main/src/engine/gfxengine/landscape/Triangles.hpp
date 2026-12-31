@@ -5,8 +5,7 @@
  * and passes the vertex pointer and the vertex count. The count is (end - start) >> 5 at the call site, so it is the
  * number of vertices, not triangles.
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_TRIANGLES_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_TRIANGLES_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ inline uint32_t DrawTriangles(uint32_t renderer, uint32_t vertices, uint32_t cou
 }
 
 } // namespace engine::gfxengine::landscape
-
-#endif

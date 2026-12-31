@@ -1,8 +1,7 @@
 /* ToolEntryList6.hpp - a list of ToolEntry6 records (guess: the cells of a second tool layer). Layout as ToolEntryList8:
  * the vtable 0x445BF8 at +0 (set by the constructor 0x412670), the count at +4, a capacity at +8 and the entries at +0x10.
  * Nothing after +0x14 is known. */
-#ifndef EDITOR_TOOLS_TOOLENTRYLIST6_HPP
-#define EDITOR_TOOLS_TOOLENTRYLIST6_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -97,5 +96,3 @@ int32_t CC_THISCALL S4R_ToolEntryList6_Add(ToolEntryList6 *self, int32_t x, int3
 
 } // namespace tools
 } // namespace editor
-
-#endif

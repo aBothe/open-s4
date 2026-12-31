@@ -1,6 +1,5 @@
 /* game/savegame/CStateLoadType.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATELOADTYPE_HPP
-#define S4R_CSTATELOADTYPE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
@@ -27,5 +26,3 @@ void CC_THISCALL S4R_CStateLoadType_dtor(::game::states::menus::CStateLoadType *
 bool CC_THISCALL S4R_CStateLoadType_Run(::game::states::menus::CStateLoadType *self);
 bool CC_THISCALL S4R_CStateLoadType_HandleEvent(::game::states::menus::CStateLoadType *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateLoadType_Open(::game::states::menus::CStateLoadType *self);
-
-#endif

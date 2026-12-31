@@ -1,6 +1,5 @@
 /* game/script/ScriptDebugSetConfig.hpp - the Lua command "scv" of the debug library dbg (0x62F7C0 table, name at 0x62F870) */
-#ifndef S4R_GAME_SCRIPT_SCRIPTDEBUGSETCONFIG_HPP
-#define S4R_GAME_SCRIPT_SCRIPTDEBUGSETCONFIG_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -12,5 +11,3 @@ namespace game::script {
 void CC_CDECL S4R_LuaDbgSetConfigValue(void);
 
 }
-
-#endif

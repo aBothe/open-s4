@@ -1,7 +1,6 @@
 /* game/GuiRefreshDialog24Buttons.hpp - the refresh of the buttons of dialog 0x24 (the in-game panel), from the fields of the game state. A free
    function: the owner of dialog 0x24 is a guess. */
-#ifndef S4R_GUIREFRESHDIALOG24BUTTONS_HPP
-#define S4R_GUIREFRESHDIALOG24BUTTONS_HPP
+#pragma once
 
 #include "game/InGameDialogState.hpp"
 #include "msvc6.h"
@@ -20,5 +19,3 @@ namespace GuiRefreshDialog24Buttons {
 inline uint8_t &Dialog24BusyFlag() { return ::game::InGameDialogState::Instance().dialog24Busy; }
 
 } /* namespace GuiRefreshDialog24Buttons */
-
-#endif

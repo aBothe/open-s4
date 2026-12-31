@@ -2,8 +2,7 @@
    type) as the site searches of CBuildingLists read it, and as the building info loader 0x420B50 fills it (LoadBuildingInfoXml.cpp).
    Fields that only the loader writes are named after their XML names; the arrays that overlap each other (piles, settlers, patches,
    trigger jobs) are reached through accessors that index the bytes of the record, as the original does. */
-#ifndef S4R_GAME_BUILDINGFOOTPRINT_HPP
-#define S4R_GAME_BUILDINGFOOTPRINT_HPP
+#pragma once
 
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "msvc6.h"
@@ -161,5 +160,3 @@ static_assert(sizeof(BuildingFootprint) == 0x350, "BuildingFootprint is 0x350 by
 
 /* 0x420680 (cdecl, no arguments; ret 0): BuildingFootprint::DestroyTableAtExit */
 void CC_CDECL S4R_BuildingFootprint_DestroyTableAtExit(void);
-
-#endif

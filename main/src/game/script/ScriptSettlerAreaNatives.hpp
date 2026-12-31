@@ -1,8 +1,7 @@
 /* game/script/ScriptSettlerAreaNatives.hpp - Lua C functions of the script code about the settlers in an area
    (ScriptSettlerAreaNatives.cpp): cdecl, plain ret; each reads its Lua arguments itself (holder select and LuaCheckArg before
    each read). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTSETTLERAREANATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTSETTLERAREANATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -20,5 +19,3 @@ void CC_CDECL S4R_LuaSetHealthInArea(void);
 void CC_CDECL S4R_LuaAmountInArea(void);
 
 }
-
-#endif

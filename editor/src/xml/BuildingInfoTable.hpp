@@ -1,7 +1,6 @@
 /* BuildingInfoTable.hpp - the layout of the object that buildingInfo.xml is read into (0x51B98 bytes, the pointer at
  * 0x48DB04). It is the object of info::BuildingInfoCatalog, whose class knows only the reset 0x425820. */
-#ifndef S4E_XML_BUILDING_INFO_TABLE_HPP
-#define S4E_XML_BUILDING_INFO_TABLE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -44,5 +43,3 @@ bool CC_THISCALL S4R_BuildingInfoTable_Load(BuildingInfoTable *self);
 
 } // namespace xml
 } // namespace editor
-
-#endif

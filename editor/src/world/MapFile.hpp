@@ -1,7 +1,6 @@
 /* MapFile.hpp - loading and saving of a map file (0x41BC20, 0x41C6B0): a checksum of four bytes, a version (0x1F or 0x28),
  * then chunks, each behind an encrypted ChunkHeader, ended by the chunk of type 0. Static: no object. */
-#ifndef S4E_WORLD_MAPFILE_HPP
-#define S4E_WORLD_MAPFILE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -22,5 +21,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

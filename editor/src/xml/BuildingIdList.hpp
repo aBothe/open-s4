@@ -1,7 +1,6 @@
 /* BuildingIdList.hpp - the buildings that buildingInfo.xml lists for every race, in the order of the file: the first
  * 0x1A0 bytes of the parser object of the original. */
-#ifndef S4E_XML_BUILDING_ID_LIST_HPP
-#define S4E_XML_BUILDING_ID_LIST_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -25,5 +24,3 @@ struct BuildingIdList {
 
 } // namespace xml
 } // namespace editor
-
-#endif

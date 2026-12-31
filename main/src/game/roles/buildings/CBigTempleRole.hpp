@@ -5,8 +5,7 @@
    0x41E9E0, 0x41E870, 0x41E830, 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41EA20, 0x41E790, 0x41E750), and the helper
    0x41E970 (StartPlacement, called by RunState).
    Not rebuilt: the stream constructor (0x41E690) and the factory (0x425075). */
-#ifndef S4R_CBIGTEMPLEROLE_HPP
-#define S4R_CBIGTEMPLEROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -147,5 +146,3 @@ int CC_THISCALL S4R_CBigTempleRole_ReturnZero14(game::roles::buildings::CBigTemp
 void CC_THISCALL S4R_CBigTempleRole_NoOp17(game::roles::buildings::CBigTempleRole *self, int unused);
 void CC_THISCALL S4R_CBigTempleRole_NoOp23(game::roles::buildings::CBigTempleRole *self, int a, int b);
 uint8_t CC_THISCALL S4R_CBigTempleRole_Slot22(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj, int flag); /* 0x41EA20 */
-
-#endif

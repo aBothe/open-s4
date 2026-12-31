@@ -1,7 +1,6 @@
 /* game/script/ScriptIntArgument.hpp - reading an integer argument of a script C function (shared by the script natives of batch 31:
    ScriptTutorialNatives.cpp, ScriptFlyingNatives.cpp and ScriptTeamNatives.cpp). Helpers only; no types. */
-#ifndef S4R_GAME_SCRIPT_SCRIPTINTARGUMENT_HPP
-#define S4R_GAME_SCRIPT_SCRIPTINTARGUMENT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "lua/LuaCore.hpp"
@@ -33,5 +32,3 @@ inline int32_t ReadIntArgument(SLuaHolder *holder, int index)
 }
 
 }
-
-#endif

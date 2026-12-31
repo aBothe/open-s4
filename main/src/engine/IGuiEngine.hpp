@@ -1,6 +1,5 @@
 /* engine/IGuiEngine.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_IGUIENGINE_HPP
-#define S4R_IGUIENGINE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/Rectangle.hpp"
@@ -73,5 +72,3 @@ public:
 /* hook thunks of IGuiEngine::CreateCurrent (0x4D70A0 with the procedure 0x543DB0, 0x4DF110 with the procedure 0x549870) */
 bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc543DB0(void *guiSet);
 bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc549870(void *guiSet);
-
-#endif

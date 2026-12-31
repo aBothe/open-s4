@@ -1,6 +1,5 @@
 /* Playlist.hpp - one of the game's music lists (SoundPlaylist of SoundEngine.dll) */
-#ifndef S4R_AUDIO_PLAYLIST_HPP
-#define S4R_AUDIO_PLAYLIST_HPP
+#pragma once
 
 #include "PlaylistTitle.hpp"
 
@@ -30,5 +29,3 @@ private:
 
 } // namespace audio
 } // namespace engine
-
-#endif

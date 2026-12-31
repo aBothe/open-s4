@@ -1,8 +1,7 @@
 /* game/GuiRefresh.hpp - GUI refresh functions of the game screens (GuiEngine2 texts, visibility and selection). These are free
    functions: the original code belongs to no class that is known. The owners are guesses from the dialogs and globals they use,
    see GuiRefresh.cpp. All are cdecl without arguments except SetCountText. */
-#ifndef S4R_GUIREFRESH_HPP
-#define S4R_GUIREFRESH_HPP
+#pragma once
 
 #include "game/LobbyScreenState.hpp"
 #include "game/InGameDialogState.hpp"
@@ -117,5 +116,3 @@ namespace GuiRefresh {
 inline uint8_t &Dialog1EButtonsEnabledByte() { return ::game::info::CSettlerProductionInfo::Instance().buttonsEnabled; }
 
 } /* namespace GuiRefresh */
-
-#endif

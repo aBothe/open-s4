@@ -1,8 +1,7 @@
 /* game/map/IFogging.hpp - the fog interface: the abstract base of CFogging (the exe's base table has all of its 20 slots pure).
  * The slots are the exe's slot numbers in the same order (0 to 19): slots 0 and 1 are stdcall (this on the stack, ret 8),
  * the others thiscall. Slots 16 to 19 read the cell index (CellLevelsPrimary, CellLevelsSecondary, GridPrimary, GridSecondary). */
-#ifndef S4R_GAME_MAP_IFOGGING_HPP
-#define S4R_GAME_MAP_IFOGGING_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/map/FogCell.hpp"
@@ -63,5 +62,3 @@ public:
 };
 
 } /* namespace game::map */
-
-#endif

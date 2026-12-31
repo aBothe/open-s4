@@ -6,8 +6,7 @@
    Also rebuilt and hooked: the debug dump of slot 1 (0x4122B0, Dump).
    Also rebuilt (not yet tested in game): the placed constructor 0x412100 (ConstructPlaced).
    Not rebuilt (still original): the remaining slots (0x4125E0, 0x4125F0, ...). */
-#ifndef S4R_CSHADOWHERB_HPP
-#define S4R_CSHADOWHERB_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -89,5 +88,3 @@ void CC_THISCALL S4R_CShadowHerb_LogicUpdate(game::simulation::CShadowHerb *self
 void CC_THISCALL S4R_CShadowHerb_Dump(game::simulation::CShadowHerb *self, void *stream); /* 0x4122B0 */
 game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ConstructForLoad(game::simulation::CShadowHerb *self, void *stream); /* 0x4121F0 (ret 4; returns this) */
 game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ConstructPlaced(game::simulation::CShadowHerb *self, int x, int y, int word0C, int id, int unused); /* 0x412100 (ret 0x14; returns this) */
-
-#endif

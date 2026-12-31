@@ -1,6 +1,5 @@
 /* game/movement/CWalkingCells.hpp - the influence of the walkers on the cells (own helper, no original class) */
-#ifndef S4R_CWALKINGCELLS_HPP
-#define S4R_CWALKINGCELLS_HPP
+#pragma once
 
 #include "game/map/CTilingState.hpp"
 #include "msvc6.h"
@@ -44,5 +43,3 @@ bool CC_CDECL S4R_CWalkingCells_HasOtherGroupNear(int x, int y, int radius, int 
 
 uint32_t CC_CDECL S4R_CWalkingCells_Reset(); /* 0x51BDD0 (cdecl; ret 0; eax = 0) */
 void CC_CDECL S4R_CWalkingCells_ClearResetFlag(); /* 0x51BDF0 (cdecl; plain ret) */
-
-#endif

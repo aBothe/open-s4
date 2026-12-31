@@ -5,8 +5,7 @@
  *
  * The original reuses the argument slot of the stream pointer as the destination of the value, so a value that is not stored
  * keeps the low byte of that pointer. The readers that return a byte (ReadShortLowByte, ReadEscapedByte, ReadBoolByte) keep it. */
-#ifndef S4R_IO_STREAM_STREAMVALUEREADERS_SWEEP12_HPP
-#define S4R_IO_STREAM_STREAMVALUEREADERS_SWEEP12_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
@@ -45,5 +44,3 @@ uint8_t CC_CDECL S4R_ReadBoolByte(io::stream::TextReader *stream);              
 
 }
 }
-
-#endif

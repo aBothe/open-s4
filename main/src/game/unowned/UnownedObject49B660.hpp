@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject49B660.hpp - the object of 0x49B660: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT49B660_HPP
-#define S4R_UNOWNEDOBJECT49B660_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -25,5 +24,3 @@ static_assert(offsetof(UnownedObject49B660, end2) == 0x1CC, "end2");
 static_assert(offsetof(UnownedObject49B660, target2) == 0x1D0, "target2");
 
 }
-
-#endif

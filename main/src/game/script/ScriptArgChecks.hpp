@@ -1,8 +1,7 @@
 /* game/script/ScriptArgChecks.hpp - the argument checks of the Lua script functions (the class name is a guess from their job):
    the player check of Vehicles.GetFerryCargoInArea and the cell check of the same function. Both are cdecl with the name of the
    Lua function first (used only by the caller's error text) and plain ret. */
-#ifndef S4R_SCRIPTARGCHECKS_HPP
-#define S4R_SCRIPTARGCHECKS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -29,5 +28,3 @@ public:
 bool CC_CDECL S4R_ScriptArgChecks_PlayerHasTeam(const char *function, uint32_t player); /* 0x481230 (plain ret) */
 bool CC_CDECL S4R_ScriptArgChecks_CellInMap(const char *function, uint32_t x, uint32_t y); /* 0x481250 (plain ret) */
 bool CC_CDECL S4R_ScriptArgChecks_RadiusPositive(const char *function, int32_t radius); /* 0x481270 (plain ret) */
-
-#endif

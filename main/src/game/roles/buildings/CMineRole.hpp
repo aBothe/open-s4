@@ -12,8 +12,7 @@
    Also rebuilt: slot 19 (0x4351A0; its EH frame is not reproduced; x87 as inline asm).
    Not rebuilt (original code): slot 23 (0x435880).
    Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
-#ifndef S4R_CMINEROLE_HPP
-#define S4R_CMINEROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CResourceUpgradeInfo.hpp"
@@ -259,5 +258,3 @@ void CC_THISCALL S4R_CMineRole_ShiftTable1A8(game::roles::buildings::CMineRole *
 uint8_t CC_THISCALL S4R_CMineRole_MarkRandomCell(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x435B30 (ret 4) */
 
 void CC_THISCALL S4R_CMineRole_RunWork(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object); /* 0x435890 (ret 4) */
-
-#endif

@@ -5,8 +5,7 @@
  * Append of the record table), or hands the picture to the software-style draw 0x18C0AC40 when no cache entry fits.
  * See ObjectDrawHardwareCachedPicture.cpp for the branches.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARECACHEDPICTURE_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARECACHEDPICTURE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -28,5 +27,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

@@ -9,8 +9,7 @@
    Also rebuilt: the debug dump (slot 1, 0x446A10).
    Still the original code: the slot 0 (0x446890), and the constructor and the destructor body 0x4467E0
    (the scalar deleting destructor, slot 2, 0x4468A0, is rebuilt). */
-#ifndef S4R_CDARKGARDENERROLE_HPP
-#define S4R_CDARKGARDENERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -193,5 +192,3 @@ game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_Cons
 
 bool CC_STDCALL S4R_CDarkGardenerRole_ProbeCell(int x, int y, uint8_t flag);
 void CC_THISCALL S4R_CDarkGardenerRole_DestroyBody(game::roles::settlers::CDarkGardenerRole *self);
-
-#endif

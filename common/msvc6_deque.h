@@ -19,8 +19,7 @@
  * The operator new and delete of the game (0x5B0242 and 0x5AFEF6, cdecl, one argument) allocate and free blocks and the
  * map. They are called through their addresses: the game's own allocator, a boundary.
  */
-#ifndef S4R_MSVC6_DEQUE_H
-#define S4R_MSVC6_DEQUE_H
+#pragma once
 
 #include "msvc6.h"
 
@@ -482,5 +481,3 @@ void CC_THISCALL S4R_DequePopFront(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequePopBack(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequeErase(msvc6::DequeRecord<uint16_t> *self, msvc6::DequeIterator<uint16_t> *result,
                                 msvc6::DequeIterator<uint16_t> first, msvc6::DequeIterator<uint16_t> last);
-
-#endif

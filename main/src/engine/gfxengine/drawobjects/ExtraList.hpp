@@ -1,8 +1,7 @@
 /*
  * ExtraList.hpp - the object at 0x18C7676C that gives DrawObjects more items to draw per row. GUESS: the names.
  */
-#ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_EXTRALIST_HPP
-#define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_EXTRALIST_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -20,5 +19,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::drawobjects */
-
-#endif

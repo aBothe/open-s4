@@ -1,6 +1,5 @@
 /* DwordZero.hpp - zeroes a run of dwords inside a table of S4Editor.exe (the `rep stosd` of the reset functions). */
-#ifndef EDITOR_INFO_DWORDZERO_HPP
-#define EDITOR_INFO_DWORDZERO_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ inline void ZeroDwords(void *base, uint32_t byteOffset, uint32_t count) {
 
 } // namespace info
 } // namespace editor
-
-#endif

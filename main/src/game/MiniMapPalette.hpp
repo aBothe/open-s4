@@ -2,8 +2,7 @@
    category of each object kind. Read through the accessor each time.
    Colour slots: a player's colour is the slot of its player index (0 to 11); the slot 12 is the colour of the other objects.
    The ground colour is by the player slot of the territory. */
-#ifndef S4R_GAME_MINIMAPPALETTE_HPP
-#define S4R_GAME_MINIMAPPALETTE_HPP
+#pragma once
 
 #include <stdint.h>
 #include "game/objects/ObjectBase.hpp"
@@ -82,5 +81,3 @@ public:
 };
 
 } /* namespace game */
-
-#endif

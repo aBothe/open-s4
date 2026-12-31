@@ -1,8 +1,7 @@
 /* GuiBlitC.hpp - the four word fill and dither routines of GuiEngine2.dll (image base 0x18800000).
  * All four are cdecl, return void and preserve every register (pushal/popal in the original). The original keeps their arguments and running
  * values in scratch globals; here they are parameters and locals (nothing else reads them). Names marked (guess) are not confirmed. */
-#ifndef S4R_GUI_GUIBLITC_HPP
-#define S4R_GUI_GUIBLITC_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -32,5 +31,3 @@ public:
 };
 
 } /* namespace engine::guiengine::blit */
-
-#endif

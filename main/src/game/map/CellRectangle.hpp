@@ -1,7 +1,6 @@
 /* game/map/CellRectangle.hpp - a rectangle of map cells: columns left..right and rows top..bottom, right and bottom excluded.
  * Not a type of the original. */
-#ifndef S4R_GAME_MAP_CELLRECTANGLE_HPP
-#define S4R_GAME_MAP_CELLRECTANGLE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -36,5 +35,3 @@ private:
 };
 
 } // namespace game::map
-
-#endif

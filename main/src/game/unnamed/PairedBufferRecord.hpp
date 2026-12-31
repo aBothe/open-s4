@@ -1,8 +1,7 @@
 /* game/unnamed/PairedBufferRecord.hpp - a 0x2C-byte record with two raw buffers (no class name is known; the name describes
    the layout). The array of 350 records at 0x72E148 is built by 0x454960 (constructor 0x4549C0, element destructor
    0x4549F0). The two buffers are plain blocks, not strings: the destructor frees them without a reference count. */
-#ifndef S4R_GAME_UNNAMED_PAIREDBUFFERRECORD_HPP
-#define S4R_GAME_UNNAMED_PAIREDBUFFERRECORD_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -47,5 +46,3 @@ void CC_THISCALL S4R_PairedBufferRecord_Destroy(game::unnamed::PairedBufferRecor
 game::unnamed::PairedBufferRecord *CC_THISCALL S4R_PairedBufferRecord_Construct(game::unnamed::PairedBufferRecord *self);
 /* 0x454990 (cdecl, no arguments; ret 0): PairedBufferRecord::DestroyArrayAtExit */
 void CC_CDECL S4R_PairedBufferRecord_DestroyArrayAtExit(void);
-
-#endif

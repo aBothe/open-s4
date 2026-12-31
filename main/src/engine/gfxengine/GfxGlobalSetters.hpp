@@ -4,8 +4,7 @@
  * GUESS: the class name groups the four setters of this batch; their globals have no owner in the sources yet, so each
  * member is named after its address (the same rule as GfxTable40ED8). Scaled* store an int32 of a product of two floats.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXGLOBALSETTERS_HPP
-#define S4R_ENGINE_GFXENGINE_GFXGLOBALSETTERS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -64,5 +63,3 @@ uint32_t CC_CDECL S4R_GfxGlobalSetters_ScaledCA07F4();
 uint32_t CC_STDCALL S4R_GfxGlobalSetters_Store665AC(uint32_t value, uint32_t unused1, uint32_t unused2);
 
 } // namespace engine::gfxengine
-
-#endif

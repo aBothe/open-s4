@@ -7,8 +7,7 @@
  * the final render surface at the end of RenderFrame, after the GUI surfaces. GDI on the final render surface itself
  * (as GfxTemporaryText does) would read the whole frame back from the graphics card in hardware mode.
  */
-#ifndef S4R_ENGINE_GFXENGINE_MISC_PERFORMANCEDISPLAYOVERLAY_HPP
-#define S4R_ENGINE_GFXENGINE_MISC_PERFORMANCEDISPLAYOVERLAY_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "engine/gfxengine/GfxSurface.hpp"
@@ -56,5 +55,3 @@ private:
 };
 
 } /* namespace engine::gfxengine::misc */
-
-#endif

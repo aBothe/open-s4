@@ -4,8 +4,7 @@
    a, b, c and a pointer d (the node or object the tick stores). The layout is from the disassembly of 0x50B960 (Find),
    0x50B990 (Add), 0x50BA20 (SetFlag) and 0x50BA50 (FirstUnflagged); the names are guesses from their use.
    Namespace game::ai. */
-#ifndef S4R_SAISQUADTABLE_HPP
-#define S4R_SAISQUADTABLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/SAISquadTableEntry.hpp"
@@ -39,5 +38,3 @@ int32_t CC_THISCALL S4R_SAISquadTable_Find(game::ai::agents::SAISquadTable *self
 void CC_THISCALL S4R_SAISquadTable_Add(game::ai::agents::SAISquadTable *self, uint32_t id, uint32_t a, uint32_t b, uint32_t c);  /* 0x50B990 (ret 0x10) */
 int32_t CC_THISCALL S4R_SAISquadTable_SetFlag(game::ai::agents::SAISquadTable *self, uint32_t id, uint32_t flag);               /* 0x50BA20 (ret 8) */
 int32_t CC_THISCALL S4R_SAISquadTable_FirstUnflagged(game::ai::agents::SAISquadTable *self, uint32_t start);                     /* 0x50BA50 (ret 4) */
-
-#endif

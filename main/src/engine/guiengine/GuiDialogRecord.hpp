@@ -1,7 +1,6 @@
 /* GuiDialogRecord.hpp - the header of one dialog inside the GuiEngine2 set; its controls follow at +0x10.
  * The set holds a dword offset per dialog at set + 0x10 + i * 4 (relative to the set base). */
-#ifndef S4R_GUI_GUIDIALOGRECORD_HPP
-#define S4R_GUI_GUIDIALOGRECORD_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -32,5 +31,3 @@ static_assert(offsetof(GuiDialogRecord, controlData) == 0x10, "controlData at +0
 static_assert(offsetof(GuiDialogRecord, controlCount) == 0x0C, "controlCount at +0x0C");
 
 } /* namespace engine::guiengine */
-
-#endif

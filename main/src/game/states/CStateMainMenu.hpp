@@ -1,6 +1,5 @@
 /* game/states/CStateMainMenu.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEMAINMENU_HPP
-#define S4R_CSTATEMAINMENU_HPP
+#pragma once
 
 #include "game/LobbyScreenState.hpp"
 #include "msvc6.h"
@@ -58,5 +57,3 @@ bool CC_THISCALL S4R_MainMenuState_Run(::game::states::menus::CStateMainMenu *se
 /* the URLs of the manual and the tips (0x4D56C0, 0x4D5800): the hidden out pointer is the first argument, CDECL */
 msvc6::MsvcString *CC_CDECL S4R_GetManualPath(msvc6::MsvcString *out);
 msvc6::MsvcString *CC_CDECL S4R_GetTipsPath(msvc6::MsvcString *out);
-
-#endif

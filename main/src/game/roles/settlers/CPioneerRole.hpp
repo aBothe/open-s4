@@ -1,8 +1,7 @@
 /* game/roles/settlers/CPioneerRole.hpp - the pioneer settler role (RTTI CPioneerRole, vtable 0x5C7CB0). It is the forester's
    role: the forester's jobs (JOB_FORESTER_CHECKIN, JOB_FORESTER_PLANT) and the forester's building use this role's
    code (settler kind 7, SETTLER_FORESTER). See s4.h. */
-#ifndef S4R_CPIONEERROLE_HPP
-#define S4R_CPIONEERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -184,5 +183,3 @@ void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::C
 void *CC_THISCALL S4R_CPioneerRole_MakeWalker(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512E0, ret 4 */
 void CC_THISCALL S4R_CPioneerRole_Destruct(game::roles::settlers::CPioneerRole *self); /* 0x450E60, ret 0 */
 game::roles::settlers::CPioneerRole *CC_THISCALL S4R_CPioneerRole_ScalarDeleting(game::roles::settlers::CPioneerRole *self, unsigned flags); /* 0x450E40 */
-
-#endif

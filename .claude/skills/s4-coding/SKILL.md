@@ -82,7 +82,7 @@ No exceptions, including small helper structs in a `.cpp` file.
 - Adding a member to an existing class is the default; make a new class only when none fits. An object without RTTI
   (global managers, helper structs) still gets a class in a namespace with its own file pair: name it after its job, mark
   the name as a guess in the header comment with the vtable or constructor it comes from.
-- A new class header is `main\src\<folder>\<ClassName>.hpp`, in the folder of its area: include guard,
+- A new class header is `main\src\<folder>\<ClassName>.hpp`, in the folder of its area: `#pragma once` (never an include guard),
   `#include "msvc6.h"` and the headers it needs, the class and its hook entry points. Do not add it to `s4.h`.
 - A rebuilt function that is not yet a member is named `S4R_*`. A still-original one gets a single named, typed
   declaration with its address in a comment.

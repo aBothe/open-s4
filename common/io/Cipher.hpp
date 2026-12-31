@@ -1,6 +1,5 @@
 /* io/Cipher.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CIPHER_HPP
-#define S4R_CIPHER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -38,5 +37,3 @@ void CC_THISCALL S4R_CBlockCipher_DecryptFileWithKey(io::CBlockCipher *self, con
 void CC_CDECL S4R_MapDecrypt(void *data, int len);
 /* 0x59e910: the same with the archive's key */
 void CC_CDECL S4R_ArchiveDecrypt(void *data, int len);
-
-#endif

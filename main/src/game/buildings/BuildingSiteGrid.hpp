@@ -1,6 +1,5 @@
 /* game/buildings/BuildingSiteGrid.hpp - the levelling work of one construction site (an entry of CBuildingLists::siteGrids) */
-#ifndef S4R_GAME_BUILDINGSITEGRID_HPP
-#define S4R_GAME_BUILDINGSITEGRID_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ struct BuildingSiteGrid {
 static_assert(sizeof(BuildingSiteGrid) == 0x401, "BuildingSiteGrid is 0x401 bytes");
 
 } /* namespace game::buildings */
-
-#endif

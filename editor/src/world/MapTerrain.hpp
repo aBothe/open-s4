@@ -1,7 +1,6 @@
 /* MapTerrain.hpp - functions on the landscape grid (GroundCell). Static: the grid is a global. The names are guesses
  * from what the functions compute. */
-#ifndef S4E_WORLD_MAPTERRAIN_HPP
-#define S4E_WORLD_MAPTERRAIN_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -38,5 +37,3 @@ public:
 
 } // namespace world
 } // namespace editor
-
-#endif

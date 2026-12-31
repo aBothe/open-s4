@@ -1,7 +1,6 @@
 /* game/roles/ReadFloatTokenThunk.hpp - the hook entry of 0x460200 (ReadFloatTokenThunk.cpp). The C++ function is
    game::roles::ReadFloatToken (ISettlerRole.cpp). */
-#ifndef S4R_GAME_ROLES_READFLOATTOKENTHUNK_HPP
-#define S4R_GAME_ROLES_READFLOATTOKENTHUNK_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -11,5 +10,3 @@ namespace io::stream { class TextReader; }
    at *out. The original returns nothing in eax (the value is only stored at out); the callers of 0x460200 were not checked for
    eax (not verified). */
 void CC_CDECL S4R_ReadFloatTokenOut(io::stream::TextReader *stream, float *out);
-
-#endif

@@ -1,6 +1,5 @@
 /* game/CLineList.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CLINELIST_HPP
-#define S4R_CLINELIST_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -76,5 +75,3 @@ bool CC_THISCALL S4R_CLineList_SetTop(game::CLineList *self, int32_t newTop);
 void CC_CDECL S4R_CLineList_AddLineShowLast(const char *text);
 int32_t CC_THISCALL S4R_CLineList_FillControl(game::CLineList *self, int32_t line, int32_t ctrl); /* 0x539100 (thiscall, ret 8) */
 bool CC_THISCALL S4R_CLineList_SetAnchor(game::CLineList *self, int32_t line); /* 0x538EB0 (ret 4) */
-
-#endif

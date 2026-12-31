@@ -1,6 +1,5 @@
 /* game/CGameStateHandler.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CGAMESTATEHANDLER_HPP
-#define S4R_CGAMESTATEHANDLER_HPP
+#pragma once
 
 #include "engine/IGfxEngine.hpp"
 #include "msvc6.h"
@@ -34,5 +33,3 @@ public:
     static int &PossibleResolutions() { static int value{}; return value; } /* 0x7B8E74: resolution modes the GfxEngine accepts (1..3) */
 };
 }
-
-#endif

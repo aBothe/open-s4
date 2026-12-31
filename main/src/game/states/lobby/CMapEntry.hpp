@@ -1,6 +1,5 @@
 /* game/states/lobby/CMapEntry.hpp - CMapEntry */
-#ifndef S4R_GAME_STATES_LOBBY_CMAPENTRY_HPP
-#define S4R_GAME_STATES_LOBBY_CMAPENTRY_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -51,5 +50,3 @@ static_assert(offsetof(CMapEntry, setupCount) == 0x40, "CMapEntry::setupCount");
 static_assert(offsetof(CMapEntry, startResourceLevel) == 0x44, "CMapEntry::startResourceLevel");
 
 } /* namespace game::states::lobby */
-
-#endif

@@ -2,8 +2,7 @@
  * IndexWaveTable.hpp - the 18 SetIndexWave slots of GfxEngine.dll at 0x18C66544: one value byte and one index dword
  * per slot (slot 0 is SetIndexWave1).
  */
-#ifndef S4R_ENGINE_GFXENGINE_INDEXWAVETABLE_HPP
-#define S4R_ENGINE_GFXENGINE_INDEXWAVETABLE_HPP
+#pragma once
 
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -32,5 +31,3 @@ static_assert(offsetof(IndexWaveTable, indices) == 0x14, "IndexWaveTable::indice
 static_assert(sizeof(IndexWaveTable) == 0x5C, "IndexWaveTable size");
 
 } /* namespace engine::gfxengine */
-
-#endif

@@ -9,8 +9,7 @@
    Known bug of the original kept: the last node's object (index 511) has its ownedB dword 4 bytes past the 512 nodes, at
    0x7D8938; the pool array has those 4 bytes here too, but the bytes after them are not the original's.
    The class has no base. Namespace game::ai::sectors. */
-#ifndef S4R_CAIECOSECTORAIEX_HPP
-#define S4R_CAIECOSECTORAIEX_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/CAIEventQueue.hpp"
@@ -88,5 +87,3 @@ game::ai::sectors::CAIEcoSectorAIEx *CC_THISCALL S4R_CAIEcoSectorAIEx_Construct(
 game::ai::sectors::CAIEcoSectorAIEx *CC_CDECL S4R_CAIEcoSectorAIEx_Create(game::ai::sectors::CAINormalSectorAI *parent, uint32_t sectorId); /* 0x507D00 (cdecl, ret 0) */
 bool CC_THISCALL S4R_CAIEcoSectorAIEx_PairIsValid(const game::ai::sectors::CAIEcoSectorAIEx *self); /* 0x507E10 (thiscall, ret 0) */
 void CC_CDECL S4R_CAIEcoSectorAIEx_InitPool(void); /* 0x507A60 (cdecl, ret 0) */
-
-#endif

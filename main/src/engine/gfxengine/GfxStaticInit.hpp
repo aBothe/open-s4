@@ -1,8 +1,7 @@
 /*
  * GfxStaticInit.hpp - what the static initializers of GfxEngine.dll (the table behind 0x18C38004) set up, in C++.
  */
-#ifndef S4_GFXSTATICINIT_HPP
-#define S4_GFXSTATICINIT_HPP
+#pragma once
 
 namespace engine::gfxengine {
 
@@ -17,5 +16,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

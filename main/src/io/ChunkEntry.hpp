@@ -1,5 +1,4 @@
-#ifndef S4R_IO_CHUNKENTRY_HPP
-#define S4R_IO_CHUNKENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ struct ChunkEntry {
 } /* namespace io */
 
 static_assert(sizeof(io::ChunkEntry) == 8, "io::ChunkEntry");
-
-#endif

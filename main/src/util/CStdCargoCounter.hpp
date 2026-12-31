@@ -3,8 +3,7 @@
    Vehicles.GetFerryCargoInArea calls) reads the counter's vtable pointer and calls slot 0, so the slot order is kept. The vtable is
    the compiler's; the exe's 0x5D6530 is no longer written. Layout: +0 the vtable pointer, +4 a pointer that Reset frees (Count also
    adds 1 to it, see Count), +8 .. +0x28 counters. The name is a guess. */
-#ifndef S4R_CSTDCARGOCOUNTER_HPP
-#define S4R_CSTDCARGOCOUNTER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -52,5 +51,3 @@ void CC_THISCALL S4R_CStdCargoCounter_Reset(CStdCargoCounter *self);
 uint32_t CC_THISCALL S4R_CStdCargoCounter_ClearAll(CStdCargoCounter *self);
 /* the hook entry (thiscall, two stack arguments) */
 void CC_THISCALL S4R_CStdCargoCounter_Count(CStdCargoCounter *self, uint32_t kind, uint32_t index);
-
-#endif

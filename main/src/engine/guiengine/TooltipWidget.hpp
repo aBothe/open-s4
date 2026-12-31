@@ -1,6 +1,5 @@
 /* TooltipWidget.hpp - one tooltip record of GuiEngine2 (0x150 bytes). The plain and the ext tooltip are the two objects below. */
-#ifndef S4R_GUI_TOOLTIPWIDGET_HPP
-#define S4R_GUI_TOOLTIPWIDGET_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -44,5 +43,3 @@ inline TooltipWidget PlainTooltip{10, -1, {}, 0, 0, 0, 0, {1}, 0, 0, 1, 0, 0};
 inline TooltipWidget ExtTooltip{7, -1, {}, 0, 0, 0, 0, {1}, 0, 0, 1, 0, -1};
 
 } /* namespace engine::guiengine */
-
-#endif

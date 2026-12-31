@@ -3,8 +3,7 @@
    0x8076C8 the count of set players (the reset clears 0xC2 dwords from here), 0x8076D0 the highest player set, 0x807748 the count
    of the players per team (index 1 to 8; team 9 is not counted), 0x8079D0 the enable flag, 0x8079D4 the lock flag.
    Namespace game. */
-#ifndef S4R_GAME_PLAYERTEAMS_HPP
-#define S4R_GAME_PLAYERTEAMS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/PlayerTeamState.hpp"
@@ -78,5 +77,3 @@ uint32_t CC_CDECL S4R_PlayerTeams_OtherTeamsCellWordSum(int32_t player, uint32_t
 uint32_t CC_CDECL S4R_PlayerTeams_Reset();                          /* 0x5183A0 (cdecl; ret 0; eax = 0) */
 bool CC_CDECL S4R_PlayerTeams_SetPlayerTeam(int32_t player, int32_t team); /* 0x5183E0 (cdecl; ret 0) */
 bool CC_CDECL S4R_PlayerTeams_BuildTeamLists_518470();                  /* 0x518470 (cdecl; ret 0; bool in al) */
-
-#endif

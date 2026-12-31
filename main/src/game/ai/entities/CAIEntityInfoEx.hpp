@@ -3,8 +3,7 @@
    scalar deleting destructor (0x508000, ret 4; bit 0 of its flag argument frees the object). The binary never constructs a
    CAIEntityInfoEx itself, so the base has no data: the derived class starts its fields at +4. A real C++ class: the vtable
    pointer is the compiler's. Namespace game::ai. */
-#ifndef S4R_CAIENTITYINFOEX_HPP
-#define S4R_CAIENTITYINFOEX_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -22,5 +21,3 @@ static_assert(sizeof(CAIEntityInfoEx) == 4, "CAIEntityInfoEx is the vtable point
 
 /* hook entry points (CAIEntityInfoEx.cpp) */
 game::ai::entities::CAIEntityInfoEx *CC_THISCALL S4R_CAIEntityInfoEx_ScalarDtor(game::ai::entities::CAIEntityInfoEx *self, uint32_t flags); /* 0x508000 (slot 0, ret 4) */
-
-#endif

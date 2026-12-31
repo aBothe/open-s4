@@ -1,8 +1,7 @@
 /* game/astar/FindPathLandingCell.hpp - the path search followed by a scan of the cells around the path's first cell (0x467AA0,
    cdecl, three arguments: the start and the goal as packed positions, the output of four dwords; plain ret; returns 1 or 0).
    The name is a guess from the code: no caller names it. Namespace game::astar. */
-#ifndef S4R_GAME_ASTAR_FINDPATHLANDINGCELL_HPP
-#define S4R_GAME_ASTAR_FINDPATHLANDINGCELL_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -18,5 +17,3 @@ int FindPathLandingCell(unsigned start, unsigned goal, int32_t *out);
 
 /* the hook entry (cdecl, three arguments; plain ret) */
 int CC_CDECL S4R_FindPathLandingCell(unsigned start, unsigned goal, int32_t *out); /* 0x467AA0 */
-
-#endif

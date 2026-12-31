@@ -1,6 +1,5 @@
 /* game/movement/ship/CShipCoast.hpp - the coast recomputation of a ship cell (see CShipCoast.cpp) */
-#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPCOAST_HPP
-#define S4R_GAME_MOVEMENT_SHIP_CSHIPCOAST_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
@@ -20,5 +19,3 @@ public:
 }
 
 void CC_CDECL S4R_ShipCoast_Recompute(uint32_t pos);
-
-#endif

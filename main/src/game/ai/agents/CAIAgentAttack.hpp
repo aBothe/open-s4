@@ -5,8 +5,7 @@
    (StartAttack), 2 processes the attack's nodes (ProcessNodes) and 3 notifies them (NotifyMode3Nodes). The helpers of the
    tick are rebuilt too (0x503730 to 0x503EE0). The save and load (slots 4 and 3) write its own fields after the base's
    part. Namespace game::ai. */
-#ifndef S4R_CAIAGENTATTACK_HPP
-#define S4R_CAIAGENTATTACK_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -102,5 +101,3 @@ void CC_THISCALL S4R_CAIAgentAttack_RemoveNodesOfMode(game::ai::agents::CAIAgent
 int32_t CC_THISCALL S4R_CAIAgentAttack_NotifyMode3Nodes(game::ai::agents::CAIAgentAttack *self);                          /* 0x503DB0 (ret 0) */
 uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(game::ai::taskforce::CAITaskForce *node, uint32_t range, int32_t *out);                     /* 0x503E60 (stdcall, ret 0xC) */
 int32_t CC_THISCALL S4R_CAIAgentAttack_ProcessNodes(game::ai::agents::CAIAgentAttack *self);                              /* 0x503EE0 (ret 0) */
-
-#endif

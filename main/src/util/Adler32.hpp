@@ -1,6 +1,5 @@
 /* util/Adler32.hpp - the Adler-32 checksum of the game's runtime (the zlib algorithm; BaseLib) */
-#ifndef S4R_ADLER32_HPP
-#define S4R_ADLER32_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -14,5 +13,3 @@ uint32_t Adler32(const void *bytes, uint32_t length, uint32_t adler);
 }
 
 uint32_t CC_STDCALL S4R_Adler32(const void *bytes, uint32_t length, uint32_t adler);
-
-#endif

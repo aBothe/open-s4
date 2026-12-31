@@ -4,8 +4,7 @@
  * fields that the storage and its records read. +0x0C, +0x14, +0x18 and +0x20 are EcoSectorAiObject's partA, partC,
  * firstArgument (the IAIEcoManager of the exe) and value.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSECTORPARENT_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSECTORPARENT_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -43,5 +42,3 @@ static_assert(offsetof(EcoSectorParent, sectorAi) == 0x1C, "EcoSectorParent::sec
 static_assert(offsetof(EcoSectorParent, value) == 0x20, "EcoSectorParent::value");
 
 } /* namespace engine::economyai */
-
-#endif

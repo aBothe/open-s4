@@ -1,7 +1,6 @@
 /* engine/Rectangle.hpp - Rectangle: a screen rectangle as GuiEngine gives it, right and bottom being its last pixel (not one
  * past it, as in the Windows RECT). The name of the type is the rebuild's own. */
-#ifndef S4R_ENGINE_RECTANGLE_HPP
-#define S4R_ENGINE_RECTANGLE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ struct Rectangle {
 static_assert(sizeof(Rectangle) == 0x10, "Rectangle size");
 
 } /* namespace engine */
-
-#endif

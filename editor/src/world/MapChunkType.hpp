@@ -1,7 +1,6 @@
 /* MapChunkType.hpp - the types of the chunks of a map file, as 0x41BC20 reads and 0x41C6B0 writes them. The names are
  * guesses from the data each chunk holds. */
-#ifndef S4E_WORLD_MAPCHUNKTYPE_HPP
-#define S4E_WORLD_MAPCHUNKTYPE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -32,5 +31,3 @@ enum MapChunkType : uint32_t {
 
 } // namespace world
 } // namespace editor
-
-#endif

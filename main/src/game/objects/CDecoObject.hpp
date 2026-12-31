@@ -8,8 +8,7 @@
    (ConstructDeco; the EH unwinding frame of the original is not reproduced; its helpers 0x586030 and 0x5860C0 are rebuilt and
    verified, the base constructor 0x40D640 is called by address). Nothing else of the class is original. The class name and the
    slot names are guesses from what the functions do. */
-#ifndef S4R_CDECOOBJECT_HPP
-#define S4R_CDECOOBJECT_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -84,5 +83,3 @@ int CC_CDECL S4R_CDecoObject_LookupTableKeySecond(int value);  /* 0x40D580 */
 game::simulation::DrawRecord *CC_THISCALL S4R_CDecoObject_StepAndDraw(game::simulation::CDecoObject *self);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int x, int y, int objectType, int id, int startFrame, int startStageFlag);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructBase(game::simulation::CDecoObject *self, int x, int y, int word0C, int id, int flag); /* 0x40D640 (ret 0x14) */
-
-#endif

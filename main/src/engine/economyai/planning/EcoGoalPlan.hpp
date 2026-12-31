@@ -2,8 +2,7 @@
  * EcoGoalPlan.hpp - the record of kind 7 of EconomyAI.dll (vtable 0x19816170 of the original). The class name is a guess. The
  * constructor takes three arguments; their meaning is not known, so they are named by position.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOGOALPLAN_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOGOALPLAN_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -63,5 +62,3 @@ static_assert(offsetof(EcoGoalPlan, useSecondVector) == 0x70, "EcoGoalPlan::useS
 static_assert(sizeof(EcoGoalPlan) == 0x74, "EcoGoalPlan size");
 
 } /* namespace engine::economyai */
-
-#endif

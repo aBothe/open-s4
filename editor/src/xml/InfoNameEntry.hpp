@@ -1,7 +1,6 @@
 /* InfoNameEntry.hpp - one pair of a game value and its name in the info XML files, and the editor's four tables of them
  * (constant data of S4Editor.exe). */
-#ifndef S4E_XML_INFO_NAME_ENTRY_HPP
-#define S4E_XML_INFO_NAME_ENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -27,5 +26,3 @@ static_assert(sizeof(InfoNameEntry) == 8, "InfoNameEntry is 8 bytes");
 
 } // namespace xml
 } // namespace editor
-
-#endif

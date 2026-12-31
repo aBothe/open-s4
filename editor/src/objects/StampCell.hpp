@@ -1,7 +1,6 @@
 /* StampCell.hpp - one of the pending cells of ObjectRecordList (6 bytes, up to 1024 of them from +0xC), stamped into the
  * map by ObjectRecordList::StampPendingCells (0x416660). The offsets are relative to the list's origin. Names are guesses. */
-#ifndef EDITOR_OBJECTS_STAMPCELL_HPP
-#define EDITOR_OBJECTS_STAMPCELL_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -22,5 +21,3 @@ static_assert(offsetof(StampCell, kind) == 4, "StampCell::kind");
 
 } // namespace objects
 } // namespace editor
-
-#endif

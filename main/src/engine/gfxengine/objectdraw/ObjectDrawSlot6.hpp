@@ -2,8 +2,7 @@
  * ObjectDrawSlot6.hpp - the software object draw at GfxEngine.dll 0x18C16B70 (slot 6 of the ObjectProcs table).
  * See ObjectDrawSlot6.cpp for the stream format and the states.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT6_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT6_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -79,5 +78,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

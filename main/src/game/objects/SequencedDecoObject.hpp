@@ -1,7 +1,6 @@
 /* game/objects/SequencedDecoObject.hpp - the fields +0x48 to +0x4B that CDecoObject, CHive, CMushroom, CPlant, CShadowHerb and
    CTree share (CStone ends at 0x48). The original has no such class: it adds no virtual slot. */
-#ifndef S4R_SEQUENCEDDECOOBJECT_HPP
-#define S4R_SEQUENCEDDECOOBJECT_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -37,5 +36,3 @@ static_assert(offsetof(SequencedDecoObject, frameCount) == 0x4A, "frameCount");
 static_assert(offsetof(SequencedDecoObject, byte4B) == 0x4B, "byte4B");
 
 }
-
-#endif

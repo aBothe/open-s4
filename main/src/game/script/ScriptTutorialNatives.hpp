@@ -1,7 +1,6 @@
 /* game/script/ScriptTutorialNatives.hpp - Lua C functions of the script code about the tutorial (ScriptTutorialNatives.cpp):
    cdecl, plain ret; each reads its Lua arguments itself (holder select and LuaCheckArg before each read, as the other natives do). */
-#ifndef S4R_GAME_SCRIPT_SCRIPTTUTORIALNATIVES_HPP
-#define S4R_GAME_SCRIPT_SCRIPTTUTORIALNATIVES_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -19,5 +18,3 @@ void CC_CDECL S4R_LuaTutorialClearFlags(void);
 void CC_CDECL S4R_LuaTutorialSetHandleInMap(void);
 
 }
-
-#endif

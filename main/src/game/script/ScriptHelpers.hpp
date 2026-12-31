@@ -1,6 +1,5 @@
 /* game/script/ScriptHelpers.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_SCRIPTHELPERS_HPP
-#define S4R_SCRIPTHELPERS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/script/CGameScriptManager.hpp"
@@ -70,5 +69,3 @@ void CC_CDECL S4R_LuaSelectControl(void);           /* 0x486EF0 */
 void CC_CDECL S4R_LuaReleaseSettler(void);          /* 0x47FD60 (ScriptGameGetters.cpp) */
 void CC_CDECL S4R_LuaPlayerKindCount(void);         /* 0x480010 (ScriptGameGetters.cpp) */
 }
-
-#endif

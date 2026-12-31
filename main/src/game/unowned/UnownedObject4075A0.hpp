@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject4075A0.hpp - the object of 0x4075A0 and 0x4075B0: it has a second base at +4; its class is not known */
-#ifndef S4R_UNOWNEDOBJECT4075A0_HPP
-#define S4R_UNOWNEDOBJECT4075A0_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -24,5 +23,3 @@ struct UnownedObject4075A0 {
 static_assert(offsetof(UnownedObject4075A0, secondBase) == 4, "secondBase");
 
 }
-
-#endif

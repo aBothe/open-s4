@@ -2,8 +2,7 @@
  * (see StaticRegistry.hpp). Layout: +0 the vptr, +4 the key given to the constructor. Its one virtual (slot 0) runs at shutdown
  * (RegistryHolder::ShutdownVector) and is pure here. The name is a guess: the original base has no RTTI (vtable 0x5D6AE0).
  * The derived class in use is game::names::NameValueMapRegistryEntry. The base has no virtual destructor: it would take slot 0. */
-#ifndef S4R_UTIL_REGISTRYENTRY_HPP
-#define S4R_UTIL_REGISTRYENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -26,5 +25,3 @@ static_assert(sizeof(RegistryEntry) == 8, "RegistryEntry is the vptr and the key
 static_assert(offsetof(RegistryEntry, key) == 0x04, "RegistryEntry::key");
 
 }
-
-#endif

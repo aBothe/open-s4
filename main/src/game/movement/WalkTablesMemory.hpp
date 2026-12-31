@@ -1,7 +1,6 @@
 /* game/movement/WalkTablesMemory.hpp - the memory of the walkers' global tables, 0x9A4174 to 0x9F8CAB in the original, as
  * one block with the original layout: the cell records are read before their first row and past their last. */
-#ifndef S4R_WALKTABLESMEMORY_HPP
-#define S4R_WALKTABLESMEMORY_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -25,5 +24,3 @@ struct WalkTablesMemory {
 static_assert(sizeof(WalkTablesMemory) == 0x54B38, "0x9A4174 to 0x9F8CAC");
 
 } /* namespace game::movement */
-
-#endif

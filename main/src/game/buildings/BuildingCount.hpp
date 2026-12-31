@@ -1,6 +1,5 @@
 /* game/buildings/BuildingCount.hpp - the number of buildings of one player and building type (an entry of CBuildingLists::counts) */
-#ifndef S4R_GAME_BUILDINGCOUNT_HPP
-#define S4R_GAME_BUILDINGCOUNT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -16,5 +15,3 @@ struct BuildingCount {
 static_assert(sizeof(BuildingCount) == 8, "BuildingCount is two dwords");
 
 } /* namespace game::buildings */
-
-#endif

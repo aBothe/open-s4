@@ -1,8 +1,7 @@
 /* game/net/WinsockState.hpp - the network variables of the original from 0xA31C10 to 0xA3259C, one block: the procedure
  * pointers of the Winsock library (filled by S4R_HasWinsock2), the send record, the send address and the select set.
  * SWinsockLibrary holds the object. */
-#ifndef S4R_GAME_NET_WINSOCKSTATE_HPP
-#define S4R_GAME_NET_WINSOCKSTATE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -53,5 +52,3 @@ static_assert(offsetof(WinsockState, ntohl) == 0x974, "ntohl");
 static_assert(offsetof(WinsockState, module) == 0x988, "module");
 
 } // namespace game::net
-
-#endif

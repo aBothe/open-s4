@@ -1,6 +1,5 @@
 /* game/unowned/UnownedObject5057E0.hpp - the object of 0x5057E0: its class is not known, only the fields that code reaches */
-#ifndef S4R_UNOWNEDOBJECT5057E0_HPP
-#define S4R_UNOWNEDOBJECT5057E0_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -20,5 +19,3 @@ static_assert(offsetof(UnownedObject5057E0, handler) == 0x30, "handler");
 static_assert(offsetof(UnownedObject5057E0, base34) == 0x34, "base34");
 
 }
-
-#endif

@@ -2,8 +2,7 @@
  * ObjectDrawHardwareSlot5.hpp - the hardware object draw at GfxEngine.dll 0x18C0AB30 (table position 5 of the object draws,
  * the table at 0x18C7673C). See ObjectDrawHardwareSlot5.cpp for the arguments it passes to the cached-picture helper.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT5_HPP
-#define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWHARDWARESLOT5_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -17,5 +16,3 @@ public:
 };
 
 } /* namespace engine::gfxengine::objectdraw */
-
-#endif

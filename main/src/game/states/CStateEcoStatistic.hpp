@@ -1,6 +1,5 @@
 /* game/states/CStateEcoStatistic.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEECOSTATISTIC_HPP
-#define S4R_CSTATEECOSTATISTIC_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -33,5 +32,3 @@ bool CC_THISCALL S4R_CStateEcoStatistic_Run(::game::states::menus::CStateEcoStat
 bool CC_THISCALL S4R_CStateEcoStatistic_HandleEvent(::game::states::menus::CStateEcoStatistic *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateEcoStatistic_Open(::game::states::menus::CStateEcoStatistic *self);
 bool CC_THISCALL S4R_CStateEcoStatistic_CreateGui(::game::states::menus::CStateEcoStatistic *self, void *guiSet);
-
-#endif

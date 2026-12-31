@@ -1,6 +1,5 @@
 /* game/buildings/BuildingMaskList.hpp - BuildingMaskList: a list of dword row masks of a building footprint (a vector header) */
-#ifndef S4R_GAME_BUILDINGMASKLIST_HPP
-#define S4R_GAME_BUILDINGMASKLIST_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ struct BuildingMaskList {
 static_assert(sizeof(BuildingMaskList) == 0x10, "BuildingMaskList is 0x10 bytes");
 
 } /* namespace game::buildings */
-
-#endif

@@ -6,8 +6,7 @@
    (CBitCursor::Advance) and the value restarts at kind. The two Next functions differ only in the first-object lookup:
    CSettlers::Lookup (0x455720) or the word table at 0x732058 (index kind + 6 * player). Same layout as CBuildingKindCursor, whose
    Next (0x50C370) uses CBuildingLists::FirstObject. Namespace game::ai. */
-#ifndef S4R_CKINDHEADCURSOR_HPP
-#define S4R_CKINDHEADCURSOR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/CBitCursor.hpp"
@@ -56,5 +55,3 @@ uint32_t CC_THISCALL S4R_CKindHeadCursor_NextWordHead(game::ai::CKindHeadCursor 
 uint32_t CC_THISCALL S4R_CKindHeadCursor_BeginSettler(game::ai::CKindHeadCursor *self); /* 0x50BD90 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CKindHeadCursor_BeginWordHead(game::ai::CKindHeadCursor *self); /* 0x50C060 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CKindHeadCursor_Setup(game::ai::CKindHeadCursor *self, uint32_t mask, uint32_t kindArg, uint32_t kindLimitArg); /* 0x50BD50 and 0x50C020 (thiscall, ret 0xC) */
-
-#endif

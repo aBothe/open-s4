@@ -3,8 +3,7 @@
    meaning of the data words is a guess from the uses (IFlyingEntity::UnloadPassengers, CCart::ReleaseGarrison). The entity gets
    it through its vtable slot 20 (0x50) or, from its event vector (+0x34), through slot 27 (MovingEntity::ConvertEventIntoGoal).
    The original vtable 0x5C2524 had two slots (0x40D8A0 and 0x472B90); the rebuilt class keeps them as virtuals 0 and 1. */
-#ifndef S4R_CENTITYEVENT_HPP
-#define S4R_CENTITYEVENT_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -79,5 +78,3 @@ uint32_t CC_THISCALL S4R_CEntityEventDequeRecord_PushBack(msvc6::DequeRecord<gam
 uint32_t CC_THISCALL S4R_CEntityEventDequeRecord_DispatchEvent(msvc6::DequeRecord<game::tasks::CEntityEvent> *self, const game::tasks::CEntityEvent *event); /* 0x471920 (thiscall, ret 4; returns the new count for event 0x10, 0 for 0x11, event - 0x11 otherwise) */
 
 void CC_THISCALL S4R_CEntityEvent_Dump(game::tasks::CEntityEvent *self, void *stream); /* 0x472B90 (thiscall, ret 4) */
-
-#endif

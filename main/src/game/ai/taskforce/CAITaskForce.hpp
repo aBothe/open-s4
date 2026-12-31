@@ -5,8 +5,7 @@
      9 IsAddEntityOk (0x50CB10, returns true), 10 StepState (pure here); CAITaskForceEx adds 11 SetCurrent.
    The derived classes override slots as the original vtables did; their fields come after the base's 0x50 bytes.
    Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCE_HPP
-#define S4R_CAITASKFORCE_HPP
+#pragma once
 
 #include "game/ai/taskforce/CAITaskForceGlobals.hpp"
 #include "msvc6.h"
@@ -221,5 +220,3 @@ void CC_CDECL S4R_CAITaskForce_Step_5153F0();                                   
 /* the base load and save (slots 0 and 1; stdcall in the original: the object, the stream) */
 void CC_STDCALL S4R_CAITaskForceBase_Load(game::ai::taskforce::CAITaskForce *self, io::stream::CMemStream &stream);                                                            /* 0x514A90 (slot 0, ret 8) */
 void CC_STDCALL S4R_CAITaskForceBase_Save(game::ai::taskforce::CAITaskForce *self, io::stream::CMemStream &stream);                                                            /* 0x514B70 (slot 1, ret 8) */
-
-#endif

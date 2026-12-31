@@ -1,7 +1,6 @@
 /* Mixer.h - the C interface of the sound output (Mixer.c: miniaudio, built by build.cmd for the GNU ABI; no miniaudio type
  * crosses to the game's ABI). A voice is one playing or paused sound. */
-#ifndef S4R_AUDIO_MIXER_H
-#define S4R_AUDIO_MIXER_H
+#pragma once
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,6 +32,4 @@ void S4R_VoiceSeek(struct MixerVoice *voice, unsigned frame);
 
 #ifdef __cplusplus
 }
-#endif
-
 #endif

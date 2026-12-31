@@ -1,6 +1,5 @@
 /* game/net/SSlotRequest.hpp - the 12-byte payload of the lobby's two player slot requests (the messages 0x41C and 0x420) */
-#ifndef S4R_SSLOTREQUEST_HPP
-#define S4R_SSLOTREQUEST_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -14,5 +13,3 @@ struct SSlotRequest {
 static_assert(sizeof(SSlotRequest) == 0xC, "the request is 12 bytes");
 
 }
-
-#endif

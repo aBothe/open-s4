@@ -1,6 +1,5 @@
 /* game/MiniMapCategory.hpp - MiniMapCategory */
-#ifndef S4R_GAME_MINIMAPCATEGORY_HPP
-#define S4R_GAME_MINIMAPCATEGORY_HPP
+#pragma once
 
 
 namespace game {
@@ -13,5 +12,3 @@ enum class MiniMapCategory : int {
 };
 
 } /* namespace game */
-
-#endif

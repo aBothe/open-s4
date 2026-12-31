@@ -1,8 +1,7 @@
 /*
  * TileTriple.hpp - the three corner tiles of a triangle, adjusted to a combination that has a texture (TileTriple.cpp).
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_TILETRIPLE_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPE_TILETRIPLE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -20,5 +19,3 @@ uint32_t CC_CDECL S4R_TileTriple_Resolve(int32_t *firstTile, int32_t *secondTile
                                          uint32_t selectByte, uint32_t *out);
 
 } // namespace engine::gfxengine::landscape
-
-#endif

@@ -3,8 +3,7 @@
    bits and the goal table layout. Constants that only one family uses are with that family,
    buildings/BuildingConstants.hpp, buildings/BuildingTypeTable.hpp and piles/PileConstants.hpp. The names of a single
    role's event types and states stay in that role's .cpp. */
-#ifndef S4R_ROLECONSTANTS_HPP
-#define S4R_ROLECONSTANTS_HPP
+#pragma once
 
 #include "game/map/Landscape.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -34,5 +33,3 @@
 
 /* the cell byte bit cleared when a role releases its position: its meaning is not known (the original's `and cl, 0xDF`) */
 #define ROLE_CELL_BIT_RELEASE    0xDF
-
-#endif

@@ -10,8 +10,7 @@
  *   stdcall:   0x18C0F9A0 (self, int, int), 0x18C07E00 (self, int), the DirectDrawCreate thunk 0x18C2FEDC
  *   BB_Support: BBSupportTracePrintF(level, fmt, ...), through GfxImports
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXENGINEGLOBALS_HPP
-#define S4R_ENGINE_GFXENGINE_GFXENGINEGLOBALS_HPP
+#pragma once
 
 #include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -68,5 +67,3 @@ inline void DeviceCleanup(void *self) { GfxRuntime::DeviceCleanup(self); }
 inline bool DeviceRenderFrame(void *device) { return GfxRuntime::DeviceRenderFrame(device); }
 
 } /* namespace engine::gfxengine */
-
-#endif

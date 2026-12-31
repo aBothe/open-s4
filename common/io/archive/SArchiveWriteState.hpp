@@ -1,8 +1,7 @@
 /* io/archive/SArchiveWriteState.hpp - the record state the file writer 0x59CCF0 fills in (0x24 bytes at least; the
  * caller keeps the copy in its frame). The field names are guesses from the accesses of the writer; the offsets
  * are checked by the static_asserts in CLibraryArchive_Write.cpp. */
-#ifndef S4R_SARCHIVEWRITESTATE_HPP
-#define S4R_SARCHIVEWRITESTATE_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -23,5 +22,3 @@ struct SArchiveWriteState {
 
 }
 }
-
-#endif

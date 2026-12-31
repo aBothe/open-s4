@@ -2,8 +2,7 @@
  * other, formatted as the std::ostrstream of MSVCP60 that the original uses formats them with its default flags: integers
  * in decimal, a bool as 0 or 1, a char as the character, without any width or separator. The text grows as needed and is
  * freed with the writer. */
-#ifndef S4R_IO_STREAM_TEXTWRITER_HPP
-#define S4R_IO_STREAM_TEXTWRITER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -49,5 +48,3 @@ template <class T> TextWriter &operator<<(TextWriter &writer, T value) = delete;
 
 /* 0x460900 (cdecl): the hook thunk of TextWriter::PutFloatBits */
 void CC_CDECL S4R_OStream_OutFloatBits(io::stream::TextWriter *writer, uint32_t bits);
-
-#endif

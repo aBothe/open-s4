@@ -1,6 +1,5 @@
 /* game/ai/SAISquadTableEntry.hpp - SAISquadTableEntry */
-#ifndef S4R_GAME_AI_SAISQUADTABLEENTRY_HPP
-#define S4R_GAME_AI_SAISQUADTABLEENTRY_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -25,5 +24,3 @@ static_assert(offsetof(game::ai::agents::SAISquadTableEntry, flags) == 0x02, "SA
 static_assert(offsetof(game::ai::agents::SAISquadTableEntry, d) == 0x10, "SAISquadTable layout");
 
 } /* namespace game::ai::agents */
-
-#endif

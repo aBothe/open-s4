@@ -1,6 +1,5 @@
 /* addons/CMissionCD.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CMISSIONCD_HPP
-#define S4R_CMISSIONCD_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "addons/CExtraCD.hpp"
@@ -32,5 +31,3 @@ void CC_THISCALL S4R_MissionCD_ShowStartScreen(addons::CMissionCD *self, int a, 
 void *CC_THISCALL S4R_MissionCD_DeletingDestructor(addons::CMissionCD *self, uint8_t flags);
 /* 0x4e3f30 (CExtraCD::Reset, slot 1 of the add-ons; thiscall, no argument; ret 0): the base's function, hooked from here */
 void CC_THISCALL S4R_MissionCD_ExtraCDReset(addons::CExtraCD *self);
-
-#endif

@@ -5,8 +5,7 @@
    0x425750, 0x425760, 0x430D30, 0x430D90, 0x430DD0, 0x430E10, 0x430E30, 0x430F30).
    Also rebuilt: slot 22 (0x430F80, the event of the kind and counts; its EH frame has no catch block and is not reproduced).
    Not rebuilt: the stream constructor (0x430CA0) and the factory (0x424E0F, the caller's allocation). */
-#ifndef S4R_CLOOKOUTTOWERROLE_HPP
-#define S4R_CLOOKOUTTOWERROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "msvc6.h"
@@ -144,5 +143,3 @@ int CC_THISCALL S4R_CLookoutTowerRole_ReturnZero14(game::roles::buildings::CLook
 void CC_THISCALL S4R_CLookoutTowerRole_NoOp17(game::roles::buildings::CLookoutTowerRole *self, int unused);
 void CC_THISCALL S4R_CLookoutTowerRole_NoOp23(game::roles::buildings::CLookoutTowerRole *self, int a, int b);
 uint8_t CC_THISCALL S4R_CLookoutTowerRole_Slot22(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj, int flag); /* 0x430F80 */
-
-#endif

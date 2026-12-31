@@ -1,6 +1,5 @@
 /* game/states/lobby/CStateLobbyMultiplayerType.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATELOBBYMULTIPLAYERTYPE_HPP
-#define S4R_CSTATELOBBYMULTIPLAYERTYPE_HPP
+#pragma once
 
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
@@ -55,5 +54,3 @@ msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8C38(msvc6
 msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8C98(msvc6::MsvcString *out);
 msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8B88(msvc6::MsvcString *out);
 msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8CF0(msvc6::MsvcString *out);
-
-#endif

@@ -8,8 +8,7 @@
  *   - There is no thousands separator: a number ends at the first character that is not a digit.
  *
  * The text is not copied: it has to live as long as the reader. */
-#ifndef S4R_IO_STREAM_TEXTREADER_HPP
-#define S4R_IO_STREAM_TEXTREADER_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -81,5 +80,3 @@ inline TextReader &operator>>(TextReader &reader, unsigned long *value) { reader
 template <class T> TextReader &operator>>(TextReader &reader, T *value) = delete;
 
 }
-
-#endif

@@ -2,8 +2,7 @@
  * engine/CEvn_Window.hpp - the window message event (EventEngine.dll): a CEvn_Event with the window handle at +0x18. The
  * record the engine writes to its recording file is the first 0x1C bytes of one.
  */
-#ifndef S4R_CEVN_WINDOW_HPP
-#define S4R_CEVN_WINDOW_HPP
+#pragma once
 
 #include "engine/CEvn_Event.hpp"
 
@@ -22,5 +21,3 @@ struct CEvn_Window : CEvn_Event {
 static_assert(sizeof(CEvn_Window) == 0x1C, "CEvn_Window size");
 
 } // namespace engine
-
-#endif

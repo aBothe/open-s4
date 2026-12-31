@@ -2,8 +2,7 @@
    player and building type the first building id, the counts {under construction, finished} and the round-robin cursor;
    30 building-site levelling grids per player (BuildingSiteGrid.hpp); the manakopter hall positions; the building pool
    is util::BlockPool (see util/BlockPool.cpp). Functions: CBuildingLists.cpp. */
-#ifndef S4R_CBUILDINGLISTS_HPP
-#define S4R_CBUILDINGLISTS_HPP
+#pragma once
 
 #include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "msvc6.h"
@@ -212,5 +211,3 @@ void CC_THISCALL S4R_RoleClearFields429A30(void *self); /* 0x429A30 (ret 0) */
 void CC_THISCALL S4R_CBuildingLists_Load(game::buildings::CBuildingLists *self, io::CMapFile *file); /* 0x424360 (ret 4) */
 void CC_THISCALL S4R_CBuildingLists_Clear(game::buildings::CBuildingLists *self); /* 0x423EA0 (ret 0) */
 game::buildings::CBuildingLists *CC_THISCALL S4R_CBuildingLists_Construct(game::buildings::CBuildingLists *self); /* 0x423E30 (ret 0; returns this) */
-
-#endif

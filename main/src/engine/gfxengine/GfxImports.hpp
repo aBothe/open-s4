@@ -2,8 +2,7 @@
  * GfxImports.hpp - the functions of other DLLs that the rebuilt GfxEngine calls, looked up here instead of through the
  * import table of GfxEngine.dll. rand and srand must be the game's C runtime's: the object draws seed and read its generator.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXIMPORTS_HPP
-#define S4R_ENGINE_GFXENGINE_GFXIMPORTS_HPP
+#pragma once
 
 #include <stdint.h>
 #include "msvc6.h"
@@ -28,5 +27,3 @@ public:
 };
 
 } /* namespace engine::gfxengine */
-
-#endif

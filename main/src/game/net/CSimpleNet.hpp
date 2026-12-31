@@ -8,8 +8,7 @@
  * The virtual members are in the original's slot order (the declaration order is the vtable order: do not reorder them).
  * Each slot's listing is noted at its declaration. Unused gaps are padding named unknownNN.
  */
-#ifndef S4R_CSIMPLENET_HPP
-#define S4R_CSIMPLENET_HPP
+#pragma once
 
 #include "game/net/SWinsockLibrary.hpp"
 #include "config/ConfigVariables.hpp"
@@ -339,5 +338,3 @@ static_assert(offsetof(game::net::CSimpleNet, receiveHeader) == 0x9A0, "CSimpleN
 static_assert(offsetof(game::net::CSimpleNet, receivePayload) == 0x9A4, "CSimpleNet::receivePayload at +0x9A4");
 static_assert(offsetof(game::net::CSimpleNet, packedEncoder) == 0x11A4, "CSimpleNet::packedEncoder at +0x11A4");
 static_assert(offsetof(game::net::CSimpleNet, packedDecoder) == 0x11A8, "CSimpleNet::packedDecoder at +0x11A8");
-
-#endif

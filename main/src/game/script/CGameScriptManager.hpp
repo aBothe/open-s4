@@ -1,6 +1,5 @@
 /* game/CGameScriptManager.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CGAMESCRIPTMANAGER_HPP
-#define S4R_CGAMESCRIPTMANAGER_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/StartResourceLevel.hpp"
@@ -136,5 +135,3 @@ void CC_CDECL S4R_CGameScriptManager_TimeLimitVictory(); /* 0x485480 */
 int CC_CDECL S4R_CGameScriptManager_PlayerHasNoListedBuilding(int player); /* 0x485090 */
 int CC_CDECL S4R_CGameScriptManager_LookupNameValue(const char *name); /* 0x484B90 */
 void CC_THISCALL S4R_CGameScriptManager_Init(game::script::CGameScriptManager *self); /* 0x47D7F0 */
-
-#endif

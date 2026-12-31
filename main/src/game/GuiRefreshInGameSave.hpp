@@ -1,6 +1,5 @@
 /* game/GuiRefreshInGameSave.hpp - GUI refresh of the in-game save dialog 0x21 (see GuiRefreshInGameSave.cpp). A free function. */
-#ifndef S4R_GUIREFRESHINGAMESAVE_HPP
-#define S4R_GUIREFRESHINGAMESAVE_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -16,5 +15,3 @@ void CC_CDECL S4R_RefreshInGameSaveDialogBody(void);
 /* 0x55E880 (cdecl; msg, wParam, lParam; returns false only without the event engine): the message procedure of dialog 0x21
    (CGuiEventHandler_InGameSave.cpp). It is opened by CGuiEventHandler::ReplacePanel for panel key 5. */
 bool CC_CDECL S4R_InGameSaveDialog_MessageProc(int msg, int wParam, int lParam);
-
-#endif

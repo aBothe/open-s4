@@ -5,8 +5,7 @@
  * layout is kept as bytes: +0x0C..+0x13, +0x20 (set to 0 by the constructor), and everything after +0x2C.
  * The functions ported so far are the record list accessors and record scans (EcoSectorStorage.cpp).
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOSECTORSTORAGE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOSECTORSTORAGE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -311,5 +310,3 @@ static_assert(sizeof(EcoSectorStorage::OutputEntry) == 0x2C, "EcoSectorStorage::
 static_assert(offsetof(EcoSectorStorage::OutputBuffer, entries) == 0x0C, "EcoSectorStorage::OutputBuffer::entries");
 
 } /* namespace engine::economyai */
-
-#endif

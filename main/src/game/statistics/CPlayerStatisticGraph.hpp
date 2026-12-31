@@ -1,8 +1,7 @@
 /* game/statistics/CPlayerStatisticGraph.hpp - the state of the statistic graphs that compare players (panel dialogs 0x4B and 0x1C;
    globals at 0xA30CE8 and 0xA30D40, 0x58 bytes each, no vtable). The class and field names are guesses from the drawing bodies 0x569E20 and
    0x56B600, which are the same code with other constants. */
-#ifndef S4R_CPLAYERSTATISTICGRAPH_HPP
-#define S4R_CPLAYERSTATISTICGRAPH_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -94,5 +93,3 @@ void CC_CDECL S4R_CPlayerStatisticGraph_RedrawRescaled4B(); /* 0x56AE30 */
 void CC_CDECL S4R_CPlayerStatisticGraph_RedrawRescaled1C(); /* 0x56C4F0 */
 bool CC_CDECL S4R_CPlayerStatisticGraph_MessageProc1C(int32_t msg, int32_t wParam, int32_t lParam); /* 0x56C680 */
 bool CC_CDECL S4R_CPlayerStatisticGraph_MessageProc4B(int32_t msg, int32_t wParam, int32_t lParam); /* 0x56AFC0 */
-
-#endif

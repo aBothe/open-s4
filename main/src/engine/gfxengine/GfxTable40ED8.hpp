@@ -2,8 +2,7 @@
  * GfxTable40ED8.hpp - GfxTable40ED8: the object at 0x18C40ED8, 0x10000 pairs of bytes (set by 0x18C04F20) and a dword
  * behind them. Its purpose is unknown, so it is named after its address. 0x18C04F00 (rebuilt) clears it.
  */
-#ifndef S4R_ENGINE_GFXENGINE_GFXTABLE40ED8_HPP
-#define S4R_ENGINE_GFXENGINE_GFXTABLE40ED8_HPP
+#pragma once
 
 #include <stddef.h>
 #include "msvc6.h"
@@ -33,5 +32,3 @@ GfxTable40ED8 *CC_THISCALL S4R_GfxTable40ED8_Reset(GfxTable40ED8 *self);
 void CC_THISCALL S4R_GfxTable40ED8_SetPair(GfxTable40ED8 *self, uint32_t index, uint8_t first, uint8_t second);
 
 } // namespace engine::gfxengine
-
-#endif

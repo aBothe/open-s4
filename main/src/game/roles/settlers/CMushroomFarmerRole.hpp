@@ -6,8 +6,7 @@
    Still the original code: the slots 8 (0x450850),
    7 (0x450700), 11 (0x4506C0), 15 (0x450D10) and the slots 0 to 1 (0x450580, 0x450650). Slot 3 (0x4506B0) and the constructor (0x450550) are rebuilt; slot 2 (0x450590, the scalar
    deleting destructor) is rebuilt, and its body 0x4505B0 is ISettlerRole::SetVtableOnly. */
-#ifndef S4R_CMUSHROOMFARMERROLE_HPP
-#define S4R_CMUSHROOMFARMERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -177,5 +176,3 @@ void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers:
 void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalkerSlot11(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506C0 */
 void *CC_THISCALL S4R_CMushroomFarmerRole_MakeWalker(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler); /* 0x4506D0, ret 4 */
 game::roles::settlers::CMushroomFarmerRole *CC_THISCALL S4R_CMushroomFarmerRole_ScalarDeleting(game::roles::settlers::CMushroomFarmerRole *self, unsigned flags); /* 0x450590 */
-
-#endif

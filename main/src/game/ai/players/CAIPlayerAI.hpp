@@ -5,8 +5,7 @@
    (692 bytes each), so Release runs the destructor and returns the node. The embedded sub-objects are union members: the
    constructor and the destructor build and destroy them in the original's order, not the compiler's. Namespace
    game::ai::players. */
-#ifndef S4R_CAIPLAYERAI_HPP
-#define S4R_CAIPLAYERAI_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/IAIUnknown.hpp"
@@ -181,5 +180,3 @@ int32_t CC_THISCALL S4R_CAIPlayerAI_AddFreeObjectsToSlotList(game::ai::players::
 void *CC_CDECL S4R_CAIPlayerAI_Create(int32_t player, io::stream::CMemStream *arg);                  /* 0x50C740 (cdecl, ret 0; eax) */
 void *CC_THISCALL S4R_CAIPlayerAI_ConstructBase(void *object, int32_t player, uint32_t flag);       /* 0x50C910 (thiscall, ret 8; eax = object) */
 void CC_THISCALL S4R_CAIPlayerAI_DtorBody(game::ai::players::CAIPlayerAI *self);                     /* 0x50CBA0 (thiscall, ret 0) */
-
-#endif

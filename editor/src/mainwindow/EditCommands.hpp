@@ -5,8 +5,7 @@
  *
  * Commands 0x6A, 0x9C54 and 0x9C9F (0x40B175 to 0x40B942) are in RandomMapCommands. The handlers of WM_NOTIFY,
  * WM_CLOSE, WM_TIMER and the mouse messages are not WM_COMMAND code: see WindowProcedure, WindowTimer, WindowMouse. */
-#ifndef S4E_MAINWINDOW_EDITCOMMANDS_HPP
-#define S4E_MAINWINDOW_EDITCOMMANDS_HPP
+#pragma once
 
 #include <stdint.h>
 #include <windows.h>
@@ -18,5 +17,3 @@ namespace editor::mainwindow {
 bool HandleEditCommand(HWND window, uint32_t command, LPARAM lParam);
 
 } // namespace editor::mainwindow
-
-#endif

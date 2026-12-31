@@ -6,8 +6,7 @@
    Used by: CGeologistRole (its flag functions are the same code, slots 23 to 26), CSaboteurRole.
    Shared with ISettlerRole (already hooked there): SetTask 0x444AA0, CheckGoal 0x459750.
    Shared with CDoorRole (already hooked there): slot 8 0x444A80, a no-op that returns 4. */
-#ifndef S4R_ISELECTABLESETTLERROLE_HPP
-#define S4R_ISELECTABLESETTLERROLE_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -124,5 +123,3 @@ int CC_THISCALL S4R_ISelectableSettlerRole_AdjustForGoal(game::roles::ISelectabl
 void CC_THISCALL S4R_ISelectableSettlerRole_ResetBaseVtable(game::roles::ISelectableSettlerRole *self);
 game::roles::ISelectableSettlerRole *CC_THISCALL S4R_ISelectableSettlerRole_ScalarDeleting(game::roles::ISelectableSettlerRole *self, unsigned flags);
 void CC_THISCALL S4R_ISelectableSettlerRole_Dump(game::roles::ISelectableSettlerRole *self, void *stream); /* 0x452D30 */
-
-#endif

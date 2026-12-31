@@ -10,8 +10,7 @@
    The fields +0x24 to +0x30 are read and written by the tick; +0x08 (the base's reserved08[0]) is the value the tick returns when the
    owner's player record has no count. The object is embedded in the sector at +0xC3C with the next part at +0xC84, so it is 0x48 bytes.
    Namespace game::ai. */
-#ifndef S4R_CAIAGENTPIONEERS_HPP
-#define S4R_CAIAGENTPIONEERS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -65,5 +64,3 @@ void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(game::ai::agents::CAIAgentPioneer
 uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(game::ai::agents::CAIAgentPioneers *self, uint32_t now, uint32_t budget);              /* 0x5061A0 (slot 1, ret 8) */
 bool CC_THISCALL S4R_CAIAgentPioneers_Refresh(game::ai::agents::CAIAgentPioneers *self, int32_t *x, int32_t *y);                      /* 0x506010 (ret 8) */
 bool CC_THISCALL S4R_CAIAgentPioneers_CandidateCheck(game::ai::agents::CAIAgentPioneers *self, int32_t x, int32_t y);               /* 0x505F70 (ret 8) */
-
-#endif

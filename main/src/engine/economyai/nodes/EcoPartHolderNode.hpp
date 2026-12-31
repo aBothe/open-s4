@@ -4,8 +4,7 @@
  * name is a guess. The constructor reads four words of its second argument (a caller's record: words 3..6, the offsets
  * +0x0C..+0x18) for the part.
  */
-#ifndef S4R_ENGINE_ECONOMYAI_ECOPARTHOLDERNODE_HPP
-#define S4R_ENGINE_ECONOMYAI_ECOPARTHOLDERNODE_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -32,5 +31,3 @@ static_assert(sizeof(EcoPartHolderNode) == 0x14, "EcoPartHolderNode size");
 
 } /* namespace economyai */
 } /* namespace engine */
-
-#endif

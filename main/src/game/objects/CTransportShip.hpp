@@ -2,8 +2,7 @@
    Its virtual slot 5 (0x468E20) runs the ship step 0x467600 (not rebuilt), then, when the state word at +0x14 has bit 10 (mask 0x400)
    set, stores the health frame (CVehicle::HealthFrame) in the byte at 0x732CAC; it returns the address 0x732C98. The inheritance from
    CVehicle is taken from the ship family's place in the vehicle layer, the layout of the ship's own fields is not decoded. */
-#ifndef S4R_CTRANSPORTSHIP_HPP
-#define S4R_CTRANSPORTSHIP_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -274,5 +273,3 @@ game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_ConstructForLoa
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_Construct(game::simulation::CTransportShip *self, int32_t x,
                                                                           uint32_t y, uint32_t player, uint32_t id,
                                                                           uint32_t type, uint32_t heading, uint32_t finished); /* 0x467E40 (thiscall, ret 0x1C) */
-
-#endif

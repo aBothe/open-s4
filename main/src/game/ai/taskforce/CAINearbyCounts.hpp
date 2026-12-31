@@ -2,8 +2,7 @@
    position that 0x51D380 fills (it writes all six dwords, +0x00..+0x14). TimedRetarget (0x516DD0) fills one per member and passes
    it to the priests' slot 12, whose four rolls (0x516F40, 0x5171B0, 0x517380, 0x517580) read +0x0C, +0x10 and +0x14. What each
    count stands for is at the fields. Namespace game::ai::taskforce. */
-#ifndef S4R_CAINEARBYCOUNTS_HPP
-#define S4R_CAINEARBYCOUNTS_HPP
+#pragma once
 
 #include "msvc6.h"
 
@@ -33,5 +32,3 @@ static_assert(offsetof(CAINearbyCounts, enemy) == 0x14, "enemy");
 
 /* hook entry point (cdecl, five stack arguments; the rebuilt code of CAINearbyCounts.cpp) */
 void CC_CDECL S4R_CAINearbyCounts_Fill_51D380(game::ai::taskforce::CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_t radius, uint32_t owner); /* 0x51D380 */
-
-#endif

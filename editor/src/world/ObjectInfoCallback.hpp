@@ -1,7 +1,6 @@
 /* ObjectInfoCallback.hpp - 0x41B470, the callback that MapGrids::Allocate gives to IGfxEngine::SetObjectLayerAccess: what
  * to draw for an id of the object layer. */
-#ifndef S4E_WORLD_OBJECTINFOCALLBACK_HPP
-#define S4E_WORLD_OBJECTINFOCALLBACK_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ GfxObjectInfo *CC_FASTCALL S4R_ObjectInfoOfId(uint32_t id, int32_t unused);
 
 } // namespace world
 } // namespace editor
-
-#endif

@@ -4,8 +4,7 @@
  * handled byte +0x14 and three bytes +0x15..+0x17 that only the copy moves. 0x18 bytes. Virtual slots, in the original
  * order: 0 Load, 1 Save (both empty here; CEvn_Logic overrides them), 2 the deleting destructor.
  */
-#ifndef S4R_CEVN_EVENT_HPP
-#define S4R_CEVN_EVENT_HPP
+#pragma once
 
 #include <stddef.h>
 #include <stdint.h>
@@ -52,5 +51,3 @@ static_assert(offsetof(CEvn_Event, handled) == 0x14, "CEvn_Event::handled");
 static_assert(sizeof(CEvn_Event) == 0x18, "CEvn_Event size");
 
 } // namespace engine
-
-#endif

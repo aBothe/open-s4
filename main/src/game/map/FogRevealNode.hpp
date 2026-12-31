@@ -1,6 +1,5 @@
 /* game/FogRevealNode.hpp - FogRevealNode */
-#ifndef S4R_GAME_FOGREVEALNODE_HPP
-#define S4R_GAME_FOGREVEALNODE_HPP
+#pragma once
 
 #include <stdint.h>
 #include <stddef.h>
@@ -22,5 +21,3 @@ static_assert(offsetof(FogRevealNode, x) == 0x08, "FogRevealNode::x");
 static_assert(offsetof(FogRevealNode, level) == 0x14, "FogRevealNode::level");
 
 } /* namespace game::map */
-
-#endif

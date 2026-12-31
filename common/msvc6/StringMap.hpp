@@ -2,8 +2,7 @@
  * shared nil node of the element type only, which is the template parameter: the names of the game's constants and the
  * sections of the configuration share one (0x779884, count 0x779880), the keys of a section another (0xA32B78, 0xA32B74).
  * The maps stay in the game's memory in VC6's layout (msvc6::Tree). */
-#ifndef S4R_MSVC6_STRINGMAP_HPP
-#define S4R_MSVC6_STRINGMAP_HPP
+#pragma once
 
 #include "msvc6_tree.h"
 #include "msvc6/ContainerLock.hpp"
@@ -137,5 +136,3 @@ using NameMap = StringMap<&S4R_NameMapNil, &S4R_NameMapNilReferences>;
 using SectionKeyMap = StringMap<&S4R_SectionKeyMapNil, &S4R_SectionKeyMapNilReferences>;
 
 } /* namespace msvc6 */
-
-#endif

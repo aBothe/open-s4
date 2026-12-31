@@ -1,8 +1,7 @@
 /* GfxRenderEnvironment.hpp - 0x417AE0 (cdecl, three stack arguments, ret; returns al). Guessed name: UpdateRenderEnvironment. It
  * stores its first, second and third arguments and the screen position of the client origin in the render configuration, then
  * asks GfxEngine.dll to rebuild the render environment and shows the GUI surface 0. */
-#ifndef S4E_GFX_GFXRENDERENVIRONMENT_HPP
-#define S4E_GFX_GFXRENDERENVIRONMENT_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -17,5 +16,3 @@ bool CC_CDECL S4R_UpdateRenderEnvironment(int32_t firstArgument, int32_t secondA
 
 } // namespace gfx
 } // namespace editor
-
-#endif

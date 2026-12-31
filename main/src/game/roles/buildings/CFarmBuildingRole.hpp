@@ -10,8 +10,7 @@
      +0x178 footprint: the footprint record of the object (slot 7), from the table at 0x68CFB0 (848-byte records)
      +0x17C objectId: the object id (word) read by slot 14 and used as an index of the object table by slots 18 and 19
             (the name is a guess from that use) */
-#ifndef S4R_CFARMBUILDINGROLE_HPP
-#define S4R_CFARMBUILDINGROLE_HPP
+#pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CResourceCollectorInfo.hpp"
@@ -162,5 +161,3 @@ void CC_THISCALL S4R_CFarmBuildingRole_Slot6(game::roles::buildings::CFarmBuildi
 uint8_t CC_THISCALL S4R_CFarmBuildingRole_Slot19(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj, int id); /* 0x42FF50 */
 void CC_THISCALL S4R_CFarmBuildingRole_Slot22(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x430310 */
 void CC_THISCALL S4R_CFarmBuildingRole_Step(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x42FFC0 */
-
-#endif

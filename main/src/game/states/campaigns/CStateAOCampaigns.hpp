@@ -1,6 +1,5 @@
 /* game/states/campaigns/CStateAOCampaigns.hpp - part of the address map of S4_Main.exe, see s4.h */
-#ifndef S4R_CSTATEAOCAMPAIGNS_HPP
-#define S4R_CSTATEAOCAMPAIGNS_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -31,5 +30,3 @@ void CC_THISCALL S4R_CStateAOCampaigns_dtor(::game::states::addons::CStateAOCamp
 void CC_THISCALL S4R_CStateAOCampaigns_Open(::game::states::addons::CStateAOCampaigns *self);
 bool CC_THISCALL S4R_CStateAOCampaigns_HandleEvent(::game::states::addons::CStateAOCampaigns *self, const engine::CEvn_Event *ev);
 bool CC_CDECL S4R_CStateAOCampaigns_DialogProc(int event, int ctrl, int param); /* 0x530D60: GuiDialogProc of dialog 0 */
-
-#endif

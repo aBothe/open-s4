@@ -2,8 +2,7 @@
    CWalking::Create (0x5257F0) and CWalkingBase::Walk (0x5240CA) use only this table. The parent folder registers its own
    kinds (RegisterBuiltin); a subfolder registers its kind at startup (the ship: game::movement::ship::CWalkingShip::RegisterKind),
    so the parent never includes a subfolder's header. */
-#ifndef S4R_WALKKINDS_HPP
-#define S4R_WALKKINDS_HPP
+#pragma once
 
 
 namespace game {
@@ -38,5 +37,3 @@ private:
 
 }
 }
-
-#endif

@@ -2,8 +2,7 @@
    namespace game::ai::taskforce, derived from CAITaskForce.
    The vtable's slots: 0 and 1 the base load and save, 2 the base scalar deleting destructor (0x50CB30), 3 the base Delete, 4 the
    base KindCount (0x50CAF0, always -1), 5 the base AddChild, and 10 StepState (0x50CB20), which is empty here. */
-#ifndef S4R_CAITASKFORCERESERVOIR_HPP
-#define S4R_CAITASKFORCERESERVOIR_HPP
+#pragma once
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
@@ -25,5 +24,3 @@ static_assert(sizeof(CAITaskForceReservoir) == 0x50, "CAITaskForceReservoir adds
 /* hook entry points (CAITaskForceReservoir.cpp, CAITaskForce.cpp) */
 int32_t CC_STDCALL S4R_CAITaskForceReservoir_Slot4_50CAF0(void *arg); /* 0x50CAF0 (slot 4, stdcall, ret 4): always -1 */
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::taskforce::CAITaskForceReservoir *self); /* 0x50CB20 (slot 10, ret 0) */
-
-#endif

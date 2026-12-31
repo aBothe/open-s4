@@ -1,7 +1,6 @@
 /* game/movement/WalkTables.hpp - the global tables of the walkers, shared by CWalking.cpp and the kind overrides
    (CWalkingWorker, CWalkingCatapult, CWalkingShip). The owners of the tables are not known; the names are by use. */
-#ifndef S4R_WALKTABLES_HPP
-#define S4R_WALKTABLES_HPP
+#pragma once
 
 #include "game/CellOffsetTable.hpp"
 #include "game/movement/WalkTablesMemory.hpp"
@@ -81,5 +80,3 @@ struct WalkTables {
 /* hook thunks of WalkTables.cpp */
 void CC_CDECL S4R_WalkTables_ReleaseCellReset(); /* 0x525D80 */
 void CC_CDECL S4R_WalkTables_Initialize();       /* 0x525CE0 */
-
-#endif

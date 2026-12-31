@@ -3,8 +3,7 @@
    base's Assign (not overridden), slot 10 the sub-state step RunSubState (0x516260) and slot 11 SetCurrent (0x516130).
    The derived task forces (Derived, DarkGardeners, Manakopters, Shamans, WarMachines, WarShips, Squad) derive from it.
    Namespace game::ai::taskforce. */
-#ifndef S4R_CAITASKFORCEEX_HPP
-#define S4R_CAITASKFORCEEX_HPP
+#pragma once
 
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
@@ -90,5 +89,3 @@ bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(game::ai::taskforce::
 bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CAITaskForceEx *self); /* 0x515C60 (ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForce_AssignKind_517A20(game::ai::taskforce::CAITaskForceEx *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x517A20 (ret 0xC) */
 uint8_t CC_THISCALL S4R_CAITaskForce_AssignKindTable_517C10(game::ai::taskforce::CAITaskForceEx *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x517C10 (ret 0xC) */
-
-#endif

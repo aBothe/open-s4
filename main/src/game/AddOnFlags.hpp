@@ -1,6 +1,5 @@
 /* game/AddOnFlags.hpp - the add-on flags byte of S4_Main.exe, see s4.h */
-#ifndef S4R_GAME_ADDONFLAGS_HPP
-#define S4R_GAME_ADDONFLAGS_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -10,5 +9,3 @@ namespace AddOnFlags {
 inline uint8_t &Bits() { static uint8_t value; return value; }
 
 } /* namespace AddOnFlags */
-
-#endif

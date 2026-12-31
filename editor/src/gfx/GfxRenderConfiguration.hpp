@@ -2,8 +2,7 @@
  * (its mangled name ends in "USGfxRenderConfiguration"). The global at 0x456F00 holds it. 0x417AE0 (UpdateRenderEnvironment) sets
  * the members from firstArgument to screenOriginY; the first three and the last two dwords are not written there and their
  * meaning is not known yet. The member names are guesses from how 0x417AE0 uses them. */
-#ifndef S4E_GFX_GFXRENDERCONFIGURATION_HPP
-#define S4E_GFX_GFXRENDERCONFIGURATION_HPP
+#pragma once
 
 #include <stdint.h>
 
@@ -27,5 +26,3 @@ static_assert(sizeof(GfxRenderConfiguration) == 40, "GfxRenderConfiguration is 4
 
 } // namespace gfx
 } // namespace editor
-
-#endif
