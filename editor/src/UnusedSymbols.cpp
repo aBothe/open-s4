@@ -6,3 +6,6 @@ void CC_CDECL S4R_ArchiveDecrypt(void *, int)
 {
     __builtin_trap();
 }
+
+/* referenced by every object with floating point; the MinGW runtime the DLL links does not define it */
+extern "C" int _fltused = 0;

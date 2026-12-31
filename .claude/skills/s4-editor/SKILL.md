@@ -44,7 +44,9 @@ Start-Process build\editor\S4EditorRebuild.exe        # not -Wait: it waits for 
 Check `build\editor\S4EditorRebuild.log` for "N of N hooks installed". `S4REBUILD_EDITOR_HOOKS=0` runs the original for
 comparison. Beep twice before starting it, do not start it while the user plays or edits, and stop only the process you
 started. Save test maps to a scratch folder, never over a map of the game. A port is proven by doing what reaches it
-(load, edit, save) with hooks on and off and comparing: a saved map must be byte-identical.
+(load, edit, save) with hooks on and off and comparing with
+`python -I editor\tools\compare_maps.py <first>.edm <second>.edm`: the saved files differ byte by byte even between two
+runs of the original, their data chunks must not.
 
 ## Agents
 Use Haiku agents for porting (Sonnet if a task is too big). Give each an address range that no other agent has, and tell
@@ -52,12 +54,5 @@ it to read `agent-checklist.md` next to this file. Agents do not build, start th
 against the listing before building: a test reaches only a part.
 
 ## Commit
-Editor work is committed on branch **`editor`**, not on `main`; with the checkout on `editor`, commit and push as usual
-(`git push origin editor`). Shared sources of `main\src` belong to `main`: take them over with `git merge main`.
-If another session works in the checkout on `main`, do not switch; commit through a temporary index instead:
-```bash
-export GIT_INDEX_FILE="$(git rev-parse --git-dir)/editor-index"
-git read-tree editor && git add editor .claude/skills/s4-editor
-commit=$(git commit-tree "$(git write-tree)" -p editor -F <message file>)
-git update-ref refs/heads/editor "$commit"; unset GIT_INDEX_FILE; git push origin refs/heads/editor
-```
+Editor work is committed on `main`, like the game's (the former `editor` branch is merged). Files by name, e.g.
+`git add editor .claude/skills/s4-editor`.

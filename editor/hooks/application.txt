@@ -1,0 +1,9 @@
+# application range (0x405000 - 0x406FFF): functions rebuilt in editor\src\application
+!include "application/EditorApplicationFunctions.hpp"
+405540 | editor::application::SetEditionLetter | SetEditionLetter
+4050C0 | editor::application::StoreScaledValueFirst | StoreScaledValueFirst
+4054A0 | editor::application::StoreScaledValueSecond | StoreScaledValueSecond
+405870 | editor::application::CenterViewOnMapIndices | CenterViewOnMapIndices
+4050E0 | editor::application::LoadEditorStringTable | LoadEditorStringTable
+406450 | editor::application::RegisterEditorWindowClasses | RegisterEditorWindowClasses
+406950 | editor::application::InvalidateClientArea | InvalidateClientArea

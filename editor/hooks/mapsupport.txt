@@ -1,0 +1,27 @@
+# address in S4Editor.exe | replacement | name. Map support: the RandomMapSetup table at 0x485580 (its functions, all thiscall unless noted).
+!include "mapsupport/RandomMapSetup.hpp"
+004245B0 | editor::mapsupport::S4R_RandomMapSetup_StampSlotsIntoMinimap | RandomMapSetup::StampSlotsIntoMinimap (cdecl, ret 0)
+00424950 | editor::mapsupport::S4R_RandomMapSetup_SlotCount | RandomMapSetup::SlotCount
+00424960 | editor::mapsupport::S4R_RandomMapSetup_RowCount | RandomMapSetup::RowCount
+004248B0 | editor::mapsupport::S4R_RandomMapSetup_Reset | RandomMapSetup::Reset
+00424970 | editor::mapsupport::S4R_RandomMapSetup_AddSlot | RandomMapSetup::AddSlot (ret 0x10)
+00424A10 | editor::mapsupport::S4R_RandomMapSetup_AddRow | RandomMapSetup::AddRow
+00424A60 | editor::mapsupport::S4R_RandomMapSetup_RemoveSlot | RandomMapSetup::RemoveSlot (ret 4)
+00424AB0 | editor::mapsupport::S4R_RandomMapSetup_RemoveRow | RandomMapSetup::RemoveRow (ret 4)
+00424B10 | editor::mapsupport::S4R_RandomMapSetup_SlotFirstValue | RandomMapSetup::SlotFirstValue (ret 4)
+00424B30 | editor::mapsupport::S4R_RandomMapSetup_SlotSecondValue | RandomMapSetup::SlotSecondValue (ret 4)
+00424B50 | editor::mapsupport::S4R_RandomMapSetup_SlotThirdValue | RandomMapSetup::SlotThirdValue (ret 4)
+00424B70 | editor::mapsupport::S4R_RandomMapSetup_SlotName | RandomMapSetup::SlotName (ret 4)
+00424B90 | editor::mapsupport::S4R_RandomMapSetup_RowName | RandomMapSetup::RowName (ret 4)
+00424BA0 | editor::mapsupport::S4R_RandomMapSetup_SetSlotName | RandomMapSetup::SetSlotName (ret 8)
+00424BE0 | editor::mapsupport::S4R_RandomMapSetup_SetRowName | RandomMapSetup::SetRowName (ret 8)
+00424C20 | editor::mapsupport::S4R_RandomMapSetup_SetSlotSecondValue | RandomMapSetup::SetSlotSecondValue (ret 8)
+00424C40 | editor::mapsupport::S4R_RandomMapSetup_SetSlotThirdValue | RandomMapSetup::SetSlotThirdValue (ret 8)
+00424C60 | editor::mapsupport::S4R_RandomMapSetup_SetSlotFirstValue | RandomMapSetup::SetSlotFirstValue (ret 8)
+00424C80 | editor::mapsupport::S4R_RandomMapSetup_SetCellSecondByte | RandomMapSetup::SetCellSecondByte (ret 0xC)
+00424CA0 | editor::mapsupport::S4R_RandomMapSetup_SetCellFirstByte | RandomMapSetup::SetCellFirstByte (ret 0xC)
+00424CC0 | editor::mapsupport::S4R_RandomMapSetup_CellSecondByte | RandomMapSetup::CellSecondByte (ret 8)
+00424CE0 | editor::mapsupport::S4R_RandomMapSetup_CellFirstByte | RandomMapSetup::CellFirstByte (ret 8)
+00424D00 | editor::mapsupport::S4R_RandomMapSetup_CopySlots | RandomMapSetup::CopySlots (ret 4)
+00424DB0 | editor::mapsupport::S4R_RandomMapSetup_CopyRow | RandomMapSetup::CopyRow (ret 8)
+00424EC0 | editor::mapsupport::S4R_RandomMapSetup_CellsAreValid | RandomMapSetup::CellsAreValid
