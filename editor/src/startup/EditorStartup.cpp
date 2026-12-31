@@ -32,6 +32,8 @@
 #include "startup/StartupGfxManagerObject.hpp"
 #include "startup/StartupGfxOptions.hpp"
 #include "tools/MapData.hpp"
+#include "imports/GfxEngineImports.hpp"
+#include "imports/BBSupportImports.hpp"
 
 namespace editor::startup {
 
@@ -46,18 +48,6 @@ namespace {
 
 
 /* import slots (the IAT entries of S4Editor.exe) of GfxEngine.dll and BB_Support.dll */
-constexpr uintptr_t kGetGfxInterfaceVersionSlot = 0x4450D0;   /* stdcall, no arguments */
-constexpr uintptr_t kBbSupportDllVersionSlot = 0x44502C;      /* stdcall, no arguments */
-constexpr uintptr_t kBbSupportOpenTraceFileSlot = 0x44501C;   /* stdcall, (int, const char *) */
-constexpr uintptr_t kEngineConstructorSlot = 0x4450D4;        /* IGfxEngine::IGfxEngine, thiscall; the listing takes eax as the object */
-constexpr uintptr_t kEngineDestructorSlot = 0x4450E8;         /* IGfxEngine::~IGfxEngine, thiscall */
-constexpr uintptr_t kSetCameraModeSlot = 0x4450D8;            /* stdcall (this, int) */
-constexpr uintptr_t kSetTickCounterSlot = 0x4450DC;           /* stdcall (this, uint32 *) */
-constexpr uintptr_t kInitEngineSlot = 0x4450E0;               /* stdcall (this, config, bool, int &, int &, int &) */
-constexpr uintptr_t kSetVisibilitySlot = 0x4450E4;            /* stdcall (this, int, bool) */
-constexpr uintptr_t kGetGfxModeSlot = 0x4450FC;               /* stdcall (this); the listing pushed one more word before the call */
-constexpr uintptr_t kSetReloadCallbackSlot = 0x445100;        /* stdcall (this, callback) */
-constexpr uintptr_t kRebuildRenderEnvironmentSlot = 0x445070; /* stdcall (this, config); returns bool */
 
 constexpr UINT kErrorBoxFlags = 0x2010;                       /* MB_ICONERROR | MB_TASKMODAL */
 constexpr uint32_t kGfxManagerBytes = 0xC10;
@@ -93,12 +83,6 @@ using GfxManagerConstructorFunction = GfxManager *(CC_THISCALL *)(void *block, i
 using GfxManagerDestructorFunction = void(CC_THISCALL *)(GfxManager *manager);
 using AllocateFunction = void *(CC_CDECL *)(uint32_t byteCount);
 using FreeFunction = void(CC_CDECL *)(void *block);
-
-/* an import slot of GfxEngine.dll or BB_Support.dll: the IAT entry holds the function's address */
-template <class Function> Function ImportedFunction(uintptr_t slotAddress)
-{
-    return reinterpret_cast<Function>(OriginalGlobal<uintptr_t>(slotAddress));
-}
 
 void *Allocate(uint32_t byteCount) { return malloc(byteCount); }
 
@@ -147,7 +131,7 @@ void DisposeGraphics()
     }
     void *engine = GfxEngineObject();
     if (engine != nullptr) {
-        ImportedFunction<DestructorFunction>(kEngineDestructorSlot)(engine);
+        ::editor::imports::gfxengine::IGfxEngineDestructor()(engine);
         Free(engine);
     }
 }
@@ -209,11 +193,11 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
     }
 
     /* 0x40599B-0x4059E4: GfxEngine.dll must be version 0xE5 and BB_Support.dll version 0x145 */
-    if (ImportedFunction<VersionFunction>(kGetGfxInterfaceVersionSlot)() != kEngineVersionExpected) {
+    if (::editor::imports::gfxengine::GetGfxInterfaceVersion()() != kEngineVersionExpected) {
         ShowLoadedMessage(0x209);
         return 0;
     }
-    if (ImportedFunction<VersionFunction>(kBbSupportDllVersionSlot)() != kBbSupportVersionExpected) {
+    if (::editor::imports::bbsupport::DllVersion()() != kBbSupportVersionExpected) {
         ShowLoadedMessage(0x20A);
         return 0;
     }
@@ -284,7 +268,7 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
     }
 
     /* 0x405D52-0x405D6E: the trace file of BB_Support; the command line's '!' sets the batch flag */
-    ImportedFunction<TraceFileFunction>(kBbSupportOpenTraceFileSlot)(1, nullptr);
+    ::editor::imports::bbsupport::OpenTraceFile()(1, nullptr);
     if (commandLine[0] == kBatchModeCharacter)                                          /* 0x405D5B */
         BatchModeFlag() = 1;
 
@@ -311,7 +295,7 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
     void *engineBlock = Allocate(kGfxEngineBytes);
     void *engine = nullptr;
     if (engineBlock != nullptr)
-        engine = ImportedFunction<ConstructorFunction>(kEngineConstructorSlot)(engineBlock);
+        engine = ::editor::imports::gfxengine::IGfxEngineConstructor()(engineBlock);
     GfxEngineObject() = engine;
 
     /* 0x405E76-0x405F26: the camera, the tick counter, the edition and InitEngine's three outputs */
@@ -319,11 +303,11 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
     int32_t secondOutput = 0;
     int32_t thirdOutput = 0;
     if (engine != nullptr) {
-        ImportedFunction<SetCameraModeFunction>(kSetCameraModeSlot)(engine, 1);
+        ::editor::imports::gfxengine::SetCameraMode()(engine, 1);
         if (BatchModeFlag() == 0) {
-            ImportedFunction<SetTickCounterFunction>(kSetTickCounterSlot)(engine, &GfxTickCounter()); /* 0x405E91 */
+            ::editor::imports::gfxengine::SetTickCounterAddress()(engine, &GfxTickCounter()); /* 0x405E91 */
             application::SetEditionLetter(EditionNumber());                             /* 0x405EA3 */
-            ImportedFunction<InitEngineFunction>(kInitEngineSlot)(engine, gfx::RenderConfiguration(), true,
+            ::editor::imports::gfxengine::InitEngine()(engine, gfx::RenderConfiguration(), true,
                                                                   &firstOutput, &secondOutput, &thirdOutput);
             /* 0x405EE0-0x405EF9: a second output of 0 sets the fallback mode to 1, else the mode stays */
             int32_t fallbackMode = 0;
@@ -359,7 +343,7 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
         GfxManager *manager = nullptr;
         void *managerBlock = Allocate(kGfxManagerBytes);                                /* 0x405F5D */
         if (managerBlock != nullptr) {
-            const int32_t gfxMode = ImportedFunction<GetGfxModeFunction>(kGetGfxModeSlot)(GfxEngineObject()); /* 0x405F79 */
+            const int32_t gfxMode = ::editor::imports::gfxengine::GetGfxMode()(GfxEngineObject()); /* 0x405F79 */
             const int32_t withFlag = gfxMode == kGfxModeWithFlag ? 1 : 0;
             manager = reinterpret_cast<GfxManager *>(startup::S4R_GfxManager_Construct(managerBlock, withFlag, 1));
         }
@@ -376,12 +360,12 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
             return FailWithMessage(0x206, mutex);
         }
         /* 0x405FDD-0x40601F: the reload callback and the render environment */
-        ImportedFunction<SetReloadCallbackFunction>(kSetReloadCallbackSlot)(
+        ::editor::imports::gfxengine::SetReloadCallback()(
             GfxEngineObject(), reinterpret_cast<ReloadCallback>(startup::S4R_ApplyStartupGfxOptions));
-        if (!ImportedFunction<RebuildRenderEnvironmentFunction>(kRebuildRenderEnvironmentSlot)(
+        if (!::editor::imports::gfxengine::RebuildRenderEnvironment()(
                 GfxEngineObject(), gfx::RenderConfiguration()))
             return FailWithMessage(0x201, mutex);                                       /* 0x405BE6 */
-        ImportedFunction<SetVisibilityFunction>(kSetVisibilitySlot)(GfxEngineObject(), 0, true); /* 0x406024 */
+        ::editor::imports::gfxengine::SetVisibilityOfGuiSurface()(GfxEngineObject(), 0, true); /* 0x406024 */
     }
 
     /* 0x406031-0x40604E: the window classes, unless another instance of the program was started (hPrevInstance) */

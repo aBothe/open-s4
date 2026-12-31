@@ -13,6 +13,7 @@
 #include "startup/StartupGfxJobRecord.hpp"
 #include "views/BlitRequest.hpp"
 #include "views/BuildingRaceTable.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace views {
@@ -123,8 +124,8 @@ CursorPreview *CursorPreview::Construct(void *window, int32_t brushRadiusValue, 
     uint8_t use555 = 0;
     void *engine = GfxEngine();
     if (engine != nullptr) {
-        use555 = OriginalGlobal<GetGfxModeFunction>(0x4450FC)(engine) == 1 ? 1 : 0;
-        use4444 = OriginalGlobal<Use4444PalettesFunction>(0x4450EC)(GfxEngine()) ? 1 : 0;
+        use555 = ::editor::imports::gfxengine::GetGfxMode()(engine) == 1 ? 1 : 0;
+        use4444 = ::editor::imports::gfxengine::Use4444Palettes()(GfxEngine()) ? 1 : 0;
     }
     blitter = editing::S4R_CreateTwoByteRecord(use4444, use555);
     reinterpret_cast<settings::EditorSettings *>(this)->SetSelectedSlot(race);
@@ -305,7 +306,7 @@ void CursorPreview::Draw(void *window, int32_t size, int32_t graphic, uint32_t a
         GetClientRect(static_cast<HWND>(window), &client);
         if (client.right * 1.5 < drawWidth && client.bottom * 1.5 < drawHeight) {
             tooLarge = 1;
-            SolidColorFillGuiSurface()(GfxEngine(), kSurface, 0, 0, 0xFF);
+            ::editor::imports::gfxengine::SolidColorFillGuiSurface()(GfxEngine(), kSurface, 0, 0, 0xFF);
             return;
         }
     }
@@ -318,9 +319,9 @@ void CursorPreview::Draw(void *window, int32_t size, int32_t graphic, uint32_t a
         void *engine = GfxEngine();
         if (engine == nullptr)
             return;
-        SolidColorFillGuiSurface()(engine, kSurface, 0, 0, 0xFF);
+        ::editor::imports::gfxengine::SolidColorFillGuiSurface()(engine, kSurface, 0, 0, 0xFF);
         DrawOutline(zoom, size);
-        SetGuiSurfacePosition()(GfxEngine(), kSurface, mouseX - hotSpotX, mouseY - hotSpotY);
+        ::editor::imports::gfxengine::SetGuiSurfacePosition()(GfxEngine(), kSurface, mouseX - hotSpotX, mouseY - hotSpotY);
         return;
     }
 
@@ -359,9 +360,9 @@ void CursorPreview::Draw(void *window, int32_t size, int32_t graphic, uint32_t a
     void *engine = GfxEngine();
     if (engine == nullptr)
         return;
-    SolidColorFillGuiSurface()(engine, kSurface, 0, 0, 0xFF);
+    ::editor::imports::gfxengine::SolidColorFillGuiSurface()(engine, kSurface, 0, 0, 0xFF);
     uint32_t pitch = 0;
-    uint16_t *surface = BeginWriteToSurface()(GfxEngine(), kSurface, &pitch);
+    uint16_t *surface = ::editor::imports::gfxengine::BeginWriteToSurface()(GfxEngine(), kSurface, &pitch);
     if (surface == nullptr)
         return;
     BlitRequest request;
@@ -381,8 +382,8 @@ void CursorPreview::Draw(void *window, int32_t size, int32_t graphic, uint32_t a
     request.clipBottom = drawHeight;
     void **table = *static_cast<void ***>(blitter);
     reinterpret_cast<BlitFunction>(table[drawGrey != 0 ? 1 : 0])(blitter, request);
-    EndWriteToSurface()(GfxEngine(), kSurface);
-    SetGuiSurfacePosition()(GfxEngine(), kSurface, mouseX - hotSpotX, mouseY - hotSpotY);
+    ::editor::imports::gfxengine::EndWriteToSurface()(GfxEngine(), kSurface);
+    ::editor::imports::gfxengine::SetGuiSurfacePosition()(GfxEngine(), kSurface, mouseX - hotSpotX, mouseY - hotSpotY);
 }
 
 /* 0x429B90 */
@@ -392,7 +393,7 @@ void CursorPreview::DrawOutline(int32_t zoom, int32_t size) {
     void *engine = GfxEngine();
     if (engine == nullptr)
         return;
-    SolidColorFillGuiSurface()(engine, kSurface, 0, 0, 0xFF);
+    ::editor::imports::gfxengine::SolidColorFillGuiSurface()(engine, kSurface, 0, 0, 0xFF);
     int32_t extent = static_cast<int32_t>(static_cast<uint32_t>(zoom) * static_cast<uint32_t>(size) * 2u);
     if (static_cast<uint32_t>(extent) > 0x400) {
         tooLarge = 1;
@@ -408,7 +409,7 @@ void CursorPreview::DrawOutline(int32_t zoom, int32_t size) {
     outlineStarted = 1;
     HDC context;
     /* bug of the original kept: the pen is never deleted */
-    if (!OriginalGlobal<SurfaceContextFunction>(0x445088)(GfxEngine(), kSurface, &context))
+    if (!::editor::imports::gfxengine::GetGuiSurfaceDc()(GfxEngine(), kSurface, &context))
         return;
     HGDIOBJ previous = SelectObject(context, pen);
     int32_t quarter = extent / 4;
@@ -422,8 +423,8 @@ void CursorPreview::DrawOutline(int32_t zoom, int32_t size) {
     LineTo(context, quarter, bottom);
     LineTo(context, 1, quarter);
     SelectObject(context, previous);
-    OriginalGlobal<ReleaseContextFunction>(0x44508C)(GfxEngine(), kSurface, context);
-    SetGuiSurfacePosition()(GfxEngine(), kSurface, mouseX - hotSpotX, mouseY - hotSpotY);
+    ::editor::imports::gfxengine::ReleaseGuiSurfaceDc()(GfxEngine(), kSurface, context);
+    ::editor::imports::gfxengine::SetGuiSurfacePosition()(GfxEngine(), kSurface, mouseX - hotSpotX, mouseY - hotSpotY);
 }
 
 CursorPreview *CC_THISCALL S4R_CursorPreview_Construct(CursorPreview *self, void *window, int32_t brushRadius, int32_t graphic,

@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "Original.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace objects {
@@ -69,7 +70,7 @@ uint32_t ObjectEntryLog::Append(uint32_t value, uint32_t kind, uint32_t secondar
     if (kind == 0 || kind == 1 || kind == 14) {
         void *engine = OriginalGlobal<void *>(0x46CE60);
         if (engine != nullptr) {
-            OriginalGlobal<void (CC_STDCALL *)(void *, int32_t)>(0x445074)(engine, static_cast<int32_t>(value));
+            ::editor::imports::gfxengine::UpdateWorldPosition()(engine, static_cast<int32_t>(value));
         }
     }
     if (unknown28 != 0) {

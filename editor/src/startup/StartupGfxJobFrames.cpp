@@ -9,6 +9,7 @@
 #include "startup/StartupGfxJobFrames.hpp"
 
 #include "Original.hpp"
+#include "imports/BBSupportImports.hpp"
 
 namespace editor {
 namespace startup {
@@ -23,7 +24,7 @@ const char *const kInvalidJobText = "GfxManager: Invalid Job#%d for GfxFile#%d a
 /* the trace of a call of the editor's trace function */
 inline void Trace(const char *format, uintptr_t first, uintptr_t second, uintptr_t third)
 {
-    const TracePrintFFunction trace = reinterpret_cast<TracePrintFFunction>(OriginalGlobal<uintptr_t>(0x445028));
+    const TracePrintFFunction trace = ::editor::imports::bbsupport::TracePrintF();
     trace(2, format, first, second, third);
 }
 
@@ -150,7 +151,7 @@ uintptr_t CC_THISCALL S4R_GfxManager_GetJobFrameCount(void *self, uintptr_t file
         uint8_t &reported = OriginalGlobal<uint8_t>(0x463470 + file);
         if (reported == 0) {
             reported = 1;
-            const TracePrintFFunction trace = reinterpret_cast<TracePrintFFunction>(OriginalGlobal<uintptr_t>(0x445028));
+            const TracePrintFFunction trace = ::editor::imports::bbsupport::TracePrintF();
             trace(2, kUnloadedFileText, static_cast<unsigned>(file));
         }
         return 1;

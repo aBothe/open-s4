@@ -6,6 +6,7 @@
 
 #include "Original.hpp"
 #include "msvc6.h"
+#include "imports/BBSupportImports.hpp"
 
 namespace editor {
 
@@ -16,7 +17,7 @@ inline constexpr char kGfxManagerSourceFile[] = "D:\\_SourceSafe\\Settlers4Proje
 template <class... Arguments> inline void GfxTrace(const char *format, Arguments... arguments)
 {
     using TracePrintF = void(CC_CDECL *)(unsigned level, const char *format, ...);
-    reinterpret_cast<TracePrintF>(OriginalGlobal<uintptr_t>(0x445028))(2, format, arguments...);
+    ::editor::imports::bbsupport::TracePrintF()(2, format, arguments...);
 }
 
 /* std::string(text, 0, npos): the copy a function takes by value (0x401BC0); the callee releases it */

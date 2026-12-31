@@ -9,6 +9,7 @@
 #include "mainwindow/MainWindowLargeGlobals.hpp"
 #include "mapsupport/MapSupportGlobals.hpp"
 #include "tools/MapViewRedraw.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor::dialogs {
 
@@ -28,7 +29,7 @@ void DrawAtCursor()
 void EnableEngineMiniMap(int32_t x, int32_t y)
 {
     /* GfxEngine.dll IGfxEngine::EnableMiniMap */
-    OriginalGlobal<bool(__stdcall *)(void *, bool, int32_t, int32_t, HWND)>(0x4450C4)(
+    ::editor::imports::gfxengine::EnableMiniMap()(
         mainwindow::GfxEngineObject(), true, x, y, mainwindow::MiniMapWindow());
 }
 
@@ -59,7 +60,7 @@ void CheckBoxClicked(HWND dialog, int32_t controlId, uint8_t &value)
 {
     value = IsDlgButtonChecked(dialog, controlId) == BST_CHECKED;
     /* GfxEngine.dll IGfxEngine::ForceMiniMapRefresh */
-    OriginalGlobal<void(__stdcall *)(void *)>(0x4450C8)(mainwindow::GfxEngineObject());
+    ::editor::imports::gfxengine::ForceMiniMapRefresh()(mainwindow::GfxEngineObject());
     DrawAtCursor();
     mainwindow::RedrawRequested() = 1;
 }

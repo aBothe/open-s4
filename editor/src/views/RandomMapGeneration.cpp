@@ -11,6 +11,8 @@
 #include "mapsupport/RandomMapSetup.hpp"
 #include "views/MapMarks.hpp"
 #include "views/MapViewGlobals.hpp"
+#include "imports/GfxEngineImports.hpp"
+#include "imports/MapGeneratorImports.hpp"
 
 namespace editor {
 namespace views {
@@ -29,7 +31,7 @@ using SetLayerAccessFunction = void(CC_STDCALL *)(void *engine, int32_t size, vo
 } // namespace
 
 uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters) {
-    if (OriginalGlobal<VersionFunction>(0x4452D8)() != kGeneratorVersion) {
+    if (::editor::imports::mapgenerator::InterfaceVersion()() != kGeneratorVersion) {
         mainwindow::LoadTextBuffers(0x211, 0x189, 0);
         return MessageBoxA(GetActiveWindow(), mainwindow::MessageTextBuffer(),
                            mainwindow::MessageCaptionBuffer(), MB_ICONEXCLAMATION);
@@ -53,11 +55,11 @@ uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters) {
         player.isComputer = setup.CellSecondByte(slot, 0) == 2 ? 1 : 0;
     }
 
-    OriginalGlobal<InitFunction>(0x4452DC)(host, &parameters);
-    OriginalGlobal<GenerateFunction>(0x4452E0)(host);
+    ::editor::imports::mapgenerator::InitRandomMap()(host, &parameters);
+    ::editor::imports::mapgenerator::GenerateRandomMap()(host);
     void *engine = ViewGfxEngine();
     if (engine != nullptr)
-        OriginalGlobal<SetLayerAccessFunction>(0x4450A4)(engine, ViewMapSize(), ViewGroundCells());
+        ::editor::imports::gfxengine::SetGfxLayerAccess()(engine, ViewMapSize(), ViewGroundCells());
     S4R_RefreshMapMarks(ViewMapSize(), 1);
     free(host);
     return 0;

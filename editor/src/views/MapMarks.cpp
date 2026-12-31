@@ -10,6 +10,7 @@
 #include "objects/ObjectRecordList.hpp"
 #include "views/MapViewGlobals.hpp"
 #include "views/ViewCellNeighbours.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace views {
@@ -52,7 +53,7 @@ objects::ObjectEntryLog *EntryLog() { return OriginalGlobal<objects::ObjectEntry
 void ClearCell(int32_t cell) {
     objects::S4R_ObjectEntryLog_Append(EntryLog(), cell, 1, CellValue(cell));
     ViewGroundCells()[cell * 4 + 1] = 0;
-    OriginalGlobal<UpdateWorldPositionFunction>(0x445074)(ViewGfxEngine(), cell);
+    ::editor::imports::gfxengine::UpdateWorldPosition()(ViewGfxEngine(), cell);
 }
 
 bool InsideMap(int32_t x, int32_t y) {
@@ -186,8 +187,8 @@ void CC_CDECL S4R_RefreshMapMarks(int32_t size, uint8_t force) {
     if (ViewMarksShown() != 0) {
         void *engine = ViewGfxEngine();
         if (engine != nullptr) {
-            OriginalGlobal<SetColorCallbackFunction>(0x4450A8)(engine, 0);
-            OriginalGlobal<RefreshMiniMapFunction>(0x4450C8)(ViewGfxEngine());
+            ::editor::imports::gfxengine::SetMiniMapColorCallback()(engine, 0);
+            ::editor::imports::gfxengine::ForceMiniMapRefresh()(ViewGfxEngine());
         }
         int32_t cell = 0;
         for (int32_t row = 0; row < size; ++row) {
@@ -215,8 +216,8 @@ void CC_CDECL S4R_RefreshMapMarks(int32_t size, uint8_t force) {
         mapsupport::RandomMapSetup::StampSlotsIntoMinimap();
         void *engine = ViewGfxEngine();
         if (engine != nullptr) {
-            OriginalGlobal<SetColorCallbackFunction>(0x4450A8)(engine, 0x411A40);
-            OriginalGlobal<RefreshMiniMapFunction>(0x4450C8)(ViewGfxEngine());
+            ::editor::imports::gfxengine::SetMiniMapColorCallback()(engine, 0x411A40);
+            ::editor::imports::gfxengine::ForceMiniMapRefresh()(ViewGfxEngine());
         }
     }
 }

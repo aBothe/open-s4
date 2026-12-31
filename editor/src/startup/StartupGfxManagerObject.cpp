@@ -13,6 +13,7 @@
 #include <stdlib.h>
 
 #include "Original.hpp"
+#include "imports/BBSupportImports.hpp"
 
 namespace editor {
 namespace startup {
@@ -183,7 +184,7 @@ uintptr_t CC_THISCALL S4R_GfxManager_Destruct(void *self)
 bool CC_THISCALL S4R_GfxManager_DisableGfxFile(void *self, int32_t file)
 {
     if (file != -1) {
-        const TracePrintFFunction trace = reinterpret_cast<TracePrintFFunction>(OriginalGlobal<uintptr_t>(0x445028));
+        const TracePrintFFunction trace = ::editor::imports::bbsupport::TracePrintF();
         trace(2, "GfxManager.cpp: Disabling GfxFile %d", file);
     }
 

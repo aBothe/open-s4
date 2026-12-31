@@ -13,6 +13,8 @@
 #include "Original.hpp"
 #include "startup/StartupGfxJobFrames.hpp"
 #include "startup/StartupGfxFileTables.hpp"
+#include "imports/GfxEngineImports.hpp"
+#include "imports/BBSupportImports.hpp"
 
 namespace editor {
 namespace startup {
@@ -34,12 +36,6 @@ using PutLandscapeObjectFunction = bool(CC_STDCALL *)(void *engine, int32_t id, 
 /* BBSupportTracePrintF (BB_Support.dll, cdecl; level, format, arguments) through its IAT slot */
 using TracePrintFFunction = void(CC_CDECL *)(unsigned level, const char *format, ...);
 
-/* IAT slots: SetIndexWave1 (0x445104) to SetIndexWave16 (0x445140) in steps of 4, then the boundary stones and the objects */
-const uintptr_t kSetIndexWaveSlots[16] = {0x445104, 0x445108, 0x44510C, 0x445110, 0x445114, 0x445118, 0x44511C, 0x445120,
-                                          0x445124, 0x445128, 0x44512C, 0x445130, 0x445134, 0x445138, 0x44513C, 0x445140};
-constexpr uintptr_t kSetIndexBorderstoneSlot = 0x445144;
-constexpr uintptr_t kPutLandscapeObjectSlot = 0x445148;
-constexpr uintptr_t kTracePrintFSlot = 0x445028;
 
 /* the job of each of the 16 water waves, wave 1 first (the frame count of 0x208 is read for wave 14 too: bug of the original
  * kept, the same in CGfxManager::PutLandscapeObjects) */
@@ -67,7 +63,7 @@ uint32_t ObjectFrameCount(void *self, uint32_t job)
 /* IGfxEngine::SetIndexWave<wave + 1>(index, count) */
 void SetIndexWave(int32_t wave, uint32_t index, uint32_t count)
 {
-    const SetIndexWaveFunction setIndexWave = reinterpret_cast<SetIndexWaveFunction>(OriginalGlobal<uintptr_t>(kSetIndexWaveSlots[wave]));
+    const SetIndexWaveFunction setIndexWave = ::editor::imports::gfxengine::SetIndexWave(wave + 1);
     setIndexWave(EngineObject(), static_cast<int32_t>(index), static_cast<int32_t>(count));
 }
 
@@ -75,7 +71,7 @@ void SetIndexWave(int32_t wave, uint32_t index, uint32_t count)
 void SetIndexBorderstone(uint32_t index, uint32_t count)
 {
     const SetIndexBorderstoneFunction setIndexBorderstone = reinterpret_cast<SetIndexBorderstoneFunction>(
-        OriginalGlobal<uintptr_t>(kSetIndexBorderstoneSlot));
+        ::editor::imports::gfxengine::SetIndexBorderstone());
     setIndexBorderstone(EngineObject(), static_cast<int32_t>(index), static_cast<int32_t>(count));
 }
 
@@ -83,7 +79,7 @@ void SetIndexBorderstone(uint32_t index, uint32_t count)
 void PutLandscapeObject(int32_t id, uintptr_t image, uintptr_t palette)
 {
     const PutLandscapeObjectFunction putLandscapeObject = reinterpret_cast<PutLandscapeObjectFunction>(
-        OriginalGlobal<uintptr_t>(kPutLandscapeObjectSlot));
+        ::editor::imports::gfxengine::PutLandscapeObject());
     putLandscapeObject(EngineObject(), id, reinterpret_cast<void *>(image), reinterpret_cast<void *>(palette));
 }
 
@@ -124,7 +120,7 @@ bool CC_THISCALL S4R_GfxManager_PutLandscapeObjects(void *self)
     /* the boundary stones, after the objects; a trace when their count is not 8 */
     const uint32_t stoneCount = ObjectFrameCount(self, kBoundaryStonesJob);
     if (stoneCount != kBoundaryStoneCount) {
-        const TracePrintFFunction trace = reinterpret_cast<TracePrintFFunction>(OriginalGlobal<uintptr_t>(kTracePrintFSlot));
+        const TracePrintFFunction trace = ::editor::imports::bbsupport::TracePrintF();
         trace(2, kBoundaryStonesText);
     }
     const uint32_t stonesEnd = stoneCount + id;

@@ -7,6 +7,7 @@
 #include "Original.hpp"
 #include "info/PointPairCursor.hpp"
 #include "objects/ObjectEntryLog.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace objects {
@@ -32,7 +33,7 @@ inline void RecordChange(uint32_t key, uint32_t tag, uint32_t value) {
 /* tells the engine that a cell and its six neighbours changed (GfxEngine's UpdateWorldPosition, stdcall, the engine of
  * 0x46CE60 first), skipping neighbours near the first and last row as 0x416660 and 0x4169E0 do */
 inline void UpdateWorldAround(int32_t cell) {
-    auto update = OriginalGlobal<void(__attribute__((stdcall)) *)(void *, int32_t)>(0x445074);
+    auto update = ::editor::imports::gfxengine::UpdateWorldPosition();
     void *&engine = OriginalGlobal<void *>(0x46CE60);
     int32_t &width = OriginalGlobal<int32_t>(0x4571A0);
     update(engine, cell);

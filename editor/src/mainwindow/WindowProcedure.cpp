@@ -10,6 +10,7 @@
 #include "mainwindow/WindowProcedure.hpp"
 
 #include <commctrl.h>
+#include <shellapi.h>
 #include <stdint.h>
 #include <string.h>
 #include <windows.h>
@@ -41,6 +42,7 @@
 #include "settings/EditorSettings.hpp"
 #include "tools/MapData.hpp"
 #include "tools/MapViewRedraw.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor::mainwindow {
 
@@ -98,13 +100,13 @@ void EnableItem(HWND window, UINT id, bool enabled) { EnableMenuItem(MenuOf(wind
 /* ---- WM_CREATE (1), 0x40884F ---- */
 LRESULT Create(HWND window)
 {
-    OriginalGlobal<void(CC_STDCALL *)(HWND, BOOL)>(0x4452EC)(window, TRUE); /* DragAcceptFiles (SHELL32) */
+    DragAcceptFiles(window, TRUE);
     ZoomPen() = CreatePen(PS_SOLID, static_cast<int32_t>(ZoomScale()), 0xFFFFFF);
 
     /* the original passes its stack slot as the lParam of the message below and then fills it with GetClientRect; the
      * message takes no rectangle, so the slot is the same local here too */
     RECT client;
-    ToolBarWindow() = OriginalGlobal<CreateToolbarFunction>(0x445044)(
+    ToolBarWindow() = CreateToolbarEx(
         GetParent(window), 0x54000900, 1, 1, LanguageModule(), 0x69, reinterpret_cast<LPCTBBUTTON>(0x456D60), 0x14, 0, 0,
         0, 0, sizeof(TBBUTTON)); /* COMCTL32 CreateToolbarEx; uStructSize is 0x14 */
     SendMessageA(ToolBarWindow(), WM_USER + 0x27 /* a toolbar message of the original (guess: TB_SETPARENT) */, 0x10001,
@@ -265,8 +267,8 @@ LRESULT Paint(HWND window)
     if (client.bottom - client.top > 0) {
         void *engine = GfxEngineObject();
         /* IGfxEngine::IsInitialized and IGfxEngine::ShowFrame (stdcall, the engine first) */
-        if (OriginalGlobal<bool(CC_STDCALL *)(void *)>(0x44507C)(engine) && ByteFlag(0x48DB14) != 0) {
-            OriginalGlobal<void(CC_STDCALL *)(void *)>(0x4450BC)(engine);
+        if (::editor::imports::gfxengine::IsInitialized()(engine) && ByteFlag(0x48DB14) != 0) {
+            ::editor::imports::gfxengine::ShowFrame()(engine);
         }
     }
     EndPaint(window, &paint);
@@ -291,17 +293,15 @@ LRESULT Close(HWND window)
             OriginalGlobal<void *>(0x46CE54) = nullptr; /* CursorPicture */
         }
 
-        /* DestroyWindow (the exe's import at 0x44530C; the slot's name is a guess from the calls) */
-        auto destroyWindow = OriginalGlobal<BOOL(CC_STDCALL *)(HWND)>(0x44530C);
-        destroyWindow(StatusBarWindow());
-        destroyWindow(ToolBarWindow());
+        DestroyWindow(StatusBarWindow());
+        DestroyWindow(ToolBarWindow());
         if (ToolSelectionWindow() != nullptr) {
-            destroyWindow(ToolSelectionWindow());
+            DestroyWindow(ToolSelectionWindow());
         }
         if (ToolSettingsWindow() != nullptr) {
-            destroyWindow(ToolSettingsWindow());
+            DestroyWindow(ToolSettingsWindow());
         }
-        destroyWindow(GetParent(window));
+        DestroyWindow(GetParent(window));
     }
     CommandDialogOpen() = 0;
     return 0;

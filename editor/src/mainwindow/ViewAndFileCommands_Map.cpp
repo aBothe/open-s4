@@ -22,6 +22,7 @@
 #include "mainwindow/MainWindowLargeGlobals.hpp"
 #include "mainwindow/ObjectRecordTableEntry.hpp"
 #include "mainwindow/ViewAndFileCommandGlobals.hpp"
+#include "mapcheck/MapCheck.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "msvc6_string.h"
 #include "objects/CursorCheck.hpp"
@@ -203,8 +204,7 @@ void CheckMapCommand(HWND window)
     msvc6::UnwindGuard releaseReport([&] { report.Free(); });
 
     const HCURSOR previousCursor = ShowWaitCursor();
-    /* 0x420480 (cdecl, two arguments: the std::string that gets the text, 0; ret; guess: the report of the map check) */
-    Original<void(__cdecl *)(msvc6::MsvcString *, int32_t)>(0x420480)(&report, 0);
+    mapcheck::S4R_CheckMap(&report, 0);
     SetCursor(previousCursor);
 
     /* dialog 241; its procedure reads the string's buffer pointer at +4 */

@@ -5,6 +5,8 @@
 
 #include "Original.hpp"
 #include "startup/StartupGfxOptions.hpp"
+#include "imports/GfxEngineImports.hpp"
+#include "imports/BBSupportImports.hpp"
 
 namespace editor {
 namespace {
@@ -36,7 +38,7 @@ bool GfxManager::Init()
     EnableGfxFile(0x08, 5, 1, 0x0D);
 
     void *engine = OriginalGlobal<void *>(0x46CE60);
-    const bool use4444 = reinterpret_cast<Use4444PalettesFunction>(OriginalGlobal<uintptr_t>(0x4450EC))(engine);
+    const bool use4444 = ::editor::imports::gfxengine::Use4444Palettes()(engine);
     if (use4444) {
         EnableGfxFile(0x04, 7, 1, 0x21);
         if (flagC0C != 0)
@@ -61,7 +63,7 @@ bool GfxManager::Init()
  * of the listing: types 0..10; a type above 10 (unsigned) returns false. */
 bool GfxManager::EnableGfxFile(int file, int type, int mapped, int version)
 {
-    const TracePrintFFunction trace = reinterpret_cast<TracePrintFFunction>(OriginalGlobal<uintptr_t>(0x445028));
+    const TracePrintFFunction trace = ::editor::imports::bbsupport::TracePrintF();
     trace(2, "GfxManager.cpp: Enabling GfxFile %d", file);
 
     if (static_cast<unsigned>(type) > 10u)

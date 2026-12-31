@@ -10,6 +10,7 @@
 #include "tools/NeighbourCells.hpp"
 #include "tools/ToolGlobals.hpp"
 #include "world/WorldMapGlobals.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace world {
@@ -49,9 +50,8 @@ inline void UpdateCellAndNeighbours(int32_t cell) {
     }
 }
 
-/* IGfxEngine::SetDarkLand (import slot 0x445078, stdcall with the engine first) */
-using SetDarkLandFunction = void(CC_STDCALL *)(void *engine, int32_t x, int32_t y, uint32_t dark);
-inline SetDarkLandFunction SetDarkLand() { return OriginalGlobal<SetDarkLandFunction>(0x445078); }
+/* IGfxEngine::SetDarkLand (GfxEngine.dll, stdcall with the engine first) */
+inline ::editor::imports::gfxengine::SetDarkLandFunction SetDarkLand() { return ::editor::imports::gfxengine::SetDarkLand(); }
 
 /* takes the dark land off a cell whose new type cannot carry it: the types 0..8, 0x20..0x23, 0x50, 0x51, 0x80, 0x81 */
 inline void RemoveDarkLand(int32_t cell, uint32_t type) {

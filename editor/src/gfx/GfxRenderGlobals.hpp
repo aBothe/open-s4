@@ -8,11 +8,12 @@
 #include "Original.hpp"
 #include "gfx/GfxRenderConfiguration.hpp"
 #include "msvc6.h"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace gfx {
 
-/* GfxEngine.dll, IGfxEngine (as in settings\EditorSettingsImports.hpp) */
+/* GfxEngine.dll, IGfxEngine: the signatures of the exports that use the render configuration and the surfaces */
 using RebuildRenderEnvironmentFunction = bool(CC_STDCALL *)(void *engine, GfxRenderConfiguration configuration);
 using SetVisibilityOfGuiSurfaceFunction = bool(CC_STDCALL *)(void *engine, int32_t surfaceId, bool visible);
 
@@ -35,12 +36,12 @@ inline int32_t &LastThirdArgument() { return OriginalGlobal<int32_t>(0x485230); 
 /* 0x456F00: the render configuration (see GfxRenderConfiguration) */
 inline GfxRenderConfiguration &RenderConfiguration() { return OriginalGlobal<GfxRenderConfiguration>(0x456F00); }
 
-/* the import slots of GfxEngine.dll (read at each use, as the original does) */
-inline RebuildRenderEnvironmentFunction &RebuildRenderEnvironment() {
-    return OriginalGlobal<RebuildRenderEnvironmentFunction>(0x445070);
+/* the GfxEngine.dll exports, resolved by name (imports/GfxEngineImports.hpp) */
+inline RebuildRenderEnvironmentFunction RebuildRenderEnvironment() {
+    return ::editor::imports::gfxengine::RebuildRenderEnvironment();
 }
-inline SetVisibilityOfGuiSurfaceFunction &SetVisibilityOfGuiSurface() {
-    return OriginalGlobal<SetVisibilityOfGuiSurfaceFunction>(0x4450E4);
+inline SetVisibilityOfGuiSurfaceFunction SetVisibilityOfGuiSurface() {
+    return ::editor::imports::gfxengine::SetVisibilityOfGuiSurface();
 }
 
 } // namespace gfx

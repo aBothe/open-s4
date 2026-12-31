@@ -1,6 +1,8 @@
 /* VictoryConditionSheet.cpp - 0x42AFF0; see VictoryConditionSheet.hpp. COMCTL32 is not on the DLL's link line, so its two
  * functions are called through the editor's import slots. The structures are those of the old comctl32, whose sizes
  * the original passes. */
+#include <windows.h>
+#include <commctrl.h>
 #include "editing/VictoryConditionSheet.hpp"
 
 #include <string.h>
@@ -58,9 +60,6 @@ struct SheetHeader {
 };
 static_assert(sizeof(SheetHeader) == 0x34, "SheetHeader size");
 
-using CreatePageFunction = void *(WINAPI *)(const SheetPage *page);
-using SheetFunction = INT_PTR(WINAPI *)(const SheetHeader *header);
-
 struct PageEntry {
     uintptr_t dialogTemplate;
     uintptr_t title;
@@ -105,7 +104,7 @@ int32_t CC_CDECL S4R_ShowVictoryConditionSheet(HWND owner, HINSTANCE resources, 
         pages[i].procedure = entries[i].procedure;
     }
     for (int32_t i = 0; i < kPageCount; ++i)
-        handles[i] = OriginalGlobal<CreatePageFunction>(0x44503C)(&pages[i]);
+        handles[i] = CreatePropertySheetPageA(reinterpret_cast<LPCPROPSHEETPAGEA>(&pages[i]));
 
     SheetHeader header = {};
     header.size = sizeof(SheetHeader);
@@ -117,7 +116,7 @@ int32_t CC_CDECL S4R_ShowVictoryConditionSheet(HWND owner, HINSTANCE resources, 
     /* bug of the original kept: a name ("IDD_DIALOG_VICTORY_SHEET1") where the start page's index belongs */
     header.startPage = 0x461EA4;
     header.pages = handles;
-    OriginalGlobal<SheetFunction>(0x445040)(&header);
+    PropertySheetA(reinterpret_cast<LPCPROPSHEETHEADERA>(&header));
 
     *record = AppliedVictoryConditions();
     if (VictoryConditionsAccepted() != 0) {

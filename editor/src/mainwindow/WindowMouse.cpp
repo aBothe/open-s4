@@ -53,6 +53,7 @@
 #include "application/EditorApplicationFunctions.hpp"
 #include "world/WorldGlobals.hpp"
 #include "world/WorldPendingObjects.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor::mainwindow {
 
@@ -121,7 +122,7 @@ int32_t HighWord(LPARAM value) { return static_cast<int32_t>(static_cast<uint32_
 
 /* IGfxEngine::FixCursor(bool, bool) (stdcall: the engine first; import slot 0x4450C0) */
 void FixCursor(void *engine, int32_t first, int32_t second) {
-    OriginalGlobal<void(CC_STDCALL *)(void *, int32_t, int32_t)>(0x4450C0)(engine, first, second);
+    ::editor::imports::gfxengine::FixCursor()(engine, first, second);
 }
 
 /* ---- the functions that the blocks call but that are not ported (their listings give the arguments) ---- */
@@ -222,9 +223,8 @@ bool PictureBlocksClick(WPARAM wParam) {
 /* ---- WM_DROPFILES (0x233), block 0x40C034 ---- */
 void DropFiles(HWND window, WPARAM wParam) {
     const HDROP drop = reinterpret_cast<HDROP>(wParam);
-    /* DragQueryFileA(drop, 0, PendingMapPath(), MAX_PATH) and DragFinish(drop) (SHELL32 import slots 0x4452F4 and 0x4452E8) */
-    OriginalGlobal<UINT(CC_STDCALL *)(HDROP, UINT, LPSTR, UINT)>(0x4452F4)(drop, 0, PendingMapPath(), 0x104);
-    OriginalGlobal<void(CC_STDCALL *)(HDROP)>(0x4452E8)(drop);
+    DragQueryFileA(drop, 0, PendingMapPath(), 0x104);
+    DragFinish(drop);
     /* WM_COMMAND with OpenPendingMap and the path, sent to the window itself */
     SendMessageA(window, WM_COMMAND, static_cast<WPARAM>(ViewAndFileCommand::OpenPendingMap),
                  reinterpret_cast<LPARAM>(PendingMapPath()));

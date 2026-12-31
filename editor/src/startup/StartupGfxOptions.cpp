@@ -8,6 +8,7 @@
 #include "startup/StartupGfxFileTables.hpp"
 #include "startup/StartupGfxManagerObject.hpp"
 #include "startup/StartupGfxLandscapeObjects.hpp"
+#include "imports/BBSupportImports.hpp"
 
 namespace editor {
 namespace startup {
@@ -15,7 +16,6 @@ namespace {
 
 /* the global GfxManager pointer, the BB_Support debug report (stdcall; level, file, line, message) and its IAT slot */
 constexpr uintptr_t kGfxManagerGlobal = 0x48DB10;
-constexpr uintptr_t kDebugReportImport = 0x445030;
 /* the file name of the GfxManager.cpp assertions and the message text (the exe's bytes at 0x456C18 and 0x456CFC) */
 const char *const kGfxManagerFile = "D:\\_SourceSafe\\Settlers4Project\\mapeditor\\GfxManager.cpp";
 const char *const kNotLoadedMessage = "Could not open all necessary files!\nEs konnten nicht alle notwendigen Dateien ge\xf6" "ffnet werden!";
@@ -42,7 +42,7 @@ uintptr_t CC_STDCALL S4R_ApplyStartupGfxOptions(int32_t mode, uint32_t firstOpti
     if (*reinterpret_cast<uintptr_t *>(object + 0x874) != 0)
         S4R_GfxManager_PutLandscapeObjects(object);
 
-    const DebugReportFunction debugReport = reinterpret_cast<DebugReportFunction>(OriginalGlobal<uintptr_t>(kDebugReportImport));
+    const DebugReportFunction debugReport = ::editor::imports::bbsupport::DbgReport();
     uintptr_t entry = 0;
     if (mode == 1) {
         GfxManager *gfx = reinterpret_cast<GfxManager *>(object);

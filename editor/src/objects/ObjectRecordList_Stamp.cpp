@@ -8,6 +8,7 @@
 #include "mapsupport/RandomMapSetup.hpp"
 #include "objects/ObjectGlobals.hpp"
 #include "world/LandscapeSmoothing.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace objects {
@@ -140,7 +141,7 @@ void ObjectRecordList::StampPendingCells(bool darkLand) {
     void **engine = &OriginalGlobal<void *>(0x46CE60);
     for (int32_t index = 0; index < static_cast<int32_t>(counter180C); ++index) {
         const StampCell &stamp = stampCells[index];
-        UpdateWorldPositionFunction updateWorldPosition = OriginalGlobal<UpdateWorldPositionFunction>(0x445074);
+        UpdateWorldPositionFunction updateWorldPosition = ::editor::imports::gfxengine::UpdateWorldPosition();
         int32_t cell = (stamp.offsetY + originY) * mapsupport::MapWidth() + stamp.offsetX + originX;
         RecordChange(cell, 3, CellInfoGrid()[cell * 4 + 2]);
         switch (stamp.kind) {
@@ -169,7 +170,7 @@ void ObjectRecordList::StampPendingCells(bool darkLand) {
             UpdateWorldAround(cell);
         }
         if (darkLand && *engine != nullptr) {
-            OriginalGlobal<SetDarkLandFunction>(0x445078)(*engine, originX + stamp.offsetX, originY + stamp.offsetY, true);
+            ::editor::imports::gfxengine::SetDarkLand()(*engine, originX + stamp.offsetX, originY + stamp.offsetY, true);
             updateWorldPosition(*engine, cell);
         }
     }

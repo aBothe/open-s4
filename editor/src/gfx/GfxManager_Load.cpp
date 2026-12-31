@@ -8,6 +8,7 @@
 #include "io/CFileEx.hpp"
 #include "msvc6_crt.h"
 #include "thrown/CBBFileException.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 using msvc6::MsvcString;
 
@@ -20,12 +21,12 @@ using EngineQuery = bool(CC_STDCALL *)(void *engine);
 
 bool EngineIsGuiMode()
 {
-    return reinterpret_cast<EngineQuery>(OriginalGlobal<uintptr_t>(0x445150))(OriginalGlobal<void *>(0x46CE60));
+    return ::editor::imports::gfxengine::IsGuiMode()(OriginalGlobal<void *>(0x46CE60));
 }
 
 bool EngineUses4444Palettes()
 {
-    return reinterpret_cast<EngineQuery>(OriginalGlobal<uintptr_t>(0x4450EC))(OriginalGlobal<void *>(0x46CE60));
+    return ::editor::imports::gfxengine::Use4444Palettes()(OriginalGlobal<void *>(0x46CE60));
 }
 
 /* turns the file offsets of an index list into pointers into `base`; an offset 0 means the first entry. The count comes

@@ -1,8 +1,8 @@
 /* EditorApplicationView.cpp - CenterViewOnMapIndices (0x405870) */
 #include "application/EditorApplicationFunctions.hpp"
 
-#include "application/EditorApplicationGfxEngine.hpp"
 #include "application/EditorApplicationGlobals.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor::application {
 
@@ -16,17 +16,17 @@ void CenterViewOnMapIndices(int32_t firstArgument, int32_t secondArgument)
     if (engine == nullptr)
         return;
 
-    GfxEngineImport<GfxEngineGetScreenOffsetsByMapIndices>(kGfxEngineGetScreenOffsetsByMapIndicesSlot)(
+    ::editor::imports::gfxengine::GetScreenOffsetsByMapIndices()(
         firstArgument, secondArgument, &secondArgument, &firstArgument);
 
-    const int32_t outputWidth = GfxEngineImport<GfxEngineGetOutputSize>(kGfxEngineGetOutputWidthSlot)(engine);
-    const int32_t outputHeight = GfxEngineImport<GfxEngineGetOutputSize>(kGfxEngineGetOutputHeightSlot)(engine);
+    const int32_t outputWidth = ::editor::imports::gfxengine::GetOutputWidth()(engine);
+    const int32_t outputHeight = ::editor::imports::gfxengine::GetOutputHeight()(engine);
 
     const int32_t scrollX = ScrollOffsetX() + (secondArgument - outputWidth / 2);
     const int32_t scrollY = ScrollOffsetY() + (firstArgument - outputHeight / 2);
     ScrollOffsetX() = scrollX;
     ScrollOffsetY() = scrollY;
-    GfxEngineImport<GfxEngineSetScrollOffsets>(kGfxEngineSetScrollOffsetsSlot)(engine, scrollX, scrollY);
+    ::editor::imports::gfxengine::SetScrollOffsets()(engine, scrollX, scrollY);
 }
 
 } // namespace editor::application

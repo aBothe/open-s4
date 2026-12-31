@@ -6,6 +6,7 @@
 #include "Original.hpp"
 #include "tools/ToolGlobals.hpp"
 #include "views/MapMarks.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace tools {
@@ -20,9 +21,9 @@ bool CC_CDECL MapViewRedraw::Redraw(int32_t offsetX, int32_t offsetY) {
     }
     views::S4R_RefreshMapMarks(MapWidthGlobal(), 0);
     /* IGfxEngine::SetScrollOffsets, EnableMiniMap and RenderFrame, from the editor's import table (stdcall) */
-    OriginalGlobal<void(CC_STDCALL *)(void *, int32_t, int32_t)>(0x4450F0)(engine, offsetX, offsetY);
+    ::editor::imports::gfxengine::SetScrollOffsets()(engine, offsetX, offsetY);
 
-    auto enableMiniMap = OriginalGlobal<bool(CC_STDCALL *)(void *, bool, int32_t, int32_t, HWND)>(0x4450C4);
+    auto enableMiniMap = ::editor::imports::gfxengine::EnableMiniMap();
     HWND miniMap = OriginalGlobal<HWND>(0x46CDBC);
     if (miniMap != nullptr) {
         POINT origin = {0, 0};
@@ -31,7 +32,7 @@ bool CC_CDECL MapViewRedraw::Redraw(int32_t offsetX, int32_t offsetY) {
     } else {
         enableMiniMap(engine, false, 0, 0, nullptr);
     }
-    bool rendered = OriginalGlobal<bool(CC_STDCALL *)(void *, bool, bool)>(0x4450B4)(engine, false, true);
+    bool rendered = ::editor::imports::gfxengine::RenderFrame()(engine, false, true);
     OriginalGlobal<uint8_t>(0x48DB14) = 1;
     return rendered;
 }

@@ -16,6 +16,7 @@
 #include "mapsupport/RandomMapSetup.hpp"
 #include "tools/MapViewRedraw.hpp"
 #include "world/WorldGlobals.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor::dialogs {
 
@@ -62,7 +63,7 @@ void Paint(HWND dialog)
     void *engine = mainwindow::GfxEngineObject();
     if (engine != nullptr) {
         /* GfxEngine.dll IGfxEngine::GetPlayerColor */
-        OriginalGlobal<bool(__stdcall *)(void *, int32_t, int32_t *)>(0x4450B8)(
+        ::editor::imports::gfxengine::GetPlayerColor()(
             engine, mainwindow::UserSettings().activeParty - 1, color);
     }
     const HBRUSH brush = CreateSolidBrush(static_cast<COLORREF>(((color[2] << 8) + color[1]) * 0x100 + color[0]));

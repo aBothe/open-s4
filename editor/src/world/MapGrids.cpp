@@ -81,7 +81,7 @@ int32_t CC_CDECL MapGrids::Allocate(int32_t width) {
                                     reinterpret_cast<uint8_t *>(uintptr_t(0x48B9F4)), reinterpret_cast<uint8_t *>(uintptr_t(0x47512C)));
     Fixup(tools::MapWidthGlobal(), 0xB);
     SetObjectLayerAccess()(Engine(), kObjectInfoCallback, CellWords(), MinimapGrid());
-    SetReloadCallback()(Engine(), kReloadCallback);
+    SetReloadCallback()(Engine(), reinterpret_cast<::editor::imports::gfxengine::ReloadCallbackFunction>(kReloadCallback));
     SetOwnerIDCallback()(Engine(), kOwnerIdCallback);
     SetGfxLayerAccess()(Engine(), width, Ground());
     mapsupport::RandomMapSetup::StampSlotsIntoMinimap();

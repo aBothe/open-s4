@@ -5,6 +5,7 @@
 #include "WindowMessage.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor::mainwindow {
 
@@ -51,7 +52,7 @@ void Moved(HWND window)
     POINT origin = {0, 0};
     ClientToScreen(MapViewWindow(), &origin);
     /* GfxEngine.dll IGfxEngine::SetWindowPosition */
-    OriginalGlobal<void(__stdcall *)(void *, int32_t, int32_t)>(0x4450CC)(GfxEngineObject(), origin.x, origin.y);
+    ::editor::imports::gfxengine::SetWindowPosition()(GfxEngineObject(), origin.x, origin.y);
 }
 
 void Sized(HWND window, WPARAM sizeType)

@@ -13,6 +13,7 @@
 #include "world/GroundCell.hpp"
 #include "world/MapCellInfo.hpp"
 #include "world/MapGeneralInformation.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace world {
@@ -44,16 +45,15 @@ inline void *Engine() { return OriginalGlobal<void *>(0x46CE60); }
 using SetObjectLayerAccessFunction = void(CC_STDCALL *)(void *engine, uintptr_t callback, uint16_t *cellWords,
                                                         uint16_t *minimapWords);
 using SetCallbackFunction = void(CC_STDCALL *)(void *engine, uintptr_t callback);
-using SetGfxLayerAccessFunction = void(CC_STDCALL *)(void *engine, int32_t width, GroundCell *ground);
 using SetValueFunction = void(CC_STDCALL *)(void *engine, int32_t value);
 
-inline SetObjectLayerAccessFunction SetObjectLayerAccess() { return OriginalGlobal<SetObjectLayerAccessFunction>(0x4450AC); }
-inline SetCallbackFunction SetOwnerIDCallback() { return OriginalGlobal<SetCallbackFunction>(0x4450B0); }
-inline SetGfxLayerAccessFunction SetGfxLayerAccess() { return OriginalGlobal<SetGfxLayerAccessFunction>(0x4450A4); }
-inline SetCallbackFunction SetMiniMapColorCallback() { return OriginalGlobal<SetCallbackFunction>(0x4450A8); }
-inline SetValueFunction SetCameraMode() { return OriginalGlobal<SetValueFunction>(0x4450D8); }
-inline SetCallbackFunction SetReloadCallback() { return OriginalGlobal<SetCallbackFunction>(0x445100); }
-inline SetValueFunction UpdateWorldPosition() { return OriginalGlobal<SetValueFunction>(0x445074); }
+inline SetObjectLayerAccessFunction SetObjectLayerAccess() { return ::editor::imports::gfxengine::SetObjectLayerAccess(); }
+inline SetCallbackFunction SetOwnerIDCallback() { return ::editor::imports::gfxengine::SetOwnerIDCallback(); }
+inline ::editor::imports::gfxengine::SetGfxLayerAccessFunction SetGfxLayerAccess() { return ::editor::imports::gfxengine::SetGfxLayerAccess(); }
+inline SetCallbackFunction SetMiniMapColorCallback() { return ::editor::imports::gfxengine::SetMiniMapColorCallback(); }
+inline SetValueFunction SetCameraMode() { return ::editor::imports::gfxengine::SetCameraMode(); }
+inline ::editor::imports::gfxengine::SetReloadCallbackFunction SetReloadCallback() { return ::editor::imports::gfxengine::SetReloadCallback(); }
+inline SetValueFunction UpdateWorldPosition() { return ::editor::imports::gfxengine::UpdateWorldPosition(); }
 
 } // namespace world
 } // namespace editor

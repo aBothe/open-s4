@@ -8,6 +8,7 @@
 #include "Original.hpp"
 #include "msvc6.h"
 #include "views/CursorPreview.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor::mainwindow {
 
@@ -37,9 +38,9 @@ inline HWND &ToolSelectionWindow() { return OriginalGlobal<HWND>(0x46CDB4); }
 inline HWND &SaveCommandWindow() { return OriginalGlobal<HWND>(0x46CE64); }
 
 /* GfxEngine.dll IGfxEngine (stdcall, the engine first), read from the import slots at each use */
-inline void ForceMiniMapRefresh(void *engine) { OriginalGlobal<void(CC_STDCALL *)(void *)>(0x4450C8)(engine); }
+inline void ForceMiniMapRefresh(void *engine) { ::editor::imports::gfxengine::ForceMiniMapRefresh()(engine); }
 inline void SetTriangleSize(void *engine, int32_t size) {
-    OriginalGlobal<void(CC_STDCALL *)(void *, int32_t)>(0x445080)(engine, size);
+    ::editor::imports::gfxengine::SetTriangleSize()(engine, size);
 }
 
 } // namespace editor::mainwindow

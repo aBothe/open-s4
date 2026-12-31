@@ -6,7 +6,9 @@
 #include "settings/EditorSettings.hpp"
 
 #include <stdint.h>
+#include <windows.h>
 
+#include "imports/GfxEngineImports.hpp"
 #include "settings/EditorSettingsImports.hpp"
 
 namespace editor {
@@ -33,13 +35,13 @@ void CopyThroughVtableSlot(EditorSettings *self, uint32_t vtableSlot) {
     if (engine == nullptr) {
         return;
     }
-    SolidColorFillGuiSurface()(engine, kGuiSurfaceId, 0, 0, 0xFF);
+    ::editor::imports::gfxengine::SolidColorFillGuiSurface()(engine, kGuiSurfaceId, 0, 0, 0xFF);
     if (self->drawingBlocked != 0) {
         return;
     }
     engine = GfxEngine();
     uint32_t pitch = 0;
-    uint16_t *buffer = BeginWriteToSurface()(engine, kGuiSurfaceId, &pitch);
+    uint16_t *buffer = ::editor::imports::gfxengine::BeginWriteToSurface()(engine, kGuiSurfaceId, &pitch);
     if (buffer == nullptr) {
         return;
     }
@@ -49,7 +51,7 @@ void CopyThroughVtableSlot(EditorSettings *self, uint32_t vtableSlot) {
     copy(object, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(self) + 4), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(buffer)),
          self->copyParameterC, self->copyParameterC, self->copyParameterD, pitch >> 1, self->copyParameterB, self->copyParameterA,
          0, 0, 0, 0, self->copyParameterB, self->copyParameterA);
-    EndWriteToSurface()(GfxEngine(), kGuiSurfaceId);
+    ::editor::imports::gfxengine::EndWriteToSurface()(GfxEngine(), kGuiSurfaceId);
 }
 
 /* the checks that 0x429970 and 0x429A50 make before they change the flag (the flag itself is checked by each caller) */
@@ -58,8 +60,8 @@ bool CopyIsAllowed(const EditorSettings *self) {
 }
 
 /* the value name exists in the key (RegQueryValueExA with no data buffers) */
-bool RegistryValueExists(void *key, const char *valueName) {
-    return RegQueryValueExA()(key, valueName, nullptr, nullptr, nullptr, nullptr) == 0;
+bool RegistryValueExists(HKEY key, const char *valueName) {
+    return RegQueryValueExA(key, valueName, nullptr, nullptr, nullptr, nullptr) == 0;
 }
 
 /* copies the string and its terminating zero, as the original's strlen and rep movs do */
@@ -90,7 +92,7 @@ bool EditorSettings::HideGuiSurface() {
     bool wasVisible = previousHidden == 0;
     void *engine = GfxEngine();
     if (engine != nullptr) {
-        SetVisibilityOfGuiSurface()(engine, kGuiSurfaceId, false);
+        ::editor::imports::gfxengine::SetVisibilityOfGuiSurface()(engine, kGuiSurfaceId, false);
     }
     return wasVisible;
 }
@@ -102,7 +104,7 @@ bool EditorSettings::ShowGuiSurface() {
     bool wasHidden = previousHidden == 1;
     void *engine = GfxEngine();
     if (engine != nullptr) {
-        SetVisibilityOfGuiSurface()(engine, kGuiSurfaceId, true);
+        ::editor::imports::gfxengine::SetVisibilityOfGuiSurface()(engine, kGuiSurfaceId, true);
     }
     return wasHidden;
 }
@@ -147,23 +149,23 @@ void EditorSettings::FitGuiSurfaceToOutput(int32_t width, int32_t height, bool s
         return;
     }
     int32_t fittedWidth = width;
-    if (fittedWidth > GetOutputWidth()(engine)) {
-        fittedWidth = GetOutputWidth()(engine);
+    if (fittedWidth > ::editor::imports::gfxengine::GetOutputWidth()(engine)) {
+        fittedWidth = ::editor::imports::gfxengine::GetOutputWidth()(engine);
     }
     int32_t fittedHeight = height;
-    if (fittedHeight > GetOutputHeight()(engine)) {
-        fittedHeight = GetOutputHeight()(engine);
+    if (fittedHeight > ::editor::imports::gfxengine::GetOutputHeight()(engine)) {
+        fittedHeight = ::editor::imports::gfxengine::GetOutputHeight()(engine);
     }
     int32_t left = surfaceLeft;
     int32_t top = surfaceTop;
     surfaceRight = fittedWidth;
     surfaceBottom = fittedHeight;
-    SetGuiSurfacePosition()(engine, kGuiSurfaceId, fittedWidth - left, fittedHeight - top);
+    ::editor::imports::gfxengine::SetGuiSurfacePosition()(engine, kGuiSurfaceId, fittedWidth - left, fittedHeight - top);
     if (skipRender || RenderAndShowFrame() == 0) {
         return;
     }
-    RenderFrame()(GfxEngine(), false, false);
-    ShowFrame()(GfxEngine());
+    ::editor::imports::gfxengine::RenderFrame()(GfxEngine(), false, false);
+    ::editor::imports::gfxengine::ShowFrame()(GfxEngine());
 }
 
 /* 0x429E00 (thiscall; returns this in eax). The names are the values' names of the registry, copied from the editor's strings. */
@@ -182,22 +184,22 @@ EditorSettings *EditorSettings::CopyDefaultRegistryNames() {
 
 /* 0x429F80 (thiscall; returns eax 1 or 0). Opens the editor's key and checks five values, then the game's key for Language. */
 bool EditorSettings::ProbeEditorRegistry() {
-    void *key = nullptr;
-    if (RegOpenKeyA()(reinterpret_cast<void *>(kLocalMachineRoot), editorRegistryKey, &key) != 0) {
+    HKEY key = nullptr;
+    if (RegOpenKeyA(reinterpret_cast<HKEY>(kLocalMachineRoot), editorRegistryKey, &key) != 0) {
         return false;
     }
     bool editorValuesExist = RegistryValueExists(key, dataPathValueName) && RegistryValueExists(key, editorPathValueName) &&
                              RegistryValueExists(key, helpValueName) && RegistryValueExists(key, userMapDirValueName) &&
                              RegistryValueExists(key, sourceMapDirValueName);
-    RegCloseKey()(key);
+    RegCloseKey(key);
     if (!editorValuesExist) {
         return false;
     }
-    if (RegOpenKeyA()(reinterpret_cast<void *>(kLocalMachineRoot), settingsRootKey, &key) != 0) {
+    if (RegOpenKeyA(reinterpret_cast<HKEY>(kLocalMachineRoot), settingsRootKey, &key) != 0) {
         return false;
     }
     bool languageExists = RegistryValueExists(key, languageValueName);
-    RegCloseKey()(key);
+    RegCloseKey(key);
     return languageExists;
 }
 

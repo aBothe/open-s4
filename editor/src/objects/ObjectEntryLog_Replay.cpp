@@ -11,6 +11,7 @@
 #include "tools/ToolGlobals.hpp"
 #include "views/MapMarks.hpp"
 #include "world/MapGrids.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace objects {
@@ -21,11 +22,11 @@ namespace {
 inline void *Engine() { return OriginalGlobal<void *>(0x46CE60); }
 
 inline void UpdateWorldPosition(int32_t cell) {
-    OriginalGlobal<void(CC_STDCALL *)(void *, int32_t)>(0x445074)(Engine(), cell);
+    ::editor::imports::gfxengine::UpdateWorldPosition()(Engine(), cell);
 }
 
 inline void SetDarkLand(int32_t x, int32_t y, bool dark) {
-    OriginalGlobal<void(CC_STDCALL *)(void *, int32_t, int32_t, bool)>(0x445078)(Engine(), x, y, dark);
+    ::editor::imports::gfxengine::SetDarkLand()(Engine(), x, y, dark);
 }
 
 /* 0x48DB00, 0x48DAF8, 0x48DAFC, 0x48DAF4 */

@@ -6,13 +6,12 @@
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "startup/StartupGfxManagerObject.hpp"
 #include "startup/StartupGfxOptions.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor::mainwindow {
 
 namespace {
 
-constexpr uintptr_t kGetGfxModeSlot = 0x4450FC;              /* IGfxEngine::GetGfxMode, stdcall, this */
-constexpr uintptr_t kSetReloadCallbackSlot = 0x445100;       /* IGfxEngine::SetReloadCallback, stdcall, this, callback */
 constexpr uint32_t kGfxManagerBytes = 0xC10;
 constexpr int32_t kGfxModeWithFlag = 2;                      /* GetGfxMode result that sets the constructor's first argument */
 constexpr int32_t kMessageTextId = 0x206;
@@ -48,7 +47,7 @@ bool RecreateGfxManager()
         editor::GfxManager *created = nullptr;
         void *block = malloc(kGfxManagerBytes);
         if (block != nullptr) {
-            const int32_t gfxMode = reinterpret_cast<GetGfxModeFunction>(OriginalGlobal<uintptr_t>(kGetGfxModeSlot))(GfxEngineObject());
+            const int32_t gfxMode = ::editor::imports::gfxengine::GetGfxMode()(GfxEngineObject());
             const int32_t withFlag = gfxMode == kGfxModeWithFlag ? 1 : 0;
             created = reinterpret_cast<editor::GfxManager *>(startup::S4R_GfxManager_Construct(block, withFlag, 1));
         }
@@ -61,7 +60,7 @@ bool RecreateGfxManager()
                 DestroyGfxManager(GfxManagerInstance());
             GfxManagerInstance() = nullptr;
         }
-        reinterpret_cast<SetReloadCallbackFunction>(OriginalGlobal<uintptr_t>(kSetReloadCallbackSlot))(
+        ::editor::imports::gfxengine::SetReloadCallback()(
             GfxEngineObject(), reinterpret_cast<ReloadCallback>(startup::S4R_ApplyStartupGfxOptions));
         return true;
     } catch (...) {

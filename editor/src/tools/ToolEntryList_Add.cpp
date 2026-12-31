@@ -16,9 +16,9 @@ namespace tools {
 
 namespace {
 
-/* memmove through the import of the editor (MSVCRT.dll, 0x445274) */
+/* memmove (MSVCRT.dll, through the compiler builtin) */
 inline void MoveEntries(void *destination, const void *source, uint32_t byteCount) {
-    OriginalGlobal<void *(CC_CDECL *)(void *, const void *, uint32_t)>(0x445274)(destination, source, byteCount);
+    __builtin_memmove(destination, source, byteCount);
 }
 
 /* the cells that an entry of ToolEntryList8 covers: the cell and the six around it (0x448274) */

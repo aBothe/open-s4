@@ -17,6 +17,7 @@
 #include "gfx/GfxRenderGlobals.hpp"
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
+#include "mapcheck/MapCheck.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
 #include "msvc6_string.h"
 #include "settings/EditorSettings.hpp"
@@ -29,10 +30,6 @@ namespace {
 
 /* the size of each path part and of the path buffers of the original's frame (MAX_PATH) */
 constexpr size_t kPathPartSize = 0x104;
-
-/* 0x420480 (cdecl, two arguments: the report string and 1; returns eax: below 0 an error, above 0 a report to show, 0 none).
- * Guess: the report of the map check; its argument and result are read from the listing of 0x4107E0. */
-using MapCheckFunction = int32_t(CC_CDECL *)(msvc6::MsvcString *report, int32_t mode);
 
 /* 0x46C8D8: saved, cleared while the copy of the map is written, then restored. Its meaning is not known here. */
 int32_t &FlagAroundMapCopyWrite() { return OriginalGlobal<int32_t>(0x46C8D8); }
@@ -117,7 +114,7 @@ int32_t MapSaveFlow::Save(char *path, HWND window, int32_t runMapCheck, int32_t 
         report.Eos(currentNameLength);
     }
 
-    const int32_t checkResult = Original<MapCheckFunction>(0x420480)(&report, 1);
+    const int32_t checkResult = mapcheck::S4R_CheckMap(&report, 1);
     if (checkResult < 0) {
         mainwindow::LoadTextBuffers(7, 2, 0);
         MessageBoxA(window, mainwindow::MessageTextBuffer(), mainwindow::MessageCaptionBuffer(),

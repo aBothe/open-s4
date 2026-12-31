@@ -10,6 +10,8 @@
 
 #include "Original.hpp"
 #include "startup/StartupGfxJobFrames.hpp"
+#include "imports/GfxEngineImports.hpp"
+#include "imports/BBSupportImports.hpp"
 
 namespace editor {
 namespace startup {
@@ -149,7 +151,7 @@ uintptr_t CC_THISCALL S4R_GfxManager_GetSettlerFirstJob(void *self, uintptr_t fi
     if (jobTable == 0) {
         uint8_t &traced = OriginalGlobal<uint8_t>(0x463470 + entry);
         if (traced == 0) {
-            const TracePrintFFunction trace = reinterpret_cast<TracePrintFFunction>(OriginalGlobal<uintptr_t>(0x445028));
+            const TracePrintFFunction trace = ::editor::imports::bbsupport::TracePrintF();
             trace(2, "GfxManager.cpp: !!! GetSettlerFirstJob() for unloaded gfx %d file called !!", static_cast<int>(entry));
             traced = 1;
         }
@@ -275,7 +277,7 @@ uintptr_t CC_THISCALL S4R_GfxManager_FirstRecordValue(void *self, uintptr_t *pai
  * third argument, the +0x2A0 entry the fourth. */
 bool CC_THISCALL S4R_GfxManager_PutAccessoryIcons(void *self)
 {
-    const PutAccessoryIconFunction putAccessoryIcon = reinterpret_cast<PutAccessoryIconFunction>(OriginalGlobal<uintptr_t>(0x44514C));
+    const PutAccessoryIconFunction putAccessoryIcon = ::editor::imports::gfxengine::PutAccessoryIcon();
     for (uintptr_t offset = 0x14, index = 0; offset < 0x194; offset += 4, ++index) {
         const uintptr_t fromTable2A0 = WordAt(FieldAt(self, 0x2A0) + offset);
         const uintptr_t fromTable35C = WordAt(FieldAt(self, 0x35C) + offset);

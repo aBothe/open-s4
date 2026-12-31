@@ -17,6 +17,7 @@
 #include "world/LandscapeSmoothing.hpp"
 #include "world/MapTerrain.hpp"
 #include "world/WorldBrushSupport.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor {
 namespace placement {
@@ -42,7 +43,7 @@ inline void *GfxEngineObject() { return OriginalGlobal<void *>(0x46CE60); }
 
 /* 0x445074 with one cell argument: the engine's UpdateWorldPosition (stdcall, the engine first; import slot) */
 void UpdateWorldPosition(int32_t cell) {
-    OriginalGlobal<void(CC_STDCALL *)(void *, int32_t)>(0x445074)(GfxEngineObject(), cell);
+    ::editor::imports::gfxengine::UpdateWorldPosition()(GfxEngineObject(), cell);
 }
 
 /* 0x419126 to 0x419159: the ground's first byte is set to 1 when it is zero; the change is recorded with the tag 0, and

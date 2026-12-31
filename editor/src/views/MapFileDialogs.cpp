@@ -24,8 +24,6 @@ constexpr int kFilterBytes = 2 * kTextBytes + 16;
 char s_openFilter[kFilterBytes];
 char s_saveFilter[kFilterBytes];
 
-using FileNameFunction = BOOL(WINAPI *)(OPENFILENAMEA *);
-
 /* "<first name>\0*.edm\0<second name>\0*.*\0\0" */
 void BuildFilter(char *filter, HINSTANCE strings) {
     char name[kTextBytes] = {};
@@ -83,7 +81,7 @@ BOOL CC_CDECL S4R_ShowOpenMapDialog(char *path, HWND owner, HINSTANCE strings, c
     request.nFileExtension = static_cast<WORD>(strlen(paths.name) + 1);
     request.lpstrDefExt = extension;
 
-    BOOL chosen = OriginalGlobal<FileNameFunction>(0x445414)(&request);
+    BOOL chosen = GetOpenFileNameA(&request);
     if (chosen)
         strcpy(path, paths.file);
     return chosen;
@@ -107,7 +105,7 @@ BOOL CC_CDECL S4R_ShowSaveMapDialog(char *path, HWND owner, HINSTANCE strings, c
     request.nFileExtension = static_cast<WORD>(strlen(paths.name) + 1);
     request.lpstrDefExt = extension;
 
-    BOOL chosen = OriginalGlobal<FileNameFunction>(0x445410)(&request);
+    BOOL chosen = GetSaveFileNameA(&request);
     if (chosen)
         strcpy(path, paths.file);
     return chosen;

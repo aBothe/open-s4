@@ -2,6 +2,7 @@
 #include "mainwindow/MainWindowFunctions.hpp"
 
 #include "mainwindow/MainWindowGlobals.hpp"
+#include "imports/GfxEngineImports.hpp"
 
 namespace editor::mainwindow {
 
@@ -12,12 +13,12 @@ using GetOutputSizeFunction = int32_t(CC_STDCALL *)(void *engine);
 /* IGfxEngine::GetOutputWidth and GetOutputHeight: stdcall, this only (import slots 0x4450F8 and 0x4450F4) */
 int32_t OutputWidth(void *engine)
 {
-    return reinterpret_cast<GetOutputSizeFunction>(OriginalGlobal<uintptr_t>(0x4450F8))(engine);
+    return ::editor::imports::gfxengine::GetOutputWidth()(engine);
 }
 
 int32_t OutputHeight(void *engine)
 {
-    return reinterpret_cast<GetOutputSizeFunction>(OriginalGlobal<uintptr_t>(0x4450F4))(engine);
+    return ::editor::imports::gfxengine::GetOutputHeight()(engine);
 }
 
 } // namespace
