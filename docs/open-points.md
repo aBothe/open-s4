@@ -43,10 +43,10 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 - 0x57EA30 (`CSimpleNet::Construct`, network engine constructor) reads uninitialised stack bytes in the original, so its flag
   bytes may differ under the rebuild.
 - 0x578840: the argument mapping of the `LoadMap` call should be checked with a network game.
-- `CStateLobbyGameSettings::FillRecord` (0x4D0EF0), `CStateLobbyLoadMP::FillMapRecord` (0x4D14C0; read only), the lobby map
-  settings HandleEvent 0x4D2690 (hooked; its multiplayer paths cannot have run), the lobby map list sorting and ping, and
-  `CStateLobbyConnect::HandleEvent` join and search (0x4CC4A0; only the LAN create path ran).
-- `CStateLobbyGameSettings` and `CStateLobbyLoadMP` have not run in the game: the path to them is not mapped.
+- `tools/test/lobby.ps1` hosts a game and walks the map settings (sorting, custom maps, random map) and the game settings
+  (race, colour, weapon, chat, ready). It does not reach `CStateLobbyLoadMP` (`FillMapRecord` 0x4D14C0 is read only there;
+  its button was greyed out), the multiplayer paths of the event handlers, or joining and searching in
+  `CStateLobbyConnect::HandleEvent` (0x4CC4A0), which need a second machine.
 
 ### 1.2 Dialogs, panels and drawing
 
