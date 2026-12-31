@@ -11,6 +11,8 @@
  * The original has no x87 arithmetic in these blocks. Names of globals are guesses from their use unless a header says so.
  * The stack offsets of the listing are translated to the locals of each function (the comments give the listing's
  * offsets, the argument order is that of the pushes). */
+#include "placement/PlacementSelectedTool.hpp"
+#include "placement/PlacementStroke.hpp"
 #include "mainwindow/WindowMouse.hpp"
 
 #include <shellapi.h>
@@ -110,12 +112,28 @@ void FixCursor(void *engine, int32_t first, int32_t second) {
 
 /* ---- the functions that the blocks call but that are not ported (their listings give the arguments) ---- */
 
-/* 0x4182F0 (cdecl, nine arguments, the caller pops them; returns eax; not ported yet). The arguments in the order of the
+/* 0x4182F0 (cdecl, nine arguments, the caller pops them; returns eax; ported for some tool keys). The arguments in the order of the
  * function, which the listing pushes in the reverse order: the map position, the record key, two tool state bytes, the
  * tool state dword, the control and shift flags of wParam, and one flag (1 for a left button down, 0 for a mouse move).
  * Guess: the placement of the current tool at a map position. */
 int32_t PlaceAt(int32_t mapX, int32_t mapY, uint32_t recordKey, uint32_t stateByteB, int32_t stateDword, uint32_t stateByteA,
                 uint32_t control, uint32_t flag, uint32_t shift) {
+    const int32_t key = static_cast<int32_t>(recordKey);
+    const int32_t brushRadius = static_cast<int32_t>(stateByteB);
+    const int32_t footprintCount = static_cast<int32_t>(stateByteA);
+    /* the tool keys whose paths are ported; the others still go to the original */
+    switch (recordKey) {
+    case 1: case 2: case 0x3E9: case 0x3EA: case 0x3EB: case 0x3EC: case 0x3EE: case 0x3EF:
+        return placement::PlaceStroke(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
+                                      static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0x197: case 0x198: case 0x199: case 0x19A: case 0x19B: case 0x19C: case 0x19D: case 0x19E: case 0x19F:
+    case 0x2711: case 0x2712: case 0x2713:
+        return placement::PlaceSelectedTool(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                            static_cast<int32_t>(control), static_cast<int32_t>(flag),
+                                            static_cast<int32_t>(shift));
+    default:
+        break;
+    }
     return Original<int32_t(CC_CDECL *)(int32_t, int32_t, uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(
         0x4182F0)(mapX, mapY, recordKey, stateByteB, stateDword, stateByteA, control, flag, shift);
 }
