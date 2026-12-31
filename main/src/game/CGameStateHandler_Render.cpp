@@ -47,6 +47,9 @@ using engine::IGfxEngine;
 #include "game/CGameStateHandler.hpp"
 #include "msvc6_crt.h"
 #include "game/RaceKind.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 using engine::SGfxRenderConfiguration;
 using engine::CEvn_Event;
 
@@ -199,11 +202,11 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         cfg.guiMode = false;
     }
     S4R_SetWindowStyles();
-    ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
+    VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
     if (cfg.fullscreen)
-        GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
+        VirtualScreen::GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
     else
-        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
+        VirtualScreen::GetClientRect(util::SAppGlobals::MainWindow(), &rc);
     cfg.isNT4 = util::SSystemInfo::OsType() == 10;
     cfg.hwnd  = util::SAppGlobals::MainWindow();
     if (cfg.guiMode) {
@@ -301,17 +304,17 @@ void CC_CDECL S4R_SetWindowStyles()
             w = ::config::CConfigManager::WindowWidth();
             h = ::config::CConfigManager::WindowHeight();
         }
-        if (!SetWindowPos(util::SAppGlobals::MainWindow(), NULL, 0, 0, w, h, 0))
+        if (!VirtualScreen::SetWindowPos(util::SAppGlobals::MainWindow(), NULL, 0, 0, w, h, 0))
             S4R_Trace("GameStateHandler.cpp: SetWindowPos() failed");
-        if (!SetWindowPos(util::SAppGlobals::MainWindow(), NULL, 0, 0, w, h, 0))
+        if (!VirtualScreen::SetWindowPos(util::SAppGlobals::MainWindow(), NULL, 0, 0, w, h, 0))
             S4R_Trace("GameStateHandler.cpp: 2nd SetWindowPos() failed");
         /* make the client area w x h: add the frame */
         RECT rc;
-        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
+        VirtualScreen::GetClientRect(util::SAppGlobals::MainWindow(), &rc);
         h = 2 * h - rc.bottom + rc.top;
         w = 2 * w - rc.right + rc.left;
     }
-    SetWindowPos(util::SAppGlobals::MainWindow(), NULL, 0, 0, w, h, SWP_FRAMECHANGED);
+    VirtualScreen::SetWindowPos(util::SAppGlobals::MainWindow(), NULL, 0, 0, w, h, SWP_FRAMECHANGED);
     S4R_Trace("GameStateHandler.cpp: New window size. Width %d, Height %d!", w, h);
 }
 
@@ -403,15 +406,15 @@ bool CC_CDECL S4R_SetGuiGfxMode(engine::ScreenMode::Id mode)
 
     RECT rc;
     if (::config::CConfigManager::Fullscreen())
-        GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
+        VirtualScreen::GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
     else
-        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
+        VirtualScreen::GetClientRect(util::SAppGlobals::MainWindow(), &rc);
     if (!RenderConfig().fullscreen && old.fullscreen) {
         /* from fullscreen to a window */
         S4R_SetWindowStyles();
-        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
+        VirtualScreen::GetClientRect(util::SAppGlobals::MainWindow(), &rc);
         POINT origin = {0, 0};
-        ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
+        VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
         RenderConfig().height = rc.bottom - rc.top;
         RenderConfig().width  = rc.right - rc.left;
         RenderConfig().y      = origin.y;

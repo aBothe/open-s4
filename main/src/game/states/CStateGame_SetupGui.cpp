@@ -31,6 +31,9 @@
 #include "config/CConfigManager.hpp"
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 
 namespace game::states::game {
 
@@ -54,11 +57,11 @@ bool CStateGame::SetupGui(void *guiSet)
         /* 2. the screen origin and the window rectangle */
         POINT origin = {0, 0};
         RECT  rc;
-        ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
+        VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
         if (::config::CConfigManager::Fullscreen())
-            GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
+            VirtualScreen::GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
         else
-            GetClientRect(util::SAppGlobals::MainWindow(), &rc);
+            VirtualScreen::GetClientRect(util::SAppGlobals::MainWindow(), &rc);
         engine::IGuiEngine::Current()->Resize(origin.x, origin.y, rc.right, rc.bottom);
 
         /* 3. the GUI event handler; the test on the object at +0x20 (0x5839F0) is the type 4 check */

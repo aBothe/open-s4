@@ -18,6 +18,9 @@
 #include "util/SAppGlobals.hpp"
 #include "msvc6_string.h"
 #include "game/CSystemEventHandler_CasesB.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 
 namespace game {
 namespace system_event {
@@ -181,9 +184,9 @@ uint32_t Case03(const uint8_t *event)
 
     const HWND window = EventWindow(event);
     POINT origin = {0, 0};
-    ClientToScreen(window, &origin);
+    VirtualScreen::ClientToScreen(window, &origin);
     RECT rectangle = {0, 0, 0, 0};
-    GetClientRect(window, &rectangle);
+    VirtualScreen::GetClientRect(window, &rectangle);
     if (IsEmptyRectangle(rectangle))
         return CaseDefault(event);
 
@@ -223,12 +226,12 @@ uint32_t Case11(const uint8_t *event)
 
     const HWND window = EventWindow(event);
     POINT origin = {0, 0};
-    ClientToScreen(window, &origin);
+    VirtualScreen::ClientToScreen(window, &origin);
     RECT rectangle = {0, 0, 0, 0};
     if (::config::CConfigManager::Fullscreen() != 0)
-        GetWindowRect(window, &rectangle);
+        VirtualScreen::GetWindowRect(window, &rectangle);
     else
-        GetClientRect(window, &rectangle);
+        VirtualScreen::GetClientRect(window, &rectangle);
 
     if (::engine::IGuiEngine *gui = ::engine::IGuiEngine::Current())
         gui->Resize(origin.x, origin.y, rectangle.right, rectangle.bottom);

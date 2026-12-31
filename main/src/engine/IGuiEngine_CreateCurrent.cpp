@@ -12,6 +12,9 @@
 #include "util/SAppGlobals.hpp"
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "game/states/campaigns/CStateXMD3Briefing.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 
 namespace engine {
 
@@ -49,12 +52,12 @@ bool IGuiEngine::CreateCurrent(void *guiSet, GuiDialogProc proc)
     /* the client origin on the screen; the window size: the whole window in fullscreen, else the client area
      * (the original leaves the rectangle unset when the call fails; here it is zero) */
     POINT origin = {0, 0};
-    ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
+    VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
     RECT rectangle = {0, 0, 0, 0};
     if (config::CConfigManager::Fullscreen() != 0)
-        GetWindowRect(util::SAppGlobals::MainWindow(), &rectangle);
+        VirtualScreen::GetWindowRect(util::SAppGlobals::MainWindow(), &rectangle);
     else
-        GetClientRect(util::SAppGlobals::MainWindow(), &rectangle);
+        VirtualScreen::GetClientRect(util::SAppGlobals::MainWindow(), &rectangle);
     /* bug of the original kept (seen in the listing, not checked in the game): right and bottom go to Resize as the width and
      * height; with GetWindowRect they are screen coordinates, so the size is larger than the window by its origin */
     Current()->Resize(origin.x, origin.y, rectangle.right, rectangle.bottom);

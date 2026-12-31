@@ -93,6 +93,9 @@ using ::game::states::menus::CStateMainMenu;
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 #include "msvc6_crt.h"
 #include "game/AddOnFlags.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 
 using engine::CEvn_Event;
 using io::CFile;
@@ -784,11 +787,11 @@ bool S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc)
 
     POINT origin = {0, 0};
     RECT  rc;
-    ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
+    VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
     if (::config::CConfigManager::Fullscreen())
-        GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
+        VirtualScreen::GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
     else
-        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
+        VirtualScreen::GetClientRect(util::SAppGlobals::MainWindow(), &rc);
     engine::IGuiEngine::Current()->Resize(origin.x, origin.y, rc.right, rc.bottom);
     return true;
 }

@@ -15,7 +15,7 @@ class SoftDisplay {
 public:
     static SoftDisplay &Instance();
 
-    /* the DirectDraw objects alive; the display mode is restored when the last one goes */
+    /* the DirectDraw objects alive; the window is no longer watched when the last one goes */
     void AddDirectDraw() { ++directDraws; }
     void RemoveDirectDraw();
 
@@ -38,8 +38,7 @@ public:
 
 private:
     void CoverScreen();
-    bool ChangeMode();
-    /* the window's messages are watched for alt-tab: exclusive DirectDraw minimizes and gives the desktop back */
+    /* the window's messages are watched for alt-tab: exclusive DirectDraw minimizes the game */
     void Watch();
     void Unwatch();
     void Activate(bool on);
@@ -50,13 +49,11 @@ private:
     GlPresenter presenter;
     HWND watched = NULL;
     WNDPROC gameProc = NULL;
-    uint32_t modeWidth = 0, modeHeight = 0;
     bool active = true;
     int directDraws = 0;
     int frameDepth = 0;
     bool dirty = false;
     bool fullscreen = false;
-    bool modeChanged = false;
 };
 
 } // namespace engine::gfxengine::opengl

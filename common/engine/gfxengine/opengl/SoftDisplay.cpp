@@ -1,6 +1,7 @@
 /* SoftDisplay.cpp - see SoftDisplay.hpp. */
 #include "engine/gfxengine/opengl/SoftDisplay.hpp"
 #include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
 
 namespace engine::gfxengine::opengl {
 
@@ -16,10 +17,8 @@ void SoftDisplay::RemoveDirectDraw()
     if (--directDraws != 0)
         return;
     Unwatch();
-    if (modeChanged) {
-        ChangeDisplaySettingsA(NULL, 0);
-        modeChanged = false;
-    }
+    /* the virtual screen stays: the game removes and makes DirectDraw again to change the mode, and sizes its window
+       in between */
 }
 
 void SoftDisplay::SetCooperativeLevel(HWND hwnd, bool exclusive)
@@ -31,29 +30,20 @@ void SoftDisplay::SetCooperativeLevel(HWND hwnd, bool exclusive)
         SetProcessDPIAware(); /* window and mouse coordinates are then the pixels of the display mode */
         Watch();
         CoverScreen();
+    } else if (hwnd != NULL) {
+        VirtualScreen::Disable(); /* a windowed game; the hardware probe passes no window */
     }
 }
 
 bool SoftDisplay::SetDisplayMode(uint32_t width, uint32_t height)
 {
-    modeWidth = width;
-    modeHeight = height;
-    if (!ChangeMode())
+    /* borderless: the desktop keeps its mode, the picture of this size is scaled into it */
+    if (window == NULL || width == 0 || height == 0)
         return false;
-    modeChanged = true;
+    VirtualScreen::Enable(window, width, height);
     CoverScreen();
+    Watch();
     return true;
-}
-
-bool SoftDisplay::ChangeMode()
-{
-    DEVMODEA mode = {};
-    mode.dmSize = sizeof mode;
-    mode.dmPelsWidth = modeWidth;
-    mode.dmPelsHeight = modeHeight;
-    mode.dmBitsPerPel = 32; /* the surfaces stay 16 bit; OpenGL converts */
-    mode.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_BITSPERPEL;
-    return ChangeDisplaySettingsA(&mode, CDS_FULLSCREEN) == DISP_CHANGE_SUCCESSFUL;
 }
 
 void SoftDisplay::Watch()
@@ -83,16 +73,12 @@ void SoftDisplay::Activate(bool on)
         return;
     active = on;
     if (on) {
-        if (modeChanged)
-            ChangeMode();
         ShowWindow(watched, SW_RESTORE);
         CoverScreen();
         Show();
     } else {
         SetWindowPos(watched, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         ShowWindow(watched, SW_MINIMIZE);
-        if (modeChanged)
-            ChangeDisplaySettingsA(NULL, 0);
     }
 }
 
@@ -101,6 +87,7 @@ LRESULT CALLBACK SoftDisplay::WindowProc(HWND hwnd, UINT message, WPARAM wParam,
     SoftDisplay &display = Instance();
     if (message == WM_ACTIVATEAPP)
         display.Activate(wParam != 0);
+    lParam = VirtualScreen::MouseParameter(message, lParam);
     return CallWindowProcA(display.gameProc, hwnd, message, wParam, lParam);
 }
 
@@ -125,8 +112,15 @@ void SoftDisplay::SetClipperWindow(HWND hwnd)
     }
 }
 
-uint32_t SoftDisplay::Width() const { return static_cast<uint32_t>(GetSystemMetrics(SM_CXSCREEN)); }
-uint32_t SoftDisplay::Height() const { return static_cast<uint32_t>(GetSystemMetrics(SM_CYSCREEN)); }
+uint32_t SoftDisplay::Width() const
+{
+    return VirtualScreen::Enabled() ? VirtualScreen::Width() : static_cast<uint32_t>(GetSystemMetrics(SM_CXSCREEN));
+}
+
+uint32_t SoftDisplay::Height() const
+{
+    return VirtualScreen::Enabled() ? VirtualScreen::Height() : static_cast<uint32_t>(GetSystemMetrics(SM_CYSCREEN));
+}
 
 void SoftDisplay::Forget(const SoftSurface *surface)
 {

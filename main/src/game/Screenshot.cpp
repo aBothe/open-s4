@@ -15,6 +15,9 @@
 #include "util/JpegWriter.hpp"
 #include "msvc6_crt.h"
 #include "UnwindGuard.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 
 /* 0x4e0a90 - copies the client area of the main window into a buffer of bpp bits per pixel (allocated when
  * buffer is NULL), fills the BITMAPINFO header in info (44 bytes) and returns the buffer, or NULL on a failure.
@@ -26,7 +29,7 @@ void *CC_CDECL S4R_GrabScreen(void *buffer, BITMAPINFO *info, int *width, UINT *
         return NULL;
 
     RECT rc;
-    GetClientRect(util::SAppGlobals::MainWindow(), &rc);
+    VirtualScreen::GetClientRect(util::SAppGlobals::MainWindow(), &rc);
     int  w = rc.right - rc.left;
     UINT h = rc.bottom - rc.top;
     if (width != NULL)

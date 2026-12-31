@@ -47,6 +47,9 @@ using msvc6::CatchAllFrame;
 #include "game/CGameStateHandler.hpp"
 #include "game/CGameSettings.hpp"
 #include "engine/IEventEngine.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 using game::CGameStateHandler;
 using game::CGameSettings;
 using engine::CEvn_Event;
@@ -289,8 +292,8 @@ bool CC_CDECL CGameStateHandler::Tick()
         DWORD now = timeGetTime();
         if (now - ::game::CGameStateHandler::LastMouseTick() >= 100) {
             POINT pt;
-            GetCursorPos(&pt);
-            ScreenToClient(util::SAppGlobals::MainWindow(), &pt);
+            VirtualScreen::GetCursorPos(&pt);
+            VirtualScreen::ScreenToClient(util::SAppGlobals::MainWindow(), &pt);
 
             CEvn_Event ev(EVN_MOUSE_POSITION, 0, (pt.y << 16) + pt.x);
             engine::IEventEngine::Current()->SendAMessage(ev);

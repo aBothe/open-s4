@@ -5,6 +5,7 @@
 #include "engine/gfxengine/opengl/PixelTransfer.hpp"
 #include "engine/gfxengine/opengl/quirks/PowerOfTwoTextureQuirk.hpp"
 #include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
 
 /* GameStart.cpp (declared in s4.h, which does not go with GL/gl.h) */
 void S4R_Log(const char *fmt, ...);
@@ -66,17 +67,33 @@ void GlPresenter::Show(HWND hwnd, SoftSurface &surface)
 
     RECT client;
     POINT origin = {0, 0};
-    if (!GetClientRect(hwnd, &client) || !ClientToScreen(hwnd, &origin) || client.right <= 0 || client.bottom <= 0)
+    if (!VirtualScreen::GetClientRect(hwnd, &client) || !VirtualScreen::ClientToScreen(hwnd, &origin)
+        || client.right <= 0 || client.bottom <= 0)
         return;
+
+    /* where the picture goes in the window: all of it, or the virtual screen's part of the desktop with black bars */
+    RECT target = {0, 0, client.right, client.bottom};
+    LONG height = client.bottom;
+    GLint filter = GL_NEAREST;
+    if (VirtualScreen::Enabled()) {
+        target = VirtualScreen::Picture();
+        height = GetSystemMetrics(SM_CYSCREEN);
+        const LONG width = target.right - target.left;
+        if (width % static_cast<LONG>(VirtualScreen::Width()) != 0)
+            filter = GL_LINEAR; /* nearest would make some columns wider than others */
+        glDisable(GL_SCISSOR_TEST);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+    }
 
     const uint32_t pictureWidth = surface.Width(), pictureHeight = surface.Height();
     if (onGpu) {
         surface.BindAsTexture();
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     } else {
         Upload(surface);
     }
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
 
     /* with PowerOfTwoTextureQuirk the uploaded picture fills only a part of the screen texture */
     const uint32_t sampledWidth = onGpu ? pictureWidth : textureWidth;
@@ -85,7 +102,7 @@ void GlPresenter::Show(HWND hwnd, SoftSurface &surface)
     const float top = static_cast<float>(origin.y) / sampledHeight;
     const float right = static_cast<float>(origin.x + client.right) / sampledWidth;
     const float bottom = static_cast<float>(origin.y + client.bottom) / sampledHeight;
-    glViewport(0, 0, client.right, client.bottom);
+    glViewport(target.left, height - target.bottom, target.right - target.left, target.bottom - target.top);
     glBegin(GL_QUADS);
     glTexCoord2f(left, top);
     glVertex2f(-1.0f, 1.0f);
@@ -96,6 +113,10 @@ void GlPresenter::Show(HWND hwnd, SoftSurface &surface)
     glTexCoord2f(left, bottom);
     glVertex2f(-1.0f, -1.0f);
     glEnd();
+    if (onGpu) { /* the renderers expect their pictures unfiltered */
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    }
     SwapBuffers(context.Dc());
     ValidateRect(hwnd, NULL);
 }

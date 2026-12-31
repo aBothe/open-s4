@@ -41,6 +41,10 @@
 #include "engine/gfxengine/HeightLiftTable.hpp"
 #include "engine/gfxengine/GfxDevice_InitHardware.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
+#include "engine/gfxengine/opengl/ScaledCursor.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 
 namespace engine::gfxengine {
 
@@ -457,7 +461,8 @@ void RebuiltGfxEngine::SetCursorShape(bool show, int shape)
             shown = 0;
         }
     }
-    const HCURSOR handle = (HCURSOR)(uintptr_t)GfxCursorState::Cursors()[shape];
+    /* on the virtual screen a copy at the picture's scale */
+    const HCURSOR handle = opengl::ScaledCursor::For((HCURSOR)(uintptr_t)GfxCursorState::Cursors()[shape]);
     if (GfxCursorState::ClassCursor() == 0)
         GfxCursorState::ClassCursor() = (uint32_t)(uintptr_t)engine::winapi::user32::SetCursor(handle);
     else
@@ -486,8 +491,8 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
     if (!fix)
         return;
     POINT pt = {0, 0};
-    engine::winapi::user32::GetCursorPos(&pt);
-    engine::winapi::user32::ScreenToClient(RenderConfig().hwnd, &pt);
+    VirtualScreen::GetCursorPos(&pt);
+    VirtualScreen::ScreenToClient(RenderConfig().hwnd, &pt);
     GfxCursorPlacement::Set(hide ? dev->zoomCursor : dev->moveCursor, pt.x, pt.y, true);
     unk08 = GetCursorShape();
     SetCursorShape(false, unk08);

@@ -50,11 +50,26 @@ function Test-GameRunning { [bool](Get-Process S4_Main*,S4Rebuild* -ErrorAction 
 # stay with the user; there are no screenshots unless the game is in front anyway.
 $PostInput = [bool]$env:S4TEST_POSTINPUT
 $script:Pointer = [IntPtr]::Zero
+
+# Fullscreen is borderless: the game's screen (800x600 in the menus) is scaled into the desktop. The scripts keep
+# speaking of the game's pixels; this is where its picture lies, from the game's last log line, or $null in a window.
+function Get-Picture {
+    if (-not (Test-Path $Log)) { return $null }
+    $line = Select-String -Path $Log -Pattern 'virtual screen (off|(\d+) x (\d+) shown at (\d+),(\d+) size (\d+) x (\d+))' | Select-Object -Last 1
+    if (-not $line -or $line.Matches[0].Groups[1].Value -eq "off") { return $null }
+    $n = $line.Matches[0].Groups[2..7] | ForEach-Object { [int]$_.Value }
+    @{ Width = $n[0]; Height = $n[1]; Left = $n[2]; Top = $n[3]; ShownWidth = $n[4]; ShownHeight = $n[5] }
+}
 function Send-Posted([uint32]$Message, [int]$W, [IntPtr]$L) {
     $p = Get-Process S4Rebuild* -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($p) { [void][S4Test.User32]::PostMessage($p.MainWindowHandle, $Message, [IntPtr]$W, $L) }
 }
 function Move-Pointer([int]$X, [int]$Y) {
+    $p = Get-Picture
+    if ($p) {   # the middle of the game's pixel on the desktop
+        $X = $p.Left + [math]::Floor((2 * $X + 1) * $p.ShownWidth / (2 * $p.Width))
+        $Y = $p.Top + [math]::Floor((2 * $Y + 1) * $p.ShownHeight / (2 * $p.Height))
+    }
     if (-not $PostInput) { [S4Test.User32]::SetCursorPos($X, $Y) | Out-Null; return }
     $script:Pointer = [IntPtr](($Y -shl 16) -bor $X)
     Send-Posted 0x200 0 $script:Pointer
@@ -106,6 +121,18 @@ function Save-Screenshot([string]$Name) {
     $bmp = New-Object System.Drawing.Bitmap $w, $h
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.CopyFromScreen(0, 0, 0, 0, (New-Object System.Drawing.Size $w, $h))
+    $p = Get-Picture
+    if ($p) {   # the picture alone, in the game's size, so that positions read from it can be clicked
+        $small = New-Object System.Drawing.Bitmap $p.Width, $p.Height
+        $sg = [System.Drawing.Graphics]::FromImage($small)
+        $sg.InterpolationMode = "HighQualityBilinear"; $sg.PixelOffsetMode = "Half"
+        $to = New-Object System.Drawing.Rectangle 0, 0, $p.Width, $p.Height
+        $from = New-Object System.Drawing.Rectangle $p.Left, $p.Top, $p.ShownWidth, $p.ShownHeight
+        $sg.DrawImage($bmp, $to, $from, [System.Drawing.GraphicsUnit]::Pixel)
+        $sg.Dispose(); $g.Dispose(); $bmp.Dispose()
+        $small.Save((Join-Path $OutDir $Name)); $small.Dispose()
+        return
+    }
     $bmp.Save((Join-Path $OutDir $Name))
     $g.Dispose(); $bmp.Dispose()
 }

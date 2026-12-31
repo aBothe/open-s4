@@ -54,6 +54,9 @@
 #include "msvc6/LengthError.hpp"
 #include "game/CPlayTimeReminder.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 
 using game::simulation::ObjectFlags;
 
@@ -243,8 +246,8 @@ static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
         if (self->RightDragScrolling()) {
             engine::IGfxEngine::Current()->FixCursor(false, false);
             ev->lParam = self->RightPressY() << 16 | self->RightPressX();
-            ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->RightPressX());
-            SetCursorPos(self->RightPressX(), self->RightPressY());
+            VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->RightPressX());
+            VirtualScreen::SetCursorPos(self->RightPressX(), self->RightPressY());
             self->RightDragScrolling() = 0;
         }
         engine::IGfxEngine::Current()->FixCursor(true, true);
@@ -252,8 +255,8 @@ static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
         self->LeftPressY() = ev->lParam >> 16;
         self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
         self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-        ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->ScrollCentreX());
-        SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
+        VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->ScrollCentreX());
+        VirtualScreen::SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         self->CentreScrolling() = 1;
         return;
     }
@@ -286,8 +289,8 @@ static void EndCentreScroll(CStateGame *self)
 {
     self->CentreScrolling() = 0;
     engine::IGfxEngine::Current()->FixCursor(false, false);
-    ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->LeftPressX());
-    SetCursorPos(self->LeftPressX(), self->LeftPressY());
+    VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->LeftPressX());
+    VirtualScreen::SetCursorPos(self->LeftPressX(), self->LeftPressY());
     ReleaseCapture();
 }
 
@@ -364,15 +367,15 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
     if (self->CentreScrolling()) {
         /* both buttons: vertical movement zooms, the cursor stays in the centre */
         POINT p = {0, y};
-        ClientToScreen(util::SAppGlobals::MainWindow(), &p);
+        VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), &p);
         int d = p.y - self->ScrollCentreY();
         if (d > 0) {
             self->ZoomDown(d / 4);
-            SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
+            VirtualScreen::SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         }
         if (d < 0) {
             self->ZoomUp(-(d / 4));
-            SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
+            VirtualScreen::SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         }
         return;
     }
@@ -405,16 +408,16 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
             self->RightDragScrolling() = 1;
             engine::IGfxEngine::Current()->FixCursor(true, false);
             POINT p;
-            GetCursorPos(&p);
-            ScreenToClient(util::SAppGlobals::MainWindow(), &p);
+            VirtualScreen::GetCursorPos(&p);
+            VirtualScreen::ScreenToClient(util::SAppGlobals::MainWindow(), &p);
             self->RightPressX() = p.x;
             self->RightPressY() = p.y;
             self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
             self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
             p.x          = self->ScrollCentreX();
             p.y          = self->ScrollCentreY();
-            ClientToScreen(util::SAppGlobals::MainWindow(), &p);
-            SetCursorPos(p.x, p.y);
+            VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), &p);
+            VirtualScreen::SetCursorPos(p.x, p.y);
             return;
         }
         int dx = x - self->ScrollCentreX(), dy = y - self->ScrollCentreY();
@@ -422,7 +425,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         if (x > w || y > h) {
             /* bug of the original kept: the centre is given in client coordinates without
                ClientToScreen, so in a window the cursor lands off the window centre */
-            SetCursorPos(w / 2, h / 2);
+            VirtualScreen::SetCursorPos(w / 2, h / 2);
             return;
         }
         self->ViewX() += dx;
@@ -430,8 +433,8 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         self->UpdateView();
         if (x != self->ScrollCentreX() || y != self->ScrollCentreY()) {
             POINT p = {self->ScrollCentreX(), self->ScrollCentreY()};
-            ClientToScreen(util::SAppGlobals::MainWindow(), &p);
-            SetCursorPos(p.x, p.y);
+            VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), &p);
+            VirtualScreen::SetCursorPos(p.x, p.y);
         }
         return;
     }
@@ -474,8 +477,8 @@ static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
         self->LeftPressY() = pt[1];
         self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
         self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-        ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->ScrollCentreX());
-        SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
+        VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->ScrollCentreX());
+        VirtualScreen::SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         self->CentreScrolling() = 1;
         return true;
     }
@@ -516,8 +519,8 @@ static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
         /* end of drag scrolling: the cursor goes back to where it was */
         self->RightDragScrolling() = 0;
         engine::IGfxEngine::Current()->FixCursor(false, false);
-        ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->RightPressX());
-        SetCursorPos(self->RightPressX(), self->RightPressY());
+        VirtualScreen::ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->RightPressX());
+        VirtualScreen::SetCursorPos(self->RightPressX(), self->RightPressY());
         return;
     }
     int mapX, mapY;

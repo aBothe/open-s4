@@ -21,6 +21,9 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/CSystemEventHandler_CasesA.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "engine/gfxengine/opengl/VirtualScreen.hpp"
+
+using engine::gfxengine::opengl::VirtualScreen;
 
 namespace game {
 namespace system_event {
@@ -45,7 +48,7 @@ int32_t Case02(const engine::CEvn_Event *event)
     int32_t clientOrigin[2] = {0, 0};
     /* the window handle is at +0x18, past the game's CEvn_Event: the CEvn_Window layout of the same record */
     void *window = reinterpret_cast<const engine::CEvn_Window *>(event)->hwnd;
-    winapi::user32::ClientToScreen(window, clientOrigin);
+    VirtualScreen::ClientToScreen(static_cast<HWND>(window), reinterpret_cast<POINT *>(clientOrigin));
 
     engine::IGfxEngine *graphics = engine::IGfxEngine::Current();
     if (graphics != nullptr)
