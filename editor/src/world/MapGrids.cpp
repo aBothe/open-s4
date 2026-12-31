@@ -6,7 +6,11 @@
 
 #include "Original.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
+#include "startup/StartupGfxOptions.hpp"
+#include "tools/ToolCellFunctions.hpp"
 #include "tools/ToolGlobals.hpp"
+#include "world/ObjectInfoCallback.hpp"
+#include "world/WorldConstants.hpp"
 #include "world/WorldMapGlobals.hpp"
 
 namespace editor {
@@ -14,11 +18,15 @@ namespace world {
 
 namespace {
 
-/* the callbacks given to the engine, by their address in S4Editor.exe (0x41B470 and 0x41B460 are hooked) */
-constexpr uintptr_t kObjectInfoCallback = 0x41B470;
-constexpr uintptr_t kOwnerIdCallback = 0x41B460;
-constexpr uintptr_t kMiniMapColorCallback = 0x411A40;
-constexpr uintptr_t kReloadCallback = 0x404F10;
+/* the callbacks given to the engine: the ported functions, with the signatures and conventions of the original's
+ * addresses (0x41B470 fastcall, 0x41B460 fastcall, 0x411A40 fastcall, 0x404F10 stdcall; see their headers) */
+uintptr_t ObjectInfoCallbackAddress() { return reinterpret_cast<uintptr_t>(&S4R_ObjectInfoOfId); }
+uintptr_t OwnerIdCallbackAddress() { return reinterpret_cast<uintptr_t>(&S4R_ByteTableEntry); }
+uintptr_t MiniMapColorCallbackAddress() { return reinterpret_cast<uintptr_t>(&tools::S4R_ToolTripleForCellWord); }
+::editor::imports::gfxengine::ReloadCallbackFunction ReloadCallbackAddress()
+{
+    return reinterpret_cast<::editor::imports::gfxengine::ReloadCallbackFunction>(&startup::S4R_ApplyStartupGfxOptions);
+}
 
 constexpr uint32_t kUndoLogCapacity = 0x86470;
 
@@ -48,9 +56,9 @@ int32_t CC_CDECL MapGrids::Allocate(int32_t width) {
     SmoothingMarks() = AllocateBlock<uint8_t>(cellCount);
 
     tools::ToolEntryList8 *mapObjects = AllocateBlock<tools::ToolEntryList8>(0x10);
-    MapObjectList() = mapObjects != nullptr ? mapObjects->Construct() : nullptr;
+    MapObjectList() = mapObjects != nullptr ? tools::S4R_ToolEntryList8_Construct(mapObjects) : nullptr;
     tools::ToolEntryList6 *settlers = AllocateBlock<tools::ToolEntryList6>(0x14);
-    SettlerList() = settlers != nullptr ? settlers->Construct() : nullptr;
+    SettlerList() = settlers != nullptr ? tools::S4R_ToolEntryList6_Construct(settlers) : nullptr;
     objects::ObjectRecordList *buildings = AllocateBlock<objects::ObjectRecordList>(0x1848);
     BuildingList() = buildings != nullptr ? buildings->Construct(static_cast<uint32_t>(width)) : nullptr;
     void *stacks = tools::AllocateEntryBytes(0x14);
@@ -71,7 +79,7 @@ int32_t CC_CDECL MapGrids::Allocate(int32_t width) {
     }
 
     SetGfxLayerAccess()(Engine(), width, Ground());
-    SetMiniMapColorCallback()(Engine(), kMiniMapColorCallback);
+    SetMiniMapColorCallback()(Engine(), MiniMapColorCallbackAddress());
     SetCameraMode()(Engine(), 1);
     GeneralInformation() = MapGeneralInformation{1, 8, 2, 0, 0, 0};
     GeneralInformation().width = static_cast<uint32_t>(width);
@@ -80,9 +88,9 @@ int32_t CC_CDECL MapGrids::Allocate(int32_t width) {
                                     reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x4899F4))), reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x4859E4))),
                                     reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x48B9F4))), reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x47512C))));
     Fixup(tools::MapWidthGlobal(), 0xB);
-    SetObjectLayerAccess()(Engine(), kObjectInfoCallback, CellWords(), MinimapGrid());
-    SetReloadCallback()(Engine(), reinterpret_cast<::editor::imports::gfxengine::ReloadCallbackFunction>(kReloadCallback));
-    SetOwnerIDCallback()(Engine(), kOwnerIdCallback);
+    SetObjectLayerAccess()(Engine(), ObjectInfoCallbackAddress(), CellWords(), MinimapGrid());
+    SetReloadCallback()(Engine(), ReloadCallbackAddress());
+    SetOwnerIDCallback()(Engine(), OwnerIdCallbackAddress());
     SetGfxLayerAccess()(Engine(), width, Ground());
     mapsupport::RandomMapSetup::StampSlotsIntoMinimap();
     return 1;
@@ -99,7 +107,6 @@ int32_t CC_CDECL MapGrids::Release() {
     Free(Ground());
     Free(SmoothingMarks());
     if (MapObjectList() != nullptr) {
-        MapObjectList()->vtableAddress = 0x445BFC; /* 0x413140: the destructor body of the 8-byte list */
         Free(MapObjectList());
     }
     if (SettlerList() != nullptr) {

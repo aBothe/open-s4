@@ -13,7 +13,6 @@ constexpr uint16_t kTransparentPixel = 0x1F; /* the word at 0x448554 */
 /* 0x48EB54 and 0x48EC1C: grey level to 555 and 565 pixel, filled by 0x428D10 */
 constexpr uintptr_t kGrey555Table = 0x48EB54;
 constexpr uintptr_t kGrey565Table = 0x48EC1C;
-constexpr int32_t kUse555Offset = 5;
 
 uint32_t RotateHalves(int32_t value) {
     uint32_t bits = static_cast<uint32_t>(value);
@@ -103,15 +102,13 @@ template <class Convert> void Blit(const BlitRequest &request, Convert convert) 
 
 uint16_t Grey(uintptr_t table, uint32_t level) { return (&OriginalGlobal<uint16_t>(table))[level]; }
 
-bool Uses555(const void *self) { return static_cast<const uint8_t *>(self)[kUse555Offset] != 0; }
-
 } // namespace
 
-void CC_THISCALL S4R_BlitCopy(void *, BlitRequest request) {
+void BlitCopy(BlitRequest request) {
     Blit(request, [](uint16_t pixel) -> uint16_t { return pixel; });
 }
 
-void CC_THISCALL S4R_BlitGrey555(void *, BlitRequest request) {
+void BlitGrey555(BlitRequest request) {
     Blit(request, [](uint16_t pixel) -> uint16_t {
         if (pixel == kTransparentPixel)
             return pixel;
@@ -120,7 +117,7 @@ void CC_THISCALL S4R_BlitGrey555(void *, BlitRequest request) {
     });
 }
 
-void CC_THISCALL S4R_BlitGrey565(void *, BlitRequest request) {
+void BlitGrey565(BlitRequest request) {
     Blit(request, [](uint16_t pixel) -> uint16_t {
         if (pixel == kTransparentPixel)
             return pixel;
@@ -128,8 +125,8 @@ void CC_THISCALL S4R_BlitGrey565(void *, BlitRequest request) {
     });
 }
 
-void CC_THISCALL S4R_Blit4444(void *self, BlitRequest request) {
-    if (Uses555(self)) {
+void Blit4444(bool use555, BlitRequest request) {
+    if (use555) {
         Blit(request, [](uint16_t pixel) -> uint16_t {
             if (pixel == kTransparentPixel)
                 return pixel;
@@ -144,8 +141,8 @@ void CC_THISCALL S4R_Blit4444(void *self, BlitRequest request) {
     }
 }
 
-void CC_THISCALL S4R_Blit4444Grey(void *self, BlitRequest request) {
-    const uintptr_t table = Uses555(self) ? kGrey555Table : kGrey565Table;
+void Blit4444Grey(bool use555, BlitRequest request) {
+    const uintptr_t table = use555 ? kGrey555Table : kGrey565Table;
     Blit(request, [table](uint16_t pixel) -> uint16_t {
         if (pixel == kTransparentPixel)
             return pixel;

@@ -6,6 +6,7 @@
 #include "Original.hpp"
 #include "info/PointPairCursor.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
+#include "tools/ToolCellFunctions.hpp"
 #include "objects/ObjectEntryLog.hpp"
 #include "objects/ObjectRecordList.hpp"
 #include "views/MapViewGlobals.hpp"
@@ -219,7 +220,7 @@ void CC_CDECL S4R_RefreshMapMarks(int32_t size, uint8_t force) {
         mapsupport::RandomMapSetup::StampSlotsIntoMinimap();
         void *engine = ViewGfxEngine();
         if (engine != nullptr) {
-            ::editor::imports::gfxengine::SetMiniMapColorCallback()(engine, 0x411A40);
+            ::editor::imports::gfxengine::SetMiniMapColorCallback()(engine, reinterpret_cast<uintptr_t>(&tools::S4R_ToolTripleForCellWord));
             ::editor::imports::gfxengine::ForceMiniMapRefresh()(ViewGfxEngine());
         }
     }

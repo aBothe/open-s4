@@ -88,12 +88,9 @@ int32_t CC_THISCALL S4R_ToolEntryList8_MarkEntryCells(ToolEntryList8 *self) { re
 namespace editor {
 namespace tools {
 
-void ToolEntryList8::ReleaseDerived() {
-    vtableAddress = 0x445BF4;
-    FreeEntryBytes(entries);
-    /* 0x413140: sets the base class's vtable */
-    vtableAddress = 0x445BFC;
-}
+/* 0x411B80: the destructor body of ToolStackList. The vtable stores of the original (0x445BF4, then the base's 0x445BFC)
+ * are not needed: nothing reads the vptr of an object after this. */
+void ToolEntryList8::ReleaseDerived() { FreeEntryBytes(entries); }
 
 void CC_THISCALL S4R_ToolEntryList8_ReleaseDerived(ToolEntryList8 *self) { self->ReleaseDerived(); }
 

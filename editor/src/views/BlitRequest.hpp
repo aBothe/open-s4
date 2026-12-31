@@ -1,5 +1,5 @@
-/* BlitRequest.hpp - the fourteen stack arguments of the six scaled 16-bit copies of S4Editor.exe (virtual slots 0 and 1
- * of the three record kinds that 0x428E50 makes). Passed by value, so the thunks keep ret 0x38. */
+/* BlitRequest.hpp - the fourteen stack arguments of the six scaled 16-bit copies of S4Editor.exe (the virtual slots of
+ * the three record kinds that 0x428E50 makes). Passed by value: the members keep the original's ret 0x38. */
 #pragma once
 
 #include <stdint.h>

@@ -3,6 +3,7 @@
 #include "objects/ObjectEntryLog.hpp"
 #include "tools/ToolEntryList8.hpp"
 
+#include "tools/MapObjectCells.hpp"
 #include "tools/ToolGlobals.hpp"
 
 namespace editor {
@@ -88,13 +89,20 @@ int32_t ToolEntryList8::ClearEntries() {
     return cellCount > 0 ? cellCount : 0;
 }
 
-/* 0x4133E0: the first dword of the minimap words and of the cell words is zeroed, then ClearEntries, then the virtual
- * slot 0 of this object (no arguments). The value of that call is returned: the original leaves it in eax. */
+/* 0x4133E0: the first dword of the minimap words and of the cell words is zeroed, then ClearEntries, then
+ * RefreshCellGrids (virtual slot 0) of this object. The value of that call is returned: the original leaves it in eax. */
 int32_t ToolEntryList8::ResetAll() {
     *static_cast<uint32_t *>(MinimapWordsGlobal()) = 0;
     *reinterpret_cast<uint32_t *>(CellWordsGlobal()) = 0;
     ClearEntries();
-    return reinterpret_cast<int32_t(CC_THISCALL *)(void *)>(VFUNC(this, 0))(this);
+    return RefreshCellGrids();
+}
+
+/* 0x413260 (slot 0 of the vtable 0x445BFC, cdecl with no arguments in the original): the object cells of the whole map.
+ * The original's eax is not read by any caller, so this returns 0. */
+int32_t ToolEntryList8::RefreshCellGrids() {
+    MapObjectCells::StampObjectCells();
+    return 0;
 }
 
 /* 0x4120E0 */
@@ -213,16 +221,14 @@ int32_t CC_THISCALL S4R_ToolEntryList8_SetKindAt(ToolEntryList8 *self, int32_t x
     return self->SetKindAt(x, y, kind);
 }
 
-/* 0x413110 */
-ToolEntryList8 *ToolEntryList8::Construct() {
-    vtableAddress = 0x445BFC;
+/* 0x413110: the constructor. The vptr is written by the compiler. */
+ToolEntryList8::ToolEntryList8() {
     count = 0;
     unknownC = 0;
     capacity = EntryListCapacityForMapCells();
-    return this;
 }
 
-ToolEntryList8 *CC_THISCALL S4R_ToolEntryList8_Construct(ToolEntryList8 *self) { return self->Construct(); }
+ToolEntryList8 *CC_THISCALL S4R_ToolEntryList8_Construct(ToolEntryList8 *self) { return new (self) ToolEntryList8(); }
 
 } // namespace tools
 } // namespace editor

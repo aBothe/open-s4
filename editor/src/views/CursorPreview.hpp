@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "msvc6.h"
+#include "editing/EditingTwoByteRecord.hpp"
 
 namespace editor {
 namespace views {
@@ -26,8 +27,8 @@ public:
     /* 0x429B90 (thiscall, two stack arguments; ret 8) */
     void DrawOutline(int32_t zoom, int32_t size);
 
-    /* the two-byte record of 0x428E50; its virtual slot 0 copies the picture, slot 1 copies it grey */
-    void *blitter;
+    /* the two-byte record of 0x428E50; its BlitPicture copies the picture, BlitGreyPicture copies it grey */
+    editing::EditingTwoByteRecord *blitter;
     uint16_t pixels[kPixelCount];       /* +0x00004 */
     int32_t hotSpotX;                   /* +0x80004 */
     int32_t hotSpotY;                   /* +0x80008 */

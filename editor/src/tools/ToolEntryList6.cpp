@@ -1,6 +1,7 @@
 /* ToolEntryList6.cpp - the members of ToolEntryList6 (0x4128A0, 0x412EB0, 0x412F30; all thiscall). */
 #include "tools/ToolEntryList6.hpp"
 
+#include "tools/MapObjectCells.hpp"
 #include "tools/ToolGlobals.hpp"
 
 namespace editor {
@@ -17,13 +18,17 @@ bool ToolEntryList6::HasKindFrom3DTo41() {
     return false;
 }
 
-/* 0x412EB0: the cell index is y * MapWidth + x, as in ToolEntryList8. The original returns the count in eax. */
-int32_t ToolEntryList6::WriteEntriesToCellGrids() {
+/* 0x412EB0 (slot 0 of the vtable 0x445BF8): the cell index is y * MapWidth + x, as in ToolEntryList8. The original returns
+ * the count in eax. */
+int32_t ToolEntryList6::WriteEntriesToCellGrids() { return WriteRecordsToCellGrids(entries, count); }
+
+/* the loop of 0x412EB0, with the records of six bytes (see the header) */
+int32_t ToolEntryList6::WriteRecordsToCellGrids(const ToolEntry6 *records, int32_t count) {
     int32_t width = MapWidthGlobal();
     uint8_t *flags = CellFlagsGlobal();
     uint16_t *cellWords = CellWordsGlobal();
     for (int32_t index = 0; index < count; ++index) {
-        const ToolEntry6 &entry = entries[index];
+        const ToolEntry6 &entry = records[index];
         int32_t cell = static_cast<int32_t>(entry.y) * width + static_cast<int32_t>(entry.x);
         flags[cell] = static_cast<uint8_t>(flags[cell] | 0x04);
         uint32_t cellWordValue = ((static_cast<uint32_t>(entry.value) + 0x1F) << 8) + entry.kind;
@@ -51,26 +56,25 @@ int32_t CC_THISCALL S4R_ToolEntryList6_WriteEntriesToCellGrids(ToolEntryList6 *s
 
 int32_t CC_THISCALL S4R_ToolEntryList6_HasValue(ToolEntryList6 *self, int32_t value) { return self->HasValue(value); }
 
-/* 0x412670: the original first runs the ToolEntryList8 constructor (0x413110) on the object and then overwrites its vtable,
- * count and capacity. The bytes that remain are the same as written here (unknownC is 0 in both). */
-ToolEntryList6 *ToolEntryList6::Construct() {
-    vtableAddress = 0x445BF8;
+/* 0x412670: the constructor. The original first runs the ToolEntryList8 constructor (0x413110) and then overwrites its
+ * vtable, count and capacity; the bytes that remain are the same as written here (unknownC is 0 in both). */
+ToolEntryList6::ToolEntryList6() {
     count = 0;
     unknownC = 0;
     capacity = EntryListCapacityForMapCells();
     entries = static_cast<ToolEntry6 *>(AllocateEntryBytes(uint32_t(capacity) * sizeof(ToolEntry6)));
-    return this;
 }
 
-/* 0x4126E0: the entries are freed first, then the ToolEntryList8 destructor body (0x413140) runs; the vtable is changed
- * back to the ToolEntryList8 one there. */
-void ToolEntryList6::Release() {
-    vtableAddress = 0x445BF8;
-    FreeEntryBytes(entries);
-    vtableAddress = 0x445BFC; /* 0x413140: the ToolEntryList8 destructor body */
+/* 0x4126E0: the destructor body. The entries are freed; the vtable stores of the original are not needed. */
+void ToolEntryList6::Release() { FreeEntryBytes(entries); }
+
+/* 0x413260 (slot 1 of the vtable 0x445BF8): the object cells of the whole map, as for ToolEntryList8 (see there). */
+int32_t ToolEntryList6::StampMapObjectCells() {
+    MapObjectCells::StampObjectCells();
+    return 0;
 }
 
-ToolEntryList6 *CC_THISCALL S4R_ToolEntryList6_Construct(ToolEntryList6 *self) { return self->Construct(); }
+ToolEntryList6 *CC_THISCALL S4R_ToolEntryList6_Construct(ToolEntryList6 *self) { return new (self) ToolEntryList6(); }
 
 void CC_THISCALL S4R_ToolEntryList6_Release(ToolEntryList6 *self) { self->Release(); }
 

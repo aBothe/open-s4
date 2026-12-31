@@ -1,7 +1,7 @@
-/* ToolEntryList8.hpp - a list of ToolEntry8 records (guess: the cells the tools marked). Layout: the original constructor
- * 0x413110 stores the S4Editor vtable 0x445BFC at +0, the count at +4, a capacity at +8 and 0 at +0xC; the entries start
- * at +0x10. The vtable is kept only for the layout; no code here calls through it except ResetAll (slot 0, meaning not
- * known). Nothing after +0x14 is known. The ported members stay on this object and the globals of ToolGlobals.hpp. */
+/* ToolEntryList8.hpp - a list of ToolEntry8 records (guess: the cells the tools marked). Layout: the vptr at +0 (the
+ * original's vtable 0x445BFC; the constructor sets it), the count at +4, a capacity at +8, unknownC at +0xC and the entries
+ * at +0x10. Nothing after +0x14 is known. ToolStackList derives from this class; its vtable (0x445BF4 in the original)
+ * overrides slot 0. The ported members stay on this object and the globals of ToolGlobals.hpp. */
 #pragma once
 
 #include <stddef.h>
@@ -16,9 +16,13 @@ namespace tools {
 
 class ToolEntryList8 {
 public:
-    /* 0x413110 (thiscall, no arguments; ret; returns this in eax): sets the vtable 0x445BFC, count 0, unknownC 0 and the
-     * capacity of EntryListCapacityForMapCells(). The entries pointer is not set here. */
-    ToolEntryList8 *Construct();
+    /* 0x413110 (thiscall, no arguments; ret; returns this in eax; the thunk S4R_ToolEntryList8_Construct places the object):
+     * count 0, unknownC 0 and the capacity of EntryListCapacityForMapCells(). The entries pointer is not set here. */
+    ToolEntryList8();
+
+    /* Slot 0 of the original's vtable 0x445BFC, which is 0x413260 (MapObjectCells::StampObjectCells, cdecl, no arguments:
+     * it writes the object cells of the whole map). Thiscall here; returns 0 (the callers of ResetAll do not read eax). */
+    virtual int32_t RefreshCellGrids();
 
     /* 0x412090 (thiscall, two stack arguments x, y; ret 8; returns the index in eax, or -1 when no record has x and y). */
     int32_t FindIndex(int32_t x, int32_t y);
@@ -41,8 +45,8 @@ public:
      * flags of every cell and sets the count to 0. */
     int32_t ClearEntries();
 
-    /* 0x4133E0 (thiscall, no arguments; ret; returns what the virtual slot 0 returns): clears the first dword of the
-     * minimap words and of the cell words, calls ClearEntries, then calls virtual slot 0 of this object. */
+    /* 0x4133E0 (thiscall, no arguments; ret; returns what RefreshCellGrids returns): clears the first dword of the
+     * minimap words and of the cell words, calls ClearEntries, then calls RefreshCellGrids of this object. */
     int32_t ResetAll();
 
     /* 0x412220 (thiscall, two stack arguments x, y; ret 8; returns the new value, or -1 when there is no record): gives the
@@ -77,11 +81,11 @@ public:
     int32_t SaveChunk(void *buffer, void *file);
 
     /* 0x4124F0 (thiscall, no arguments; ret; returns the count in eax): for each entry and each of 7 neighbourhood cells
-     * on the map, sets flag 8 of the neighbour and writes ((value + 0xF) << 8) + kind into the entry's cell word. */
+     * on the map, sets flag 8 of the neighbour and writes ((value + 0xF) << 8) + kind into the entry's cell word. It is
+     * slot 0 (RefreshCellGrids) of ToolStackList, which calls it. */
     int32_t MarkEntryCells();
 
-    /* 0x411B80 (thiscall, no arguments; ret): the destructor body of the class with the vtable 0x445BF4 derived from this
-     * list (guess): frees the entries, then runs the base's destructor body 0x413140. */
+    /* 0x411B80 (thiscall, no arguments; ret): the destructor body of ToolStackList (guess): frees the entries. */
     void ReleaseDerived();
 
     /* 0x411BA0 (thiscall: x, y, kind, value, keep always, test only; ret 0x18; returns 1 or 0): adds a record, or
@@ -98,8 +102,7 @@ private:
 
     /* public for the offset checks below */
 public:
-    uint32_t vtableAddress; /* +0 */
-    int32_t count;          /* +4 */
+    int32_t count;          /* +4 (after the vptr at +0) */
     int32_t capacity;       /* +8 */
     uint32_t unknownC;      /* +0xC */
     ToolEntry8 *entries;    /* +0x10 */

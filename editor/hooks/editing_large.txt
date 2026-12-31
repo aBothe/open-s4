@@ -3,7 +3,6 @@
 !include "views/MapMarks.hpp"
 !include "views/RandomMapGeneration.hpp"
 !include "views/HexOffsetTable.hpp"
-!include "views/ScaledBlit.hpp"
 !include "views/MapFileDialogs.hpp"
 !include "views/HexSpiral.hpp"
 !include "views/CursorPreview.hpp"
@@ -15,12 +14,6 @@
 00424490 | editor::views::S4R_GenerateRandomMap | GenerateRandomMap (0x424490)
 00424640 | editor::views::S4R_RefreshMapMarks | RefreshMapMarks (0x424640)
 004252F0 | editor::views::S4R_HexOffsetTable_Fill | HexOffsetTable::Fill (0x4252F0)
-00426810 | editor::views::S4R_BlitCopy | BlitCopy (0x426810)
-00426AF0 | editor::views::S4R_BlitCopy | BlitCopy (0x426AF0)
-00426DD0 | editor::views::S4R_BlitGrey555 | BlitGrey555 (0x426DD0)
-004270E0 | editor::views::S4R_BlitGrey565 | BlitGrey565 (0x4270E0)
-004273F0 | editor::views::S4R_Blit4444 | Blit4444 (0x4273F0)
-00427A00 | editor::views::S4R_Blit4444Grey | Blit4444Grey (0x427A00)
 00428020 | editor::views::S4R_ShowOpenMapDialog | ShowOpenMapDialog (0x428020)
 00428300 | editor::views::S4R_ShowSaveMapDialog | ShowSaveMapDialog (0x428300)
 004286C0 | editor::views::S4R_NextSpiralOffset | NextSpiralOffset (0x4286C0)

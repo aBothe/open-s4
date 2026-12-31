@@ -30,7 +30,7 @@ public:
     /* 0x4140C0 (thiscall: x, y; ret 8; returns 1 or 0): removes the object of the cell */
     int32_t RemoveObjectAt(int32_t x, int32_t y);
 
-    uint32_t vtableAddress; /* +0 */
+    uint32_t objectHeader;  /* +0: the vptr word of the ToolEntryList8 object this view is laid over; not used here */
     int32_t count;          /* +4 */
     int32_t capacity;       /* +8 */
     uint32_t unknownC;      /* +0xC */

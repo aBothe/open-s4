@@ -1,19 +1,15 @@
-/* files/ThrowFileException.cpp - the editor's side of io/ThrowFileException.hpp: the exception object is built by
- * BB_Support.dll and thrown with S4Editor.exe's type table, so the editor's own catch handlers take it. */
-#include <stdint.h>
-
-#include "msvc6.h"
+/* files/ThrowFileException.cpp - the editor's side of io/ThrowFileException.hpp: throws the same CBBFileException class the game
+ * throws (main\src\io\ThrowFileException.cpp). The catch clauses of the editor name that class too, and the runtime matches
+ * the decorated name, so no ThrowInfo of S4Editor.exe (0x44C7D8) is needed. The throw sites of the original (0x42D690,
+ * 0x42D7E0, 0x42DB70, 0x4309A0) are inside functions hooked to the C++ of common\io, which throw through here. */
 #include "io/ThrowFileException.hpp"
+
+#include "thrown/CBBFileException.hpp"
 #include "util/Log.hpp"
-#include "imports/BBSupportImports.hpp"
 
 void ThrowFileException(io::FileExceptionCause cause, const char *name)
 {
-
     if (cause == io::FileExceptionCause::NotFound)
         S4R_Log("file could not be loaded: %s", name);
-    alignas(4) uint8_t exception[0x118]; /* sizeof(CBBFileException) */
-    /* BB_Support!CBBFileException::CBBFileException and MSVCRT!_CxxThrowException (msvc6::CxxThrowException) */
-    ::editor::imports::bbsupport::FileExceptionConstructor()(exception, static_cast<int32_t>(cause), name ? name : ""); /* BB_Support reads it */
-    msvc6::CxxThrowException(exception, reinterpret_cast<const void *>(0x44C7D8)); /* 0x44C7D8: the exe's ThrowInfo of the type */
+    throw ::CBBFileException(cause, name);
 }

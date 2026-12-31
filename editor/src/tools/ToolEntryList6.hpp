@@ -1,6 +1,6 @@
 /* ToolEntryList6.hpp - a list of ToolEntry6 records (guess: the cells of a second tool layer). Layout as ToolEntryList8:
- * the vtable 0x445BF8 at +0 (set by the constructor 0x412670), the count at +4, a capacity at +8 and the entries at +0x10.
- * Nothing after +0x14 is known. */
+ * the vptr at +0 (the original's vtable 0x445BF8; the compiler writes it in the constructor), the count at +4, a capacity
+ * at +8 and the entries at +0x10. Nothing after +0x14 is known. */
 #pragma once
 
 #include <stddef.h>
@@ -13,26 +13,32 @@
 namespace editor {
 namespace tools {
 
-class ToolEntryList6 {
+class ToolEntryList6 final {
 public:
+    /* 0x412670 (thiscall, no arguments; ret; returns this in eax; the thunk S4R_ToolEntryList6_Construct places the object):
+     * count 0, unknownC 0, the capacity of EntryListCapacityForMapCells() and the entries (capacity times six bytes from the
+     * editor's heap). The original's base constructor 0x413110 is not called: the bytes it leaves are overwritten. */
+    ToolEntryList6();
+
+    /* Slot 0 of the vtable 0x445BF8 (0x412EB0): thiscall, no arguments; returns the count in eax. */
+    virtual int32_t WriteEntriesToCellGrids();
+
+    /* Slot 1 of the vtable 0x445BF8 (0x413260, MapObjectCells::StampObjectCells): thiscall, no arguments; returns 0 (the
+     * original's eax is not read by a caller). */
+    virtual int32_t StampMapObjectCells();
+
     /* 0x4128A0 (thiscall, no arguments; ret; returns al): true when a record has a kind from 0x3D to 0x41. */
     bool HasKindFrom3DTo41();
 
-    /* 0x412EB0 (thiscall, no arguments; ret; returns the count in eax): sets bit 0x04 of the flags of each record's cell and
-     * writes ((value + 0x1F) << 8) + kind into the cell word. */
-    int32_t WriteEntriesToCellGrids();
+    /* The loop of 0x412EB0 over records of six bytes each (the list's own records, or the 8-byte records of ToolStackList,
+     * whose first six bytes have the same fields: the original reads them with a stride of six). */
+    static int32_t WriteRecordsToCellGrids(const ToolEntry6 *records, int32_t count);
 
     /* 0x412F30 (thiscall, one stack argument value; ret 4; returns 1 or 0). With value -1 it returns 1 when there is any
      * record, else 0; otherwise 1 when a record has that value. */
     int32_t HasValue(int32_t value);
 
-    /* 0x412670 (thiscall, no arguments; ret; returns this in eax): the constructor of the list. The vtable 0x445BF8, count 0,
-     * unknownC 0, the capacity of EntryListCapacityForMapCells() and the entries (capacity times six bytes from the editor's
-     * heap). The base constructor 0x413110 of the original is not called: the bytes it leaves are overwritten here. */
-    ToolEntryList6 *Construct();
-
-    /* 0x4126E0 (thiscall, no arguments; ret): the destructor body. Sets the vtable 0x445BF8, frees the entries, then runs the
-     * ToolEntryList8 destructor body (0x413140, which sets the vtable 0x445BFC). */
+    /* 0x4126E0 (thiscall, no arguments; ret): the destructor body (frees the entries). */
     void Release();
 
     /* 0x412850 (thiscall, one stack argument value; ret 4; returns the count in eax): removes every record with that value
@@ -69,8 +75,7 @@ public:
 private:
     /* public for the offset checks below */
 public:
-    uint32_t vtableAddress; /* +0 */
-    int32_t count;          /* +4 */
+    int32_t count;          /* +4 (after the vptr at +0) */
     int32_t capacity;       /* +8 */
     uint32_t unknownC;      /* +0xC */
     ToolEntry6 *entries;    /* +0x10 */

@@ -1,6 +1,8 @@
-/* ToolStackList.cpp - the constructor of ToolStackList (0x411B10, thiscall, no arguments; ret; returns this in eax). */
+/* ToolStackList.cpp - the constructor of ToolStackList (0x411B10, thiscall, no arguments; ret; returns this in eax) and its
+ * virtual slots 0 to 2 (0x4124F0, 0x412EB0, 0x413260). */
 #include "tools/ToolStackList.hpp"
 
+#include "tools/ToolEntryList6.hpp"
 #include "tools/ToolGlobals.hpp"
 
 namespace editor {
@@ -19,16 +21,23 @@ int32_t StackListCapacityForMapCells() {
 } // namespace
 
 /* 0x411B10: the entries are 8 bytes each (shl eax, 3 before the allocation) and the allocation is the editor's heap. */
-ToolStackList *ToolStackList::Construct() {
-    vtableAddress = 0x445BF4;
-    unknownC = 0;
-    count = 0;
+ToolStackList::ToolStackList() {
     capacity = StackListCapacityForMapCells();
     entries = static_cast<ToolEntry8 *>(AllocateEntryBytes(uint32_t(capacity) * sizeof(ToolEntry8)));
-    return this;
 }
 
-ToolStackList *CC_THISCALL S4R_ToolStackList_Construct(ToolStackList *self) { return self->Construct(); }
+/* 0x4124F0 (slot 0 of the vtable 0x445BF4) */
+int32_t ToolStackList::RefreshCellGrids() { return MarkEntryCells(); }
+
+/* 0x412EB0 (slot 1 of the vtable 0x445BF4): the six-byte stride over the eight-byte records, as in the original */
+int32_t ToolStackList::WriteEntriesToCellGrids() {
+    return ToolEntryList6::WriteRecordsToCellGrids(reinterpret_cast<const ToolEntry6 *>(entries), count);
+}
+
+/* 0x413260 (slot 2 of the vtable 0x445BF4): the same code as the slot 0 of ToolEntryList8 */
+int32_t ToolStackList::StampMapObjectCells() { return ToolEntryList8::RefreshCellGrids(); }
+
+ToolStackList *CC_THISCALL S4R_ToolStackList_Construct(ToolStackList *self) { return new (self) ToolStackList(); }
 
 } // namespace tools
 } // namespace editor

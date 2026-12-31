@@ -26,12 +26,6 @@ namespace world {
 
 namespace {
 
-using VirtualSlotZero = void(CC_THISCALL *)(void *self);
-
-void CallSlotZero(void *object) {
-    void **vtable = *static_cast<void ***>(object);
-    reinterpret_cast<VirtualSlotZero>(vtable[0])(object);
-}
 
 /* reads the packed bytes of a chunk into buffer and unpacks them in place; returns ReadFile's result */
 BOOL ReadChunkData(HANDLE file, uint8_t *buffer, const tools::ChunkHeader &header) {
@@ -105,14 +99,14 @@ void FinishLoad(MapVersionBlock &version, int32_t loadedWidth, int32_t *mapWidth
     width = static_cast<uint32_t>(*mapWidth);
     memset(CellWords(), 0, width * width * 2);
     if (MapObjectList() != nullptr)
-        CallSlotZero(MapObjectList());
+        MapObjectList()->RefreshCellGrids();
     if (BuildingList() != nullptr)
         BuildingList()->MarkBorderCells();
     MapGrids::Fixup(loadedWidth, kFixupResetMapObjects | kFixupBlockEdgeCells | kFixupShoreAndBorderGround | 1);
     if (SettlerList() != nullptr)
-        CallSlotZero(SettlerList());
+        SettlerList()->WriteEntriesToCellGrids();
     if (StackList() != nullptr)
-        CallSlotZero(StackList());
+        StackList()->RefreshCellGrids();
     if (BuildingList() != nullptr)
         BuildingList()->StampRecordCells();
     mapsupport::RandomMapSetup::StampSlotsIntoMinimap();

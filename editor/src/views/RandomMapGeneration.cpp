@@ -9,6 +9,7 @@
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
+#include "views/MapGeneratorHost.hpp"
 #include "views/MapMarks.hpp"
 #include "views/MapViewGlobals.hpp"
 #include "imports/GfxEngineImports.hpp"
@@ -20,8 +21,6 @@ namespace views {
 namespace {
 
 constexpr int32_t kGeneratorVersion = 5;
-/* the vtable of the editor's IMapGeneratorHost, which is its only member */
-constexpr uintptr_t kHostVtable = 0x445C0C;
 
 using VersionFunction = int32_t(CC_STDCALL *)();
 using InitFunction = void(CC_STDCALL *)(void *host, RandomMapParameters *parameters);
@@ -41,10 +40,11 @@ uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters) {
         /* rethrow with no exception in flight, as the original */
         msvc6::CxxThrowException(nullptr, nullptr);
 
-    uintptr_t *host = static_cast<uintptr_t *>(malloc(sizeof(uintptr_t)));
-    if (host == nullptr)
+    /* the IMapGeneratorHost the DLL calls back: a C++ object of its own (its vtable is ours, not the exe's 0x445C0C) */
+    void *hostStorage = malloc(sizeof(MapGeneratorHost));
+    if (hostStorage == nullptr)
         return 0;
-    *host = kHostVtable;
+    MapGeneratorHost *host = new (hostStorage) MapGeneratorHost();
 
     mapsupport::RandomMapSetup &setup = mapsupport::RandomMapSetup::Instance();
     parameters.playerCount = setup.SlotCount();
@@ -61,7 +61,7 @@ uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters) {
     if (engine != nullptr)
         ::editor::imports::gfxengine::SetGfxLayerAccess()(engine, ViewMapSize(), ViewGroundCells());
     S4R_RefreshMapMarks(ViewMapSize(), 1);
-    free(host);
+    free(hostStorage);
     return 0;
 }
 

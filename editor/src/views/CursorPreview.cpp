@@ -50,7 +50,6 @@ using GetGfxModeFunction = int32_t(CC_STDCALL *)(void *engine);
 using Use4444PalettesFunction = bool(CC_STDCALL *)(void *engine);
 using SurfaceContextFunction = bool(CC_STDCALL *)(void *engine, int32_t surfaceId, HDC *context);
 using ReleaseContextFunction = bool(CC_STDCALL *)(void *engine, int32_t surfaceId, HDC context);
-using BlitFunction = void(CC_THISCALL *)(void *self, BlitRequest request);
 
 /* the 256 bytes before the building race table at 0x44833C (copied from the exe): a negative index reads them */
 constexpr uint8_t kBytesBeforeBuildingRaceTable[256] = {
@@ -135,7 +134,7 @@ CursorPreview *CursorPreview::Construct(void *window, int32_t brushRadiusValue, 
         use555 = ::editor::imports::gfxengine::GetGfxMode()(engine) == 1 ? 1 : 0;
         use4444 = ::editor::imports::gfxengine::Use4444Palettes()(GfxEngine()) ? 1 : 0;
     }
-    blitter = editing::S4R_CreateTwoByteRecord(use4444, use555);
+    blitter = static_cast<editing::EditingTwoByteRecord *>(editing::S4R_CreateTwoByteRecord(use4444, use555));
     reinterpret_cast<settings::EditorSettings *>(this)->SetSelectedSlot(race);
     Draw(window, brushRadiusValue, graphic, allowedRaces, category, race, zoom, 0);
     return this;
@@ -388,8 +387,10 @@ void CursorPreview::Draw(void *window, int32_t size, int32_t graphic, uint32_t a
     request.clipTop = 0;
     request.clipRight = drawWidth;
     request.clipBottom = drawHeight;
-    void **table = *static_cast<void ***>(blitter);
-    reinterpret_cast<BlitFunction>(table[drawGrey != 0 ? 1 : 0])(blitter, request);
+    if (drawGrey != 0)
+        blitter->BlitGreyPicture(request);
+    else
+        blitter->BlitPicture(request);
     ::editor::imports::gfxengine::EndWriteToSurface()(GfxEngine(), kSurface);
     ::editor::imports::gfxengine::SetGuiSurfacePosition()(GfxEngine(), kSurface, mouseX - hotSpotX, mouseY - hotSpotY);
 }

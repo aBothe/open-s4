@@ -1,7 +1,6 @@
-/* EditingTwoByteRecordConstructors.hpp - three constructors of the two-byte record made by S4R_CreateTwoByteRecord
- * (guess: a record class with two byte fields at offsets 4 and 5, its vtable at offset 0). Each is thiscall with the two
- * bytes as stack arguments (ret 8), stores the first byte at +4 and the second at +5, sets the vtable pointer and returns
- * this in eax. The three vtables differ: 0x448558, 0x448560 and 0x448568 (addresses in S4Editor.exe). */
+/* EditingTwoByteRecordConstructors.hpp - three constructors of the two-byte record made by S4R_CreateTwoByteRecord: the
+ * hook entries of 0x428CB0, 0x428CD0 and 0x428CF0 (thiscall, the two bytes as stack arguments, ret 8, returns this in eax).
+ * Each places the kind class (EditingTwoByteRecordFirstKind, SecondKind, ThirdKind) into the object. */
 #pragma once
 
 #include <stdint.h>
