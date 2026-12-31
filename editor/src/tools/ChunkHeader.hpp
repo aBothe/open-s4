@@ -12,7 +12,7 @@ namespace tools {
 
 struct ChunkHeader {
     uint16_t type;        /* +0: the chunk's kind (7: 6-byte entries, 8: object records, 9: 8-byte entries) */
-    uint16_t secondary;   /* +2: always 0 in the callers seen */
+    uint16_t secondary;   /* +2: 0 in most chunks; the row in the teams chunk of a random map setup */
     uint32_t storedSize;  /* +4: packed bytes that follow the header */
     uint32_t decodedSize; /* +8 */
     uint32_t checksum;    /* +0xC: util::Crc32::Checksum16 of the packed bytes */

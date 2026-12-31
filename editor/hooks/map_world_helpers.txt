@@ -1,0 +1,10 @@
+# address in S4Editor.exe | replacement | name. Helpers of the random map setup, the brush pattern and the object record list.
+!include "mapsupport/RandomMapSetupConstruct.hpp"
+!include "mapsupport/RandomMapSetupChunks.hpp"
+!include "views/BrushSpiralPattern.hpp"
+!include "objects/ObjectRecordListRelease.hpp"
+004248A0 | editor::mapsupport::S4R_RandomMapSetup_Construct | RandomMapSetup::Construct (thiscall, ret 0, eax = this)
+00424D40 | editor::mapsupport::S4R_RandomMapSetup_ReadSlots | RandomMapSetup::ReadSlots (thiscall, ret 0x20)
+00424E10 | editor::mapsupport::S4R_RandomMapSetup_ReadRow | RandomMapSetup::ReadRow (thiscall, ret 0x20)
+00426560 | editor::views::S4R_BrushSpiralPattern_Fill | BrushSpiralPattern::Fill (cdecl, ret 0)
+00431990 | editor::objects::S4R_ObjectRecordList_ReleaseRecords | ObjectRecordList::ReleaseRecords (thiscall, ret 0)
