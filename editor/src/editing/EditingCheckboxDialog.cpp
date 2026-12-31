@@ -8,12 +8,12 @@
 #include "editing/EditingRecordCopy.hpp"
 #include "NotificationCode.hpp"
 #include "WindowMessage.hpp"
+#include "controls/DestroyPartiesControl.hpp"
 
 namespace editor {
 namespace editing {
 
 namespace {
-
 
 constexpr uintptr_t kStoredRecordAddress = 0x4906F8;
 constexpr uintptr_t kSettingsRecordAddress = 0x4A4750;
@@ -27,8 +27,8 @@ struct CheckboxBinding {
 
 /* in the order of the original's WM_INITDIALOG calls */
 constexpr CheckboxBinding kCheckboxes[] = {
-    {0x515, 0x4A4750}, {0x516, 0x4A4751}, {0x517, 0x4A4752}, {0x518, 0x4A4753}, {0x519, 0x4A4754},
-    {0x51A, 0x4A4755}, {0x520, 0x4A4756}, {0x521, 0x4A4757}, {0x522, 0x4A4758},
+    {DestroyPartiesControl::Enable, 0x4A4750}, {DestroyPartiesControl::Party1, 0x4A4751}, {DestroyPartiesControl::Party2, 0x4A4752}, {DestroyPartiesControl::Party3, 0x4A4753}, {DestroyPartiesControl::Party4, 0x4A4754},
+    {DestroyPartiesControl::Party5, 0x4A4755}, {DestroyPartiesControl::Party6, 0x4A4756}, {DestroyPartiesControl::Party7, 0x4A4757}, {DestroyPartiesControl::Party8, 0x4A4758},
 };
 
 /* the binding of a control id, or null for the ids the jump table sends to the default (0x51B to 0x51F) */

@@ -9,6 +9,8 @@
 #include "ControlMessage.hpp"
 #include "NotificationCode.hpp"
 #include "WindowMessage.hpp"
+#include "controls/DescriptionControl.hpp"
+#include "controls/SecondDescriptionControl.hpp"
 
 namespace editor {
 namespace editing {
@@ -61,12 +63,12 @@ int32_t HandleEditPairMessage(void *dialog, uint32_t message, uint32_t wParam, u
 } // namespace
 
 int32_t CC_STDCALL S4R_EditPairDialog_NameAndNote(void *dialog, uint32_t message, uint32_t wParam, uint32_t lParam) {
-    return HandleEditPairMessage(dialog, message, wParam, lParam, 0x3F4, 0x3F5,
+    return HandleEditPairMessage(dialog, message, wParam, lParam, DescriptionControl::VictoryConditions, DescriptionControl::Hints,
                                  OriginalGlobal<char[0x2000]>(0x49274C), OriginalGlobal<char[0x2000]>(0x4A47A4));
 }
 
 int32_t CC_STDCALL S4R_EditPairDialog_SecondPair(void *dialog, uint32_t message, uint32_t wParam, uint32_t lParam) {
-    return HandleEditPairMessage(dialog, message, wParam, lParam, 0x542, 0x543,
+    return HandleEditPairMessage(dialog, message, wParam, lParam, SecondDescriptionControl::SecondVictoryConditions, SecondDescriptionControl::SecondHints,
                                  OriginalGlobal<char[0x2000]>(0x4A67A4), OriginalGlobal<char[0x2000]>(0x49074C));
 }
 

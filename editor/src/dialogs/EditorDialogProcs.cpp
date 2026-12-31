@@ -7,21 +7,15 @@
 #include "dialogs/EditorDialogGlobals.hpp"
 #include "dialogs/EditorDialogProcs.hpp"
 #include "ControlMessage.hpp"
+#include "controls/ContourControl.hpp"
+#include "controls/ExportNoticeControl.hpp"
+#include "controls/MapSizeControl.hpp"
 
 namespace editor {
 namespace dialogs {
 namespace {
 
-constexpr int kCheckBoxId = 0x533;
-
-constexpr int kChoiceListBoxId = 0x3F2;
 constexpr int kChoiceCount = 13;
-
-constexpr int kRadioGroupAFirst = 0x4EE, kRadioGroupALast = 0x4F0;
-constexpr int kRadioGroupBFirst = 0x4F1, kRadioGroupBLast = 0x4F3;
-constexpr int kRadioGroupCFirst = 0x4F8, kRadioGroupCLast = 0x4FC;
-constexpr int kFirstCheckBoxId = 0x4F6;
-constexpr int kSecondCheckBoxId = 0x4F7;
 
 /* the value the dialog's LPARAM must have to select the second mode */
 constexpr LPARAM kSecondModeLParam = 2;
@@ -31,23 +25,23 @@ void SelectRadioGroupC(int32_t committedValue, int &buttonId, int32_t &value)
 {
     switch (committedValue) {
     case 1:
-        buttonId = 0x4F8;
+        buttonId = ContourControl::ToolWidthPoint;
         value = 1;
         return;
     case 2:
-        buttonId = 0x4F9;
+        buttonId = ContourControl::ToolWidthSmall;
         value = 2;
         return;
     case 3:
-        buttonId = 0x4FA;
+        buttonId = ContourControl::ToolWidthMedium;
         value = 3;
         return;
     case 5:
-        buttonId = 0x4FB;
+        buttonId = ContourControl::ToolWidthWide;
         value = 5;
         return;
     default: /* 4 and everything else */
-        buttonId = 0x4FC;
+        buttonId = ContourControl::ToolWidthVeryWide;
         value = 8;
         return;
     }
@@ -82,20 +76,20 @@ void InitializeSettingsControls(HWND dialog, LPARAM lParam)
     int32_t groupCValue = 0;
     SelectRadioGroupC(CommittedRadioGroupC(), groupCButtonId, groupCValue);
     RadioGroupCChoice() = groupCValue;
-    CheckRadioButton(dialog, kRadioGroupCFirst, kRadioGroupCLast, groupCButtonId);
+    CheckRadioButton(dialog, ContourControl::ToolWidthPoint, ContourControl::ToolWidthVeryWide, groupCButtonId);
 
     const int32_t groupAValue = RadioGroupAValueOf(CommittedRadioGroupA());
     RadioGroupAChoice() = groupAValue;
-    CheckRadioButton(dialog, kRadioGroupAFirst, kRadioGroupALast, kRadioGroupAFirst + groupAValue);
+    CheckRadioButton(dialog, ContourControl::HeightDifferenceLow, ContourControl::HeightDifferenceHigh, ContourControl::HeightDifferenceLow + groupAValue);
 
     const int32_t groupBValue = RadioGroupBValueOf(CommittedRadioGroupB());
     RadioGroupBChoice() = groupBValue;
-    CheckRadioButton(dialog, kRadioGroupBFirst, kRadioGroupBLast, kRadioGroupBFirst + groupBValue);
+    CheckRadioButton(dialog, ContourControl::PeakCountLow, ContourControl::PeakCountHigh, ContourControl::PeakCountLow + groupBValue);
 
     SecondModeFlag() = modeFlag;
     CommittedModeFlag() = modeFlag;
-    CheckDlgButton(dialog, kFirstCheckBoxId, CommittedFirstCheckBox() != 0 ? BST_CHECKED : BST_UNCHECKED);
-    CheckDlgButton(dialog, kSecondCheckBoxId, CommittedSecondCheckBox() != 0 ? BST_CHECKED : BST_UNCHECKED);
+    CheckDlgButton(dialog, ContourControl::MountainMode, CommittedFirstCheckBox() != 0 ? BST_CHECKED : BST_UNCHECKED);
+    CheckDlgButton(dialog, ContourControl::MultipleToolWidths, CommittedSecondCheckBox() != 0 ? BST_CHECKED : BST_UNCHECKED);
 }
 
 /* WM_COMMAND of SettingsDialogProc (0x410080): a radio button or check box changes the current settings; OK copies them to
@@ -103,7 +97,7 @@ void InitializeSettingsControls(HWND dialog, LPARAM lParam)
 void HandleSettingsCommand(HWND dialog, uint16_t controlId)
 {
     switch (controlId) {
-    case 1: /* OK */
+    case IDOK:
         CommittedRadioGroupA() = RadioGroupAChoice();
         CommittedRadioGroupB() = RadioGroupBChoice();
         CommittedModeFlag() = SecondModeFlag();
@@ -112,46 +106,46 @@ void HandleSettingsCommand(HWND dialog, uint16_t controlId)
         CommittedRadioGroupC() = RadioGroupCChoice();
         EndDialog(dialog, 1);
         return;
-    case 2: /* Cancel */
+    case IDCANCEL:
         EndDialog(dialog, 0);
         return;
-    case 0x4EE:
+    case ContourControl::HeightDifferenceLow:
         RadioGroupAChoice() = 0;
         return;
-    case 0x4EF:
+    case ContourControl::HeightDifferenceMedium:
         RadioGroupAChoice() = 1;
         return;
-    case 0x4F0:
+    case ContourControl::HeightDifferenceHigh:
         RadioGroupAChoice() = 2;
         return;
-    case 0x4F1:
+    case ContourControl::PeakCountLow:
         RadioGroupBChoice() = 0;
         return;
-    case 0x4F2:
+    case ContourControl::PeakCountMedium:
         RadioGroupBChoice() = 1;
         return;
-    case 0x4F3:
+    case ContourControl::PeakCountHigh:
         RadioGroupBChoice() = 2;
         return;
-    case kFirstCheckBoxId:
-        FirstCheckBoxChecked() = IsDlgButtonChecked(dialog, kFirstCheckBoxId) == BST_CHECKED ? 1 : 0;
+    case ContourControl::MountainMode:
+        FirstCheckBoxChecked() = IsDlgButtonChecked(dialog, ContourControl::MountainMode) == BST_CHECKED ? 1 : 0;
         return;
-    case kSecondCheckBoxId:
-        SecondCheckBoxChecked() = IsDlgButtonChecked(dialog, kSecondCheckBoxId) == BST_CHECKED ? 1 : 0;
+    case ContourControl::MultipleToolWidths:
+        SecondCheckBoxChecked() = IsDlgButtonChecked(dialog, ContourControl::MultipleToolWidths) == BST_CHECKED ? 1 : 0;
         return;
-    case 0x4F8:
+    case ContourControl::ToolWidthPoint:
         RadioGroupCChoice() = 1;
         return;
-    case 0x4F9:
+    case ContourControl::ToolWidthSmall:
         RadioGroupCChoice() = 2;
         return;
-    case 0x4FA:
+    case ContourControl::ToolWidthMedium:
         RadioGroupCChoice() = 3;
         return;
-    case 0x4FB:
+    case ContourControl::ToolWidthWide:
         RadioGroupCChoice() = 5;
         return;
-    case 0x4FC:
+    case ContourControl::ToolWidthVeryWide:
         RadioGroupCChoice() = 8;
         return;
     default:
@@ -169,15 +163,15 @@ INT_PTR WINAPI CheckBoxDialogProc(HWND dialog, UINT message, WPARAM wParam, LPAR
         EndDialog(dialog, 1);
         return 1;
     case WM_INITDIALOG:
-        CheckDlgButton(dialog, kCheckBoxId, BST_UNCHECKED);
+        CheckDlgButton(dialog, ExportNoticeControl::DoNotShowAgain, BST_UNCHECKED);
         return 1;
     case WM_COMMAND:
-        if (static_cast<uint16_t>(wParam) == 1) {
+        if (static_cast<uint16_t>(wParam) == IDOK) {
             EndDialog(dialog, 1);
             return 1;
         }
-        if (static_cast<uint16_t>(wParam) == kCheckBoxId)
-            CheckBox533Value() = IsDlgButtonChecked(dialog, kCheckBoxId) == BST_UNCHECKED ? 1 : 0;
+        if (static_cast<uint16_t>(wParam) == ExportNoticeControl::DoNotShowAgain)
+            CheckBox533Value() = IsDlgButtonChecked(dialog, ExportNoticeControl::DoNotShowAgain) == BST_UNCHECKED ? 1 : 0;
         return 1;
     default:
         return 0;
@@ -193,7 +187,7 @@ INT_PTR WINAPI ListChoiceDialogProc(HWND dialog, UINT message, WPARAM wParam, LP
         EndDialog(dialog, -1);
         return 1;
     case WM_INITDIALOG: {
-        ChoiceListBox() = GetDlgItem(dialog, kChoiceListBoxId);
+        ChoiceListBox() = GetDlgItem(dialog, MapSizeControl::SizeList);
         for (int index = 0; index < kChoiceCount; ++index) {
             const int32_t value = ChoiceValues()[index];
             char text[16];
@@ -206,7 +200,7 @@ INT_PTR WINAPI ListChoiceDialogProc(HWND dialog, UINT message, WPARAM wParam, LP
     }
     case WM_COMMAND: {
         const uint16_t controlId = static_cast<uint16_t>(wParam);
-        if (controlId == 1) {
+        if (controlId == IDOK) {
             const LRESULT selection = SendMessageA(ChoiceListBox(), ControlMessage::ListBoxGetCurrentSelection, 0, 0);
             if (selection > -1 && selection < kChoiceCount)
                 EndDialog(dialog, ChoiceValues()[selection]);
@@ -214,7 +208,7 @@ INT_PTR WINAPI ListChoiceDialogProc(HWND dialog, UINT message, WPARAM wParam, LP
                 EndDialog(dialog, 0);
             return 1;
         }
-        if (controlId == 2)
+        if (controlId == IDCANCEL)
             EndDialog(dialog, -1);
         return 1;
     }

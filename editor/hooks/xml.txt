@@ -1,7 +1,6 @@
-!include "xml/XmlHooks.hpp"
-# ParseXML.cpp (the expat wrapper): field writers that touch no parser, code of editor\src\xml\. The rest of the wrapper
-# (0x4333C0 to 0x434790, 0x435EE0, 0x436190, 0x4342C0 ...) stays original: it is entangled with the parser objects.
-00433300 | editor::xml::ParseXmlDecrementDepth      | ParseXmlDecrementDepth (depth at +0x83C, guess)
-004343D0 | editor::xml::PointerPairSetFirst         | PointerPairSetFirst (first/second pair, guess)
-004343F0 | editor::xml::ParseXmlSetRange            | ParseXmlSetRange (+0x28, +0x2C, guess)
-00434410 | editor::xml::ParseXmlSetUnidentified30   | ParseXmlSetUnidentified30 (+0x30, unidentified)
+# The loaders of GameData\objectInfo.xml and GameData\buildingInfo.xml, code of editor\src\xml\ over expat 2.11.0.
+# They are the only callers of the parser wrapper ParseXML.cpp and of the old expat (0x432D30 upward).
+!include "xml/ObjectInfoTable.hpp"
+!include "xml/BuildingInfoTable.hpp"
+004255D0 | editor::xml::S4R_ObjectInfoTable_Load   | ObjectInfoTable::Load (0x4255D0)
+00425890 | editor::xml::S4R_BuildingInfoTable_Load | BuildingInfoTable::Load (0x425890)

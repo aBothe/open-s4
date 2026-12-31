@@ -32,3 +32,22 @@
 004122B0 | editor::tools::S4R_ToolEntryList8_SetValueAt | ToolEntryList8::SetValueAt (0x4122B0)
 004123B0 | editor::tools::S4R_ToolEntryList8_SetKindAt | ToolEntryList8::SetKindAt (0x4123B0)
 00412F80 | editor::tools::S4R_ToolEntryList6_RemoveEntriesOtherThanCellKind | ToolEntryList6::RemoveEntriesOtherThanCellKind (0x412F80)
+!include "tools/ChunkCodec.hpp"
+00410E30 | editor::tools::ChunkCodec::Decode | ChunkCodec::Decode (0x410E30)
+00410F10 | editor::tools::ChunkCodec::Encode | ChunkCodec::Encode (0x410F10)
+00412410 | editor::tools::S4R_ToolEntryList8_LoadChunk | ToolEntryList8::LoadChunk (0x412410)
+00412480 | editor::tools::S4R_ToolEntryList8_SaveChunk | ToolEntryList8::SaveChunk (0x412480)
+004124F0 | editor::tools::S4R_ToolEntryList8_MarkEntryCells | ToolEntryList8::MarkEntryCells (0x4124F0)
+00412700 | editor::tools::S4R_ToolEntryList6_LoadChunk | ToolEntryList6::LoadChunk (0x412700)
+004127E0 | editor::tools::S4R_ToolEntryList6_SaveChunk | ToolEntryList6::SaveChunk (0x4127E0)
+!include "tools/MapObjectCells.hpp"
+00413040 | editor::tools::S4R_ToolEntryList6_RemoveUnsupportedEntries | ToolEntryList6::RemoveUnsupportedEntries (0x413040)
+004131A0 | editor::tools::S4R_MapObjectCells_ReaddObjects | MapObjectCells::ReaddObjects (0x4131A0)
+00413260 | editor::tools::MapObjectCells::StampObjectCells | MapObjectCells::StampObjectCells (0x413260)
+!include "io/Cipher.hpp"
+00411010 | editor::tools::ChunkCodec::Checksum | ChunkCodec::Checksum (0x411010)
+00411080 | S4R_ArchiveDecrypt | the chunk header cipher, the archive's key (0x411080)
+!include "tools/MapData.hpp"
+00411B80 | editor::tools::S4R_ToolEntryList8_ReleaseDerived | ToolEntryList8::ReleaseDerived (0x411B80)
+00417C70 | editor::tools::MapData::Create | MapData::Create (0x417C70)
+00417DB0 | editor::tools::MapData::Release | MapData::Release (0x417DB0)

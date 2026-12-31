@@ -9,3 +9,11 @@ void operator delete(void *block, size_t) noexcept { free(block); }
 
 /* an exception leaving a function that must not throw */
 extern "C" void __cdecl __std_terminate() { abort(); }
+
+/* type_info's vtable: the compiler's records of a typed catch refer to it; the handler matches types by their names only
+ * (as main\src\runtime.cpp). */
+__asm__(".section .rdata,\"dr\"\n"
+        ".globl \"??_7type_info@@6B@\"\n"
+        "\"??_7type_info@@6B@\":\n"
+        "  .long 0\n"
+        ".text\n");

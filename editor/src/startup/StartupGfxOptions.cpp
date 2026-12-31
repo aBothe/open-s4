@@ -14,9 +14,9 @@ namespace {
 /* the global GfxManager pointer, the BB_Support debug report (stdcall; level, file, line, message) and its IAT slot */
 constexpr uintptr_t kGfxManagerGlobal = 0x48DB10;
 constexpr uintptr_t kDebugReportImport = 0x445030;
-/* the file name of the GfxManager.cpp assertions and the message text at 0x456CFC, both in the exe's data */
-const char *const kGfxManagerFile = reinterpret_cast<const char *>(0x456C18);
-const char *const kNotLoadedMessage = reinterpret_cast<const char *>(0x456CFC);
+/* the file name of the GfxManager.cpp assertions and the message text (the exe's bytes at 0x456C18 and 0x456CFC) */
+const char *const kGfxManagerFile = "D:\\_SourceSafe\\Settlers4Project\\mapeditor\\GfxManager.cpp";
+const char *const kNotLoadedMessage = "Could not open all necessary files!\nEs konnten nicht alle notwendigen Dateien ge\xf6" "ffnet werden!";
 using DebugReportFunction = int32_t(CC_STDCALL *)(int32_t level, const char *file, uint32_t line, const char *message);
 
 /* the function at 0x404730 (thiscall, the object only; not ported, same instructions as S4_Main.exe 0x587400) and the one at

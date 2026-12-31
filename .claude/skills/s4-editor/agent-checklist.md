@@ -45,3 +45,7 @@ Do not write a constant for a message or notification code: use `WindowMessage`,
 ## Report
 Functions ported and hooked (count and addresses), skipped with reason, what you guessed, what the build needs (new
 sources to move to `common\`, include paths). Do not claim it compiles: you have not built it.
+
+## Control ids
+
+One enum per dialog in `editor\src\controls` (`DestroyPartiesControl::Party1`), because the same number means different things in different dialogs. Add the members a new port needs; the dialog layouts are the `RT_DIALOG` resources of `Editor\LngSat01.dll`. Use `IDOK` and `IDCANCEL` for 1 and 2. The enums are unscoped: member names must not collide.

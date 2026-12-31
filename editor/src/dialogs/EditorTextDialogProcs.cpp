@@ -5,13 +5,13 @@
 #include "dialogs/EditorTextDialogGlobals.hpp"
 #include "dialogs/EditorTextDialogProcs.hpp"
 #include "NotificationCode.hpp"
+#include "controls/ReportControl.hpp"
 
 namespace editor {
 namespace dialogs {
 namespace {
 
 constexpr int kCloseButtonId = 0x10;
-constexpr int kTextEditId = 0x3F4;
 
 /* the text shown when the record has no text (the original uses the MSVCP60 empty string, which holds only the NUL) */
 const char kEmptyText[] = "";
@@ -47,13 +47,13 @@ INT_PTR WINAPI EditTextDialogProc(HWND dialog, UINT message, WPARAM wParam, LPAR
         const char *text = *reinterpret_cast<const char *const *>(static_cast<uintptr_t>(lParam) + 4);
         if (text == nullptr)
             text = kEmptyText;
-        SetDlgItemTextA(dialog, kTextEditId, text);
+        SetDlgItemTextA(dialog, ReportControl::Text, text);
         return 1;
     }
     case WM_COMMAND: {
         const uint32_t notification = static_cast<uint32_t>(wParam) >> 16;
         if (notification == NotificationCode::EditSetFocus)
-            SendMessageA(GetDlgItem(dialog, kTextEditId), EM_SETSEL, static_cast<WPARAM>(-1), 0);
+            SendMessageA(GetDlgItem(dialog, ReportControl::Text), EM_SETSEL, static_cast<WPARAM>(-1), 0);
         if (static_cast<uint16_t>(wParam) == kCloseButtonId)
             EndDialog(dialog, 1);
         return 1;

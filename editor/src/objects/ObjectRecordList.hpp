@@ -1,6 +1,6 @@
 /* ObjectRecordList.hpp - the editor's list of placed objects: a pointer to records (ObjectRecord, 20 bytes each), the count
- * (+4) and the capacity (+8). The object is larger (the constructor 0x414330 that sets up the rest is not ported, so the
- * list is created by the original code). The fields from +0x180C to +0x1844 are named where the ported functions use them;
+ * (+4) and the capacity (+8). The object is larger (set up by
+ * Construct, 0x414330). The fields from +0x180C to +0x1844 are named where the ported functions use them;
  * the rest is padding.
  *
  * Functions of the list that are ported keep the original's convention: ecx = this, ret N; a return value in eax that
@@ -14,6 +14,8 @@
 #include "msvc6.h"
 #include "objects/ObjectFootprint.hpp"
 #include "objects/ObjectRecord.hpp"
+#include "objects/StampCell.hpp"
+#include "tools/ChunkHeader.hpp"
 
 namespace editor {
 namespace objects {
@@ -72,15 +74,53 @@ public:
     /* 0x415C80 (thiscall, no arguments; ret). Sets the counter at +0x180C to 0. Guess: a count of a second list. */
     void ClearCounter180C();
 
+    /* 0x414430 (thiscall: buffer, file, the chunk header by value; ret 0x20; returns ReadFile's result): reads and
+     * unpacks the records (at most capacity). A record of variant 46 to 48 whose garrison footprint does not fit is
+     * reset after a message box. */
+    int32_t LoadRecords(void *buffer, void *file, const tools::ChunkHeader &header);
+
+    /* 0x414330 (thiscall, one argument; ret 4; returns this): sets the fields and allocates one record per 16 cells. */
+    ObjectRecordList *Construct(uint32_t gridWidthValue);
+
+    /* 0x414700 (thiscall, one argument that is not read; ret 4): puts every record onto the map again, then handles the
+     * records whose flag bit 0 is set (kinds without a player slot). */
+    void PlaceAllRecords();
+
+    /* 0x414910 (thiscall, no arguments; ret): sets bit 7 of byte 3 of the ground cells whose owner (byte 1 of the cell
+     * info, guess) is not 0 and differs from one of the six neighbours, and clears it elsewhere. */
+    void MarkBorderCells();
+
+    /* 0x416660 (thiscall, one argument, read as a byte; ret 4): writes the pending cells into the map; darkLand also
+     * darkens them in the engine. */
+    void StampPendingCells(bool darkLand);
+
+    /* 0x416E40 (thiscall, no arguments; ret): gives the free cells around each record of variant 46 to 48 to its owner,
+     * removes the records that stand on another owner's ground, then clears the undo recorder. */
+    void SpreadOwnerAndCheck();
+
+    /* 0x416F90 (thiscall, one argument: the index; ret 4; returns 1 or 0): 1 when every pending cell of the record has
+     * the record's owner (its kind byte). Fills the pending cells through 0x414B00. */
+    int32_t IsOnOwnGround(int32_t index);
+
+    /* 0x415750 (thiscall, four arguments: the variant, the slot type, the owner, whether to skip the allowed test, read
+     * as a byte; ret 0x10; returns 1 or 0): whether the building may stand on the pending cells. */
+    int32_t CheckPlacement(int32_t variant, int32_t slotType, int32_t owner, uint32_t ignoreAllowed);
+
+    /* 0x4169E0 (thiscall, three arguments: x, y, keepOwner; ret 0xC; returns 1 when the record at x, y was removed, else
+     * 0): frees its cells, keeps it as the staged record and, for variants 46 to 48 with keepOwner 0, takes the owner
+     * off the cells around it. */
+    int32_t RemoveRecordAt(int32_t x, int32_t y, int32_t keepOwner);
+
     ObjectRecord *records;        /* +0 */
     int32_t count;                /* +4 */
     int32_t capacity;             /* +8 records allocated (the allocation is capacity * 20 bytes) */
-    uint8_t unknown0C[0x180C - 12]; /* +0xC to +0x180B: not named (used by unported functions) */
-    uint32_t counter180C;         /* +0x180C, cleared by ClearCounter180C */
-    uint32_t unknown1810;         /* +0x1810 (not read by the ported functions) */
-    uint32_t unknown1814;         /* +0x1814 (not read by the ported functions) */
-    uint8_t unknown1818[0x1824 - 0x1818]; /* +0x1818 to +0x1823 */
-    uint32_t unknown1824;         /* +0x1824 (set by the unported constructor) */
+    StampCell stampCells[1024];   /* +0xC to +0x180B: the pending cells */
+    uint32_t counter180C;         /* +0x180C: number of pending cells, cleared by ClearCounter180C */
+    int32_t originX;              /* +0x1810: the pending cells are relative to this cell */
+    int32_t originY;              /* +0x1814 */
+    uint32_t placementLock;       /* +0x1818: nonzero: CheckPlacement refuses (guess) */
+    uint8_t unknown181C[8];       /* +0x181C to +0x1823 */
+    uint32_t gridWidth;           /* +0x1824: the constructor's argument (guess: the map width) */
     ObjectRecord staged;          /* +0x1828 the staged record, a copy of a record (20 bytes) */
     uint32_t savedIndex;          /* +0x183C index of the record that the staged one replaces (guess) */
     uint32_t stagedAdded;         /* +0x1840 1 when the staged record is in the list (guess: a toggle) */
@@ -91,7 +131,8 @@ static_assert(offsetof(ObjectRecordList, records) == 0, "records at +0");
 static_assert(offsetof(ObjectRecordList, count) == 4, "count at +4");
 static_assert(offsetof(ObjectRecordList, capacity) == 8, "capacity at +8");
 static_assert(offsetof(ObjectRecordList, counter180C) == 0x180C, "counter at +0x180C");
-static_assert(offsetof(ObjectRecordList, unknown1824) == 0x1824, "field at +0x1824");
+static_assert(offsetof(ObjectRecordList, gridWidth) == 0x1824, "grid width at +0x1824");
+static_assert(offsetof(ObjectRecordList, originX) == 0x1810, "origin at +0x1810");
 static_assert(offsetof(ObjectRecordList, staged) == 0x1828, "staged record at +0x1828");
 static_assert(offsetof(ObjectRecordList, savedIndex) == 0x183C, "saved index at +0x183C");
 static_assert(offsetof(ObjectRecordList, stagedAdded) == 0x1840, "added flag at +0x1840");
@@ -111,6 +152,18 @@ int32_t CC_THISCALL S4R_ObjectRecordList_WriteRecords(ObjectRecordList *self, vo
 void CC_THISCALL S4R_ObjectRecordList_CommitOrRemoveStagedRecord(ObjectRecordList *self);                                 /* 0x4145B0 */
 ObjectRecord *CC_THISCALL S4R_ObjectRecordList_TakeRecords(ObjectRecordList *self);                                       /* 0x4170C0 */
 void CC_THISCALL S4R_ObjectRecordList_ClearCounter180C(ObjectRecordList *self);                                           /* 0x415C80 */
+int32_t CC_THISCALL S4R_ObjectRecordList_LoadRecords(ObjectRecordList *self, void *buffer, void *file,
+                                                     tools::ChunkHeader header);                  /* 0x414430 */
+ObjectRecordList *CC_THISCALL S4R_ObjectRecordList_Construct(ObjectRecordList *self, uint32_t gridWidthValue); /* 0x414330 */
+void CC_THISCALL S4R_ObjectRecordList_PlaceAllRecords(ObjectRecordList *self, uint32_t unused);             /* 0x414700 */
+void CC_THISCALL S4R_ObjectRecordList_MarkBorderCells(ObjectRecordList *self);                              /* 0x414910 */
+void CC_THISCALL S4R_ObjectRecordList_StampPendingCells(ObjectRecordList *self, uint32_t darkLand);         /* 0x416660 */
+void CC_THISCALL S4R_ObjectRecordList_SpreadOwnerAndCheck(ObjectRecordList *self);        /* 0x416E40 */
+int32_t CC_THISCALL S4R_ObjectRecordList_IsOnOwnGround(ObjectRecordList *self, int32_t index); /* 0x416F90 */
+int32_t CC_THISCALL S4R_ObjectRecordList_CheckPlacement(ObjectRecordList *self, int32_t variant, int32_t slotType,
+                                                        int32_t owner, uint32_t ignoreAllowed); /* 0x415750 */
+int32_t CC_THISCALL S4R_ObjectRecordList_RemoveRecordAt(ObjectRecordList *self, int32_t x, int32_t y,
+                                                        int32_t keepOwner); /* 0x4169E0 */
 
 } // namespace objects
 } // namespace editor

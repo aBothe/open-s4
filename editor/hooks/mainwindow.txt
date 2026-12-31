@@ -4,4 +4,4 @@
 004055A0 | editor::mainwindow::RecreateGfxManager | mainwindow::RecreateGfxManager (guess: graphics reload; no arguments; ret; returns al)
 004056F0 | editor::mainwindow::CenteredScreenOffsets | mainwindow::CenteredScreenOffsets (guess: centred screen offsets; cdecl, six arguments; ret)
 004076B0 | editor::mainwindow::SetComboBoxSelections | mainwindow::SetComboBoxSelections (cdecl, three arguments; ret)
-004085B0 | editor::mainwindow::NameDialogProc | mainwindow::NameDialogProc (guess: name dialog; stdcall, ret 0x10)
+004085B0 | editor::mainwindow::RandomMapKeyDialogProc | mainwindow::RandomMapKeyDialogProc (dialog 267, random map from a key; stdcall, ret 0x10)

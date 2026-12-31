@@ -5,7 +5,7 @@
 00430070 | io::S4R_PackedEncoder_New            | io::PackedEncoder::New (S4_Main.exe 0x5891C0)
 004300A0 | io::S4R_PackedBlock              | io::PackedEncoder::Block wrapper (0x5891F0)
 004300C0 | io::S4R_PackedEncoder_Delete         | io::PackedEncoder::Delete (0x589210)
-00430120 | io::S4R_PackedEncoder_Delete         | io::PackedEncoder::Delete, second copy (0x589210)
+00430120 | S4R_PackedDecoder_Delete                 | packed decoder delete (0x589270)
 00430C90 | io::S4R_PackedEncoder_Construct  | io::PackedEncoder::Construct (0x59F300)
 00430D20 | io::S4R_PackedEncoder_Destruct   | io::PackedEncoder::Destruct (0x59F390)
 00430DA0 | io::S4R_PackedEncoder_Block      | io::PackedEncoder::Block (0x59F410)

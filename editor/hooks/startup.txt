@@ -23,3 +23,14 @@
 00403420 | editor::startup::S4R_GfxManager_GetJobFrameCount | GfxManager::GetJobFrameCount (0x403420)
 00404F10 | editor::startup::S4R_ApplyStartupGfxOptions | ApplyStartupGfxOptions (0x404F10)
 00403630 | editor::startup::S4R_GfxManager_FillJobRecord | GfxManager::FillJobRecord (0x403630)
+# the load chain of EnableGfxFile, rebuilt in editor\src\gfx
+!include "gfx/GfxManager.hpp"
+00401810 | editor::S4R_GfxManager_LoadGfx | GfxManager::LoadGfx (0x401810)
+00401D60 | editor::S4R_GfxManager_LoadGil | GfxManager::LoadGil (0x401D60)
+00402060 | editor::S4R_GfxManager_LoadDil | GfxManager::LoadDil (0x402060)
+00402350 | editor::S4R_GfxManager_LoadJil | GfxManager::LoadJil (0x402350)
+00402640 | editor::S4R_GfxManager_LoadSil | GfxManager::LoadSil (0x402640)
+00402900 | editor::S4R_GfxManager_LoadPalette | GfxManager::LoadPalette (0x402900)
+00402D50 | editor::S4R_GfxManager_LoadPaletteIndex | GfxManager::LoadPaletteIndex (0x402D50)
+00403A80 | editor::S4R_GfxManager_LoadFile | GfxManager::LoadFile (0x403A80)
+004042D0 | editor::S4R_GfxManager_MapFile | GfxManager::MapFile (0x4042D0)

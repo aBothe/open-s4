@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "msvc6.h"
+#include "tools/ChunkHeader.hpp"
 #include "tools/ToolEntry6.hpp"
 
 namespace editor {
@@ -50,6 +51,18 @@ public:
      * 0x38 to 0x3B (the jump table of the original). The scan restarts after each removal. */
     int32_t RemoveEntriesOtherThanCellKind();
 
+    /* 0x412700 (thiscall: buffer, file, the chunk header by value; ret 0x20; returns ReadFile's result): reads and
+     * unpacks the chunk, takes the entries (at most capacity) and drops those outside the map. */
+    int32_t LoadChunk(void *buffer, void *file, const ChunkHeader &header);
+
+    /* 0x4127E0 (thiscall, two stack arguments buffer, file; ret 8; returns 1, or 0 after a failed write, with the file
+     * closed): packs the entries into buffer and writes them as a chunk of type 7. */
+    int32_t SaveChunk(void *buffer, void *file);
+
+    /* 0x413040 (thiscall, no arguments; ret; returns the loop index): removes the entries whose kind the player slot of
+     * their value does not allow, and those on a cell with flags (except kinds 0xC9 to 0xCB). */
+    int32_t RemoveUnsupportedEntries();
+
 private:
     /* public for the offset checks below */
 public:
@@ -72,6 +85,9 @@ void CC_THISCALL S4R_ToolEntryList6_Release(ToolEntryList6 *self);              
 int32_t CC_THISCALL S4R_ToolEntryList6_RemoveEntriesWithValue(ToolEntryList6 *self, int32_t value); /* 0x412850 */
 int32_t CC_THISCALL S4R_ToolEntryList6_RemoveEntry(ToolEntryList6 *self, int32_t x, int32_t y, int32_t mode); /* 0x4128D0 */
 int32_t CC_THISCALL S4R_ToolEntryList6_RemoveEntriesOtherThanCellKind(ToolEntryList6 *self); /* 0x412F80 */
+int32_t CC_THISCALL S4R_ToolEntryList6_LoadChunk(ToolEntryList6 *self, void *buffer, void *file, ChunkHeader header); /* 0x412700 */
+int32_t CC_THISCALL S4R_ToolEntryList6_SaveChunk(ToolEntryList6 *self, void *buffer, void *file); /* 0x4127E0 */
+int32_t CC_THISCALL S4R_ToolEntryList6_RemoveUnsupportedEntries(ToolEntryList6 *self); /* 0x413040 */
 
 } // namespace tools
 } // namespace editor

@@ -28,8 +28,13 @@ inline int32_t &CheckBox533Value() { return OriginalGlobal<int32_t>(0x46C908); }
 /* 0x46CEB4: list box of ListChoiceDialogProc (set in WM_INITDIALOG). */
 inline HWND &ChoiceListBox() { return OriginalGlobal<HWND>(0x46CEB4); }
 
-/* 0x456F54: 13 values, one per list entry of ListChoiceDialogProc; the chosen one is the dialog's result. */
-inline int32_t (&ChoiceValues())[13] { return OriginalGlobal<int32_t[13]>(0x456F54); }
+/* the 13 values of the exe's bytes at 0x456F54, one per list entry of ListChoiceDialogProc; the chosen one is the dialog's
+ * result. Read only in the exe. */
+inline const int32_t (&ChoiceValues())[13]
+{
+    static constexpr int32_t values[13] = {256, 320, 384, 448, 512, 576, 640, 704, 768, 832, 896, 960, 1024};
+    return values;
+}
 
 /* Settings of SettingsDialogProc (guess: the editor's map options). The Committed... globals are copied from the current
  * ones when the user confirms with OK, and the controls are set from them when the dialog opens. */
@@ -56,8 +61,8 @@ inline char *StatusPartZeroBuffer() { return &OriginalGlobal<char>(0x46AA14); }
 inline char *StatusPartOneBuffer() { return &OriginalGlobal<char>(0x46CD44); }
 /* 0x46C844: status bar part 2 text (the caller's text). */
 inline char *StatusPartTwoBuffer() { return &OriginalGlobal<char>(0x46C844); }
-/* 0x46CE0C: text that clears status bar part 2. */
-inline char *EmptyStatusPartTwoText() { return &OriginalGlobal<char>(0x46CE0C); }
+/* text that clears status bar part 2 (the exe's byte at 0x46CE0C is 0, the text is empty). */
+inline const char *EmptyStatusPartTwoText() { return ""; }
 
 } // namespace dialogs
 } // namespace editor

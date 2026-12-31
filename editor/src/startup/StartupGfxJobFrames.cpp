@@ -5,7 +5,7 @@
  *   +0x324 V1, +0x328 V2, +0x464 table P2 (job entries), +0x468 job count, +0x5A4 table P1 (pointers to direction arrays),
  *   +0x5A8 job count of P1. Each table has a 0x14-byte header; the value at header + 0x14 is the table's base value.
  * The global byte array at 0x463470 marks the files that were reported as unloaded; the global dwords at 0x445420 + 4f are the
- * number of directions of file f. The trace texts are at 0x456B1C and 0x456AE0. */
+ * number of directions of file f. The trace texts are literals (the exe's bytes at 0x456B1C and 0x456AE0). */
 #include "startup/StartupGfxJobFrames.hpp"
 
 #include "Original.hpp"
@@ -17,8 +17,8 @@ namespace {
 /* BBSupportTracePrintF (BB_Support.dll, cdecl; level, format, arguments) through its IAT slot */
 using TracePrintFFunction = void(CC_CDECL *)(unsigned level, const char *format, ...);
 
-const char *const kUnloadedFileText = reinterpret_cast<const char *>(0x456B1C);
-const char *const kInvalidJobText = reinterpret_cast<const char *>(0x456AE0);
+const char *const kUnloadedFileText = "GfxManager.cpp: !!! GetJobFrameCount() for unloaded gfx %d file called !!";
+const char *const kInvalidJobText = "GfxManager: Invalid Job#%d for GfxFile#%d and Direction#%d";
 
 /* the trace of a call of the editor's trace function */
 inline void Trace(const char *format, uintptr_t first, uintptr_t second, uintptr_t third)

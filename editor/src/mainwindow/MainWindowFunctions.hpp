@@ -19,10 +19,10 @@ void LoadTextBuffers(uint32_t messageTextId, uint32_t captionId, uint32_t thirdT
  * per-item settings of a dialog, one record per item of a list. */
 void SetComboBoxSelections(HWND dialog, int32_t recordIndex, const int32_t (*records)[16]);
 
-/* 0x4085B0 (stdcall, four arguments; ret 0x10; returns 1 when the message is handled, else 0). Guess: a dialog that asks
- * for a name of up to 30 characters (edit control 0x3F4). WM_INITDIALOG shows CurrentNameText() and keeps the LPARAM as
+/* 0x4085B0 (stdcall, four arguments; ret 0x10; returns 1 when the message is handled, else 0). Dialog 267: it asks
+ * for a random map key of up to 30 characters. WM_INITDIALOG shows CurrentNameText() and keeps the LPARAM as
  * NameBuffer(); OK copies the text into NameBuffer() and ends with 0x100; Cancel and WM_CLOSE end with -1. */
-INT_PTR WINAPI NameDialogProc(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam);
+INT_PTR WINAPI RandomMapKeyDialogProc(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam);
 
 /* 0x4055A0 (no arguments; ret; returns al: 1 when nothing was done or the new GfxManager stays, 0 when it could not be
  * created). Destroys the GfxManager at 0x48DB10, builds a new one (0xC10 bytes; GetGfxMode of the engine decides its

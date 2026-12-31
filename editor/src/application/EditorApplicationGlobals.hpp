@@ -32,10 +32,10 @@ inline char *LoadedStringBuffer() { return &OriginalGlobal<char>(0x46B014); }
 /* a string global at a fixed address, e.g. 0x463790 */
 inline char *StringGlobal(uintptr_t address) { return &OriginalGlobal<char>(address); }
 
-/* 0x44559C, 0x4455A0, 0x4455A4: constants of the scale helpers (1.65, 256.0, 1.65) in the exe's data */
-inline float ScaleFactorConstant() { return OriginalGlobal<float>(0x44559C); }
-inline float ScaleMultiplierConstant() { return OriginalGlobal<float>(0x4455A0); }
-inline float ScaleFactorSecondConstant() { return OriginalGlobal<float>(0x4455A4); }
+/* constants of the scale helpers: the exe's bytes at 0x44559C, 0x4455A0 and 0x4455A4 (1.65f, 256.0f, 1.65f) */
+inline float ScaleFactorConstant() { return 1.65f; }
+inline float ScaleMultiplierConstant() { return 256.0f; }
+inline float ScaleFactorSecondConstant() { return 1.65f; }
 
 /* window class names of the editor, 0x46AC84 and 0x463B20 */
 inline const char *FirstWindowClassName() { return &OriginalGlobal<const char>(0x46AC84); }

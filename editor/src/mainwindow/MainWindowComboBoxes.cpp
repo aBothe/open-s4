@@ -1,16 +1,30 @@
 /* MainWindowComboBoxes.cpp - SetComboBoxSelections (0x4076B0), see MainWindowFunctions.hpp. */
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "ControlMessage.hpp"
+#include "controls/BrushControl.hpp"
 
 namespace editor::mainwindow {
 
 namespace {
 
-
 /* the control of each dword of a record, in the original's order (dword 0 first) */
 constexpr int kComboBoxIds[16] = {
-    0x55D, 0x55F, 0x561, 0x563, 0x565, 0x567, 0x569, 0x56B,
-    0x55E, 0x560, 0x562, 0x564, 0x566, 0x568, 0x56A, 0x56C,
+    BrushControl::Object1,
+    BrushControl::Object2,
+    BrushControl::Object3,
+    BrushControl::Object4,
+    BrushControl::Object5,
+    BrushControl::Object6,
+    BrushControl::Object7,
+    BrushControl::Object8,
+    BrushControl::Frequency1,
+    BrushControl::Frequency2,
+    BrushControl::Frequency3,
+    BrushControl::Frequency4,
+    BrushControl::Frequency5,
+    BrushControl::Frequency6,
+    BrushControl::Frequency7,
+    BrushControl::Frequency8,
 };
 
 } // namespace

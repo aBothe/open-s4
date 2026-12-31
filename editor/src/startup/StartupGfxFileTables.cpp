@@ -42,20 +42,21 @@ inline uintptr_t ArrayEntry(uintptr_t base, uintptr_t index)
     return WordAt(base + 0x14 + index * 4);
 }
 
-/* the editor's globals read by these functions (their owners are not known; guesses in the comments of the functions) */
-inline uintptr_t &Selector4568F8()
+/* the selector values of these functions: the exe's dwords at 0x4568F8 (5), 0x4568FC (3) and 0x456904 (7), read only in the exe
+ * (their owners are not known; guesses in the comments of the functions) */
+inline uintptr_t Selector4568F8()
 {
-    return OriginalGlobal<uintptr_t>(0x4568F8);
+    return 5;
 }
 
-inline uintptr_t &Selector4568FC()
+inline uintptr_t Selector4568FC()
 {
-    return OriginalGlobal<uintptr_t>(0x4568FC);
+    return 3;
 }
 
-inline uintptr_t &Selector456904()
+inline uintptr_t Selector456904()
 {
-    return OriginalGlobal<uintptr_t>(0x456904);
+    return 7;
 }
 
 /* the pointer the listing writes to 0x46346C and 0x463774 in 0x403280 */

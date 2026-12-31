@@ -13,7 +13,8 @@ namespace info {
 class ObjectInfoCatalog {
 public:
     /* 0x4255A0 (thiscall, no arguments; ret; returns this in eax): clears the bytes 0x000 to 0x48F and the dword at 0x490.
-     * Only the reset is ported; the loader 0x4255D0 (SEH frame) is not. */
+     * The loader 0x4255D0 is
+     * xml::ObjectInfoTable::Load, which declares the layout. */
     ObjectInfoCatalog *Reset();
 };
 

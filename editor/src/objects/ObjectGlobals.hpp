@@ -14,6 +14,37 @@ namespace objects {
  * is a guess: a grid next to the minimap words of 0x48DB24. */
 inline uint16_t *&RecordStampWords() { return OriginalGlobal<uint16_t *>(0x48DB28); }
 
+/* 0x48DB1C: four bytes per map cell: byte 1 (guess: the owner), byte 2 (flags) */
+inline uint8_t *CellInfoGrid() { return OriginalGlobal<uint8_t *>(0x48DB1C); }
+
+/* 0x48DB18: four bytes per map cell: byte 1 (guess: the ground type), byte 3 (bit 7: border) */
+inline uint8_t *GroundGrid() { return OriginalGlobal<uint8_t *>(0x48DB18); }
+
+/* 0x417110 on the recorder at 0x48DB0C (thiscall, key, tag, old value): one undo step */
+inline void RecordChange(uint32_t key, uint32_t tag, uint32_t value) {
+    Original<void(__attribute__((thiscall)) *)(void *, uint32_t, uint32_t, uint32_t)>(0x417110)(
+        OriginalGlobal<void *>(0x48DB0C), key, tag, value);
+}
+
+/* tells the engine that a cell and its six neighbours changed (GfxEngine's UpdateWorldPosition, stdcall, the engine of
+ * 0x46CE60 first), skipping neighbours near the first and last row as 0x416660 and 0x4169E0 do */
+inline void UpdateWorldAround(int32_t cell) {
+    auto update = OriginalGlobal<void(__attribute__((stdcall)) *)(void *, int32_t)>(0x445074);
+    void *&engine = OriginalGlobal<void *>(0x46CE60);
+    int32_t &width = OriginalGlobal<int32_t>(0x4571A0);
+    update(engine, cell);
+    if (cell >= width + 1) {
+        update(engine, cell - 1);
+        update(engine, cell - width - 1);
+        update(engine, cell - width);
+    }
+    if (cell < (width - 1) * width - 1) {
+        update(engine, cell + 1);
+        update(engine, width + cell + 1);
+        update(engine, width + cell);
+    }
+}
+
 } // namespace objects
 } // namespace editor
 

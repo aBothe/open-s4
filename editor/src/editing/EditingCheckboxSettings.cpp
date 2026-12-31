@@ -4,6 +4,7 @@
 #include "Original.hpp"
 #include "editing/EditingRecordCopy.hpp"
 #include "NotificationCode.hpp"
+#include "controls/DestroyPartiesControl.hpp"
 
 namespace editor {
 namespace editing {
@@ -28,46 +29,46 @@ void CheckboxFromByte(HWND dialog, int controlId, uintptr_t byteAddress) {
 
 int32_t CC_STDCALL S4R_CheckboxToByte_519(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam) {
     (void)message; (void)wParam; (void)lParam;
-    StoreCheckboxByte(dialog, 0x519, 0x4A4754);
+    StoreCheckboxByte(dialog, DestroyPartiesControl::Party4, 0x4A4754);
     return 0;
 }
 
 int32_t CC_STDCALL S4R_CheckboxToByte_51A(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam) {
     (void)message; (void)wParam; (void)lParam;
-    StoreCheckboxByte(dialog, 0x51A, 0x4A4755);
+    StoreCheckboxByte(dialog, DestroyPartiesControl::Party5, 0x4A4755);
     return 0;
 }
 
 int32_t CC_STDCALL S4R_CheckboxToByte_520(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam) {
     (void)message; (void)wParam; (void)lParam;
-    StoreCheckboxByte(dialog, 0x520, 0x4A4756);
+    StoreCheckboxByte(dialog, DestroyPartiesControl::Party6, 0x4A4756);
     return 0;
 }
 
 int32_t CC_STDCALL S4R_CheckboxToByte_521(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam) {
     (void)message; (void)wParam; (void)lParam;
-    StoreCheckboxByte(dialog, 0x521, 0x4A4757);
+    StoreCheckboxByte(dialog, DestroyPartiesControl::Party7, 0x4A4757);
     return 0;
 }
 
 int32_t CC_STDCALL S4R_CheckboxToByte_522(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam) {
     (void)message; (void)wParam; (void)lParam;
-    StoreCheckboxByte(dialog, 0x522, 0x4A4758);
+    StoreCheckboxByte(dialog, DestroyPartiesControl::Party8, 0x4A4758);
     return 0;
 }
 
 /* the order of the original: 0x515..0x518 (bytes 0x4A4750..0x4A4753), 0x519, 0x51A (0x4A4754, 0x4A4755), 0x520..0x522 */
 int32_t CC_STDCALL S4R_ByteSettingsToCheckboxes(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam) {
     (void)message; (void)wParam; (void)lParam;
-    CheckboxFromByte(dialog, 0x515, 0x4A4750);
-    CheckboxFromByte(dialog, 0x516, 0x4A4751);
-    CheckboxFromByte(dialog, 0x517, 0x4A4752);
-    CheckboxFromByte(dialog, 0x518, 0x4A4753);
-    CheckboxFromByte(dialog, 0x519, 0x4A4754);
-    CheckboxFromByte(dialog, 0x51A, 0x4A4755);
-    CheckboxFromByte(dialog, 0x520, 0x4A4756);
-    CheckboxFromByte(dialog, 0x521, 0x4A4757);
-    CheckboxFromByte(dialog, 0x522, 0x4A4758);
+    CheckboxFromByte(dialog, DestroyPartiesControl::Enable, 0x4A4750);
+    CheckboxFromByte(dialog, DestroyPartiesControl::Party1, 0x4A4751);
+    CheckboxFromByte(dialog, DestroyPartiesControl::Party2, 0x4A4752);
+    CheckboxFromByte(dialog, DestroyPartiesControl::Party3, 0x4A4753);
+    CheckboxFromByte(dialog, DestroyPartiesControl::Party4, 0x4A4754);
+    CheckboxFromByte(dialog, DestroyPartiesControl::Party5, 0x4A4755);
+    CheckboxFromByte(dialog, DestroyPartiesControl::Party6, 0x4A4756);
+    CheckboxFromByte(dialog, DestroyPartiesControl::Party7, 0x4A4757);
+    CheckboxFromByte(dialog, DestroyPartiesControl::Party8, 0x4A4758);
     return 0;
 }
 

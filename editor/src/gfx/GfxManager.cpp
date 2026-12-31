@@ -8,11 +8,6 @@
 namespace editor {
 namespace {
 
-/* the original steps of EnableGfxFile (each one has an SEH frame; they stay in S4Editor.exe) */
-using StepWithMapped = bool (CC_THISCALL *)(GfxManager *self, int file, int mapped, int version);    /* 0x401810, ret 0xC */
-using StepWithVersion = bool (CC_THISCALL *)(GfxManager *self, int file, int version);               /* 0x401D60, 0x402060, 0x402350, 0x402640, ret 8 */
-using StepWithFlag = bool (CC_THISCALL *)(GfxManager *self, int file, int version, int flag);       /* 0x402900, 0x402D50, ret 0xC */
-
 /* IGfxEngine::Use4444Palettes (GfxEngine.dll, stdcall, the engine object as its only argument); the engine pointer is the
  * global at 0x46CE60 */
 using Use4444PalettesFunction = bool (CC_STDCALL *)(void *engine);
@@ -73,44 +68,44 @@ bool GfxManager::EnableGfxFile(int file, int type, int mapped, int version)
 
     switch (type) {
     case 9: /* 0x40176A: the last step sets lastEnabledFile when it succeeds */
-        if (!Original<StepWithMapped>(0x401810)(this, file, mapped, version))
+        if (!LoadGfx(file, mapped, version))
             return false;
-        if (!Original<StepWithVersion>(0x401D60)(this, file, version))
+        if (!LoadGil(file, version))
             return false;
-        if (!Original<StepWithFlag>(0x402900)(this, file, version, 1))
+        if (!LoadPalette(file, version, 1))
             return false;
-        if (!Original<StepWithFlag>(0x402D50)(this, file, version, 1))
+        if (!LoadPaletteIndex(file, version, 1))
             return false;
         lastEnabledFile = file;
         return true;
     case 10: /* 0x4017B9: one step only */
-        return Original<StepWithMapped>(0x401810)(this, file, mapped, version);
+        return LoadGfx(file, mapped, version);
     case 8: /* 0x401721 */
-        if (!Original<StepWithMapped>(0x401810)(this, file, mapped, version))
+        if (!LoadGfx(file, mapped, version))
             return false;
-        if (!Original<StepWithVersion>(0x401D60)(this, file, version))
+        if (!LoadGil(file, version))
             return false;
         return FinishGfxFile(file, version);
     case 2: /* 0x4016E6 */
-        if (!Original<StepWithMapped>(0x401810)(this, file, mapped, version))
+        if (!LoadGfx(file, mapped, version))
             return false;
-        if (!Original<StepWithVersion>(0x401D60)(this, file, version))
+        if (!LoadGil(file, version))
             return false;
-        if (!Original<StepWithVersion>(0x402060)(this, file, version))
+        if (!LoadDil(file, version))
             return false;
-        if (!Original<StepWithVersion>(0x402350)(this, file, version))
+        if (!LoadJil(file, version))
             return false;
         return FinishGfxFile(file, version);
     default: /* 0x40168E: types 0, 1, 3, 4, 5, 6, 7 */
-        if (!Original<StepWithMapped>(0x401810)(this, file, mapped, version))
+        if (!LoadGfx(file, mapped, version))
             return false;
-        if (!Original<StepWithVersion>(0x401D60)(this, file, version))
+        if (!LoadGil(file, version))
             return false;
-        if (!Original<StepWithVersion>(0x402060)(this, file, version))
+        if (!LoadDil(file, version))
             return false;
-        if (!Original<StepWithVersion>(0x402350)(this, file, version))
+        if (!LoadJil(file, version))
             return false;
-        if (!Original<StepWithVersion>(0x402640)(this, file, version))
+        if (!LoadSil(file, version))
             return false;
         return FinishGfxFile(file, version);
     }
@@ -119,9 +114,9 @@ bool GfxManager::EnableGfxFile(int file, int type, int mapped, int version)
 /* the end of EnableGfxFile for types 0..8 (listing 0x401740): 0x402900 and 0x402D50 with flag 0 */
 bool GfxManager::FinishGfxFile(int file, int version)
 {
-    if (!Original<StepWithFlag>(0x402900)(this, file, version, 0))
+    if (!LoadPalette(file, version, 0))
         return false;
-    return Original<StepWithFlag>(0x402D50)(this, file, version, 0);
+    return LoadPaletteIndex(file, version, 0);
 }
 
 /* hook entry points: the original's convention (this in ecx, stack arguments callee-popped) */
