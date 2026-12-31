@@ -1,0 +1,13 @@
+# address in S4Editor.exe | replacement | name. A file may start with '!include <header>' lines.
+!include "io/PackedDecoder.hpp"
+!include "io/PackedEncoder.hpp"
+# The packed format (game.lib, gfx.lib, map chunks). Allocation and release are both hooked, so the objects stay on one heap.
+00430070 | io::S4R_PackedEncoder_New            | io::PackedEncoder::New (S4_Main.exe 0x5891C0)
+004300A0 | io::S4R_PackedBlock              | io::PackedEncoder::Block wrapper (0x5891F0)
+004300C0 | io::S4R_PackedEncoder_Delete         | io::PackedEncoder::Delete (0x589210)
+00430120 | io::S4R_PackedEncoder_Delete         | io::PackedEncoder::Delete, second copy (0x589210)
+00430C90 | io::S4R_PackedEncoder_Construct  | io::PackedEncoder::Construct (0x59F300)
+00430D20 | io::S4R_PackedEncoder_Destruct   | io::PackedEncoder::Destruct (0x59F390)
+00430DA0 | io::S4R_PackedEncoder_Block      | io::PackedEncoder::Block (0x59F410)
+004300E0 | S4R_PackedDecoder_New            | packed decoder new (0x589230)
+00430100 | S4R_PackedDecoder_Core           | packed decode core (0x589250)

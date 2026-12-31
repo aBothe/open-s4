@@ -1,0 +1,29 @@
+# S4EditorRebuild
+
+The map editor `Editor\S4Editor.exe` (MSVC 6, plain Win32, 0x445000 image end) rebuilt as C++.
+
+While functions are being ported, `S4EditorRebuild.exe` starts the original editor and loads `S4EditorRebuild.dll`, which
+replaces the rebuilt functions by a jump at their entry. The goal is an editor of its own that does not run `S4Editor.exe`;
+`GfxEngine.dll` and `MapGenerator.dll` of the editor are the same files as the game's, which the game rebuild replaces.
+
+## Build and run
+    editor\build.cmd
+    set S4REBUILD_EDITOR=<full path of S4Editor.exe>     (not needed when the two files lie next to it)
+    build\editor\S4EditorRebuild.exe
+
+`S4REBUILD_EDITOR_HOOKS=0` starts the original code, for comparison. The log is `S4EditorRebuild.log` next to the DLL.
+
+## Layout
+| Path | Content |
+|---|---|
+| `hooks\*.txt` | the replaced functions: `address \| replacement \| name`; `tools\gen_hooks.py` reads the expected bytes from the exe |
+| `shared.txt` | sources of `main\src` the DLL compiles in |
+| `src\` | the editor's own code |
+| `tools\match_functions.py` | functions with the same instructions in `S4_Main.exe` |
+
+## Where the code is
+| Range | Content |
+|---|---|
+| 0x401000 - 0x42D650 | the editor, its `CGfxManager`, XML reading (to be told apart) |
+| 0x42D650 - 0x432700 | `game.lib` / `gfx.lib`: files, archive, packed format, cipher; 123 of 128 functions equal to ported ones |
+| 0x432700 - 0x445000 | XML and runtime glue (to be told apart) |

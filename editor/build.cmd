@@ -1,0 +1,39 @@
+@echo off
+rem Builds build\editor\S4EditorRebuild.exe (the launcher) and S4EditorRebuild.dll (the rebuilt functions) with zig's clang.
+rem Overrides as in ..\build.cmd: ZIG, ZIGLIB, PYTHON. S4REBUILD_EDITOR names S4Editor.exe (default ..\..\..\Editor).
+setlocal
+cd /d "%~dp0.."
+if "%PYTHON%"=="" set PYTHON=python
+if "%ZIG%"=="" (
+    where zig >nul 2>nul && (set ZIG=zig) || (set ZIG=%PYTHON% -m ziglang)
+)
+if "%ZIGLIB%"=="" (
+    if "%ZIG%"=="zig" (
+        for %%Z in (zig.exe) do set ZIGLIB=%%~dp$PATH:Zlib
+    ) else (
+        for /f "delims=" %%D in ('%PYTHON% -c "import ziglang,os;print(os.path.dirname(ziglang.__file__))"') do set ZIGLIB=%%D\lib
+    )
+)
+set EDITOREXE=%S4REBUILD_EDITOR%
+if "%EDITOREXE%"=="" set EDITOREXE=..\..\..\Editor\S4Editor.exe
+if not exist build\editor\obj mkdir build\editor\obj
+
+%PYTHON% -I editor\tools\gen_hooks.py "%EDITOREXE%" editor\hooks build\editor\HookTable.inc build\editor\HookIncludes.inc || exit /b 1
+
+set FLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec -Wno-unnecessary-virtual-specifier -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src -I editor\src -I build\editor -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
+
+rem every .cpp under editor\src, and the sources of main\src listed in editor\shared.txt
+del /q build\editor\obj\*.o 2>nul
+del /q build\editor\objs.rsp 2>nul
+for /r editor\src %%F in (*.cpp) do call :compile "%%F" "%%~nF" || exit /b 1
+for /f "usebackq eol=# delims=" %%F in ("editor\shared.txt") do call :compile "%%F" "%%~nF" || exit /b 1
+
+%ZIG% c++ -target x86-windows.win7-gnu -shared -s -Wl,--gc-sections -o build\editor\S4EditorRebuild.dll @build\editor\objs.rsp -luser32 -lkernel32 -lgdi32 || exit /b 1
+%ZIG% c++ -target x86-windows.win7-gnu -O2 -g0 -s -Wl,--subsystem,windows --target=x86-windows.win7-gnu -o build\editor\S4EditorRebuild.exe editor\launcher\launcher.cpp -luser32 -lkernel32 || exit /b 1
+echo Built build\editor\S4EditorRebuild.exe
+exit /b 0
+
+:compile
+%ZIG% clang %FLAGS% -c %1 -o "build\editor\obj\%~2.o" || exit /b 1
+>>build\editor\objs.rsp echo build/editor/obj/%~2.o
+exit /b 0
