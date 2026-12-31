@@ -21,6 +21,7 @@
 #ifndef S4R_CBUILDING_HPP
 #define S4R_CBUILDING_HPP
 
+#include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/buildings/BuildingMaskList.hpp"
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -155,9 +156,11 @@ public:
        its this (the walk's name is a guess; it calls the object's slot 0 and then slot 20). NotifyIds (slot 31, 0x420380):
        the object list at +0x5C gets NotifyEach with the value (see ObjectIdList). */
 
+#if S4R_NON_ORIGINAL_CHEATS
     /* not in the original (the cheat "!cornucopia"): the production and deliver piles in the object list at +0x5C are filled
        with CPile::AddAmount, up to eight goods less the room reserved for goods on their way */
     void FillGoodPiles();
+#endif
 
     /* 0x420360 (thiscall, one argument: the value; ret 4; virtual slot 16): removes the value from the object list at +0x5C (RemoveIdAndNotify), then calls virtual slot 31 of the role at +0x58 with this and the value */
     void RemoveIdAndNotifyRole(int32_t value);

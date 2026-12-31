@@ -57,6 +57,7 @@
 #include "game/objects/CSettler.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/CellOffsetTable.hpp"
+#include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/CPile.hpp"
@@ -128,9 +129,11 @@ namespace game::simulation {
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
 {
+#if S4R_NON_ORIGINAL_CHEATS
     /* not in the original (the cheat "!god"): without directDamageD4 a hit does not reach SubHealth, but releases the cargo */
     if (game::cheats::ChatCheats::HasGodMode(*this))
         return;
+#endif
     if (directDamageD4) {
         ObjectBase::SubHealth(amount);
         return;

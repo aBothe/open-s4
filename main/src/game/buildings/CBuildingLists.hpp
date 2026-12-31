@@ -5,6 +5,7 @@
 #ifndef S4R_CBUILDINGLISTS_HPP
 #define S4R_CBUILDINGLISTS_HPP
 
+#include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "msvc6.h"
 #include "util/BlockPool.hpp"
 #include "game/buildings/BuildingCount.hpp"
@@ -90,11 +91,13 @@ struct CBuildingLists {
        the ret (the statistic's, or the object's) is not kept: the only original caller (ApproachSettler) overwrites it. */
     void ChangeOwner(uint32_t id, int32_t player);
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
+#if S4R_NON_ORIGINAL_CHEATS
     /* not in the original (the cheat "!cornucopia"): CBuilding::FillGoodPiles for each building of the player */
     void FillGoodPiles(int player);
     /* not in the original (the cheat "!tugurium"): sets the ground of the last SiteHeightError of (x, y) to the wanted
        heights, the work the diggers do on a site */
     void LevelSiteAtOnce(int x, int y);
+#endif
     /* 0x428250 (thiscall, two stack arguments: the player and the limit; ret 8): true (al = 1) when the (player, kind) lists of the five
        kinds 0x2E, 0x2F, 0x30, 0x32 and 0x33 hold at least `limit` objects with flag 0x2000000 whose role's byte +0x1D is set (a limit
        of 0 or less is true at once). The name is a guess. The result is returned as the original's eax (see the .cpp). */

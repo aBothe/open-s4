@@ -6,6 +6,7 @@
    ClaimSectorFor7, ClaimSectorFor32, ClaimSectorByFlagA, ClaimSectorByFlag9). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses; 0x428D70 is hooked
    to IBuildingRole::LoadFromStream, so the call below runs the port. */
+#include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/map/TileRecord.hpp"
@@ -1142,6 +1143,7 @@ void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
     }
 }
 
+#if S4R_NON_ORIGINAL_CHEATS
 /* not in the original (the cheat "!tugurium"): see CBuildingSiteRole.hpp */
 void CBuildingSiteRole::SkipConstruction()
 {
@@ -1150,6 +1152,7 @@ void CBuildingSiteRole::SkipConstruction()
     goldDelivered = goldNeeded;
     workDone = workTotal;
 }
+#endif
 
 /* 0x42C200 (thiscall, one argument: the object; ret 4; not virtual): the site is ready. Traces "Building nr: %u ready" with the
    object's id. The original reads the id BEFORE its null test, so a null object faults there too (bug of the original kept).
