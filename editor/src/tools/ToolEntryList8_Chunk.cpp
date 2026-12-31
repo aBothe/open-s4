@@ -1,5 +1,6 @@
 /* ToolEntryList8_Chunk.cpp - loading and saving of the 8-byte entry list as a map chunk (0x412410, 0x412480) and the cell
  * marks of its entries (0x4124F0). */
+#include "views/HexSpiral.hpp"
 #include "tools/ToolEntryList8.hpp"
 
 #include <string.h>
@@ -16,10 +17,10 @@ namespace {
 
 constexpr uint32_t kChunkTypeEntries8 = 9;
 
-/* 0x4286C0 (cdecl, three arguments: the two offsets to fill, the radius; a radius of 0 steps to the next cell). Not
- * ported; guess: a walk over the hexagonal neighbourhood. */
+/* 0x4286C0 (cdecl, three arguments: the two offsets to fill, the radius; a radius of 0 steps to the next cell). Guess: a
+ * walk over the hexagonal neighbourhood. */
 inline void NextNeighbourOffset(int32_t *offsetX, int32_t *offsetY, int32_t radius) {
-    Original<void(CC_CDECL *)(int32_t *, int32_t *, int32_t)>(0x4286C0)(offsetX, offsetY, radius);
+    views::S4R_NextSpiralOffset(offsetX, offsetY, radius);
 }
 
 } // namespace

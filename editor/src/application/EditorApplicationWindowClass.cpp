@@ -1,8 +1,9 @@
 /* EditorApplicationWindowClass.cpp - RegisterEditorWindowClasses (0x406450) and InvalidateClientArea (0x406950) */
 #include "application/EditorApplicationFunctions.hpp"
 
-#include "Original.hpp"
 #include "application/EditorApplicationGlobals.hpp"
+#include "mainwindow/MainWindowLargeFunctions.hpp"
+#include "mainwindow/WindowProcedure.hpp"
 
 namespace editor::application {
 
@@ -13,15 +14,15 @@ constexpr WORD kCursorArrowResource = 0x7F00;   /* IDC_ARROW as the original pas
 constexpr WORD kIconResource = 0x65;
 constexpr WORD kMenuResource = 0x66;
 
-/* the window procedures of the two classes (0x406550 and 0x4086C0) stay in the exe, see the report */
+/* the window procedures of the two classes: 0x406550 (MainWindowProc) and 0x4086C0 (WindowProcedure) */
 WNDPROC FirstWindowProcedure()
 {
-    return Original<WNDPROC>(0x406550);
+    return mainwindow::MainWindowProc;
 }
 
 WNDPROC SecondWindowProcedure()
 {
-    return Original<WNDPROC>(0x4086C0);
+    return mainwindow::WindowProcedure;
 }
 
 } // namespace

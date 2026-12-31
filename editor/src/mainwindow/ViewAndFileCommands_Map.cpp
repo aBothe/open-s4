@@ -30,6 +30,7 @@
 #include "views/MapFileDialogs.hpp"
 #include "world/MapFile.hpp"
 #include "world/MapLoadResult.hpp"
+#include "world/MapSaveFlow.hpp"
 #include "world/WorldMapGlobals.hpp"
 
 namespace editor::mainwindow {
@@ -179,9 +180,8 @@ void SaveMapAsCommand(HWND window)
         return;
     }
     const HCURSOR previousCursor = ShowWaitCursor();
-    /* 0x4107E0 (cdecl, four arguments: the path, the window, 0, 0; returns eax, 0 on failure): saves the map */
-    const int32_t saved = Original<int32_t(__cdecl *)(const char *, HWND, int32_t, int32_t)>(0x4107E0)(
-        UserSettings().mapFileName, window, 0, 0);
+    /* saves the map: world::MapSaveFlow::Save (0x4107E0), without the map check; returns 0 on failure */
+    const int32_t saved = world::MapSaveFlow::Save(UserSettings().mapFileName, window, 0, 0);
     if (saved == 0) {
         LoadTextBuffers(9, 2, 0);
         MessageBoxA(window, MessageTextBuffer(), MessageCaptionBuffer(), MB_ICONHAND);

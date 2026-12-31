@@ -14,14 +14,9 @@ namespace objects {
 
 namespace {
 
-/* 0x46CEE8: an object with two unported thiscall functions: 0x425550 restarts it, 0x425560 returns the next offset
- * (guess: a random spread around a point) */
-inline void RestartOffsets() {
-    Original<void(__attribute__((thiscall)) *)(void *)>(0x425550)(reinterpret_cast<void *>(uintptr_t(0x46CEE8)));
-}
-inline int32_t NextOffset() {
-    return Original<int32_t(__attribute__((thiscall)) *)(void *)>(0x425560)(reinterpret_cast<void *>(uintptr_t(0x46CEE8)));
-}
+/* the spread offsets (0x46CEE8, see SpreadOffsetCursor): restart, then the next offset */
+inline void RestartOffsets() { info::S4R_PointPairCursor_Rewind(SpreadOffsetCursor()); }
+inline int32_t NextOffset() { return info::S4R_PointPairCursor_NextValue(SpreadOffsetCursor()); }
 
 inline int32_t SlotOfKind(uint8_t kind) {
     return static_cast<int32_t>(mapsupport::RandomMapSetup::Instance().SlotFirstValue(kind));

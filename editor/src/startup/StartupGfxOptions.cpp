@@ -6,6 +6,7 @@
 #include "Original.hpp"
 #include "gfx/GfxManager.hpp"
 #include "startup/StartupGfxFileTables.hpp"
+#include "startup/StartupGfxLandscapeObjects.hpp"
 
 namespace editor {
 namespace startup {
@@ -21,7 +22,6 @@ using DebugReportFunction = int32_t(CC_STDCALL *)(int32_t level, const char *fil
 
 /* the function at 0x404730 (thiscall, the object only; not ported, same instructions as S4_Main.exe 0x587400) and the one at
  * 0x405000 (thiscall, one argument: 2 here; not ported, guess from the call) */
-using UnportedObjectFunction = uintptr_t(CC_THISCALL *)(void *self);
 using UnportedFileFunction = void(CC_THISCALL *)(void *self, int32_t file);
 
 } // namespace
@@ -40,7 +40,7 @@ uintptr_t CC_STDCALL S4R_ApplyStartupGfxOptions(int32_t mode, uint32_t firstOpti
     if (*reinterpret_cast<uintptr_t *>(object + 0x894) != 0)
         S4R_GfxManager_PutAccessoryIcons(object);
     if (*reinterpret_cast<uintptr_t *>(object + 0x874) != 0)
-        Original<UnportedObjectFunction>(0x404730)(object);
+        S4R_GfxManager_PutLandscapeObjects(object);
 
     const DebugReportFunction debugReport = reinterpret_cast<DebugReportFunction>(OriginalGlobal<uintptr_t>(kDebugReportImport));
     uintptr_t entry = 0;

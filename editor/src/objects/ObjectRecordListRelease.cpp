@@ -2,13 +2,15 @@
  * The call is the game's free wrapper (cdecl, one argument), used the same way as in CellWordGrid.cpp. */
 #include "objects/ObjectRecordListRelease.hpp"
 
+#include <stdlib.h>
+
 #include "Original.hpp"
 
 namespace editor {
 namespace objects {
 
 void CC_THISCALL S4R_ObjectRecordList_ReleaseRecords(ObjectRecordList *self) {
-    Original<void(CC_CDECL *)(void *)>(0x44452E)(self->records);
+    free(self->records);
 }
 
 } // namespace objects

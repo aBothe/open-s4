@@ -1,5 +1,6 @@
 /* ToolEntryList8.cpp - the members of ToolEntryList8 (0x412060, 0x412090, 0x412350, 0x412380, 0x412600, 0x413150,
  * 0x4120E0, 0x412180, 0x4133E0; all thiscall). */
+#include "objects/ObjectEntryLog.hpp"
 #include "tools/ToolEntryList8.hpp"
 
 #include "tools/ToolGlobals.hpp"
@@ -10,7 +11,6 @@ namespace tools {
 namespace {
 
 /* 0x417110 (thiscall on the undo recorder, three stack arguments key, tag, value; ret 0xC): records one change of a cell. */
-using RecordChangeFunction = void(CC_THISCALL *)(void *recorder, uint32_t key, uint32_t tag, uint32_t value);
 
 constexpr uint32_t kRecordTagValueChange = 0xB;
 constexpr int32_t kMaximumValue = 8;
@@ -104,7 +104,7 @@ int32_t ToolEntryList8::DecrementValueAt(int32_t x, int32_t y) {
         return -1;
     }
     uint8_t valueBefore = entries[index].value;
-    Original<RecordChangeFunction>(0x417110)(UndoRecorderGlobal(), (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x),
+    objects::S4R_ObjectEntryLog_Append(static_cast<objects::ObjectEntryLog *>(UndoRecorderGlobal()), (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x),
                                              kRecordTagValueChange, valueBefore);
     int32_t lowered = static_cast<int32_t>(entries[index].value) - 1;
     int32_t newValue = lowered >= 1 ? lowered : 1;
@@ -119,7 +119,7 @@ int32_t ToolEntryList8::IncrementValueAt(int32_t x, int32_t y) {
         return -1;
     }
     uint8_t valueBefore = entries[index].value;
-    Original<RecordChangeFunction>(0x417110)(UndoRecorderGlobal(), (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x),
+    objects::S4R_ObjectEntryLog_Append(static_cast<objects::ObjectEntryLog *>(UndoRecorderGlobal()), (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x),
                                              kRecordTagValueChange, valueBefore);
     int32_t raised = static_cast<int32_t>(entries[index].value) + 1;
     int32_t newValue = raised <= kMaximumValue ? raised : kMaximumValue;

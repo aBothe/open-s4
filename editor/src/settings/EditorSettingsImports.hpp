@@ -50,8 +50,6 @@ inline RegCloseKeyFunction &RegCloseKey() { return OriginalGlobal<RegCloseKeyFun
 inline RegOpenKeyFunction &RegOpenKeyA() { return OriginalGlobal<RegOpenKeyFunction>(0x445004); }
 inline RegQueryValueFunction &RegQueryValueExA() { return OriginalGlobal<RegQueryValueFunction>(0x445008); }
 
-/* a code address, not an import slot: the function itself */
-inline FreeFunction CrtFree() { return Original<FreeFunction>(0x44452E); }
 
 } // namespace imports
 } // namespace settings

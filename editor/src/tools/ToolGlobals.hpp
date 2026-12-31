@@ -4,9 +4,12 @@
 #pragma once
 
 #include <stdint.h>
+#include <stdlib.h>
 
 #include "Original.hpp"
+#include "editing/EditingRandomSequence.hpp"
 #include "msvc6.h"
+#include "objects/ObjectEntryLog.hpp"
 
 namespace editor {
 namespace tools {
@@ -65,17 +68,17 @@ inline int32_t EntryListCapacityForMapCells() {
 
 /* the editor's heap (operator new at 0x444568, operator delete at 0x44452E; both cdecl) */
 inline void *AllocateEntryBytes(uint32_t byteCount) {
-    return Original<void *(CC_CDECL *)(uint32_t)>(0x444568)(byteCount);
+    return malloc(byteCount);
 }
-inline void FreeEntryBytes(void *block) { Original<void(CC_CDECL *)(void *)>(0x44452E)(block); }
+inline void FreeEntryBytes(void *block) { free(block); }
 
 /* 0x4285D0 (cdecl, one argument, the bound; ret; returns a seeded value modulo the bound, where a bound of 0 counts as 1):
  * a random number below the bound (the seed is at 0x48ED50, a counter at 0x48ED54) */
-inline uint32_t RandomBelow(uint32_t bound) { return Original<uint32_t(CC_CDECL *)(uint32_t)>(0x4285D0)(bound); }
+inline uint32_t RandomBelow(uint32_t bound) { return editing::S4R_RandomSequence_NextBelow(bound); }
 
 /* 0x417110 (thiscall on the undo recorder, three stack arguments key, tag, value; ret 0xC): records one change of a cell */
 inline void RecordUndoChange(uint32_t key, uint32_t tag, uint32_t value) {
-    Original<void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(0x417110)(UndoRecorderGlobal(), key, tag, value);
+    objects::S4R_ObjectEntryLog_Append(static_cast<objects::ObjectEntryLog *>(UndoRecorderGlobal()), key, tag, value);
 }
 
 } // namespace tools

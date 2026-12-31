@@ -3,8 +3,8 @@
 
 #include <string.h>
 
-#include "Original.hpp"
 #include "application/EditorApplicationGlobals.hpp"
+#include "mainwindow/MainWindowFunctions.hpp"
 
 namespace editor::application {
 
@@ -14,7 +14,7 @@ namespace {
  * Only the first id is used here, so the other two are 0. cdecl. */
 void LoadStringIntoBuffer(uint32_t id)
 {
-    Original<void(__cdecl *)(uint32_t, uint32_t, uint32_t)>(0x408660)(id, 0, 0);
+    mainwindow::LoadTextBuffers(id, 0, 0);
 }
 
 /* strcpy of the loaded buffer (the original copies strlen + 1 bytes) */

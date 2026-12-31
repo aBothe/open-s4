@@ -8,6 +8,7 @@
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
 #include "mapsupport/MapSupportGlobals.hpp"
+#include "tools/MapViewRedraw.hpp"
 
 namespace editor::dialogs {
 
@@ -21,10 +22,7 @@ constexpr float kMiniMapScale = 0.00625f;
 
 void DrawAtCursor()
 {
-    /* the 8 values of the table at 0x4455A8 (guess: tool sizes) */
-    static constexpr int32_t kToolSizes[8] = {6, 10, 14, 18, 24, 30, 38, 48};
-    Original<void (*)(int32_t, int32_t, int32_t, int32_t)>(0x417BA0)(
-        mainwindow::CursorColumn(), mainwindow::CursorRow(), kToolSizes[mainwindow::UserSettings().toolSizeIndex], 0);
+    tools::MapViewRedraw::Redraw(mainwindow::CursorColumn(), mainwindow::CursorRow());
 }
 
 void EnableEngineMiniMap(int32_t x, int32_t y)

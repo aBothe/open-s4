@@ -3,7 +3,9 @@
 #include "tools/ToolCellFunctions.hpp"
 
 #include "Original.hpp"
+#include "mapsupport/RandomMapSetup.hpp"
 #include "tools/MapObjectCells.hpp"
+#include "world/MapGrids.hpp"
 #include "tools/ToolGlobals.hpp"
 
 namespace editor {
@@ -13,9 +15,6 @@ namespace {
 
 /* 0x41D1F0 (cdecl, two arguments; the caller removes them). Its meaning is not known. */
 using TwoArgumentsFunction = int32_t(CC_CDECL *)(int32_t first, int32_t second);
-
-/* 0x424C20 and 0x424C40 (thiscall on the random map setup object, two stack arguments; ret 8) */
-using SetupSlotFunction = void(CC_THISCALL *)(void *setup, int32_t slot, int32_t value);
 
 constexpr int32_t kTripleValueHigh = 0x64;
 constexpr int32_t kTripleValueFull = 0xFF;
@@ -30,8 +29,8 @@ int32_t CC_STDCALL S4R_ToolCallWithMapWidth(int32_t ignored) {
 
 /* 0x411340: three calls with the map width and the second arguments 0x4000, 8 and 0x1400. */
 int32_t CC_CDECL S4R_ToolCallWithMapWidthThrice() {
-    Original<TwoArgumentsFunction>(0x41D1F0)(MapWidthGlobal(), 0x4000);
-    Original<TwoArgumentsFunction>(0x41D1F0)(MapWidthGlobal(), 8);
+    world::MapGrids::Fixup(MapWidthGlobal(), 0x4000);
+    world::MapGrids::Fixup(MapWidthGlobal(), 8);
     return Original<TwoArgumentsFunction>(0x41D1F0)(MapWidthGlobal(), 0x1400);
 }
 
@@ -49,8 +48,8 @@ bool CC_STDCALL S4R_ToolTryAddEntry(int32_t firstArgument, int32_t secondArgumen
 /* 0x4113E0: the two calls take the random map setup object (0x485580) as thiscall object; 0x4245B0 takes no arguments and
  * its eax is the result. */
 int32_t CC_STDCALL S4R_ToolRunSetupSteps(int32_t firstArgument, int32_t secondArgument, int32_t thirdArgument) {
-    Original<SetupSlotFunction>(0x424C20)(RandomMapSetupObject(), firstArgument, secondArgument);
-    Original<SetupSlotFunction>(0x424C40)(RandomMapSetupObject(), firstArgument, thirdArgument);
+    mapsupport::S4R_RandomMapSetup_SetSlotSecondValue(reinterpret_cast<mapsupport::RandomMapSetup *>(RandomMapSetupObject()), firstArgument, secondArgument);
+    mapsupport::S4R_RandomMapSetup_SetSlotThirdValue(reinterpret_cast<mapsupport::RandomMapSetup *>(RandomMapSetupObject()), firstArgument, thirdArgument);
     return Original<int32_t(CC_CDECL *)()>(0x4245B0)();
 }
 

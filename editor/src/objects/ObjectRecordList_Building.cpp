@@ -304,12 +304,11 @@ int32_t ObjectRecordList::PlaceBuilding(int32_t x, int32_t y, int32_t variant, i
 
     if (ObjectKinds::IsKindFrom46To48(variant)) {
         /* 0x46CEE8: 0x425550 restarts the offsets, 0x425560 gives the next one (see SpreadOwnerAndCheck) */
-        void *offsets = reinterpret_cast<void *>(uintptr_t(0x46CEE8));
-        Original<void(CC_THISCALL *)(void *)>(0x425550)(offsets);
-        auto nextOffset = Original<int32_t(CC_THISCALL *)(void *)>(0x425560);
+        info::PointPairCursor *offsets = SpreadOffsetCursor();
+        info::S4R_PointPairCursor_Rewind(offsets);
         for (int32_t tries = ObjectKinds::KindAmount(variant); tries > 0; --tries) {
-            int32_t otherX = nextOffset(offsets) + x;
-            int32_t otherY = nextOffset(offsets) + y;
+            int32_t otherX = info::S4R_PointPairCursor_NextValue(offsets) + x;
+            int32_t otherY = info::S4R_PointPairCursor_NextValue(offsets) + y;
             int32_t width = mapsupport::MapWidth();
             if (otherX >= 0 && otherX < width && otherY >= 0 && otherY < width) {
                 int32_t cell = width * otherY + otherX;

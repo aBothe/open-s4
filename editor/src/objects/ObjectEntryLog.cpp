@@ -1,6 +1,8 @@
 /* ObjectEntryLog.cpp - 0x417060, 0x4170B0, 0x4170F0, 0x417110, 0x4171C0 and 0x4171D0 (thiscall). */
 #include "objects/ObjectEntryLog.hpp"
 
+#include <stdlib.h>
+
 #include "Original.hpp"
 
 namespace editor {
@@ -8,8 +10,8 @@ namespace objects {
 
 namespace {
 
-/* Unported: 0x444568 is the allocator (cdecl, one argument: the size in bytes, returns the block or 0). */
-void *AllocateBytes(uint32_t byteCount) { return Original<void *(__cdecl *)(uint32_t)>(0x444568)(byteCount); }
+/* 0x444568 is operator new of S4Editor.exe (msvcrt malloc, the editor's heap, see EditorHeap.cpp): the block or 0 */
+void *AllocateBytes(uint32_t byteCount) { return malloc(byteCount); }
 
 } // namespace
 
@@ -50,7 +52,7 @@ void ObjectEntryLog::ReleaseBuffer() {
 }
 
 /* 0x4170B0 (thiscall, no arguments; ret). The original frees the entries without a test for null. */
-void ObjectEntryLog::ReleaseEntries() { Original<void (CC_CDECL *)(void *)>(0x44452E)(entries); }
+void ObjectEntryLog::ReleaseEntries() { free(entries); }
 
 /* 0x4171C0 (thiscall, no arguments; ret; nextIndex in eax). */
 uint32_t ObjectEntryLog::MarkBufferedAtNextIndex() {

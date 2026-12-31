@@ -1,20 +1,18 @@
 /* RecreateGfxManager.cpp - RecreateGfxManager (0x4055A0), see MainWindowFunctions.hpp. */
+#include <stdlib.h>
 #include "mainwindow/MainWindowFunctions.hpp"
 
 #include "msvc6.h"
 #include "mainwindow/MainWindowGlobals.hpp"
+#include "startup/StartupGfxManagerObject.hpp"
+#include "startup/StartupGfxOptions.hpp"
 
 namespace editor::mainwindow {
 
 namespace {
 
-constexpr uintptr_t kAllocateAddress = 0x444568;             /* cdecl, the byte count; returns 0 when out of memory */
-constexpr uintptr_t kFreeAddress = 0x44452E;                 /* cdecl, one pointer: the game's free wrapper */
-constexpr uintptr_t kGfxManagerDestructorAddress = 0x401390; /* thiscall, no arguments; ret; resets the vptr and strings */
-constexpr uintptr_t kGfxManagerConstructorAddress = 0x401100; /* thiscall, two stack arguments; ret 8; returns this */
 constexpr uintptr_t kGetGfxModeSlot = 0x4450FC;              /* IGfxEngine::GetGfxMode, stdcall, this */
 constexpr uintptr_t kSetReloadCallbackSlot = 0x445100;       /* IGfxEngine::SetReloadCallback, stdcall, this, callback */
-constexpr uintptr_t kReloadCallbackAddress = 0x404F10;       /* the callback given to the engine (stdcall, three arguments) */
 constexpr uint32_t kGfxManagerBytes = 0xC10;
 constexpr int32_t kGfxModeWithFlag = 2;                      /* GetGfxMode result that sets the constructor's first argument */
 constexpr int32_t kMessageTextId = 0x206;
@@ -29,8 +27,8 @@ using SetReloadCallbackFunction = void(CC_STDCALL *)(void *engine, ReloadCallbac
 /* the original's 0x401390 then the game's free (0x44452E) on the same object */
 void DestroyGfxManager(editor::GfxManager *manager)
 {
-    Original<void(CC_THISCALL *)(editor::GfxManager *)>(kGfxManagerDestructorAddress)(manager);
-    Original<void(CC_CDECL *)(void *)>(kFreeAddress)(manager);
+    startup::S4R_GfxManager_Destruct(manager);
+    free(manager);
 }
 
 } // namespace
@@ -48,11 +46,11 @@ bool RecreateGfxManager()
             DestroyGfxManager(GfxManagerInstance());
 
         editor::GfxManager *created = nullptr;
-        void *block = Original<void *(CC_CDECL *)(uint32_t)>(kAllocateAddress)(kGfxManagerBytes);
+        void *block = malloc(kGfxManagerBytes);
         if (block != nullptr) {
             const int32_t gfxMode = reinterpret_cast<GetGfxModeFunction>(OriginalGlobal<uintptr_t>(kGetGfxModeSlot))(GfxEngineObject());
             const int32_t withFlag = gfxMode == kGfxModeWithFlag ? 1 : 0;
-            created = Original<editor::GfxManager *(CC_THISCALL *)(void *, int32_t, int32_t)>(kGfxManagerConstructorAddress)(block, withFlag, 1);
+            created = reinterpret_cast<editor::GfxManager *>(startup::S4R_GfxManager_Construct(block, withFlag, 1));
         }
         GfxManagerInstance() = created;
         if (created == nullptr)
@@ -64,7 +62,7 @@ bool RecreateGfxManager()
             GfxManagerInstance() = nullptr;
         }
         reinterpret_cast<SetReloadCallbackFunction>(OriginalGlobal<uintptr_t>(kSetReloadCallbackSlot))(
-            GfxEngineObject(), Original<ReloadCallback>(kReloadCallbackAddress));
+            GfxEngineObject(), reinterpret_cast<ReloadCallback>(startup::S4R_ApplyStartupGfxOptions));
         return true;
     } catch (...) {
         if (GfxManagerInstance() != nullptr)

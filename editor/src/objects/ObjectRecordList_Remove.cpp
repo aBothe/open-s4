@@ -7,6 +7,8 @@
 #include "objects/ObjectEntryLog.hpp"
 #include "objects/ObjectGlobals.hpp"
 #include "objects/ObjectKinds.hpp"
+#include "views/ViewRecordTable.hpp"
+#include "world/LandscapeSmoothing.hpp"
 #include "tools/ToolEntryList8.hpp"
 #include "tools/ToolEntryList6.hpp"
 
@@ -69,7 +71,7 @@ int32_t ObjectRecordList::RemoveRecordAt(int32_t x, int32_t y, int32_t keepOwner
         default:
             break;
         }
-        if (Original<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t)>(0x41EEA0)(
+        if (world::LandscapeSmoothing::NeighboursFit(
                 stamp.offsetX + originX, stamp.offsetY + originY, cell, 0x10) != 0) {
             RecordChange(cell, 1, GroundGrid()[cell * 4 + 1]);
             GroundGrid()[cell * 4 + 1] = 0x10;
@@ -90,8 +92,8 @@ int32_t ObjectRecordList::RemoveRecordAt(int32_t x, int32_t y, int32_t keepOwner
         if (followerSlot < 0xFF) {
             followerSlot = static_cast<int32_t>(mapsupport::RandomMapSetup::Instance().SlotFirstValue(staged.kind));
             VariantData data;
-            Original<void(__attribute__((thiscall)) *)(void *, void *, int32_t, int32_t)>(0x425850)(
-                OriginalGlobal<void *>(0x48DB04), &data, followerSlot, kVariantWithFollowers);
+            views::S4R_ViewRecordTable_CopyRecord(static_cast<views::ViewRecordTable *>(OriginalGlobal<void *>(0x48DB04)),
+                                                  reinterpret_cast<uint32_t *>(&data), followerSlot, kVariantWithFollowers);
             for (int32_t follower = 0; follower < 8; ++follower) {
                 int32_t followerY = data.offsetY[follower] + staged.y;
                 int32_t followerX = staged.x + data.offsetX[follower];
@@ -102,13 +104,12 @@ int32_t ObjectRecordList::RemoveRecordAt(int32_t x, int32_t y, int32_t keepOwner
 
     if (ObjectKinds::IsKindFrom46To48(staged.variant) && keepOwner == 0) {
         /* 0x46CEE8: 0x425550 restarts the offsets, 0x425560 gives the next one (see SpreadOwnerAndCheck) */
-        void *offsets = reinterpret_cast<void *>(uintptr_t(0x46CEE8));
-        Original<void(__attribute__((thiscall)) *)(void *)>(0x425550)(offsets);
-        auto nextOffset = Original<int32_t(__attribute__((thiscall)) *)(void *)>(0x425560);
+        info::PointPairCursor *offsets = SpreadOffsetCursor();
+        info::S4R_PointPairCursor_Rewind(offsets);
         for (int32_t tries = ObjectKinds::KindAmount(staged.variant); tries > 0; --tries) {
-            int32_t cellX = nextOffset(offsets);
+            int32_t cellX = info::S4R_PointPairCursor_NextValue(offsets);
             cellX += x;
-            int32_t cellY = nextOffset(offsets) + y;
+            int32_t cellY = info::S4R_PointPairCursor_NextValue(offsets) + y;
             int32_t width = mapsupport::MapWidth();
             if (cellX >= 0 && cellX < width && cellY >= 0 && cellY < width) {
                 int32_t cell = width * cellY + cellX;

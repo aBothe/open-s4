@@ -1,6 +1,6 @@
 /* EditingRecordFactory.hpp - 0x428E50: makes an 8 byte object of an unknown class (guess: a record with two byte fields)
  * and returns it. The three constructors it chooses from (0x428CB0, 0x428CD0, 0x428CF0) store a vptr into the middle of
- * the original vtable at 0x448558 and are still in S4Editor.exe, so they are called through Original<>. No class of the
+ * the original vtable at 0x448558 (the rows of the hook list name them S4R_TwoByteRecord_Init*Kind). No class of the
  * rebuild owns the factory, so it is a free function. */
 #pragma once
 

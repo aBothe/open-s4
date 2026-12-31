@@ -6,6 +6,7 @@
 #include "mapsupport/MapSupportGlobals.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "objects/ObjectGlobals.hpp"
+#include "world/LandscapeSmoothing.hpp"
 
 namespace editor {
 namespace objects {
@@ -20,9 +21,9 @@ inline int32_t SlotOfKind(uint8_t kind) {
     return static_cast<int32_t>(mapsupport::RandomMapSetup::Instance().SlotFirstValue(kind));
 }
 
-/* 0x41EEA0 (cdecl, x, y, cell, ground type; not ported): nonzero when the cell may take that ground type (guess) */
+/* 0x41EEA0 (LandscapeSmoothing::NeighboursFit; cdecl, x, y, cell, ground type): nonzero when the cell may take that ground type (guess) */
 inline int32_t CellAcceptsGround(int32_t x, int32_t y, int32_t cell, int32_t groundType) {
-    return Original<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t)>(0x41EEA0)(x, y, cell, groundType);
+    return world::LandscapeSmoothing::NeighboursFit(x, y, cell, groundType);
 }
 
 } // namespace

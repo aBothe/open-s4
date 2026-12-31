@@ -14,6 +14,7 @@
 #include "mainwindow/MainWindowLargeGlobals.hpp"
 #include "mapsupport/MapSupportGlobals.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
+#include "mapsupport/RandomMapSetupConstruct.hpp"
 #include "msvc6.h"
 #include "objects/ObjectEntryLog.hpp"
 #include "objects/ObjectRecordList.hpp"
@@ -30,12 +31,10 @@ constexpr uint32_t kRaceEntryOfNoValue = 5;
 constexpr int32_t kStartMargin = 10; /* the start position stays this far inside the map */
 constexpr int32_t kTeamCount = 8;
 
-/* the object's constructor and the exe's atexit, not ported */
-constexpr uintptr_t kConstructSetupAddress = 0x4248A0;
+/* the exe's atexit and the destructor of the setup, not ported */
 constexpr uintptr_t kAtExitAddress = 0x44451C;
 constexpr uintptr_t kDestroySetupAddress = 0x40F820;
 
-using ConstructSetupFunction = void (CC_THISCALL *)(mapsupport::RandomMapSetup *);
 using ExitHandler = void (CC_CDECL *)();
 using AtExitFunction = int (CC_CDECL *)(ExitHandler);
 
@@ -46,7 +45,7 @@ mapsupport::RandomMapSetup &EditedSetup()
     uint8_t &guard = OriginalGlobal<uint8_t>(0x46CD76);
     if ((guard & 1) == 0) {
         guard |= 1;
-        Original<ConstructSetupFunction>(kConstructSetupAddress)(&setup);
+        mapsupport::S4R_RandomMapSetup_Construct(&setup);
         Original<AtExitFunction>(kAtExitAddress)(Original<ExitHandler>(kDestroySetupAddress));
     }
     return setup;

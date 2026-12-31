@@ -6,6 +6,7 @@
 
 #include "Original.hpp"
 #include "tools/ToolGlobals.hpp"
+#include "world/LandscapeSmoothing.hpp"
 #include "world/MapFixup.hpp"
 #include "world/WorldMapGlobals.hpp"
 
@@ -17,9 +18,10 @@ namespace {
 /* 0x485130: a byte of bits per landscape type, filled at run time */
 const uint8_t *GroundTypeBits() { return reinterpret_cast<const uint8_t *>(uintptr_t(0x485130)); }
 
-/* 0x41E2E0 (cdecl, x, y, z; not ported): evens the heights from a start cell (guess), using the smoothing marks */
+/* 0x41E2E0 (LandscapeSmoothing::Spread, cdecl, x, y and a null pointer): evens the heights from a start cell (guess), using
+ * the smoothing marks */
 void SmoothFrom(int32_t x, int32_t y) {
-    Original<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t)>(0x41E2E0)(x, y, 0);
+    LandscapeSmoothing::Spread(x, y, nullptr);
 }
 
 void NewGround(int32_t width) {

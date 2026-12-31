@@ -1,8 +1,11 @@
 /* ObjectRecordList.cpp - ported functions of the object list (see ObjectRecordList.hpp for addresses and conventions). */
 #include "objects/ObjectRecordList.hpp"
 
+#include <stdlib.h>
+
 #include "Original.hpp"
 #include "mapsupport/MapSupportGlobals.hpp"
+#include "tools/ChunkCodec.hpp"
 #include "objects/ObjectGlobals.hpp"
 #include "objects/ObjectKinds.hpp"
 
@@ -11,12 +14,12 @@ namespace objects {
 
 namespace {
 
-/* Unported: 0x444568 is the allocator (cdecl, one argument: the size in bytes, returns the block or 0). */
-void *AllocateBytes(uint32_t byteCount) { return Original<void *(__cdecl *)(uint32_t)>(0x444568)(byteCount); }
+/* 0x444568 is operator new of S4Editor.exe (msvcrt malloc, the editor's heap, see EditorHeap.cpp): the block or 0 */
+void *AllocateBytes(uint32_t byteCount) { return malloc(byteCount); }
 
-/* Unported: 0x4169E0 (thiscall, three arguments: x, y, flag; ret 0xC). */
+/* 0x4169E0 (thiscall, three arguments: x, y, flag; ret 0xC) */
 int32_t RemoveOrCheckRecordAt(ObjectRecordList *list, uint32_t x, uint32_t y, int32_t flag) {
-    return Original<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t)>(0x4169E0)(list, x, y, flag);
+    return S4R_ObjectRecordList_RemoveRecordAt(list, x, y, flag);
 }
 
 } // namespace
@@ -119,8 +122,7 @@ uint32_t ObjectRecordList::WriteFootprint(const ObjectFootprint *footprint, int3
 int32_t ObjectRecordList::WriteRecords(void *buffer, void *file) {
     uint32_t byteCount = static_cast<uint32_t>(count) * sizeof(ObjectRecord);
     memcpy(buffer, records, byteCount);
-    uint32_t writeByteCount = Original<uint32_t (CC_CDECL *)(int32_t, int32_t, uint32_t, void *, int32_t)>(0x410F10)(
-        8, 0, byteCount, buffer, count);
+    uint32_t writeByteCount = tools::ChunkCodec::Encode(8, 0, byteCount, static_cast<uint8_t *>(buffer), static_cast<uint32_t>(count));
     DWORD writtenByteCount = 0;
     if (!WriteFile(static_cast<HANDLE>(file), buffer, writeByteCount, &writtenByteCount, nullptr)) {
         CloseHandle(static_cast<HANDLE>(file));

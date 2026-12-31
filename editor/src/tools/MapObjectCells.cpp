@@ -1,4 +1,5 @@
 /* MapObjectCells.cpp - 0x4131A0 and 0x413260. */
+#include "views/HexSpiral.hpp"
 #include "tools/MapObjectCells.hpp"
 
 #include "Original.hpp"
@@ -20,9 +21,9 @@ inline uint8_t GroundTypeFlags(uint8_t groundType) { return (&OriginalGlobal<uin
 
 constexpr int32_t kObjectIdCount = 0x123;
 
-/* 0x4286C0 (cdecl; a radius of 0 steps): not ported */
+/* 0x4286C0 (cdecl; a radius of 0 steps) */
 inline void NextNeighbourOffset(int32_t *offsetX, int32_t *offsetY, int32_t radius) {
-    Original<void(CC_CDECL *)(int32_t *, int32_t *, int32_t)>(0x4286C0)(offsetX, offsetY, radius);
+    views::S4R_NextSpiralOffset(offsetX, offsetY, radius);
 }
 
 } // namespace

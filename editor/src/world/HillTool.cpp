@@ -6,6 +6,7 @@
 #include "dialogs/EditorDialogGlobals.hpp"
 #include "editing/EditingRandomSequence.hpp"
 #include "objects/ObjectEntryLog.hpp"
+#include "views/BrushSpiralPattern.hpp"
 #include "views/ViewGlobals.hpp"
 #include "world/HeightRingSmoothing.hpp"
 #include "world/MapGrids.hpp"
@@ -18,9 +19,6 @@ namespace world {
 
 namespace {
 
-/* 0x426560 (cdecl, the brush size and 0; not ported, guess: fills the (dx, dy) pattern of the size at 0x48DB78, which
- * ends with the pair (0, 0)). */
-using FillBrushPatternFunction = void(CC_CDECL *)(int32_t size, int32_t zero);
 
 int32_t SmallerOf(int32_t first, int32_t second) { return second < first ? second : first; }
 int32_t LargerOf(int32_t first, int32_t second) { return second > first ? second : first; }
@@ -55,7 +53,6 @@ int32_t CC_CDECL HillTool::ApplyInRectangle(int32_t firstX, int32_t firstY, int3
 
     int32_t spacing = 11 - 4 * dialogs::CommittedRadioGroupB();
     int32_t heightScale = dialogs::CommittedRadioGroupA();
-    auto fillBrushPattern = Original<FillBrushPatternFunction>(0x426560);
 
     for (int32_t x = startX; x < endX;) {
         for (int32_t y = startY; y < endY;) {
@@ -92,7 +89,7 @@ int32_t CC_CDECL HillTool::ApplyInRectangle(int32_t firstX, int32_t firstY, int3
                         else if (brushSize < 1)
                             brushSize = 1;
                     }
-                    fillBrushPattern(brushSize, 0);
+                    views::S4R_BrushSpiralPattern_Fill(brushSize, 0);
 
                     /* the pattern ends with the pair (0, 0), which is applied too */
                     const int8_t *pattern = reinterpret_cast<const int8_t *>(views::StepPathBuffer());

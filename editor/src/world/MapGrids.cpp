@@ -1,4 +1,7 @@
 /* MapGrids.cpp - 0x41B790 and 0x41BAA0 (see MapGrids.hpp). */
+#include "tools/ToolStackList.hpp"
+#include "objects/ObjectRecordListRelease.hpp"
+#include "editing/EditingRecordDefaults.hpp"
 #include "world/MapGrids.hpp"
 
 #include "Original.hpp"
@@ -20,7 +23,6 @@ constexpr uintptr_t kReloadCallback = 0x404F10;
 constexpr uint32_t kUndoLogCapacity = 0x86470;
 
 using ThisFunction = void(CC_THISCALL *)(void *self);
-using ThisConstructor = void *(CC_THISCALL *)(void *self);
 
 template <class Type> Type *AllocateBlock(uint32_t byteCount) {
     return static_cast<Type *>(tools::AllocateEntryBytes(byteCount));
@@ -54,7 +56,7 @@ int32_t CC_CDECL MapGrids::Allocate(int32_t width) {
     BuildingList() = buildings != nullptr ? buildings->Construct(static_cast<uint32_t>(width)) : nullptr;
     void *stacks = tools::AllocateEntryBytes(0x14);
     if (stacks != nullptr)
-        stacks = Original<ThisConstructor>(0x411B10)(stacks);
+        stacks = tools::S4R_ToolStackList_Construct(static_cast<tools::ToolStackList *>(stacks));
     StackList() = static_cast<tools::ToolEntryList8 *>(stacks);
     objects::ObjectEntryLog *log = AllocateBlock<objects::ObjectEntryLog>(0x2C);
     UndoLog() = log != nullptr ? log->Initialize(static_cast<uint32_t>(width), kUndoLogCapacity) : nullptr;
@@ -75,8 +77,9 @@ int32_t CC_CDECL MapGrids::Allocate(int32_t width) {
     GeneralInformation() = MapGeneralInformation{1, 8, 2, 0, 0, 0};
     GeneralInformation().width = static_cast<uint32_t>(width);
     /* 0x42B3C0 sets the six texts of the map (guess) */
-    Original<void(CC_CDECL *)(uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t)>(0x42B3C0)(
-        0x485258, 0x4879E8, 0x4899F4, 0x4859E4, 0x48B9F4, 0x47512C);
+    editing::S4R_InitRecordDefaults(reinterpret_cast<uint8_t *>(uintptr_t(0x485258)), reinterpret_cast<uint8_t *>(uintptr_t(0x4879E8)),
+                                    reinterpret_cast<uint8_t *>(uintptr_t(0x4899F4)), reinterpret_cast<uint8_t *>(uintptr_t(0x4859E4)),
+                                    reinterpret_cast<uint8_t *>(uintptr_t(0x48B9F4)), reinterpret_cast<uint8_t *>(uintptr_t(0x47512C)));
     Fixup(tools::MapWidthGlobal(), 0xB);
     SetObjectLayerAccess()(Engine(), kObjectInfoCallback, CellWords(), MinimapGrid());
     SetReloadCallback()(Engine(), kReloadCallback);
@@ -105,7 +108,7 @@ int32_t CC_CDECL MapGrids::Release() {
         Free(SettlerList());
     }
     if (BuildingList() != nullptr) {
-        Original<ThisFunction>(0x431990)(BuildingList()); /* the destructor body of the record list (guess) */
+        objects::S4R_ObjectRecordList_ReleaseRecords(BuildingList()); /* the destructor body of the record list (guess) */
         Free(BuildingList());
     }
     if (StackList() != nullptr) {

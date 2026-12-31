@@ -5,7 +5,7 @@
  *
  * Called ported code: S4R_ClosestGfxMapPoint (0x428BF0), CursorCheck::RecreatePicture (0x4106A0), CursorCheck::Show
  * (0x417DF0), EditorSettings::ShowGuiSurface and HideGuiSurface (0x429B30, 0x429940), MapViewRedraw::Redraw (0x417BA0).
- * Not ported, through Original<>: InvalidateClientArea (0x406950, cdecl, the window).
+ * InvalidateClientArea is application::InvalidateClientArea (0x406950, cdecl, the window).
  *
  * The tick scaling uses integer arithmetic instead of x87: 0x445694 is 0.015f, which is 16106128 / 2^30 (the mantissa and
  * the exponent of its bits 0x3C75C290). GetTickCount times it is exact in 56 bits, and _ftol (0x44455C, the import
@@ -23,6 +23,7 @@
 #include <windows.h>
 
 #include "Original.hpp"
+#include "application/EditorApplicationFunctions.hpp"
 #include "editing/EditingClosestMapPoint.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
 #include "mainwindow/ViewAndFileCommandGlobals.hpp"
@@ -226,7 +227,7 @@ void HandleTimerMessage(HWND window, WPARAM wParam, LPARAM lParam) {
     LastRedrawY() = offsetY;
     ViewRedrawFlag() = 0;
     if (NoRedrawFlag() != 0) {
-        Original<void(CC_CDECL *)(HWND)>(0x406950)(window); /* InvalidateClientArea (cdecl, the window) */
+        application::InvalidateClientArea(window);
         return;
     }
 
@@ -241,7 +242,7 @@ void HandleTimerMessage(HWND window, WPARAM wParam, LPARAM lParam) {
         placement.showCmd = SW_SHOWMINIMIZED;
         SetWindowPlacement(PlacementWindow(), &placement);
     }
-    Original<void(CC_CDECL *)(HWND)>(0x406950)(window); /* InvalidateClientArea (cdecl, the window) */
+    application::InvalidateClientArea(window);
 }
 
 } // namespace editor::mainwindow

@@ -25,6 +25,8 @@
 #include "tools/MapViewRedraw.hpp"
 #include "views/RandomMapGeneration.hpp"
 #include "views/RandomMapParameters.hpp"
+#include "world/CellVariants.hpp"
+#include "world/HillTool.hpp"
 #include "world/WorldMapGlobals.hpp"
 
 namespace editor::mainwindow {
@@ -138,7 +140,7 @@ void ConfirmAndResetCommand(HWND window, uint32_t command)
     CommandDialogOpen() = 1;
     LoadTextBuffers(4, 5, 0);
     if (MessageBoxA(window, MessageTextBuffer(), MessageCaptionBuffer(), MB_YESNO | MB_ICONQUESTION) == IDYES) {
-        Original<void(__cdecl *)(int32_t)>(0x41FB50)(static_cast<int32_t>(command != 0x9C71));
+        world::CellVariants::Assign(static_cast<int32_t>(command != 0x9C71));
         world::UndoLog()->Reset(); /* 0x4170F0 */
         RedrawAndInvalidate(window);
     }
@@ -165,7 +167,7 @@ void SettingsCommand(HWND window)
     }
 
     const HCURSOR previousCursor = ShowWaitCursor();
-    Original<void(__cdecl *)(int32_t, int32_t, int32_t, int32_t)>(0x41FD30)(-1, -1, -1, -1);
+    world::HillTool::ApplyInRectangle(-1, -1, -1, -1);
     SetCursor(previousCursor);
     RefreshMiniMap();
     RedrawChangedMap(window);

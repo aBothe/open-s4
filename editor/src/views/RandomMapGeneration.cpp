@@ -1,4 +1,5 @@
 /* RandomMapGeneration.cpp - 0x424490; see RandomMapGeneration.hpp. */
+#include "world/MapGrids.hpp"
 #include "views/RandomMapGeneration.hpp"
 
 #include <stdlib.h>
@@ -33,8 +34,8 @@ uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters) {
         return MessageBoxA(GetActiveWindow(), mainwindow::MessageTextBuffer(),
                            mainwindow::MessageCaptionBuffer(), MB_ICONEXCLAMATION);
     }
-    Original<void(CC_CDECL *)()>(0x41BAA0)();
-    if (Original<int32_t(CC_CDECL *)(int32_t)>(0x41B790)(ViewMapSize()) == 0)
+    world::MapGrids::Release();
+    if (world::MapGrids::Allocate(ViewMapSize()) == 0)
         /* rethrow with no exception in flight, as the original */
         Original<void(CC_STDCALL *)(void *, void *)>(0x444624)(nullptr, nullptr);
 
@@ -58,7 +59,8 @@ uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters) {
     if (engine != nullptr)
         OriginalGlobal<SetLayerAccessFunction>(0x4450A4)(engine, ViewMapSize(), ViewGroundCells());
     S4R_RefreshMapMarks(ViewMapSize(), 1);
-    return Original<uint32_t(CC_CDECL *)(void *)>(0x44452E)(host);
+    free(host);
+    return 0;
 }
 
 } // namespace views

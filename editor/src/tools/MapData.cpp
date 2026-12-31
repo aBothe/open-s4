@@ -4,15 +4,17 @@
 #include <stdlib.h>
 
 #include "Original.hpp"
+#include "info/BuildingInfoCatalog.hpp"
+#include "info/ObjectInfoCatalog.hpp"
 #include "tools/ToolGlobals.hpp"
+#include "world/MapGrids.hpp"
+#include "xml/BuildingInfoTable.hpp"
+#include "xml/ObjectInfoTable.hpp"
 
 namespace editor {
 namespace tools {
 
 namespace {
-
-using ConstructorFunction = void *(CC_THISCALL *)(void *self);
-using LoadFunction = bool(CC_THISCALL *)(void *self);
 
 inline void *&MapDataObject() { return OriginalGlobal<void *>(0x48DB04); }
 inline void *&ObjectCatalogObject() { return OriginalGlobal<void *>(0x48DB08); }
@@ -29,7 +31,7 @@ void FreeBoth() {
 int32_t CC_CDECL MapData::Create() {
     void *data = malloc(0x51B98);
     if (data != nullptr) {
-        data = Original<ConstructorFunction>(0x425820)(data);
+        data = info::S4R_BuildingInfoCatalog_Reset(static_cast<info::BuildingInfoCatalog *>(data));
     }
     MapDataObject() = data;
     if (data == nullptr) {
@@ -37,7 +39,7 @@ int32_t CC_CDECL MapData::Create() {
     }
     void *catalog = malloc(0x494);
     if (catalog != nullptr) {
-        catalog = Original<ConstructorFunction>(0x4255A0)(catalog);
+        catalog = info::S4R_ObjectInfoCatalog_Reset(static_cast<info::ObjectInfoCatalog *>(catalog));
     }
     ObjectCatalogObject() = catalog;
     if (catalog == nullptr) {
@@ -46,11 +48,12 @@ int32_t CC_CDECL MapData::Create() {
         return 0;
     }
     /* 0x4255D0 loads the catalog, 0x425890 the map data (guesses) */
-    if (!Original<LoadFunction>(0x4255D0)(catalog) || !Original<LoadFunction>(0x425890)(MapDataObject())) {
+    if (!xml::S4R_ObjectInfoTable_Load(static_cast<xml::ObjectInfoTable *>(catalog)) ||
+        !xml::S4R_BuildingInfoTable_Load(static_cast<xml::BuildingInfoTable *>(MapDataObject()))) {
         FreeBoth();
         return 0;
     }
-    return Original<int32_t(CC_CDECL *)(int32_t)>(0x41B790)(MapWidthGlobal());
+    return world::MapGrids::Allocate(MapWidthGlobal());
 }
 
 int32_t CC_CDECL MapData::Release() {
@@ -62,7 +65,7 @@ int32_t CC_CDECL MapData::Release() {
         free(ObjectCatalogObject());
         ObjectCatalogObject() = nullptr;
     }
-    return Original<int32_t(CC_CDECL *)()>(0x41BAA0)();
+    return world::MapGrids::Release();
 }
 
 } // namespace tools

@@ -1,4 +1,7 @@
 /* MapFile_Load.cpp - 0x41BC20 (see MapFile.hpp). */
+#include "views/MapMarks.hpp"
+#include "mapsupport/RandomMapSetupChunks.hpp"
+#include "editing/EditingFileChecksum.hpp"
 #include "world/MapFile.hpp"
 
 #include <string.h>
@@ -23,9 +26,6 @@ namespace world {
 
 namespace {
 
-/* 0x424D40 and 0x424E10 (thiscall on the random map setup: buffer, file, the chunk header by value; not ported) */
-using SetupLoadFunction = int32_t(CC_THISCALL *)(mapsupport::RandomMapSetup *self, void *buffer, void *file,
-                                                 tools::ChunkHeader header);
 using VirtualSlotZero = void(CC_THISCALL *)(void *self);
 
 void CallSlotZero(void *object) {
@@ -116,7 +116,7 @@ void FinishLoad(MapVersionBlock &version, int32_t loadedWidth, int32_t *mapWidth
     if (BuildingList() != nullptr)
         BuildingList()->StampRecordCells();
     mapsupport::RandomMapSetup::StampSlotsIntoMinimap();
-    Original<void(CC_CDECL *)(int32_t, int32_t)>(0x424640)(*mapWidth, 1); /* redraws the minimap (guess) */
+    views::S4R_RefreshMapMarks(*mapWidth, 1); /* redraws the minimap (guess) */
     SetGfxLayerAccess()(Engine(), *mapWidth, Ground());
 }
 
@@ -146,7 +146,7 @@ int32_t CC_CDECL MapFile::Load(const char *path, int32_t *mapWidth) {
     ReadFile(file, &storedChecksum, 4, &bytesRead, nullptr);
     uint32_t checksumFailed = 0;
     /* 0x428C30 (cdecl, file, error flag out): the checksum of the file behind its first eight bytes */
-    uint32_t checksum = Original<uint32_t(CC_CDECL *)(HANDLE, uint32_t *)>(0x428C30)(file, &checksumFailed);
+    uint32_t checksum = editing::S4R_ReadFileBodyChecksum(file, &checksumFailed);
     if (checksumFailed != 0)
         return fail(kMapOutOfMemory);
     if (checksum != storedChecksum)
@@ -184,14 +184,14 @@ int32_t CC_CDECL MapFile::Load(const char *path, int32_t *mapWidth) {
             break;
         }
         case kMapChunkPlayers: {
-            int32_t result = Original<SetupLoadFunction>(0x424D40)(&setup, buffer, file, header);
+            int32_t result = mapsupport::S4R_RandomMapSetup_ReadSlots(&setup, buffer, file, header);
             GeneralInformation().playerCount = static_cast<uint32_t>(setup.SlotCount());
             if (result == 0)
                 return fail(kMapDamaged);
             break;
         }
         case kMapChunkTeams:
-            if (Original<SetupLoadFunction>(0x424E10)(&setup, buffer, file, header) == 0)
+            if (mapsupport::S4R_RandomMapSetup_ReadRow(&setup, buffer, file, header) == 0)
                 return fail(kMapDamaged);
             break;
         case kMapChunkPreview:

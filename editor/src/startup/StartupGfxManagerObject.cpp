@@ -10,6 +10,8 @@
  * (BB_Support.dll) is read from its IAT slot at 0x445028 through OriginalGlobal, as the other editor areas do. */
 #include "startup/StartupGfxManagerObject.hpp"
 
+#include <stdlib.h>
+
 #include "Original.hpp"
 
 namespace editor {
@@ -91,7 +93,7 @@ inline void DeleteFileObject(void *object)
 inline void FreeIfSet(uintptr_t *pointer)
 {
     if (*pointer != 0) {
-        Original<FreeFunction>(0x44452E)(reinterpret_cast<void *>(*pointer));
+        free(reinterpret_cast<void *>(*pointer));
         *pointer = 0;
     }
 }
@@ -212,7 +214,7 @@ bool CC_THISCALL S4R_GfxManager_DisableGfxFile(void *self, int32_t file)
                 if (*objectHigh != 0)
                     DeleteFileObject(reinterpret_cast<void *>(*objectHigh));
             } else {
-                Original<FreeFunction>(0x44452E)(reinterpret_cast<void *>(*pointerHigh));
+                free(reinterpret_cast<void *>(*pointerHigh));
             }
             *flagHigh = 0;
             *objectHigh = 0;

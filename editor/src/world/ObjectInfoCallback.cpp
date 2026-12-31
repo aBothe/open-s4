@@ -6,6 +6,8 @@
 
 #include "Original.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
+#include "startup/StartupGfxFileTables.hpp"
+#include "startup/StartupGfxJobRecord.hpp"
 
 namespace editor {
 namespace world {
@@ -34,16 +36,8 @@ Player PlayerOfId(uint32_t id) {
     return Player{static_cast<uint8_t>(slot - 1), firstValue};
 }
 
-/* the members of the unported info source (thiscall) */
-using Fill210 = void(CC_THISCALL *)(void *self, GfxObjectInfo *info, uint32_t a, uint32_t b, int32_t c);       /* 0x4037A0 */
-using FillKind = void(CC_THISCALL *)(void *self, GfxObjectInfo *info, uint32_t kind);                         /* 0x403910 */
-using GroupOfValue = int32_t(CC_THISCALL *)(void *self, int32_t value);                                       /* 0x403380, 0x4033A0 */
-using Fill800 = void(CC_THISCALL *)(void *self, GfxObjectInfo *info, uint32_t kind, uint32_t a, int32_t b);    /* 0x403800 */
-using Fill860 = void(CC_THISCALL *)(void *self, GfxObjectInfo *info, uint32_t a, int32_t b, int32_t c, int32_t d,
-                                    int32_t e, int32_t f);                                                    /* 0x403860 */
-using FrameOfKind = int32_t(CC_THISCALL *)(void *self, uint32_t a, uint32_t kind);                            /* 0x403310 */
-using Fill280 = void(CC_THISCALL *)(void *self, GfxObjectInfo *info, uint32_t a, int32_t b, int32_t c, int32_t d); /* 0x403280 */
-using Fill630 = void(CC_THISCALL *)(void *self, GfxObjectInfo *info, uint32_t a, uint32_t kind, int32_t c, int32_t d); /* 0x403630 */
+/* the unported info source (thiscall): 0x4033A0 still in S4Editor.exe, the others are the GfxManager hooks */
+using GroupOfValue = int32_t(CC_THISCALL *)(void *self, int32_t value);                                       /* 0x4033A0 */
 
 } // namespace
 
@@ -64,7 +58,7 @@ GfxObjectInfo *CC_FASTCALL S4R_ObjectInfoOfId(uint32_t id, int32_t) {
             return nullptr;
         int32_t value = static_cast<int32_t>((OriginalGlobal<uint32_t>(0x46C8D8) << 8) + (id & 0xFF));
         info.layerFlags = 0x20;
-        int32_t group = Original<GroupOfValue>(0x403380)(InfoSource(), value);
+        int32_t group = static_cast<int32_t>(startup::S4R_GfxManager_IndexOf70CEntry(InfoSource(), value));
         if (value >= 1 && value <= 0x16)
             group += 3;
         int32_t frameCount = Original<GroupOfValue>(0x4033A0)(InfoSource(), group);
@@ -76,7 +70,7 @@ GfxObjectInfo *CC_FASTCALL S4R_ObjectInfoOfId(uint32_t id, int32_t) {
             if (static_cast<int32_t>(frame) >= frameCount)
                 frame = period - frame - 1;
         }
-        Original<Fill210>(0x4037A0)(InfoSource(), &info, static_cast<uint32_t>(group), frame, 1);
+        startup::S4R_GfxManager_SlotRecordPair(InfoSource(), reinterpret_cast<uintptr_t *>(&info), static_cast<uint32_t>(group), frame, 1);
         return &info;
     }
     case 1:
@@ -84,7 +78,7 @@ GfxObjectInfo *CC_FASTCALL S4R_ObjectInfoOfId(uint32_t id, int32_t) {
             return nullptr;
         info.layerFlags = 0x10;
         info.player = 0;
-        Original<Fill800>(0x403800)(InfoSource(), &info, id & 0xFF, ((id >> 8) & 0xF) + 1, 0);
+        startup::S4R_GfxManager_DirectionRecordPair(InfoSource(), reinterpret_cast<uintptr_t *>(&info), id & 0xFF, ((id >> 8) & 0xF) + 1, 0);
         return &info;
     case 2: {
         if (!LayerLoaded(0x46C8E4))
@@ -98,11 +92,11 @@ GfxObjectInfo *CC_FASTCALL S4R_ObjectInfoOfId(uint32_t id, int32_t) {
             info.layerFlags = 4;
             if (number > 0 && number <= 3)
                 info.layerFlags = 2;
-            Original<Fill860>(0x403860)(InfoSource(), &info, player.firstValue, kind * 9 - 0x710, 0, 0, 0, 0);
+            startup::S4R_GfxManager_FileRecordSet(InfoSource(), reinterpret_cast<uintptr_t *>(&info), player.firstValue, kind * 9 - 0x710, 0, 0, 0, 0);
         } else {
             info.layerFlags = 1;
-            int32_t frame = Original<FrameOfKind>(0x403310)(InfoSource(), player.firstValue, static_cast<uint32_t>(kind));
-            Original<Fill280>(0x403280)(InfoSource(), &info, player.firstValue, frame, 0, 0);
+            int32_t frame = static_cast<int32_t>(startup::S4R_GfxManager_GetSettlerFirstJob(InfoSource(), player.firstValue, static_cast<uint32_t>(kind)));
+            startup::S4R_GfxManager_FrameRecordPair(InfoSource(), reinterpret_cast<uintptr_t *>(&info), player.firstValue, frame, 0, 0);
         }
         return &info;
     }
@@ -112,20 +106,20 @@ GfxObjectInfo *CC_FASTCALL S4R_ObjectInfoOfId(uint32_t id, int32_t) {
         info.layerFlags = 8;
         Player player = PlayerOfId(id);
         info.player = player.number;
-        Original<Fill630>(0x403630)(InfoSource(), &info, player.firstValue, id & 0xFF, 1, 0);
+        startup::S4R_GfxManager_FillJobRecord(InfoSource(), reinterpret_cast<uint8_t *>(&info), player.firstValue, id & 0xFF, 1, nullptr);
         return &info;
     }
     case 4:
         if (!LayerLoaded(0x46C8DC))
             return nullptr;
         info.layerFlags = 0x20;
-        Original<Fill210>(0x4037A0)(InfoSource(), &info, 0x21C, (id >> 8) & 0xF, 1);
+        startup::S4R_GfxManager_SlotRecordPair(InfoSource(), reinterpret_cast<uintptr_t *>(&info), 0x21C, (id >> 8) & 0xF, 1);
         return &info;
     case 5:
         if (!LayerLoaded(0x46C8BC))
             return nullptr;
         info.layerFlags = 0x40;
-        Original<FillKind>(0x403910)(InfoSource(), &info, id & 0xFF);
+        startup::S4R_GfxManager_FirstRecordValue(InfoSource(), reinterpret_cast<uintptr_t *>(&info), id & 0xFF);
         return &info;
     default:
         return nullptr;

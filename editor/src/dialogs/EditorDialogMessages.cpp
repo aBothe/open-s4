@@ -1,20 +1,18 @@
 /* EditorDialogMessages.cpp - message boxes and status bar texts of S4Editor.exe (see EditorDialogMessages.hpp). The calls to
- * 0x408660 (cdecl, three arguments, not ported here) are made in the original's order, before the first flag test. */
+ * mainwindow::LoadTextBuffers (0x408660) are made in the original's order, before the first flag test. */
 #include <stdint.h>
 #include <stdio.h>
 #include <windows.h>
 
-#include "Original.hpp"
 #include "dialogs/EditorDialogGlobals.hpp"
 #include "dialogs/EditorDialogMessages.hpp"
 #include "ControlMessage.hpp"
 #include "WindowMessage.hpp"
+#include "mainwindow/MainWindowFunctions.hpp"
 
 namespace editor {
 namespace dialogs {
 namespace {
-
-using UnportedThreeArguments = void(__cdecl *)(int32_t, int32_t, int32_t);
 
 constexpr int32_t kNoCursorPosition = 0x7530;   /* 30000: the caller has no position for part 1 */
 constexpr WPARAM kStatusPartSize = 0;
@@ -47,7 +45,7 @@ bool SelectsMessageForCode(int32_t code)
 void __cdecl UpdateStatusBarParts(HWND statusBar, int32_t size, int32_t cursorX, int32_t cursorY, const char *text)
 {
     if (size > -1) {
-        Original<UnportedThreeArguments>(0x408660)(0x22, 0, 0);
+        mainwindow::LoadTextBuffers(0x22, 0, 0);
         sprintf(StatusPartZeroBuffer(), SharedTextBuffer(), size, size);
         SendMessageA(statusBar, ControlMessage::StatusBarSetText, kStatusPartSize, reinterpret_cast<LPARAM>(StatusPartZeroBuffer()));
     }
@@ -73,7 +71,7 @@ void __cdecl UpdateStatusBarParts(HWND statusBar, int32_t size, int32_t cursorX,
 /* 0x410640 (cdecl, one argument: the window; ret; returns eax). See EditorDialogMessages.hpp. */
 int32_t __cdecl ConfirmWithYesNoCancel(HWND window)
 {
-    Original<UnportedThreeArguments>(0x408660)(0x24, 0x189, 0);
+    mainwindow::LoadTextBuffers(0x24, 0x189, 0);
     if (ConfirmationEnabled() == 0)
         return 1;
 
@@ -95,7 +93,7 @@ void __cdecl ShowMessageForCode(int32_t code)
     if (ErrorMessagesEnabled() == 0)
         return;
 
-    Original<UnportedThreeArguments>(0x408660)(0x18C, 0x189, 0);
+    mainwindow::LoadTextBuffers(0x18C, 0x189, 0);
     MessageBoxA(nullptr, SharedTextBuffer(), SharedCaptionBuffer(), kMessageBoxFlagsOfCode);
 }
 

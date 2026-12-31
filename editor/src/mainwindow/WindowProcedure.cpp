@@ -6,6 +6,7 @@
  * WM_TIMER is in WindowTimer.cpp, the mouse messages are in WindowMouse.cpp.
  * The WM_COMMAND cases of 0x408FB0 to 0x40C788 are not here: the Handle...Command functions take them. The cursor position the original fetches before the command dispatch (GetCursorPos and
  * ScreenToClient, into a local that the own case does not read) is not fetched. */
+#include <stdlib.h>
 #include "mainwindow/WindowProcedure.hpp"
 
 #include <commctrl.h>
@@ -18,6 +19,7 @@
 #include "mainwindow/EditCommands.hpp"
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
+#include "mainwindow/MainWindowLargeFunctions.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
 #include "mainwindow/RandomMapCommands.hpp"
 #include "mainwindow/ToolCommands.hpp"
@@ -28,7 +30,17 @@
 #include "mainwindow/ViewAndFileCommands.hpp"
 #include "mainwindow/WindowMouse.hpp"
 #include "mainwindow/WindowTimer.hpp"
+#include "application/EditorApplicationFunctions.hpp"
+#include "dialogs/EditorDialogMessages.hpp"
+#include "dialogs/LargeDialogProcs.hpp"
+#include "gfx/GfxRenderEnvironment.hpp"
+#include "mapsupport/RandomMapSetup.hpp"
 #include "msvc6.h"
+#include "objects/CursorCheck.hpp"
+#include "objects/ObjectRecordList.hpp"
+#include "settings/EditorSettings.hpp"
+#include "tools/MapData.hpp"
+#include "tools/MapViewRedraw.hpp"
 
 namespace editor::mainwindow {
 
@@ -100,7 +112,7 @@ LRESULT Create(HWND window)
     /* dialog 117 (tool selection) when the flag at 0x46C8A4 is set, else the check of 0x9C53 is cleared */
     if (Flag(0x46C8A4) != 0) {
         const HWND dialog = CreateDialogParamA(LanguageModule(), MAKEINTRESOURCEA(0x75), GetParent(window),
-                                               Original<DLGPROC>(0x40C9A0), 0);
+                                               dialogs::ToolSelectionDialogProc, 0);
         ToolSelectionWindow() = dialog;
         SetWindowPos(dialog, nullptr, Flag(0x46C894), Flag(0x46C898), Flag(0x46C89C), Flag(0x46C8A0), SWP_SHOWWINDOW);
     } else {
@@ -110,7 +122,7 @@ LRESULT Create(HWND window)
     /* dialog 271 (minimap) when the flag at 0x46C8B0 is set */
     if (Flag(0x46C8B0) != 0) {
         const HWND dialog = CreateDialogParamA(LanguageModule(), MAKEINTRESOURCEA(0x10F), GetParent(window),
-                                               Original<DLGPROC>(0x406980), 0);
+                                               dialogs::MiniMapDialogProc, 0);
         MiniMapWindow() = dialog;
         SetWindowPos(dialog, nullptr, Flag(0x46C8A8), Flag(0x46C8AC), 0, 0, SWP_NOSIZE | SWP_SHOWWINDOW);
     } else {
@@ -120,7 +132,7 @@ LRESULT Create(HWND window)
     /* dialog 128 (tool settings) when the flag at 0x46C8D0 is set */
     if (Flag(0x46C8D0) != 0) {
         const HWND dialog = CreateDialogParamA(LanguageModule(), MAKEINTRESOURCEA(0x80), GetParent(window),
-                                               Original<DLGPROC>(0x40CE20), 0);
+                                               dialogs::ToolSettingsDialogProc, 0);
         ToolSettingsWindow() = dialog;
         SetWindowPos(dialog, nullptr, Flag(0x46C8C8), Flag(0x46C8CC), 0, 0, SWP_NOSIZE | SWP_SHOWWINDOW);
     } else {
@@ -160,8 +172,7 @@ LRESULT Create(HWND window)
     StatusBarWindow() = CreateWindowExA(0, "msctls_statusbar32", nullptr, 0x40000100 /* WS_CHILD | SBARS_SIZEGRIP */, 0,
                                         0, 0, 0, GetParent(window), nullptr, LanguageModule(), nullptr);
     SendMessageA(StatusBarWindow(), SB_SETPARTS, 3, static_cast<LPARAM>(kStatusBarParts));
-    Original<void(CC_CDECL *)(HWND, int32_t, int32_t, int32_t, void *)>(0x410560)(
-        StatusBarWindow(), 0x100, -1, -1, reinterpret_cast<void *>(kStatusBarText));
+    dialogs::UpdateStatusBarParts(StatusBarWindow(), 0x100, -1, -1, reinterpret_cast<const char *>(kStatusBarText));
     ShowWindow(StatusBarWindow(), SW_SHOW);
 
     /* enabled unless the flag bits 0 and 1 of the confirmed map settings are clear */
@@ -176,7 +187,7 @@ LRESULT Create(HWND window)
 LRESULT Destroy(HWND window)
 {
     KillTimer(window, 1);
-    Original<void(CC_CDECL *)()>(0x417DB0)(); /* MapData::Release (cdecl, no arguments) */
+    tools::MapData::Release();
     DeleteObject(ZoomPen());
     ZoomPen() = nullptr;
     return 0;
@@ -190,8 +201,8 @@ LRESULT Size(HWND window, LPARAM lParam)
     const int32_t highWord = static_cast<int32_t>(static_cast<uint32_t>(lParam) >> 16);
     /* GfxEngine render environment (cdecl, four arguments as pushed; 0x417AE0). Its header gives three arguments: the
      * listing pushes the window first, then the two words of lParam and the scale. */
-    const bool environmentStored = Original<bool(CC_CDECL *)(HWND, int32_t, int32_t, int32_t)>(0x417AE0)(
-        window, lowWord, highWord, static_cast<int32_t>(ZoomScale()));
+    const bool environmentStored = gfx::S4R_UpdateRenderEnvironment(
+        static_cast<int32_t>(reinterpret_cast<intptr_t>(window)), lowWord, highWord);
     RedrawRequested() = 1;
 
     if (!IsIconic(window)) {
@@ -205,24 +216,22 @@ LRESULT Size(HWND window, LPARAM lParam)
     }
 
     /* the random map settings give the two values that centre the view (0x424B30 and 0x424B50, thiscall, slot 1) */
-    const uint32_t thirdValue = Original<uint32_t(CC_THISCALL *)(void *, int32_t)>(0x424B50)(
-        reinterpret_cast<void *>(kRandomMapSetup), 1);
-    const uint32_t secondValue = Original<uint32_t(CC_THISCALL *)(void *, int32_t)>(0x424B30)(
-        reinterpret_cast<void *>(kRandomMapSetup), 1);
-    Original<void(CC_CDECL *)(int32_t, int32_t)>(0x405870)(static_cast<int32_t>(secondValue),
-                                                          static_cast<int32_t>(thirdValue));
-    Original<void(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t)>(0x417BA0)(CursorColumn(), CursorRow(),
-                                                                          static_cast<int32_t>(ZoomScale()), 0);
+    const uint32_t thirdValue = mapsupport::S4R_RandomMapSetup_SlotThirdValue(
+        reinterpret_cast<mapsupport::RandomMapSetup *>(kRandomMapSetup), 1);
+    const uint32_t secondValue = mapsupport::S4R_RandomMapSetup_SlotSecondValue(
+        reinterpret_cast<mapsupport::RandomMapSetup *>(kRandomMapSetup), 1);
+    application::CenterViewOnMapIndices(static_cast<int32_t>(secondValue), static_cast<int32_t>(thirdValue));
+    tools::MapViewRedraw::Redraw(CursorColumn(), CursorRow());
 
     if (ByteFlag(0x46CE5E) != 0) {
         return 0;
     }
-    Original<void(CC_CDECL *)(HWND)>(0x4106A0)(window); /* CursorCheck::RecreatePicture (cdecl) */
+    objects::CursorCheck::RecreatePicture(window);
     void *picture = CursorPicture();
     if (picture == nullptr) {
         return 0;
     }
-    Original<bool(CC_THISCALL *)(void *)>(0x429940)(picture); /* EditorSettings::HideGuiSurface */
+    settings::S4R_EditorSettings_HideGuiSurface(reinterpret_cast<settings::EditorSettings *>(picture));
     return 0;
 }
 
@@ -230,7 +239,7 @@ LRESULT Size(HWND window, LPARAM lParam)
 LRESULT Paint(HWND window)
 {
     void *records = RecordList();
-    if (records != nullptr && Original<uint32_t(CC_THISCALL *)(void *)>(0x4170C0)(records) != 0) {
+    if (records != nullptr && objects::S4R_ObjectRecordList_TakeRecords(reinterpret_cast<objects::ObjectRecordList *>(records)) != nullptr) {
         const uint32_t firstState = Original<uint32_t(CC_THISCALL *)(void *)>(0x4170D0)(RecordList());
         SendMessageA(ToolBarWindow(), WM_USER + 1 /* TB_ENABLEBUTTON */, 4, static_cast<LPARAM>(firstState));
         const uint32_t secondState = Original<uint32_t(CC_THISCALL *)(void *)>(0x4170D0)(RecordList());
@@ -262,16 +271,16 @@ LRESULT Paint(HWND window)
 LRESULT Close(HWND window)
 {
     CommandDialogOpen() = 1;
-    if (Original<int32_t(CC_CDECL *)(HWND)>(0x410640)(window) != 0) { /* dialogs::ConfirmWithYesNoCancel (cdecl) */
-        Original<void(CC_CDECL *)(void *)>(0x40D920)(&UserSettings()); /* WriteUserSettingsFile (cdecl) */
+    if (dialogs::ConfirmWithYesNoCancel(window) != 0) {
+        mainwindow::WriteUserSettingsFile(&UserSettings());
         void *picture = CursorPicture();
         if (picture != nullptr) {
-            Original<bool(CC_THISCALL *)(void *)>(0x429940)(picture); /* EditorSettings::HideGuiSurface */
-            Original<void(CC_CDECL *)(HWND)>(0x406950)(window);       /* InvalidateClientArea (cdecl) */
+            settings::S4R_EditorSettings_HideGuiSurface(reinterpret_cast<settings::EditorSettings *>(picture));
+            application::InvalidateClientArea(window);
             void *owned = CursorPicture();
             if (owned != nullptr) {
-                Original<void(CC_THISCALL *)(void *)>(0x429920)(owned); /* EditorSettings::ReleaseOwnedObject */
-                Original<void(CC_CDECL *)(void *)>(0x44452E)(owned);    /* the game's free wrapper (cdecl) */
+                settings::S4R_EditorSettings_ReleaseOwnedObject(reinterpret_cast<settings::EditorSettings *>(owned));
+                free(owned);
             }
             OriginalGlobal<void *>(0x46CE54) = nullptr; /* CursorPicture */
         }

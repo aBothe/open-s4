@@ -2,6 +2,8 @@
  * The listings of S4Editor.exe were followed branch by branch; the helpers below name the index sums they stand for. */
 #include "views/ViewRegionGrid.hpp"
 
+#include <stdlib.h>
+
 #include "Original.hpp"
 
 namespace editor {
@@ -10,8 +12,6 @@ namespace views {
 namespace {
 
 /* the game's allocation wrapper (0x444568): cdecl, one argument (the byte count), null when out of memory */
-using AllocateFunction = void *(CC_CDECL *)(uint32_t byteCount);
-constexpr uintptr_t kAllocateAddress = 0x444568;
 
 constexpr uintptr_t kCellKindsOffset = 0x0C;     /* the kind byte of cell i is at this + 0x0C + i */
 constexpr uint32_t kCellKindsClearBytes = 0x100000; /* 0x424FA0 clears 0x40000 dwords from +0x0C */
@@ -39,7 +39,7 @@ ViewRegionGrid *ViewRegionGrid::Initialize(int32_t width)
     __builtin_memset(CellKindBytes(), 0, kCellKindsClearBytes);
 
     const uint32_t wordBytes = static_cast<uint32_t>(width) * static_cast<uint32_t>(width) * 2u;
-    CellWords = static_cast<uint16_t *>(Original<AllocateFunction>(kAllocateAddress)(wordBytes));
+    CellWords = static_cast<uint16_t *>(malloc(wordBytes));
     if (CellWords != nullptr)
         __builtin_memset(CellWords, kUnlabelledFillByte, wordBytes);
     return this;

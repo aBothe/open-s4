@@ -1,5 +1,6 @@
 /* EditCommands.cpp - the WM_COMMAND cases of 0x4086C0 at 0x40B0C0 to 0x40BBA4 (see EditCommands.hpp). Addresses in the
  * comments are the original's. */
+#include <stdlib.h>
 #include "mainwindow/EditCommands.hpp"
 
 #include <commctrl.h>
@@ -14,8 +15,11 @@
 #include "mainwindow/MainWindowLargeGlobals.hpp"
 #include "mainwindow/ViewAndFileCommandGlobals.hpp"
 #include "msvc6.h"
+#include "objects/ObjectEntryLog.hpp"
+#include "settings/EditorSettings.hpp"
 #include "tools/MapViewRedraw.hpp"
 #include "views/CursorPreview.hpp"
+#include "world/MapSaveFlow.hpp"
 #include "world/WorldMapGlobals.hpp"
 
 namespace editor::mainwindow {
@@ -76,12 +80,12 @@ void ReleaseCursorPicture(HWND window)
     views::CursorPreview *picture = CursorPicture();
     if (picture == nullptr)
         return;
-    Original<void(CC_THISCALL *)(void *)>(0x429940)(picture);
+    settings::S4R_EditorSettings_HideGuiSurface(reinterpret_cast<settings::EditorSettings *>(picture));
     application::InvalidateClientArea(window); /* 0x406950 */
     picture = CursorPicture();
     if (picture != nullptr) {
-        Original<void(CC_THISCALL *)(void *)>(0x429920)(picture);
-        Original<void(CC_CDECL *)(void *)>(0x44452E)(picture); /* the game's free wrapper */
+        settings::S4R_EditorSettings_ReleaseOwnedObject(reinterpret_cast<settings::EditorSettings *>(picture));
+        free(picture);
     }
     OriginalGlobal<views::CursorPreview *>(0x46CE54) = nullptr;
 }
@@ -142,14 +146,13 @@ void SaveMapCommand(HWND window, bool saveOption)
     CommandDialogOpen() = 1;
     const HCURSOR previousCursor = SetCursor(LoadCursorA(nullptr, MAKEINTRESOURCEA(0x7F02)));
     if (MapHasFileName() != 0) {
-        const int32_t saved = Original<int32_t(CC_CDECL *)(const char *, HWND, int32_t, int32_t)>(0x4107E0)(
-            MapPathText(), window, saveOption ? 1 : 0, 0);
+        const int32_t saved = world::MapSaveFlow::Save(const_cast<char *>(MapPathText()), window, saveOption ? 1 : 0, 0);
         if (saved == 0) {
             LoadTextBuffers(9, 2, 0);
             MessageBoxA(window, MessageText(), CaptionText(), 0x10);
         } else {
             dialogs::ConfirmationEnabled() = 0;
-            Original<void(CC_THISCALL *)(void *)>(0x4170F0)(world::UndoLog());
+            objects::S4R_ObjectEntryLog_Reset(world::UndoLog());
             if (SaveCommandByte() != 0)
                 PostMessageA(SaveCommandWindow(), 0x111, 0x9C57, 0);
         }

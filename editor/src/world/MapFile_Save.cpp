@@ -1,5 +1,6 @@
 /* MapFile_Save.cpp - 0x41C6B0 (see MapFile.hpp). Between the real chunks the editor writes chunks of random bytes with
  * random types; the order of the random draws is the original's. */
+#include "editing/EditingFileChecksum.hpp"
 #include "world/MapFile.hpp"
 
 #include <string.h>
@@ -225,7 +226,7 @@ int32_t CC_CDECL MapFile::Save(const char *path, int32_t writeEditorMarker, int3
     if (remainder > 0)
         WriteFile(file, &remainder, static_cast<DWORD>(4 - remainder), &written, nullptr);
     uint32_t checksumFailed = 0;
-    checksum = Original<uint32_t(CC_CDECL *)(HANDLE, uint32_t *)>(0x428C30)(file, &checksumFailed);
+    checksum = editing::S4R_ReadFileBodyChecksum(file, &checksumFailed);
     SetFilePointer(file, 0, nullptr, FILE_BEGIN);
     WriteFile(file, &checksum, 4, &written, nullptr);
     CloseHandle(file);

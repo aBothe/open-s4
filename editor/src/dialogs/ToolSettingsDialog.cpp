@@ -14,6 +14,7 @@
 #include "mainwindow/MainWindowLargeGlobals.hpp"
 #include "mainwindow/ObjectRecordTableEntry.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
+#include "tools/MapViewRedraw.hpp"
 #include "world/WorldGlobals.hpp"
 
 namespace editor::dialogs {
@@ -163,10 +164,7 @@ void ColorFieldClicked(HWND dialog, LPARAM position)
     const mainwindow::UserSettingsBlock &settings = mainwindow::UserSettings();
     application::CenterViewOnMapIndices(static_cast<int32_t>(setup.SlotSecondValue(settings.activeParty)),
                                         static_cast<int32_t>(setup.SlotThirdValue(settings.activeParty)));
-    /* the 8 values of the table at 0x4455A8 (guess: tool sizes) */
-    static constexpr int32_t kToolSizes[8] = {6, 10, 14, 18, 24, 30, 38, 48};
-    Original<void (*)(int32_t, int32_t, int32_t, int32_t)>(0x417BA0)(
-        mainwindow::CursorColumn(), mainwindow::CursorRow(), kToolSizes[settings.toolSizeIndex], 0);
+    tools::MapViewRedraw::Redraw(mainwindow::CursorColumn(), mainwindow::CursorRow());
     application::InvalidateClientArea(GetParent(dialog));
 }
 

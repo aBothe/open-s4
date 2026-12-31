@@ -1,6 +1,8 @@
 /* CursorCheck.cpp - 0x417DF0 with 0x417F00, and 0x4106A0. */
 #include "objects/CursorCheck.hpp"
 
+#include <stdlib.h>
+
 #include "Original.hpp"
 #include "application/EditorApplicationFunctions.hpp"
 #include "mapsupport/MapSupportGlobals.hpp"
@@ -185,7 +187,7 @@ void CC_CDECL CursorCheck::RecreatePicture(void *window) {
         if (previous != nullptr) {
             previous->ReleaseOwnedObject();
             /* operator delete of the editor's runtime (cdecl) */
-            Original<void(CC_CDECL *)(void *)>(0x44452E)(previous);
+            free(previous);
         }
         settingsObject = nullptr;
     }
@@ -195,7 +197,7 @@ void CC_CDECL CursorCheck::RecreatePicture(void *window) {
         slot = 0;
     }
     /* operator new of the editor's runtime (cdecl): 0x80058 bytes */
-    auto *picture = static_cast<views::CursorPreview *>(Original<void *(CC_CDECL *)(uint32_t)>(0x444568)(0x80058));
+    auto *picture = static_cast<views::CursorPreview *>(malloc(0x80058));
     if (picture != nullptr) {
         int32_t selected = OriginalGlobal<int16_t>(0x46CB2C);
         picture = picture->Construct(

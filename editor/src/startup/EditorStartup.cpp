@@ -29,6 +29,8 @@
 #include "mainwindow/ViewAndFileCommandGlobals.hpp"
 #include "settings/EditorSettings.hpp"
 #include "startup/EditorStartupGlobals.hpp"
+#include "startup/StartupGfxManagerObject.hpp"
+#include "startup/StartupGfxOptions.hpp"
 #include "tools/MapData.hpp"
 
 namespace editor::startup {
@@ -42,16 +44,6 @@ using mainwindow::SaveCommandWindow;
 
 namespace {
 
-/* the CRT allocator of the exe (operator new and operator delete, both cdecl) */
-constexpr uintptr_t kAllocateAddress = 0x444568;
-constexpr uintptr_t kFreeAddress = 0x44452E;
-
-/* GfxManager (startup\StartupGfxManagerObject, hooked): the constructor takes (flag, one) on the stack and returns this */
-constexpr uintptr_t kGfxManagerConstructorAddress = 0x401100;
-constexpr uintptr_t kGfxManagerDestructorAddress = 0x401390;
-
-/* the reload callback given to the engine (ApplyStartupGfxOptions, hooked) */
-constexpr uintptr_t kReloadCallbackAddress = 0x404F10;
 
 /* import slots (the IAT entries of S4Editor.exe) of GfxEngine.dll and BB_Support.dll */
 constexpr uintptr_t kGetGfxInterfaceVersionSlot = 0x4450D0;   /* stdcall, no arguments */
@@ -108,9 +100,9 @@ template <class Function> Function ImportedFunction(uintptr_t slotAddress)
     return reinterpret_cast<Function>(OriginalGlobal<uintptr_t>(slotAddress));
 }
 
-void *Allocate(uint32_t byteCount) { return Original<AllocateFunction>(kAllocateAddress)(byteCount); }
+void *Allocate(uint32_t byteCount) { return malloc(byteCount); }
 
-void Free(void *block) { Original<FreeFunction>(kFreeAddress)(block); }
+void Free(void *block) { free(block); }
 
 /* the language module (0x46CE6C) is freed and cleared when it is loaded (0x405C0C and the other exits) */
 void ReleaseLanguageModule()
@@ -150,7 +142,7 @@ void DisposeGraphics()
 {
     GfxManager *manager = GfxManagerInstance();
     if (manager != nullptr) {
-        Original<GfxManagerDestructorFunction>(kGfxManagerDestructorAddress)(manager);
+        startup::S4R_GfxManager_Destruct(manager);
         Free(manager);
     }
     void *engine = GfxEngineObject();
@@ -369,7 +361,7 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
         if (managerBlock != nullptr) {
             const int32_t gfxMode = ImportedFunction<GetGfxModeFunction>(kGetGfxModeSlot)(GfxEngineObject()); /* 0x405F79 */
             const int32_t withFlag = gfxMode == kGfxModeWithFlag ? 1 : 0;
-            manager = Original<GfxManagerConstructorFunction>(kGfxManagerConstructorAddress)(managerBlock, withFlag, 1);
+            manager = reinterpret_cast<GfxManager *>(startup::S4R_GfxManager_Construct(managerBlock, withFlag, 1));
         }
         GfxManagerInstance() = manager;                                                 /* 0x405F91 */
         if (manager == nullptr)
@@ -377,7 +369,7 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
         if (!mainwindow::RecreateGfxManager()) {                                        /* 0x405FA7 */
             GfxManager *failed = GfxManagerInstance();                                  /* 0x405FB0 */
             if (failed != nullptr) {
-                Original<GfxManagerDestructorFunction>(kGfxManagerDestructorAddress)(failed);
+                startup::S4R_GfxManager_Destruct(failed);
                 Free(failed);
             }
             GfxManagerInstance() = nullptr;                                             /* 0x405FCA */
@@ -385,7 +377,7 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
         }
         /* 0x405FDD-0x40601F: the reload callback and the render environment */
         ImportedFunction<SetReloadCallbackFunction>(kSetReloadCallbackSlot)(
-            GfxEngineObject(), Original<ReloadCallback>(kReloadCallbackAddress));
+            GfxEngineObject(), reinterpret_cast<ReloadCallback>(startup::S4R_ApplyStartupGfxOptions));
         if (!ImportedFunction<RebuildRenderEnvironmentFunction>(kRebuildRenderEnvironmentSlot)(
                 GfxEngineObject(), gfx::RenderConfiguration()))
             return FailWithMessage(0x201, mutex);                                       /* 0x405BE6 */

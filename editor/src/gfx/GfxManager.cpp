@@ -4,6 +4,7 @@
 #include "gfx/GfxManager.hpp"
 
 #include "Original.hpp"
+#include "startup/StartupGfxOptions.hpp"
 
 namespace editor {
 namespace {
@@ -52,7 +53,7 @@ bool GfxManager::Init()
     EnableGfxFile(0x22, 4, 1, 0x09);
 
     /* 0x404F10 (stdcall, three arguments; ret 0xC): the caller pushes the flag last, so it is the third argument */
-    Original<void (CC_STDCALL *)(int, int, int)>(0x404F10)(1, 1, flagBf4 == 0 ? 1 : 0);
+    startup::S4R_ApplyStartupGfxOptions(1, 1, flagBf4 == 0 ? 1 : 0);
     return true;
 }
 

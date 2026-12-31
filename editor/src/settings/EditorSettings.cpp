@@ -2,6 +2,7 @@
  * registry value names). Not ported: 0x429910 (a jump table of the code before it, not a function) and 0x429B90 (it creates a pen
  * with a LOGBRUSH pointer to stack memory that the function never fills; the value it passes is undefined, so a C++ version could
  * not reproduce it). */
+#include <stdlib.h>
 #include "settings/EditorSettings.hpp"
 
 #include <stdint.h>
@@ -78,7 +79,7 @@ void EditorSettings::ReleaseOwnedObject() {
     if (ownedObject == nullptr) {
         return;
     }
-    CrtFree()(ownedObject);
+    free(ownedObject);
     ownedObject = nullptr;
 }
 
