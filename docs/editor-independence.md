@@ -39,8 +39,9 @@ Notes:
 ## State (2026-12-31)
 
 `build\editor\S4EditorStandalone.exe` runs without `S4Editor.exe`: a load, the hill and random map pass and the save give
-the same map data as the original, and the map check reports of eight maps are the same. Not yet compared on it: tool
-placement (height and rest-key runs), and the other dialogs and menu commands. The engine DLLs (GfxEngine, BB_Support,
+the same map data as the original, and the map check reports of eight maps are the same. The tool placement runs
+(height and rest keys) give the data of one of the original's runs. Not yet compared on it: the other dialogs and menu
+commands. The engine DLLs (GfxEngine, BB_Support,
 MapGenerator) and the language DLLs still come from the game.
 
 ## Step plan (from `scratchpad\standalone\plan.md`)

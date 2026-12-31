@@ -1,5 +1,7 @@
 /* ToolStackList.cpp - the constructor of ToolStackList (0x411B10, thiscall, no arguments; ret; returns this in eax) and its
  * virtual slots 0 to 2 (0x4124F0, 0x412EB0, 0x413260). */
+#include <string.h>
+
 #include "tools/ToolStackList.hpp"
 
 #include "tools/ToolEntryList6.hpp"
@@ -24,6 +26,10 @@ int32_t StackListCapacityForMapCells() {
 ToolStackList::ToolStackList() {
     capacity = StackListCapacityForMapCells();
     entries = static_cast<ToolEntry8 *>(AllocateEntryBytes(uint32_t(capacity) * sizeof(ToolEntry8)));
+    /* not in the original: a new entry leaves byte 7 (unknown7) as the memory had it and the map is saved with it; the
+     * original's memory has zeros there */
+    if (entries != nullptr)
+        memset(entries, 0, uint32_t(capacity) * sizeof(ToolEntry8));
 }
 
 /* 0x4124F0 (slot 0 of the vtable 0x445BF4) */
