@@ -129,7 +129,8 @@ int32_t StandardImageOf(int32_t command)
 }
 
 /* the text of a text button: the brush sizes (6 to 13, in the order of the toolbar: 1, 1.5, 2, 3, 4, 5, 6, 8; the bullet is 0x95 of
- * the ANSI code page) and the categories (14 Objects, 15 Settlers (the buildings), 16 Soldiers, 17 Landscape (the piles)) */
+ * the ANSI code page) and the categories (14 Objects, 15 Settlers (the buildings), 16 Soldiers, 17 Landscape (the piles)). The
+ * list style leaves more room right of a text than left of it: the space in front centres the category names */
 const char *TextOf(int32_t command)
 {
     switch (command) {
@@ -150,13 +151,13 @@ const char *TextOf(int32_t command)
     case 13:
         return "\x95" "8";
     case 14:
-        return "Objects";
+        return " Objects";
     case 15:
-        return "Settlers";
+        return " Settlers";
     case 16:
-        return "Soldiers";
+        return " Soldiers";
     case 17:
-        return "Landscape";
+        return " Landscape";
     default:
         return nullptr;
     }
@@ -167,11 +168,12 @@ HWND CreateStandaloneToolbar(HWND parent)
     HWND toolbar = CreateWindowExA(0, TOOLBARCLASSNAMEA, nullptr, 0x54000900 | TBSTYLE_LIST /* text beside, not under */,
                                    0, 0, 0, 0, parent,
                                    reinterpret_cast<HMENU>(static_cast<INT_PTR>(1)), GetModuleHandleA(nullptr), nullptr);
-    /* the same font as the standalone's dialogs: "MS Shell Dlg" at the dialogs' 8 points (Wine compatible) */
+    /* the font of the standalone's dialogs, "MS Shell Dlg" (Wine compatible), at 10 points: two points above the dialogs', to suit the
+     * height that the icons give the buttons */
     static HFONT toolbarFont = nullptr;
     if (toolbarFont == nullptr) {
         HDC screen = GetDC(nullptr);
-        const int32_t height = -MulDiv(8, GetDeviceCaps(screen, LOGPIXELSY), 72);
+        const int32_t height = -MulDiv(10, GetDeviceCaps(screen, LOGPIXELSY), 72);
         ReleaseDC(nullptr, screen);
         toolbarFont = CreateFontA(height, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
                                   CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, "MS Shell Dlg");
