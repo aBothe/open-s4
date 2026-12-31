@@ -30,8 +30,8 @@ rebuilt function's entry to the replacement. So original and rebuilt code run si
    (`kHooks`), reuse that source instead of writing it again: from `common\` it is already in the editor's
    library; a source still in `main\src` moves to `common\` first (rules in `common\README.md`). Equal instructions do not mean
    equal globals or callees: check both.
-3. Own code goes to `editor\src\<area>\<Type>.hpp/.cpp` (one type per header). Source file names must be unique within
-   `editor\src` and within `common\` (the objects lie in one folder).
+3. Own code goes to `editor\src\<area>\<Type>.hpp/.cpp` (one type per header). The build compiles only what changed
+   (`tools\incremental.ps1`, shared with the game).
 4. Hooks go to `editor\hooks\<area>.txt`: `address | replacement | name`, after `!include "<header>"` lines for the
    declarations. The replacement is a free function with the original's convention. The expected bytes are read from the
    exe by `gen_hooks.py`; never type them.
