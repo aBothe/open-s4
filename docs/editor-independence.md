@@ -45,8 +45,8 @@ commands.
 
 The graphics engine is the editor's own copy (`editor\src\engine`), BB_Support's functions are replaced and the English
 menus, dialogs and strings are in `editor\resources\LngSat00.rc`; no BB_Support, language, DirectDraw or wrapper DLL is
-loaded. Left of the game: `MapGenerator.dll`, `GfxEngine.dll` read as data (cursors, artwork), and the MSVC6 runtime for
-MapGenerator's blocks. A load, the hill and random pass and the save give the original's map data at the same window size
+loaded. The random map generator is in `common\engine\mapgenerator`, shared with the game. Left of the game: `GfxEngine.dll`
+read as data (cursors, artwork); no DLL of the game is loaded. A load, the hill and random pass and the save give the original's map data at the same window size
 (the random tools' result depends on the window size, in the original too).
 
 ## Step plan (from `scratchpad\standalone\plan.md`)

@@ -19,7 +19,8 @@ the DLL). Put it into the game's `Editor` folder and start it, or name `S4Editor
 that folder is. It starts itself a second time with Windows' compatibility setting `16BITCOLOR`, which the graphics engine
 needs. Its menus, dialogs and strings are in `resources\LngSat00.rc` (English), its graphics engine is a copy of the game's
 in `src\engine` (OpenGL, no DirectDraw DLL), and at start it puts the tool windows in a column at the left with the map
-window beside it. It still loads `MapGenerator.dll` and reads cursors and artwork from `GfxEngine.dll`. A larger map
+window beside it. The random map generator is the game's rebuilt one (`..\common\engine\mapgenerator`); cursors and artwork are read from
+`GfxEngine.dll` as data. No DLL of the game is loaded. A larger map
 window changes what the random tools make, in the original as well: compare maps at the same window size.
 `editor\build.cmd standalone` builds it alone, without any file of the game; the nightly
 (`.github\workflows\editor-nightly.yml`) does that. The log is `S4EditorStandalone.log` next to the exe.

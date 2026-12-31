@@ -6,6 +6,7 @@
 #include <windows.h>
 
 #include "Original.hpp"
+#include "engine/mapgenerator/RebuiltMapGenerator.hpp"
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
@@ -13,34 +14,23 @@
 #include "views/MapMarks.hpp"
 #include "views/MapViewGlobals.hpp"
 #include "imports/GfxEngineImports.hpp"
-#include "imports/MapGeneratorImports.hpp"
 
 namespace editor {
 namespace views {
 
 namespace {
 
-constexpr int32_t kGeneratorVersion = 5;
-
-using VersionFunction = int32_t(CC_STDCALL *)();
-using InitFunction = void(CC_STDCALL *)(void *host, RandomMapParameters *parameters);
-using GenerateFunction = bool(CC_STDCALL *)(void *host);
 using SetLayerAccessFunction = void(CC_STDCALL *)(void *engine, int32_t size, void *cells);
 
 } // namespace
 
 uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters) {
-    if (::editor::imports::mapgenerator::InterfaceVersion()() != kGeneratorVersion) {
-        mainwindow::LoadTextBuffers(0x211, 0x189, 0);
-        return MessageBoxA(GetActiveWindow(), mainwindow::MessageTextBuffer(),
-                           mainwindow::MessageCaptionBuffer(), MB_ICONEXCLAMATION);
-    }
     world::MapGrids::Release();
     if (world::MapGrids::Allocate(ViewMapSize()) == 0)
         /* rethrow with no exception in flight, as the original */
         msvc6::CxxThrowException(nullptr, nullptr);
 
-    /* the IMapGeneratorHost the DLL calls back: a C++ object of its own (its vtable is ours, not the exe's 0x445C0C) */
+    /* the host the generator calls back (the original checks the version of MapGenerator.dll first) */
     void *hostStorage = malloc(sizeof(MapGeneratorHost));
     if (hostStorage == nullptr)
         return 0;
@@ -55,8 +45,10 @@ uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters) {
         player.isComputer = setup.CellSecondByte(slot, 0) == 2 ? 1 : 0;
     }
 
-    ::editor::imports::mapgenerator::InitRandomMap()(host, &parameters);
-    ::editor::imports::mapgenerator::GenerateRandomMap()(host);
+    static_assert(sizeof(engine::mapgenerator::RandomMapParams) == sizeof(RandomMapParameters), "one parameter block");
+    engine::mapgenerator::RebuiltMapGenerator::InitRandomMap(
+        host, reinterpret_cast<engine::mapgenerator::RandomMapParams *>(&parameters));
+    engine::mapgenerator::RebuiltMapGenerator::GenerateRandomMap(host);
     void *engine = ViewGfxEngine();
     if (engine != nullptr)
         ::editor::imports::gfxengine::SetGfxLayerAccess()(engine, ViewMapSize(), ViewGroundCells());
