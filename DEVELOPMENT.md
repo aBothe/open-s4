@@ -29,7 +29,7 @@ Code that the game and the map editor (`editor/`) share lies in [common/](common
 | [docs/packed-format.md](docs/packed-format.md) | The compressor of the game libraries and save files. |
 | [docs/eco-ctor-helpers.md](docs/eco-ctor-helpers.md) | Analysis notes on the helpers of the `CEcoSector` constructor. |
 | [docs/guiengine-data.md](docs/guiengine-data.md) | Data map of the original `GuiEngine2.dll`. |
-| [engine/gfxengine/README.md](main/src/engine/gfxengine/README.md) | The rebuilt functions of `GfxEngine.dll`, with its analysis notes in `docs\` next to it. |
+| [engine/gfxengine/README.md](common/engine/gfxengine/README.md) | The rebuilt functions of `GfxEngine.dll`, with its analysis notes in `docs\` next to it. |
 
 ## Build and run
 1. Run `build.cmd` (`CMakeLists.txt` is there for IDEs; it does not link yet, see open-points). It needs `zig` on PATH, or the Python package `ziglang` (`pip install ziglang`). If only a Python without `ziglang` is on PATH, set the environment variable `PYTHON` to the python that has it (a virtual environment works). `build.cmd test` also compiles the tests in `main\test` (the test switches, `S4R_TESTS`, are added per file); they run only with their environment variable set. Both builds share the objects of `main\src`, so switching between them recompiles only the test objects (about 10 s).

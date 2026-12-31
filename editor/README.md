@@ -17,8 +17,8 @@ replaces the rebuilt functions by a jump at their entry. The goal is an editor o
 `build\editor\S4EditorStandalone.exe` runs without `S4Editor.exe` (its code is `editor\standalone` and the same sources as
 the DLL). Put it into the game's `Editor` folder and start it, or name `S4Editor.exe` in `S4REBUILD_EDITOR` to say where
 that folder is. It starts itself a second time with Windows' compatibility setting `16BITCOLOR`, which the graphics engine
-needs. Its menus, dialogs and strings are in `resources\LngSat00.rc` (English), its graphics engine is a copy of the game's
-in `src\engine` (OpenGL, no DirectDraw DLL), and at start it puts the tool windows in a column at the left with the map
+needs. Its menus, dialogs and strings are in `resources\LngSat00.rc` (English), its graphics engine is the game's
+(`..\common\engine\gfxengine`, OpenGL, no DirectDraw DLL), and at start it puts the tool windows in a column at the left with the map
 window beside it. The random map generator is the game's rebuilt one (`..\common\engine\mapgenerator`); cursors and artwork are read from
 `GfxEngine.dll` as data. No DLL of the game is loaded. A larger map
 window changes what the random tools make, in the original as well: compare maps at the same window size.

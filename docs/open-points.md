@@ -175,7 +175,7 @@ what would settle it. "Listing only" means it was compared with the disassembly 
 ### 1.7 Engine DLLs
 
 - **Graphics engine** (`engine/gfxengine`), replaced. The test set runs it; the rest is listing or emulator only
-  (`main/src/engine/gfxengine/README.md`, "Open"):
+  (`common/engine/gfxengine/README.md`, "Open"):
   - `GfxDevice::InitCommon` (0x18C0C5C0) is not exercised on the development machine (the other device path runs). Error
     paths, the `isNT4` surface targets and the "already initialized" return have not run.
   - `RenderResource` (0x18C15CD0) and `RenderObject` (0x18C15EF0) are imported by no module of the game. `RenderResource`

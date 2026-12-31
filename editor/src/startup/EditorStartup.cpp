@@ -21,6 +21,7 @@
 #include "gfx/GfxManager.hpp"
 #include "gfx/GfxRenderConfiguration.hpp"
 #include "gfx/GfxRenderGlobals.hpp"
+#include "mainwindow/StartupNotice.hpp"
 #include "mainwindow/WindowLayout.hpp"
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
@@ -427,9 +428,17 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
     strcat(windowTitle, MessageTextBuffer());
     strcat(windowTitle, "]");
     SetWindowTextA(mainWindow, windowTitle);
-    ShowWindow(mainWindow, settingsBlock.mainWindowMaximized != 0 ? kMainWindowMaximizedShow : kMainWindowNormalShow);
-    if (OwnResourceModule())
+    if (OwnResourceModule()) {
+        /* the window appears at its final place: arranged while hidden, and once more shown, when the system tells the
+         * real frame widths. The text stays until the first picture of the map covers it (loading takes a while). */
         mainwindow::WindowLayout::Arrange(mainWindow);
+        mainwindow::StartupNotice::Pending() = true;
+        ShowWindow(mainWindow, kMainWindowNormalShow);
+        mainwindow::WindowLayout::Arrange(mainWindow);
+        UpdateWindow(mainWindow);
+    } else {
+        ShowWindow(mainWindow, settingsBlock.mainWindowMaximized != 0 ? kMainWindowMaximizedShow : kMainWindowNormalShow);
+    }
 
     /* 0x406209-0x406224: the accelerator table of the language module */
     HACCEL accelerators = LoadAcceleratorsA(LanguageModule(), MAKEINTRESOURCEA(kAcceleratorTableId));

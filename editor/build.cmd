@@ -49,7 +49,7 @@ rem the standalone exe: the same objects as the DLL without its DllMain (EditorD
 rem (editor\standalone), no S4Editor.exe. Same UCRT link as the DLL. The objects are the DLL's list, filtered.
 if not exist build\editor\standalone mkdir build\editor\standalone
 %ZIG% clang %FLAGS% -c editor\standalone\S4EditorStandalone.cpp -o build\editor\standalone\S4EditorStandalone.o || goto :failed
-rem GfxEngine and BB_Support are inside the standalone (editor\src\engine): its own versions of the two import files
+rem GfxEngine and BB_Support are inside the standalone (common\engine\gfxengine): its own versions of the two import files
 for %%f in (GfxEngineImportsStandalone BBSupportImportsStandalone) do (
     %ZIG% clang %FLAGS% -c editor\standalone\%%f.cpp -o build\editor\standalone\%%f.o || goto :failed
 )

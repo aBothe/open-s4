@@ -5,7 +5,7 @@
 
 #include <stdarg.h>
 
-#include "engine/EditorEngineSupport.hpp"
+#include "engine/GfxEngineHost.hpp"
 #include "thrown/CBBFileException.hpp"
 
 namespace editor::imports::bbsupport {

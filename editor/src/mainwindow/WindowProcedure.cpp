@@ -7,6 +7,7 @@
  * The WM_COMMAND cases of 0x408FB0 to 0x40C788 are not here: the Handle...Command functions take them. The cursor position the original fetches before the command dispatch (GetCursorPos and
  * ScreenToClient, into a local that the own case does not read) is not fetched. */
 #include <stdlib.h>
+#include "mainwindow/StartupNotice.hpp"
 #include "mainwindow/WindowProcedure.hpp"
 
 #include <commctrl.h>
@@ -486,6 +487,11 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         return Size(window, lParam);
     case WM_PAINT:
         return Paint(window);
+    case WM_ERASEBKGND:
+        if (!StartupNotice::Pending())
+            return DefWindowProcA(window, message, wParam, lParam);
+        StartupNotice::Draw(window, reinterpret_cast<HDC>(wParam));
+        return 1;
     case WM_CLOSE:
         return Close(window);
     case WM_NOTIFY:
@@ -493,6 +499,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     case WM_COMMAND:
         return Command(window, wParam, lParam);
     case WM_TIMER:
+        StartupNotice::Pending() = false;
         HandleTimerMessage(window, wParam, lParam);
         return 0;
     default: {
