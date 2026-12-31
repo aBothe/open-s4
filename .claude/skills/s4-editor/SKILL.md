@@ -49,6 +49,15 @@ started. Save test maps to a scratch folder, never over a map of the game. A por
 `python -I editor\tools\compare_maps.py <first>.edm <second>.edm`: the saved files differ byte by byte even between two
 runs of the original, their data chunks must not.
 
+Clicks in the map view from a script:
+- The button-down handler places at `GetCursorPos`, not at the message's coordinates (move and button-up use the
+  message's). Put the real cursor on the point (`SetCursorPos`), post move, down and up with the same coordinates, and
+  check that the cursor is still there after the click. Part 1 of the status bar shows the map cell under the move
+  (`SB_GETTEXT` needs a buffer in the editor's memory). Do not hold the button: the timer keeps painting.
+- Painting is random: the sequence is seeded from `GetTickCount` (seed 0x48ED50, draw count 0x48ED54). Write both
+  before each click. Even then the original has given two different results for the same clicks (cause unknown), so
+  run each side at least twice and require that every result of the rebuild also comes from the original.
+
 ## Agents
 Use Haiku agents for porting (Sonnet if a task is too big). Give each an address range that no other agent has, and tell
 it to read `agent-checklist.md` next to this file. Agents do not build, start the editor or run git. Review each diff

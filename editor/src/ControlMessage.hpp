@@ -18,6 +18,8 @@ enum ControlMessage : UINT {
     ListBoxSetCurrentSelection = LB_SETCURSEL,
     ListBoxGetCurrentSelection = LB_GETCURSEL,
     StatusBarSetText = SB_SETTEXTA,
+    ToolBarCheckButton = TB_CHECKBUTTON,
+    UpDownSetRange = UDM_SETRANGE,
 };
 
 } // namespace editor

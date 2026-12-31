@@ -1,0 +1,4 @@
+# address in S4Editor.exe | replacement | name. No hooks on purpose.
+# 0x408FB0 and 0x409A80 are not functions: they are WM_COMMAND cases inside the window procedure 0x4086C0 (they use its
+# frame and leave through its epilogue). Their C++ is editor\src\mainwindow\ViewAndFileCommands*.cpp; the replacement of
+# 0x4086C0 has to call mainwindow::HandleViewAndFileCommand.

@@ -1,0 +1,5 @@
+# address in S4Editor.exe | replacement | name. A file may start with '!include <header>' lines.
+# the entry of the editor (0x405900, a WinMain of four stack arguments), rebuilt in editor\src\startup (EditorStartup.cpp).
+# Its callees are all rebuilt or hooked already; the window class of the main window is registered by 0x406450.
+!include "startup/EditorStartup.hpp"
+00405900 | editor::startup::EditorWinMain | EditorWinMain (0x405900)

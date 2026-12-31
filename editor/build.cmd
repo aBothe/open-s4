@@ -33,7 +33,7 @@ del /q build\editor\common.lib 2>nul
 del /q build\editor\expat.lib 2>nul
 %ZIG% ar rcs build\editor\expat.lib @build\editor\expat.rsp || goto :failed
 
-%ZIG% c++ -target x86-windows.win7-gnu -shared -s -Wl,--gc-sections -o build\editor\S4EditorRebuild.dll @build\editor\objs.rsp build\editor\common.lib build\editor\expat.lib -luser32 -lkernel32 -lgdi32 -ladvapi32 || goto :failed
+%ZIG% c++ -target x86-windows.win7-gnu -shared -s -Wl,--gc-sections -o build\editor\S4EditorRebuild.dll @build\editor\objs.rsp build\editor\common.lib build\editor\expat.lib -luser32 -lkernel32 -lgdi32 -ladvapi32 -lversion -lcomctl32 || goto :failed
 %ZIG% rc /:auto-includes none /fo build\editor\launcher.res editor\launcher\launcher.rc || goto :failed
 %ZIG% c++ -target x86-windows.win7-gnu -O2 -g0 -s -Wl,--subsystem,windows --target=x86-windows.win7-gnu -o build\editor\S4EditorRebuild.exe editor\launcher\launcher.cpp build\editor\launcher.res -luser32 -lkernel32 || goto :failed
 echo Built build\editor\S4EditorRebuild.exe

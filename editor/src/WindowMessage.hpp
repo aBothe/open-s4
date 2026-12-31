@@ -10,6 +10,7 @@ enum WindowMessage : UINT {
     Notify = WM_NOTIFY,
     InitDialog = WM_INITDIALOG,
     Command = WM_COMMAND,
+    Close = WM_CLOSE,
 };
 
 } // namespace editor
