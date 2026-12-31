@@ -11,6 +11,7 @@
  * The original has no x87 arithmetic in these blocks. Names of globals are guesses from their use unless a header says so.
  * The stack offsets of the listing are translated to the locals of each function (the comments give the listing's
  * offsets, the argument order is that of the pushes). */
+#include "placement/PlaceMapTool.hpp"
 #include "placement/PlacementSelectedTool.hpp"
 #include "placement/PlacementStroke.hpp"
 #include "mainwindow/WindowMouse.hpp"
@@ -126,6 +127,10 @@ int32_t PlaceAt(int32_t mapX, int32_t mapY, uint32_t recordKey, uint32_t stateBy
     case 1: case 2: case 0x3E9: case 0x3EA: case 0x3EB: case 0x3EC: case 0x3EE: case 0x3EF:
         return placement::PlaceStroke(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
                                       static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0x12D: case 0x12E: case 0x12F: case 0x130: case 0x131: case 0x132: case 0x133: case 0x134: case 0x135:
+    case 0x190: case 0x191: case 0x192: case 0x193: case 0x194: case 0x195:
+        return placement::PlaceMapTool(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                       static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     case 0x197: case 0x198: case 0x199: case 0x19A: case 0x19B: case 0x19C: case 0x19D: case 0x19E: case 0x19F:
     case 0x2711: case 0x2712: case 0x2713:
         return placement::PlaceSelectedTool(mapX, mapY, key, brushRadius, stateDword, footprintCount,
