@@ -1,4 +1,4 @@
-# Compiles every .cpp under main\src (and main\test with -Tests 1) with zig's clang, several at a time (one per
+# Compiles every .cpp under main\src and common (and main\test with -Tests 1) with zig's clang, several at a time (one per
 # processor). Called by build.cmd, which passes the zig command and has set CXXFLAGS in the environment.
 #   -Zig    the zig command, e.g. "zig" or "python -m ziglang"
 #   -Tests  1 also compiles main\test
@@ -16,7 +16,7 @@ $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $root = (Get-Location).Path
 
-$files = @(Get-ChildItem -Path "main\src" -Recurse -Filter *.cpp | ForEach-Object { $_.FullName })
+$files = @(Get-ChildItem -Path "main\src", "common" -Recurse -Filter *.cpp | ForEach-Object { $_.FullName })
 if ($Tests -eq 1) { $files += @(Get-ChildItem -Path "main\test" -Recurse -Filter *.cpp | ForEach-Object { $_.FullName }) }
 
 $flags = $env:CXXFLAGS

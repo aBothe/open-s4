@@ -11,7 +11,6 @@
  * 0x5A0010). Both the encoder's header and the decoder's table rebuild take the counts this way; the counts are halved
  * in the table after the pairs are taken.
  */
-#include "s4.h"
 #include "io/PackedDecoder.hpp"
 #include "io/PackedEncoder.hpp"
 

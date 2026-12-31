@@ -35,6 +35,7 @@ import pefile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SOURCES = os.path.join(ROOT, "main", "src")
+COMMON = os.path.join(ROOT, "common")  # shared with the map editor, part of S4Rebuild.exe
 BASELINE = os.path.join(HERE, "independence_baseline.json")
 CATEGORIES = ("code", "vtable", "written", "read", "address", "constant", "import")
 
@@ -166,7 +167,7 @@ def in_table(rva):
 def source_literals():
     """{address: files} of the hex literals of main/src, comments, hook lines and generated tables left out"""
     found = collections.defaultdict(set)
-    for folder, _, files in os.walk(SOURCES):
+    for folder, _, files in (entry for top in (SOURCES, COMMON) for entry in os.walk(top)):
         if os.path.basename(folder) == "versions":
             continue
         for name in files:

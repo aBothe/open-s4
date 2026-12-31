@@ -17,7 +17,7 @@ replaces the rebuilt functions by a jump at their entry. The goal is an editor o
 | Path | Content |
 |---|---|
 | `hooks\*.txt` | the replaced functions: `address \| replacement \| name`; `tools\gen_hooks.py` reads the expected bytes from the exe |
-| `shared.txt` | sources of `main\src` the DLL compiles in |
+| `..\common\` | code shared with the game, linked as a static library |
 | `src\` | the editor's own code |
 | `tools\match_functions.py` | functions with the same instructions in `S4_Main.exe` |
 

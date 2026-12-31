@@ -15,6 +15,8 @@ State of 2026-12-30; measure again with the tools named in [docs/independence.md
 - **Open:** the two DLLs above and the three small ones, class clean-up.
 - **Works end to end:** menus, campaigns into a mission and back over the statistics, the running game, save and load, random maps. What no run has reached: [docs/open-points.md](docs/open-points.md).
 
+Code that the game and the map editor (`editor/`) share lies in [common/](common/README.md): the VC6 types, the runtime wrappers, the cipher, the packed format and small helpers.
+
 ## Documentation
 | File | Content |
 |---|---|
@@ -59,7 +61,7 @@ The rebuild draws the game through OpenGL with its own DirectDraw; Direct3D is n
 The game ships `DbgHelp.dll` 5.0 from Windows 2000. Current AMD drivers import `MiniDumpWriteDump` from dbghelp, and when they get the old copy the game stops with an "entry point not found" dialog while the graphics engine starts. To avoid this, `S4Rebuild.exe` loads the system `dbghelp.dll` first.
 
 ## Packed format
-The packed records of game.lib and gfx.lib and the save-file chunks use a custom compressor, not DEFLATE. Both the encoder (`io/PackedEncoder.cpp`) and the decoder (`io/PackedDecoder.cpp`) are rebuilt and checked byte for byte against the original on 177 and 292 cases. Details, addresses and the test switches: [docs/packed-format.md](docs/packed-format.md).
+The packed records of game.lib and gfx.lib and the save-file chunks use a custom compressor, not DEFLATE. Both the encoder (`common/io/PackedEncoder.cpp`) and the decoder (`common/io/PackedDecoder.cpp`) are rebuilt and checked byte for byte against the original on 177 and 292 cases. Details, addresses and the test switches: [docs/packed-format.md](docs/packed-format.md).
 
 ## Source files
 Each source file documents itself in a Doxygen block at its top: `@file` names the file, `@brief` lists its classes, and `@details` gives the functions with their original addresses, the checks made, and what is not rebuilt. Use `doxygen` or an editor's Doxygen support to browse them.

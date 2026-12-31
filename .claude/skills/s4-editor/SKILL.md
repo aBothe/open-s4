@@ -27,10 +27,11 @@ rebuilt function's entry to the replacement. So original and rebuilt code run si
    `build\editor\decompiled\<address>.c` (`editor\tools\DecompileAll.java`, Ghidra headless on its own project in
    `build\editor\ghidra`). The listing decides.
 2. A function with "same instructions in S4_Main.exe" is already ported: find the address in `main\src\GameStart.cpp`
-   (`kHooks`), reuse that source through `editor\shared.txt` instead of writing it again. Equal instructions do not mean
+   (`kHooks`), reuse that source instead of writing it again: from `common\` it is already in the editor's
+   library; a source still in `main\src` moves to `common\` first (rules in `common\README.md`). Equal instructions do not mean
    equal globals or callees: check both.
-3. Own code goes to `editor\src\<area>\<Type>.hpp/.cpp` (one type per header). Source file names must be unique across
-   `editor\src` and `shared.txt` (the objects lie in one folder).
+3. Own code goes to `editor\src\<area>\<Type>.hpp/.cpp` (one type per header). Source file names must be unique within
+   `editor\src` and within `common\` (the objects lie in one folder).
 4. Hooks go to `editor\hooks\<area>.txt`: `address | replacement | name`, after `!include "<header>"` lines for the
    declarations. The replacement is a free function with the original's convention. The expected bytes are read from the
    exe by `gen_hooks.py`; never type them.

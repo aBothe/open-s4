@@ -37,8 +37,9 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 endif()
 
-# Every .cpp under main/src is part of S4Rebuild.exe; build.cmd does the same (tools/compile.ps1).
-file(GLOB_RECURSE S4R_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/main/src/*.cpp)
+# Every .cpp under main/src and common is part of S4Rebuild.exe; build.cmd does the same (tools/compile.ps1).
+file(GLOB_RECURSE S4R_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/main/src/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/*.cpp)
 
 add_executable(S4Rebuild ${S4R_SOURCES})
 
@@ -67,7 +68,7 @@ add_library(S4RMixer OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/main/src/engine/audio/Mi
 target_include_directories(S4RMixer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/miniaudio)
 target_compile_options(S4RMixer PRIVATE -target x86-windows.win7-gnu -w -O2)
 target_link_libraries(S4Rebuild PRIVATE S4RMixer ole32)
-target_include_directories(S4Rebuild PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
+target_include_directories(S4Rebuild PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/common ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
 target_compile_options(S4Rebuild PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})
 # Built for i686 (the game is 32-bit); the link goes through zig's gnu target, with the base of build.cmd.
 target_link_options(S4Rebuild PRIVATE -target x86-windows.win7-gnu -Wl,--subsystem,windows -Wl,--image-base=0x10000000)
@@ -109,6 +110,7 @@ set_property(TARGET S4Rebuild APPEND PROPERTY LINK_DEPENDS ${S4R_RESOURCE})
 # CLion's project tree and IntelliSense see them. Not built; the sources above are still compiled as before.
 file(GLOB_RECURSE S4R_IDE_FILES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/main/src/*
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/*
     ${CMAKE_CURRENT_SOURCE_DIR}/main/test/*)
 add_custom_target(S4RebuildIde SOURCES ${S4R_IDE_FILES})
 set_target_properties(S4RebuildIde PROPERTIES EXCLUDE_FROM_ALL TRUE)

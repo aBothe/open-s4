@@ -5,8 +5,8 @@
 #ifndef S4R_STARTUP_STATICINITIALISERS_HPP
 #define S4R_STARTUP_STATICINITIALISERS_HPP
 
-#include "../msvc6.h"
-#include "../msvc6_runtime.hpp"
+#include "msvc6.h"
+#include "msvc6_runtime.hpp"
 
 namespace startup {
 

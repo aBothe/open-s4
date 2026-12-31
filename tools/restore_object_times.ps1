@@ -20,7 +20,7 @@ $changed = @(git diff --name-only --no-renames $commit HEAD -- main dependencies
 if ($LASTEXITCODE -ne 0) { throw "git diff failed" }
 
 $old = [datetime]::new(2000, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)
-$folders = @("main", "dependencies")
+$folders = @("main", "common", "dependencies")
 if ($ZigLib) { $folders += $ZigLib }
 foreach ($folder in $folders) {
     foreach ($file in (Get-ChildItem -LiteralPath $folder -Recurse -File)) { [IO.File]::SetLastWriteTimeUtc($file.FullName, $old) }

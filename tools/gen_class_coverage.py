@@ -23,7 +23,7 @@ for line in out.splitlines():
 src = root / "main" / "src"
 decl = {}
 # headers first: a class defined in a header and again locally in a .cpp is listed with its header
-for p in sorted(src.rglob("*"), key=lambda p: (p.suffix not in (".hpp", ".h"), p)):
+for p in sorted([*src.rglob("*"), *(root / "common").rglob("*")], key=lambda p: (p.suffix not in (".hpp", ".h"), p)):
     if p.suffix not in (".hpp", ".h", ".cpp", ".inc"):
         continue
     text = p.read_text(encoding="utf-8", errors="replace")

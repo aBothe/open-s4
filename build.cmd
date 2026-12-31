@@ -61,7 +61,7 @@ rem -Wno-unnecessary-virtual-specifier: a final class that introduces the slots 
 rem -Wno-invalid-offsetof: the layout asserts use offsetof on classes with virtual functions (not standard-layout);
 rem the offsets are what the game uses, and the asserts still fail the build when they move.
 set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec -Wno-unnecessary-virtual-specifier ^
- -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
+ -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I common -I main\src ^
  %S4R_DEFINES% -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 rem The vendored Lua library (C): its own flags, warnings off (README.S4R.md)
 set LUADIR=dependencies\lua-3.2.1

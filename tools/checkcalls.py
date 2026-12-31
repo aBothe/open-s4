@@ -46,7 +46,7 @@ def callee(a):
             break
         p+=i.size
     return (rets, uses)
-files=[f for f in glob.glob(SRC+'/**/*',recursive=True) if f.endswith(('.cpp','.hpp','.h'))]
+files=[f for top in (SRC,'common') for f in glob.glob(top+'/**/*',recursive=True) if f.endswith(('.cpp','.hpp','.h'))]
 texts={f:open(f,errors='ignore').read() for f in files}
 consts={}
 for t in texts.values():

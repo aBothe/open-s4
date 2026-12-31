@@ -11,8 +11,8 @@ Read `DEVELOPMENT.md` first. The state of the independence work is in `docs\inde
 `docs\open-points.md`, bugs of the original in `BUGS.md`. Before writing or changing C++ in `main\src`, load the
 `s4-coding` skill.
 
-The map editor (`Editor\S4Editor.exe`, rebuilt under `editor\`) has its own skill, `s4-editor`; it compiles some sources of
-`main\src` in (`editor\shared.txt`), so check `editor\build.cmd` after changing one of those.
+The map editor (`Editor\S4Editor.exe`, rebuilt under `editor\`) has its own skill, `s4-editor`; it shares the code in
+`common\`, so run `editor\build.cmd` after changing something there.
 
 ## The goal
 The game's binaries become data files only: none of the code of `S4_Main.exe` or of the game's own DLLs runs, the

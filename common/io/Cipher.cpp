@@ -8,7 +8,6 @@
 /*
  * Cipher.cpp - the keystream cipher of the game's map and script files (BaseLib), and the decryptions that use it
  */
-#include "s4.h"
 #include "io/Cipher.hpp"
 #include "msvc6/LengthError.hpp"
 

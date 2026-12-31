@@ -8,7 +8,7 @@ including its bugs.
 - read anything; write only your own new files under `editor\src\<your area>\` and your own `editor\hooks\<your area>.txt`.
 
 ## You may not
-- change `main\src`, `editor\build.cmd`, `editor\shared.txt`, other areas, or any other shared file (say what you need
+- change `main\src`, `editor\build.cmd`, `common\`, other areas, or any other shared file (say what you need
   changed instead); build, start the editor, run git, or start agents.
 
 ## Per function
@@ -26,4 +26,4 @@ including its bugs.
 
 ## Report
 Functions ported and hooked (count and addresses), skipped with reason, what you guessed, what the build needs (new
-`shared.txt` entries, include paths). Do not claim it compiles: you have not built it.
+sources to move to `common\`, include paths). Do not claim it compiles: you have not built it.

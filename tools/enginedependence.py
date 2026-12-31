@@ -36,6 +36,7 @@ ENGINE = ["VideoEngine", "EventEngine", "SoundEngine", "BB_Support", "MapAccess"
 OTHER = ["SaveGameAccess"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES = os.path.join(HERE, "..", "main")
+COMMON = os.path.join(HERE, "..", "common")
 BASELINE = os.path.join(HERE, "enginedependence_baseline.json")
 # replaced by the rebuild and no longer loaded (launcher/launcher.cpp): no function of theirs is left to port
 # GfxEngine.dll is still needed as a file: its cursors and bitmaps are read from it
@@ -45,7 +46,7 @@ FALLING = ["imports", "open", "addresses", "slots", "names", "program", "loads",
 
 
 def source_files():
-    for folder, _, files in os.walk(SOURCES):
+    for folder, _, files in (entry for top in (SOURCES, COMMON) for entry in os.walk(top)):
         for name in files:
             if name.endswith((".cpp", ".hpp", ".h", ".inc", ".def")):
                 with open(os.path.join(folder, name), encoding="latin-1") as source:

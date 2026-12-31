@@ -3,7 +3,7 @@
 usage: python -I editor\\tools\\compare_maps.py <first> <second>
 
 Saved files cannot be compared byte by byte (two saves of one map by the original editor differ), so this unpacks
-every chunk and leaves out the ones that vary between such saves. The format is that of main\\src: the headers are encrypted with the archive key
+every chunk and leaves out the ones that vary between such saves. The format is that of the game (common\\io): the headers are encrypted with the archive key
 (io/Cipher.cpp), the data is in the packed format (io/PackedDecoder.cpp). Exit code 1 when the files differ.
 """
 import pathlib
@@ -11,7 +11,7 @@ import re
 import struct
 import sys
 
-SOURCES = pathlib.Path(__file__).resolve().parents[2] / "main" / "src" / "io"
+SOURCES = pathlib.Path(__file__).resolve().parents[2] / "common" / "io"
 
 
 def first_tables():

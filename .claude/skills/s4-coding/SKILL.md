@@ -17,7 +17,8 @@ Apply the rules to new code and to the functions you touch. Do not sweep other f
 - One class per `.cpp`, named after the class (`CEcoSector.cpp` next to `CEcoSector.hpp`). A large class may be split as
   `<Class>_<Part>.cpp` (`CStateGame_Input.cpp`). Free functions that belong to no class go into a descriptively named
   file; helper classes without a game counterpart (`SUShortVector`, `CTraceRing`) into `util\`, the network session into
-  `game\net\`. `build.cmd` compiles every `.cpp` below `main\src`, so a new file needs no entry anywhere.
+  `game\net\`. `build.cmd` compiles every `.cpp` below `main\src`, so a new file needs no entry anywhere. Code the map editor uses too lies in
+`common\` (rules in `common\README.md`: no `s4.h`, no game state, no include of `main\src`).
 - Do not abbreviate where a full word is possible (`CellRectangle`). Names from the game (RTTI), a library or an API, and
   `i`, `x`, `y`, stay.
 - Original class names come from RTTI (`tools\rtti.py`).
@@ -229,7 +230,7 @@ for byte-offset helpers (`VtableSlot<...>(part, 0x0C)`, offset / 4 = slot); a gr
 shifts every other slot. Declare the virtuals in the original's slot order (a destructor in slot 2 is declared third),
 then compare the built vtable with the original's, slot by slot.
 
-## MSVC6 ABI (`main\src\msvc6.h`, `s4.h`)
+## MSVC6 ABI (`common\msvc6.h`, `main\src\s4.h`)
 - Compiled with `zig clang --target=i686-pc-windows-msvc -fexceptions -fcxx-exceptions -fno-rtti`, linked with zig's
   MinGW tools; `runtime.cpp` supplies `new`/`delete` (the game's), `_purecall` and `__chkstk`. No standard headers
   (`<cstring>` is not found): use `__builtin_memset` / `__builtin_memcpy`.

@@ -18,7 +18,6 @@
  * stack context of Block is wrong in places (the context lives on Block's stack), so the field names come from the
  * register uses of the helpers.
  */
-#include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/PackedEncoder.hpp"
 #include <string.h>

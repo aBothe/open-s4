@@ -121,7 +121,7 @@ containers of the exe's STL instances are the `msvc6` templates (`msvc6::Vector<
 One C runtime and one heap: the Universal CRT, linked dynamically, for the program, Lua, the XML parser and the mixer
 (`mss32.dll` and `binkw32.dll` keep their own heaps). C++ exceptions use the UCRT's `__CxxFrameHandler3` and
 `_CxxThrowException`; `vcruntime140.dll` is not needed. `msvc6_crt.h` keeps the `crt_` names. Where MSVCRT.DLL behaved
-differently, `main/src/crt` has its behaviour, written from its listing:
+differently, `common/crt` has its behaviour, written from its listing:
 
 | What | msvcrt behaviour kept |
 |---|---|

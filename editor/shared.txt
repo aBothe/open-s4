@@ -1,6 +1,0 @@
-# sources of main\src that S4EditorRebuild.dll compiles in; object names (file names) must be unique
-main\src\io\PackedEncoder.cpp
-main\src\io\PackedSort.cpp
-main\src\io\PackedCodeTable_Destruct.cpp
-main\src\io\PackedDecoder.cpp
-main\src\crt\Heap.cpp
