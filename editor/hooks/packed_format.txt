@@ -11,3 +11,4 @@
 00430DA0 | io::S4R_PackedEncoder_Block      | io::PackedEncoder::Block (0x59F410)
 004300E0 | S4R_PackedDecoder_New            | packed decoder new (0x589230)
 00430100 | S4R_PackedDecoder_Core           | packed decode core (0x589250)
+0042F280 | S4R_PackedDecodeDriver              | decrypt and decode a packed record (0x59DD00)
