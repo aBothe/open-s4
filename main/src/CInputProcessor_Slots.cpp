@@ -5259,8 +5259,8 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
             b1 = cell[2];
             b2 = cell[4];
         }
-        entry.value1 = finishedCount;
-        entry.value2 = underConstructionCount;
+        entry.finishedCount = finishedCount;
+        entry.underConstructionCount = underConstructionCount;
         entry.bytesC[0] = b0;
         entry.bytesC[1] = b1;
         entry.bytesC[2] = b2;

@@ -16,10 +16,10 @@ const int32_t kSelectCtrl = 0x1CA;
 
 const uint32_t kRowRecordCount = 10;
 
-/* the record i of the row table (SBuildingMenu::rows, 0x793FB4): key, value1, value2 */
+/* the record i of the row table (SBuildingMenu::rows, 0x793FB4): key, finished count, under-construction count */
 int32_t RowKey(uint32_t index) { return static_cast<int32_t>(::game::info::SBuildingMenu::Instance().rows[index].key); }
-int32_t RowValue1(uint32_t index) { return static_cast<int32_t>(::game::info::SBuildingMenu::Instance().rows[index].value1); }
-int32_t RowValue2(uint32_t index) { return static_cast<int32_t>(::game::info::SBuildingMenu::Instance().rows[index].value2); }
+int32_t RowFinishedCount(uint32_t index) { return static_cast<int32_t>(::game::info::SBuildingMenu::Instance().rows[index].finishedCount); }
+int32_t RowUnderConstructionCount(uint32_t index) { return static_cast<int32_t>(::game::info::SBuildingMenu::Instance().rows[index].underConstructionCount); }
 
 } /* namespace */
 
@@ -48,7 +48,7 @@ void CC_CDECL S4R_RefreshDialog11Rows(void)
         const int32_t key = RowKey(i);
         for (size_t k = 0; k < sizeof(kDialog11Rows) / sizeof(kDialog11Rows[0]); ++k) {
             if (kDialog11Rows[k][0] == key) {
-                S4R_SetRowValueTextsDialog11(RowValue1(i), RowValue2(i), kDialog11Rows[k][1],
+                S4R_SetRowValueTextsDialog11(RowFinishedCount(i), RowUnderConstructionCount(i), kDialog11Rows[k][1],
                                              kDialog11Rows[k][2]);
                 break;
             }

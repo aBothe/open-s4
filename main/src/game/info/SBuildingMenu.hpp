@@ -39,11 +39,11 @@ public:
     /* +0x09: the flag byte that the dialog 0xB refresh reads (0x793FB1) */
     uint8_t flag09;
     uint8_t pad0A[2];
-    /* one row of the record: the key (the key of the row), then two values that the row refresh of dialog 0xB reads */
+    /* one row of the record: the key (the key of the row), then the two building counts that the row refreshes show ("%u" and "+%u") */
     struct Row {
         uint32_t key;
-        uint32_t value1;
-        uint32_t value2;
+        uint32_t finishedCount;
+        uint32_t underConstructionCount;
         uint8_t bytesC[3]; /* +0xC: three bytes of the building type's table entry (written by 0x426710) */
         uint8_t padF;
     };

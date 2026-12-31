@@ -328,11 +328,11 @@ void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32
 
 namespace {
 
-/* the ten records of 16 bytes at 0x793FB4 read by the row refreshes below: key, value1, value2 and one unused dword */
+/* the ten records of 16 bytes at 0x793FB4 read by the row refreshes below: key, finished count, under-construction count and one unused dword */
 constexpr uint32_t kRowRecordCount = 10;
 
 /* the row refresh of a dialog. Its select flag is the byte 0x793FB1 being 0. Each record whose key is in the table (key, control 1,
-   control 2) is shown by setRow with the record's value1 and value2; other keys are skipped. The busy flag is set
+   control 2) is shown by setRow with the record's two counts; other keys are skipped. The busy flag is set
    while the refresh runs and cleared after it. */
 template <size_t N>
 void RefreshRowRecords(int32_t dialog, int32_t selectCtrl, uint8_t &busyFlag, const int32_t (&table)[N][3],
@@ -348,7 +348,7 @@ void RefreshRowRecords(int32_t dialog, int32_t selectCtrl, uint8_t &busyFlag, co
         const int32_t key = static_cast<int32_t>(record.key);
         for (size_t k = 0; k < N; ++k) {
             if (table[k][0] == key) {
-                setRow(static_cast<int32_t>(record.value1), static_cast<int32_t>(record.value2), table[k][1], table[k][2]);
+                setRow(static_cast<int32_t>(record.finishedCount), static_cast<int32_t>(record.underConstructionCount), table[k][1], table[k][2]);
                 break;
             }
         }
