@@ -98,6 +98,11 @@ bool RunWithSixteenBitColor(DWORD *exitCode)
         return false;
     SetEnvironmentVariableA(kStartedVariable, "1");
     SetEnvironmentVariableA("__COMPAT_LAYER", "16BITCOLOR");
+    /* Windows shows the "starting" cursor until a started program reads a message. This one only waits for the second
+     * start, so it reads one message of its own; without it the cursor stays busy for some seconds over the second's window. */
+    PostMessageA(nullptr, WM_NULL, 0, 0);
+    MSG message;
+    GetMessageA(&message, nullptr, 0, 0);
     STARTUPINFOA startup;
     GetStartupInfoA(&startup);
     PROCESS_INFORMATION process = {};
