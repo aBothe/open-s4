@@ -1,6 +1,7 @@
 /* ToolEntryList6_Removal.cpp - the removal members of ToolEntryList6: 0x412850 (RemoveEntriesWithValue) and 0x4128D0
  * (RemoveEntry). Both thiscall. The kind and mode names are guesses from the tests the original makes. */
 #include "tools/ToolEntryList6.hpp"
+#include "tools/VehicleKinds.hpp"
 
 #include "tools/ToolGlobals.hpp"
 
@@ -9,11 +10,8 @@ namespace tools {
 
 namespace {
 
-constexpr int32_t kFlaggedKindLow = 0xC9;  /* kinds 0xC9 to 0xCB form one range in the tests */
-constexpr int32_t kFlaggedKindHigh = 0xCB;
-constexpr int32_t kMarkedKind = 0xCC;
-constexpr int32_t kModeFlaggedKinds = 1;   /* removes only the kinds 0xC9 to 0xCB */
-constexpr int32_t kModeMarkedKind = 2;     /* removes only kind 0xCC */
+constexpr int32_t kModeShips = 1;          /* removes only ships */
+constexpr int32_t kModeLandVehicles = 2;   /* removes only war machines and carts */
 constexpr int32_t kModeAllKinds = 0xFF;    /* removes any kind */
 constexpr uint8_t kClearedCellFlagsMask = 0xFB; /* clears the cell flag 0x04 */
 constexpr int32_t kUndoTagCellFlags = 8;   /* undo tag of the cell flags of the removed cell */
@@ -21,17 +19,17 @@ constexpr int32_t kUndoTagEntryKindValue = 9; /* undo tag of the kind and value 
 
 /* the removal decision of RemoveEntry for the record's kind; mode 0 is the default branch */
 bool ShouldRemoveForMode(uint8_t kind, int32_t mode) {
-    bool isFlaggedKind = kind >= kFlaggedKindLow && kind <= kFlaggedKindHigh;
-    bool isMarkedKind = kind == kMarkedKind;
+    bool isShip = IsShipKind(kind);
+    bool isLandVehicle = IsLandVehicleKind(kind);
     switch (mode) {
-    case kModeFlaggedKinds:
-        return isFlaggedKind;
-    case kModeMarkedKind:
-        return isMarkedKind;
+    case kModeShips:
+        return isShip;
+    case kModeLandVehicles:
+        return isLandVehicle;
     case kModeAllKinds:
         return true;
     default:
-        return !isMarkedKind && !isFlaggedKind;
+        return !isLandVehicle && !isShip;
     }
 }
 

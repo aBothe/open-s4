@@ -153,7 +153,8 @@ int32_t PathToolEntries(int32_t mapX, int32_t mapY, int32_t toolKey, uint8_t *pa
     return -1;
 }
 
-/* 0x41ACE4 (keys 0x3E9 and 0x3EF; returns -1). Without control, and not for key 0x3EF, a tool entry of kind 0xCC is added at
+/* 0x41ACE4 (keys 0x3E9 and 0x3EF; returns -1). Without control, and not for key 0x3EF, a tool entry of the selected tool's
+ * kind (the original always adds 0xCC, the war machine; the added cart tool shares the key) is added at
  * the point (the slot value is read first and not used). Otherwise the entries of the pairs are removed (mode 2) with the loop
  * of 0x41AD3D. */
 int32_t PathWalkEntries(int32_t mapX, int32_t mapY, int32_t toolKey, uint8_t *pairs, int32_t stateDword, int32_t controlFlag) {
@@ -161,7 +162,7 @@ int32_t PathWalkEntries(int32_t mapX, int32_t mapY, int32_t toolKey, uint8_t *pa
     if (toolKey != 0x3EF && controlFlag == 0) {
         const int32_t party = world::SelectedParty();
         (void)mapsupport::RandomMapSetup::Instance().SlotFirstValue(party);
-        world::SettlerList()->Add(mapX, mapY, 0xCC, party, 0);
+        world::SettlerList()->Add(mapX, mapY, world::S4R_RecordValueOfKind(toolKey, -1), party, 0);
         return -1;
     }
 

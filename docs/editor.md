@@ -23,6 +23,10 @@ It is placed empty: you cannot put goods into it in the editor. The game sets up
 The original puts eight piles of boards onto a Storage Area in its placement code. S4EditorStandalone does not, because
 the game does not count such piles as part of the storage.
 
+### New: the Cart
+Under **Place Ships,Carts,Catapults > Place Cart** you can place a **Cart**, which the original editor cannot. It is deleted
+like a war machine: with Ctrl, or with **Delete War Machines and Carts**.
+
 ### View and controls
 - The mouse wheel zooms, one level per notch. Forward zooms in.
 - The editor always starts at zoom level 4, not at the level used last.

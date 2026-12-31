@@ -1256,11 +1256,11 @@ BEGIN
     407, "The Settlers IV installation has been changed. To be able to use all the functions in the editor, you will have to re-install it. If you do not, you will be able to open, edit, and close *.edm maps but you will not be able to view any maps in the game or export them to the game."
     408, "The information in your registration databank is incorrect or corrupt.\n\rPlease re-install Settlers IV and the level editor."
     409, "Your Windows version does not support some elements of the Settlers IV Level Editor user interface.\n\rPlease install the latest version of Internet Explorer 4, or Version 04.72 or higher of commctrl32.dll."
-    410, "Place Ships and Catapults"
+    410, "Place Ships,Carts,Catapults"
     411, "War Machines"
     412, "Balista (E)"
     413, "Cannon (A)"
-    414, "Delete War Machines (Ctrl)"
+    414, "Delete War Machines and Carts (Ctrl)"
     415, "Place Ship"
 END
 STRINGTABLE
@@ -1813,4 +1813,9 @@ BEGIN
     877, ""
     878, ""
     879, ""
+END
+STRINGTABLE
+BEGIN
+    880, "Place Cart"
+    881, "Cart"
 END

@@ -9,6 +9,7 @@
 #include "mapsupport/RandomMapSetup.hpp"
 #include "objects/ObjectGlobals.hpp"
 #include "tools/NeighbourCells.hpp"
+#include "tools/VehicleKinds.hpp"
 #include "tools/ToolGlobals.hpp"
 #include "tools/ToolKindTables.hpp"
 
@@ -158,7 +159,7 @@ int32_t ToolEntryList8::Remove(int32_t x, int32_t y, int32_t force) {
     return 1;
 }
 
-/* 0x412A50. The kinds 0xC9 to 0xCB and 0xCC have their own cell tests (guess: special map markers). */
+/* 0x412A50. The ship kinds and the land vehicle kinds have their own cell tests. */
 int32_t ToolEntryList6::Add(int32_t x, int32_t y, int32_t kind, int32_t value, int32_t testOnly) {
     if (!IsOnMap(x, y)) {
         return 0;
@@ -169,14 +170,14 @@ int32_t ToolEntryList6::Add(int32_t x, int32_t y, int32_t kind, int32_t value, i
     if ((allowed & static_cast<uint8_t>(1u << (slotType & 0x1F))) == 0) {
         return 0;
     }
-    bool isRangeMarker = kind == 0xC9 || kind == 0xCA || kind == 0xCB;
-    bool isSingleMarker = kind == 0xCC;
+    bool isShip = IsShipKind(kind);
+    bool isLandVehicle = IsLandVehicleKind(kind);
     if (count >= capacity) {
         return 0;
     }
 
     int32_t cell = MapWidthGlobal() * y + x;
-    if (isRangeMarker) {
+    if (isShip) {
         uint8_t ground = objects::GroundGrid()[cell * 4 + 1];
         if (ground < 5 || ground > 7) {
             return 0;
@@ -191,7 +192,7 @@ int32_t ToolEntryList6::Add(int32_t x, int32_t y, int32_t kind, int32_t value, i
             return 0;
         }
         /* 19 cells (0x448278) */
-        if (isSingleMarker && HasFlaggedCell(x, y, 3)) {
+        if (isLandVehicle && HasFlaggedCell(x, y, 3)) {
             return 0;
         }
     }
@@ -205,9 +206,9 @@ int32_t ToolEntryList6::Add(int32_t x, int32_t y, int32_t kind, int32_t value, i
         return 0;
     }
     if (CellInfoGlobal()[cell * 4 + 1] != value) {
-        /* on another owner's ground: only the kinds 0x1D to 0x3F except 0x38 to 0x3B, and the markers */
+        /* on another owner's ground: only the kinds 0x1D to 0x3F except 0x38 to 0x3B, and the vehicles */
         bool anyOwner = static_cast<uint32_t>(kind - 0x1D) <= 0x22 && !(kind >= 0x38 && kind <= 0x3B);
-        if (!anyOwner && !isRangeMarker && !isSingleMarker) {
+        if (!anyOwner && !isShip && !isLandVehicle) {
             return 0;
         }
     }

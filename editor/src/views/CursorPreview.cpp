@@ -1,5 +1,6 @@
 /* CursorPreview.cpp - 0x428D10, 0x428EC0 and 0x429B90; see CursorPreview.hpp. Display only: the floating point scaling is
  * plain C++ (the original multiplies on the x87 stack, the same result at double precision). */
+#include "game/MapVehicleKind.hpp"
 #include "views/CursorPreview.hpp"
 
 #include <windows.h>
@@ -44,6 +45,9 @@ enum PreviewCategory : int32_t {
 /* 0x2D0 bytes on the original's stack, filled by the gfx manager: the first dwords are the picture and its palette, the
  * byte at 0x2C8 is set before the call (guess: flags for the fill) */
 constexpr int32_t kJobBytes = 0x2D0;
+/* jobs of the race's vehicle file: 9 per vehicle kind, from the warship's 1 on */
+constexpr int32_t kWarMachineJob = 28;
+constexpr int32_t kCartJob = 37;
 constexpr int32_t kJobFlagOffset = 0x2C8;
 
 using GetGfxModeFunction = int32_t(CC_STDCALL *)(void *engine);
@@ -234,7 +238,8 @@ void CursorPreview::Draw(void *window, int32_t size, int32_t graphic, uint32_t a
             }
             switch (category) {
             case kFirstFrameCategory:
-                graphic = 0x1C;
+                /* the war machine; the added cart tool has the same category */
+                graphic = graphic == static_cast<int32_t>(game::MapVehicleKind::Cart) ? kCartJob : kWarMachineJob;
                 job[kJobFlagOffset] = 4;
                 break;
             case kSecondFrameCategory: graphic = 1; break;

@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "Original.hpp"
+#include "game/MapVehicleKind.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "startup/StartupGfxFileTables.hpp"
 #include "startup/StartupGfxJobFrames.hpp"
@@ -87,8 +88,8 @@ GfxObjectInfo *CC_FASTCALL S4R_ObjectInfoOfId(uint32_t id, int32_t) {
         Player player = PlayerOfId(id);
         int32_t kind = static_cast<int32_t>(id & 0xFF);
         info.player = player.number;
-        if (kind >= 0xC8) {
-            int32_t number = kind - 0xC8;
+        if (kind >= static_cast<int32_t>(game::kMapVehicleKindBase)) {
+            int32_t number = kind - static_cast<int32_t>(game::kMapVehicleKindBase);
             info.layerFlags = 4;
             if (number > 0 && number <= 3)
                 info.layerFlags = 2;

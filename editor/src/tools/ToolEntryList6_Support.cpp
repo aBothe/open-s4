@@ -4,6 +4,7 @@
 #include "mapsupport/RandomMapSetup.hpp"
 #include "tools/ToolGlobals.hpp"
 #include "tools/ToolKindTables.hpp"
+#include "tools/VehicleKinds.hpp"
 
 namespace editor {
 namespace tools {
@@ -24,7 +25,7 @@ int32_t ToolEntryList6::RemoveUnsupportedEntries() {
         /* read again: the removal may have moved another entry here */
         const ToolEntry6 &entry = entries[index];
         int32_t cell = entry.y * MapWidthGlobal() + entry.x;
-        if (CellInfoGlobal()[cell * 4 + 2] != 0 && entry.kind != 0xC9 && entry.kind != 0xCA && entry.kind != 0xCB) {
+        if (CellInfoGlobal()[cell * 4 + 2] != 0 && !IsShipKind(entry.kind)) {
             RemoveEntry(entry.x, entry.y, 0);
         }
     }

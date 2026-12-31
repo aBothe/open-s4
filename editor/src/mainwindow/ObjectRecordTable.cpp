@@ -3,6 +3,7 @@
 #include "mainwindow/ObjectRecordTable.hpp"
 
 #include "game/BuildingKind.hpp"
+#include "game/MapVehicleKind.hpp"
 
 namespace editor::mainwindow {
 
@@ -11,6 +12,10 @@ ObjectRecordTableEntry ObjectRecordTable::s_entries[ObjectRecordTable::kEntryCou
     /* kStorageAreaIndex: a building tool (category 1) of the Special Buildings group for BUILDING_STORAGEAREA, with string
      * 276 "Storage Area" and the four races that have one, like its neighbours */
     {2, 276, 0, 0x17, 1, static_cast<uint16_t>(game::BuildingKind::Storagearea), 0, {}},
+    /* kCartFolderIndex and the tool after it: a folder like "Place Catapult" and, like the war machines, a tool of the
+     * category 1001 whose variant is the kind of the map record */
+    {1, 880, 1, 0xFF, 0, 0xFFFF, 0, {}},
+    {2, 881, 0, 0xFF, 1001, static_cast<uint16_t>(game::MapVehicleKind::Cart), 0, {}},
 };
 
 ObjectRecordTableEntry *ObjectRecordTable::Entries() { return s_entries; }

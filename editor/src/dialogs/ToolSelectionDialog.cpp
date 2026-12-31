@@ -19,6 +19,8 @@ namespace {
 constexpr int kToolCount = mainwindow::ObjectRecordTable::kEntryCount;
 /* the added storage area record is shown after the marketplace, not at the end of the table */
 constexpr int kMarketplaceTool = 100;
+/* the added cart folder and its tool are shown after the war machines, the last tool of "Place Ships,Carts,Catapults" */
+constexpr int kWarMachinesTool = 539;
 
 /* menu commands sent to the parent window */
 constexpr WPARAM kCloseToolWindowCommand = 0x9C53;
@@ -65,6 +67,14 @@ HTREEITEM InsertTool(int index)
     return item;
 }
 
+void InsertCartTool()
+{
+    using mainwindow::ObjectRecordTable;
+    HTREEITEM *groups = mainwindow::ToolTreeGroups();
+    groups[ToolRecords()[ObjectRecordTable::kCartIndex].group] = InsertTool(ObjectRecordTable::kCartFolderIndex);
+    InsertTool(ObjectRecordTable::kCartIndex);
+}
+
 void FillTree()
 {
     const mainwindow::ObjectRecordTableEntry *records = ToolRecords();
@@ -76,6 +86,8 @@ void FillTree()
             groups[records[index + 1].group] = item;
         if (index == kMarketplaceTool)
             InsertTool(mainwindow::ObjectRecordTable::kStorageAreaIndex);
+        if (index == kWarMachinesTool)
+            InsertCartTool();
     }
 }
 

@@ -12,6 +12,7 @@
 #include "game/simulation/AddToOwnerBucket.hpp"
 #include "game/simulation/CSettlers_LoadRecords.hpp"
 #include "io/CMapFile.hpp"
+#include "game/MapVehicleKind.hpp"
 
 namespace game::simulation {
 
@@ -22,7 +23,6 @@ constexpr uint32_t RECORD_OFFSET_X = 0;
 constexpr uint32_t RECORD_OFFSET_Y = 2;
 constexpr uint32_t RECORD_OFFSET_KIND = 4;
 constexpr uint32_t RECORD_OFFSET_PLAYER = 5;
-constexpr uint32_t KIND_BUCKET_BASE = 200; /* kinds from 200 on are owner bucket entries of kind - 200 */
 constexpr uint32_t SETTLER_KIND_COUNT = 67; /* kinds below 67 are settlers (the grids have 67 columns) */
 constexpr uint32_t PRODUCT_KIND_NONE = 0xFFFFFFFFu;
 
@@ -56,8 +56,9 @@ uint32_t LoadRecords(CSettlers &self, io::CMapFile &file, uint32_t id)
         const uint32_t y = ReadWord(rec + RECORD_OFFSET_Y);
         const uint32_t kind = ReadByte(rec + RECORD_OFFSET_KIND);
         const uint32_t player = ReadByte(rec + RECORD_OFFSET_PLAYER);
-        if (kind >= KIND_BUCKET_BASE) {
-            AddToOwnerBucket(VehicleTables(), x, y, player, kind - KIND_BUCKET_BASE, PRODUCT_KIND_NONE, 0);
+        if (kind >= game::kMapVehicleKindBase) {
+            /* kinds from the base on are owner bucket entries of the vehicle kind */
+            AddToOwnerBucket(VehicleTables(), x, y, player, kind - game::kMapVehicleKindBase, PRODUCT_KIND_NONE, 0);
         } else if (kind < SETTLER_KIND_COUNT) {
             self.AddSettler(x, y, player, kind, 0);
         }
