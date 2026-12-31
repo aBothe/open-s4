@@ -1,4 +1,0 @@
-# address in S4Editor.exe | replacement | name. A file may start with '!include <header>' lines.
-# gfx options area (0x404730): the landscape object step of the editor's GfxManager, rebuilt in editor\src\startup
-!include "startup/StartupGfxLandscapeObjects.hpp"
-00404730 | editor::startup::S4R_GfxManager_PutLandscapeObjects | GfxManager::PutLandscapeObjects (0x404730)

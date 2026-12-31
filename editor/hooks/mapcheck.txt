@@ -1,3 +1,0 @@
-# address in S4Editor.exe | replacement | name. The map check (0x420480): the report of the problems of the map, from the save and the check command.
-!include "mapcheck/MapCheck.hpp"
-00420480 | editor::mapcheck::S4R_CheckMap | mapcheck::S4R_CheckMap (cdecl, two arguments: the report and the mode; ret; returns eax: the problem count, -1 on an error)

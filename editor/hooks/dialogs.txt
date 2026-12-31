@@ -1,9 +1,0 @@
-# address in S4Editor.exe | replacement | name. Dialog procedures, status bar texts and message boxes of 0x40F000 - 0x410FFF.
-!include "dialogs/EditorDialogProcs.hpp"
-!include "dialogs/EditorDialogMessages.hpp"
-00410080 | editor::dialogs::SettingsDialogProc | dialogs::SettingsDialogProc (guess: option dialog)
-00410430 | editor::dialogs::ListChoiceDialogProc | dialogs::ListChoiceDialogProc (guess: size list)
-00410BA0 | editor::dialogs::CheckBoxDialogProc | dialogs::CheckBoxDialogProc (guess: one check box)
-00410560 | editor::dialogs::UpdateStatusBarParts | dialogs::UpdateStatusBarParts (status bar parts)
-00410640 | editor::dialogs::ConfirmWithYesNoCancel | dialogs::ConfirmWithYesNoCancel (guess: Yes/No/Cancel)
-00410C30 | editor::dialogs::ShowMessageForCode | dialogs::ShowMessageForCode (guess: error message)

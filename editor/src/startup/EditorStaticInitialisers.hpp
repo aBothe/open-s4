@@ -1,7 +1,7 @@
 /* EditorStaticInitialisers.hpp - the static initialisers of S4Editor.exe (its init table 0x44F004 to 0x44F0A8, 42 entries) and
  * its atexit destructors, rebuilt in EditorStaticInitialisers.cpp. RunStaticInitialisers runs the table's bodies in the table's
  * order; RunAtexitDestructors runs the destructors the table registers. In the hybrid the exe's C runtime still runs the
- * table, and the bodies below are hooked (editor\hooks\static_initialisers.txt), so neither function is called there.
+ * table, so neither function is called there.
  *
  * The replacement entry points of the hooked bodies are declared here. Each has the convention of the body it replaces:
  * cdecl, no arguments, returns nothing. */

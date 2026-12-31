@@ -24,7 +24,7 @@
 
 #include "data/MovedGlobalsLog.hpp"
 
-/* the logger of EditorDllMain.cpp (writes to S4EditorRebuild.log next to the DLL) */
+/* the logger of the program (editor\standalone: S4EditorStandalone.log) */
 void S4R_Log(const char *format, ...);
 
 namespace editor::data {

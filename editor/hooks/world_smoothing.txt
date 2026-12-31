@@ -1,9 +1,0 @@
-# address in S4Editor.exe | replacement | name. Only complete functions (checked against build\editor\listing to the last ret).
-!include "world/LandscapeSmoothing.hpp"
-!include "world/HeightSmoothing.hpp"
-!include "world/CellVariants.hpp"
-0041E2E0 | editor::world::LandscapeSmoothing::Spread | LandscapeSmoothing::Spread (0x41E2E0)
-0041E840 | editor::world::LandscapeSmoothing::ChooseType | LandscapeSmoothing::ChooseType (0x41E840)
-0041EEA0 | editor::world::LandscapeSmoothing::NeighboursFit | LandscapeSmoothing::NeighboursFit (0x41EEA0)
-0041F9A0 | editor::world::HeightSmoothing::NeighbourRangesOfMarked | HeightSmoothing::NeighbourRangesOfMarked (0x41F9A0)
-0041FB50 | editor::world::CellVariants::Assign | CellVariants::Assign (0x41FB50)

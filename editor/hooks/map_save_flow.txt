@@ -1,3 +1,0 @@
-# address in S4Editor.exe | replacement | name. The map save of the save and save-as commands (editor\src\world\MapSaveFlow).
-!include "world/MapSaveFlow.hpp"
-004107E0 | editor::world::MapSaveFlow::Save | MapSaveFlow::Save (0x4107E0)

@@ -13,7 +13,7 @@
  *
  * The exit code is the result of WinMain; the C runtime (UCRT) runs its own exit handlers after it.
  *
- * The log is S4EditorStandalone.log next to this exe (as S4EditorRebuild.log next to the DLL). */
+ * The log is S4EditorStandalone.log next to this exe. */
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>

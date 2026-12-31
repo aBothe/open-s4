@@ -1,3 +1,0 @@
-# address in S4Editor.exe | replacement | name. The window procedure of the main window (editor\src\mainwindow\WindowProcedure.cpp).
-!include "mainwindow/WindowProcedure.hpp"
-004086C0 | editor::mainwindow::WindowProcedure | WindowProcedure (0x4086C0)

@@ -1,7 +1,0 @@
-!include "io/Cipher.hpp"
-# BaseLib's keystream cipher (the headers of map chunks, packed library files), code of common\
-00430140 | io::S4R_CBlockCipher_ctor        | CBlockCipher constructor (S4_Main.exe 0x589290)
-004301B0 | S4R_MsvcString_ReleaseShared     | std::string release, the cipher's destructor (0x589300)
-004301F0 | io::S4R_CBlockCipher_SetKey      | CBlockCipher::SetKey (0x589340)
-004304B0 | io::S4R_CBlockCipher_Byte        | CBlockCipher::Byte (0x589600, compiled differently there)
-0042FDA0 | S4R_ArchiveDecrypt               | decrypt with the archive's key (0x59E910)

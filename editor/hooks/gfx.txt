@@ -1,4 +1,0 @@
-# address in S4Editor.exe | replacement | name. A file may start with '!include <header>' lines.
-!include "gfx/GfxManager.hpp"
-004014E0 | editor::S4R_GfxManager_Init | editor::GfxManager::Init (0x4014E0)
-00401660 | editor::S4R_GfxManager_EnableGfxFile | editor::GfxManager::EnableGfxFile (0x401660)

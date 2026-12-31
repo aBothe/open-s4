@@ -1,5 +1,0 @@
-# address in S4Editor.exe | replacement | name. Only complete functions (checked against build\editor\listing to the last ret).
-!include "world/HillTool.hpp"
-!include "world/HeightRingSmoothing.hpp"
-0041FD30 | editor::world::HillTool::ApplyInRectangle | HillTool::ApplyInRectangle (0x41FD30)
-00420070 | editor::world::HeightRingSmoothing::Smooth | HeightRingSmoothing::Smooth (0x420070)

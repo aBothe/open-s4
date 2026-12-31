@@ -1,6 +1,0 @@
-# The loaders of GameData\objectInfo.xml and GameData\buildingInfo.xml, code of editor\src\xml\ over expat 2.11.0.
-# They are the only callers of the parser wrapper ParseXML.cpp and of the old expat (0x432D30 upward).
-!include "xml/ObjectInfoTable.hpp"
-!include "xml/BuildingInfoTable.hpp"
-004255D0 | editor::xml::S4R_ObjectInfoTable_Load   | ObjectInfoTable::Load (0x4255D0)
-00425890 | editor::xml::S4R_BuildingInfoTable_Load | BuildingInfoTable::Load (0x425890)

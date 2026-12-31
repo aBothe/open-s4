@@ -1,4 +1,4 @@
-/* MainWindowFunctions.hpp - the rebuilt functions of the mainwindow range of S4Editor.exe (see editor\hooks\mainwindow.txt).
+/* MainWindowFunctions.hpp - the rebuilt functions of the mainwindow range of S4Editor.exe.
  * Each one is a plain function of the original's convention: cdecl with the caller popping the arguments, or the window
  * procedure of a dialog (stdcall, four arguments, ret 0x10). */
 #pragma once

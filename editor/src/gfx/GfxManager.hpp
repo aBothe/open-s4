@@ -83,12 +83,12 @@ static_assert(offsetof(GfxManager, flagC0C) == 0xC0C, "editor::GfxManager::flagC
 
 } // namespace editor
 
-/* hook entry points (editor\hooks\gfx.txt) */
+/* entry points with the original's calling convention */
 namespace editor {
 bool CC_THISCALL S4R_GfxManager_Init(GfxManager *self);                                   /* 0x4014E0 */
 bool CC_THISCALL S4R_GfxManager_EnableGfxFile(GfxManager *self, int file, int type, int mapped, int version); /* 0x401660 */
 
-/* the load chain (editor\hooks\startup.txt) */
+/* the load chain */
 bool CC_THISCALL S4R_GfxManager_LoadGfx(GfxManager *self, int file, int mapped, int version);       /* 0x401810 */
 bool CC_THISCALL S4R_GfxManager_LoadGil(GfxManager *self, int file, int version);                   /* 0x401D60 */
 bool CC_THISCALL S4R_GfxManager_LoadDil(GfxManager *self, int file, int version);                   /* 0x402060 */

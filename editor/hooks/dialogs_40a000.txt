@@ -1,4 +1,0 @@
-# address in S4Editor.exe | replacement | name. Dialog procedures of 0x40A000 - 0x40EFFF (the range of dialogs.txt starts at 0x40F000).
-!include "dialogs/EditorTextDialogProcs.hpp"
-0040DA20 | editor::dialogs::CloseOnButtonDialogProc | dialogs::CloseOnButtonDialogProc (guess: small dialog closed by button 0x10; stdcall, ret 0x10)
-0040DA70 | editor::dialogs::EditTextDialogProc | dialogs::EditTextDialogProc (guess: text dialog of edit control 0x3F4; stdcall, ret 0x10)

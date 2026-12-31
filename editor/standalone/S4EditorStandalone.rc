@@ -1,7 +1,7 @@
 // Resources of S4EditorStandalone.exe. S4Editor.exe has the icon group 101 (LoadIconA(instance, 0x65)) and a version block, and
-// no manifest; the standalone exe carries the same icon and version numbers, and the manifest that the DLL carries for its
+// no manifest; the standalone exe carries the same icon and version numbers, and a manifest for its
 // common controls (VisualStyles.cpp activates resource 2 of the module that holds the code, here this exe).
-// Compiled with "zig rc" in ..\build.cmd. The version texts name the rebuild, as editor\resources\editor.rc does.
+// Compiled with "zig rc" in ..\build.cmd. The version texts name the rebuild.
 
 // The icon of the editor: group 101, the same id as in S4Editor.exe.
 101 ICON "../../art/editor.ico"

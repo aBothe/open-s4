@@ -1,7 +1,7 @@
-# Nightly build of the map editor rebuild (S4EditorRebuild), apart from the game's nightly (nightly.yml).
+# Nightly build of the map editor rebuild (S4EditorStandalone), apart from the game's nightly (nightly.yml).
 # Builds only when the editor's sources changed since the last editor nightly: editor\, common\ or expat.
 # Publishes a rolling pre-release named "editor-nightly".
-# It builds the standalone editor (editor\build.cmd standalone), which needs no file of the game.
+# It builds the standalone editor (editor\build.cmd), which needs no file of the game.
 # Tests are not run here: they need the game installed.
 
 name: Editor nightly build
@@ -87,7 +87,7 @@ jobs:
         env:
           PYTHON: python
         run: |
-          cmd /c editor\build.cmd standalone
+          cmd /c editor\build.cmd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Publish the editor nightly pre-release

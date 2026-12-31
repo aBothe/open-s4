@@ -5,7 +5,7 @@ and `.claude\skills\s4-coding\SKILL.md` before writing C++. Your C++ must do **e
 including its bugs.
 
 ## You may
-- read anything; write only your own new files under `editor\src\<your area>\` and your own `editor\hooks\<your area>.txt`.
+- read anything; write only your own files under `editor\src\<your area>\`.
 
 ## You may not
 - change `main\src`, `editor\build.cmd`, `common\`, other areas, or any other shared file (say what you need
@@ -43,7 +43,7 @@ Do not write a constant for a message or notification code: use `WindowMessage`,
 - Call something a bug of the original only after you have recounted the stack offsets of that place.
 
 ## Report
-Functions ported and hooked (count and addresses), skipped with reason, what you guessed, what the build needs (new
+Functions ported (count and addresses), skipped with reason, what you guessed, what the build needs (new
 sources to move to `common\`, include paths). Do not claim it compiles: you have not built it.
 
 ## Control ids

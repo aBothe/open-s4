@@ -1,4 +1,0 @@
-# address in S4Editor.exe | replacement | name. Small functions (under 200 bytes) of 0x401000 - 0x417FFF that no other hook file covers
-# and that are not already in S4_Main.exe. 0x417AE0 is gfx (GfxRenderEnvironment); 0x415BC0 is a switch table, not a function.
-!include "gfx/GfxRenderEnvironment.hpp"
-00417AE0 | editor::gfx::S4R_UpdateRenderEnvironment | UpdateRenderEnvironment (0x417AE0)

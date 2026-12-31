@@ -1,5 +1,5 @@
-/* VisualStyles.cpp - the editor runs inside the process of S4Editor.exe, which has no manifest, so the DLL activates its
- * own (resources\common_controls.manifest) as an activation context. It stays active: windows that are created later,
+/* VisualStyles.cpp - S4Editor.exe has no manifest; the rebuild activates its own
+ * (resources\common_controls.manifest) as an activation context. It stays active: windows that are created later,
  * dialogs included, take their control classes from it.
  *
  * Not with dxwrapper's DDrawCompat: it calls the old procedure of a window directly, but GetWindowLongA gives only a handle

@@ -1,3 +1,0 @@
-# address in S4Editor.exe | replacement | name. The height pass of the landscape smoothing (editor\src\world).
-!include "world/LandscapeHeightSmoothing.hpp"
-0041F200 | editor::world::LandscapeHeightSmoothing::Smooth | LandscapeHeightSmoothing::Smooth (0x41F200)
