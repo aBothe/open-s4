@@ -1,0 +1,16 @@
+# address in S4Editor.exe | replacement | name. The map functions of 0x418000-0x422FFF (editor\src\world).
+!include "world/MapFile.hpp"
+!include "world/MapGrids.hpp"
+!include "world/MapTerrain.hpp"
+!include "world/ObjectInfoCallback.hpp"
+0041B470 | editor::world::S4R_ObjectInfoOfId | ObjectInfoOfId (0x41B470)
+0041B790 | editor::world::MapGrids::Allocate | MapGrids::Allocate (0x41B790)
+0041BAA0 | editor::world::MapGrids::Release | MapGrids::Release (0x41BAA0)
+0041BC20 | editor::world::MapFile::Load | MapFile::Load (0x41BC20)
+0041C6B0 | editor::world::MapFile::Save | MapFile::Save (0x41C6B0)
+0041D1F0 | editor::world::MapGrids::Fixup | MapGrids::Fixup (0x41D1F0)
+0041DD00 | editor::world::MapTerrain::LowestNeighbourHeights | MapTerrain::LowestNeighbourHeights (0x41DD00)
+0041DE20 | editor::world::MapTerrain::HighestNeighbourHeights | MapTerrain::HighestNeighbourHeights (0x41DE20)
+0041DF50 | editor::world::MapTerrain::SettleHeights | MapTerrain::SettleHeights (0x41DF50)
+0041E140 | editor::world::MapTerrain::NeighbourHeightRanges | MapTerrain::NeighbourHeightRanges (0x41E140)
+0041F010 | editor::world::MapTerrain::CanExtendRiver | MapTerrain::CanExtendRiver (0x41F010)

@@ -69,8 +69,7 @@ int32_t ObjectRecordList::IsOnOwnGround(int32_t index) {
         return 0;
     }
     const ObjectRecord &record = records[index];
-    Original<void(__attribute__((thiscall)) *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t)>(0x414B00)(
-        this, record.x, record.y, record.variant, slot, record.kind);
+    SetPendingBuilding(record.x, record.y, record.variant, slot, record.kind);
 
     int32_t cellCount = static_cast<int32_t>(counter180C);
     if (cellCount > 0) {

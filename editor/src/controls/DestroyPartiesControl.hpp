@@ -4,7 +4,7 @@
 namespace editor {
 
 enum DestroyPartiesControl : int {
-    Enable = 0x515,
+    PartiesEnable = 0x515,
     Party1 = 0x516,
     Party2 = 0x517,
     Party3 = 0x518,

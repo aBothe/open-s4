@@ -44,7 +44,7 @@ public:
      * 0x4169E0 (x, y, 0) (not ported); a nonzero answer restarts the scan from the first record. */
     int32_t ApplyToRecordsOfKind(int32_t kind);
 
-    /* 0x416090 (thiscall, two arguments; ret 8; returns the eax of 0x4160B0). Calls the unported 0x4160B0 with the
+    /* 0x416090 (thiscall, two arguments; ret 8; returns the eax of 0x4160B0). Calls 0x4160B0 (FitGround) with the
      * arguments (first, second, 1). Guess: a rule for one kind and one value. */
     int32_t RunKindRule(int32_t kind, int32_t value);
 
@@ -99,7 +99,7 @@ public:
     void SpreadOwnerAndCheck();
 
     /* 0x416F90 (thiscall, one argument: the index; ret 4; returns 1 or 0): 1 when every pending cell of the record has
-     * the record's owner (its kind byte). Fills the pending cells through 0x414B00. */
+     * the record's owner (its kind byte). Fills the pending cells through SetPendingBuilding. */
     int32_t IsOnOwnGround(int32_t index);
 
     /* 0x415750 (thiscall, four arguments: the variant, the slot type, the owner, whether to skip the allowed test, read
@@ -110,6 +110,18 @@ public:
      * 0): frees its cells, keeps it as the staged record and, for variants 46 to 48 with keepOwner 0, takes the owner
      * off the cells around it. */
     int32_t RemoveRecordAt(int32_t x, int32_t y, int32_t keepOwner);
+
+    /* 0x414B00 (thiscall: x, y, variant, slot type, owner; ret 0x14; returns al): fills the pending cells from the
+     * building's shape around x, y and tells whether it may stand there */
+    bool SetPendingBuilding(int32_t x, int32_t y, int32_t variant, int32_t slotType, int32_t owner);
+
+    /* 0x4160B0 (thiscall: variant, margin, apply read as a byte; ret 0xC; returns al): flattens the ground around the
+     * pending cells; with apply 0 it only tells whether that would succeed */
+    bool FitGround(int32_t variant, int32_t margin, uint32_t apply);
+
+    /* 0x415C90 (thiscall: x, y, variant, slot type, owner, test only; ret 0x18; returns 1 or 0): adds a building record
+     * and writes its cells */
+    int32_t PlaceBuilding(int32_t x, int32_t y, int32_t variant, int32_t slotType, int32_t owner, int32_t testOnly);
 
     ObjectRecord *records;        /* +0 */
     int32_t count;                /* +4 */
@@ -164,6 +176,12 @@ int32_t CC_THISCALL S4R_ObjectRecordList_CheckPlacement(ObjectRecordList *self, 
                                                         int32_t owner, uint32_t ignoreAllowed); /* 0x415750 */
 int32_t CC_THISCALL S4R_ObjectRecordList_RemoveRecordAt(ObjectRecordList *self, int32_t x, int32_t y,
                                                         int32_t keepOwner); /* 0x4169E0 */
+bool CC_THISCALL S4R_ObjectRecordList_SetPendingBuilding(ObjectRecordList *self, int32_t x, int32_t y, int32_t variant,
+                                                         int32_t slotType, int32_t owner); /* 0x414B00 */
+bool CC_THISCALL S4R_ObjectRecordList_FitGround(ObjectRecordList *self, int32_t variant, int32_t margin,
+                                                uint32_t apply); /* 0x4160B0 */
+int32_t CC_THISCALL S4R_ObjectRecordList_PlaceBuilding(ObjectRecordList *self, int32_t x, int32_t y, int32_t variant,
+                                                       int32_t slotType, int32_t owner, int32_t testOnly); /* 0x415C90 */
 
 } // namespace objects
 } // namespace editor

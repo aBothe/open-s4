@@ -1,6 +1,6 @@
 /* ToolCellFunctions.hpp - the free functions of the tool layer that belong to no class: calls into the original's
  * helpers with the map width, a cell lookup and a scan of the cell info grid. Their names are guesses from the calls.
- * The calls into S4Editor.exe that are not ported (0x41D1F0, 0x413460, 0x417110 and the rest) go through Original.hpp. */
+ * The calls into S4Editor.exe that are not ported (0x41D1F0, 0x417110 and the rest) go through Original.hpp. */
 #ifndef EDITOR_TOOLS_TOOLCELLFUNCTIONS_HPP
 #define EDITOR_TOOLS_TOOLCELLFUNCTIONS_HPP
 

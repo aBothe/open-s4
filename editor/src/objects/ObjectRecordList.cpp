@@ -91,10 +91,8 @@ int32_t ObjectRecordList::ApplyToRecordsOfKind(int32_t kind) {
     return count;
 }
 
-/* 0x416090 (thiscall, two arguments; ret 8): forwards (first, second, 1) to 0x4160B0 (unported, ret 0xC). */
-int32_t ObjectRecordList::RunKindRule(int32_t kind, int32_t value) {
-    return Original<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t)>(0x4160B0)(this, kind, value, 1);
-}
+/* 0x416090 (thiscall, two arguments; ret 8): forwards (first, second, 1) to 0x4160B0. */
+int32_t ObjectRecordList::RunKindRule(int32_t kind, int32_t value) { return FitGround(kind, value, 1) ? 1 : 0; }
 
 /* 0x415580 (thiscall, two arguments; ret 8). The eax value is index * 20 in the original, and it is returned here. */
 uint32_t ObjectRecordList::ReadFootprint(ObjectFootprint *footprint, int32_t index) {

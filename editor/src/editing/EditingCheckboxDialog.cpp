@@ -27,7 +27,7 @@ struct CheckboxBinding {
 
 /* in the order of the original's WM_INITDIALOG calls */
 constexpr CheckboxBinding kCheckboxes[] = {
-    {DestroyPartiesControl::Enable, 0x4A4750}, {DestroyPartiesControl::Party1, 0x4A4751}, {DestroyPartiesControl::Party2, 0x4A4752}, {DestroyPartiesControl::Party3, 0x4A4753}, {DestroyPartiesControl::Party4, 0x4A4754},
+    {DestroyPartiesControl::PartiesEnable, 0x4A4750}, {DestroyPartiesControl::Party1, 0x4A4751}, {DestroyPartiesControl::Party2, 0x4A4752}, {DestroyPartiesControl::Party3, 0x4A4753}, {DestroyPartiesControl::Party4, 0x4A4754},
     {DestroyPartiesControl::Party5, 0x4A4755}, {DestroyPartiesControl::Party6, 0x4A4756}, {DestroyPartiesControl::Party7, 0x4A4757}, {DestroyPartiesControl::Party8, 0x4A4758},
 };
 

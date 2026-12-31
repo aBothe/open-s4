@@ -4,7 +4,7 @@
  *
  * Layout (from the listings): +0 active (1 after setup and reset), +4 and +8 zero, +0xC entries (allocated with 8 bytes
  * per entry), +0x10 capacity, +0x14 next index, +0x18 zero, +0x1C tag (the first argument of the setup), +0x20 zero,
- * +0x24 buffer (released by the unported 0x4171F0), +0x28 set to 1 by 0x4171F0. */
+ * +0x24 buffer (set means: undo to the mark), +0x28 set to 1 while Undo or Redo run. */
 #ifndef EDITOR_OBJECTS_OBJECTENTRYLOG_HPP
 #define EDITOR_OBJECTS_OBJECTENTRYLOG_HPP
 
@@ -25,7 +25,7 @@ public:
     /* 0x4170F0 (thiscall, no arguments; ret; returns 0 in eax): clears the log for a new run of entries. */
     uint32_t Reset();
 
-    /* 0x4171D0 (thiscall, no arguments; ret): releases the buffer through the unported 0x4171F0 when there is one, then
+    /* 0x4171D0 (thiscall, no arguments; ret): when the buffer field is set, undoes down to the mark (0x4171F0), then
      * clears the field at +0x20. The eax value is not set. */
     void ReleaseBuffer();
 
@@ -50,6 +50,13 @@ public:
      * +0x28 is zero, it appends an entry at nextIndex; a full log is reset (0x4170F0) and the active and unknown04
      * fields are set to 1. */
     uint32_t Append(uint32_t value, uint32_t kind, uint32_t secondary);
+
+    /* 0x4171F0 (thiscall, one argument; ret 4): applies the entries backwards, down to the mark at +0x20 when toMark is
+     * nonzero */
+    void Undo(uint32_t toMark);
+
+    /* 0x417690 (thiscall, no arguments; ret): applies the entries that Undo took back */
+    void Redo();
 
     uint32_t active;     /* +0 */
     uint32_t unknown04;  /* +4 */
@@ -81,6 +88,8 @@ void CC_THISCALL S4R_ObjectEntryLog_ReleaseBuffer(ObjectEntryLog *self);        
 void CC_THISCALL S4R_ObjectEntryLog_ReleaseEntries(ObjectEntryLog *self);                                       /* 0x4170B0 */
 uint32_t CC_THISCALL S4R_ObjectEntryLog_MarkBufferedAtNextIndex(ObjectEntryLog *self);                          /* 0x4171C0 */
 uint32_t CC_THISCALL S4R_ObjectEntryLog_Append(ObjectEntryLog *self, uint32_t value, uint32_t kind, uint32_t secondary); /* 0x417110 */
+void CC_THISCALL S4R_ObjectEntryLog_Undo(ObjectEntryLog *self, uint32_t toMark);                                /* 0x4171F0 */
+void CC_THISCALL S4R_ObjectEntryLog_Redo(ObjectEntryLog *self);                                                 /* 0x417690 */
 
 } // namespace objects
 } // namespace editor

@@ -63,8 +63,7 @@ void ObjectRecordList::PlaceAllRecords() {
             const ObjectRecord &record = records[index];
             uint8_t kind = record.kind;
             int32_t slot = SlotOfKind(kind);
-            Original<void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t)>(0x414B00)(
-                this, record.x, record.y, record.variant, slot, kind);
+            SetPendingBuilding(record.x, record.y, record.variant, slot, kind);
         }
         {
             uint8_t kind = records[index].kind;
@@ -74,8 +73,7 @@ void ObjectRecordList::PlaceAllRecords() {
         /* 0x4160B0 returns a bool in al; the first of the values 2, 4, 8, 12, 16 that passes the check is applied */
         static const int32_t kRuleValues[5] = {2, 4, 8, 0xC, 0x10};
         for (int32_t rule = 0; rule < 5; ++rule) {
-            if (Original<bool(CC_THISCALL *)(void *, int32_t, int32_t, int32_t)>(0x4160B0)(
-                    this, records[index].variant, kRuleValues[rule], 0)) {
+            if (FitGround(records[index].variant, kRuleValues[rule], 0)) {
                 RunKindRule(records[index].variant, kRuleValues[rule]);
                 break;
             }

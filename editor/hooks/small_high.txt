@@ -1,0 +1,12 @@
+# address in S4Editor.exe | replacement | name. Small functions of 0x423000 - 0x4326FF that are common's (io, util), and the
+# two members of io::PackedDecoder that have no address of their own (editor\src\files\PackedDecoderMembers.cpp).
+!include "io/RecordChecksum.hpp"
+!include "util/ZeroedDwordTable.hpp"
+!include "io/PackedEncoder.hpp"
+!include "files/PackedDecoderMembers.hpp"
+0042FEB0 | S4R_RecordChecksum | RecordChecksum (S4_Main.exe 0x59EA20; stdcall, ret 8)
+00430090 | S4R_PackedBound | PackedBound (S4_Main.exe 0x5891E0; cdecl, plain ret)
+00431960 | S4R_AllocZeroedDwordTable | AllocZeroedDwordTable (S4_Main.exe 0x59FFD0; thiscall, plain ret, eax = slot)
+00431B30 | io::S4R_PackedCodeTable_Destruct | PackedCodeTable::Destruct (S4_Main.exe 0x5A01A0; thiscall, ret 0)
+004325A0 | editor::PackedDecoderConstruct | PackedDecoder::Construct (S4_Main.exe 0x5A0C10; thiscall, eax = this)
+00432610 | editor::PackedDecoderDestruct | PackedDecoder::Destruct (S4_Main.exe 0x5A0C80; thiscall, ret)

@@ -3,6 +3,7 @@
 #include "tools/ToolCellFunctions.hpp"
 
 #include "Original.hpp"
+#include "tools/MapObjectCells.hpp"
 #include "tools/ToolGlobals.hpp"
 
 namespace editor {
@@ -12,9 +13,6 @@ namespace {
 
 /* 0x41D1F0 (cdecl, two arguments; the caller removes them). Its meaning is not known. */
 using TwoArgumentsFunction = int32_t(CC_CDECL *)(int32_t first, int32_t second);
-
-/* 0x413460 (thiscall on the list, four stack arguments; ret 0x10; returns a count-like value in eax). */
-using AddEntryFunction = int32_t(CC_THISCALL *)(void *list, int32_t first, int32_t second, int32_t third, int32_t fourth);
 
 /* 0x424C20 and 0x424C40 (thiscall on the random map setup object, two stack arguments; ret 8) */
 using SetupSlotFunction = void(CC_THISCALL *)(void *setup, int32_t slot, int32_t value);
@@ -44,7 +42,7 @@ bool CC_STDCALL S4R_ToolTryAddEntry(int32_t firstArgument, int32_t secondArgumen
     if (list == nullptr) {
         return false;
     }
-    int32_t result = Original<AddEntryFunction>(0x413460)(list, firstArgument, secondArgument, thirdArgument, 0);
+    int32_t result = static_cast<MapObjectCells *>(list)->AddObject(firstArgument, secondArgument, thirdArgument, 0);
     return result > 0;
 }
 

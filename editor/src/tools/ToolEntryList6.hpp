@@ -63,6 +63,10 @@ public:
      * their value does not allow, and those on a cell with flags (except kinds 0xC9 to 0xCB). */
     int32_t RemoveUnsupportedEntries();
 
+    /* 0x412A50 (thiscall: x, y, kind, value (the player), test only; ret 0x14; returns 1 or 0): adds a record when
+     * the player's slot type and the cells around x, y allow the kind */
+    int32_t Add(int32_t x, int32_t y, int32_t kind, int32_t value, int32_t testOnly);
+
 private:
     /* public for the offset checks below */
 public:
@@ -88,6 +92,8 @@ int32_t CC_THISCALL S4R_ToolEntryList6_RemoveEntriesOtherThanCellKind(ToolEntryL
 int32_t CC_THISCALL S4R_ToolEntryList6_LoadChunk(ToolEntryList6 *self, void *buffer, void *file, ChunkHeader header); /* 0x412700 */
 int32_t CC_THISCALL S4R_ToolEntryList6_SaveChunk(ToolEntryList6 *self, void *buffer, void *file); /* 0x4127E0 */
 int32_t CC_THISCALL S4R_ToolEntryList6_RemoveUnsupportedEntries(ToolEntryList6 *self); /* 0x413040 */
+int32_t CC_THISCALL S4R_ToolEntryList6_Add(ToolEntryList6 *self, int32_t x, int32_t y, int32_t kind, int32_t value,
+                                           int32_t testOnly); /* 0x412A50 */
 
 } // namespace tools
 } // namespace editor

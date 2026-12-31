@@ -85,6 +85,14 @@ public:
      * list (guess): frees the entries, then runs the base's destructor body 0x413140. */
     void ReleaseDerived();
 
+    /* 0x411BA0 (thiscall: x, y, kind, value, keep always, test only; ret 0x18; returns 1 or 0): adds a record, or
+     * changes the kind of the one at x, y. Keep always adds it on a blocked cell too and marks it with unknown6 = 0. */
+    int32_t Add(int32_t x, int32_t y, int32_t kind, int32_t value, int32_t keepAlways, int32_t testOnly);
+
+    /* 0x411E90 (thiscall: x, y, force; ret 0xC; returns 1 or 0): removes the record at x, y; a record with unknown6 0
+     * only with force */
+    int32_t Remove(int32_t x, int32_t y, int32_t force);
+
 private:
     /* writes the new value into the record and the cell word of (x, y); no undo step (the callers record it) */
     void StoreValueAt(int32_t index, int32_t x, int32_t y, int32_t newValue);
@@ -121,6 +129,9 @@ int32_t CC_THISCALL S4R_ToolEntryList8_LoadChunk(ToolEntryList8 *self, void *buf
 int32_t CC_THISCALL S4R_ToolEntryList8_SaveChunk(ToolEntryList8 *self, void *buffer, void *file); /* 0x412480 */
 int32_t CC_THISCALL S4R_ToolEntryList8_MarkEntryCells(ToolEntryList8 *self);                      /* 0x4124F0 */
 void CC_THISCALL S4R_ToolEntryList8_ReleaseDerived(ToolEntryList8 *self); /* 0x411B80 */
+int32_t CC_THISCALL S4R_ToolEntryList8_Add(ToolEntryList8 *self, int32_t x, int32_t y, int32_t kind, int32_t value,
+                                           int32_t keepAlways, int32_t testOnly); /* 0x411BA0 */
+int32_t CC_THISCALL S4R_ToolEntryList8_Remove(ToolEntryList8 *self, int32_t x, int32_t y, int32_t force); /* 0x411E90 */
 
 } // namespace tools
 } // namespace editor

@@ -143,6 +143,9 @@ def chunks(path):
         if kind & 0xFFFF >= 0x100 or kind & 0xFFFF == 0x40:
             continue
         body = packed if unpacked_size == 0xFFFFFFFF else unpack(packed, unpacked_size)
+        if kind & 0xFFFF == 0x42 and len(body) == 20:
+            # the original saves uninitialized stack in bytes 6 to 0x11 and 0x13; the rebuild writes zeros
+            body = body[:6] + bytes(12) + body[0x12:0x13] + bytes(1)
         result.append((kind, parameter, body))
     return result
 

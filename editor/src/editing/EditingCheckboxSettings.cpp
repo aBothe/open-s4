@@ -60,7 +60,7 @@ int32_t CC_STDCALL S4R_CheckboxToByte_522(HWND dialog, UINT message, WPARAM wPar
 /* the order of the original: 0x515..0x518 (bytes 0x4A4750..0x4A4753), 0x519, 0x51A (0x4A4754, 0x4A4755), 0x520..0x522 */
 int32_t CC_STDCALL S4R_ByteSettingsToCheckboxes(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam) {
     (void)message; (void)wParam; (void)lParam;
-    CheckboxFromByte(dialog, DestroyPartiesControl::Enable, 0x4A4750);
+    CheckboxFromByte(dialog, DestroyPartiesControl::PartiesEnable, 0x4A4750);
     CheckboxFromByte(dialog, DestroyPartiesControl::Party1, 0x4A4751);
     CheckboxFromByte(dialog, DestroyPartiesControl::Party2, 0x4A4752);
     CheckboxFromByte(dialog, DestroyPartiesControl::Party3, 0x4A4753);

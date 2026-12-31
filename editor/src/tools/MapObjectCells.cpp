@@ -45,9 +45,7 @@ void MapObjectCells::ReaddObjects() {
         CellWordsGlobal()[cell] = 0;
         if (objectId < kObjectIdCount && ObjectCatalog()[objectId + 0x36C] != 0) {
             int32_t rowWidth = MapWidthGlobal();
-            /* 0x413460 (thiscall, x, y, object id, flag; ret 0x10): adds the object; not ported */
-            Original<void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t)>(0x413460)(
-                this, cell % rowWidth, cell / rowWidth, objectId, 0);
+            AddObject(cell % rowWidth, cell / rowWidth, objectId, 0);
         }
     }
 }

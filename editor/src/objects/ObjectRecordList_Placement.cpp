@@ -145,11 +145,7 @@ int32_t ObjectRecordList::CheckPlacement(int32_t variant, int32_t slotType, int3
     static const int32_t kRuleValues[5] = {2, 4, 8, 0xC, 0x10};
     int32_t result = 0;
     for (int32_t rule = 0; rule < 5 && result == 0; ++rule) {
-        /* 0x4160B0 (thiscall, variant, value, flag; ret 0xC; returns al; not ported) */
-        result = Original<bool(__attribute__((thiscall)) *)(void *, int32_t, int32_t, int32_t)>(0x4160B0)(
-                     this, variant, kRuleValues[rule], 0)
-                     ? 1
-                     : 0;
+        result = FitGround(variant, kRuleValues[rule], 0) ? 1 : 0;
     }
     return result;
 }

@@ -20,6 +20,7 @@ enum BrushControl : int {
     Frequency7 = 0x56A,
     Object8 = 0x56B,
     Frequency8 = 0x56C,
+    BrushNumber = 0x56D,
 };
 
 } // namespace editor
