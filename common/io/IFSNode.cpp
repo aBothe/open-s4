@@ -27,6 +27,12 @@ void IFSNode::NoOpSlot2(int32_t unused)
     (void)unused;
 }
 
+/* 0x403B10 (virtual slot 5) */
+void IFSNode::PassToSlot2(IFSNode *other)
+{
+    other->NoOpSlot2(static_cast<int32_t>(reinterpret_cast<uintptr_t>(this)));
+}
+
 /* the destructor has no body of its own: io::CFile's destructor closes the file and releases its names */
 IFSNode::~IFSNode()
 {

@@ -26,6 +26,9 @@ private:
 
 public:
 
+    /* 0x59EC00: fills the first three entries, the standard streams; a program calls it before it opens a file */
+    static void InitialiseStandardStreams();
+
     /* 0x59F1D0 (cdecl, one argument; ret 0): the entry whose FILE* is the argument, or null */
     static OpenFileEntry *FindByFile(MsvcFile *file);
 
@@ -68,6 +71,7 @@ OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, c
 } // namespace io
 
 /* the hooks for the original addresses (declared for main\src\GameStart.cpp) */
+CC_CDECL void S4R_io_InitialiseStandardStreams();                                                                     /* 0x59EC00 */
 CC_CDECL io::OpenFileEntry *S4R_io_FindOpenFile(io::MsvcFile *file, const char *fn, const char *srcFile, int32_t line); /* 0x59F210 */
 CC_CDECL void S4R_io_RemoveOpenFile(io::OpenFileEntry *entry);                                                        /* 0x59F0F0 */
 CC_CDECL io::OpenFileEntry *S4R_io_OpenFileList_FindByFile(io::MsvcFile *file);                                       /* 0x59F1D0 */

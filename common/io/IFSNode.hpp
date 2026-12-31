@@ -8,7 +8,8 @@ namespace io {
 
 /* The base part of io::CFile: a vptr at +0 and nothing else. Slots 0 to 2 are the bodies CFile uses (0x403AA0 returns 0,
  * 0x403AB0 returns 0, 0x403AC0 does nothing); slots 3 to 5 are pure in the original (purecall); slot 6 is the destructor.
- * Slot 5 (calls slot 2 of its argument) had no caller and is not declared here.
+ * Slot 5 has no caller; it keeps the destructor in slot 6, where the
+ * map editor's own code expects it.
  * The names of slots 3 and 4 are the ones CFile gives them. The class name is the original's RTTI name. */
 class IFSNode {
 public:
@@ -22,6 +23,8 @@ public:
     virtual msvc6::MsvcString *ReturnNameAddress() = 0;
     /* virtual slot 4 (pure here): the size of the file */
     virtual long GetSize() = 0;
+    /* 0x403B10 (virtual slot 5; one argument; ret 4): calls slot 2 of the other node with this one */
+    virtual void PassToSlot2(IFSNode *other);
     /* virtual slot 6: the destructor. The scalar deleting destructor of the original (0x403AE0) is the compiler's. */
     virtual ~IFSNode();
 };

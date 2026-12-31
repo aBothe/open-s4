@@ -17,7 +17,7 @@
 #include "util/Log.hpp"
 #include "io/FileExceptionCause.hpp"
 #include "io/OpenFileList.hpp"
-#include "thrown/CBBFileException.hpp"
+#include "io/ThrowFileException.hpp"
 #include "util/GameHeap.hpp"
 
 namespace io {
@@ -229,7 +229,7 @@ OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, c
 {
     int32_t &count = OpenFileList::Count();
     if (count >= OpenFileList::kMaximumEntries) {
-        throw ::CBBFileException(io::FileExceptionCause::TooManyOpenFiles, nullptr);
+        ThrowFileException(io::FileExceptionCause::TooManyOpenFiles, nullptr);
     }
 
     OpenFileEntry *entry = &OpenFileList::Table()[count];
@@ -336,4 +336,20 @@ CC_CDECL io::OpenFileEntry *S4R_io_RecordOpenFile(io::MsvcFile *file, int32_t mo
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return entry;
+}
+
+void io::OpenFileList::InitialiseStandardStreams()
+{
+    OpenFileEntry *entries = Table();
+    entries[0] = {stdin, "(stdin)", const_cast<char *>("r"), -99,
+                  const_cast<char *>("(internal)"), 0, 1, 0, 3};
+    entries[1] = {stdout, "(stdout)", const_cast<char *>("w"), -99,
+                  const_cast<char *>("(internal)"), 0, 2, 0, 3};
+    entries[2] = {stderr, "(stderr)", const_cast<char *>("w"), -99,
+                  const_cast<char *>("(internal)"), 0, 2, 0, 3};
+}
+
+CC_CDECL void S4R_io_InitialiseStandardStreams()
+{
+    io::OpenFileList::InitialiseStandardStreams();
 }

@@ -79,15 +79,8 @@ void CC_CDECL Destroy_004F0EF0()
                           reinterpret_cast<void (CC_THISCALL *)(void *)>(S4R_CPlayerInfo_Destroy));
 }
 
-/* 0x59EBF0 -> 0x59EC00: the three standard streams of the statically linked lex scanner (stdin, stdout, stderr), the first
-   three entries of the open file list (0x24 bytes each; the list's count starts at 3) */
+/* 0x59EBF0 -> 0x59EC00: the three standard streams, the first three entries of the open file list */
 void CC_CDECL Initialise_0059EBF0()
 {
-    io::OpenFileEntry *entries = io::OpenFileList::Table();
-    entries[0] = {stdin, "(stdin)", const_cast<char *>("r"), -99,
-                  const_cast<char *>("(internal)"), 0, 1, 0, 3};
-    entries[1] = {stdout, "(stdout)", const_cast<char *>("w"), -99,
-                  const_cast<char *>("(internal)"), 0, 2, 0, 3};
-    entries[2] = {stderr, "(stderr)", const_cast<char *>("w"), -99,
-                  const_cast<char *>("(internal)"), 0, 2, 0, 3};
+    io::OpenFileList::InitialiseStandardStreams();
 }

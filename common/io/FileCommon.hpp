@@ -3,11 +3,10 @@
 #ifndef S4R_FILECOMMON_HPP
 #define S4R_FILECOMMON_HPP
 
-#include "util/Log.hpp"
+#include "io/ThrowFileException.hpp"
 #include "io/CFile.hpp"
 #include "io/FileExceptionCause.hpp"
 #include "msvc6_crt.h"
-#include "thrown/CBBFileException.hpp"
 #include "io/MsvcFile.hpp"
 
 
@@ -22,15 +21,6 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
 /* the game's archive file system (object at 0xA32D10): handle based */
 
 static inline io::MsvcFile *&FileFp(io::CFile *f) { return *(io::MsvcFile **)&f->msvcFile; }
-
-/* optnone: the compiler must not learn that this never returns, or the callers lose their own ret N (tools/checkrets.py) */
-static inline void __attribute__((noinline, optnone)) ThrowFileException(io::FileExceptionCause cause, const char *name)
-{
-    if (cause == io::FileExceptionCause::NotFound) /* often caught by the caller, which then tries another file */
-        S4R_Log("file could not be loaded: %s", name);
-    throw ::CBBFileException(cause, name);
-}
-
 
 /* CFile.cpp: shared with CFileEx.cpp */
 void ModeString(io::CFile *self, unsigned mode, char *out); /* the fopen mode text of a BaseLib mode */
