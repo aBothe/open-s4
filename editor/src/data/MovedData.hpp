@@ -34,8 +34,14 @@ public:
     /* copies the copy back into the exe and makes Map() the identity again (before the exit of the process) */
     static void SwitchBack();
 
+    /* the standalone exe (editor\standalone): the range is the copy from the start, zero as the exe's file has it (checked:
+     * no byte of the raw data in the range is non-zero, and the rest of the section has no starting value). No exe memory
+     * is read or written; Switch() and SwitchBack() do nothing. The initialisers then write their values into the copy. */
+    static void ActivateOwnStorage();
+
 private:
     static inline bool s_active = false;
+    static inline bool s_ownStorage = false;
     alignas(16) static inline uint8_t s_bytes[kSize];
 };
 

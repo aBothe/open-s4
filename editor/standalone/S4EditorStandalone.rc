@@ -1,0 +1,44 @@
+// Resources of S4EditorStandalone.exe. S4Editor.exe has the icon group 101 (LoadIconA(instance, 0x65)) and a version block, and
+// no manifest; the standalone exe carries the same icon and version numbers, and the manifest that the DLL carries for its
+// common controls (VisualStyles.cpp activates resource 2 of the module that holds the code, here this exe).
+// Compiled with "zig rc" in ..\build.cmd. The version texts name the rebuild, as editor\resources\editor.rc does.
+
+// The icon of the editor: group 101, the same id as in S4Editor.exe.
+101 ICON "../../art/editor.ico"
+
+// Manifest 2 (ISOLATIONAWARE_MANIFEST_RESOURCE_ID, type 24 = RT_MANIFEST) selects version 6 of the common controls.
+2 24 "../resources/common_controls.manifest"
+
+LANGUAGE 0x7, 0x1
+1 VERSIONINFO
+FILEVERSION 2,0,1644,0
+PRODUCTVERSION 1,0,0,1
+FILEFLAGSMASK 0x3F
+FILEFLAGS 0x1
+FILEOS 0x40004
+FILETYPE 0x1
+FILESUBTYPE 0x0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040704b0"
+        BEGIN
+            VALUE "Comments", "Level Editor for The Settlers IV (S4EditorStandalone)"
+            VALUE "CompanyName", ""
+            VALUE "FileDescription", "S4Editor"
+            VALUE "FileVersion", "2, 0, 1644, 0"
+            VALUE "InternalName", "S4EditorStandalone"
+            VALUE "LegalCopyright", ""
+            VALUE "LegalTrademarks", ""
+            VALUE "OriginalFilename", "S4EditorStandalone.exe"
+            VALUE "PrivateBuild", ""
+            VALUE "ProductName", "The Settlers IV Level Editor"
+            VALUE "ProductVersion", ""
+            VALUE "SpecialBuild", ""
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0407, 0x04B0
+    END
+END

@@ -38,6 +38,19 @@ del /q build\editor\expat.lib 2>nul
 %ZIG% rc /:auto-includes none /fo build\editor\launcher.res editor\launcher\launcher.rc || goto :failed
 %ZIG% c++ -target x86-windows.win7-gnu -O2 -g0 -s -Wl,--subsystem,windows --target=x86-windows.win7-gnu -o build\editor\S4EditorRebuild.exe editor\launcher\launcher.cpp build\editor\launcher.res -luser32 -lkernel32 || goto :failed
 echo Built build\editor\S4EditorRebuild.exe
+
+rem the standalone exe: the same objects as the DLL without its DllMain (EditorDllMain.cpp: the hooks), with its own WinMain
+rem (editor\standalone), no S4Editor.exe. Same UCRT link as the DLL. The objects are the DLL's list, filtered.
+if not exist build\editor\standalone mkdir build\editor\standalone
+%ZIG% clang %FLAGS% -c editor\standalone\S4EditorStandalone.cpp -o build\editor\standalone\S4EditorStandalone.o || goto :failed
+findstr /v /c:"EditorDllMain" build\editor\objs.rsp > build\editor\standalone.rsp
+%ZIG% rc /:auto-includes none /fo build\editor\standalone.res editor\standalone\S4EditorStandalone.rc || goto :failed
+rem --image-base: the standalone's sections are not at the addresses of S4Editor.exe (0x400000..0x4AB18C), so a reference
+rem to an exe address that was not moved faults instead of reading the standalone's own code
+%ZIG% c++ -target x86-windows.win7-gnu -O2 -g0 -s -Wl,--gc-sections -Wl,--subsystem,windows -Wl,--image-base,0x10000000 -o build\editor\S4EditorStandalone.exe build\editor\standalone\S4EditorStandalone.o @build\editor\standalone.rsp build\editor\common.lib build\editor\expat.lib build\editor\standalone.res -luser32 -lkernel32 -lgdi32 -ladvapi32 -lversion -lcomctl32 -lshell32 -lcomdlg32 || goto :failed
+rem the header fields of S4Editor.exe: with subsystem 4.0 Windows gives the program the 16 bit colour the engine needs
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch_pe.ps1 -Path build\editor\S4EditorStandalone.exe || goto :failed
+echo Built build\editor\S4EditorStandalone.exe
 exit /b 0
 
 :failed

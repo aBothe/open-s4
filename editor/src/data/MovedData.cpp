@@ -29,8 +29,17 @@ void S4R_Log(const char *format, ...);
 
 namespace editor::data {
 
+void MovedData::ActivateOwnStorage()
+{
+    s_ownStorage = true;
+    s_active = true;
+    LogMovedGlobals();                    /* the addresses that test scripts read and write */
+}
+
 void MovedData::Switch()
 {
+    if (s_ownStorage)
+        return;
     char off[4] = "";
     if (GetEnvironmentVariableA("S4REBUILD_EDITOR_DATA", off, sizeof off) == 1 && off[0] == '0') {
         S4R_Log("program data stays in S4Editor.exe (S4REBUILD_EDITOR_DATA=0)");
@@ -48,7 +57,7 @@ void MovedData::Switch()
 
 void MovedData::SwitchBack()
 {
-    if (!s_active)
+    if (!s_active || s_ownStorage)
         return;
     __builtin_memcpy(reinterpret_cast<void *>(kFirstAddress), s_bytes, kSize);
     s_active = false;
