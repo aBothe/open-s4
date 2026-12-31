@@ -31,12 +31,8 @@ constexpr uint32_t kRaceEntryOfNoValue = 5;
 constexpr int32_t kStartMargin = 10; /* the start position stays this far inside the map */
 constexpr int32_t kTeamCount = 8;
 
-/* the exe's atexit and the destructor of the setup, not ported */
-constexpr uintptr_t kAtExitAddress = 0x44451C;
-constexpr uintptr_t kDestroySetupAddress = 0x40F820;
-
-using ExitHandler = void (CC_CDECL *)();
-using AtExitFunction = int (CC_CDECL *)(ExitHandler);
+/* 0x40F820 (cdecl, no arguments; a plain ret): the destructor of the setup, registered with atexit (0x44451C) */
+void DestroyRandomMapSetup() {}
 
 /* 0x46ACA8, a static of the original function: constructed at the first call (bit 0 of the byte at 0x46CD76) */
 mapsupport::RandomMapSetup &EditedSetup()
@@ -46,7 +42,7 @@ mapsupport::RandomMapSetup &EditedSetup()
     if ((guard & 1) == 0) {
         guard |= 1;
         mapsupport::S4R_RandomMapSetup_Construct(&setup);
-        Original<AtExitFunction>(kAtExitAddress)(Original<ExitHandler>(kDestroySetupAddress));
+        msvc6::AtExit(DestroyRandomMapSetup);
     }
     return setup;
 }

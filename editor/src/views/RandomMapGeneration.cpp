@@ -37,7 +37,7 @@ uint32_t CC_CDECL S4R_GenerateRandomMap(RandomMapParameters parameters) {
     world::MapGrids::Release();
     if (world::MapGrids::Allocate(ViewMapSize()) == 0)
         /* rethrow with no exception in flight, as the original */
-        Original<void(CC_STDCALL *)(void *, void *)>(0x444624)(nullptr, nullptr);
+        msvc6::CxxThrowException(nullptr, nullptr);
 
     uintptr_t *host = static_cast<uintptr_t *>(malloc(sizeof(uintptr_t)));
     if (host == nullptr)

@@ -6,6 +6,7 @@
 #include "Original.hpp"
 #include "gfx/GfxManager.hpp"
 #include "startup/StartupGfxFileTables.hpp"
+#include "startup/StartupGfxManagerObject.hpp"
 #include "startup/StartupGfxLandscapeObjects.hpp"
 
 namespace editor {
@@ -20,9 +21,8 @@ const char *const kGfxManagerFile = "D:\\_SourceSafe\\Settlers4Project\\mapedito
 const char *const kNotLoadedMessage = "Could not open all necessary files!\nEs konnten nicht alle notwendigen Dateien ge\xf6" "ffnet werden!";
 using DebugReportFunction = int32_t(CC_STDCALL *)(int32_t level, const char *file, uint32_t line, const char *message);
 
-/* the function at 0x404730 (thiscall, the object only; not ported, same instructions as S4_Main.exe 0x587400) and the one at
- * 0x405000 (thiscall, one argument: 2 here; not ported, guess from the call) */
-using UnportedFileFunction = void(CC_THISCALL *)(void *self, int32_t file);
+/* the function at 0x404730 (thiscall, the object only; not ported, same instructions as S4_Main.exe 0x587400). 0x405000
+ * (thiscall, one argument: 2 here) is S4R_GfxManager_DisableGfxFile. */
 
 } // namespace
 
@@ -62,7 +62,7 @@ uintptr_t CC_STDCALL S4R_ApplyStartupGfxOptions(int32_t mode, uint32_t firstOpti
     }
 
     if (mode == 0)
-        Original<UnportedFileFunction>(0x405000)(object, 2);
+        S4R_GfxManager_DisableGfxFile(object, 2);
     return entry;
 }
 

@@ -7,6 +7,7 @@
 #include "Original.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "startup/StartupGfxFileTables.hpp"
+#include "startup/StartupGfxJobFrames.hpp"
 #include "startup/StartupGfxJobRecord.hpp"
 
 namespace editor {
@@ -37,7 +38,6 @@ Player PlayerOfId(uint32_t id) {
 }
 
 /* the unported info source (thiscall): 0x4033A0 still in S4Editor.exe, the others are the GfxManager hooks */
-using GroupOfValue = int32_t(CC_THISCALL *)(void *self, int32_t value);                                       /* 0x4033A0 */
 
 } // namespace
 
@@ -61,7 +61,7 @@ GfxObjectInfo *CC_FASTCALL S4R_ObjectInfoOfId(uint32_t id, int32_t) {
         int32_t group = static_cast<int32_t>(startup::S4R_GfxManager_IndexOf70CEntry(InfoSource(), value));
         if (value >= 1 && value <= 0x16)
             group += 3;
-        int32_t frameCount = Original<GroupOfValue>(0x4033A0)(InfoSource(), group);
+        int32_t frameCount = static_cast<int32_t>(startup::S4R_GfxManager_GetJobFrameCount(InfoSource(), 5, group, 0));
         uint32_t frame = 0;
         if (frameCount != 0) {
             /* the frames run forwards and back; the start depends on the id (guess: an animation phase at 0x46CE68) */

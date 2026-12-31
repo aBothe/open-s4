@@ -25,6 +25,29 @@ inline int32_t CatalogByte(int32_t objectId, int32_t field) {
 
 inline bool Between(int32_t value, int32_t first, int32_t last) { return value >= first && value <= last; }
 
+/* the table of object replacements at 0x456718: 8-byte entries (first dword, second dword); a first dword of 0 ends it */
+constexpr uintptr_t kReplacementPairTable = 0x456718;
+
+/* 0x401000 (cdecl, one argument; plain ret): the second dword of the entry whose first dword is the argument, 0 if none */
+int32_t ReplacementOfObject(int32_t objectId) {
+    for (uintptr_t entry = kReplacementPairTable; OriginalGlobal<int32_t>(entry) != 0; entry += 8) {
+        if (OriginalGlobal<int32_t>(entry) == objectId) {
+            return OriginalGlobal<int32_t>(entry + 4);
+        }
+    }
+    return 0;
+}
+
+/* 0x401040 (cdecl, one argument; plain ret): the first dword of the entry whose second dword is the argument, 0 if none */
+int32_t ObjectOfReplacement(int32_t replacement) {
+    for (uintptr_t entry = kReplacementPairTable; OriginalGlobal<int32_t>(entry) != 0; entry += 8) {
+        if (OriginalGlobal<int32_t>(entry + 4) == replacement) {
+            return OriginalGlobal<int32_t>(entry);
+        }
+    }
+    return 0;
+}
+
 /* the ids that only stand on ground whose byte 2 has one of the bits 0xC0 (the byte tables 0x413938, 0x413A28 and
  * 0x413FD8 of the original; guess: objects of the water or the shore) */
 bool IsIdForMarkedGround(int32_t id) {
@@ -242,8 +265,7 @@ int32_t MapObjectCells::RemoveObject(int32_t x, int32_t y, int32_t flag) {
         return 0;
     }
     RecordUndoChange(cell, 2, objectId);
-    /* 0x401000 and 0x401040 (cdecl, one argument; plain ret) */
-    int32_t replacement = Original<int32_t(CC_CDECL *)(int32_t)>(flag != 0 ? 0x401000 : 0x401040)(objectId);
+    int32_t replacement = flag != 0 ? ReplacementOfObject(objectId) : ObjectOfReplacement(objectId);
     if (replacement != 0) {
         CellInfoGlobal()[cell * 4] = static_cast<uint8_t>(replacement);
         CellWordsGlobal()[cell] = static_cast<uint16_t>(replacement);

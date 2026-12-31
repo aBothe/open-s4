@@ -22,7 +22,6 @@ constexpr uintptr_t kReloadCallback = 0x404F10;
 
 constexpr uint32_t kUndoLogCapacity = 0x86470;
 
-using ThisFunction = void(CC_THISCALL *)(void *self);
 
 template <class Type> Type *AllocateBlock(uint32_t byteCount) {
     return static_cast<Type *>(tools::AllocateEntryBytes(byteCount));
@@ -100,7 +99,7 @@ int32_t CC_CDECL MapGrids::Release() {
     Free(Ground());
     Free(SmoothingMarks());
     if (MapObjectList() != nullptr) {
-        Original<ThisFunction>(0x413140)(MapObjectList()); /* the destructor body of the 8-byte list */
+        MapObjectList()->vtableAddress = 0x445BFC; /* 0x413140: the destructor body of the 8-byte list */
         Free(MapObjectList());
     }
     if (SettlerList() != nullptr) {

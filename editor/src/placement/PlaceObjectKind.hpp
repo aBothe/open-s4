@@ -7,13 +7,12 @@
  *   0xF2 (switch K, 0x418E92): kind 0x4C + NextBelow(10)
  *   0xF3 (0x418BFE):           kind 0xB8 + NextBelow(5) for 0..3; 0xBC for 4
  *   0xEA (0x418949):           kind of switch B for NextBelow(41) (0x01..0x10, 0x4C..0x4F; 0x50 for 40)
+ *   0xED (switch I, 0x418D3A): kind 0x7C + NextBelow(26) for 0..12; 13..25 keep the last kind stored (see the .cpp)
  *   0xEB (0x4189F0):           kind 0x38 + NextBelow(20) for 0..18; 0x4B for 19
  *   0xEF (0x418AAB):           kind 0x2B + NextBelow(7)
  * The kind is then placed at the point (RemoveOrAddObjectOfKind, 0x418CF5 to 0x418D35 and 0x418E5B to 0x418E8D): with the
  * control or the shift flag the object is removed (and with shift its entries too), otherwise AddObject with testOnly 0.
- * Keys not listed return 0 at once and do nothing. The key 0xED (switch I at 0x418D3A) is not here: it stays on the original,
- * because the draws 13 to 25 take the default branch (0x418DD4) and store no kind: the no-control, no-shift path then reads
- * the stack slot 0x18 (listing 0x418DF2), which no code of this key path wrote before it.
+ * Keys not listed return 0 at once and do nothing.
  */
 #pragma once
 

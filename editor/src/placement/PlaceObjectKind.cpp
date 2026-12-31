@@ -26,6 +26,7 @@ constexpr int32_t kFiveKindKey = 0xF3;
 constexpr int32_t kFortyOneKindKey = 0xEA;
 constexpr int32_t kTwentyKindKey = 0xEB;
 constexpr int32_t kSevenKindKey = 0xEF;
+constexpr int32_t kTwentySixKindKey = 0xED;
 
 /* the kinds of 0xEC for NextBelow(10) = 0..9 (listing 0x418E21 to 0x418E53, dword table 0x41AF34) */
 constexpr int32_t kTenKindValues[10] = {0x32, 0x32, 0x78, 0x78, 0x79, 0x79, 0x7A, 0x7A, 0x34, 0x35};
@@ -51,6 +52,15 @@ constexpr int32_t kTwentyKindLastIndex = 18;
 
 /* 0xEF: 0x2B + the draw of NextBelow(7) (switch D, 0x418AAB: dword table 0x41AED4) */
 constexpr int32_t kSevenKindFirst = 0x2B;
+
+/* 0xED: 0x7C + the draw of NextBelow(26) for 0..12 (switch I, 0x418D3A: dword table 0x41AF00, entry k is 0x7C + k). The
+ * draws 13..25 take the default branch 0x418DD4, which stores nothing: the kind is then the stack slot [esp + 0x18] of
+ * 0x4182F0 as the earlier code of the call left it (listing 0x418DF2). No code of the function writes that slot except the
+ * 13 entries of the table, and the slot is not a result of this call. The port keeps the kind of the last store (0 before
+ * the first one); the real leftover is stack memory of earlier calls, which is not reproduced. */
+constexpr int32_t kTwentySixKindFirst = 0x7C;
+constexpr int32_t kTwentySixKindLastIndex = 12;
+int32_t lastStoredTwentySixKind = 0;
 
 /* 0xEE: 0xA6 + the draw of NextBelow(3); 0xF2: 0x4C + the draw of NextBelow(10); 0xF3: 0xB8 + the draw of NextBelow(5) when it
  * is 0..3, and 0xBC for 4 (listing 0x418C0D, the default of the compare chain) */
@@ -91,6 +101,13 @@ int32_t KindOfKey(int32_t toolKey) {
     }
     case kSevenKindKey:
         return kSevenKindFirst + Draw(7);
+    case kTwentySixKindKey: {
+        const int32_t draw = Draw(26);
+        if (draw <= kTwentySixKindLastIndex) {
+            lastStoredTwentySixKind = kTwentySixKindFirst + draw;
+        }
+        return lastStoredTwentySixKind;
+    }
     default:
         return 0;
     }
@@ -106,7 +123,7 @@ void ObjectKindKey(PlacementFrame &frame, int32_t cell, int32_t pointX, int32_t 
 bool IsKindKey(int32_t toolKey) {
     return toolKey == kTableSevenKey || toolKey == kArcKey || toolKey == kFourKindKey || toolKey == kOwnerKindKey ||
            toolKey == kTenKindKey || toolKey == kFiveKindKey || toolKey == kFortyOneKindKey || toolKey == kTwentyKindKey ||
-           toolKey == kSevenKindKey;
+           toolKey == kSevenKindKey || toolKey == kTwentySixKindKey;
 }
 
 } // namespace

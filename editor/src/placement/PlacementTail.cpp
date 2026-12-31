@@ -6,6 +6,9 @@
 #include <stdint.h>
 
 #include "Original.hpp"
+#include "world/LandscapeHeightSmoothing.hpp"
+#include "world/LandscapeSmoothing.hpp"
+#include "world/MapTerrain.hpp"
 #include "mapsupport/MapSupportGlobals.hpp"
 #include "objects/ObjectEntryLog.hpp"
 #include "world/WorldBrushSupport.hpp"
@@ -21,17 +24,17 @@ inline uint8_t *ClearedBuffer() { return OriginalGlobal<uint8_t *>(0x48DB2C); }
 
 /* 0x41E2E0 (Spread, cdecl; the caller pops 12): mapX, mapY, and the out value */
 int32_t Spread(int32_t mapX, int32_t mapY, int32_t *outValue) {
-    return Original<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t *)>(0x41E2E0)(mapX, mapY, outValue);
+    return world::LandscapeSmoothing::Spread(mapX, mapY, outValue);
 }
 
 /* 0x41F200 (Smooth, cdecl; the caller pops 8): mapX, mapY */
 int32_t Smooth(int32_t mapX, int32_t mapY) {
-    return Original<int32_t(CC_CDECL *)(int32_t, int32_t)>(0x41F200)(mapX, mapY);
+    return world::LandscapeHeightSmoothing::Smooth(mapX, mapY);
 }
 
 /* 0x41DF50 (SettleHeights, cdecl; the caller pops 12): the three out values */
 void SettleHeights(int32_t *oneSide, int32_t *bothSides, int32_t *noRoomCount) {
-    Original<void(CC_CDECL *)(int32_t *, int32_t *, int32_t *)>(0x41DF50)(oneSide, bothSides, noRoomCount);
+    world::MapTerrain::SettleHeights(oneSide, bothSides, noRoomCount);
 }
 
 } // namespace

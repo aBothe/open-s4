@@ -2,13 +2,14 @@
  * StartupGfxFileTables.hpp. Each function is the listing's instructions with the same order of reads; the clamps
  * (`x < limit ? x : 0`, written `and` with `sbb` in the listing) are kept as they are.
  *
- * Not ported in this area: 0x403050 (its file objects are called through vtable slots of BaseLib), 0x403420 (the job
- * frame search, 517 bytes, used by the helpers 0x4032F0 to 0x403400 that stay original), 0x403630 (calls 0x403400 and
- * walks job tables), 0x404F10 (calls the unported 0x404730 and 0x405000, and has int3 debug breaks), 0x401BC0 (std::string
- * helper), and the SEH-framed steps of the constructor, destructor and EnableGfxFile. */
+ * The helpers 0x4032F0, 0x4033A0, 0x4033C0, 0x4033E0 and 0x403400 are calls of S4R_GfxManager_GetJobFrameCount (0x403420,
+ * StartupGfxJobFrames.cpp) with the file, job and direction of the listing. Not ported in this area: 0x403630 (calls 0x403400
+ * and walks job tables), 0x404F10 (calls the unported 0x404730, and has int3 debug breaks), 0x401BC0 (std::string helper),
+ * and the SEH-framed steps of the constructor, destructor and EnableGfxFile. */
 #include "startup/StartupGfxFileTables.hpp"
 
 #include "Original.hpp"
+#include "startup/StartupGfxJobFrames.hpp"
 
 namespace editor {
 namespace startup {
@@ -19,10 +20,6 @@ namespace {
 using TracePrintFFunction = void (*)(unsigned level, const char *format, ...);
 using PutAccessoryIconFunction = bool (CC_STDCALL *)(void *engine, int32_t index, uintptr_t fromTable35C, uintptr_t fromTable2A0);
 
-/* the original helpers (thiscall, the object in ecx) that stay in S4Editor.exe */
-using RecordLookupOneFunction = uintptr_t (CC_THISCALL *)(void *self, uintptr_t job);                         /* 0x4033A0, 0x4033C0 */
-using RecordLookupTwoFunction = uintptr_t (CC_THISCALL *)(void *self, uintptr_t file, uintptr_t frame);       /* 0x4033E0 */
-using RecordLookupThreeFunction = uintptr_t (CC_THISCALL *)(void *self, uintptr_t file, uintptr_t frame, uintptr_t direction); /* 0x4032F0 */
 
 /* a dword at an address of the editor's memory or of an object */
 inline uintptr_t WordAt(uintptr_t address)
@@ -120,7 +117,8 @@ uintptr_t CC_THISCALL S4R_GfxManager_FrameRecordPair(void *self, uintptr_t *pair
                                                      uintptr_t index)
 {
     const uintptr_t clampedFrame = frame < 0x16F ? frame : 0;
-    const uintptr_t lookupResult = Original<RecordLookupThreeFunction>(0x4032F0)(self, file, clampedFrame, 2);
+    /* 0x4032F0 (file + 0x14, frame, direction) */
+    const uintptr_t lookupResult = S4R_GfxManager_GetJobFrameCount(self, file + 0x14, clampedFrame, 2);
 
     const uintptr_t fileRows = FieldAt(self, file * 8 + 0x644);
     const uintptr_t row = ArrayEntry(fileRows, clampedFrame);
@@ -180,7 +178,8 @@ uintptr_t CC_THISCALL S4R_GfxManager_IndexOf70CEntry(void *self, uintptr_t file)
  * is read from the table of +0x5A4 (global 0x4568FC selects the table), and the pair gets the table at +0x284 entry. */
 uintptr_t CC_THISCALL S4R_GfxManager_DirectionRecordPair(void *self, uintptr_t *pair, uintptr_t file, uintptr_t slot, uintptr_t value)
 {
-    const uintptr_t lookupResult = Original<RecordLookupOneFunction>(0x4033C0)(self, file);
+    /* 0x4033C0 (file 3, the file as the job, direction 0) */
+    const uintptr_t lookupResult = S4R_GfxManager_GetJobFrameCount(self, 3, file, 0);
 
     const uintptr_t selected = value < lookupResult ? value : 0;
     const uintptr_t selectorTable = FieldAt(self, Selector4568FC() * 8 + 0x5A4);
@@ -199,7 +198,8 @@ uintptr_t CC_THISCALL S4R_GfxManager_DirectionRecordPair(void *self, uintptr_t *
 uintptr_t CC_THISCALL S4R_GfxManager_SlotRecordPair(void *self, uintptr_t *pair, uintptr_t file, uintptr_t frame, uintptr_t entryIndex)
 {
     const uintptr_t clampedFile = file < 0x228 ? file : 0;
-    const uintptr_t lookupResult = Original<RecordLookupOneFunction>(0x4033A0)(self, clampedFile);
+    /* 0x4033A0 (file 5, the file as the job, direction 0) */
+    const uintptr_t lookupResult = S4R_GfxManager_GetJobFrameCount(self, 5, clampedFile, 0);
 
     const uintptr_t selectorTable = FieldAt(self, Selector4568F8() * 8 + 0x5A4);
     const uintptr_t row = ArrayEntry(selectorTable, clampedFile);
@@ -221,7 +221,8 @@ uintptr_t CC_THISCALL S4R_GfxManager_FileRecordSet(void *self, uintptr_t *record
 {
     const uintptr_t count = FieldAt(self, file * 8 + 0x698);
     const uintptr_t clampedFrame = frame < count ? frame : 0;
-    const uintptr_t lookupResult = Original<RecordLookupTwoFunction>(0x4033E0)(self, file, clampedFrame);
+    /* 0x4033E0 (file + 0x1E, frame, direction 2) */
+    const uintptr_t lookupResult = S4R_GfxManager_GetJobFrameCount(self, file + 0x1E, clampedFrame, 2);
 
     const uintptr_t rowTable = FieldAt(self, file * 8 + 0x694);
     const uintptr_t row = ArrayEntry(rowTable, clampedFrame);
@@ -236,7 +237,7 @@ uintptr_t CC_THISCALL S4R_GfxManager_FileRecordSet(void *self, uintptr_t *record
 
     if (secondFrame != 0) {
         const uintptr_t clampedSecondFrame = secondFrame < count ? secondFrame : 0;
-        Original<RecordLookupTwoFunction>(0x4033E0)(self, file, clampedSecondFrame);
+        S4R_GfxManager_GetJobFrameCount(self, file + 0x1E, clampedSecondFrame, 2);
 
         const uintptr_t secondRowTable = FieldAt(self, file * 8 + 0x694);
         const uintptr_t secondRow = ArrayEntry(secondRowTable, clampedSecondFrame);

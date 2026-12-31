@@ -1,6 +1,6 @@
 /* GfxManager_Files.cpp - reading a whole file (LoadFile, 0x403A80) and mapping one (0x4042D0) through BaseLib's CFileEx
  * (common\io). The game's CGfxManager::LoadFile and MapFile do the same, after a CanOpenFile test the editor does not have.
- * The error message box (0x403950, the game's CGfxManager::ShowError) stays original. */
+ * The error message box (0x403950, the game's CGfxManager::ShowError) is ShowErrorBox. */
 #include "gfx/GfxManager.hpp"
 
 #include <windows.h>
@@ -21,6 +21,14 @@ constexpr char kFileExHeader[] = ".\\..\\BaseLib\\Include\\FileEx.h";
 /* 0x463784: the wrong-version message box is shown once. Only the two functions of this file use it. */
 bool s_versionWarned = false;
 
+/* 0x403950 (the game's CGfxManager::ShowError, thiscall: the object is not read; a std::string by value, ret 0x10): the message
+ * box with the text, then the callee frees its copy. The listing's edits of the copy after the box are not seen by anybody. */
+void ShowErrorBox(msvc6::MsvcString text)
+{
+    MessageBoxA(GetActiveWindow(), text.CStr(), "Error!", MB_ICONEXCLAMATION);
+    ReleaseString(text);
+}
+
 } // namespace
 
 /* errorText = intro + name + "\"!" and the message box with it, inlined in 0x403A80 and 0x4042D0 */
@@ -31,8 +39,7 @@ void GfxManager::ShowFileError(const char *intro, const MsvcString &name)
     MsvcString::Concatenate(&tail, &name, "\"!");
     errorText.Append(tail);
     ReleaseString(tail);
-    /* 0x403950 (thiscall, a std::string by value; ret 0x10) */
-    Original<void(CC_THISCALL *)(GfxManager *, MsvcString)>(0x403950)(this, PassedCopy(errorText));
+    ShowErrorBox(PassedCopy(errorText));
 }
 
 /* 0x403A80 (thiscall, six dwords: the name (std::string by value, 0x10 bytes), the size out pointer (may be null), the

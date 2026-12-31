@@ -4,8 +4,7 @@
  * Owner: these are members of editor::GfxManager (gfx area, GfxManager.hpp). They are free functions here because this area
  * may not change GfxManager.hpp; the gfx area should move them into the class. The object's fields are read at their byte
  * offsets (the layout is not declared yet, see GfxManager.hpp), and the tables are pointers to arrays with a 0x14-byte header.
- * Rewrite boundary: the helpers 0x4032F0, 0x4033A0, 0x4033C0, 0x4033E0 and 0x403420 stay in S4Editor.exe (0x403420 is not
- * ported). */
+ * The helpers 0x4032F0, 0x4033A0, 0x4033C0, 0x4033E0 and 0x403400 are calls of S4R_GfxManager_GetJobFrameCount (0x403420). */
 #pragma once
 
 #include <stdint.h>

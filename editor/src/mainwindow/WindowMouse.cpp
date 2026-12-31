@@ -33,6 +33,7 @@
 #include <windows.h>
 
 #include "Original.hpp"
+#include "mapsupport/RandomMapSetup.hpp"
 #include "dialogs/EditorDialogGlobals.hpp"
 #include "dialogs/EditorDialogMessages.hpp"
 #include "dialogs/LargeDialogProcs.hpp"
@@ -125,16 +126,15 @@ void FixCursor(void *engine, int32_t first, int32_t second) {
 
 /* ---- the functions that the blocks call but that are not ported (their listings give the arguments) ---- */
 
-/* 0x4182F0 (cdecl, nine arguments, the caller pops them; returns eax; ported for some tool keys). The arguments in the order of the
- * function, which the listing pushes in the reverse order: the map position, the record key, two tool state bytes, the
- * tool state dword, the control and shift flags of wParam, and one flag (1 for a left button down, 0 for a mouse move).
- * Guess: the placement of the current tool at a map position. */
+/* 0x4182F0 (cdecl, nine arguments, the caller pops them; returns eax; now ported in full, see the placement folder). The arguments in
+ * the order of the function, which the listing pushes in the reverse order: the map position, the record key, two tool
+ * state bytes, the tool state dword, the control and shift flags of wParam, and one flag (1 for a left button down, 0 for a
+ * mouse move). Guess: the placement of the current tool at a map position. */
 int32_t PlaceAt(int32_t mapX, int32_t mapY, uint32_t recordKey, uint32_t stateByteB, int32_t stateDword, uint32_t stateByteA,
                 uint32_t control, uint32_t flag, uint32_t shift) {
     const int32_t key = static_cast<int32_t>(recordKey);
     const int32_t brushRadius = static_cast<int32_t>(stateByteB);
     const int32_t footprintCount = static_cast<int32_t>(stateByteA);
-    /* the tool keys whose paths are ported; the others still go to the original */
     switch (recordKey) {
     case 1: case 2: case 0x3E9: case 0x3EA: case 0x3EB: case 0x3EC: case 0x3EE: case 0x3EF:
         return placement::PlaceStroke(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
@@ -152,16 +152,13 @@ int32_t PlaceAt(int32_t mapX, int32_t mapY, uint32_t recordKey, uint32_t stateBy
     case 0xF7: case 0xF8: case 0xF9: case 0xFA: case 0xFB: case 0xFC: case 0xFD: case 0xFE:
         return placement::PlaceWeighted(mapX, mapY, key, brushRadius, stateDword, footprintCount,
                                         static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
-    case 0xD9: case 0xE2: case 0xE9:
-        return placement::PlaceTailOnly(mapX, mapY, key, brushRadius, stateDword, footprintCount,
-                                        static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     case 0xF4: case 0xF5:
         return placement::PlaceGroundFlag(mapX, mapY, key, brushRadius, stateDword, footprintCount,
                                           static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     case 0x12C:
         return placement::PlaceOwnerMark(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
                                          static_cast<int32_t>(flag), static_cast<int32_t>(shift));
-    case 0xEA: case 0xEB: case 0xEC: case 0xEE: case 0xEF: case 0xF0: case 0xF1: case 0xF2: case 0xF3:
+    case 0xEA: case 0xEB: case 0xEC: case 0xED: case 0xEE: case 0xEF: case 0xF0: case 0xF1: case 0xF2: case 0xF3:
         return placement::PlaceObjectKind(mapX, mapY, key, brushRadius, stateDword, footprintCount,
                                           static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     case 0x1F5: case 0x1F6: case 0x2710: case 0x3E8: case 0x3ED:
@@ -186,16 +183,16 @@ int32_t PlaceAt(int32_t mapX, int32_t mapY, uint32_t recordKey, uint32_t stateBy
                                             static_cast<int32_t>(control), static_cast<int32_t>(flag),
                                             static_cast<int32_t>(shift));
     default:
-        break;
+        /* 0xD9, 0xE2, 0xE9, the key 0 (the records with no key) and the keys no arm lists: the shared tail only */
+        return placement::PlaceTailOnly(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
+                                        static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     }
-    return Original<int32_t(CC_CDECL *)(int32_t, int32_t, uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(
-        0x4182F0)(mapX, mapY, recordKey, stateByteB, stateDword, stateByteA, control, flag, shift);
 }
 
 /* 0x424B10 (thiscall on the random map settings, one argument; ret 4; returns eax): the dialog kind of a record */
 uint32_t DialogKindOfRecord(uint32_t kind) {
-    return Original<uint32_t(CC_THISCALL *)(void *, int32_t)>(0x424B10)(reinterpret_cast<void *>(kRandomMapSetup),
-                                                                       static_cast<int32_t>(kind));
+    return mapsupport::S4R_RandomMapSetup_SlotFirstValue(reinterpret_cast<mapsupport::RandomMapSetup *>(kRandomMapSetup),
+                                                         static_cast<int32_t>(kind));
 }
 
 /* the 2-argument form of the redraw of the map view (0x417BA0; the original's third and fourth arguments are not read) */

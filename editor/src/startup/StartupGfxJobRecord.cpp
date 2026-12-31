@@ -8,6 +8,7 @@
 #include "startup/StartupGfxJobRecord.hpp"
 
 #include "Original.hpp"
+#include "startup/StartupGfxJobFrames.hpp"
 
 namespace editor {
 namespace startup {
@@ -19,7 +20,6 @@ uintptr_t &CursorSecond() { return OriginalGlobal<uintptr_t>(0x463778); }
 uintptr_t &CursorThird() { return OriginalGlobal<uintptr_t>(0x46377C); }
 
 /* 0x403400 (thiscall; the kind, then the key; not ported, same instructions as S4_Main.exe 0x586140) */
-using KeyLookupFunction = uintptr_t(CC_THISCALL *)(void *self, uintptr_t kind, uintptr_t key);
 
 /* a dword of the object at byte offset `offset` */
 inline uintptr_t WordAt(void *self, uintptr_t offset)
@@ -89,7 +89,7 @@ uintptr_t CC_THISCALL S4R_GfxManager_FillJobRecord(void *self, uint8_t *record, 
             list[0] = key;
 
             const uintptr_t firstValue = list[1];
-            const uintptr_t lookedUp = Original<KeyLookupFunction>(0x403400)(self, kind, key);
+            const uintptr_t lookedUp = S4R_GfxManager_GetJobFrameCount(self, kind + 0xA, key, 0);
             const uintptr_t value = firstValue < lookedUp ? firstValue : 0;
             list[1] = value;
 

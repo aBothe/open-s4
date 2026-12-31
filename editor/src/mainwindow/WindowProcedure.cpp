@@ -61,6 +61,12 @@ uint8_t &ByteFlag(uintptr_t address) { return OriginalGlobal<uint8_t>(address); 
 /* 0x48DB0C: an object of the list that 0x4170C0, 0x4170D0 and 0x4170E0 work on (guess: ObjectRecordList; thiscall) */
 void *RecordList() { return OriginalGlobal<void *>(0x48DB0C); }
 
+/* 0x4170D0 (thiscall, no arguments; ret; returns the count at +4 of the record list) */
+uint32_t RecordListCount() { return static_cast<uint32_t>(reinterpret_cast<objects::ObjectRecordList *>(RecordList())->count); }
+
+/* 0x4170E0 (thiscall, no arguments; ret; returns the capacity at +8 of the record list) */
+uint32_t RecordListCapacity() { return static_cast<uint32_t>(reinterpret_cast<objects::ObjectRecordList *>(RecordList())->capacity); }
+
 /* 0x456D64: 20 records of 20 bytes whose first dword is a notification id; 0x463790: 31-byte items (see Notify) */
 constexpr uintptr_t kNotifyRecords = 0x456D64;
 constexpr uintptr_t kNotifyItems = 0x463790;
@@ -240,15 +246,15 @@ LRESULT Paint(HWND window)
 {
     void *records = RecordList();
     if (records != nullptr && objects::S4R_ObjectRecordList_TakeRecords(reinterpret_cast<objects::ObjectRecordList *>(records)) != nullptr) {
-        const uint32_t firstState = Original<uint32_t(CC_THISCALL *)(void *)>(0x4170D0)(RecordList());
+        const uint32_t firstState = RecordListCount();
         SendMessageA(ToolBarWindow(), WM_USER + 1 /* TB_ENABLEBUTTON */, 4, static_cast<LPARAM>(firstState));
-        const uint32_t secondState = Original<uint32_t(CC_THISCALL *)(void *)>(0x4170D0)(RecordList());
+        const uint32_t secondState = RecordListCount();
         /* the listing sets EnableMenuItem's flag to 1 (grayed) when the value is 0 */
         EnableItem(window, 0x9C64 /* Undo */, secondState != 0);
 
-        const uint32_t thirdState = Original<uint32_t(CC_THISCALL *)(void *)>(0x4170E0)(RecordList());
+        const uint32_t thirdState = RecordListCapacity();
         SendMessageA(ToolBarWindow(), WM_USER + 1 /* TB_ENABLEBUTTON */, 5, static_cast<LPARAM>(thirdState));
-        const uint32_t fourthState = Original<uint32_t(CC_THISCALL *)(void *)>(0x4170E0)(RecordList());
+        const uint32_t fourthState = RecordListCapacity();
         EnableItem(window, 0x9C65 /* Redo */, fourthState != 0);
     }
 

@@ -3,6 +3,7 @@
 #include "objects/ObjectRecordList.hpp"
 
 #include "Original.hpp"
+#include "msvc6.h"
 #include "mapsupport/MapSupportGlobals.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "objects/ObjectGlobals.hpp"
@@ -41,7 +42,7 @@ ObjectRecordList *ObjectRecordList::Construct(uint32_t gridWidthValue) {
     capacity = ((square + ((square >> 31) & 0xF)) >> 4) + 1;
     if (!AllocateRecords()) {
         /* 0x444624: _CxxThrowException (stdcall), here with no object */
-        Original<void(CC_STDCALL *)(void *, void *)>(0x444624)(nullptr, nullptr);
+        msvc6::CxxThrowException(nullptr, nullptr);
     }
     return this;
 }

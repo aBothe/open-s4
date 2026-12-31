@@ -2,7 +2,6 @@
  * 0x411A40 and 0x413410. */
 #include "tools/ToolCellFunctions.hpp"
 
-#include "Original.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "tools/MapObjectCells.hpp"
 #include "world/MapGrids.hpp"
@@ -13,9 +12,6 @@ namespace tools {
 
 namespace {
 
-/* 0x41D1F0 (cdecl, two arguments; the caller removes them). Its meaning is not known. */
-using TwoArgumentsFunction = int32_t(CC_CDECL *)(int32_t first, int32_t second);
-
 constexpr int32_t kTripleValueHigh = 0x64;
 constexpr int32_t kTripleValueFull = 0xFF;
 
@@ -24,14 +20,16 @@ constexpr int32_t kTripleValueFull = 0xFF;
 /* 0x411310: the argument is popped by the stdcall return; the map width and 2 are passed to 0x41D1F0. */
 int32_t CC_STDCALL S4R_ToolCallWithMapWidth(int32_t ignored) {
     (void)ignored;
-    return Original<TwoArgumentsFunction>(0x41D1F0)(MapWidthGlobal(), 2);
+    world::MapGrids::Fixup(MapWidthGlobal(), 2); /* 0x41D1F0; eax of the original is not a result (see the doubts) */
+    return 0;
 }
 
 /* 0x411340: three calls with the map width and the second arguments 0x4000, 8 and 0x1400. */
 int32_t CC_CDECL S4R_ToolCallWithMapWidthThrice() {
     world::MapGrids::Fixup(MapWidthGlobal(), 0x4000);
     world::MapGrids::Fixup(MapWidthGlobal(), 8);
-    return Original<TwoArgumentsFunction>(0x41D1F0)(MapWidthGlobal(), 0x1400);
+    world::MapGrids::Fixup(MapWidthGlobal(), 0x1400);
+    return 0;
 }
 
 /* 0x4113A0: the object at 0x48DAF4 is the thiscall object; with no object the result is 0 (al). The original passes the
@@ -50,7 +48,9 @@ bool CC_STDCALL S4R_ToolTryAddEntry(int32_t firstArgument, int32_t secondArgumen
 int32_t CC_STDCALL S4R_ToolRunSetupSteps(int32_t firstArgument, int32_t secondArgument, int32_t thirdArgument) {
     mapsupport::S4R_RandomMapSetup_SetSlotSecondValue(reinterpret_cast<mapsupport::RandomMapSetup *>(RandomMapSetupObject()), firstArgument, secondArgument);
     mapsupport::S4R_RandomMapSetup_SetSlotThirdValue(reinterpret_cast<mapsupport::RandomMapSetup *>(RandomMapSetupObject()), firstArgument, thirdArgument);
-    return Original<int32_t(CC_CDECL *)()>(0x4245B0)();
+    mapsupport::RandomMapSetup::StampSlotsIntoMinimap();
+    /* 0x4245B0 leaves the SlotCount of its last call in eax (the loop's compare) */
+    return mapsupport::RandomMapSetup::Instance().SlotCount();
 }
 
 /* 0x4114E0: the width's square is stored as a dword; eax keeps the width. */

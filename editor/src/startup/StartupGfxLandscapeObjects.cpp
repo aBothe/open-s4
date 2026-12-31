@@ -11,6 +11,7 @@
 #include "startup/StartupGfxLandscapeObjects.hpp"
 
 #include "Original.hpp"
+#include "startup/StartupGfxJobFrames.hpp"
 #include "startup/StartupGfxFileTables.hpp"
 
 namespace editor {
@@ -24,7 +25,6 @@ void *EngineObject()
 }
 
 /* 0x4033A0 (thiscall, one stack argument: the job; ret 4; returns eax = the frame count of the job in file 5) */
-using ObjectFrameCountFunction = uint32_t(CC_THISCALL *)(void *self, uint32_t job);
 
 /* GfxEngine.dll exports (stdcall; the engine object is the first argument, as in the listing), through their IAT slots */
 using SetIndexWaveFunction = void(CC_STDCALL *)(void *engine, int32_t firstIndex, int32_t count);
@@ -61,7 +61,7 @@ const char *const kBoundaryStonesText = "GfxManager.cpp: Number of boundary ston
 /* the frame count of a job of file 5 (the wrapper at 0x4033A0, not ported) */
 uint32_t ObjectFrameCount(void *self, uint32_t job)
 {
-    return Original<ObjectFrameCountFunction>(0x4033A0)(self, job);
+    return static_cast<uint32_t>(S4R_GfxManager_GetJobFrameCount(self, 5, job, 0));
 }
 
 /* IGfxEngine::SetIndexWave<wave + 1>(index, count) */

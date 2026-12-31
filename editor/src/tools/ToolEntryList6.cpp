@@ -67,7 +67,7 @@ ToolEntryList6 *ToolEntryList6::Construct() {
 void ToolEntryList6::Release() {
     vtableAddress = 0x445BF8;
     FreeEntryBytes(entries);
-    Original<void(CC_THISCALL *)(void *)>(0x413140)(this);
+    vtableAddress = 0x445BFC; /* 0x413140: the ToolEntryList8 destructor body */
 }
 
 ToolEntryList6 *CC_THISCALL S4R_ToolEntryList6_Construct(ToolEntryList6 *self) { return self->Construct(); }
