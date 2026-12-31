@@ -5233,19 +5233,19 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
     for (uint32_t i = 0; i < 10; ++i) {
         game::info::SBuildingMenu::Row &entry = record->rows[i];
         const uint32_t kind = entry.key;
-        uint32_t out1 = 0; /* entry +0x10 */
-        uint32_t out2 = 0; /* entry +0x14 */
+        uint32_t finishedCount = 0; /* entry +0x10 */
+        uint32_t underConstructionCount = 0; /* entry +0x14 */
         uint8_t b0 = 0;    /* entry +0x18 */
         uint8_t b1 = 0;    /* entry +0x19 */
         uint8_t b2 = 0;    /* entry +0x1A */
         if (static_cast<int32_t>(kind) > 0 && kind < 0x53u) {
             if (index == -1) {
-                out2 = CallLogicHelper4261D0(player, kind, 0u); /* under construction */
-                out1 = CallLogicHelper4261D0(player, kind, 1u);
+                underConstructionCount = CallLogicHelper4261D0(player, kind, 0u);
+                finishedCount = CallLogicHelper4261D0(player, kind, 1u);
             } else if (index > 0) {
                 /* 0x428390: S4R_CBuildingLists_CountChainAtKey428390 (thiscall; the two counters are out pointers) */
                 S4R_CBuildingLists_CountChainAtKey428390(&game::buildings::CBuildingLists::Instance(),
-                    static_cast<int32_t>(player), static_cast<int32_t>(kind), static_cast<uint32_t>(index), &out2, &out1);
+                    static_cast<int32_t>(player), static_cast<int32_t>(kind), static_cast<uint32_t>(index), &underConstructionCount, &finishedCount);
             }
             uint32_t kind2 = kind;
             if (kind == static_cast<uint32_t>(BuildingKind::Shipyard)) {
@@ -5259,8 +5259,8 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
             b1 = cell[2];
             b2 = cell[4];
         }
-        entry.value1 = out1;
-        entry.value2 = out2;
+        entry.value1 = finishedCount;
+        entry.value2 = underConstructionCount;
         entry.bytesC[0] = b0;
         entry.bytesC[1] = b1;
         entry.bytesC[2] = b2;
