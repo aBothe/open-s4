@@ -18,6 +18,9 @@ bool HandleViewAndFileCommand(HWND window, uint32_t command, LPARAM lParam);
 /* 0x408FB0 - 0x4098D6: zoom level 0 to 7 */
 void SelectZoomLevel(HWND window, int32_t level);
 
+/* not in the original: the mouse wheel zooms as in the game, one level of the tool bar per notch, forward zooms in */
+void ZoomByWheel(HWND window, int32_t wheelDelta);
+
 /* 0x409C4A (askForFile false: OpenPendingMap) */
 void OpenMapCommand(HWND window, bool askForFile, LPARAM lParam);
 /* 0x40A102 */

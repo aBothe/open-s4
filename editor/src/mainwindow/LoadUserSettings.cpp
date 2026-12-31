@@ -16,6 +16,7 @@ namespace editor::mainwindow {
 namespace {
 
 constexpr uint32_t kFileMagic = 0x1DEC0027;
+constexpr int32_t kStartZoomLevel = 4; /* "Zoom Level 4", the default: 24 pixels per field, 1:1 */
 
 void LoadEmptyObjectNames()
 {
@@ -114,6 +115,8 @@ void LoadUserSettings(UserSettingsBlock *settings)
     else
         SetDefaults(*settings);
     CloseHandle(file);
+    /* not in the original, which starts at the zoom level of the last run: every start is at the default level */
+    settings->toolSizeIndex = kStartZoomLevel;
     GetCurrentDirectoryA(sizeof(settings->directory), settings->directory);
 }
 

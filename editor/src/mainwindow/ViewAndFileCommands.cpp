@@ -141,6 +141,26 @@ void SelectZoomLevel(HWND window, int32_t level)
     RedrawAndInvalidate(window);
 }
 
+void ZoomByWheel(HWND window, int32_t wheelDelta)
+{
+    /* fine wheels and touch pads send parts of a notch: they add up, and a change of direction starts again */
+    static int32_t pending = 0;
+    if ((wheelDelta < 0) != (pending < 0))
+        pending = 0;
+    pending += wheelDelta;
+    const int32_t notches = pending / WHEEL_DELTA;
+    if (notches == 0)
+        return;
+    pending -= notches * WHEEL_DELTA;
+
+    int32_t level = UserSettings().toolSizeIndex + notches;
+    if (level < 0)
+        level = 0;
+    if (level >= kZoomLevelCount)
+        level = kZoomLevelCount - 1;
+    SelectZoomLevel(window, level);
+}
+
 bool HandleViewAndFileCommand(HWND window, uint32_t command, LPARAM lParam)
 {
     switch (static_cast<ViewAndFileCommand>(command)) {

@@ -498,6 +498,9 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         return Notify(lParam);
     case WM_COMMAND:
         return Command(window, wParam, lParam);
+    case WM_MOUSEWHEEL: /* not in the original */
+        ZoomByWheel(window, GET_WHEEL_DELTA_WPARAM(wParam));
+        return 0;
     case WM_TIMER:
         StartupNotice::Pending() = false;
         HandleTimerMessage(window, wParam, lParam);

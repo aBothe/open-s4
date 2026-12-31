@@ -112,6 +112,7 @@ LRESULT WINAPI MainWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM l
         return 0;
     case WindowMessage::Notify:
     case WindowMessage::Command:
+    case WM_MOUSEWHEEL: /* the wheel goes to the window with the focus; the map view zooms */
         SendMessageA(MapViewWindow(), message, wParam, lParam);
         return 0;
     case WM_ENTERMENULOOP:
