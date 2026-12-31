@@ -1,0 +1,55 @@
+/* ToolEntryList6.cpp - the members of ToolEntryList6 (0x4128A0, 0x412EB0, 0x412F30; all thiscall). */
+#include "tools/ToolEntryList6.hpp"
+
+#include "tools/ToolGlobals.hpp"
+
+namespace editor {
+namespace tools {
+
+/* 0x4128A0 */
+bool ToolEntryList6::HasKindFrom3DTo41() {
+    for (int32_t index = 0; index < count; ++index) {
+        uint8_t kind = entries[index].kind;
+        if (kind >= 0x3D && kind <= 0x41) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* 0x412EB0: the cell index is y * MapWidth + x, as in ToolEntryList8. The original returns the count in eax. */
+int32_t ToolEntryList6::WriteEntriesToCellGrids() {
+    int32_t width = MapWidthGlobal();
+    uint8_t *flags = CellFlagsGlobal();
+    uint16_t *cellWords = CellWordsGlobal();
+    for (int32_t index = 0; index < count; ++index) {
+        const ToolEntry6 &entry = entries[index];
+        int32_t cell = static_cast<int32_t>(entry.y) * width + static_cast<int32_t>(entry.x);
+        flags[cell] = static_cast<uint8_t>(flags[cell] | 0x04);
+        uint32_t cellWordValue = ((static_cast<uint32_t>(entry.value) + 0x1F) << 8) + entry.kind;
+        cellWords[cell] = static_cast<uint16_t>(cellWordValue);
+    }
+    return count;
+}
+
+/* 0x412F30: the -1 argument asks whether there is any record at all. */
+int32_t ToolEntryList6::HasValue(int32_t value) {
+    if (value == -1) {
+        return count > 0 ? 1 : 0;
+    }
+    for (int32_t index = 0; index < count; ++index) {
+        if (static_cast<int32_t>(entries[index].value) == value) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+bool CC_THISCALL S4R_ToolEntryList6_HasKindFrom3DTo41(ToolEntryList6 *self) { return self->HasKindFrom3DTo41(); }
+
+int32_t CC_THISCALL S4R_ToolEntryList6_WriteEntriesToCellGrids(ToolEntryList6 *self) { return self->WriteEntriesToCellGrids(); }
+
+int32_t CC_THISCALL S4R_ToolEntryList6_HasValue(ToolEntryList6 *self, int32_t value) { return self->HasValue(value); }
+
+} // namespace tools
+} // namespace editor

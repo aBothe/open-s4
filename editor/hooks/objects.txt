@@ -1,0 +1,21 @@
+# address in S4Editor.exe | replacement | name. A file may start with '!include <header>' lines.
+!include "objects/ObjectKinds.hpp"
+!include "objects/ObjectFootprint.hpp"
+!include "objects/ObjectRecordList.hpp"
+!include "objects/ObjectEntryLog.hpp"
+00415560 | editor::objects::S4R_ObjectKinds_IsKindFrom14To18 | ObjectKinds::IsKindFrom14To18 (0x415560)
+00416860 | editor::objects::S4R_ObjectKinds_KindAmount | ObjectKinds::KindAmount (0x416860)
+00416890 | editor::objects::S4R_ObjectKinds_IsKindFrom46To48 | ObjectKinds::IsKindFrom46To48 (0x416890)
+004156C0 | editor::objects::S4R_ObjectFootprint_FitsKind | ObjectFootprint::FitsKind (0x4156C0)
+00414390 | editor::objects::S4R_ObjectRecordList_AllocateRecords | ObjectRecordList::AllocateRecords (0x414390)
+004146B0 | editor::objects::S4R_ObjectRecordList_HasRecordOfKind | ObjectRecordList::HasRecordOfKind (0x4146B0)
+00416900 | editor::objects::S4R_ObjectRecordList_HasRecordVariantFrom80To82 | ObjectRecordList::HasRecordVariantFrom80To82 (0x416900)
+00416930 | editor::objects::S4R_ObjectRecordList_FindRecordIndexAt | ObjectRecordList::FindRecordIndexAt (0x416930)
+00416980 | editor::objects::S4R_ObjectRecordList_StampRecordCells | ObjectRecordList::StampRecordCells (0x416980)
+004168B0 | editor::objects::S4R_ObjectRecordList_ApplyToRecordsOfKind | ObjectRecordList::ApplyToRecordsOfKind (0x4168B0)
+00416090 | editor::objects::S4R_ObjectRecordList_RunKindRule | ObjectRecordList::RunKindRule (0x416090)
+00415580 | editor::objects::S4R_ObjectRecordList_ReadFootprint | ObjectRecordList::ReadFootprint (0x415580)
+00415650 | editor::objects::S4R_ObjectRecordList_WriteFootprint | ObjectRecordList::WriteFootprint (0x415650)
+00417060 | editor::objects::S4R_ObjectEntryLog_Initialize | ObjectEntryLog::Initialize (0x417060)
+004170F0 | editor::objects::S4R_ObjectEntryLog_Reset | ObjectEntryLog::Reset (0x4170F0)
+004171D0 | editor::objects::S4R_ObjectEntryLog_ReleaseBuffer | ObjectEntryLog::ReleaseBuffer (0x4171D0)

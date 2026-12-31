@@ -1,0 +1,23 @@
+# address in S4Editor.exe | replacement | name. Tools: the calls with the map width, the entry lists (8-byte and 6-byte records) and the cell helpers.
+!include "tools/ToolCellFunctions.hpp"
+!include "tools/ToolEntryList8.hpp"
+!include "tools/ToolEntryList6.hpp"
+00411310 | editor::tools::S4R_ToolCallWithMapWidth | ToolCallWithMapWidth (0x411310)
+00411340 | editor::tools::S4R_ToolCallWithMapWidthThrice | ToolCallWithMapWidthThrice (0x411340)
+004113A0 | editor::tools::S4R_ToolTryAddEntry | ToolTryAddEntry (0x4113A0)
+004113E0 | editor::tools::S4R_ToolRunSetupSteps | ToolRunSetupSteps (0x4113E0)
+004114E0 | editor::tools::S4R_ToolStoreMapCellCount | ToolStoreMapCellCount (0x4114E0)
+00411A40 | editor::tools::S4R_ToolTripleForCellWord | ToolTripleForCellWord (0x411A40)
+00412060 | editor::tools::S4R_ToolEntryList8_HasKindFrom26To2A | ToolEntryList8::HasKindFrom26To2A (0x412060)
+00412090 | editor::tools::S4R_ToolEntryList8_FindIndex | ToolEntryList8::FindIndex (0x412090)
+00412350 | editor::tools::S4R_ToolEntryList8_ValueAt | ToolEntryList8::ValueAt (0x412350)
+00412380 | editor::tools::S4R_ToolEntryList8_KindAt | ToolEntryList8::KindAt (0x412380)
+00412600 | editor::tools::S4R_ToolEntryList8_SumValuesMatching | ToolEntryList8::SumValuesMatching (0x412600)
+004120E0 | editor::tools::S4R_ToolEntryList8_DecrementValueAt | ToolEntryList8::DecrementValueAt (0x4120E0)
+00412180 | editor::tools::S4R_ToolEntryList8_IncrementValueAt | ToolEntryList8::IncrementValueAt (0x412180)
+004133E0 | editor::tools::S4R_ToolEntryList8_ResetAll | ToolEntryList8::ResetAll (0x4133E0)
+00413150 | editor::tools::S4R_ToolEntryList8_ClearEntries | ToolEntryList8::ClearEntries (0x413150)
+004128A0 | editor::tools::S4R_ToolEntryList6_HasKindFrom3DTo41 | ToolEntryList6::HasKindFrom3DTo41 (0x4128A0)
+00412EB0 | editor::tools::S4R_ToolEntryList6_WriteEntriesToCellGrids | ToolEntryList6::WriteEntriesToCellGrids (0x412EB0)
+00412F30 | editor::tools::S4R_ToolEntryList6_HasValue | ToolEntryList6::HasValue (0x412F30)
+00413410 | editor::tools::S4R_ToolAnyCellInfoEquals | ToolAnyCellInfoEquals (0x413410)

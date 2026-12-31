@@ -24,6 +24,12 @@ including its bugs.
 7. A function you cannot do correctly (SEH frames, jump table you cannot follow, unclear types): leave it out and say why.
    A missing function costs nothing; a wrong one breaks the editor.
 
+## Mistakes made before: check each function for them
+- Stack offsets move with every `push`: recount `esp` before naming an argument, above all for calls inside a function.
+  `push a; push b; call` passes `b` first. A swapped pair or a reversed copy compiles and passes the tests.
+- A `bool` return sets only `al`. When the original sets all of `eax` (`mov eax, 1` / `xor eax, eax`), return `int32_t`.
+- Call something a bug of the original only after you have recounted the stack offsets of that place.
+
 ## Report
 Functions ported and hooked (count and addresses), skipped with reason, what you guessed, what the build needs (new
 sources to move to `common\`, include paths). Do not claim it compiles: you have not built it.

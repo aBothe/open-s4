@@ -1,0 +1,9 @@
+# address in S4Editor.exe | replacement | name. Map view grids, record copy and step path, ported in editor\src\views.
+!include "views/ViewRegionGrid.hpp"
+!include "views/ViewRecordTable.hpp"
+!include "views/ViewStepPath.hpp"
+00424FA0 | editor::views::S4R_ViewRegionGrid_Initialize | ViewRegionGrid::Initialize (0x424FA0)
+00425020 | editor::views::S4R_ViewRegionGrid_LabelRegions | ViewRegionGrid::LabelRegions (0x425020)
+00425080 | editor::views::S4R_ViewRegionGrid_LabelRun | ViewRegionGrid::LabelRun (0x425080)
+00425850 | editor::views::S4R_ViewRecordTable_CopyRecord | ViewRecordTable::CopyRecord (0x425850)
+004265F0 | editor::views::TraceStepPath | TraceStepPath (0x4265F0)

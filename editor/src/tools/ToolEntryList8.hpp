@@ -1,0 +1,85 @@
+/* ToolEntryList8.hpp - a list of ToolEntry8 records (guess: the cells the tools marked). Layout: the original constructor
+ * 0x413110 stores the S4Editor vtable 0x445BFC at +0, the count at +4, a capacity at +8 and 0 at +0xC; the entries start
+ * at +0x10. The vtable is kept only for the layout; no code here calls through it except ResetAll (slot 0, meaning not
+ * known). Nothing after +0x14 is known. The ported members stay on this object and the globals of ToolGlobals.hpp. */
+#ifndef EDITOR_TOOLS_TOOLENTRYLIST8_HPP
+#define EDITOR_TOOLS_TOOLENTRYLIST8_HPP
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include "msvc6.h"
+#include "tools/ToolEntry8.hpp"
+
+namespace editor {
+namespace tools {
+
+class ToolEntryList8 {
+public:
+    /* 0x412090 (thiscall, two stack arguments x, y; ret 8; returns the index in eax, or -1 when no record has x and y). */
+    int32_t FindIndex(int32_t x, int32_t y);
+
+    /* 0x412060 (thiscall, no arguments; ret; returns al): true when a record has a kind from 0x26 to 0x2A (the range is
+     * kept as the original has it; its meaning is not known). */
+    bool HasKindFrom26To2A();
+
+    /* 0x412350 (thiscall, two stack arguments x, y; ret 8; returns the value of the record, or -1 when there is none). */
+    int32_t ValueAt(int32_t x, int32_t y);
+
+    /* 0x412380 (thiscall, two stack arguments x, y; ret 8; returns the kind of the record, or -1 when there is none). */
+    int32_t KindAt(int32_t x, int32_t y);
+
+    /* 0x412600 (thiscall, two stack arguments cellInfoByte1, entryKind; ret 8; returns the sum of the values of the records
+     * with that kind whose cell has that byte 1 in the cell info grid). */
+    int32_t SumValuesMatching(int32_t cellInfoByte1, int32_t entryKind);
+
+    /* 0x413150 (thiscall, no arguments; ret; returns the cell count when it is positive, else 0): clears bit 0x02 of the
+     * flags of every cell and sets the count to 0. */
+    int32_t ClearEntries();
+
+    /* 0x4133E0 (thiscall, no arguments; ret; returns what the virtual slot 0 returns): clears the first dword of the
+     * minimap words and of the cell words, calls ClearEntries, then calls virtual slot 0 of this object. */
+    int32_t ResetAll();
+
+    /* 0x4120E0 (thiscall, two stack arguments x, y; ret 8; returns the new value, or -1 when there is no record): records an
+     * undo step (key y << 16 + x, tag 0xB, old value), lowers the value by one but not below 1, and writes it to the record
+     * and to the high byte of the cell word. */
+    int32_t DecrementValueAt(int32_t x, int32_t y);
+
+    /* 0x412180 (thiscall, two stack arguments x, y; ret 8; returns the new value, or -1 when there is no record): as
+     * DecrementValueAt, but the value rises by one and is kept at most 8. */
+    int32_t IncrementValueAt(int32_t x, int32_t y);
+
+private:
+    /* writes the new value into the record and the cell word of (x, y); no undo step (the callers record it) */
+    void StoreValueAt(int32_t index, int32_t x, int32_t y, int32_t newValue);
+
+    /* public for the offset checks below */
+public:
+    uint32_t vtableAddress; /* +0 */
+    int32_t count;          /* +4 */
+    int32_t capacity;       /* +8 */
+    uint32_t unknownC;      /* +0xC */
+    ToolEntry8 *entries;    /* +0x10 */
+};
+
+static_assert(offsetof(ToolEntryList8, count) == 0x4, "ToolEntryList8::count");
+static_assert(offsetof(ToolEntryList8, capacity) == 0x8, "ToolEntryList8::capacity");
+static_assert(offsetof(ToolEntryList8, entries) == 0x10, "ToolEntryList8::entries");
+
+/* hook entries of the members above (thiscall; the object is the first argument) */
+int32_t CC_THISCALL S4R_ToolEntryList8_FindIndex(ToolEntryList8 *self, int32_t x, int32_t y);      /* 0x412090 */
+bool CC_THISCALL S4R_ToolEntryList8_HasKindFrom26To2A(ToolEntryList8 *self);                       /* 0x412060 */
+int32_t CC_THISCALL S4R_ToolEntryList8_ValueAt(ToolEntryList8 *self, int32_t x, int32_t y);       /* 0x412350 */
+int32_t CC_THISCALL S4R_ToolEntryList8_KindAt(ToolEntryList8 *self, int32_t x, int32_t y);        /* 0x412380 */
+int32_t CC_THISCALL S4R_ToolEntryList8_SumValuesMatching(ToolEntryList8 *self, int32_t entryKind,
+                                                         int32_t cellInfoByte1);                   /* 0x412600 */
+int32_t CC_THISCALL S4R_ToolEntryList8_ClearEntries(ToolEntryList8 *self);                         /* 0x413150 */
+int32_t CC_THISCALL S4R_ToolEntryList8_ResetAll(ToolEntryList8 *self);                             /* 0x4133E0 */
+int32_t CC_THISCALL S4R_ToolEntryList8_DecrementValueAt(ToolEntryList8 *self, int32_t x, int32_t y); /* 0x4120E0 */
+int32_t CC_THISCALL S4R_ToolEntryList8_IncrementValueAt(ToolEntryList8 *self, int32_t x, int32_t y); /* 0x412180 */
+
+} // namespace tools
+} // namespace editor
+
+#endif

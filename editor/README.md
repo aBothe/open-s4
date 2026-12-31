@@ -24,6 +24,6 @@ replaces the rebuilt functions by a jump at their entry. The goal is an editor o
 ## Where the code is
 | Range | Content |
 |---|---|
-| 0x401000 - 0x42D650 | the editor, its `CGfxManager`, XML reading (to be told apart) |
+| 0x401000 - 0x42D650 | the editor, its `CGfxManager`; partly hooked, by area (`src\<area>`, `hooks\<area>.txt`) |
 | 0x42D650 - 0x432700 | `game.lib` / `gfx.lib`: files, archive, packed format, cipher; hooked (files.txt, cipher.txt, packed_format.txt) |
 | 0x432700 - 0x445000 | XML and runtime glue (to be told apart) |

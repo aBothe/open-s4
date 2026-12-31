@@ -1,0 +1,14 @@
+# address in S4Editor.exe | replacement | name. A file may start with '!include <header>' lines.
+# startup area (0x403200 - 0x4046E0): table lookups of the GfxManager object, rebuilt in editor\src\startup
+# (StartupGfxFileTables). They belong to editor::GfxManager; they are free functions until the gfx area moves them.
+!include "startup/StartupGfxFileTables.hpp"
+00403200 | editor::startup::S4R_GfxManager_LastFileRecordPair | GfxManager::LastFileRecordPair (0x403200)
+00403250 | editor::startup::S4R_GfxManager_PreviousRecordPair | GfxManager::PreviousRecordPair (0x403250)
+00403280 | editor::startup::S4R_GfxManager_FrameRecordPair | GfxManager::FrameRecordPair (0x403280)
+00403310 | editor::startup::S4R_GfxManager_GetSettlerFirstJob | GfxManager::GetSettlerFirstJob (0x403310)
+00403380 | editor::startup::S4R_GfxManager_IndexOf70CEntry | GfxManager::IndexOf70CEntry (0x403380)
+004037A0 | editor::startup::S4R_GfxManager_SlotRecordPair | GfxManager::SlotRecordPair (0x4037A0)
+00403800 | editor::startup::S4R_GfxManager_DirectionRecordPair | GfxManager::DirectionRecordPair (0x403800)
+00403860 | editor::startup::S4R_GfxManager_FileRecordSet | GfxManager::FileRecordSet (0x403860)
+00403910 | editor::startup::S4R_GfxManager_FirstRecordValue | GfxManager::FirstRecordValue (0x403910)
+004046E0 | editor::startup::S4R_GfxManager_PutAccessoryIcons | GfxManager::PutAccessoryIcons (0x4046E0)

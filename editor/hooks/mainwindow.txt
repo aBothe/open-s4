@@ -1,0 +1,5 @@
+# address in S4Editor.exe | replacement | name. Mainwindow range (0x406000 - 0x40AFFF): the functions rebuilt in editor\src\mainwindow.
+!include "mainwindow/MainWindowFunctions.hpp"
+00408660 | editor::mainwindow::LoadTextBuffers | mainwindow::LoadTextBuffers (cdecl, three arguments; ret)
+004076B0 | editor::mainwindow::SetComboBoxSelections | mainwindow::SetComboBoxSelections (cdecl, three arguments; ret)
+004085B0 | editor::mainwindow::NameDialogProc | mainwindow::NameDialogProc (guess: name dialog; stdcall, ret 0x10)
