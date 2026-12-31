@@ -20,7 +20,6 @@ namespace engine::gfxengine {
 namespace {
 
 /* DirectDraw and capability constants */
-constexpr uint32_t kCoopExclusive = 0x11;           /* DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE */
 constexpr uint32_t kCoopNormal = 0x08;              /* DDSCL_NORMAL */
 constexpr uint32_t kHostIdentifier = 1;             /* DDGDI_GETHOSTIDENTIFIER */
 constexpr uint32_t kCapsBlt = 0x40;                 /* DDCAPS_BLT */
@@ -53,7 +52,6 @@ enum ProbeError : uint32_t {
     kAlphaBlend = 0x13,
     kEnumerateFormats = 0x14,
     kTextureFormats = 0x15,
-    kDisplayMode = 0x18,
     kSavage = 0x1A,
 };
 
@@ -159,20 +157,14 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outObjectHardwarePossible, 
         GfxDevice::CreateFlag() = 1;
     }
 
-    const bool fullscreen = static_cast<uint8_t>(dwordAtCfgPlusOne) != 0;
-    hr = Com(dd7, 20, fullscreen ? hwnd : static_cast<HWND>(nullptr), fullscreen ? kCoopExclusive : kCoopNormal);
+    /* the original takes the screen over here in fullscreen (exclusive mode and SetDisplayMode). That switched the
+       screen to the game's resolution and back before the real initialisation switched it again; the caps below do not
+       depend on it, so the probe stays in the normal mode */
+    static_cast<void>(dwordAtCfgPlusOne);
+    static_cast<void>(hwnd);
+    hr = Com(dd7, 20, static_cast<HWND>(nullptr), kCoopNormal); /* SetCooperativeLevel */
     if (hr != 0)
         return failCall(hr, "SetCooperativeLevel", kCooperativeLevel);
-    if (fullscreen) {
-        hr = Com(dd7, 21, RenderConfig().width, RenderConfig().height, 16u, 0u, 0u); /* SetDisplayMode */
-        if (hr != 0) {
-            /* bug of the original kept: this failure leaves DirectDraw loaded (no cleanup) */
-            ReportError(hr, "SetDisplayMode");
-            GFX_TRACE("GFX ENGINE: Couldn't set the requested resolution of %d x %d.", RenderConfig().width,
-                      RenderConfig().height);
-            return kDisplayMode;
-        }
-    }
 
     dev->primarySurface = NewSurface(false);
     if (dev->primarySurface == nullptr) {
