@@ -11,7 +11,8 @@ void operator delete(void *block, size_t) noexcept { free(block); }
 extern "C" void __cdecl __std_terminate() { abort(); }
 
 /* type_info's vtable: the compiler's records of a typed catch refer to it; the handler matches types by their names only
- * (as main\src\runtime.cpp). */
+ * (as main\src\runtime.cpp). Stays asm: it defines the raw symbol "??_7type_info@@6B@" (no leading underscore, in .rdata),
+ * which C++ can name only with an asm label, and no computation is involved. */
 __asm__(".section .rdata,\"dr\"\n"
         ".globl \"??_7type_info@@6B@\"\n"
         "\"??_7type_info@@6B@\":\n"
@@ -19,7 +20,8 @@ __asm__(".section .rdata,\"dr\"\n"
         ".text\n");
 
 /* __chkstk: eax = frame size. Probe every page from the current stack pointer down, then move
- * esp down by eax and return (the return address is taken from the old stack top). */
+ * esp down by eax and return (the return address is taken from the old stack top). Stays asm: the compiler calls it with
+ * a private convention (size in eax) and it moves esp and the return address itself, which C++ cannot express. */
 __asm__(".text\n"
         ".globl __chkstk\n"
         "__chkstk:\n"

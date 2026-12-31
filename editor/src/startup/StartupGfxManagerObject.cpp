@@ -1,7 +1,11 @@
 /* StartupGfxManagerObject.cpp - the life cycle of the editor's GfxManager object (S4Editor.exe), see
  * StartupGfxManagerObject.hpp. Each function follows the listing's order of reads and writes.
  *
- * Layout used here (guess from the listings, the object's fields are declared in GfxManager.hpp): vptr 0x4454E8 at +0;
+ * The object has no vtable in the rebuild. The original stores the vptr 0x4454E8 at +0 in the constructor and resets it in the
+ * destructor; nothing reads it: no code calls a slot through the object (the callers of the object are listed in
+ * StartupGfxManagerObject.hpp), no code compares that word, and the exe's only references to 0x4454E8 are those two stores.
+ * The rebuild keeps the word (GfxManager::reservedWord) and writes 0.
+ * Layout used here (guess from the listings, the object's fields are declared in GfxManager.hpp): +0 reserved word;
  * per file (40 files, index i) a 16-byte record at +0x824 + 16i (pointer, flag byte, object), another at +0x4 + 16i
  * (pointer, flag byte, object), 4-byte pointers at +0x284 + 4i, and 8-byte records at +0x464 + 8i (the pointers at
  * -0x140, +0 and +0x140 and +0x280 of that record). The strings are std::string at +0xBE4 (the path prefix "Gfx") and +0xBFC.
@@ -19,9 +23,6 @@
 namespace editor {
 namespace startup {
 namespace {
-
-/* the vptr of the object (0x4454E8, the vtable at 0x4454E8 of S4Editor.exe) */
-constexpr uintptr_t kGfxManagerVtable = 0x4454E8;
 
 /* the file's assertion in BaseLib (thiscall, the file name and the line; the caller pushes the line first) and the deleting
  * destructor of a file object (thiscall, one argument: 1 = delete) */
@@ -118,7 +119,7 @@ uintptr_t CC_THISCALL S4R_GfxManager_Construct(void *self, uint32_t firstFlag, u
     name.Tidy(false);
 
     ByteAt(self, 0xBF4) = first;
-    WordAt(self, 0) = kGfxManagerVtable;
+    WordAt(self, 0) = 0; /* the original stores its vptr here (0x4454E8); nothing reads it, see the file's comment */
 
     /* the file records and the tables: zeroed dword by dword, as the listing's rep stosd calls */
     ZeroDwords(self, 0x824, 0xA0);
@@ -152,7 +153,6 @@ uintptr_t CC_THISCALL S4R_GfxManager_Construct(void *self, uint32_t firstFlag, u
 /* 0x401390 */
 uintptr_t CC_THISCALL S4R_GfxManager_Destruct(void *self)
 {
-    WordAt(self, 0) = kGfxManagerVtable;
     S4R_GfxManager_DisableGfxFile(self, -1);
 
     /* the string at +0xBFC: a shared buffer is copied first (_Split), then the text is cut to nothing (erase(0, min(len, npos))) */

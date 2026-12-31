@@ -50,7 +50,8 @@ private:
 public: /* the layout, asserted below */
     static constexpr int kFileCount = 40;
 
-    uint32_t vtable;                        /* +0x000: 0x4454E8, written by the constructor */
+    uint32_t reservedWord;                  /* +0x000: the original's vptr (0x4454E8 of S4Editor.exe). No code calls a slot of it or reads
+                                             * it (see StartupGfxManagerObject.cpp), so the rebuild keeps the four bytes and writes 0. */
     GfxMappedFile palettes[kFileCount];     /* +0x004 */
     uint32_t *paletteIndex[kFileCount];     /* +0x284: .pil / .pi2, entries relative to the palette */
     GfxIndexList gil[kFileCount];           /* +0x324: -> pointers into images[n].data */

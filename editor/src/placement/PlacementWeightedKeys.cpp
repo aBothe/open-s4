@@ -4,9 +4,10 @@
  * Each step keeps the listing's order: the total of the row (0x418B42 to 0x418B5C); a zero total leaves at once (no draw);
  * the scale factor 1000.0 / total as a float (0x418B6A to 0x418B79); the draw NextBelow(1000) (0x418B7D); the walk over the
  * eight weights (0x418B97 to 0x418BCD); the kind of the found index from the row (0x418BD1 to 0x418BE2); the record of the
- * kind, S4R_RecordValueOfOrdinal (0x4182B0); and the object step of the kind (0x418BE7 to 0x418BF9). The x87 operations are
- * the original's (fild dword, fdivr dword 1000.0, fstp dword, fld 0.0, fmul dword, faddp, fcompp): inline asm keeps the
- * 80-bit precision. The eight weights are read once, into a local copy: nothing writes them between the sum and the walk. */
+ * kind, S4R_RecordValueOfOrdinal (0x4182B0); and the object step of the kind (0x418BE7 to 0x418BF9). The scale factor is C++
+ * (see WeightScaleFactor). The walk stays x87 inline asm (fld 0.0, fmul dword, faddp, fcompp): its running sum adds products
+ * of a 31-bit weight and a 24-bit factor, which need the 64-bit mantissa of the x87 register; double cannot hold them.
+ * The eight weights are read once, into a local copy: nothing writes them between the sum and the walk. */
 
 #include "placement/PlacementWeightedKeys.hpp"
 
@@ -34,18 +35,15 @@ int32_t RowDword(int32_t row, int32_t entry) {
     return OriginalGlobal<int32_t>(static_cast<uintptr_t>(kRowsAddress + 4u * static_cast<uint32_t>(row * kRowDwords + entry)));
 }
 
-/* 0x418B6A to 0x418B79: the scale factor 1000.0 / total, rounded to a float (fild dword, fdivr dword 1000.0, fstp dword) */
+/* 0x418B6A to 0x418B79 (listing: fild dword [esp + 0x1C]; push 0x3E8; fdivr dword [0x445C04] (the float 1000.0);
+ * fstp dword [esp + 0x68]; the push is the draw's argument, not a factor):
+ * the scale factor 1000.0 / total, rounded to a float. The quotient of two exact operands is rounded once to double
+ * (53 bits) and then to float (24 bits). That gives the x87 result, which the original rounds once from 64 bits and then to
+ * float: double rounding is innocuous for a quotient when the intermediate has at least 2 * 24 + 2 = 50 bits, and both 53
+ * and 64 do. The total is never zero here (the caller leaves first). */
 float WeightScaleFactor(int32_t total) {
-    constexpr float kThousand = 1000.0f;
-    float factor = 0.0f;
-    __asm__ volatile(
-        "fildl %[total]\n\t"
-        "fdivrs %[thousand]\n\t"
-        "fstps %[factor]\n\t"
-        : [factor] "=m"(factor)
-        : [total] "m"(total), [thousand] "m"(kThousand)
-        : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory");
-    return factor;
+    constexpr double kThousand = 1000.0;
+    return static_cast<float>(kThousand / static_cast<double>(total));
 }
 
 /* 0x418B97 to 0x418BCD: the first of the eight weights whose running sum (weight * factor for each weight above zero, in
