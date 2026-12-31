@@ -12,14 +12,18 @@
  * The stack offsets of the listing are translated to the locals of each function (the comments give the listing's
  * offsets, the argument order is that of the pushes). */
 #include "placement/PlaceDirectKeys.hpp"
+#include "placement/PlaceGroundFlag.hpp"
 #include "placement/PlaceGround.hpp"
 #include "placement/PlaceMapTool.hpp"
+#include "placement/PlaceNeighbourHeight.hpp"
 #include "placement/PlaceObjectEntries.hpp"
 #include "placement/PlaceObjectKind.hpp"
 #include "placement/PlaceOwnerMark.hpp"
 #include "placement/PlaceToolListEntry.hpp"
 #include "placement/PlacePickRecord.hpp"
 #include "placement/PlaceRiver.hpp"
+#include "placement/PlaceTailOnly.hpp"
+#include "placement/PlaceWeighted.hpp"
 #include "placement/PlacementSelectedTool.hpp"
 #include "placement/PlacementStroke.hpp"
 #include "mainwindow/WindowMouse.hpp"
@@ -139,13 +143,25 @@ int32_t PlaceAt(int32_t mapX, int32_t mapY, uint32_t recordKey, uint32_t stateBy
     case 0xD8: case 0xDA: case 0xDB: case 0xDC: case 0xDD: case 0xDE: case 0xDF: case 0xE0: case 0xE1:
         return placement::PlaceGround(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
                                       static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0xE3: case 0xE4: case 0xE5: case 0xE6: case 0xE7: case 0xE8:
+        return placement::PlaceNeighbourHeight(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                               static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     case 0xD3: case 0xD4: case 0xD5: case 0xD6:
         return placement::PlaceRiver(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
                                      static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0xF7: case 0xF8: case 0xF9: case 0xFA: case 0xFB: case 0xFC: case 0xFD: case 0xFE:
+        return placement::PlaceWeighted(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                        static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0xD9: case 0xE2: case 0xE9:
+        return placement::PlaceTailOnly(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                        static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0xF4: case 0xF5:
+        return placement::PlaceGroundFlag(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                          static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     case 0x12C:
         return placement::PlaceOwnerMark(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
                                          static_cast<int32_t>(flag), static_cast<int32_t>(shift));
-    case 0xEC: case 0xEE: case 0xF0: case 0xF1: case 0xF2: case 0xF3:
+    case 0xEA: case 0xEB: case 0xEC: case 0xEE: case 0xEF: case 0xF0: case 0xF1: case 0xF2: case 0xF3:
         return placement::PlaceObjectKind(mapX, mapY, key, brushRadius, stateDword, footprintCount,
                                           static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     case 0x1F5: case 0x1F6: case 0x2710: case 0x3E8: case 0x3ED:

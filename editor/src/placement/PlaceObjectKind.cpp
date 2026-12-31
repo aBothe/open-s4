@@ -10,7 +10,7 @@
 #include "placement/PlacementFrame.hpp"
 #include "placement/PlacementPairLoop.hpp"
 #include "placement/PlacementSetup.hpp"
-#include "placement/PlacementToolLists.hpp"
+#include "placement/PlacementObjectKindTail.hpp"
 
 namespace editor {
 namespace placement {
@@ -23,6 +23,9 @@ constexpr int32_t kFourKindKey = 0xF0;
 constexpr int32_t kOwnerKindKey = 0xF1;
 constexpr int32_t kTenKindKey = 0xF2;
 constexpr int32_t kFiveKindKey = 0xF3;
+constexpr int32_t kFortyOneKindKey = 0xEA;
+constexpr int32_t kTwentyKindKey = 0xEB;
+constexpr int32_t kSevenKindKey = 0xEF;
 
 /* the kinds of 0xEC for NextBelow(10) = 0..9 (listing 0x418E21 to 0x418E53, dword table 0x41AF34) */
 constexpr int32_t kTenKindValues[10] = {0x32, 0x32, 0x78, 0x78, 0x79, 0x79, 0x7A, 0x7A, 0x34, 0x35};
@@ -32,6 +35,22 @@ constexpr int32_t kFourKindValues[4] = {0x5D, 0x63, 0x64, 0x65};
 
 /* the kinds of 0xF1 for NextBelow(4) = 0..3 */
 constexpr int32_t kOwnerKindValues[4] = {0x6B, 0x6C, 0x6D, 0x6E};
+
+/* the kinds of 0xEA for NextBelow(41) = 0..40 (switch B, 0x418960: byte table 0x41AE60, dword table 0x41AE20; 40 is the
+ * default 0x418967.. 0x4189D7 of the listing: 0x50) */
+constexpr int32_t kFortyOneKindValues[40] = {
+    0x01, 0x01, 0x01, 0x02, 0x02, 0x02, 0x03, 0x03, 0x03, 0x04, 0x04, 0x04, 0x05, 0x05, 0x05,
+    0x06, 0x06, 0x06, 0x07, 0x07, 0x07, 0x08, 0x08, 0x08, 0x09, 0x09, 0x09, 0x0A, 0x0A, 0x0A,
+    0x0F, 0x0F, 0x0F, 0x10, 0x10, 0x10, 0x4C, 0x4D, 0x4E, 0x4F};
+constexpr int32_t kFortyOneKindDefault = 0x50;
+
+/* 0xEB: 0x38 + the draw of NextBelow(20) for 0..18 (switch C, 0x4189F0: dword table 0x41AE88); 19 is the default 0x4B */
+constexpr int32_t kTwentyKindFirst = 0x38;
+constexpr int32_t kTwentyKindDefault = 0x4B;
+constexpr int32_t kTwentyKindLastIndex = 18;
+
+/* 0xEF: 0x2B + the draw of NextBelow(7) (switch D, 0x418AAB: dword table 0x41AED4) */
+constexpr int32_t kSevenKindFirst = 0x2B;
 
 /* 0xEE: 0xA6 + the draw of NextBelow(3); 0xF2: 0x4C + the draw of NextBelow(10); 0xF3: 0xB8 + the draw of NextBelow(5) when it
  * is 0..3, and 0xBC for 4 (listing 0x418C0D, the default of the compare chain) */
@@ -62,22 +81,19 @@ int32_t KindOfKey(int32_t toolKey) {
         const int32_t draw = Draw(5);
         return draw <= 3 ? kFiveKindFirst + draw : kFiveKindDefault;
     }
+    case kFortyOneKindKey: {
+        const int32_t draw = Draw(41);
+        return draw < 40 ? kFortyOneKindValues[draw] : kFortyOneKindDefault;
+    }
+    case kTwentyKindKey: {
+        const int32_t draw = Draw(20);
+        return draw <= kTwentyKindLastIndex ? kTwentyKindFirst + draw : kTwentyKindDefault;
+    }
+    case kSevenKindKey:
+        return kSevenKindFirst + Draw(7);
     default:
         return 0;
     }
-}
-
-/* 0x418CF5 to 0x418D35 (and the shared 0x418D19 and 0x418E5B to 0x418E8D, 0x418F0A to 0x418F3C): the object of the kind at
- * the point; with the control or the shift flag the object is removed (and with shift its entries too) */
-void RemoveOrAddObjectOfKind(const PlacementFrame &frame, int32_t kind, int32_t pointX, int32_t pointY) {
-    if (frame.controlFlag != 0 || frame.shiftFlag != 0) {
-        ObjectCells()->RemoveObjectAt(pointX, pointY);
-        if (frame.shiftFlag != 0) {
-            RemoveToolEntriesAt(pointX, pointY);
-        }
-        return;
-    }
-    ObjectCells()->AddObject(pointX, pointY, kind, 0);
 }
 
 /* the key path of the pair loop for the listed keys */
@@ -89,7 +105,8 @@ void ObjectKindKey(PlacementFrame &frame, int32_t cell, int32_t pointX, int32_t 
 
 bool IsKindKey(int32_t toolKey) {
     return toolKey == kTableSevenKey || toolKey == kArcKey || toolKey == kFourKindKey || toolKey == kOwnerKindKey ||
-           toolKey == kTenKindKey || toolKey == kFiveKindKey;
+           toolKey == kTenKindKey || toolKey == kFiveKindKey || toolKey == kFortyOneKindKey || toolKey == kTwentyKindKey ||
+           toolKey == kSevenKindKey;
 }
 
 } // namespace
