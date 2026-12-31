@@ -40,7 +40,7 @@ for %%f in (GfxEngineImportsStandalone BBSupportImportsStandalone) do (
 rem --image-base: the standalone's sections are not at the addresses of S4Editor.exe (0x400000..0x4AB18C), so a reference
 rem to an exe address that was not moved faults instead of reading the standalone's own code
 %ZIG% c++ -target x86-windows.win7-gnu -O2 -g0 -s -Wl,--gc-sections -Wl,--subsystem,windows -Wl,--image-base,0x10000000 -o build\editor\S4EditorStandalone.exe build\editor\standalone\S4EditorStandalone.o build\editor\standalone\GfxEngineImportsStandalone.o build\editor\standalone\BBSupportImportsStandalone.o @build\editor\objs.rsp build\editor\common.lib build\editor\expat.lib build\editor\standalone.res -luser32 -lkernel32 -lgdi32 -ladvapi32 -lversion -lcomctl32 -lshell32 -lcomdlg32 -lopengl32 || goto :failed
-rem the header fields of S4Editor.exe: with subsystem 4.0 Windows gives the program the 16 bit colour the engine needs
+rem the header fields of S4Editor.exe (a newer subsystem version changes the window border metrics)
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch_pe.ps1 -Path build\editor\S4EditorStandalone.exe || goto :failed
 echo Built build\editor\S4EditorStandalone.exe
 exit /b 0

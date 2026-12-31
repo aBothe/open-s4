@@ -34,7 +34,7 @@ cmd /c "editor\build.cmd > build\editor-build.log 2>&1"; Select-String build\edi
 $env:S4REBUILD_EDITOR = (Resolve-Path ..\..\..\Editor\S4Editor.exe).Path     # only says where the game's folder is
 Start-Process build\editor\S4EditorStandalone.exe
 ```
-It starts a second process of the same name, which owns the window; the log is `build\editor\S4EditorStandalone.log`.
+The log is `build\editor\S4EditorStandalone.log`.
 Beep twice before starting it, do not start it while the user plays or edits, and stop only the process you started.
 Save test maps to a scratch folder, never over a map of the game. A change is checked by doing what reaches it (load,
 edit, save) and comparing with the original or with a build of the last commit, using

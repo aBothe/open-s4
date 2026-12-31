@@ -8,9 +8,6 @@
  *   3. the moved data (data/MovedData.hpp) is the copy from the start, with no bytes copied from an exe;
  *   4. the static initialisers (modes, then the table's bodies), then EditorWinMain, then the atexit destructors.
  *
- * Before all that the program starts itself again with Windows' compatibility setting 16BITCOLOR: GfxEngine.dll needs a 16 bit
- * primary surface, and Windows gives S4Editor.exe one by its file name, not this program.
- *
  * The exit code is the result of WinMain; the C runtime (UCRT) runs its own exit handlers after it.
  *
  * The log is S4EditorStandalone.log next to this exe. */
@@ -82,40 +79,6 @@ bool UseEditorFolder()
     return true;
 }
 
-/* Starts this program again with the compatibility layer 16BITCOLOR and waits for it. Windows applies a layer only when a
- * process is created, so the running one cannot take it on. kStartedVariable marks the second start. Returns false in the
- * second start, and when the program could not be started (it then goes on as it is). */
-bool RunWithSixteenBitColor(DWORD *exitCode)
-{
-    constexpr char kStartedVariable[] = "S4REBUILD_EDITOR_16BIT";
-    if (GetEnvironmentVariableA(kStartedVariable, nullptr, 0) != 0) {
-        SetEnvironmentVariableA(kStartedVariable, nullptr);
-        return false;
-    }
-    char path[MAX_PATH];
-    const DWORD length = GetModuleFileNameA(nullptr, path, MAX_PATH);
-    if (length == 0 || length >= MAX_PATH)
-        return false;
-    SetEnvironmentVariableA(kStartedVariable, "1");
-    SetEnvironmentVariableA("__COMPAT_LAYER", "16BITCOLOR");
-    /* Windows shows the "starting" cursor until a started program reads a message. This one only waits for the second
-     * start, so it reads one message of its own; without it the cursor stays busy for some seconds over the second's window. */
-    PostMessageA(nullptr, WM_NULL, 0, 0);
-    MSG message;
-    GetMessageA(&message, nullptr, 0, 0);
-    STARTUPINFOA startup;
-    GetStartupInfoA(&startup);
-    PROCESS_INFORMATION process = {};
-    if (!CreateProcessA(path, GetCommandLineA(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process))
-        return false;
-    WaitForSingleObject(process.hProcess, INFINITE);
-    if (!GetExitCodeProcess(process.hProcess, exitCode))
-        *exitCode = 1;
-    CloseHandle(process.hThread);
-    CloseHandle(process.hProcess);
-    return true;
-}
-
 /* what the start-up does before WinMain: the folder */
 bool PrepareProcess()
 {
@@ -131,9 +94,6 @@ bool PrepareProcess()
 
 extern "C" int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, int showCommand)
 {
-    DWORD exitCode = 0;
-    if (RunWithSixteenBitColor(&exitCode))
-        return static_cast<int>(exitCode);
     if (!PrepareProcess())
         return 1;
     /* what loading GfxEngine.dll ran: the editor calls the engine before it makes the engine object */
