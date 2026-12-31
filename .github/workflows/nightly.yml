@@ -1,5 +1,6 @@
 # Nightly build of S4Rebuild.
-# Builds only when main has commits that the last nightly release does not have yet.
+# Builds only when the game's sources changed since the last nightly release (changes of the map editor or the
+# documentation alone do not count; the editor has its own editor-nightly.yml).
 # Publishes a rolling pre-release named "nightly" (tag "nightly", moved to the built commit).
 # Tests are not run here: they need the game (S4_Main.exe) installed.
 
@@ -11,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: 'Build and publish even when there are no new commits'
+        description: 'Build and publish even when the game sources did not change'
         type: boolean
         default: false
 
@@ -42,25 +43,28 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check for new commits
+      - name: Check for changes of the game
         id: check
         shell: bash
         env:
           FORCE: ${{ inputs.force }}
         run: |
           set -e
+          # what S4Rebuild.exe is built from
+          sources=(main common dependencies launcher art/s4rebuild.ico art/centurion_silver.ico tools build.cmd LICENSE
+                   .github/workflows/nightly.yml ':(exclude)tools/test')
           head=$(git rev-parse HEAD)
           last=$(git rev-parse -q --verify "refs/tags/nightly^{commit}" || true)
           echo "head=$head" >> "$GITHUB_OUTPUT"
-          if [ "$head" = "$last" ] && [ "$FORCE" != "true" ]; then
-            echo "No new commits since the last nightly ($last). Nothing to do."
+          if [ -n "$last" ] && [ "$FORCE" != "true" ] && git diff --quiet "$last" HEAD -- "${sources[@]}"; then
+            echo "The game did not change since the last nightly ($last). Nothing to do."
             echo "new=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "new=true" >> "$GITHUB_OUTPUT"
           # release notes: the commits since the last nightly (or the latest 30 when there is none)
           if [ -n "$last" ]; then range="$last..HEAD"; else range="HEAD~30..HEAD"; fi
-          git log --no-merges --format='- %h %s' "$range" > "$RUNNER_TEMP/notes.md" || true
+          git log --no-merges --format='- %h %s' "$range" -- "${sources[@]}" > "$RUNNER_TEMP/notes.md" || true
           echo "Commits in this nightly:"; cat "$RUNNER_TEMP/notes.md"
 
       - name: Set up Python
