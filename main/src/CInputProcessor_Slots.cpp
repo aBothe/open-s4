@@ -5240,7 +5240,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
         uint8_t b2 = 0;    /* entry +0x1A */
         if (static_cast<int32_t>(kind) > 0 && kind < 0x53u) {
             if (index == -1) {
-                CallLogicHelper4261D0(player, kind, 0u); /* the result is not stored */
+                out2 = CallLogicHelper4261D0(player, kind, 0u); /* under construction */
                 out1 = CallLogicHelper4261D0(player, kind, 1u);
             } else if (index > 0) {
                 /* 0x428390: S4R_CBuildingLists_CountChainAtKey428390 (thiscall; the two counters are out pointers) */
