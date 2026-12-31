@@ -28,6 +28,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 
+using game::tasks::EntityTaskType;
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
 using game::tasks::CEntityTask;
@@ -134,7 +135,7 @@ void game::simulation::CShip::ApplyCurrentRecord()
 
     /* the switch on the kind byte minus 6 (0x467801..0x467889); kinds outside 6..36 take the default */
     static const uint8_t kKindCase[31] = {0, 0, 1, 4, 4, 4, 4, 4, 4, 4, 4, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3};
-    const uint32_t index = static_cast<uint32_t>(kindByte) - 6u;
+    const uint32_t index = static_cast<uint32_t>(currentTask) - 6u;
     const uint8_t kase = index <= 0x1E ? kKindCase[index] : 4;
     switch (kase) {
     case 1: {
@@ -155,7 +156,7 @@ void game::simulation::CShip::ApplyCurrentRecord()
         const int16_t wx = *reinterpret_cast<int16_t *>(&rec->x);
         const int16_t wy = *reinterpret_cast<int16_t *>(&rec->y);
         const int32_t pos = (static_cast<int32_t>(wy) << 16) + static_cast<int32_t>(wx);
-        kindByte = typeData->kindAfterWalk;
+        currentTask = typeData->taskAfterWalk;
         game::movement::CWalking *w = walker;
         w->CallSetPosition(pos, 0);
         VirtualStepWalk();
@@ -246,14 +247,14 @@ void game::simulation::CShip::StepTimerAndWalker()
         timerA4 = clock;
     }
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
-    const uint8_t kind = kindByte;
-    if (kind == 6) {
+    const EntityTaskType task = currentTask;
+    if (task == EntityTaskType::Go) {
         const uint32_t result = static_cast<uint32_t>(walker->CallWalk(static_cast<int>(pos)));
         AdvanceWalkResult(result, 0);
-    } else if (kind == 0x11) {
+    } else if (task == EntityTaskType::Wait) {
         const uint32_t result = static_cast<uint32_t>(walker->CallScan(static_cast<int>(pos), 0));
         AdvanceWalkResult(result, 0);
-    } else if (kind == 0x1B) {
+    } else if (task == EntityTaskType::Idle) {
         StepRecordRing();
     }
 }

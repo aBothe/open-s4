@@ -64,11 +64,11 @@ public:
 
 
     /* 0x460DF0 (thiscall, no arguments; ret 0). Virtual slot 36 of CCart: the object step of the cart. It sets sectorMatchD5, calls
-       slot 43 and, when field14 has 0x600, slot 37 with 1. The kind (kindByte) then selects the arm: 0x11 steps the walker (slot 4 with
+       slot 43 and, when field14 has 0x600, slot 37 with 1. The current task then selects the arm: WAIT steps the walker (slot 4 with
        the position and 0, then AdvanceWalkResult with 0) when isFoundationCart is 0, otherwise the helpers 0x461BE0 and 0x4623A0 run
-       and RegisterForLogicUpdate(0x10); 0x1B runs the helpers only when isFoundationCart is set; any other kind calls StepWalk when field14
-       has 0x2000000, then NotifyBuildings when the kind leaves 6, and keeps the kind in lastKind. The arms 0x11 and 0x1B return without
-       updating lastKind. */
+       and RegisterForLogicUpdate(0x10); IDLE runs the helpers only when isFoundationCart is set; any other task calls StepWalk when field14
+       has 0x2000000, then NotifyBuildings when the task leaves GO, and keeps the task in lastTask. The arms WAIT and IDLE return without
+       updating lastTask. */
     void Step();
 
     /* 0x461BE0 (thiscall, no arguments; ret 0; returns bool in al): refills the garrison from the counters. While pioneersWanted (unsigned)
@@ -218,7 +218,7 @@ public:
     void HandleObjectReached(uint32_t objectId);
     /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and isFoundationCart
        is zero. The name is a guess. */
-    bool TestKindAndNoDirectDamage();
+    bool TestKindAndNotFoundationCart();
     /* 0x4611C0 (thiscall, one argument: the event; ret 4). For the events 9 and 7 with the event's data0 equal to objectIdA, Notify
        (0x461930) runs; with data0 equal to objectIdB, ReleaseObjectB (0x461A20) runs. For the event 0x11 with type 0xD, field12C
        gets the position. Last, the base handler 0x46E230 runs with the event (by address). The name is a guess. */
@@ -229,12 +229,12 @@ public:
        RingCellsReachLimit (0x4626F0) is true: ClaimRingCells (0x462830), then ReleaseGarrisonAndPlans, then ReplaceWithPile
        (0x461280) run and it returns true. Otherwise false. Called by address from CNetInputProcessor (event 0x1393, slot 10).
        The name is a guess. */
-    bool ReleaseDirectDamage();
+    bool FoundSettlement();
 
     /* 0x4626F0 (thiscall, no arguments; returns bool in al; ret 0). Counts the cells of the 37-cell ring around the cart's cell
        (offsets 0x66E6EC, the last index is the word 0x66E5CA = 36) that take part: the cell is inside the map, its tile has the sector
        of the cart's cell, its owner nibble is the cart's owner or zero, its flag byte (0x681CF0) bit 0 is clear and its cell word
-       (0x681E08) is zero. True when 28 cells take part. Called by Slot37 and ReleaseDirectDamage. The name is a guess. */
+       (0x681E08) is zero. True when 28 cells take part. Called by Slot37 and FoundSettlement. The name is a guess. */
     bool RingCellsReachLimit() const;
 
     /* 0x462830 (thiscall, no arguments; ret 0). The same ring as RingCellsReachLimit, but only the sector and the owner nibble are
@@ -254,7 +254,7 @@ public:
        Otherwise each garrison slot with isLocked zero and a non-zero word0 gets the task of type 9 with this cart's id (data0) through the
        vtable slot 20 of its object (CObjectList, the objectId), then ReleaseGarrisonAndPlans runs and it returns true. Called by address
        from CNetInputProcessor (event 0x1395, slot 12). The name is a guess. */
-    bool ReleaseDirectDamageSlots();
+    bool DisbandFoundationCart();
 
     /* 0x461350 (thiscall, no arguments; returns bool in al; ret 0). Returns false when isFoundationCart is set or sectorMatchD5 is zero,
        and when the cart's cell has no eco sector. Otherwise the three sector sums (SectorChainSum with index 7, 0x20 and 0x12) are
@@ -264,14 +264,14 @@ public:
        the garrison slots and the plans are emptied (CopyDown), three plans are inserted (requiredCount = the dword at 0x731E88 / 0x731EA8 /
        0x731EB8, goodsKind = 7 / 0x20 / 0x12, the rest zero), requiredGoodsTotal becomes the low byte of the three dwords summed, the bits 0x30000
        are set in the flags, the id is removed from the selection (CInputProcessor::RemoveId, 0x4AF230), RegisterForLogicUpdate(0x10) runs,
-       kindByte becomes 0x1B, and it returns true. The name is a guess. */
-    bool BeginDirectDamage();
+       currentTask becomes 0x1B, and it returns true. The name is a guess. */
+    bool BecomeFoundationCart();
 
     /* 0x462D50 (thiscall, no arguments; ret 0): the starting garrison of a cart made with the creation id 0x406 (the constructor 0x45F860
        calls it last). The name is a guess. It sets pioneersWanted and carriersWanted to the low bytes of the dwords 0x731E98 and 0x731E78 and
        isFoundationCart to 1, empties the slot and plan lists (CopyDown with first as dest and last as src), inserts three plans
        (requiredCount = the dword 0x731E88 / 0x731EA8 / 0x731EB8, goodsKind = 7 / 0x20 / 0x12, the rest zero), sets requiredGoodsTotal and arrivedGoodsTotal
-       to the low byte of the three dwords summed, sets the bits 0x30000 of the flags, RegisterForLogicUpdate(1), kindByte 0x1B, and
+       to the low byte of the three dwords summed, sets the bits 0x30000 of the flags, RegisterForLogicUpdate(1), currentTask 0x1B, and
        zeroes pioneersInside to carriersWanted. Then, for each of the N = [0x731E98] + [0x731E78] (signed; none when N <= 0) settlers: CSettlers
        AddSettler(1, 1, the owner, 0x2F, 0) returns an id; the object at that id must be a settler, else the loop stops. The settler gets
        GoalTable::SendOwnGoal, its virtual slot 14, UnregisterFromLogicUpdate, and loses the bits 0x100 and 0x2000 of its flags. A slot
@@ -350,7 +350,7 @@ public:
     static uint32_t ReadGlobal62C114();
     /* the dword at 0x62C114, returned by ReadGlobal62C114; its meaning is not known yet */
     static uint32_t &Global62C114() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::cart); }
-    /* the int32 reads of the thresholds of BeginDirectDamage and SectorLevelsReached (0x731E88, 0x731EA8, 0x731EB8); the
+    /* the int32 reads of the thresholds of BecomeFoundationCart and SectorLevelsReached (0x731E88, 0x731EA8, 0x731EB8); the
        uint32 and uint8 reads of the same addresses stay raw. The names are guesses from their use. */
     static int32_t &RequiredBoards() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfBoards); }
     static int32_t &RequiredStones() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfStones); }
@@ -469,7 +469,7 @@ public:
     int32_t  objectIdA;      /* +0x130: an object id (the CObjectList); set by SetObjectIdA (0x461910), read by SetPending138 */
     int32_t  objectIdB;      /* +0x134: an object id (the CObjectList); set by SetObjectIdB (0x461A00) */
     int32_t  pending138;     /* +0x138: a value set by SetPending138 (0x461B80) and read by GetPending138 (0x461BB0) */
-    uint8_t  lastKind;       /* +0x13C: the kind kept by Step (0x460DF0) after a step; NotifyBuildings runs when it leaves 6 */
+    game::tasks::EntityTaskType lastTask; /* +0x13C: kept by Step (0x460DF0); NotifyBuildings runs when it leaves GO */
     uint8_t  flag13D;        /* +0x13D: a byte that AddGoods reads (its meaning is not known) */
     uint8_t  pad13E[0x140 - 0x13E];
 };
@@ -487,7 +487,7 @@ static_assert(offsetof(CCart, goods) == 0xE0, "goods");
 static_assert(offsetof(CCart, flag129) == 0x129, "flag129");
 static_assert(offsetof(CCart, field12C) == 0x12C, "field12C");
 static_assert(offsetof(CCart, flag13D) == 0x13D, "flag13D");
-static_assert(offsetof(CCart, lastKind) == 0x13C, "lastKind");
+static_assert(offsetof(CCart, lastTask) == 0x13C, "lastTask");
 static_assert(sizeof(CCart) == 0x140, "the cart object is 0x140 bytes");
 
 }
@@ -518,16 +518,16 @@ void CC_THISCALL S4R_CCart_Slot40(game::simulation::CCart *self); /* 0x4629D0 */
 void CC_THISCALL S4R_CCart_Slot37(game::simulation::CCart *self, uint8_t flag); /* 0x460EE0 (ret 4) */
 void CC_THISCALL S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags);
 void CC_THISCALL S4R_CCart_HandleObjectReached(game::simulation::CCart *self, uint32_t objectId);
-bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);
+bool CC_THISCALL S4R_CCart_TestKindAndNotFoundationCart(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_HandleEvent(game::simulation::CCart *self, game::tasks::CEntityEvent *event);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
-bool CC_THISCALL S4R_CCart_ReleaseDirectDamage(game::simulation::CCart *self); /* 0x461180 (ret 0; bool) */
+bool CC_THISCALL S4R_CCart_FoundSettlement(game::simulation::CCart *self); /* 0x461180 (ret 0; bool) */
 bool CC_THISCALL S4R_CCart_RingCellsReachLimit(game::simulation::CCart *self); /* 0x4626F0 (ret 0; bool) */
 void CC_THISCALL S4R_CCart_ClaimRingCells(game::simulation::CCart *self); /* 0x462830 (ret 0) */
 bool CC_THISCALL S4R_CCart_ReplaceWithPile(game::simulation::CCart *self); /* 0x461280 (ret 0; bool) */
-bool CC_THISCALL S4R_CCart_ReleaseDirectDamageSlots(game::simulation::CCart *self); /* 0x461090 (ret 0; bool; EH frame not reproduced) */
-bool CC_THISCALL S4R_CCart_BeginDirectDamage(game::simulation::CCart *self); /* 0x461350 (ret 0; bool) */
+bool CC_THISCALL S4R_CCart_DisbandFoundationCart(game::simulation::CCart *self); /* 0x461090 (ret 0; bool; EH frame not reproduced) */
+bool CC_THISCALL S4R_CCart_BecomeFoundationCart(game::simulation::CCart *self); /* 0x461350 (ret 0; bool) */
 bool CC_THISCALL S4R_CCart_SectorLevelsReached(game::simulation::CCart *self); /* 0x4612D0 (ret 0; bool) */
 int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);
 int CC_THISCALL S4R_CCart_AddGoods(game::simulation::CCart *self, int kind, int amount);

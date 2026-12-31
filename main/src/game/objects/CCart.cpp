@@ -113,6 +113,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/objects/CastEntity.hpp"
 
+using game::tasks::EntityTaskType;
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
 using game::tasks::CEntityTask;
@@ -676,7 +677,7 @@ void CCart::ApplyDirection(uint32_t flags)
 }
 
 /* 0x462C50 (thiscall, no arguments; returns bool). See CCart.hpp. The name is a guess. */
-bool CCart::TestKindAndNoDirectDamage()
+bool CCart::TestKindAndNotFoundationCart()
 {
     if (!TestKindAndFlag2000000())
         return false;
@@ -912,22 +913,22 @@ void CCart::Step()
     if (this->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         VirtualSlot37(1u);
 
-    const uint8_t kind = kindByte;
-    if (kind == 0x11) {
+    const EntityTaskType task = currentTask;
+    if (task == EntityTaskType::Wait) {
         if (isFoundationCart != 0) {
             RefillGarrisonFromCounters();
             ServeGarrisonPlans();
             RegisterForLogicUpdate(0x10u);
             return;
         }
-        // the walker step of kind 0x11 (slot 4 with the position and 0), then the walk result with flag 0
+        // the walker step of the task WAIT (slot 4 with the position and 0), then the walk result with flag 0
         game::movement::CWalking *w = walker;
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
         const uint32_t result = static_cast<uint32_t>(w->CallScan(static_cast<int>(pos), 0));
         AdvanceWalkResult(result, 0u);
         return;
     }
-    if (kind == 0x1B) {
+    if (task == EntityTaskType::Idle) {
         if (isFoundationCart != 0) {
             RefillGarrisonFromCounters();
             ServeGarrisonPlans();
@@ -938,10 +939,10 @@ void CCart::Step()
 
     if (this->HasFlag(ObjectFlags::Bit25))
         StepWalk();
-    const uint8_t previous = lastKind;
-    if (kindByte != previous && previous == 6)
+    const EntityTaskType previous = lastTask;
+    if (currentTask != previous && previous == EntityTaskType::Go)
         NotifyBuildings();
-    lastKind = kindByte;
+    lastTask = currentTask;
 }
 
 /* 0x462C00 (thiscall, no arguments; ret 0): see CCart.hpp. Only the bits 0x400, 0x2000 and 0x4000 of field14 change. */
@@ -1011,17 +1012,17 @@ void CCart::ApplyCurrentRecord()
     if (index != 0)
         rec = tasks.first + index - 1;
     ApplyRecord(rec);
-    if (kindByte == 7) {
+    if (currentTask == EntityTaskType::GoToPos) {
         const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(rec->y)));
         const uint32_t x = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(rec->x)));
         const int32_t pos = static_cast<int32_t>((y << 16) + x);
         if (!CountersWithinLimits()) {
-            kindByte = 0x11;
+            currentTask = EntityTaskType::Wait;
         } else {
-            kindByte = typeData->kindAfterWalk;
+            currentTask = typeData->taskAfterWalk;
             walker->SetPosition(game::map::MapPosition(pos), 0);
         }
-    } else if (kindByte != 0x11) {
+    } else if (currentTask != EntityTaskType::Wait) {
         ApplyRecord(nullptr);
     }
     VirtualStepWalk();
@@ -1256,7 +1257,7 @@ void CCart::ReleaseGarrison()
 /* 0x461090 (thiscall, no arguments; returns bool in al; ret 0). The original's fs:[0] frame (it pushes the handler 0x5B3D28 and the
    state -1; the state is 0 around the task post) only holds the local task event, and its normal exit just restores fs:[0]; it is not
    reproduced here. The task is re-built for every slot, as the original does. The name is a guess. */
-bool CCart::ReleaseDirectDamageSlots()
+bool CCart::DisbandFoundationCart()
 {
     if (isFoundationCart == 0)
         return false;
@@ -1284,7 +1285,7 @@ static int32_t SectorChainSum(uint16_t sector, uint32_t index)
 }
 
 /* 0x461180 (thiscall, no arguments; returns bool in al; ret 0): see CCart.hpp. */
-bool CCart::ReleaseDirectDamage()
+bool CCart::FoundSettlement()
 {
     if (isFoundationCart == 0)
         return false;
@@ -1375,7 +1376,7 @@ bool CCart::ReplaceWithPile()
 
 /* 0x461350 (thiscall, no arguments; returns bool in al; ret 0). See CCart.hpp. The owner is compared with the local player at 0x7D2080
    (CPlayerManager::LocalPlayer). The three messages are CTextMsgHandler::ShowMessageAt (0x4F5E80, rebuilt). */
-bool CCart::BeginDirectDamage()
+bool CCart::BecomeFoundationCart()
 {
     if (isFoundationCart != 0 || sectorMatchD5 == 0)
         return false;
@@ -1403,7 +1404,7 @@ bool CCart::BeginDirectDamage()
         return false;
     }
 
-    /* all three sums reached their values: the direct damage mode starts */
+    /* all three sums reached their values: the cart becomes a foundation cart */
     pioneersWanted = static_cast<uint8_t>(RequiredPioneers());   /* a byte read, as the original (mov dl, byte ptr) */
     carriersWanted = static_cast<uint8_t>(RequiredCarriers());
     arrivedGoodsTotal = 0;
@@ -1420,7 +1421,7 @@ bool CCart::BeginDirectDamage()
     this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     game::CInputProcessor::Instance().RemoveId(static_cast<int>(id));
     RegisterForLogicUpdate(0x10u);
-    kindByte = 0x1B;
+    currentTask = EntityTaskType::Idle;
     return true;
 }
 
@@ -1470,9 +1471,9 @@ CC_THISCALL bool S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self
     return result;
 }
 
-CC_THISCALL bool S4R_CCart_ReleaseDirectDamage(game::simulation::CCart *self)
+CC_THISCALL bool S4R_CCart_FoundSettlement(game::simulation::CCart *self)
 {
-    const bool result = self->ReleaseDirectDamage();
+    const bool result = self->FoundSettlement();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1500,16 +1501,16 @@ CC_THISCALL bool S4R_CCart_ReplaceWithPile(game::simulation::CCart *self)
     return result;
 }
 
-CC_THISCALL bool S4R_CCart_ReleaseDirectDamageSlots(game::simulation::CCart *self)
+CC_THISCALL bool S4R_CCart_DisbandFoundationCart(game::simulation::CCart *self)
 {
-    const bool result = self->ReleaseDirectDamageSlots();
+    const bool result = self->DisbandFoundationCart();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-CC_THISCALL bool S4R_CCart_BeginDirectDamage(game::simulation::CCart *self)
+CC_THISCALL bool S4R_CCart_BecomeFoundationCart(game::simulation::CCart *self)
 {
-    const bool result = self->BeginDirectDamage();
+    const bool result = self->BecomeFoundationCart();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1679,9 +1680,9 @@ CC_THISCALL void S4R_CCart_HandleEvent(game::simulation::CCart *self, game::task
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL bool S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self)
+CC_THISCALL bool S4R_CCart_TestKindAndNotFoundationCart(game::simulation::CCart *self)
 {
-    const bool result = self->TestKindAndNoDirectDamage();
+    const bool result = self->TestKindAndNotFoundationCart();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -2227,7 +2228,7 @@ void CCart::Dump(io::stream::TextWriter &os)
     DumpInt(os, objectIdA);
     DumpInt(os, objectIdB);
     DumpInt(os, pending138);
-    DumpInt(os, lastKind);
+    DumpInt(os, static_cast<int>(lastTask));
     /* the garrison slots: the count (the byte of (last - first) / 0x10), then word0, isLocked (bool), objectId, objectType */
     const uint8_t slotCount = static_cast<uint8_t>(garrisonSlots.Size());
     DumpInt(os, slotCount);
@@ -2344,7 +2345,7 @@ game::simulation::CCart::CCart(io::stream::TextReader &stream) : CWheeler(stream
     stream >> (&objectIdA);
     stream >> (&objectIdB);
     stream >> (&pending138);
-    lastKind = readByte();
+    lastTask = static_cast<EntityTaskType>(readByte());
 
     int slotKind; /* read into objectType of each slot; keeps its value over the slots */
     for (int i = readByte(); i > 0; --i) {
@@ -2438,7 +2439,7 @@ void game::simulation::CCart::FillStartingGarrison()
 
     AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17); /* the bits 0x30000 of the flags */
     RegisterForLogicUpdate(1);
-    kindByte = 0x1B;
+    currentTask = EntityTaskType::Idle;
 
     pioneersInside = 0;
     carriersInside = 0;
@@ -2485,7 +2486,7 @@ DrawRecord *CCart::UpdateImage() { return CCart::StepAndDraw(); }
 void CCart::ApplyDamage(int amount) { TakeDamage(amount); }
 void CCart::EntitySlot16(int id) { ReleaseGarrisonSlotAndNotify(static_cast<uint32_t>(id)); }
 void CCart::ReactToEvent(game::tasks::CEntityEvent *event) { HandleEvent(event); }
-bool CCart::VirtualTestKind() { return TestKindAndNoDirectDamage(); }
+bool CCart::VirtualTestKind() { return TestKindAndNotFoundationCart(); }
 void CCart::VirtualSlot30(uint32_t first, uint32_t second) { AnnounceDelivery(first, second); }
 void CCart::VirtualSlot31(uint32_t argument) { ReleaseGarrisonSlot(argument); }
 uint32_t CCart::VirtualSlot32(uint32_t argument)

@@ -33,6 +33,7 @@
 #include "game/persistence/EntityLoad.hpp"
 #include "game/RaceKind.hpp"
 
+using game::tasks::EntityTaskType;
 namespace {
 
 /* the dword global at 0x5CA4DC, added to a ship's timer (timerA4); the same global as CTransportShip reads. The name is a guess */
@@ -339,9 +340,9 @@ void game::simulation::CWarShip::Slot47()
     if (entry == nullptr) {
         reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, -1, 0u);
     } else {
-        const uint8_t kind = entry->type;
-        switch (kind) {
-        case 6: {
+        const EntityTaskType task = static_cast<EntityTaskType>(entry->type);
+        switch (task) {
+        case EntityTaskType::Go: {
             /* 0x46D3B8: the position of the words +0xA and +0xC, flag 0x200000 */
             const int16_t wa = static_cast<int16_t>(entry->x);
             const int16_t wc = static_cast<int16_t>(entry->y);
@@ -349,12 +350,12 @@ void game::simulation::CWarShip::Slot47()
             reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(pos), 0x200000u);
             break;
         }
-        case 7:
-        case 8: {
+        case EntityTaskType::GoToPos:
+        case EntityTaskType::GoToDestination: {
             /* 0x46D40F (7) and 0x46D3E7 (8, the words are first taken from the dword +0x18 of this when one is negative) */
             int16_t *wa = reinterpret_cast<int16_t *>(&entry->x);
             int16_t *wc = reinterpret_cast<int16_t *>(&entry->y);
-            if (kind == 8 && (*wc < 0 || *wa < 0)) {
+            if (task == EntityTaskType::GoToDestination && (*wc < 0 || *wa < 0)) {
                 const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
                 *wa = static_cast<int16_t>(packed & 0xFFFFu);
                 *wc = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
@@ -363,13 +364,13 @@ void game::simulation::CWarShip::Slot47()
             reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(pos), 0x100000u);
             break;
         }
-        case 10: {
+        case EntityTaskType::GoToTarget: {
             /* 0x46D390: the zero-extended word +0x10, flag 0x600000 */
             const uint32_t pos = entry->word10;
             reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(pos), 0x600000u);
             break;
         }
-        case 36: {
+        case static_cast<EntityTaskType>(36): {
             /* 0x46D43E: clears the flag 0x100 of +0x14, then 0x46C350 on the table at 0x731EF8 with the word +8; no slot 36 */
             this->RemoveFlag(ObjectFlags::Visible);
             const uint32_t ownId = id;

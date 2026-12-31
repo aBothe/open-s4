@@ -15,6 +15,7 @@
 #include "resources/CGfxManager.hpp"
 #include "util/CRandom.hpp"
 
+using game::tasks::EntityTaskType;
 namespace {
 
 /* the vtable of CVehicle (0x5CA9AC) */
@@ -124,7 +125,7 @@ void game::simulation::CVehicle::InitialiseCreated(int32_t x, int32_t y, uint32_
     flags64 = 8;
     turnDistance = 0;
     turnState = 0;
-    kindByte = 0;
+    currentTask = EntityTaskType::GoVirtual;
     gfxFrameCounter = 0;
     stepDivisor6A = typeData->walkSteps;
     ammoCount = 0;

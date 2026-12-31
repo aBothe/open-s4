@@ -33,6 +33,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 
+using game::tasks::EntityTaskType;
 using game::simulation::SettlerKind;
 
 using game::simulation::ObjectFlags;
@@ -336,17 +337,17 @@ void game::simulation::CCatapult::Slot47()
     if (entry == nullptr) {
         reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, -1, 0u);
     } else {
-        const uint8_t kind = entry->type;
-        if (kind == 6 || kind == 7 || kind == 8) {
+        const EntityTaskType task = static_cast<EntityTaskType>(entry->type);
+        if (task == EntityTaskType::Go || task == EntityTaskType::GoToPos || task == EntityTaskType::GoToDestination) {
             int16_t *xWord = reinterpret_cast<int16_t *>(&entry->x);
             int16_t *yWord = reinterpret_cast<int16_t *>(&entry->y);
-            if (kind == 8 && (*yWord < 0 || *xWord < 0)) {
+            if (task == EntityTaskType::GoToDestination && (*yWord < 0 || *xWord < 0)) {
                 const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
                 *xWord = static_cast<int16_t>(packed & 0xFFFFu);
                 *yWord = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
             }
             const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*yWord) << 16) + static_cast<int32_t>(*xWord));
-            const uint32_t flag = (kind == 6) ? 0x200000u : 0x100000u;
+            const uint32_t flag = (task == EntityTaskType::Go) ? 0x200000u : 0x100000u;
             reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(pos), flag);
         } else {
             reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, -1, 0u);

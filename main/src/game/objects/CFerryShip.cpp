@@ -38,6 +38,7 @@
 #include "game/objects/CWheeler.hpp"
 #include "util/PointAcceptedForKind.hpp"
 
+using game::tasks::EntityTaskType;
 using game::simulation::ObjectFlags;
 
 namespace game::simulation {
@@ -150,7 +151,7 @@ uint32_t CFerryShip::MarkEntry(uint32_t key)
     }
     found->marked = 1;
     uint32_t result = pendingState;
-    if (result == 2u || result == 0u || kindByte == 0x11) {
+    if (result == 2u || result == 0u || currentTask == EntityTaskType::Wait) {
         result = ReleaseUnmarkedEntries();
         pendingState = 0u;
     }
@@ -476,7 +477,7 @@ void game::simulation::CFerryShip::Dump(io::stream::TextWriter &os)
 {
     CShip::Write(os);
     os << ' ' << 1u << ' ' << ' ' << static_cast<int>(markedWeight) << ' ' << ' ' << static_cast<int>(entryWeight) << ' '
-       << ' ' << static_cast<int>(pendingState) << ' ' << ' ' << static_cast<int>(lastKindByte) << ' ';
+       << ' ' << static_cast<int>(pendingState) << ' ' << ' ' << static_cast<int>(lastTask) << ' ';
 
     const int32_t span = static_cast<int32_t>(reinterpret_cast<uintptr_t>(entries.last) - reinterpret_cast<uintptr_t>(entries.first));
     const uint8_t count = entries.first ? static_cast<uint8_t>(span / 24) : 0;
@@ -882,13 +883,13 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
     if (HasFlag(ObjectFlags::SelectedAux))
         VirtualSlot37(1u);
 
-    const uint8_t kind = kindByte;
-    if (kind == 6) {
+    const EntityTaskType task = currentTask;
+    if (task == EntityTaskType::Go) {
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
         const uint32_t result = static_cast<uint32_t>(walker->CallWalk(static_cast<int>(pos)));
         AdvanceWalkResult(result, 1u);
-    } else if (kind == 0x11 || kind == 0x1B) {
-        if (kind == 0x1B)
+    } else if (task == EntityTaskType::Wait || task == EntityTaskType::Idle) {
+        if (task == EntityTaskType::Idle)
             StepRecordRing();
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
         const uint32_t result = static_cast<uint32_t>(walker->CallScan(static_cast<int>(pos), 0));
@@ -897,15 +898,15 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
 
     if (HasFlag(ObjectFlags::OutOfAction))
         return;
-    const uint32_t previous = lastKindByte;
-    if (static_cast<uint32_t>(kindByte) == previous) {
-        lastKindByte = kindByte;
+    const uint32_t previous = lastTask;
+    if (static_cast<uint32_t>(currentTask) == previous) {
+        lastTask = static_cast<uint32_t>(currentTask);
         return;
     }
-    if (previous == 6)
+    if (previous == static_cast<uint32_t>(EntityTaskType::Go))
         UpdatePendingState();
-    if (kindByte != 6) {
-        lastKindByte = kindByte;
+    if (currentTask != EntityTaskType::Go) {
+        lastTask = static_cast<uint32_t>(currentTask);
         return;
     }
 
@@ -945,7 +946,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
             return;
     }
     CompactEntries();
-    lastKindByte = kindByte;
+    lastTask = static_cast<uint32_t>(currentTask);
 }
 
 void CC_THISCALL S4R_CFerryShip_StepWalkerAndEntries(game::simulation::CFerryShip *self)
@@ -1076,7 +1077,7 @@ CFerryShip::CFerryShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint
     entryWeight = 0;
     dwordC8 = 0xF;
     pendingState = 0;
-    lastKindByte = kindByte;
+    lastTask = static_cast<uint32_t>(currentTask);
 }
 
 namespace {
@@ -1117,7 +1118,7 @@ CFerryShip::CFerryShip(io::stream::TextReader &stream) : CShip(stream)
     stream >> reinterpret_cast<int32_t *>(&markedWeight);
     stream >> reinterpret_cast<int32_t *>(&entryWeight);
     pendingState = ReadLowByteOfShort(stream);
-    stream >> reinterpret_cast<int32_t *>(&lastKindByte);
+    stream >> reinterpret_cast<int32_t *>(&lastTask);
 
     const unsigned count = ReadLowByteOfShort(stream);
     for (unsigned i = 0; i < count; ++i) {

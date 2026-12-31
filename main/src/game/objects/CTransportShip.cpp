@@ -25,6 +25,7 @@
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 
+using game::tasks::EntityTaskType;
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
 using game::tasks::DispatchTaskKindA;
@@ -79,7 +80,7 @@ game::simulation::CTransportShip::CTransportShip(io::stream::TextReader &stream)
     stream >> reinterpret_cast<int32_t *>(&loadState);
     short kind = 0;
     stream >> (&kind);
-    kindByteBC = static_cast<uint8_t>(kind);
+    lastTask = static_cast<EntityTaskType>(kind);
     for (TransportCargo &slot : cargo) {
         stream >> reinterpret_cast<int32_t *>(&slot.count);
         stream >> reinterpret_cast<int32_t *>(&slot.word8);
@@ -153,7 +154,7 @@ void game::simulation::CTransportShip::Write(io::stream::TextWriter &stream)
     stream.PutBoolByte(pendingSecondaryTasks);
     stream << ' ';
     stream << ' ' << static_cast<int32_t>(loadState) << ' ';
-    stream << ' ' << static_cast<int>(kindByteBC) << ' ';
+    stream << ' ' << static_cast<int>(lastTask) << ' ';
 
     for (const TransportCargo &slot : cargo) {
         stream << ' ' << static_cast<int32_t>(slot.count) << ' ';
@@ -593,7 +594,7 @@ void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self
 void game::simulation::CTransportShip::ApplyCurrentRecordAndCopyKind()
 {
     CShip::ApplyCurrentRecord();
-    kindByteBC = kindByte;
+    lastTask = currentTask;
 }
 
 void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self)
@@ -653,27 +654,27 @@ void game::simulation::CTransportShip::StepTimerAndWalker()
         VirtualSlot37(1u);
     }
 
-    const uint8_t kind = kindByte;
-    if (kind == 6) {
-        kindByteBC = 6;
+    const EntityTaskType task = currentTask;
+    if (task == EntityTaskType::Go) {
+        lastTask = EntityTaskType::Go;
         StepWalk();
-    } else if (kind == 0x11) {
+    } else if (task == EntityTaskType::Wait) {
         const uint32_t acc = game::simulation::GetDwordB8(this);
         if (acc != 3 && acc != 4) {
             StepWalk();
         }
-    } else if (kind == 0x1B) {
+    } else if (task == EntityTaskType::Idle) {
         StepRecordRing();
     }
 
-    const uint8_t bc = kindByteBC;
-    if (kindByte != bc && bc == 6) {
+    const EntityTaskType previous = lastTask;
+    if (currentTask != previous && previous == EntityTaskType::Go) {
         DispatchPendingTasks(); /* 0x468930 */
     }
     if (flags64 & 0x40) {
         RunSecondaryDispatch(); /* 0x4687F0 */
     }
-    kindByteBC = kindByte;
+    lastTask = currentTask;
 }
 
 void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self)
@@ -771,7 +772,7 @@ CTransportShip::CTransportShip(int32_t x, uint32_t y, uint32_t player, uint32_t 
                                uint32_t finished)
     : CShip(x, static_cast<int32_t>(y), player, id, type, static_cast<int32_t>(heading), finished)
 {
-    kindByteBC = kindByte;
+    lastTask = currentTask;
     signedCountMode = 0;
     targetIdSelector = 0;
     drainCargoRequested = 0;

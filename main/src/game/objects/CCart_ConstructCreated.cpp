@@ -4,7 +4,7 @@
    fifth is the base kind: 5 for the creation id 0x406, else the creation id. Then the garrison lists are made empty with the
    allocator byte allocatorByte, the cart's own fields are cleared, sectorMatchD5 is set from the cell's sector
    (the same test as CCart::Step), the goods slots' kind and count are zeroed (their spare dword is not written), the state byte
-   (+0x67) is copied to lastKind, the bits 0x30000 are cleared, UpdateStateFlags runs, and for the creation id 0x406 the starting
+   (+0x67) is copied to lastTask, the bits 0x30000 are cleared, UpdateStateFlags runs, and for the creation id 0x406 the starting
    garrison is filled (0x462D50). The unwind of the original is not reproduced: the base and the lists have no action of their own
    here, as in ConstructForLoad. */
 #include "game/objects/VehicleKind.hpp"
@@ -69,7 +69,7 @@ CCart::CCart(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type,
         slot.count = 0;
     }
 
-    lastKind = kindByte;
+    lastTask = currentTask;
     flags &= ~(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     objectIdA = 0;
     objectIdB = 0;

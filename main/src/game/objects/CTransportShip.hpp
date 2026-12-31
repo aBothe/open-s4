@@ -32,7 +32,7 @@ public:
     static uint32_t &Global62C30C() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::transportShip); }
     /* 0x467E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the transport ship constructor. The ship
        constructor 0x467400 (CShip, not rebuilt; called by address) runs first with the seven arguments. Then the ship's kind
-       byte (CVehicle::kindByte) goes to kindByteBC, the flags and the cargo keys and counts are zeroed, and
+       byte (CVehicle::currentTask) goes to lastTask, the flags and the cargo keys and counts are zeroed, and
        the vtable 0x5CA698 goes to +0. */
 
     /* 0x468E20 (thiscall, no arguments; ret 0): virtual slot 5 of CTransportShip 0x5CA698. Calls the ship step 0x467600 with this,
@@ -216,7 +216,7 @@ public:
     uint8_t  pendingSecondaryTasks;       /* +0xB5: kind-A and kind-B tasks for the buildings of objectIdA8 and objectIdAC are pending */
     uint8_t  padB6[2];
     uint32_t loadState;      /* +0xB8: the load state the owner tasks set (3 and 4 stop the walk) */
-    uint8_t  kindByteBC;   /* +0xBC: the kind byte of the last step */
+    game::tasks::EntityTaskType lastTask; /* +0xBC: the task of the last step */
     uint8_t  signedCountMode;       /* +0xBD: set by SetFlagBD; IsLoadFull then adds the counts as signed values (a guess from that use) */
     uint8_t  padBE[2];
     TransportCargo cargo[8];       /* +0xC0 */

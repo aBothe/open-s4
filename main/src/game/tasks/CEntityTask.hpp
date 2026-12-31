@@ -29,7 +29,7 @@ public:
        original casts with __RTDynamicCast, which needs type data that the rebuilt classes do not have) */
     static CEntityTask *FromPersistent(void *object);
 
-    uint8_t   type;     /* +0x04: "task", what to do */
+    uint8_t   type;     /* +0x04: "task", what to do (an EntityTaskType) */
     uint8_t   entity;   /* +0x05: "entity" (the role's byte +0xB takes it when not 0) */
     uint8_t   dir;      /* +0x06: "dir", the heading; 0xFF (negative) leaves it */
     uint8_t   duration; /* +0x07: "duration" (the loader puts frames here when the file gives 0) */

@@ -46,6 +46,7 @@
 #include "UnwindGuard.hpp"
 #include "msvc6/MsvcListHead.hpp"
 
+using game::tasks::EntityTaskType;
 using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
@@ -123,13 +124,13 @@ void CVehicle::AdvanceMotion()
             return;
         }
     }
-    const uint8_t kind = kindByte;
-    if (kind == 16) {
+    const EntityTaskType task = currentTask;
+    if (task == EntityTaskType::Work) {
         /* kind 16: the counter at +0x24 keeps the remainder of its step (the step is the modulus at +0x69) */
         frame = (uint8_t)((frame + delta) % gfxFrameCount);
         return;
     }
-    if (kind != 6 && kind != 17) {
+    if (task != EntityTaskType::Go && task != EntityTaskType::Wait) {
         return;
     }
     /* kinds 6 and 17: nothing moves when bit 3 of the byte at +0x64 is set */
@@ -591,8 +592,8 @@ void game::simulation::CVehicle::SetGfxJob(unsigned job)
 /* 0x46AA00 (see CVehicle.hpp): the kind byte is 0x11 or 0, and the state dword has bit 0x2000000 */
 bool game::simulation::CVehicle::TestKindAndFlag2000000()
 {
-    uint8_t kind = kindByte;
-    bool kindOk = (kind == 0x11) || (kind == 0);
+    EntityTaskType task = currentTask;
+    bool kindOk = (task == EntityTaskType::Wait) || (task == EntityTaskType::GoVirtual);
     return kindOk && this->HasFlag(ObjectFlags::Bit25);
 }
 
@@ -637,11 +638,11 @@ void game::simulation::CVehicle::ApplyRecord(const CEntityTask *rec)
         } else {
             this->RemoveFlag(ObjectFlags::Visible);
         }
-        kindByte = rec->type;
+        currentTask = static_cast<EntityTaskType>(rec->type);
         SetGfxJob(rec->gfxJob);
     } else {
         this->AddFlag(ObjectFlags::Visible);
-        kindByte = 0x11;
+        currentTask = EntityTaskType::Wait;
         SetGfxJob(typeData->job18);
     }
     flags64 = 8;
@@ -694,7 +695,7 @@ void game::simulation::CVehicle::AdvanceWalkResult(uint32_t walkResult, uint32_t
     }
 
     /* the kind byte: 0x11 stays, any other kind becomes 6 */
-    kindByte = (kindByte == 0x11) ? (uint8_t)0x11 : (uint8_t)6;
+    currentTask = (currentTask == EntityTaskType::Wait) ? EntityTaskType::Wait : EntityTaskType::Go;
     const uint32_t job = typeData->job18;
     if ((flags64 & 0xf) < 6) {
         /* the sum of the two bytes, not truncated */
@@ -716,13 +717,13 @@ void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self
 /* 0x46A950 (see CVehicle.hpp): the walk of a kind 6 or 0x11 vehicle, its result goes to AdvanceWalkResult */
 void game::simulation::CVehicle::StepWalk()
 {
-    const uint8_t kind = kindByte;
+    const EntityTaskType task = currentTask;
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     game::movement::CWalking *w = walker;
-    if (kind == 6) {
+    if (task == EntityTaskType::Go) {
         const uint32_t result = static_cast<uint32_t>(w->CallWalk(static_cast<int>(pos)));
         AdvanceWalkResult(result, 1u);
-    } else if (kind == 0x11) {
+    } else if (task == EntityTaskType::Wait) {
         const uint32_t result = static_cast<uint32_t>(w->CallScan(static_cast<int>(pos), 0));
         AdvanceWalkResult(result, 0u);
     }
@@ -1419,7 +1420,7 @@ void game::simulation::CVehicle::InitialiseLoaded(io::stream::TextReader &stream
         flags64 = readLowByte();
         turnDistance = readLowByte();
         turnState = readLowByte();
-        kindByte = readLowByte();
+        currentTask = static_cast<EntityTaskType>(readLowByte());
         gfxFrameCounter = readLowByte();
         gfxFrameCount = readLowByte();
         stepDivisor6A = readLowByte();

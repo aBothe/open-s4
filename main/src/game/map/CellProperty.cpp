@@ -600,7 +600,7 @@ uint32_t CellProperty::CastByte67(int32_t x, int32_t y)
     if (cast == nullptr) {
         return 0;
     }
-    return static_cast<uint32_t>(static_cast<const game::simulation::CVehicle *>(cast)->kindByte);
+    return static_cast<uint32_t>(static_cast<const game::simulation::CVehicle *>(cast)->currentTask);
 }
 
 /* 0x581AF0 (cdecl; ret 0): the tag byte of a row found by name. The tag must be 0 or an ASCII letter. The first getter of the table

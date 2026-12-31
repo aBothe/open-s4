@@ -2,6 +2,7 @@
    and the field names are guesses from the readers; only the fields the rebuilt code reads are named. */
 #pragma once
 
+#include "game/tasks/EntityTaskType.hpp"
 #include <stdint.h>
 #include <stddef.h>
 
@@ -19,7 +20,7 @@ struct VehicleTypeData {
     uint32_t job18;          /* +0x18: the graphics job of the standing vehicle */
     uint32_t job1C;          /* +0x1C: the sprite job when the table entry's first word is 0 */
     uint32_t jobBase20;      /* +0x20: else this + the word - 1 */
-    uint8_t  kindAfterWalk;  /* +0x24: the kind byte a ship takes after a walked record (CShip, kinds 6 to 8) */
+    game::tasks::EntityTaskType taskAfterWalk; /* +0x24: the task after a walked record (GO to GO_TO_DESTINATION) */
     uint8_t  pad25[0x28 - 0x25];
     uint32_t flags28;        /* +0x28: or-ed into the vehicle's field14 */
     uint8_t  walkSteps;      /* +0x2C: the XML WalkSteps; the start value of CVehicle::stepDivisor6A */
@@ -45,7 +46,7 @@ static_assert(offsetof(VehicleTypeData, ironbars) == 0x04, "ironbars");
 static_assert(offsetof(VehicleTypeData, walkerKind14) == 0x14, "walkerKind14");
 static_assert(offsetof(VehicleTypeData, job18) == 0x18, "job18");
 static_assert(offsetof(VehicleTypeData, walkSteps) == 0x2C, "walkSteps");
-static_assert(offsetof(VehicleTypeData, kindAfterWalk) == 0x24, "kindAfterWalk");
+static_assert(offsetof(VehicleTypeData, taskAfterWalk) == 0x24, "taskAfterWalk");
 static_assert(offsetof(VehicleTypeData, flags28) == 0x28, "flags28");
 static_assert(offsetof(VehicleTypeData, hitpoints) == 0x30, "hitpoints");
 static_assert(offsetof(VehicleTypeData, scale38) == 0x38, "scale38");
