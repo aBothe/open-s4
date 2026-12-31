@@ -435,7 +435,7 @@ LRESULT Notify(LPARAM lParam)
             break;
         }
     }
-    notification->item = reinterpret_cast<uint8_t *>(kNotifyItems + 31u * static_cast<uintptr_t>(index));
+    notification->item = OriginalPointer<uint8_t>(kNotifyItems + 31u * static_cast<uintptr_t>(index));
     return 0;
 }
 
