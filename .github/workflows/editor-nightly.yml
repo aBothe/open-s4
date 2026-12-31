@@ -1,0 +1,130 @@
+# Nightly build of the map editor rebuild (S4EditorRebuild), apart from the game's nightly (nightly.yml).
+# Builds only when the editor's sources changed since the last editor nightly: editor\, common\, expat, and the one
+# game header the editor includes. Publishes a rolling pre-release named "editor-nightly".
+# While editor\build.cmd still needs the game's S4Editor.exe, which a runner does not have, the job only says so and
+# ends; it starts building by itself once that reference is gone.
+
+name: Editor nightly build
+
+on:
+  schedule:
+    - cron: '30 2 * * *'   # every day at 02:30 UTC, on the default branch
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Build and publish even when the editor sources did not change'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # needed to create the release and its tag
+
+concurrency:
+  group: editor-nightly
+  cancel-in-progress: false
+
+jobs:
+  editor-nightly:
+    runs-on: windows-latest
+    env:
+      ZIG_VERSION: '0.17.1'
+      ZIG_GLOBAL_CACHE_DIR: ${{ github.workspace }}/build/zig-cache/global
+      ZIG_LOCAL_CACHE_DIR: ${{ github.workspace }}/build/zig-cache/local
+    steps:
+      - name: Make new repositories SHA-256 (this repo uses SHA-256 object names)
+        shell: bash
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Check out (with tags, so the nightly tag can be compared)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check for changes of the editor
+        id: check
+        shell: bash
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -e
+          sources=(editor common dependencies/expat-2.11.0 main/src/game/RaceKind.hpp .github/workflows/editor-nightly.yml)
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "new=false" >> "$GITHUB_OUTPUT"
+          if grep -q 'S4Editor\.exe' editor/build.cmd; then
+            echo "::notice::The editor still builds against S4Editor.exe; nothing to do until it is standalone."
+            exit 0
+          fi
+          last=$(git rev-parse -q --verify "refs/tags/editor-nightly^{commit}" || true)
+          if [ -n "$last" ] && [ "$FORCE" != "true" ] && git diff --quiet "$last" HEAD -- "${sources[@]}"; then
+            echo "The editor did not change since the last editor nightly ($last). Nothing to do."
+            exit 0
+          fi
+          echo "new=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$last" ]; then range="$last..HEAD"; else range="HEAD~30..HEAD"; fi
+          git log --no-merges --format='- %h %s' "$range" -- "${sources[@]}" > "$RUNNER_TEMP/notes.md" || true
+          echo "Commits in this nightly:"; cat "$RUNNER_TEMP/notes.md"
+
+      - name: Set up Python
+        if: steps.check.outputs.new == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/workflows/editor-nightly.yml
+
+      - name: Install zig (ziglang)
+        if: steps.check.outputs.new == 'true'
+        run: python -m pip install "ziglang==$env:ZIG_VERSION"
+
+      - name: Cache zig
+        if: steps.check.outputs.new == 'true'
+        uses: actions/cache@v6
+        with:
+          path: build/zig-cache
+          key: editor-zig-${{ env.ZIG_VERSION }}-${{ hashFiles('editor/build.cmd') }}
+          restore-keys: editor-zig-${{ env.ZIG_VERSION }}-
+
+      - name: Build S4EditorRebuild.exe
+        if: steps.check.outputs.new == 'true'
+        shell: pwsh
+        env:
+          PYTHON: python
+        run: |
+          cmd /c editor\build.cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish the editor nightly pre-release
+        if: steps.check.outputs.new == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.check.outputs.head }}
+        run: |
+          set -e
+          # see nightly.yml: a tag cannot be put on a commit whose workflow files differ from main's
+          git fetch --no-tags origin "${GITHUB_REF_NAME}"
+          if ! git diff --quiet "$SHA" FETCH_HEAD -- .github/workflows; then
+            echo "::error::A workflow file changed on ${GITHUB_REF_NAME} during the build. Run the workflow again."
+            exit 1
+          fi
+          date=$(date -u +%Y-%m-%d)
+          gh release delete editor-nightly --cleanup-tag --yes 2>/dev/null || true
+          {
+            echo "Built from commit ${SHA} on $date."
+            echo
+            echo "Install: copy S4EditorRebuild.exe into the game's Editor folder, then start it."
+            echo
+            echo "Licences: GPLv3 (LICENSE.txt); source: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/${SHA}"
+            echo "S4EditorRebuild.exe contains expat (Expat-COPYING.txt)."
+            echo
+            echo "Changes since the previous editor nightly:"
+            cat "$RUNNER_TEMP/notes.md"
+          } > "$RUNNER_TEMP/body.md"
+          cp LICENSE build/LICENSE.txt
+          cp dependencies/expat-2.11.0/COPYING build/Expat-COPYING.txt
+          gh release create editor-nightly \
+            build/editor/S4EditorRebuild.exe build/LICENSE.txt build/Expat-COPYING.txt \
+            --target "$SHA" \
+            --prerelease \
+            --title "Editor nightly $date (${SHA:0:8})" \
+            --notes-file "$RUNNER_TEMP/body.md"
