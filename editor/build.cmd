@@ -61,7 +61,15 @@ rem to an exe address that was not moved faults instead of reading the standalon
 rem the header fields of S4Editor.exe: with subsystem 4.0 Windows gives the program the 16 bit colour the engine needs
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch_pe.ps1 -Path build\editor\S4EditorStandalone.exe || goto :failed
 echo Built build\editor\S4EditorStandalone.exe
+rem in a checkout inside the game folder the new exe goes to the game's Editor folder, from where it is started
+if not exist ..\..\..\Editor\GfxEngine.dll exit /b 0
+copy /y build\editor\S4EditorStandalone.exe ..\..\..\Editor\S4EditorStandalone.exe >nul || goto :copyfailed
+echo Copied it to the game's Editor folder
 exit /b 0
+
+:copyfailed
+echo error: S4EditorStandalone.exe could not be copied to the game's Editor folder (is it running?)
+exit /b 1
 
 :failed
 exit /b 1

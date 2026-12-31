@@ -464,10 +464,29 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
         application::CenterViewOnMapIndices(kCenteredSize, kCenteredSize);             /* 0x4062C4 */
 
     /* 0x4062D6-0x406331: the message loop; GetMessageA returns 0 at WM_QUIT */
+    /* not in the original: Windows hands out WM_TIMER only when no other message waits. A mouse move draws a whole frame
+     * here and waits for the screen, so moves keep waiting and the animations (drawn by the timer) would stand still while
+     * the mouse moves. A timer message that is due is therefore also taken out between the others. */
+    constexpr DWORD kTimerPeriod = 0x28; /* the period of the main window's timer */
+    DWORD lastTimer = GetTickCount();
     while (GetMessageA(&message, nullptr, 0, 0) != 0) {
+        const bool timerMessage = message.message == WM_TIMER;
         if (TranslateAcceleratorA(message.hwnd, accelerators, &message) == 0) {
             TranslateMessage(&message);
             DispatchMessageA(&message);
+        }
+        if (timerMessage) {
+            lastTimer = GetTickCount();
+        } else if (GetTickCount() - lastTimer >= kTimerPeriod) {
+            lastTimer = GetTickCount();
+            MSG timer;
+            if (PeekMessageA(&timer, nullptr, WM_TIMER, WM_TIMER, PM_REMOVE) != 0) {
+                /* PeekMessage returns WM_QUIT whatever the filter: it goes back into the queue */
+                if (timer.message == WM_QUIT)
+                    PostQuitMessage(static_cast<int>(timer.wParam));
+                else
+                    DispatchMessageA(&timer);
+            }
         }
     }
 
