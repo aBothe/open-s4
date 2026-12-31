@@ -39,8 +39,7 @@ public:
        the name is null or empty or the map has no such key. The method's name is a guess */
     int32_t LookupValue(const char *name);
 
-    /* layout of the 0x20-byte object built by S4R_GetConfig (CConfigManager.cpp) */
-    const void              *vtable;   /* +0x00: VTBL_ConfigManagerBase while it is built, VTBL_ConfigManager after */
+    /* the original's object is 0x20 bytes with a vtable first; the rebuilt one has no vtable and is not saved */
     msvc6::NameMap::Map sections; /* +0x04: the std::map of sections and keys (0x10 bytes; head +0x08, multi +0x0C, size +0x10) */
     msvc6::List<uint32_t>   list;     /* +0x14: std::list (alloc +0x14, head +0x18, size +0x1C); the element type is not known */
 
@@ -48,9 +47,8 @@ public:
     static CConfigManager * &Current() { static CConfigManager *value{}; return value; } /* 0xA32A34 */
     /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
     static CConfigManager *&Manager() { static CConfigManager *manager; return manager; } /* 0xA32B6C */
-    /* the vtables of the manager: the base part while it is built (0x604EAC), the class after (0x604EF0) */
-    static const void *BaseVtable();
-    static const void *Vtable();
+    /* a new, empty manager (CConfigManager.cpp) */
+    static CConfigManager *Create();
     /* GAMESETTINGS values: the config variables (globals at 0x7B8xxx), read and written by ReadSettings and the option screens */
     static int &Language() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MISCDATA1_Language); } /* 1 = German */
     static int &WindowHeight() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_WindowHeight); }
@@ -144,15 +142,10 @@ public:
     /* 0x596780 (thiscall, one stack argument: the path; virtual slot 1 of VTBL_ConfigManager 0x604EF0; returns eax): calls
        slot 16 with (path, 0) and returns what that call returns. The name is a guess. */
     uint32_t Slot1(const char *path);
-    /* 0x599CB0 (thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting destructor of VTBL_ConfigManagerBase
-       (0x604EAC): stores that vtable, then game_delete when bit 0 of the flags is set */
-    CConfigManager *ScalarDeleting(uint8_t flags);
     /* 0x5963C0 (virtual slot 0 of VTBL_ConfigManager 0x604EF0; thiscall, one stack argument: the flags; ret 4; returns this): the
        scalar deleting destructor: the body 0x596270 (thiscall, no arguments, ret 0; stores VTBL_ConfigManager, then destroys the
        list and the map; called by address), then game_delete when bit 0 of the flags is set */
     CConfigManager *DeletingDtor(uint8_t flags);
-    /* 0x599CA0 (thiscall, no arguments; ret 0): the base-part store, stores VTBL_ConfigManagerBase (0x604EAC) and nothing else */
-    void SetVtableOnly();
     /* 0x596270 (thiscall, no arguments; plain ret): the body of the destructor: the sections and the list, the sections map, the shared
      * nil of the map and the vtable (CConfigManager_Destruct.cpp) */
     void DestructBody();
@@ -261,19 +254,17 @@ public:
     int32_t LookupDelimitedValue(msvc6::MsvcString *name);
 };
 
-static_assert(sizeof(CConfigManager) == 0x20, "CConfigManager is 0x20 bytes");
-static_assert(offsetof(CConfigManager, vtable) == 0x00, "CConfigManager::vtable");
-static_assert(offsetof(CConfigManager, sections) == 0x04, "CConfigManager::sections (the map)");
-static_assert(offsetof(CConfigManager, list) == 0x14, "CConfigManager::list");
-static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::NameMap::Map, head) == 0x08, "map head");
-static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::NameMap::Map, multi) == 0x0C, "map multi");
-static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::NameMap::Map, size) == 0x10, "map size");
+static_assert(sizeof(CConfigManager) == 0x1C, "CConfigManager without the original's vtable");
+static_assert(offsetof(CConfigManager, sections) == 0x00, "CConfigManager::sections (the map)");
+static_assert(offsetof(CConfigManager, list) == 0x10, "CConfigManager::list");
+static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::NameMap::Map, head) == 0x04, "map head");
+static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::NameMap::Map, multi) == 0x08, "map multi");
+static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::NameMap::Map, size) == 0x0C, "map size");
 }
 /* config entry: vfunc 5 = set from a std::string */
 #define ConfigEntry_SetString(e, s) static_cast<config::CConfigVar *>(e)->SetString(s)
 
 void CC_THISCALL S4R_CConfigManager_Slot1(config::CConfigManager *self, const char *path); /* 0x596780 */
-config::CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(config::CConfigManager *self, uint8_t flags); /* 0x599CB0 */
 config::CConfigManager *CC_THISCALL S4R_CConfigManager_DeletingDtor(config::CConfigManager *self, uint8_t flags); /* 0x5963C0 */
 bool CC_THISCALL S4R_CConfigManager_LoadFile(config::CConfigManager *self, const char *path, const char *section); /* 0x5966F0 */
 void CC_THISCALL S4R_CConfigManager_ParseIntList(config::CConfigManager *self, const msvc6::MsvcString *text, int32_t *values, int32_t *count, const int32_t *maximum); /* 0x597B80 */
@@ -283,7 +274,6 @@ msvc6::MsvcString *CC_STDCALL S4R_CConfigManager_ReadSectionName(msvc6::MsvcStri
 bool CC_THISCALL S4R_CConfigManager_ParseSections(config::CConfigManager *self, const char *text, int32_t end); /* 0x596900 */
 bool CC_THISCALL S4R_CConfigManager_SetCommandLine(config::CConfigManager *self, const char *section, int32_t argumentCount, char **arguments); /* 0x5963E0 */
 bool CC_THISCALL S4R_CConfigManager_LoadFileSections(config::CConfigManager *self, config::CEncodedTextFile *file, const char *section); /* 0x596A70 */
-void CC_THISCALL S4R_CConfigManager_SetVtableOnly(config::CConfigManager *self); /* 0x599CA0 */
 void CC_THISCALL S4R_CConfigManager_DestructBody(config::CConfigManager *self); /* 0x596270 */
 void CC_THISCALL S4R_CConfigManager_ParseSectionLines(config::CConfigManager *self, config::ConfigSection *section, const char *text, int32_t *position, const int32_t *end); /* 0x5970A0 */
 msvc6::MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(msvc6::MsvcWString *out); /* 0x4BDAE0 */

@@ -386,8 +386,6 @@ No engine DLL is loaded and the `S4REBUILD_SKIP` routes of the wrappers are gone
 ordinary virtual calls and their fields are members. What is left, and why:
 
 **Slot calls and raw vtables**
-- `CConfigManager` keeps its hand-made vtable member (`BaseVtable` / `Vtable` are stored in it); only the calls through
-  it are direct.
 - `UnownedFunctions_Wave11.cpp` calls slot 2 of `SortedEntry` through its vtable pointer: nothing creates these entries, so
   the class cannot be told.
 - `engine\gfxengine` and `engine\guiengine`: COM calls (DirectDraw, Direct3D) and the GUI engine's own dialog blobs and

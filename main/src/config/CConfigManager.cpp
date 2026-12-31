@@ -31,7 +31,6 @@
 #include "config/ConfigSectionLookup.hpp"
 #include "config/CEncodedTextFile.hpp"
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "util/GameHeap.hpp"
 #include "config/CConfigManager.hpp"
 #include "config/CConfigVar.hpp"
@@ -56,29 +55,29 @@ extern const unsigned g_configVarCount; /* CConfigVar.cpp: the size of the table
 /* 0x5994E0 - the configuration manager singleton                            */
 /* ------------------------------------------------------------------------ */
 
-CConfigManager *CC_CDECL S4R_GetConfig()
+/* The constructor, as the original inlines it here and builds it in 0x5993B0: the map and the list, both empty. The original
+ * also stores its two vtables into the object; nothing calls through them, so the object has none. Null when out of memory. */
+CConfigManager *CConfigManager::Create()
 {
-    if (CConfigManager::Manager())
-        return CConfigManager::Manager();
-
-    /* The manager is a BaseLib class without RTTI; its members are original code, so the object is
-     * built byte for byte as the inlined constructor does and keeps the original vtables. */
-    CConfigManager *mgr = util::NewBytes<CConfigManager>(0x20);
-    if (mgr) {
-        mgr->vtable = CConfigManager::BaseVtable();
-        msvc6::NameMap::Map &map = mgr->sections;
+    CConfigManager *const manager = util::NewBytes<CConfigManager>(sizeof(CConfigManager));
+    if (manager) {
+        msvc6::NameMap::Map &map = manager->sections;
         map.compare = 0; /* empty comparator / allocator objects */
         map.alloc   = 0;
         map.multi   = 0;
         msvc6::NameMap::Init(map);
 
         /* std::list<...> (0xC bytes, the sentinel points to itself) */
-        mgr->list.alloc = 0;
-        mgr->list.InitEmpty();
-
-        mgr->vtable = CConfigManager::Vtable();
+        manager->list.alloc = 0;
+        manager->list.InitEmpty();
     }
-    CConfigManager::Manager() = mgr;
+    return manager;
+}
+
+CConfigManager *CC_CDECL S4R_GetConfig()
+{
+    if (!CConfigManager::Manager())
+        CConfigManager::Manager() = CConfigManager::Create();
     return CConfigManager::Manager();
 }
 
@@ -328,37 +327,8 @@ void CC_THISCALL S4R_CConfigManager_Slot1(CConfigManager *self, const char *path
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x599CB0 (thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting destructor of VTBL_ConfigManagerBase.
-   The vtable is stored before the flags are tested, as in the original */
-CConfigManager *CConfigManager::ScalarDeleting(uint8_t flags)
-{
-    vtable = BaseVtable();
-    if ((flags & 1) != 0)
-        game_delete(this);
-    return this;
-}
-
-CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(CConfigManager *self, uint8_t flags)
-{
-    CConfigManager *r = self->ScalarDeleting(flags);
-    S4R_NO_TAIL_JUMP();
-    return r;
-}
-
-/* 0x599CA0 (thiscall, no arguments; ret 0): the base-part store of VTBL_ConfigManagerBase */
-void CConfigManager::SetVtableOnly()
-{
-    StoreVtable(this, BaseVtable());
-}
-
-void CC_THISCALL S4R_CConfigManager_SetVtableOnly(CConfigManager *self)
-{
-    self->SetVtableOnly();
-    S4R_NO_TAIL_JUMP();
-}
-
 /* 0x5963C0 (virtual slot 0 of VTBL_ConfigManager; thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting
-   destructor. The body 0x596270 stores VTBL_ConfigManager and destroys the list and the map. */
+   destructor. The body 0x596270 destroys the list and the map. */
 CConfigManager *CConfigManager::DeletingDtor(uint8_t flags)
 {
     DestructBody();
@@ -436,47 +406,3 @@ int32_t CC_THISCALL S4R_CConfigManager_LookupValue(config::CConfigManager *self,
     return value;
 }
 
-/* our copies of the two vtables of the manager (0x604EAC and 0x604EF0 in the exe); CConfigManager_Wave11.cpp names them from its
-   inline assembler */
-extern "C" int CC_CDECL _purecall(); /* runtime.cpp */
-extern "C" void *const S4R_CConfigManagerBaseVtable[17] = {
-    reinterpret_cast<void *>(&S4R_CConfigManager_ScalarDeleting),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-    reinterpret_cast<void *>(&_purecall),
-};
-extern "C" void *const S4R_CConfigManagerVtable[17] = {
-    reinterpret_cast<void *>(&S4R_CConfigManager_DeletingDtor),
-    reinterpret_cast<void *>(&S4R_CConfigManager_Slot1),
-    reinterpret_cast<void *>(&S4R_CConfigManager_SetCommandLine),
-    reinterpret_cast<void *>(&S4R_CConfigManager_GetInt),
-    reinterpret_cast<void *>(&S4R_CConfigManager_GetFloat),
-    reinterpret_cast<void *>(&S4R_CConfigManager_GetString),
-    reinterpret_cast<void *>(&S4R_CConfigManager_FindVar),
-    reinterpret_cast<void *>(&S4R_CConfigManager_RegisterTable),
-    reinterpret_cast<void *>(&S4R_CConfigManager_LookupValue),
-    reinterpret_cast<void *>(&S4R_CConfigManager_Save),
-    reinterpret_cast<void *>(&S4R_CConfigManager_SectionKeyCount),
-    reinterpret_cast<void *>(&S4R_CConfigManager_HasKey),
-    reinterpret_cast<void *>(&S4R_CConfigManager_Register),
-    reinterpret_cast<void *>(&S4R_CConfigManager_GetIntIfPresent),
-    reinterpret_cast<void *>(&S4R_CConfigManager_GetFloatIfPresent),
-    reinterpret_cast<void *>(&S4R_CConfigManager_GetStringIfPresent),
-    reinterpret_cast<void *>(&S4R_CConfigManager_LoadFile),
-};
-
-const void *config::CConfigManager::BaseVtable() { return S4R_CConfigManagerBaseVtable; }
-const void *config::CConfigManager::Vtable() { return S4R_CConfigManagerVtable; }
