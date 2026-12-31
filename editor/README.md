@@ -13,6 +13,13 @@ replaces the rebuilt functions by a jump at their entry. The goal is an editor o
 
 `S4REBUILD_EDITOR_HOOKS=0` starts the original code, for comparison. The log is `S4EditorRebuild.log` next to the DLL.
 
+## Standalone
+`build\editor\S4EditorStandalone.exe` runs without `S4Editor.exe` (its code is `editor\standalone` and the same sources as
+the DLL). Put it into the game's `Editor` folder and start it, or name `S4Editor.exe` in `S4REBUILD_EDITOR` to say where
+that folder is. It starts itself a second time with Windows' compatibility setting `16BITCOLOR`, which the graphics engine
+needs. `editor\build.cmd standalone` builds it alone, without any file of the game; the nightly
+(`.github\workflows\editor-nightly.yml`) does that. The log is `S4EditorStandalone.log` next to the exe.
+
 ## Layout
 | Path | Content |
 |---|---|

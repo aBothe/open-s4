@@ -36,6 +36,13 @@ Notes:
 - The DLL's data words are counted only when the sources name the number, because data tables hold arbitrary numbers.
 - The hook table of the DLL (388 rows, keyed by exe address) is left out: it names the functions, it is no use of them.
 
+## State (2026-12-31)
+
+`build\editor\S4EditorStandalone.exe` runs without `S4Editor.exe`: a load, the hill and random map pass and the save give
+the same map data as the original, and the map check reports of eight maps are the same. Not yet compared on it: tool
+placement (height and rest-key runs), and the other dialogs and menu commands. The engine DLLs (GfxEngine, BB_Support,
+MapGenerator) and the language DLLs still come from the game.
+
 ## Step plan (from `scratchpad\standalone\plan.md`)
 
 0. **Baseline**: this tool and the figures above. Test: the script output matches the figures.

@@ -1,7 +1,7 @@
 # Compiles the editor DLL's sources (editor\src) common\ and expat with zig's clang, several at a time, only what changed
 # (tools\incremental.ps1). Called by editor\build.cmd, which has set FLAGS and EXPATFLAGS in the environment.
 # Writes the object lists build\editor\objs.rsp (DLL), common.rsp and expat.rsp (the static libraries).
-param([string]$Zig = "zig")
+param([string]$Zig = "zig", [string]$Standalone = "")   # nonempty: without the hybrid's EditorDllMain.cpp
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 . ".\tools\incremental.ps1"
@@ -11,6 +11,7 @@ $items = New-Object System.Collections.ArrayList
 foreach ($group in @(@{ Folder = "editor\src"; List = "objs.rsp" }, @{ Folder = "common"; List = "common.rsp" })) {
     $objs = New-Object System.Collections.ArrayList
     foreach ($f in Get-ChildItem -Path $group.Folder -Recurse -Filter *.cpp) {
+        if ($Standalone -and $f.Name -eq "EditorDllMain.cpp") { continue }
         $obj = "$outDir\" + ($f.FullName.Substring($root.Length + 1) -replace '\.cpp$', '.o')
         [void]$objs.Add($obj.Replace("\", "/"))
         [void]$items.Add([pscustomobject]@{ Source = $f.FullName; Object = $obj; Command = "$Zig clang $env:FLAGS" })

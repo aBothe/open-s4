@@ -21,6 +21,11 @@ rebuilt function's entry to the replacement. So original and rebuilt code run si
 - A hook needs the whole function, its convention (`ecx` = this; `ret N` = N/4 stack arguments) and the value it leaves in
   `eax`, also for "void" functions whose caller reads it.
 
+The standalone `build\editor\S4EditorStandalone.exe` runs without the exe (`editor\standalone`, README "Standalone").
+Test a change there too: `Start-Process` it with `S4REBUILD_EDITOR` set; its window belongs to a second process of the
+same name (the one with a main window), and its log is `build\editor\S4EditorStandalone.log`. Compare its saved maps
+with those of the original (`S4REBUILD_EDITOR_HOOKS=0`).
+
 ## Porting
 1. `python -I editor\tools\dump.py "..\..\..\Editor\S4Editor.exe" "..\..\S4_Main.exe" build\editor\listing` writes
    `functions.txt` and one annotated `<address>.asm` per function. Decompiled C (a hint only) is in

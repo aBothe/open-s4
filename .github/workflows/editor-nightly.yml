@@ -1,8 +1,8 @@
 # Nightly build of the map editor rebuild (S4EditorRebuild), apart from the game's nightly (nightly.yml).
 # Builds only when the editor's sources changed since the last editor nightly: editor\, common\, expat, and the one
 # game header the editor includes. Publishes a rolling pre-release named "editor-nightly".
-# While editor\build.cmd still needs the game's S4Editor.exe, which a runner does not have, the job only says so and
-# ends; it starts building by itself once that reference is gone.
+# It builds the standalone editor (editor\build.cmd standalone), which needs no file of the game.
+# Tests are not run here: they need the game installed.
 
 name: Editor nightly build
 
@@ -47,13 +47,10 @@ jobs:
           FORCE: ${{ inputs.force }}
         run: |
           set -e
-          sources=(editor common dependencies/expat-2.11.0 main/src/game/RaceKind.hpp .github/workflows/editor-nightly.yml)
+          sources=(editor common dependencies/expat-2.11.0 main/src/game/RaceKind.hpp art/editor.ico tools/incremental.ps1
+                   tools/patch_pe.ps1 LICENSE .github/workflows/editor-nightly.yml)
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "new=false" >> "$GITHUB_OUTPUT"
-          if grep -q 'S4Editor\.exe' editor/build.cmd; then
-            echo "::notice::The editor still builds against S4Editor.exe; nothing to do until it is standalone."
-            exit 0
-          fi
           last=$(git rev-parse -q --verify "refs/tags/editor-nightly^{commit}" || true)
           if [ -n "$last" ] && [ "$FORCE" != "true" ] && git diff --quiet "$last" HEAD -- "${sources[@]}"; then
             echo "The editor did not change since the last editor nightly ($last). Nothing to do."
@@ -84,13 +81,13 @@ jobs:
           key: editor-zig-${{ env.ZIG_VERSION }}-${{ hashFiles('editor/build.cmd') }}
           restore-keys: editor-zig-${{ env.ZIG_VERSION }}-
 
-      - name: Build S4EditorRebuild.exe
+      - name: Build S4EditorStandalone.exe
         if: steps.check.outputs.new == 'true'
         shell: pwsh
         env:
           PYTHON: python
         run: |
-          cmd /c editor\build.cmd
+          cmd /c editor\build.cmd standalone
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Publish the editor nightly pre-release
@@ -112,10 +109,10 @@ jobs:
           {
             echo "Built from commit ${SHA} on $date."
             echo
-            echo "Install: copy S4EditorRebuild.exe into the game's Editor folder, then start it."
+            echo "Install: copy S4EditorStandalone.exe into the game's Editor folder, then start it."
             echo
             echo "Licences: GPLv3 (LICENSE.txt); source: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/${SHA}"
-            echo "S4EditorRebuild.exe contains expat (Expat-COPYING.txt)."
+            echo "S4EditorStandalone.exe contains expat (Expat-COPYING.txt)."
             echo
             echo "Changes since the previous editor nightly:"
             cat "$RUNNER_TEMP/notes.md"
@@ -123,7 +120,7 @@ jobs:
           cp LICENSE build/LICENSE.txt
           cp dependencies/expat-2.11.0/COPYING build/Expat-COPYING.txt
           gh release create editor-nightly \
-            build/editor/S4EditorRebuild.exe build/LICENSE.txt build/Expat-COPYING.txt \
+            build/editor/S4EditorStandalone.exe build/LICENSE.txt build/Expat-COPYING.txt \
             --target "$SHA" \
             --prerelease \
             --title "Editor nightly $date (${SHA:0:8})" \
