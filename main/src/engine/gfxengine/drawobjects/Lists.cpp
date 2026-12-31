@@ -75,8 +75,6 @@ const uint8_t *HeaderOf(int32_t field) { return reinterpret_cast<const uint8_t *
 
 uint16_t ReadWord(const uint8_t *address) { return *reinterpret_cast<const uint16_t *>(address); }
 
-void WriteDword(uint8_t *address, uint32_t value) { *reinterpret_cast<uint32_t *>(address) = value; }
-
 void CopyDwords(uint32_t *dst, const uint32_t *src, uint32_t count)
 {
     for (uint32_t i = 0; i < count; ++i) {

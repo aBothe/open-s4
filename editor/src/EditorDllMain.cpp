@@ -10,6 +10,7 @@
 #include <string.h>
 #include <windows.h>
 
+#include "EditorHeap.hpp"
 #include "HookIncludes.inc"
 
 namespace {
@@ -71,6 +72,10 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void *)
     char off[4] = "";
     if (GetEnvironmentVariableA("S4REBUILD_EDITOR_HOOKS", off, sizeof off) == 1 && off[0] == '0') {
         S4R_Log("hooks off");
+        return TRUE;
+    }
+    if (!S4E_UseEditorHeap(instance)) {
+        S4R_Log("FAILED to use the editor's heap: no hooks");
         return TRUE;
     }
     unsigned installed = 0;

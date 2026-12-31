@@ -24,6 +24,7 @@
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "game/buildings/CBuildingLists.hpp"
+#include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -79,6 +80,7 @@ int CBuildingLists::FirstObject(int player, int kind)
     return (int)first[player][kind];
 }
 
+#if S4R_NON_ORIGINAL_CHEATS
 /* not in the original (the cheat "!cornucopia") */
 void CBuildingLists::FillGoodPiles(int player)
 {
@@ -92,6 +94,7 @@ void CBuildingLists::FillGoodPiles(int player)
         }
     }
 }
+#endif
 
 /* 0x423EA0 (thiscall, no arguments; ret 0): the clear of the object. The original zeroes each field group with rep stosd; the
    sizes are the members' sizes (siteGrids covers the gap up to scratchHeights, which the original clears with a final stosw). */
@@ -1035,11 +1038,13 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
     if (cls == 3) {
         return RatingOfHeightError(static_cast<uint32_t>(acc));
     }
+#if S4R_NON_ORIGINAL_CHEATS
     /* not in the original (the cheat "!tugurium"): the ground is levelled here, so the site gets no diggers */
     if (game::cheats::ChatCheats::BuildsInstantly()) {
         LevelSiteAtOnce(x, y);
         return RatingOfHeightError(static_cast<uint32_t>(acc));
     }
+#endif
     if (acc == 1) {
         return LevellingRating::Least;
     }
@@ -1144,10 +1149,12 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
         obj->AddFlag(ObjectFlags::Bit16);
     }
     PushFront(player, static_cast<int32_t>(kindWord), static_cast<uint32_t>(id));
+#if S4R_NON_ORIGINAL_CHEATS
     /* not in the original (the cheat "!tugurium"): the new site needs no construction */
     if (flag == 1 && game::cheats::ChatCheats::BuildsInstantly()) {
         reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(obj->role)->SkipConstruction();
     }
+#endif
 
     /* 0x426250: thiscall, four arguments (player, kind word, owned, 1) */
     AddToCounter(player, static_cast<int32_t>(kindWord), owned, 1);
@@ -1163,6 +1170,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
     return static_cast<uint32_t>(id);
 }
 
+#if S4R_NON_ORIGINAL_CHEATS
 /* not in the original (the cheat "!tugurium") */
 void CBuildingLists::LevelSiteAtOnce(int x, int y)
 {
@@ -1182,6 +1190,7 @@ void CBuildingLists::LevelSiteAtOnce(int x, int y)
         }
     }
 }
+#endif
 
 /* 0x424750 (thiscall, five stack arguments; ret 0x14) */
 uint32_t CC_THISCALL S4R_CBuildingLists_PlaceBuilding424750(game::buildings::CBuildingLists *self, int x, int y, int player, int kind, int flag)

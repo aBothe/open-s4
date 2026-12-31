@@ -39,6 +39,8 @@ State of 2026-12-30; measure again with the tools named in [docs/independence.md
 
 What the program does is logged to `S4Rebuild.log` next to it.
 
+The cheats the rebuild adds (`!holymoly`, `!marcopolo`, `!cornucopia`, `!tugurium`, `!god`, `!manacopter`) are built in by default and can be left out at build time: in PowerShell set `$env:S4R_DEFINES='-DS4R_NON_ORIGINAL_CHEATS=0'` before `build.cmd` (`main\src\game\cheats\NonOriginalCheatsFlag.hpp`). The game's own cheats stay.
+
 The player manacopters (the chat cheat `!manacopter`, not in the original) are built in by default and can be disabled at build time: in PowerShell set `$env:S4R_DEFINES='-DS4R_PLAYER_MANACOPTERS=0'` before `build.cmd` (`main\src\game\cheats\PlayerManacoptersFlag.hpp`). A change of the defines recompiles everything; clear the variable to get the default again.
 
 ## Network log

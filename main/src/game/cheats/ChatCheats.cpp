@@ -10,7 +10,9 @@
  *   "!manacopter" (a manacopter of the local player at the centre of the screen, or at the nearest free cell; it can be
  *   selected, flown and loaded with units, see PlayerManacopters; only with the build flag S4R_PLAYER_MANACOPTERS).
  *   The other cheats are off in a network game: the line is sent as chat there.
+ *   The added cheats are only built with the flag S4R_NON_ORIGINAL_CHEATS (NonOriginalCheatsFlag.hpp).
  */
+#include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "s4.h"
 #include <string.h>
@@ -43,7 +45,9 @@ using ::game::states::game::CStateGame;
 using msvc6::MsvcString;
 
 namespace {
+#if S4R_NON_ORIGINAL_CHEATS
 constexpr uint32_t kHolyMolyMana = 100;
+#endif
 #if S4R_PLAYER_MANACOPTERS
 /* how far from the screen centre "!manacopter" looks for a free cell */
 constexpr int kSpawnSearchRadius = 30;
@@ -114,6 +118,7 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
     return true;
 }
 
+#if S4R_NON_ORIGINAL_CHEATS
 bool ChatCheats::HasGodMode(const ObjectBase &object)
 {
     if (!s_godMode || object.Player() != static_cast<unsigned>(::game::CPlayerManager::LocalPlayer()))
@@ -174,6 +179,7 @@ bool ChatCheats::HasGodMode(const ObjectBase &object)
         return false;
     }
 }
+#endif
 
 #if S4R_PLAYER_MANACOPTERS
 /* not in the original */
@@ -211,6 +217,7 @@ void ChatCheats::Command(MsvcString text)
     if (text == "!win") {
         CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer()), 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
+#if S4R_NON_ORIGINAL_CHEATS
     } else if (text == "!holymoly") {
         /* not in the original */
         ::game::statistics::CStatistic::AddMana(static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer()), kHolyMolyMana);
@@ -237,6 +244,7 @@ void ChatCheats::Command(MsvcString text)
     } else if (text == "!manacopter") {
         /* not in the original */
         SpawnManacopter();
+#endif
 #endif
     }
     text.Free();

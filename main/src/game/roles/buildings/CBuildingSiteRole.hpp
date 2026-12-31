@@ -33,6 +33,7 @@
 #ifndef S4R_CBUILDINGSITEROLE_HPP
 #define S4R_CBUILDINGSITEROLE_HPP
 
+#include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/info/CBuildingSiteInfo.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
@@ -223,9 +224,11 @@ public:
        is 4 or 2 by the record kind. See the .cpp */
     void PlaceCellsAndPiles(game::simulation::ObjectBase *obj);
 
+#if S4R_NON_ORIGINAL_CHEATS
     /* not in the original (the cheat "!tugurium"): the materials count as delivered and the work as done. With no cells to
        level, the next ticks go the normal way: the settlers leave the footprint, then the building is finished. */
     void SkipConstruction();
+#endif
 
     /* 0x42D460 (thiscall, no arguments; ret 0; not virtual; returns the value in eax): the site's progress in percent, 0 to 100.
        Rounds as the original's x87 chain. The name is a guess. */

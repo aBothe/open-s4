@@ -103,7 +103,6 @@ DeltaBlock DeltaBody::EmitSecondTriangle(DeltaBlock addr)
     int fpn = 0;
     float ftmp = 0.0f;
     uint8_t al = 0, cl = 0;
-    uint32_t fn = 0;
     uint32_t c0 = 0;
     uint32_t hr = 0;
     landscape::TextureEntry te{0, 0};

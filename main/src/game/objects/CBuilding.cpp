@@ -14,6 +14,7 @@
 #include "game/script/SScriptHandlers.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "CS4InvalidMapException.hpp"
+#include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
@@ -833,9 +834,11 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CBuilding_StepAndDraw(game::simula
    lowers the health; at zero the role's slot 29 and 0x41FBA0 run (unless bit 0x20000000 of serial is set). */
 void game::simulation::CBuilding::SubHealthByRole(int32_t damage)
 {
+#if S4R_NON_ORIGINAL_CHEATS
     /* not in the original (the cheat "!god"): before the role's slot 27, which also adjusts the garrison to the health */
     if (game::cheats::ChatCheats::HasGodMode(*this))
         return;
+#endif
     const int32_t n = role->ScaleCount(damage); /* slot 27 */
     if (n <= 0)
         return;
@@ -1136,6 +1139,7 @@ int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding 
     return result;
 }
 
+#if S4R_NON_ORIGINAL_CHEATS
 void game::simulation::CBuilding::FillGoodPiles()
 {
     for (ObjectIdList::Node *node = objects.sentinel->next; node != objects.sentinel; node = node->next) {
@@ -1149,6 +1153,7 @@ void game::simulation::CBuilding::FillGoodPiles()
             pile->AddAmount(CPile::kCapacity);
     }
 }
+#endif
 
 /* 0x420340 (thiscall, one argument: the id; ret 4; virtual slot 29): the list at +0x5C gets the id, and the value is the word +8 of this building */
 void game::simulation::CBuilding::AppendIdNode(int32_t objectId)

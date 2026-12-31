@@ -58,12 +58,12 @@ public:
 
 private:
     Entry    entries_[kRows * kColumns];    /* +0x0000 */
-    uint8_t  pad081B;
+    [[maybe_unused]] uint8_t pad081B;
     uint16_t siteCells_[kRows * kColumns];  /* +0x081C */
     uint8_t  boardsCost_[kRows * kColumns]; /* +0x0B5A */
     uint8_t  stoneCost_[kRows * kColumns];  /* +0x0CF9 */
     uint8_t  goldCost_[kRows * kColumns];   /* +0x0E98 */
-    uint8_t  pad1037;
+    [[maybe_unused]] uint8_t pad1037;
 
     static void CheckLayout()
     {

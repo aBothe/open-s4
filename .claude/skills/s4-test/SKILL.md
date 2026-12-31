@@ -1,6 +1,6 @@
 ---
 name: s4-test
-description: Run, drive and judge tests of S4Rebuild (The Settlers IV rebuild). Use before starting the game for any check, when choosing which routes and maps a change needs, clicking through menus or a mission in a script, comparing seed traces or screenshots, loading test saves, or deciding whether a run passed.
+description: Run, drive and judge tests of S4Rebuild (The Settlers IV rebuild). Use before starting the game for any check, when choosing which routes and maps a change needs, clicking through menus or a mission in a script, comparing seed traces or screenshots, loading test saves, or deciding whether a run passed. Not for the map editor (skill s4-editor).
 ---
 
 # Testing S4Rebuild

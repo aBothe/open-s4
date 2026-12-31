@@ -174,7 +174,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
                 char     buf[0x400];
                 unsigned len = ev->logic1c;
                 *(uint16_t *)buf = 0x40F;
-                __builtin_memcpy(buf + 2, ev, 0x20);
+                __builtin_memcpy(buf + 2, static_cast<const void *>(ev), 0x20);
                 __builtin_memcpy(buf + 0x22, (const void *)(uintptr_t)ev->logic18, len);
                 static_cast<game::net::CSimpleNet *>(engine)->SendPacket(game::CPlayerManager::Info(p).netAddress, 0xC21, buf, (int)(len + 0x22), 1, 1);
                 S4R_Trace("GameHost.cpp: Delivering Async Msg to Owner %d!", p);

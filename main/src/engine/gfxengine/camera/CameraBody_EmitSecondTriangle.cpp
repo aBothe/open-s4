@@ -119,7 +119,6 @@ CameraBlock CameraBody::EmitSecondTriangle(CameraBlock addr)
     float fp[8];
     int fpn = 0;
     float ftmp = 0.0f;
-    uint32_t fn = 0;
     uint32_t c0 = 0;
     float fv = 0.0f;
 

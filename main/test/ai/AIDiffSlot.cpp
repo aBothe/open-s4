@@ -223,7 +223,7 @@ static int TestSlot6_4FEF10()
         /* observed outcomes, counted from what the two runs did (not from the trial kind) */
         if (earlyExit && static_cast<uint32_t>(r[0].ret) == ((cellAddr & 0xFFFFFF00u) | 1u) && (r[0].ret >> 32) == 0)
             ++observedFlagged;
-        if (r[0].l.count < lp.count)
+        if (static_cast<uint32_t>(r[0].l.count) < lp.count)
             ++observedRemoved;
         if (r[0].ret == 0)
             ++observedZero;
