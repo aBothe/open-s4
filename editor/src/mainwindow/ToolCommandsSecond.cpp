@@ -58,6 +58,13 @@ void ShowRenderModeFailure(HWND window)
 void ApplyRenderMode(HWND window, int32_t mode)
 {
     application::SetEditionLetter(mode);
+    /* not in the original: the stored configuration has the view's screen position of the last resize; a move of the
+     * window updates only the engine. Without this the picture is shown shifted after a move, until the next one. */
+    POINT origin = {0, 0};
+    if (ClientToScreen(static_cast<HWND>(gfx::RenderWindowHandle()), &origin)) {
+        gfx::RenderConfiguration().screenOriginX = static_cast<int32_t>(origin.x);
+        gfx::RenderConfiguration().screenOriginY = static_cast<int32_t>(origin.y);
+    }
     if (!gfx::RebuildRenderEnvironment()(gfx::GfxEngineObject(), gfx::RenderConfiguration())) {
         ChosenRenderMode() = 0;
         application::SetEditionLetter(0);
