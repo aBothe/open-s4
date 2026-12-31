@@ -13,12 +13,12 @@
  * The members are the bodies of the original's CFileEx members. The `void *base` thunks at the end are the hook entries of the
  * original functions: they take the IFileEx subobject (at +0x50) and call the member.
  */
-#include "s4.h"
+#include "msvc6_heap.h"
+#include "util/Log.hpp"
 #include "io/FileCommon.hpp"
 #include "io/archive/CLibraryArchive.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
-#include "BBSupportImports.h"
 #include "msvc6_crt.h"
 
 using io::CFile;
@@ -55,7 +55,7 @@ extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int
     /* bug of the original kept: the message is written to the start of the buffer, over the prefix */
     crt_vsprintf(buf, format, args);
     va_end(args);
-    BBSupportTracePrint(2, buf);
+    S4R_Log("%s", buf);
 }
 
 /* 0x58A2B0 (CFileEx::GetSize; the thunk of the CFileEx vtable slot 4 and of IFileEx slot 7) */

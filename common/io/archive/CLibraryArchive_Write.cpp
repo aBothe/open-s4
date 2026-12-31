@@ -17,9 +17,8 @@
  *   encoder and both buffers are freed. A failed read or short write returns 0 with them left allocated, as the original.
  *   The object of PackToHandle is not read by the original.
  */
-#include "s4.h"
 #include "io/archive/CLibraryArchive.hpp"
-#include "io/CMapFile.hpp"
+#include "io/RecordChecksum.hpp"
 #include "io/Cipher.hpp"
 #include "io/PackedEncoder.hpp"
 #include "util/GameHeap.hpp"

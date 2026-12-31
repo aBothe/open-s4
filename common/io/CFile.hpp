@@ -60,7 +60,6 @@ static_assert(offsetof(CFile, msvcFile) == 0x2C, "msvcFile");
 
 } /* namespace io */
 
-#define VTBL_CFile          ((const void *)0x005C1B68u)
 #define FILE_H              "..\\BaseLib\\Include\\File.h"
 /* CFile.cpp: io::CFile (this = the io::CFile) */
 void   CC_THISCALL S4R_CFile_Open(io::CFile *self, const msvc6::MsvcString *name, int mode, const char *file, int line);
@@ -74,8 +73,6 @@ int    CC_THISCALL S4R_CFile_IsEof(io::CFile *self);
 int    CC_THISCALL S4R_CFile_Close(io::CFile *self, const char *file, int line);
 io::CFile *CC_THISCALL S4R_CFile_ctor(io::CFile *self); /* 0x407280: the io::CFile part of a io::CFileEx built with new */
 void   CC_THISCALL S4R_CFile_dtor(io::CFile *self);
-/* 0x4039F0 (thiscall, no arguments; ret 0): the destructor body of the io::CFile at +4 of the owner (ecx, class unknown) */
-void   CC_THISCALL S4R_CFile_DestroyMemberAt4(void *owner);
 io::CFile *CC_THISCALL S4R_CFile_ScalarDeleting(io::CFile *self, uint8_t flags); /* 0x403B20 */
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot0(io::CFile *self, int32_t unused);
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused);

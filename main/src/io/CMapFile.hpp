@@ -18,6 +18,7 @@
 #ifndef S4R_CMAPFILE_HPP
 #define S4R_CMAPFILE_HPP
 
+#include "io/RecordChecksum.hpp"
 #include "msvc6.h"
 #include "io/CFile.hpp"
 
@@ -224,10 +225,8 @@ void S4R_ThrowCBBException();
 
 /* the chunk record and its helpers (io/CMapFile_Chunks.cpp and io/ChunkRecord.cpp) */
 void CC_THISCALL S4R_CMapFile_WriteChunk(io::CMapFile *self, unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404af0 */
-unsigned CC_CDECL S4R_PackedBound(unsigned n);                                    /* 0x5891e0 */
 unsigned CC_CDECL S4R_PackedCompress(uint8_t *out, const uint8_t *in, unsigned n); /* 0x404be0 */
 void CC_STDCALL S4R_RecordEncrypt(void *data, unsigned len);                      /* 0x404c90 */
-unsigned CC_STDCALL S4R_RecordChecksum(const uint8_t *p, unsigned n);             /* 0x404da0 */
 
 /* the save writers (io/CMapFile_Chunks.cpp): the section header record and an object's chunk */
 void CC_THISCALL S4R_CMapFile_WriteSection(io::CMapFile *self, const char *name);     /* 0x405020 */

@@ -17,4 +17,7 @@ static_assert(offsetof(UnownedObject4039F0, file) == 4, "file");
 
 }
 
+/* 0x4039F0 (thiscall, no arguments; ret 0): the destructor body of the io::CFile at +4 of the owner (ecx, class unknown) */
+void   CC_THISCALL S4R_CFile_DestroyMemberAt4(void *owner);
+
 #endif

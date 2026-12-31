@@ -11,7 +11,6 @@
  * its temporaries; the rebuilt code frees them on the normal path only). Unreferenced in S4_Main.exe: no direct call
  * and no pointer (the hook is assumed unused).
  */
-#include "s4.h"
 #include "io/Cipher.hpp"
 #include "io/FileCommon.hpp"
 #include "msvc6_crt.h"

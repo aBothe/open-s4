@@ -9,9 +9,8 @@
  * CLibraryArchive.cpp - the library archive object (game.lib, gfx.lib); see CLibraryArchive.hpp.
  * The helpers keep the original's behaviour, including the order of the allocations and the disk check.
  */
-#include "s4.h"
 #include "io/archive/CLibraryArchive.hpp"
-#include "io/CMapFile.hpp"      /* S4R_RecordChecksum */
+#include "io/RecordChecksum.hpp"
 #include "io/Cipher.hpp"        /* S4R_ArchiveDecrypt */
 #include "io/PackedDecoder.hpp" /* S4R_PackedDecodeDriver */
 #include "util/GameHeap.hpp"

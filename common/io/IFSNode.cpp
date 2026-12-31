@@ -1,7 +1,7 @@
 /*
  * IFSNode.cpp - io::IFSNode (RTTI ".?AVIFSNode@@", vtable 0x5C1B48): the base of io::CFile
  */
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "io/IFSNode.hpp"
 #include "io/CFile.hpp"
 

@@ -1,11 +1,11 @@
 #include "thrown/CBBFileException.hpp"
-#include "engine/BBSupport.hpp"
+#include "util/CopyBoundedString.hpp"
 #include <windows.h>
 
 /* 0x180016CF (BB_Support.dll) */
 CBBFileException::CBBFileException(io::FileExceptionCause cause_value, const char *name) : cause(cause_value)
 {
-    engine::BBSupport::CopyBoundedString(fileName, name, sizeof fileName);
+    util::CopyBoundedString(fileName, name, sizeof fileName);
 }
 
 /* 0x1800171D (BB_Support.dll); the formats are the DLL's strings 0x1800720C, 0x18007224 and 0x18007240 */
@@ -19,6 +19,6 @@ bool CBBFileException::GetErrorMessage(char *buffer, uint32_t size)
     else if (cause == io::FileExceptionCause::ReadError)
         format = "Error reading file \"%s\"!";
     wsprintfA(message, format, fileName);
-    engine::BBSupport::CopyBoundedString(buffer, message, size);
+    util::CopyBoundedString(buffer, message, size);
     return true;
 }

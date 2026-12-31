@@ -13,7 +13,7 @@ The object 0x589230 / 0x5A0C10 (window, counts, the 16 groups of bit count and f
 Checked against the original's decoder on 292 cases (`build.cmd test`, `S4REBUILD_DECTEST=1`, `S4REBUILD_SKIP=packed decode driver,packed decode core,packed decoder new,packed decoder delete`): round trips with and without the archive key, damaged and truncated records (the same result and the same bytes), and the wrapper's loop over the blocks of a 4000001-byte record. The save written by the original game loads in the rebuilt game through the rebuilt decoder (Romans 1).
 
 ## Still original
-- The per-file read of the archive 0x59DB70 (`io/archive`, it calls the driver).
+- The per-file read of the archive 0x59DB70 (`common/io/archive`, it calls the driver).
 - The shared tables (0x667260, 0x667B60, 0x667BE0, 0x6675C8, 0x667E48 and 0x6676A8, 0x667760) are read from the binary.
 
 ## Writer side (rebuilt)

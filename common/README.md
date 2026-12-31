@@ -7,9 +7,11 @@ Code that the game and the map editor share. `build.cmd` and `CMakeLists.txt` co
 |---|---|
 | `msvc6*`, `msvc6\`, `MsvcTm.hpp` | VC6's types and layouts: string, containers, exception data |
 | `crt\` | runtime functions where MSVCRT.DLL differed from the UCRT, and the heap |
-| `io\` | cipher and packed format |
-| `util\` | checksum, heap helpers, small helpers |
+| `io\` | BaseLib's files (`CFile`, `CFileEx`, the list of open files), the `game.lib` / `gfx.lib` archive, cipher and packed format |
+| `thrown\` | the file exception |
+| `util\` | checksum, heap helpers, the log line (each program defines `S4R_Log`), small helpers |
 
 Rules: no game or editor state, no addresses of either exe in the code, and no `s4.h` (the game's catch-all header).
-Nothing here includes a header of `main\src`. The `S4R_*` entry points stay with their functions: both exes use the same
+Nothing here includes a header of `main\src`. The state of a library itself (the archive, the list of open files) is
+here; a program that hooks such a family hooks all of it, so that only one copy of the state is in use. The `S4R_*` entry points stay with their functions: both exes use the same
 calling conventions there, and each program has its own table of addresses.

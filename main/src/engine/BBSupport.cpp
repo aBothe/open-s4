@@ -1,6 +1,7 @@
 /*
  * BBSupport.cpp - BBSupport, after the listing of BB_Support.dll (image base 0x18000000); the addresses name its functions.
  */
+#include "util/CopyBoundedString.hpp"
 #include "engine/BBSupport.hpp"
 #include "msvc6.h"
 #include "msvc6_crt.h"
@@ -73,14 +74,7 @@ __declspec(noinline) void ReadModuleTimeDateStamp(const unsigned char *module, v
 /* 0x18001BCD */
 void BBSupport::CopyBoundedString(char *destination, const char *source, uint32_t size)
 {
-    if (destination == nullptr || size == 0)
-        return;
-    uint32_t i = 0;
-    if (source != nullptr) {
-        for (; i < size - 1 && source[i] != 0; ++i)
-            destination[i] = source[i];
-    }
-    destination[i] = 0;
+    util::CopyBoundedString(destination, source, size);
 }
 
 /* the part of BBSupportSmartOpenTraceFile (0x18003643) outside the trace file */

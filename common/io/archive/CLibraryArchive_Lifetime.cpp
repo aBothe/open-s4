@@ -16,7 +16,6 @@
  *   the slot list there and keeps the slots made so far. Init with slotCount 0 leaves the newest-slot pointer as it was
  *   (as the original); with a failed first allocation it is set to NULL, as the original does.
  */
-#include "s4.h"
 #include "io/archive/CLibraryArchive.hpp"
 #include "util/GameHeap.hpp"
 #include "Win32Imports.h"

@@ -3,10 +3,9 @@
 #ifndef S4R_FILECOMMON_HPP
 #define S4R_FILECOMMON_HPP
 
-#include "s4.h"
+#include "util/Log.hpp"
 #include "io/CFile.hpp"
 #include "io/FileExceptionCause.hpp"
-#include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "thrown/CBBFileException.hpp"
 #include "io/MsvcFile.hpp"

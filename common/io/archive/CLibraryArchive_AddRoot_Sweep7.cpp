@@ -13,7 +13,6 @@
  *
  *   An allocation failure is followed by the original's null access (no check), as in the original.
  */
-#include "s4.h"
 #include "io/archive/CLibraryArchive.hpp"
 #include "util/GameHeap.hpp"
 #include "msvc6_crt.h"

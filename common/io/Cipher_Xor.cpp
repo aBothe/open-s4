@@ -2,7 +2,6 @@
  * Cipher_Xor.cpp - two more members of CBlockCipher (io/Cipher.hpp): the string version of the keystream xor and the
  * single-register keystream byte. Both are unreferenced in S4_Main.exe (no direct call, no data reference).
  */
-#include "s4.h"
 #include "io/Cipher.hpp"
 #include "msvc6/LengthError.hpp"
 

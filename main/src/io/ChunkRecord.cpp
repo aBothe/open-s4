@@ -20,7 +20,7 @@
 #include "io/CMapFile.hpp"
 #include "io/Cipher.hpp"
 #include "io/PackedEncoder.hpp"
-#include "util/Crc32.hpp"
+#include "io/RecordChecksum.hpp"
 
 using io::CMapFile;
 using io::PackedEncoder;
@@ -31,12 +31,6 @@ static const unsigned kBlockSize = 4000000;
 
 /* the key of the archive, also the key of the chunk records (0x62666C) */
 static const char kChunkKey[] = "01234567890123456789";
-
-/* 0x5891E0: the worst-case packed size of n bytes, plus 0x20 */
-unsigned CC_CDECL S4R_PackedBound(unsigned n)
-{
-    return (n >> 1) + 0x20 + n;
-}
 
 /* 0x404BE0: packs n bytes of `in` into `out` (which must hold S4R_PackedBound(n) + 0x20 bytes). The input is
  * copied first into a buffer with 0x100 zero bytes after it (the encoder reads past the end), and the copy
@@ -71,11 +65,4 @@ unsigned CC_CDECL S4R_PackedCompress(uint8_t *out, const uint8_t *in, unsigned n
 void CC_STDCALL S4R_RecordEncrypt(void *data, unsigned len)
 {
     io::CBlockCipher::DecryptWithKey(kChunkKey, data, (int)len);
-}
-
-/* 0x404DA0: the CRC-32 (table at 0xA34120, no inversion) of n bytes, low 16 bits, the two bytes swapped.
- * The record stores this value. */
-unsigned CC_STDCALL S4R_RecordChecksum(const uint8_t *p, unsigned n)
-{
-    return util::Crc32::Swapped16(util::Crc32::Update(0, p, n));
 }

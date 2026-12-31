@@ -15,7 +15,7 @@ State of 2026-12-30; measure again with the tools named in [docs/independence.md
 - **Open:** the two DLLs above and the three small ones, class clean-up.
 - **Works end to end:** menus, campaigns into a mission and back over the statistics, the running game, save and load, random maps. What no run has reached: [docs/open-points.md](docs/open-points.md).
 
-Code that the game and the map editor (`editor/`) share lies in [common/](common/README.md): the VC6 types, the runtime wrappers, the cipher, the packed format and small helpers.
+Code that the game and the map editor (`editor/`) share lies in [common/](common/README.md): the VC6 types, the runtime wrappers, the file library and its archive, the cipher, the packed format and small helpers.
 
 ## Documentation
 | File | Content |

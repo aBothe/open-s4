@@ -56,7 +56,6 @@ static_assert(offsetof(CFileEx, mappedView) == 0x48, "mappedView");
 
 } /* namespace io */
 
-#define VTBL_IFileEx        ((const void *)0x005C1CB4u)
 #define FILEEX_H            "..\\BaseLib\\Include\\FileEx.h"
 
 /* the IFileEx subobject of a CFileEx (at +0x50): the `void *` base the thunks below take */

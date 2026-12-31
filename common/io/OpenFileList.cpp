@@ -14,10 +14,9 @@
  *   rebuilt here. 0x59ED00 TrackedFopen (cdecl, four arguments; ret 0): calls them by address; the C runtime's fopen stays original.
  *   Checked: syntax only (check.sh). Not built with build.cmd, not run in the game, checkrets not run.
  */
-#include "s4.h"
+#include "util/Log.hpp"
 #include "io/FileExceptionCause.hpp"
 #include "io/OpenFileList.hpp"
-#include "BBSupportImports.h"
 #include "thrown/CBBFileException.hpp"
 #include "util/GameHeap.hpp"
 
@@ -112,7 +111,7 @@ void ReportDebugErrorV(const char *format, const char *srcFile, int32_t line, va
     (void)line;
     char buf[0x100];
     crt_vsprintf(buf, format, args);
-    BBSupportTracePrint(2, buf);
+    S4R_Log("%s", buf);
 }
 
 void ReportDebugError(const char *format, const char *srcFile, int32_t line, ...)

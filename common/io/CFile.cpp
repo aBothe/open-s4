@@ -19,13 +19,12 @@
  * constructors that the original builds with unwind frames (0x588C30, 0x588DF0) keep their states; a temporary CFile
  * they build is raw storage that the original fills field by field and never destroys with its destructor.
  */
-#include "game/unowned/UnownedObject4039F0.hpp"
-#include "s4.h"
 #include "io/FileCommon.hpp"
 #include "io/OpenFileList.hpp"
 #include "io/CFile.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_crt.h"
+#include "msvc6_heap.h"
 #include "msvc6/LengthError.hpp"
 
 using io::CFile;
@@ -215,18 +214,6 @@ CFile::~CFile()
 void CC_THISCALL S4R_CFile_dtor(CFile *self)
 {
     self->CFile::~CFile();
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4039F0 (thiscall, no arguments; ret 0): the destructor body of the io::CFile at +4 of the owner (ecx). The owner's class is not
- * known. The steps are those of the destructor (0x403B40): Close (FILE_H, line 0), the two names released. The original runs them
- * under an SEH frame (handler 0x5B0A00, state 2 around the Close call); the unwind action of that frame is in the handler's scope
- * table, which the listing does not give, so the port has no unwind action. */
-void CC_THISCALL S4R_CFile_DestroyMemberAt4(void *owner)
-{
-    CFile *file = static_cast<::game::unowned::UnownedObject4039F0 *>(owner)->File();
-    file->CFile::~CFile();
-    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 

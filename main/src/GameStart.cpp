@@ -18,6 +18,7 @@
 #include <process.h>
 #include <stdlib.h>
 #include "GameStart.hpp"
+#include "game/unowned/UnownedObject4039F0.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"
 #include "game/roles/GoalTableConstruct.hpp"
