@@ -182,7 +182,6 @@ public:
     /* frame and video mode (RebuiltGfxEngine_Frame.cpp) */
     bool RebuildRenderEnvironment(SGfxRenderConfiguration cfg);               /* 0x18C05CD0 */
     bool EnableVideoMode(uint8_t on);                                         /* 0x18C07380 */
-    bool IsHardwareRenderingAvailable();                                      /* 0x18C07720 */
     bool RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged);          /* 0x18C055C0 */
 
     /* 0x18C02030: the copy assignment of IGfxEngine (export ??4IGfxEngine@@QAEAAV0@ABV0@@Z, thiscall, ret 4). The class
@@ -202,10 +201,10 @@ public:
     uint8_t  videoModeActive;   /* +0x14 constructor: 0 (not read by the chain) */
     uint8_t  renderingPossible;        /* +0x15 set to 1 when the hardware or the software error code is 0 */
     uint8_t  mmxAllowed;        /* +0x16 InitEngine: the mmx argument; nonzero = the software probe runs */
-    uint8_t  landscapeHardwareAvailable;       /* +0x17 InitEngine: hardware rendering is possible (0 with isNT4) */
+    uint8_t  landscapeHardwareAvailable;       /* +0x17 InitEngine: hardware rendering is possible (always) */
     uint8_t  softwareAvailable;       /* +0x18 InitEngine: software rendering is possible (0 without mmx) */
     uint8_t  unk19[3];          /* +0x19 not written by the chain */
-    uint32_t hardwareError;           /* +0x1C hardware error code: 0x17 with isNT4, else from IsHardwareRenderingAvailable */
+    uint32_t hardwareError;           /* +0x1C hardware error code: 0 (InitEngine) */
     uint32_t softwareError;           /* +0x20 software error code: 0x16 without mmx, else the probe's result */
     uint8_t  objectHardwarePossible;  /* +0x24 hardware object rendering is possible (read by InitEngine) */
 };

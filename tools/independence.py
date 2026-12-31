@@ -60,7 +60,6 @@ EXCLUDED = {
     0x005C0737: "end of the exe's .text: only a bound (the wipe test, the stack words in the crash log); nothing there is read",
     0x00700000: "bit flags (CWarriorBehavior::Init; the ring scans of CCatapult and CWarShip pass them)",
     0x00706D61: "the text \"amp\" as an immediate (AdvXMLParser::FillMap)",
-    0x007A11FF: "number: 8000000 - 1, the least video memory (HardwareProbe::Run)",
     0x007D0080: "two 16-bit node fields, 0x80 and 0x7D, of libc++abi's fallback heap",
     0x007FFE00: "bit mask of metadata types (dr_wav in miniaudio)",
     0x007FFFFF: "the largest 24-bit sample, float mantissa mask (miniaudio, runtime library)",

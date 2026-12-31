@@ -45,18 +45,22 @@ bool SoftwareOnlyQuirk::Needed()
     return gl.powerOfTwoTexturesOnly || gl.bindFramebuffer == nullptr || gl.blitFramebuffer == nullptr;
 }
 
-bool SoftwareOnlyQuirk::Detect(HWND hwnd)
+void SoftwareOnlyQuirk::Detect(HWND hwnd)
 {
     Active() = GlContext::Instance().Use(hwnd) && Needed();
     if (Active()) {
         S4R_Log("OpenGL: the driver cannot run the hardware renderer, software rendering only");
         LogExtensions();
     }
-    return Active();
 }
 
 void SoftwareOnlyQuirk::Apply(engine::SGfxRenderConfiguration &configuration)
 {
+    static bool asked = false;
+    if (!asked && configuration.hwnd != nullptr) {
+        asked = true;
+        Detect(configuration.hwnd);
+    }
     if (Active())
         configuration.Set(GraphicsFlags::LandscapeHardware, false); /* the objects too */
 }

@@ -189,26 +189,23 @@ bool RebuiltGfxEngine::IsSoftwareRenderingAvailable()
     return softwareError == 0;
 }
 
-/* 0x18C05220: IGfxEngine::InitEngine. The configuration is copied to the global block. Then: the hardware check
- * (not with isNT4: error 0x17), the software probe (only when mmx is set: otherwise error 0x16), the reports of both,
+/* 0x18C05220: IGfxEngine::InitEngine. The configuration is copied to the global block. Hardware rendering of the
+ * landscape and the objects is taken as available (the original checks the card; SoftwareOnlyQuirk catches the drivers
+ * that cannot). Then: the software probe (only when mmx is set: otherwise error 0x16), the reports of both,
  * the hardware object flags, the render step, and the render object. */
 bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &outSoftwareError, int &outHardwareError,
                                   int &outObjectHardwareError)
 {
     mmxAllowed = mmx ? 1 : 0;
-    outObjectHardwareError = 0x1B;
 
     RenderConfigurationCheck::Run(&cfg);
     RenderConfig() = cfg;
 
-    if (cfg.isNT4 != 0) {
-        hardwareError = 0x17;
-        outHardwareError = 0x17;
-        landscapeHardwareAvailable = 0;
-    } else {
-        landscapeHardwareAvailable = IsHardwareRenderingAvailable() ? 1 : 0;
-        outHardwareError = (int)hardwareError;
-    }
+    hardwareError = 0;
+    outHardwareError = 0;
+    landscapeHardwareAvailable = 1;
+    objectHardwarePossible = 1;
+    outObjectHardwareError = 0;
 
     opengl::quirks::SoftwareOnlyQuirk::Apply(cfg);
     opengl::quirks::SoftwareOnlyQuirk::Apply(RenderConfig());
@@ -224,44 +221,24 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
 
     GFX_TRACE(softwareAvailable ? "GFX ENGINE: Check setup: Software-rendering is possible."
                           : "GFX ENGINE: Check setup: Software-rendering is not possible.");
-    GFX_TRACE(landscapeHardwareAvailable ? "GFX ENGINE: Check setup: Hardware-rendering is possible."
-                          : "GFX ENGINE: Check setup: Hardware-rendering is not possible.");
-    if (landscapeHardwareAvailable == 0 && softwareAvailable == 0) {
-        GFX_TRACE("GFX ENGINE: Check setup: No possible render setup found!");
-        return false;
-    }
 
     /* hardware object rendering: the flag 2 of the configuration and the object's own flag (+0x24) */
     LayerFullRedraw() = 1;
-    if (cfg.Has(GraphicsFlags::LandscapeAndObjectHardware) && objectHardwarePossible != 0) {
+    if (cfg.Has(GraphicsFlags::LandscapeAndObjectHardware)) {
         GfxHardwareState::ObjectHardwareActive() = 1;
         GFX_TRACE("GFX ENGINE: Hardware object rendering enabled.");
     } else {
         GfxHardwareState::ObjectHardwareActive() = 0;
         GFX_TRACE("GFX ENGINE: Hardware object rendering disabled.");
     }
-    if (objectHardwarePossible != 0) {
-        GFX_TRACE("GFX ENGINE: Check setup: Hardware object rendering is possible.");
-        outObjectHardwareError = 0;
-    } else {
-        GFX_TRACE("GFX ENGINE: Check setup: Hardware object rendering is not possible.");
-        outObjectHardwareError = 0x1B;
-    }
-
     OriginalRenderSetup::InitHardwareStep();
     if (!RenderDeviceCreation::Run())
         return false;
 
-    if (hardwareError == 0 || softwareError == 0)
-        renderingPossible = 1;
+    renderingPossible = 1;
 
     /* the configuration must be possible: flag 1 needs hardware, otherwise software is needed */
-    if (cfg.Has(GraphicsFlags::LandscapeHardware)) {
-        if (landscapeHardwareAvailable == 0) {
-            GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
-            return false;
-        }
-    } else if (softwareAvailable == 0) {
+    if (!cfg.Has(GraphicsFlags::LandscapeHardware) && softwareAvailable == 0) {
         GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
         return false;
     }

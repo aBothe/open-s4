@@ -107,8 +107,8 @@ them is the git tag `gfxengine-vars-in-dll`. The runs named below were made with
   (the "Begin common init" line appears in the logs of this machine).
 - The HRESULT error report 0x18C0FC80 is a bare `ret` in this DLL. The heap functions are msvcrt's, as they were for
   the DLL, and `DirectDrawCreate` is the program's backend (`GfxImports`).
-- `HardwareProbe::Run` (0x18C01000, with its callback 0x18C01F20) was compared with the original by its result, flags,
-  adapter data and trace lines on this machine, where it succeeds: identical. None of its failure paths has run.
+- The hardware probe (0x18C01000, with its callback 0x18C01F20) is gone: it asked DirectDraw, which is the program's own
+  now. Hardware rendering is taken as available; `SoftwareOnlyQuirk` draws in software on OpenGL drivers that cannot.
 - `GfxCacheManager::AddRecord` (0x18C03DF0) was compared with the original, vertex buffer and result, on hardware
   runs without mismatches. No run passes it a fraction, so its strip path was compared with fraction values forced by
   the temporary harness.

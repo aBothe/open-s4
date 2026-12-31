@@ -16,7 +16,7 @@
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/ExportGlobals.hpp"
-#include "engine/gfxengine/HardwareProbe.hpp"
+#include "engine/gfxengine/opengl/quirks/SoftwareOnlyQuirk.hpp"
 #include "engine/gfxengine/ObjectLayers.hpp"
 #include "engine/gfxengine/VideoMode.hpp"
 #include "engine/gfxengine/RenderConfigurationCheck.hpp"
@@ -150,52 +150,6 @@ bool RebuiltGfxEngine::EnableVideoMode(uint8_t on)
     }
     VideoMode::ActivateSlot(this, 0, true);
     return true;
-}
-
-/* 0x18C07720: IsHardwareRenderingAvailable (thiscall, ret 0). The check runs only without a device or when the device's
- * flags 0x6F4 and 0x6F5 are both clear. It saves the configuration and puts a probe configuration in its place (the
- * byte 0 is 1, isNT4 is 0, flags 2, the mode, width and height are kept; hwnd and the position are 0). Without a device,
- * a new one (0x76C bytes) is made; a failed allocation or construction reports the error and restores the configuration.
- * The probe (0x18C01000) runs on the device with the saved configuration's hwnd and its bytes 1..4; hardwareError (+0x1C)
- * receives its result. The device is then destroyed and the saved configuration is restored. The result is hardwareError == 0. */
-bool RebuiltGfxEngine::IsHardwareRenderingAvailable()
-{
-    GfxDevice *dev = GfxDevice::Current();
-    if (dev != NULL && (dev->initFlag6F5 != 0 || dev->initFlag6F4 != 0))
-        return false;
-
-    /* 0x18C0776E..0x18C077D5: the saved configuration (esp+0x3C) and the probe configuration (esp+0x14) */
-    engine::SGfxRenderConfiguration saved = RenderConfig();
-    RenderConfig() = HardwareProbe::Config(saved);
-
-    if (dev == NULL) {
-        /* 0x18C077D7..0x18C07805: the device object (0x76C bytes) and its construction */
-        void *mem = GfxNew(0x76C);
-        void *made = (mem != NULL) ? DeviceCtor(mem) : NULL;
-        dev = static_cast<GfxDevice *>(made);
-        GfxDevice::Current() = dev;
-        if (dev == NULL) {
-            GFX_TRACE("GFX ENGINE: GFX ENGINE: Couldn't create gfx engine interface object!");
-            RenderConfig() = saved;
-            return false;
-        }
-    }
-
-    /* 0x18C07841..0x18C078A5: the probe on the device, then the device is destroyed and the configuration restored.
-     * The probe's three stack arguments are the out byte of this (+0x24), the dword at the saved configuration's
-     * byte 1 (an unaligned read: fullscreen, guiMode, isNT4 and the low byte of the flags) and the saved hwnd. */
-    uint32_t dwordAtOne;
-    memcpy(&dwordAtOne, reinterpret_cast<uint8_t *>(&saved) + 1, sizeof(dwordAtOne));
-    hardwareError = HardwareProbe::Run(dev, &objectHardwarePossible, dwordAtOne, saved.hwnd);
-
-    GfxDevice *old = GfxDevice::Current();
-    if (old != NULL) {
-        DeviceDtor(old);
-        GfxDelete(old);
-    }
-    GfxDevice::Current() = NULL;
-    RenderConfig() = saved;
-    return hardwareError == 0;
 }
 
 } /* namespace engine::gfxengine */

@@ -185,7 +185,7 @@ what would settle it. "Listing only" means it was compared with the disassembly 
     `Finish` the icon list end (0xFF), the selection-rectangle clamps and its hardware surface lock.
   - `Fill.cpp` is still one statement per instruction; to do: merge its three groups and replace the emulated registers and
     flags.
-  - `HardwareProbe::Run` (0x18C01000): no failure path has run. `GfxCacheManager::AddRecord` (0x18C03DF0): no run passes it
+  - `GfxCacheManager::AddRecord` (0x18C03DF0): no run passes it
     a fraction.
   - `CInstallationInfo::CheckGfx34` (0x4E19A0) writes `Gfx\34.gfx` as the original does; the file was unchanged after the
     test set.
