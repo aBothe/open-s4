@@ -1,0 +1,2 @@
+// The icon of S4EditorRebuild.exe, compiled with "zig rc" in ..\build.cmd.
+1 ICON "../../art/editor.ico"
