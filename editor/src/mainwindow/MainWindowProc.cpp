@@ -2,6 +2,7 @@
 #include "mainwindow/MainWindowLargeFunctions.hpp"
 
 #include "Original.hpp"
+#include "application/EditorApplicationGlobals.hpp"
 #include "WindowMessage.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
@@ -12,7 +13,7 @@ namespace editor::mainwindow {
 namespace {
 
 /* the class (and title) of the map view window, filled at run time */
-const char *MapViewClassName() { return &OriginalGlobal<char>(0x463B20); }
+const char *MapViewClassName() { return ::editor::application::SecondWindowClassBuffer(); }
 
 LONG Height(const RECT &rectangle) { return rectangle.bottom - rectangle.top; }
 

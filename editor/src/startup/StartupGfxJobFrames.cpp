@@ -10,10 +10,16 @@
 
 #include "Original.hpp"
 #include "imports/BBSupportImports.hpp"
+#include "startup/UnloadedFileReportFlags.hpp"
 
 namespace editor {
 namespace startup {
 namespace {
+
+/* 0x445420: the number of directions of each GfxFile (copied from the exe) */
+constexpr uintptr_t kDirectionCounts[40] = {
+#include "startup/DirectionCountsInitial.inc"
+};
 
 /* BBSupportTracePrintF (BB_Support.dll, cdecl; level, format, arguments) through its IAT slot */
 using TracePrintFFunction = void(CC_CDECL *)(unsigned level, const char *format, ...);
@@ -101,7 +107,7 @@ uintptr_t FallbackJobFrames(void *self, uintptr_t file, uintptr_t job, uintptr_t
     if (value == secondBase)
         return 1;
 
-    const uintptr_t directionCount = DwordAt(0x445420 + 4 * file);
+    const uintptr_t directionCount = kDirectionCounts[file];
     uintptr_t currentDirection = direction;
     for (;;) {
         /* the next direction; after the last one the next job, starting at its first direction */
@@ -148,7 +154,7 @@ uintptr_t CC_THISCALL S4R_GfxManager_GetJobFrameCount(void *self, uintptr_t file
     if (file == WordAt(self, 0xBF8))
         return 1;
     if (WordAt(self, 8 * file + 0x5A4) == 0) {
-        uint8_t &reported = OriginalGlobal<uint8_t>(0x463470 + file);
+        uint8_t &reported = UnloadedFileReportFlags()[file];
         if (reported == 0) {
             reported = 1;
             const TracePrintFFunction trace = ::editor::imports::bbsupport::TracePrintF();

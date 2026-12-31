@@ -10,7 +10,7 @@
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
-#include "mainwindow/ObjectRecordTableEntry.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 
 namespace editor::dialogs {
 
@@ -60,7 +60,7 @@ void Initialize(HWND dialog)
 {
     memcpy(mainwindow::EditedBrushes(), mainwindow::ConfirmedBrushes(), sizeof(mainwindow::EditedBrushes()));
 
-    const mainwindow::ObjectRecordTableEntry *entries = &OriginalGlobal<mainwindow::ObjectRecordTableEntry>(0x44F0C0);
+    const mainwindow::ObjectRecordTableEntry *entries = mainwindow::ObjectRecordTable::Entries();
     for (int index = 0; index < 541; ++index) {
         if (entries[index].category != 0x1F5)
             continue;

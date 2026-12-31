@@ -12,7 +12,7 @@
 #include "application/EditorApplicationGlobals.hpp"
 #include "dialogs/EditorDialogGlobals.hpp"
 #include "mainwindow/MainWindowFunctions.hpp"
-#include "mainwindow/ObjectRecordTableEntry.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "placement/PlacementToolLists.hpp"
 #include "tools/ToolEntryList6.hpp"
@@ -26,7 +26,6 @@ namespace {
 /* the record table at 0x44F0C0 and the number of records the loops visit: both loops of the listing run from the first
  * record up to 0x45671A (R1) and 0x456720 (R2), which is 541 records of 56 bytes (records 0 to 540). The category 400
  * goods (the last 42 entries listed by mode 0) are among records 468 to 540. */
-constexpr uint32_t kRecordTableAddress = 0x44F0C0;
 constexpr int32_t kRecordCount = 541;
 
 /* the category of the list 6 records and of the list 8 records */
@@ -53,12 +52,12 @@ constexpr int32_t kObjectCountFrameOffset = 0x558;
 constexpr int32_t kCellCountFrameOffset = 0xA10;
 
 const mainwindow::ObjectRecordTableEntry *RecordAt(int32_t index) {
-    return &OriginalGlobal<mainwindow::ObjectRecordTableEntry>(kRecordTableAddress) + index;
+    return &mainwindow::ObjectRecordTable::At(static_cast<uint32_t>(index));
 }
 
 uint16_t RecordId(const mainwindow::ObjectRecordTableEntry &record) {
     uint16_t id = 0;
-    memcpy(&id, record.unknown0x08, sizeof(id));
+    memcpy(&id, &record.variant, sizeof(id));
     return id;
 }
 

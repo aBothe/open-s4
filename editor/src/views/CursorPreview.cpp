@@ -52,10 +52,18 @@ using SurfaceContextFunction = bool(CC_STDCALL *)(void *engine, int32_t surfaceI
 using ReleaseContextFunction = bool(CC_STDCALL *)(void *engine, int32_t surfaceId, HDC context);
 using BlitFunction = void(CC_THISCALL *)(void *self, BlitRequest request);
 
+/* the 256 bytes before the building race table at 0x44833C (copied from the exe): a negative index reads them */
+constexpr uint8_t kBytesBeforeBuildingRaceTable[256] = {
+#include "views/BuildingRaceBeforeInitial.inc"
+};
+
 uint8_t BuildingRaceEntry(int32_t graphic, int32_t race) {
     int32_t index = graphic * 5 + race;
-    if (index < 0) /* bug of the original kept: negative values read before the table */
-        return (&OriginalGlobal<uint8_t>(0x44833C))[index];
+    if (index < 0) { /* bug of the original kept: negative values read before the table */
+        if (index < -256)
+            return 0; /* not reproduced: the exe's data further back is not copied */
+        return kBytesBeforeBuildingRaceTable[256 + index];
+    }
     return kBuildingRaceTable[index / 5][index % 5];
 }
 

@@ -9,6 +9,7 @@
 #include <commctrl.h>
 
 #include "Original.hpp"
+#include "world/ConfirmedMapStorage.hpp"
 #include "mainwindow/MapSettings.hpp"
 #include "objects/ObjectFootprint.hpp"
 #include "mainwindow/RandomMapKeyParameters.hpp"
@@ -17,7 +18,10 @@
 namespace editor::mainwindow {
 
 /* 0x463B48: the random map settings being edited. */
-inline RandomMapKeyParameters &RandomMapParameters() { return OriginalGlobal<RandomMapKeyParameters>(0x463B48); }
+inline RandomMapKeyParameters &RandomMapParameters() {
+    static RandomMapKeyParameters parameters = {};
+    return parameters;
+}
 
 /* 0x46CEB0: the caller's record of the random map dialog (its LPARAM). */
 inline RandomMapKeyParameters *&RandomMapDialogResult() { return OriginalGlobal<RandomMapKeyParameters *>(0x46CEB0); }
@@ -32,8 +36,11 @@ inline int32_t &ConfirmedBrushNumber() { return OriginalGlobal<int32_t>(0x46CB28
 
 
 /* 0x463B08: the map settings shown in their dialog; 0x457188: the confirmed ones. */
-inline MapSettings &EditedMapSettings() { return OriginalGlobal<MapSettings>(0x463B08); }
-inline MapSettings &ConfirmedMapSettings() { return OriginalGlobal<MapSettings>(0x457188); }
+inline MapSettings &EditedMapSettings() {
+    static MapSettings settings = {};
+    return settings;
+}
+inline MapSettings &ConfirmedMapSettings() { return world::ConfirmedMapStorageInstance().settings; }
 
 /* 0x485258: nonzero disables the check box "change alliances at start" (guess: an alliance setting forbids it). */
 inline uint8_t &AllianceChangeBlocked() { return OriginalGlobal<uint8_t>(0x485258); }
@@ -75,7 +82,10 @@ inline uint8_t &SizeChangeByte() { return OriginalGlobal<uint8_t>(0x48DB14); }
 inline HWND &ToolTree() { return OriginalGlobal<HWND>(0x46CE78); }
 
 /* 0x463C30: one tree item per record of the table at 0x44F0C0. */
-inline ToolTreeItem (&ToolTreeItems())[541] { return OriginalGlobal<ToolTreeItem[541]>(0x463C30); }
+inline ToolTreeItem (&ToolTreeItems())[541] {
+    static ToolTreeItem items[541] = {};
+    return items;
+}
 
 /* 0x46CE7C: the tree item of each group, set while the tree is filled; the number of groups is not known. */
 inline HTREEITEM *ToolTreeGroups() { return &OriginalGlobal<HTREEITEM>(0x46CE7C); }
@@ -86,7 +96,10 @@ inline HWND &ToolSettingsWindow() { return OriginalGlobal<HWND>(0x46CDB8); }
 
 /* 0x456F28: the garrison shown by the garrison dialog; 0x46AA58: its trial copy; 0x46CD80: the building's index in the
  * list of 0x48DB00. */
-inline objects::ObjectFootprint &EditedGarrison() { return OriginalGlobal<objects::ObjectFootprint>(0x456F28); }
+inline objects::ObjectFootprint &EditedGarrison() {
+    static objects::ObjectFootprint garrison = {{1, 0, 0, 0, 0, 0, 0, 0, 0}};
+    return garrison;
+}
 inline objects::ObjectFootprint &TrialGarrison() { return OriginalGlobal<objects::ObjectFootprint>(0x46AA58); }
 inline int32_t &GarrisonBuildingIndex() { return OriginalGlobal<int32_t>(0x46CD80); }
 

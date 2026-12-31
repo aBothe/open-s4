@@ -12,7 +12,7 @@
 #include "dialogs/EditorDialogMessages.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
-#include "mainwindow/ObjectRecordTableEntry.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "tools/MapViewRedraw.hpp"
 #include "world/WorldGlobals.hpp"
@@ -172,8 +172,7 @@ void ColorFieldClicked(HWND dialog, LPARAM position)
 /* the message of the selected tool (the category of its record) */
 void ShowSelectedToolMessage()
 {
-    const mainwindow::ObjectRecordTableEntry *records =
-        &OriginalGlobal<mainwindow::ObjectRecordTableEntry>(0x44F0C0);
+    const mainwindow::ObjectRecordTableEntry *records = mainwindow::ObjectRecordTable::Entries();
     ShowMessageForCode(static_cast<uint16_t>(records[world::CurrentRecordIndexWord()].category));
 }
 

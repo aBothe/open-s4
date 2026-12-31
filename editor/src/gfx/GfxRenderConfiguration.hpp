@@ -11,7 +11,7 @@ namespace gfx {
 
 struct GfxRenderConfiguration {
     int32_t unknownFirst;   /* 0x456F00, not written by 0x417AE0 */
-    int32_t unknownSecond;  /* 0x456F04, not written by 0x417AE0 */
+    int32_t editionLetter;  /* 0x456F04: 69, the letter "E" of the edition (EditionLetter) */
     int32_t unknownThird;   /* 0x456F08, not written by 0x417AE0 */
     int32_t firstArgument;  /* 0x456F0C: first argument of 0x417AE0 (guess) */
     int32_t secondArgument; /* 0x456F10: second argument of 0x417AE0 (guess) */

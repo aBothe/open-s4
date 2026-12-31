@@ -8,8 +8,8 @@ namespace editor {
 namespace views {
 
 int32_t CC_CDECL S4R_NextSpiralOffset(int32_t *x, int32_t *y, int32_t startRadius) {
-    int32_t &radius = OriginalGlobal<int32_t>(0x4612E0);
-    int32_t &state = OriginalGlobal<int32_t>(0x4612E4);
+    static int32_t radius = 1; /* 0x4612E0 */
+    static int32_t state = 3;  /* 0x4612E4 */
     int32_t &column = OriginalGlobal<int32_t>(0x4906E4);
     int32_t &row = OriginalGlobal<int32_t>(0x4906E8);
 
@@ -103,7 +103,7 @@ int32_t CC_CDECL S4R_NextSpiralOffset(int32_t *x, int32_t *y, int32_t startRadiu
 }
 
 void CC_CDECL S4R_NextRingOffset(int32_t *x, int32_t *y, int32_t startRadius) {
-    int32_t &radius = OriginalGlobal<int32_t>(0x4612E8);
+    static int32_t radius = 1; /* 0x4612E8 */
     int32_t &row = OriginalGlobal<int32_t>(0x48F584);
     int32_t &column = OriginalGlobal<int32_t>(0x4906EC);
     int32_t &state = OriginalGlobal<int32_t>(0x4906F0);

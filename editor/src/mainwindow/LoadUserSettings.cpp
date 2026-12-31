@@ -8,7 +8,7 @@
 #include "editing/EditingRegistryRecord.hpp"
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
-#include "mainwindow/ObjectRecordTableEntry.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "settings/EditorSettings.hpp"
 
 namespace editor::mainwindow {
@@ -19,7 +19,7 @@ constexpr uint32_t kFileMagic = 0x1DEC0027;
 
 void LoadEmptyObjectNames()
 {
-    ObjectRecordTableEntry *entries = &OriginalGlobal<ObjectRecordTableEntry>(0x44F0C0);
+    ObjectRecordTableEntry *entries = ObjectRecordTable::Entries();
     for (int index = 0; index < 541; ++index) {
         ObjectRecordTableEntry &entry = entries[index];
         if (strlen(entry.name) != 0)

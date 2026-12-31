@@ -50,9 +50,20 @@ namespace {
 
 /* ---- globals of the procedure without a name elsewhere (names from their use; guesses are marked) ---- */
 
+/* 0x4455A8: the scale of each zoom level (copied from the exe by editor\tools\copy_exe_data.py) */
+constexpr uint32_t kZoomScales[8] = {
+#include "mainwindow/ZoomScalesInitial.inc"
+};
+
+/* 0x456D60: the 20 buttons of the toolbar (TBBUTTON, copied from the exe); the idCommand of each is the notification id
+ * that Notify searches (0x456D64) */
+constexpr TBBUTTON kToolbarButtons[20] = {
+#include "data/ToolbarButtonsInitial.inc"
+};
+
 /* 0x46C8B4: the zoom level, 0 to 7; its scale is the dword at 0x4455A8 + 4 * level (passed to GfxEngine and the pen) */
 int32_t &ZoomLevel() { return OriginalGlobal<int32_t>(0x46C8B4); }
-uint32_t ZoomScale() { return OriginalGlobal<uint32_t>(0x4455A8 + 4 * static_cast<uintptr_t>(ZoomLevel())); }
+uint32_t ZoomScale() { return kZoomScales[static_cast<uintptr_t>(ZoomLevel())]; }
 
 /* a dword global by its address (guesses; the address says which): see the comments at the use */
 int32_t &Flag(uintptr_t address) { return OriginalGlobal<int32_t>(address); }
@@ -69,12 +80,12 @@ uint32_t RecordListCount() { return static_cast<uint32_t>(reinterpret_cast<objec
 /* 0x4170E0 (thiscall, no arguments; ret; returns the capacity at +8 of the record list) */
 uint32_t RecordListCapacity() { return static_cast<uint32_t>(reinterpret_cast<objects::ObjectRecordList *>(RecordList())->capacity); }
 
-/* 0x456D64: 20 records of 20 bytes whose first dword is a notification id; 0x463790: 31-byte items (see Notify) */
-constexpr uintptr_t kNotifyRecords = 0x456D64;
+/* 0x463790: 31-byte items (see Notify) */
 constexpr uintptr_t kNotifyItems = 0x463790;
 
-/* 0x456EF0: the three part edges of the status bar; 0x46CE0C: the text of the status bar parts (see UpdateStatusBarParts) */
-constexpr uintptr_t kStatusBarParts = 0x456EF0;
+/* 0x456EF0: the three part edges of the status bar (copied from the exe); 0x46CE0C: the text of the status bar parts (see
+ * UpdateStatusBarParts) */
+constexpr int32_t kStatusBarPartEdges[3] = {120, 240, -1};
 constexpr uintptr_t kStatusBarText = 0x46CE0C;
 
 /* 0x485580: the random map settings object whose slots 0x424B30 and 0x424B50 are read (thiscall) */
@@ -107,7 +118,7 @@ LRESULT Create(HWND window)
      * message takes no rectangle, so the slot is the same local here too */
     RECT client;
     ToolBarWindow() = CreateToolbarEx(
-        GetParent(window), 0x54000900, 1, 1, LanguageModule(), 0x69, reinterpret_cast<LPCTBBUTTON>(0x456D60), 0x14, 0, 0,
+        GetParent(window), 0x54000900, 1, 1, LanguageModule(), 0x69, kToolbarButtons, 0x14, 0, 0,
         0, 0, sizeof(TBBUTTON)); /* COMCTL32 CreateToolbarEx; uStructSize is 0x14 */
     SendMessageA(ToolBarWindow(), WM_USER + 0x27 /* a toolbar message of the original (guess: TB_SETPARENT) */, 0x10001,
                  reinterpret_cast<LPARAM>(&client));
@@ -179,12 +190,12 @@ LRESULT Create(HWND window)
     /* the status bar: three parts, placed by UpdateStatusBarParts (cdecl) */
     StatusBarWindow() = CreateWindowExA(0, "msctls_statusbar32", nullptr, 0x40000100 /* WS_CHILD | SBARS_SIZEGRIP */, 0,
                                         0, 0, 0, GetParent(window), nullptr, LanguageModule(), nullptr);
-    SendMessageA(StatusBarWindow(), SB_SETPARTS, 3, static_cast<LPARAM>(kStatusBarParts));
+    SendMessageA(StatusBarWindow(), SB_SETPARTS, 3, reinterpret_cast<LPARAM>(kStatusBarPartEdges));
     dialogs::UpdateStatusBarParts(StatusBarWindow(), 0x100, -1, -1, reinterpret_cast<const char *>(kStatusBarText));
     ShowWindow(StatusBarWindow(), SW_SHOW);
 
     /* enabled unless the flag bits 0 and 1 of the confirmed map settings are clear */
-    const uint8_t settingsFlags = OriginalGlobal<uint8_t>(0x457188);
+    const uint8_t settingsFlags = static_cast<uint8_t>(ConfirmedMapSettings().modeFlags);
     EnableItem(window, 0x9C7E /* VictoryConditions */, (settingsFlags & 3) != 0);
 
     SetTimer(window, 1, 0x28, nullptr);
@@ -322,7 +333,7 @@ LRESULT Notify(LPARAM lParam)
     /* the first record whose id is the notification's idFrom; index 0 when none is */
     int32_t index = 0;
     for (int32_t candidate = 0; candidate < 20; ++candidate) {
-        if (OriginalGlobal<uint32_t>(kNotifyRecords + 20u * static_cast<uintptr_t>(candidate)) ==
+        if (static_cast<uint32_t>(kToolbarButtons[candidate].idCommand) ==
             static_cast<uint32_t>(notification->header.idFrom)) {
             index = candidate;
             break;

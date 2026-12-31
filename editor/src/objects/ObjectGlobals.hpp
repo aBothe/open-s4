@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "Original.hpp"
+#include "mapsupport/MapSupportGlobals.hpp"
 #include "info/PointPairCursor.hpp"
 #include "objects/ObjectEntryLog.hpp"
 #include "imports/GfxEngineImports.hpp"
@@ -35,7 +36,7 @@ inline void RecordChange(uint32_t key, uint32_t tag, uint32_t value) {
 inline void UpdateWorldAround(int32_t cell) {
     auto update = ::editor::imports::gfxengine::UpdateWorldPosition();
     void *&engine = OriginalGlobal<void *>(0x46CE60);
-    int32_t &width = OriginalGlobal<int32_t>(0x4571A0);
+    int32_t &width = ::editor::mapsupport::MapWidth();
     update(engine, cell);
     if (cell >= width + 1) {
         update(engine, cell - 1);

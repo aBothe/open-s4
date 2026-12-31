@@ -10,7 +10,7 @@
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
-#include "mainwindow/ObjectRecordTableEntry.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 
 namespace editor::dialogs {
 
@@ -24,7 +24,7 @@ constexpr WPARAM kSwitchLayerCommand = 0x9C70;
 
 const mainwindow::ObjectRecordTableEntry *ToolRecords()
 {
-    return &OriginalGlobal<mainwindow::ObjectRecordTableEntry>(0x44F0C0);
+    return mainwindow::ObjectRecordTable::Entries();
 }
 
 void SetItem(mainwindow::ToolTreeItem &entry)

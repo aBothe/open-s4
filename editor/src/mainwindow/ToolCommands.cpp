@@ -59,7 +59,7 @@ void ShowMapSettingsDialog(HWND window)
                                               dialogs::MapSettingsDialogProc, 0);
     if (confirmed != 0) {
         dialogs::ConfirmationEnabled() = 1;
-        const uint32_t grayed = (OriginalGlobal<uint8_t>(0x457188) & 3) == 0;
+        const uint32_t grayed = (::editor::mainwindow::ConfirmedMapSettings().modeFlags & 3) == 0;
         EnableMenuItem(GetMenu(GetParent(window)), 0x9C7E, grayed ? MF_GRAYED : MF_ENABLED);
     }
     CommandDialogOpen() = 0;

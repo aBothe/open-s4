@@ -13,7 +13,10 @@ namespace mapsupport {
 inline uint16_t *&MinimapWords() { return OriginalGlobal<uint16_t *>(0x48DB24); }
 
 /* 0x4571A0: the width of the map in cells (the map is square) */
-inline int32_t &MapWidth() { return OriginalGlobal<int32_t>(0x4571A0); }
+inline int32_t &MapWidth() {
+    static int32_t width = 0x100;
+    return width;
+}
 
 } // namespace mapsupport
 } // namespace editor

@@ -5,6 +5,7 @@
 
 
 #include "Original.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "objects/ObjectGlobals.hpp"
 #include "tools/NeighbourCells.hpp"
@@ -164,7 +165,7 @@ int32_t ToolEntryList6::Add(int32_t x, int32_t y, int32_t kind, int32_t value, i
     }
     uint32_t slotType = mapsupport::RandomMapSetup::Instance().SlotFirstValue(value);
     int32_t selected = OriginalGlobal<int16_t>(0x46CB2C);
-    uint8_t allowed = (&OriginalGlobal<uint8_t>(0x44F0C5))[selected * 56] & 0x1F;
+    uint8_t allowed = mainwindow::ObjectRecordTable::At(static_cast<uint32_t>(selected)).allowedSlotTypes & 0x1F;
     if ((allowed & static_cast<uint8_t>(1u << (slotType & 0x1F))) == 0) {
         return 0;
     }

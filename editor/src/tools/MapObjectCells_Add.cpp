@@ -25,25 +25,30 @@ inline int32_t CatalogByte(int32_t objectId, int32_t field) {
 
 inline bool Between(int32_t value, int32_t first, int32_t last) { return value >= first && value <= last; }
 
-/* the table of object replacements at 0x456718: 8-byte entries (first dword, second dword); a first dword of 0 ends it */
-constexpr uintptr_t kReplacementPairTable = 0x456718;
+/* the table of object replacements (copied from 0x456718 of the exe): pairs of (object, replacement); a first value of 0 ends
+ * the search */
+constexpr int32_t kObjectReplacementPairs[][2] = {
+#include "data/ReplacementPairsInitial.inc"
+};
 
 /* 0x401000 (cdecl, one argument; plain ret): the second dword of the entry whose first dword is the argument, 0 if none */
 int32_t ReplacementOfObject(int32_t objectId) {
-    for (uintptr_t entry = kReplacementPairTable; OriginalGlobal<int32_t>(entry) != 0; entry += 8) {
-        if (OriginalGlobal<int32_t>(entry) == objectId) {
-            return OriginalGlobal<int32_t>(entry + 4);
-        }
+    for (const auto &pair : kObjectReplacementPairs) {
+        if (pair[0] == 0)
+            break;
+        if (pair[0] == objectId)
+            return pair[1];
     }
     return 0;
 }
 
 /* 0x401040 (cdecl, one argument; plain ret): the first dword of the entry whose second dword is the argument, 0 if none */
 int32_t ObjectOfReplacement(int32_t replacement) {
-    for (uintptr_t entry = kReplacementPairTable; OriginalGlobal<int32_t>(entry) != 0; entry += 8) {
-        if (OriginalGlobal<int32_t>(entry + 4) == replacement) {
-            return OriginalGlobal<int32_t>(entry);
-        }
+    for (const auto &pair : kObjectReplacementPairs) {
+        if (pair[0] == 0)
+            break;
+        if (pair[1] == replacement)
+            return pair[0];
     }
     return 0;
 }

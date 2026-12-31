@@ -6,6 +6,8 @@
 #include <stdint.h>
 
 #include "Original.hpp"
+#include "application/EditorApplicationGlobals.hpp"
+#include "gfx/GfxRenderGlobals.hpp"
 
 namespace editor::startup {
 
@@ -13,7 +15,7 @@ namespace editor::startup {
 inline uint8_t &BatchModeFlag() { return OriginalGlobal<uint8_t>(0x46CE5E); }
 
 /* 0x456F03: 1 when the Windows version is NT 4 (platform 2, major version 4); set once by the entry */
-inline uint8_t &WindowsNt4Flag() { return OriginalGlobal<uint8_t>(0x456F03); }
+inline uint8_t &WindowsNt4Flag() { return *(reinterpret_cast<uint8_t *>(&::editor::gfx::RenderConfiguration().unknownFirst) + 3); }
 
 /* 0x46CE70: the largest edition the engine allows (guess: the fallback mode of InitEngine's results 1 and 3) */
 inline int32_t &EngineFallbackMode() { return OriginalGlobal<int32_t>(0x46CE70); }
@@ -29,7 +31,11 @@ inline uint32_t &GfxTickCounter() { return OriginalGlobal<uint32_t>(0x46CE68); }
 inline char *DefaultMapFileBuffer() { return &OriginalGlobal<char>(0x46CB35); }
 
 /* 0x463A00: the path of the map to open, posted to the main window as ViewAndFileCommand::OpenPendingMap */
-inline char *OpenMapPathBuffer() { return &OriginalGlobal<char>(0x463A00); }
+/* 0x463A00: the path of the map to open (260 bytes, zero at the start) */
+inline char *OpenMapPathBuffer() {
+    static char path[260] = {};
+    return path;
+}
 
 /* 0x46CE0C: the version text ' Version %d.%d.%d' of the exe (the status bar text, guess) */
 inline char *VersionTextBuffer() { return &OriginalGlobal<char>(0x46CE0C); }
@@ -38,7 +44,7 @@ inline char *VersionTextBuffer() { return &OriginalGlobal<char>(0x46CE0C); }
 inline char *FirstWindowClassBuffer() { return &OriginalGlobal<char>(0x46AC84); }
 
 /* 0x463B20: the second window class name: the first name followed by "ChildFrame" */
-inline char *SecondWindowClassBuffer() { return &OriginalGlobal<char>(0x463B20); }
+inline char *SecondWindowClassBuffer() { return ::editor::application::SecondWindowClassBuffer(); }
 
 /* 0x4A87B8: the archive object of the exe (its entry points are in files/ArchiveEntryPoints.hpp); an address, not a value */
 inline void *ArchiveObject() { return reinterpret_cast<void *>(static_cast<uintptr_t>(0x4A87B8)); }

@@ -19,8 +19,6 @@ uint8_t *FreeNeighbourTypes() { return &OriginalGlobal<uint8_t>(0x48524C); }  /*
 uint8_t *CandidateTypes() { return &OriginalGlobal<uint8_t>(0x48D9F4); }
 uint8_t *CandidateCosts() { return &OriginalGlobal<uint8_t>(0x4858E4); }
 
-/* the word lists at 0x4576FC: 256 lists of 32 bytes; a list that starts with -1 is unused */
-constexpr uintptr_t kWordLists = 0x4576FC;
 
 struct NeighbourTypes {
     int32_t fixedCount = 0;
@@ -144,10 +142,10 @@ int32_t CC_CDECL LandscapeSmoothing::ChooseType(int32_t x, int32_t y, int32_t ce
 
     int32_t candidateCount = 0;
     for (int32_t type = 0; type < 256; ++type) {
-        uintptr_t list = kWordLists + 32 * type;
-        if (*reinterpret_cast<const int16_t *>(list) == -1)
+        /* a word list that starts with -1 is unused */
+        if (WordListFirstWord(static_cast<uint32_t>(type)) == 0xFFFF)
             continue;
-        if (list >= 0x4582FC && list <= 0x45835C) /* the types 0x60..0x63 are never chosen */
+        if (type >= 0x60 && type <= 0x63) /* the types 0x60..0x63 are never chosen (the lists at 0x4582FC to 0x45835C) */
             continue;
         int32_t i = 0;
         while (i < fixedCount && S4R_ListContainsWord(type, FixedNeighbourTypes()[i]) != 0)

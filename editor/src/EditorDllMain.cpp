@@ -11,6 +11,7 @@
 #include <windows.h>
 
 #include "EditorHeap.hpp"
+#include "data/MovedGlobalsLog.hpp"
 #include "HookIncludes.inc"
 
 namespace {
@@ -86,5 +87,6 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void *)
             S4R_Log("FAILED to hook %s", hook.name);
     }
     S4R_Log("%u of %u hooks installed", installed, static_cast<unsigned>(sizeof kHooks / sizeof kHooks[0]));
+    ::editor::data::LogMovedGlobals();
     return TRUE;
 }

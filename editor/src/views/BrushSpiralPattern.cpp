@@ -17,7 +17,10 @@ namespace views {
 namespace {
 
 /* 0x4596FC: the radius of the pattern that the step path buffer holds (the original's cache) */
-int32_t &CachedRadius() { return OriginalGlobal<int32_t>(0x4596FC); }
+int32_t &CachedRadius() {
+    static int32_t radius = -1;
+    return radius;
+}
 
 } // namespace
 

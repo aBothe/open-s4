@@ -15,9 +15,18 @@ namespace startup {
 namespace {
 
 /* the cursor globals of the editor (debug state of the frame tables) */
-uintptr_t &CurrentEntry() { return OriginalGlobal<uintptr_t>(0x463780); }
-uintptr_t &CursorSecond() { return OriginalGlobal<uintptr_t>(0x463778); }
-uintptr_t &CursorThird() { return OriginalGlobal<uintptr_t>(0x46377C); }
+uintptr_t &CurrentEntry() {
+    static uintptr_t entry = 0;
+    return entry;
+}
+uintptr_t &CursorSecond() {
+    static uintptr_t cursor = 0;
+    return cursor;
+}
+uintptr_t &CursorThird() {
+    static uintptr_t cursor = 0;
+    return cursor;
+}
 
 /* 0x403400 (thiscall; the kind, then the key; not ported, same instructions as S4_Main.exe 0x586140) */
 

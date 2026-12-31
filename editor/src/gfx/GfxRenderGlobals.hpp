@@ -34,7 +34,10 @@ inline int32_t &LastSecondArgument() { return OriginalGlobal<int32_t>(0x475128);
 inline int32_t &LastThirdArgument() { return OriginalGlobal<int32_t>(0x485230); }
 
 /* 0x456F00: the render configuration (see GfxRenderConfiguration) */
-inline GfxRenderConfiguration &RenderConfiguration() { return OriginalGlobal<GfxRenderConfiguration>(0x456F00); }
+inline GfxRenderConfiguration &RenderConfiguration() {
+    static GfxRenderConfiguration configuration = {1, 69, 1, 0, 100, 100, 10, 10, 0, 0};
+    return configuration;
+}
 
 /* the GfxEngine.dll exports, resolved by name (imports/GfxEngineImports.hpp) */
 inline RebuildRenderEnvironmentFunction RebuildRenderEnvironment() {

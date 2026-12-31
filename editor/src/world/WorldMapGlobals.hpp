@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "Original.hpp"
+#include "world/ConfirmedMapStorage.hpp"
 #include "msvc6.h"
 #include "objects/ObjectEntryLog.hpp"
 #include "objects/ObjectRecordList.hpp"
@@ -37,7 +38,7 @@ inline objects::ObjectEntryLog *&UndoLog() { return OriginalGlobal<objects::Obje
 inline const uint8_t *MapDataBytes() { return OriginalGlobal<const uint8_t *>(0x48DB04); }
 inline const uint8_t *ObjectCatalogBytes() { return OriginalGlobal<const uint8_t *>(0x48DB08); }
 
-inline MapGeneralInformation &GeneralInformation() { return OriginalGlobal<MapGeneralInformation>(0x457188); }
+inline MapGeneralInformation &GeneralInformation() { return ConfirmedMapStorageInstance().general; }
 
 /* IGfxEngine (GfxEngine.dll): the editor's engine object and the import slots. All stdcall with the engine first. */
 inline void *Engine() { return OriginalGlobal<void *>(0x46CE60); }

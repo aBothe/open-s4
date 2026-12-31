@@ -6,6 +6,7 @@
 #include "Original.hpp"
 #include "application/EditorApplicationFunctions.hpp"
 #include "mapsupport/MapSupportGlobals.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "objects/ObjectEntryLog.hpp"
 #include "objects/ObjectGlobals.hpp"
@@ -33,6 +34,15 @@ inline ObjectRecordList *Records() { return OriginalGlobal<ObjectRecordList *>(0
 
 /* 0x46C8D4: the chosen player */
 inline int32_t ChosenPlayer() { return OriginalGlobal<int32_t>(0x46C8D4); }
+
+/* 0x4571A4: a started flag, 1 in the exe until CursorCheck::Show clears it (guess: the first call only) */
+inline int32_t &ShowStartedFlag() { static int32_t flag = 1; return flag; }
+/* 0x4571A8: the result of the last cell check of CursorCheck::Show (guess; 1 in the exe) */
+inline int32_t &AllowedFlag() { static int32_t flag = 1; return flag; }
+/* the record of the selected tool: 0x44F0C0 + 56 * index (the index is not checked, as in the original) */
+inline mainwindow::ObjectRecordTableEntry &SelectedRecord(int32_t selected) {
+    return mainwindow::ObjectRecordTable::At(static_cast<uint32_t>(selected));
+}
 
 /* 0x420420 (cdecl: kind, index; -1 is the current record) */
 inline int32_t RecordValue(int32_t kind) { return world::S4R_RecordValueOfKind(kind, -1); }
@@ -92,7 +102,7 @@ int32_t CursorCheck::ShowBuilding(int32_t x, int32_t y) {
         }
         return 0;
     }
-    OriginalGlobal<int32_t>(0x4571A4) = 0;
+    ShowStartedFlag() = 0;
     int32_t variant = RecordValue(1);
 
     if (!((variant >= 0x34 && variant <= 0x3F) || (variant >= 0x4C && variant <= 0x4F))) {
@@ -116,7 +126,7 @@ int32_t CursorCheck::ShowBuilding(int32_t x, int32_t y) {
         variant = NextVariant(variant, firstGroup);
         /* the value word of the current record (stride 56) takes the variant */
         int32_t selected = OriginalGlobal<int16_t>(0x46CB2C);
-        OriginalGlobal<uint16_t>(0x44F0C8 + selected * 56) = static_cast<uint16_t>(variant);
+        SelectedRecord(selected).variant = static_cast<uint16_t>(variant);
         fits = Records()->SetPendingBuilding(x, y, variant, slot, ChosenPlayer());
     }
 
@@ -129,8 +139,8 @@ int32_t CursorCheck::ShowBuilding(int32_t x, int32_t y) {
         /* 0x428EC0: the same object, seen with the fields of the cursor picture */
         reinterpret_cast<views::CursorPreview *>(Settings())->Draw(
             OriginalGlobal<void *>(0x46CDAC), OriginalGlobal<uint8_t>(0x46CB2F),
-            OriginalGlobal<uint16_t>(0x44F0C8 + selected * 56), OriginalGlobal<uint8_t>(0x44F0C5 + selected * 56),
-            OriginalGlobal<uint16_t>(0x44F0C6 + selected * 56), slot,
+            SelectedRecord(selected).variant, SelectedRecord(selected).allowedSlotTypes,
+            SelectedRecord(selected).category, slot,
             kBrushSizes[OriginalGlobal<int32_t>(0x46C8B4)], 0);
     }
     SetCursorState(fits);
@@ -142,14 +152,14 @@ int32_t CC_CDECL CursorCheck::Show(int32_t x, int32_t y, int32_t command) {
     if (command == 1) {
         return ShowBuilding(x, y);
     }
-    int32_t &started = OriginalGlobal<int32_t>(0x4571A4);
+    int32_t &started = ShowStartedFlag();
     if (started == 0) {
         started = 1;
         Records()->ClearCounter180C();
         return 1;
     }
 
-    int32_t &allowed = OriginalGlobal<int32_t>(0x4571A8);
+    int32_t &allowed = AllowedFlag();
     int32_t width = mapsupport::MapWidth();
     if (x < 0 || x >= width || y < 0 || y >= width) {
         allowed = 0;
@@ -201,8 +211,8 @@ void CC_CDECL CursorCheck::RecreatePicture(void *window) {
     if (picture != nullptr) {
         int32_t selected = OriginalGlobal<int16_t>(0x46CB2C);
         picture = picture->Construct(
-            window, OriginalGlobal<uint8_t>(0x46CB2F), OriginalGlobal<uint16_t>(0x44F0C8 + selected * 56),
-            OriginalGlobal<uint8_t>(0x44F0C5 + selected * 56), OriginalGlobal<uint16_t>(0x44F0C6 + selected * 56), slot,
+            window, OriginalGlobal<uint8_t>(0x46CB2F), SelectedRecord(selected).variant,
+            SelectedRecord(selected).allowedSlotTypes, SelectedRecord(selected).category, slot,
             kBrushSizes[OriginalGlobal<int32_t>(0x46C8B4)]);
     }
     settingsObject = reinterpret_cast<settings::EditorSettings *>(picture);

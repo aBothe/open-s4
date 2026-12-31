@@ -5,12 +5,13 @@
 #include <stdint.h>
 
 #include "Original.hpp"
+#include "mapsupport/MapSupportGlobals.hpp"
 
 namespace editor {
 namespace views {
 
 /* 0x4571A0: width and height of the square map */
-inline int32_t &ViewMapSize() { return OriginalGlobal<int32_t>(0x4571A0); }
+inline int32_t &ViewMapSize() { return ::editor::mapsupport::MapWidth(); }
 /* 0x48DB18: the ground cells, 4 bytes each (byte 1: the value the fill function replaces; byte 3 bit 7: border) */
 inline uint8_t *ViewGroundCells() { return OriginalGlobal<uint8_t *>(0x48DB18); }
 /* 0x48DB1C: 4 bytes per cell, byte 3: high nibble a kind, low nibble a variant (guess) */

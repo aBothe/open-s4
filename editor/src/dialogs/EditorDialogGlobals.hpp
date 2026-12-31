@@ -38,7 +38,10 @@ inline const int32_t (&ChoiceValues())[13]
 /* Settings of SettingsDialogProc (guess: the editor's map options). The Committed... globals are copied from the current
  * ones when the user confirms with OK, and the controls are set from them when the dialog opens. */
 inline int32_t &RadioGroupAChoice() { return OriginalGlobal<int32_t>(0x46CD7C); }        /* 0, 1 or 2: buttons 0x4EE - 0x4F0 */
-inline int32_t &RadioGroupBChoice() { return OriginalGlobal<int32_t>(0x463B04); }        /* 0, 1 or 2: buttons 0x4F1 - 0x4F3 */
+inline int32_t &RadioGroupBChoice() {
+    static int32_t choice = 0;
+    return choice;
+}        /* 0, 1 or 2: buttons 0x4F1 - 0x4F3 */
 inline int32_t &RadioGroupCChoice() { return OriginalGlobal<int32_t>(0x46AA48); }        /* 1, 2, 3, 5 or 8: buttons 0x4F8 - 0x4FC */
 inline int32_t &FirstCheckBoxChecked() { return OriginalGlobal<int32_t>(0x46C840); }     /* button 0x4F6 */
 inline int32_t &SecondCheckBoxChecked() { return OriginalGlobal<int32_t>(0x46CD40); }    /* button 0x4F7 */

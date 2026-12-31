@@ -7,6 +7,7 @@
 #include <stdint.h>
 
 #include "Original.hpp"
+#include "placement/PlacementShared.hpp"
 #include "editing/EditingRandomSequence.hpp"
 #include "mapsupport/MapSupportGlobals.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
@@ -30,8 +31,6 @@ namespace {
 /* 0x48DB44: the footprint pairs of a control stroke (name is a guess from its use) */
 inline uint8_t *FootprintBuffer() { return reinterpret_cast<uint8_t *>(uintptr_t(0x48DB44)); }
 
-/* 0x4571AC: the ground value of the last left button cell; 1 when the cell is off the map or its ground is 0 */
-inline int32_t &LastCellGround() { return OriginalGlobal<int32_t>(0x4571AC); }
 
 /* 0x4899F0 and 0x4858E0: the last point of the stroke (x and y) */
 inline int32_t &LastPointX() { return OriginalGlobal<int32_t>(0x4899F0); }

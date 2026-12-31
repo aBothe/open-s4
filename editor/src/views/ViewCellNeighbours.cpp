@@ -4,13 +4,13 @@
 #include "views/ViewCellNeighbours.hpp"
 
 #include "Original.hpp"
+#include "mapsupport/MapSupportGlobals.hpp"
 
 namespace editor {
 namespace views {
 
 namespace {
 
-constexpr uintptr_t kWidthAddress = 0x4571A0;     /* the grid width (cells per row) */
 constexpr uintptr_t kCellArrayAddress = 0x48DB18; /* pointer to the 4 byte cells */
 constexpr uintptr_t kCellKindOffset = 1;          /* the kind is the byte at +1 of each cell */
 constexpr int32_t kCellStride = 4;
@@ -33,7 +33,7 @@ int32_t KindOfCell(const uint8_t *cells, int32_t index)
 /* 0x424300 (cdecl; ret) */
 int32_t CountMatchingNeighbours(int32_t x, int32_t y, int32_t index)
 {
-    const int32_t width = OriginalGlobal<int32_t>(kWidthAddress);
+    const int32_t width = mapsupport::MapWidth(); /* the grid width (cells per row) */
     const uint8_t *cells = OriginalGlobal<const uint8_t *>(kCellArrayAddress);
 
     const bool xInside = x >= 0 && x < width;

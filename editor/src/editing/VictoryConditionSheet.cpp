@@ -14,6 +14,13 @@
 #include "editing/VictoryConditionScript.hpp"
 
 namespace editor {
+
+namespace {
+
+/* 0x461EA4 of the exe: the name of the first page (copied; see the bug note at the start page below) */
+constexpr char kStartPageName[] = "IDD_DIALOG_VICTORY_SHEET1";
+
+} // namespace
 namespace editing {
 
 namespace {
@@ -114,7 +121,7 @@ int32_t CC_CDECL S4R_ShowVictoryConditionSheet(HWND owner, HINSTANCE resources, 
     header.caption = kSheetCaption;
     header.pageCount = kPageCount;
     /* bug of the original kept: a name ("IDD_DIALOG_VICTORY_SHEET1") where the start page's index belongs */
-    header.startPage = 0x461EA4;
+    header.startPage = reinterpret_cast<uintptr_t>(kStartPageName);
     header.pages = handles;
     PropertySheetA(reinterpret_cast<LPCPROPSHEETHEADERA>(&header));
 

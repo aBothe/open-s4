@@ -3,25 +3,21 @@
 
 #include <string.h>
 
-#include "Original.hpp"
 
 namespace editor {
 namespace xml {
 
 namespace {
 
-const InfoNameEntry *Table(uintptr_t address) { return &OriginalGlobal<const InfoNameEntry>(address); }
-
-constexpr uintptr_t kBuildingNames = 0x445C40;
-constexpr uintptr_t kObjectNames = 0x446818;
-constexpr uintptr_t kBuildingValues = 0x448580;
-constexpr uintptr_t kObjectValues = 0x449158;
+/* the four tables of S4Editor.exe (0x445C40, 0x446818, 0x448580, 0x449158), copied with their names by
+ * editor\tools\copy_exe_data.py; each ends with the entry whose name is the searched last name */
+#include "xml/InfoNameEntryTablesInitial.inc"
 
 } // namespace
 
-const char *InfoNameEntry::BuildingName(int32_t id) { return Table(kBuildingNames)[id].name; }
+const char *InfoNameEntry::BuildingName(int32_t id) { return kBuildingNames[id].name; }
 
-const char *InfoNameEntry::ObjectName(int32_t id) { return Table(kObjectNames)[id].name; }
+const char *InfoNameEntry::ObjectName(int32_t id) { return kObjectNames[id].name; }
 
 int32_t InfoNameEntry::Find(const InfoNameEntry *table, const char *lastName, const char *name)
 {
@@ -36,12 +32,12 @@ int32_t InfoNameEntry::Find(const InfoNameEntry *table, const char *lastName, co
 
 int32_t InfoNameEntry::BuildingValue(const char *name)
 {
-    return Find(Table(kBuildingValues), "BUILDING_NO_BUILDING_BUILD", name);
+    return Find(kBuildingValues, "BUILDING_NO_BUILDING_BUILD", name);
 }
 
 int32_t InfoNameEntry::ObjectValue(const char *name)
 {
-    return Find(Table(kObjectValues), "OBJECT_NO_OBJECT_NOTHING", name);
+    return Find(kObjectValues, "OBJECT_NO_OBJECT_NOTHING", name);
 }
 
 } // namespace xml

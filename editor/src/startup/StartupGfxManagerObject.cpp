@@ -14,6 +14,7 @@
 
 #include "Original.hpp"
 #include "imports/BBSupportImports.hpp"
+#include "startup/UnloadedFileReportFlags.hpp"
 
 namespace editor {
 namespace startup {
@@ -144,8 +145,8 @@ uintptr_t CC_THISCALL S4R_GfxManager_Construct(void *self, uint32_t firstFlag, u
 
     WordAt(self, 0xBF8) = 0xFFFFFFFFu;
 
-    /* ten dwords of the editor's global table at 0x463470 */
-    ZeroDwords(reinterpret_cast<void *>(0x463470), 0, 10);
+    /* ten dwords of the editor's report flags (0x463470 in the exe) */
+    ZeroDwords(UnloadedFileReportFlags(), 0, 10);
 
     ByteAt(self, 0xC0C) = second;
     return reinterpret_cast<uintptr_t>(self);

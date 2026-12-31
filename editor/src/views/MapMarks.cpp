@@ -17,6 +17,9 @@ namespace views {
 
 namespace {
 
+/* 0x448284: the number of offsets that the search walks (copied from the exe) */
+constexpr int32_t kNearestOffsetCount = 91;
+
 constexpr uint16_t kVariantGraphicBase = 0x5024;
 constexpr uint8_t kFillValue = 0x63;
 
@@ -95,7 +98,7 @@ void CC_CDECL S4R_UpdateCellMark(int32_t cell) {
 void CC_CDECL S4R_ClearLineToNearestMarkedCell(int32_t x, int32_t y) {
     info::PointPairCursor *offsets = reinterpret_cast<info::PointPairCursor *>(0x46CEE8);
     offsets->Rewind();
-    const int32_t count = OriginalGlobal<int32_t>(0x448284);
+    const int32_t count = kNearestOffsetCount;
 
     /* the nearest cell of the fill value with exactly one neighbour of the matching kinds */
     int32_t fromX = 0;

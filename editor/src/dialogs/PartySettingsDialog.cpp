@@ -47,8 +47,14 @@ mapsupport::RandomMapSetup &EditedSetup()
     return setup;
 }
 
-int32_t &PartyNumber() { return OriginalGlobal<int32_t>(0x456F4C); }
-int32_t &ConstellationNumber() { return OriginalGlobal<int32_t>(0x456F50); }
+int32_t &PartyNumber() {
+    static int32_t number = 1;
+    return number;
+}
+int32_t &ConstellationNumber() {
+    static int32_t number = 1;
+    return number;
+}
 /* the start position that the dialog was opened with (LPARAM) */
 int32_t &OpenedColumn() { return OriginalGlobal<int32_t>(0x46CD84); }
 int32_t &OpenedRow() { return OriginalGlobal<int32_t>(0x46B004); }

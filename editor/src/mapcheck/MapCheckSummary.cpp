@@ -130,7 +130,10 @@ void CheckPlayerSummary(MapCheckState &state, int32_t player, const char *name) 
     const int32_t lateObjectCountTotal = SumObjectCounts(state, player, 29, 31);
     if (lateObjectCountTotal < 5) {
         AppendProblemPrefix(state, 0x1BA, 0x1B8);
-        AppendFormatProblemLine(state, name, 5, lateObjectCountTotal);
+        /* this line alone takes the player's number, not the name ("Player %d ...", [esp + 0x18] at 0x422EAC) */
+        state.Report.AppendFormatted(dialogs::SharedCaptionBuffer(), player, 5, lateObjectCountTotal);
+        state.Report.Append("\r\n");
+        ++state.SectionProblemCount;
     }
 
     /* 0x422F66 to 0x422F7D onward: the cell counts. The ids are read with the same index arithmetic as the listing. */

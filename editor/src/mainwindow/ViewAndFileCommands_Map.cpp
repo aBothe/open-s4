@@ -20,7 +20,7 @@
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
-#include "mainwindow/ObjectRecordTableEntry.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "mainwindow/ViewAndFileCommandGlobals.hpp"
 #include "mapcheck/MapCheck.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
@@ -114,7 +114,7 @@ void ShowLoadedMap(HWND window, int32_t mapWidth, LPARAM lParam)
     int32_t column = 0;
     int32_t row = 0;
     editing::S4R_ClosestGfxMapPoint(LOWORD(lParam), HIWORD(lParam), &column, &row);
-    const ObjectRecordTableEntry *records = &OriginalGlobal<ObjectRecordTableEntry>(0x44F0C0);
+    const ObjectRecordTableEntry *records = ObjectRecordTable::Entries();
     const ObjectRecordTableEntry &selected = records[static_cast<int16_t>(UserSettings().selectedTool)];
     if (objects::CursorCheck::Show(column, row, selected.category) != 0)
         WindowSizeChanged() = 1;

@@ -10,6 +10,7 @@
 
 #include "Original.hpp"
 #include "startup/StartupGfxJobFrames.hpp"
+#include "startup/UnloadedFileReportFlags.hpp"
 #include "imports/GfxEngineImports.hpp"
 #include "imports/BBSupportImports.hpp"
 
@@ -61,12 +62,14 @@ inline uintptr_t Selector456904()
 /* the pointer the listing writes to 0x46346C and 0x463774 in 0x403280 */
 inline uintptr_t &LastRecordPointer46346C()
 {
-    return OriginalGlobal<uintptr_t>(0x46346C);
+    static uintptr_t pointer = 0;
+    return pointer;
 }
 
 inline uintptr_t &LastRowPointer463774()
 {
-    return OriginalGlobal<uintptr_t>(0x463774);
+    static uintptr_t pointer = 0;
+    return pointer;
 }
 
 } // namespace
@@ -149,7 +152,7 @@ uintptr_t CC_THISCALL S4R_GfxManager_GetSettlerFirstJob(void *self, uintptr_t fi
     const uintptr_t entry = file + 0x14;
     const uintptr_t jobTable = FieldAt(self, file * 8 + 0x784);
     if (jobTable == 0) {
-        uint8_t &traced = OriginalGlobal<uint8_t>(0x463470 + entry);
+        uint8_t &traced = UnloadedFileReportFlags()[entry];
         if (traced == 0) {
             const TracePrintFFunction trace = ::editor::imports::bbsupport::TracePrintF();
             trace(2, "GfxManager.cpp: !!! GetSettlerFirstJob() for unloaded gfx %d file called !!", static_cast<int>(entry));

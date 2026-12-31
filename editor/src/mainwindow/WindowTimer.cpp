@@ -26,6 +26,7 @@
 #include "application/EditorApplicationFunctions.hpp"
 #include "editing/EditingClosestMapPoint.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "mainwindow/ViewAndFileCommandGlobals.hpp"
 #include "msvc6.h"
 #include "objects/CursorCheck.hpp"
@@ -81,16 +82,21 @@ int32_t &DragDeltaX() { return OriginalGlobal<int32_t>(0x46AA4C); }
 int32_t &DragDeltaY() { return OriginalGlobal<int32_t>(0x46B00C); }
 
 /* 0x456F88 and 0x456F8C: the view offsets of the last redraw */
-int32_t &LastRedrawX() { return OriginalGlobal<int32_t>(0x456F88); }
-int32_t &LastRedrawY() { return OriginalGlobal<int32_t>(0x456F8C); }
+int32_t &LastRedrawX() {
+    static int32_t x = -1;
+    return x;
+}
+int32_t &LastRedrawY() {
+    static int32_t y = -1;
+    return y;
+}
 
 /* 0x46CE5C: set to 1 when the render environment failed, cleared when the view was redrawn */
 uint8_t &RenderFailedFlag() { return OriginalGlobal<uint8_t>(0x46CE5C); }
 
-/* 0x44F0C6: a table of 56-byte records whose first word is read here (the tool command of the current record) */
+/* the category of the object record (ObjectRecordTable, 0x44F0C0): the tool command of the current record */
 uint16_t ToolTableWord(int32_t index) {
-    const uintptr_t address = static_cast<uintptr_t>(static_cast<intptr_t>(0x44F0C6) + 56 * static_cast<intptr_t>(index));
-    return OriginalGlobal<uint16_t>(address);
+    return ObjectRecordTable::At(static_cast<uint32_t>(index)).category;
 }
 
 /* 0x445694 (0.015f) = 16106128 / 2^30: see the file header */

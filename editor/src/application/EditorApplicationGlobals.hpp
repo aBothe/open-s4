@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "Original.hpp"
+#include "gfx/GfxRenderGlobals.hpp"
 
 namespace editor::application {
 
@@ -20,7 +21,7 @@ inline int32_t &ScaledValueFirst() { return OriginalGlobal<int32_t>(0x46378C); }
 inline int32_t &ScaledValueSecond() { return OriginalGlobal<int32_t>(0x46ACA4); }
 
 /* 0x456F04: one letter of the edition, stored as a dword (SetEditionLetter) */
-inline int32_t &EditionLetter() { return OriginalGlobal<int32_t>(0x456F04); }
+inline int32_t &EditionLetter() { return ::editor::gfx::RenderConfiguration().editionLetter; }
 
 /* 0x46CE74: the last edition number set (SetEditionLetter); guess: the edition mode */
 inline int32_t &EditionMode() { return OriginalGlobal<int32_t>(0x46CE74); }
@@ -38,6 +39,11 @@ inline float ScaleFactorSecondConstant() { return 1.65f; }
 
 /* window class names of the editor, 0x46AC84 and 0x463B20 */
 inline const char *FirstWindowClassName() { return &OriginalGlobal<const char>(0x46AC84); }
-inline const char *SecondWindowClassName() { return &OriginalGlobal<const char>(0x463B20); }
+/* 0x463B20: the class name of the second window (40 bytes; copied by the entry and read by the window classes) */
+inline char *SecondWindowClassBuffer() {
+    static char name[40] = {};
+    return name;
+}
+inline const char *SecondWindowClassName() { return SecondWindowClassBuffer(); }
 
 } // namespace editor::application

@@ -14,6 +14,7 @@
 #include "info/PointPairCursor.hpp"
 #include "objects/ObjectGlobals.hpp"
 #include "Original.hpp"
+#include "placement/PlacementShared.hpp"
 #include "tools/ToolEntryList6.hpp"
 #include "tools/ToolEntryList8.hpp"
 #include "views/BrushSpiralPattern.hpp"
@@ -63,7 +64,7 @@ constexpr uintptr_t kToolEntryList6Address = 0x48DAF8;
 constexpr uintptr_t kToolEntryList8Address = 0x48DAFC;
 
 /* 0x4571AC: the cell value under the left button, set by the setup (1 when the cell is empty or off the map; guess) */
-int32_t &LeftPressCellValue() { return OriginalGlobal<int32_t>(0x4571AC); }
+int32_t &LeftPressCellValue() { return LastCellGround(); }
 
 /* 0x4899F0 and 0x4858E0: the map cell of the undo mark that the setup writes (names are guesses) */
 int32_t &UndoMarkX() { return OriginalGlobal<int32_t>(0x4899F0); }

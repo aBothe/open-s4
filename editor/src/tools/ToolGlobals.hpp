@@ -7,6 +7,7 @@
 #include <stdlib.h>
 
 #include "Original.hpp"
+#include "mapsupport/MapSupportGlobals.hpp"
 #include "editing/EditingRandomSequence.hpp"
 #include "msvc6.h"
 #include "objects/ObjectEntryLog.hpp"
@@ -15,7 +16,7 @@ namespace editor {
 namespace tools {
 
 /* 0x4571A0: the width of the map in cells (the map is square) */
-inline int32_t &MapWidthGlobal() { return OriginalGlobal<int32_t>(0x4571A0); }
+inline int32_t &MapWidthGlobal() { return ::editor::mapsupport::MapWidth(); }
 
 /* 0x4879E4: MapWidth squared, stored by ToolStoreMapCellCount (0x4114E0) */
 inline uint32_t &MapCellCountGlobal() { return OriginalGlobal<uint32_t>(0x4879E4); }

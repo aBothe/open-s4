@@ -6,6 +6,7 @@
 #include <windows.h>
 
 #include "Original.hpp"
+#include "startup/EditorStartupGlobals.hpp"
 #include "msvc6.h"
 #include "views/CursorPreview.hpp"
 #include "imports/GfxEngineImports.hpp"
@@ -19,7 +20,7 @@ inline int32_t &CommandDialogOpen() { return OriginalGlobal<int32_t>(0x46CDE8); 
 inline int32_t &MapHasFileName() { return OriginalGlobal<int32_t>(0x46CDD0); }
 
 /* 0x463A00: the path of the map to open */
-inline char *PendingMapPath() { return &OriginalGlobal<char>(0x463A00); }
+inline char *PendingMapPath() { return ::editor::startup::OpenMapPathBuffer(); }
 
 /* 0x46CD98, 0x46CD9C: the mouse position in the window's client area */
 inline int32_t &MouseClientX() { return OriginalGlobal<int32_t>(0x46CD98); }

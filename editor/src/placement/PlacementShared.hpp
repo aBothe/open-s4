@@ -13,6 +13,13 @@
 namespace editor {
 namespace placement {
 
+/* 0x4571AC: the ground value of the last left button cell (set by the setup and the stroke, read by the left press; 1 when
+ * the cell is off the map or its ground is 0; guess) */
+inline int32_t &LastCellGround() {
+    static int32_t ground = 1;
+    return ground;
+}
+
 /* 0x48DB2C: the byte grid of the stroke, one byte per cell; the original reads the pointer stored there */
 inline uint8_t *StrokeByteGrid() { return OriginalGlobal<uint8_t *>(0x48DB2C); }
 

@@ -20,6 +20,9 @@ int32_t CC_CDECL S4R_RecordValueOfOrdinal(int32_t ordinal);
  * of record `index` (56 bytes each, zero-extended). */
 int32_t CC_CDECL S4R_RecordValueOfKind(int32_t kind, int32_t index);
 
+/* the first word of word list `listIndex` (0xFFFF when the list is unused); the lists are copied from 0x4576FC */
+uint16_t WordListFirstWord(uint32_t listIndex);
+
 /* 0x41F1A0 (cdecl, two arguments: list index, wanted word; ret; returns eax). Returns 1 when the list index equals the
  * wanted word or the wanted word is -1, else scans the list at 0x4576FC + 32 * listIndex for the wanted word (compared
  * as a signed word) up to its 0xFFFF end, and returns 1 if found and 0 otherwise. The scan leaves its cursor and last

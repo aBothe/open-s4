@@ -26,6 +26,7 @@
 #include "placement/PlaceWeighted.hpp"
 #include "placement/PlacementSelectedTool.hpp"
 #include "placement/PlacementStroke.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "mainwindow/WindowMouse.hpp"
 
 #include <shellapi.h>
@@ -102,13 +103,12 @@ settings::EditorSettings *CursorSettings() { return OriginalGlobal<settings::Edi
 /* 0x48DB00: the list of placed objects; its first field is the records (20 bytes each) */
 objects::ObjectRecordList *ObjectList() { return OriginalGlobal<objects::ObjectRecordList *>(0x48DB00); }
 
-/* the table of 56-byte records at 0x44F0C0 (world\WorldRecords): the key word at +6 is 0x44F0C6 + 56 * index, the value
- * word at 0x44F0C8 + 56 * index */
+/* the object records (ObjectRecordTable, 0x44F0C0): the category (the key word at +6) and the variant (the value word at +8) */
 uint16_t RecordKey(int32_t index) {
-    return OriginalGlobal<uint16_t>(static_cast<uintptr_t>(0x44F0C6u + 56u * static_cast<uint32_t>(index)));
+    return ObjectRecordTable::At(static_cast<uint32_t>(index)).category;
 }
 uint16_t RecordValue(int32_t index) {
-    return OriginalGlobal<uint16_t>(static_cast<uintptr_t>(0x44F0C8u + 56u * static_cast<uint32_t>(index)));
+    return ObjectRecordTable::At(static_cast<uint32_t>(index)).variant;
 }
 
 /* 0x485580: the random map settings object whose function 0x424B10 gives the dialog of a record (thiscall) */
