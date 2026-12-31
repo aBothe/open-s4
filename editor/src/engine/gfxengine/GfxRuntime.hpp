@@ -1,0 +1,44 @@
+/*
+ * GfxRuntime.hpp - GfxRuntime: the runtime helpers of GfxEngine.dll (its error report, its C++ heap, DirectDrawCreate
+ * and the device's lifetime functions). The heap is msvcrt's, as the DLL's was, and DirectDrawCreate is the
+ * program's backend (GfxImports). The free functions of GfxEngineGlobals.hpp forward to these members.
+ */
+#pragma once
+
+#include "engine/gfxengine/GfxImports.hpp"
+#include <stdint.h>
+#include <stddef.h>
+#include "engine/gfxengine/GfxSurface.hpp"
+#include "engine/gfxengine/GfxSurfaceFactory.hpp"
+
+namespace engine::gfxengine {
+
+struct GfxRuntime {
+    /* 0x18C0FC80, cdecl: a bare ret in this release DLL; the calls are kept in the rebuilt code */
+    static void ReportError(uint32_t, const char *) {}
+
+    static void *New(uint32_t size)                             /* the stub 0x18C2FF00: MSVCRT operator new */
+    { return engine::gfxengine::GfxImports::operatorNew(size); }
+
+    static void Delete(void *p)                                 /* the stub 0x18C2FEE8: MSVCRT free */
+    { engine::gfxengine::GfxImports::free(p); }
+
+    /* 0x18C04390, cdecl (rebuilt: GfxSurfaceFactory) */
+    static GfxSurface *NewSurface(bool isNT4)
+    { return GfxSurfaceFactory::Create(isNT4); }
+
+    /* DirectDrawCreate (ddraw.dll, the stub 0x18C2FEDC) */
+    static uint32_t DirectDrawCreate(void **dd)
+    { return engine::gfxengine::GfxImports::directDrawCreate(NULL, dd, NULL); }
+
+    /* 0x18C0EE50 (rebuilt: GfxDeviceLifetime::Construct), thiscall, returns this */
+    static void *DeviceCtor(void *self);
+    /* 0x18C0EF70 (rebuilt: GfxDeviceLifetime::Destruct), thiscall */
+    static void DeviceDtor(void *self);
+    /* 0x18C01E90, thiscall (rebuilt: the cleanup of the software creator) */
+    static void DeviceCleanup(void *self);
+    /* 0x18C0EA50 (rebuilt: GfxFramePresenter::Present), thiscall on the device */
+    static bool DeviceRenderFrame(void *device);
+};
+
+} // namespace engine::gfxengine

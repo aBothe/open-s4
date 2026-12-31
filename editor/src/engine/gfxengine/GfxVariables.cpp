@@ -1,0 +1,52 @@
+/*
+ * GfxVariables.cpp - the storage of GfxVariables.hpp, with the initial values of GfxEngine.dll.
+ */
+#include "engine/gfxengine/GfxVariables.hpp"
+
+extern "C" {
+
+uint32_t S4R_cursorKeys[0x8] = {0x1, 0xFFFFFFFF, 0x7C1F, 0x7C1F, 0xF81F, 0xF81F, 0x1F, 0x1F};
+uint32_t S4R_renderConfig[0xA] = {0x0, 0x2, 0x1, 0x0, 0x320, 0x258, 0x32, 0x32};
+uint32_t S4R_viewState[0x2A] = {0x0, 0x0, 0x180000, 0x180000, 0x180000, 0x180000, 0x100, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3F800000, 0x3F800000, 0x1010000, 0x0, 0x6, 0x6, 0x0, 0x0, 0xFFFFFFFF, 0xFFFFFFFF, 0x3F800000, 0x100, 0x10000, 0x20584647};
+uint32_t S4R_scaleCopy[0x1];
+uint32_t S4R_surfaceDescs[0x3A];
+uint32_t S4R_staticFill[0x19];
+uint32_t S4R_pair408F4[0x3];
+uint32_t S4R_videoConfig[0xA];
+uint32_t S4R_textParameters[0x4];
+uint32_t S4R_guiFill[0x5B];
+uint32_t S4R_objectRecords[0x1B5];
+uint32_t S4R_cursorSettings[0xA];
+uint32_t S4R_terrainColours[0x140];
+uint32_t S4R_scaled6D14C[0x1];
+uint32_t S4R_miniMapColorProc[0x1];
+uint32_t S4R_playerColours[0x9B];
+uint32_t S4R_objectListC[0x1F9];
+uint32_t S4R_objectCounts[0x3];
+uint32_t S4R_cameraLift[0x200];
+uint32_t S4R_factor565[0x1];
+uint32_t S4R_rowScratch[0x80];
+uint32_t S4R_drawScratch[0x7];
+uint32_t S4R_mainLift[0x200];
+uint32_t S4R_scaled7545C[0x1];
+uint32_t S4R_objectListA[0x12F];
+uint32_t S4R_shadeOut[0x80];
+uint32_t S4R_resourceBits[0x1];
+uint32_t S4R_objectListB[0x1F9];
+uint32_t S4R_drawState[0x6];
+uint32_t S4R_accessoryIcons[0x100];
+uint32_t S4R_surfaceState[0x8];
+uint32_t S4R_engineCallbacks[0xF];
+uint32_t S4R_previousScroll[0x6];
+uint32_t S4R_rowMaxHeights[0x100];
+uint32_t S4R_savedFracX[0x2];
+uint32_t S4R_landscapeColours[0x8611];
+uint32_t S4R_previousFraction[0x2];
+uint32_t S4R_texturePalettes[0x2100];
+uint32_t S4R_scrollState[0x8];
+uint32_t S4R_texturePages[0x2C];
+uint32_t S4R_cameraState[0x5];
+uint32_t S4R_vertexTemplates[0x240];
+uint32_t S4R_landscapeState[0xE];
+
+} /* extern "C" */

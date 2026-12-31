@@ -1,0 +1,17 @@
+﻿/*
+ * DeltaRows.hpp - the row range of the delta draw of GfxEngine.dll and the byte that requests the redraw.
+ */
+#pragma once
+
+#include "engine/gfxengine/GfxVariables.hpp"
+#include "engine/EditorEngineSupport.hpp"
+
+namespace engine::gfxengine {
+
+struct DeltaRows {
+    static int32_t &Min() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x90)); }
+    static int32_t &Max() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x94)); }
+    static uint8_t &Changed() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x7C)); }
+};
+
+} /* namespace engine::gfxengine */

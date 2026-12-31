@@ -5,9 +5,9 @@
  * the scale factor 1000.0 / total as a float (0x418B6A to 0x418B79); the draw NextBelow(1000) (0x418B7D); the walk over the
  * eight weights (0x418B97 to 0x418BCD); the kind of the found index from the row (0x418BD1 to 0x418BE2); the record of the
  * kind, S4R_RecordValueOfOrdinal (0x4182B0); and the object step of the kind (0x418BE7 to 0x418BF9). The scale factor is C++
- * (see WeightScaleFactor). The walk stays x87 inline asm (fld 0.0, fmul dword, faddp, fcompp): its running sum adds products
- * of a 31-bit weight and a 24-bit factor, which need the 64-bit mantissa of the x87 register; double cannot hold them.
- * The eight weights are read once, into a local copy: nothing writes them between the sum and the walk. */
+ * (see WeightScaleFactor). The walk is integer arithmetic with the result of the x87 walk it replaces (see
+ * FirstIndexReachingDraw: its sum never rounds, so no 80-bit register is needed). The eight weights are read once, into a
+ * local copy: nothing writes them between the sum and the walk. */
 
 #include "placement/PlacementWeightedKeys.hpp"
 
@@ -46,41 +46,60 @@ float WeightScaleFactor(int32_t total) {
     return static_cast<float>(kThousand / static_cast<double>(total));
 }
 
-/* 0x418B97 to 0x418BCD: the first of the eight weights whose running sum (weight * factor for each weight above zero, in
- * extended precision, starting at 0.0) is not below the draw; -1 when none is. A weight of zero or less adds nothing and
- * is not compared (0x418BA3 jumps to the loop step). */
+/* True when the running sum sum * 2^exponent is below the draw (0 to 999): the compare of 0x418B97 to 0x418BCD. Integer
+ * arithmetic, exact: no rounding happens (see FirstIndexReachingDraw). */
+bool RunningSumBelowDraw(int64_t sum, int32_t exponent, int32_t draw) {
+    if (sum < 0) {
+        return true;
+    }
+    if (sum == 0) {
+        return draw > 0;
+    }
+    if (exponent >= 0) {
+        /* sum * 2^exponent is at least 2^11 from exponent 11 on, above every draw */
+        if (exponent >= 11) {
+            return false;
+        }
+        /* sum * 2^exponent < draw holds exactly when sum < ceil(draw / 2^exponent), as sum is an integer */
+        const int64_t bound = (static_cast<int64_t>(draw) + (int64_t{1} << exponent) - 1) >> exponent;
+        return sum < bound;
+    }
+    /* sum / 2^shift < draw holds exactly when floor(sum / 2^shift) < draw, as draw is an integer */
+    const int32_t shift = -exponent;
+    const uint64_t quotient = shift >= 63 ? 0 : static_cast<uint64_t>(sum) >> shift;
+    return static_cast<int64_t>(quotient) < draw;
+}
+
+/* 0x418B97 to 0x418BCD: the first of the eight weights whose running sum (weight * factor for each weight above zero, starting
+ * at 0.0) is not below the draw; -1 when none is. A weight of zero or less adds nothing and is not compared (0x418BA3 jumps to
+ * the loop step).
+ *
+ * The listing is an x87 walk (fldz, fildl, fmuls, faddp, fcompp), and integers reproduce it exactly. The factor is
+ * factorMantissa * 2^factorExponent, with a mantissa below 2^24. A weight is below 2^31, so each product is an integer below
+ * 2^55 in units of 2^factorExponent, which the 64-bit mantissa of the x87 register holds exactly. The sum of the eight
+ * products is below 2^58 in the same units, and also exact. The x87 running sum never rounds, so the integer sum equals it. */
 int32_t FirstIndexReachingDraw(const int32_t *weights, float factor, int32_t draw) {
-    int32_t index = 0;
-    int32_t found = -1;
-    __asm__ volatile(
-        "fldz\n\t"
-        "1:\n\t"
-        "cmpl $0, (%[weights],%[index],4)\n\t"
-        "jle 2f\n\t"
-        "fildl (%[weights],%[index],4)\n\t"
-        "fmuls %[factor]\n\t"
-        "faddp %%st, %%st(1)\n\t"
-        "fildl %[draw]\n\t"
-        "fld %%st(1)\n\t"
-        "fcompp\n\t"
-        "fnstsw %%ax\n\t"
-        "testb $1, %%ah\n\t"
-        "je 3f\n\t"
-        "2:\n\t"
-        "incl %[index]\n\t"
-        "cmpl $8, %[index]\n\t"
-        "jl 1b\n\t"
-        "fstp %%st(0)\n\t"
-        "movl $-1, %[found]\n\t"
-        "jmp 4f\n\t"
-        "3:\n\t"
-        "fstp %%st(0)\n\t"
-        "movl %[index], %[found]\n\t"
-        "4:\n\t"
-        : [found] "+r"(found), [index] "+r"(index)
-        : [weights] "r"(weights), [factor] "m"(factor), [draw] "m"(draw)
-        : "eax", "cc", "memory", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
-    return found;
+    uint32_t factorBits;
+    __builtin_memcpy(&factorBits, &factor, sizeof factorBits);
+    const bool factorNegative = (factorBits >> 31) != 0;
+    const uint32_t factorExponentField = (factorBits >> 23) & 0xFF;
+    const uint32_t factorFraction = factorBits & 0x7FFFFF;
+    /* a denormal has no implicit bit and the exponent of the smallest normal */
+    const int64_t factorMantissa = factorExponentField == 0 ? factorFraction : (factorFraction | 0x800000u);
+    const int32_t factorExponent = factorExponentField == 0 ? -149 : static_cast<int32_t>(factorExponentField) - 150;
+
+    int64_t sum = 0;
+    for (int32_t index = 0; index < kEntriesPerRow; ++index) {
+        if (weights[index] <= 0) {
+            continue;
+        }
+        const int64_t product = static_cast<int64_t>(weights[index]) * factorMantissa;
+        sum += factorNegative ? -product : product;
+        if (!RunningSumBelowDraw(sum, factorExponent, draw)) {
+            return index;
+        }
+    }
+    return -1;
 }
 
 } // namespace

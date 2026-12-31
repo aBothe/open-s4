@@ -41,8 +41,13 @@ Notes:
 `build\editor\S4EditorStandalone.exe` runs without `S4Editor.exe`: a load, the hill and random map pass and the save give
 the same map data as the original, and the map check reports of eight maps are the same. The tool placement runs
 (height and rest keys) give the data of one of the original's runs. Not yet compared on it: the other dialogs and menu
-commands. The engine DLLs (GfxEngine, BB_Support,
-MapGenerator) and the language DLLs still come from the game.
+commands.
+
+The graphics engine is the editor's own copy (`editor\src\engine`), BB_Support's functions are replaced and the English
+menus, dialogs and strings are in `editor\resources\LngSat00.rc`; no BB_Support, language, DirectDraw or wrapper DLL is
+loaded. Left of the game: `MapGenerator.dll`, `GfxEngine.dll` read as data (cursors, artwork), and the MSVC6 runtime for
+MapGenerator's blocks. A load, the hill and random pass and the save give the original's map data at the same window size
+(the random tools' result depends on the window size, in the original too).
 
 ## Step plan (from `scratchpad\standalone\plan.md`)
 

@@ -21,6 +21,7 @@
 #include "gfx/GfxManager.hpp"
 #include "gfx/GfxRenderConfiguration.hpp"
 #include "gfx/GfxRenderGlobals.hpp"
+#include "mainwindow/WindowLayout.hpp"
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/MainWindowLargeFunctions.hpp"
@@ -87,14 +88,28 @@ void *Allocate(uint32_t byteCount) { return malloc(byteCount); }
 
 void Free(void *block) { free(block); }
 
-/* the language module (0x46CE6C) is freed and cleared when it is loaded (0x405C0C and the other exits) */
+/* the language DLL of the hybrid (0x46CE6C) is freed and cleared (0x405C0C and the other exits). The standalone's module is the
+ * exe itself: it is only cleared. */
 void ReleaseLanguageModule()
 {
     HINSTANCE languageModule = LanguageModule();
-    if (languageModule != nullptr) {
+    if (languageModule != nullptr && !OwnResourceModule())
         FreeLibrary(languageModule);
-        LanguageModule() = nullptr;
-    }
+    LanguageModule() = nullptr;
+}
+
+/* The language of this thread is English (the one language of the standalone): its locale (LoadStringA takes the strings of the
+ * locale's language) and its UI language (the lookup of dialogs and menus without a language). SetThreadUILanguage is Windows
+ * Vista and later: looked up by name. */
+void UseEnglishOnThisThread()
+{
+    using SetThreadUILanguageFunction = LANGID(WINAPI *)(LANGID);
+    const LANGID english = 0x0409; /* LANG_ENGLISH, SUBLANG_ENGLISH_US: editor\resources\LngSat00.rc */
+    SetThreadLocale(MAKELCID(english, SORT_DEFAULT));
+    const HMODULE kernel = GetModuleHandleA("kernel32.dll");
+    const FARPROC setter = kernel != nullptr ? GetProcAddress(kernel, "SetThreadUILanguage") : nullptr;
+    if (setter != nullptr)
+        reinterpret_cast<SetThreadUILanguageFunction>(setter)(english);
 }
 
 /* the message box of an error text and caption of the exe's own strings (0x40641D, 0x405986, 0x405E01 tail) */
@@ -153,6 +168,12 @@ int32_t ForwardToRunningEditor(char *commandLine)
 
 } // namespace
 
+bool &OwnResourceModule()
+{
+    static bool own = false;
+    return own;
+}
+
 /* the body of 0x405900: see EditorWinMain */
 static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *commandLine, int32_t showCommand)
 {
@@ -184,10 +205,17 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
     const uint32_t languageNumber = editing::S4R_RegistryRecord_ReadDwordValue(&registryPrimary);           /* 0x42A1F0 */
     const char *languagePath = reinterpret_cast<const char *>(editing::S4R_RegistryRecord_ReadTextValue514(&registryPrimary)); /* 0x42A0A0 */
     sprintf(pathBuffer, "%sLngSat%02d.dll", languagePath, static_cast<int>(languageNumber));
-    LanguageModule() = LoadLibraryA(pathBuffer);
-    if (LanguageModule() == nullptr) {
-        ShowErrorBox("The requested language is not available!\r\nDie gew\xFCnschte Sprache ist nicht verf\xFCgbar!", "Error:");
-        return 0;
+    /* the hybrid: the language DLL holds the texts and the artwork. The standalone takes no file of the game: its own module
+     * holds the texts (English, editor\resources\LngSat00.rc) and it has no artwork left */
+    if (OwnResourceModule()) {
+        UseEnglishOnThisThread();
+        LanguageModule() = GetModuleHandleA(nullptr);
+    } else {
+        LanguageModule() = LoadLibraryA(pathBuffer);
+        if (LanguageModule() == nullptr) {
+            ShowErrorBox("The requested language is not available!\r\nDie gew\xFCnschte Sprache ist nicht verf\xFCgbar!", "Error:");
+            return 0;
+        }
     }
 
     /* 0x40599B-0x4059E4: GfxEngine.dll must be version 0xE5 and BB_Support.dll version 0x145 */
@@ -400,6 +428,8 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
     strcat(windowTitle, "]");
     SetWindowTextA(mainWindow, windowTitle);
     ShowWindow(mainWindow, settingsBlock.mainWindowMaximized != 0 ? kMainWindowMaximizedShow : kMainWindowNormalShow);
+    if (OwnResourceModule())
+        mainwindow::WindowLayout::Arrange(mainWindow);
 
     /* 0x406209-0x406224: the accelerator table of the language module */
     HACCEL accelerators = LoadAcceleratorsA(LanguageModule(), MAKEINTRESOURCEA(kAcceleratorTableId));

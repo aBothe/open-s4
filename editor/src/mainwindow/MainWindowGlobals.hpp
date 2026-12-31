@@ -10,8 +10,9 @@
 
 namespace editor::mainwindow {
 
-/* 0x46CE6C: the module that holds the editor's strings (LoadStringA). Set from LoadLibraryA of the language DLL
- * "%sLngSat%02d.dll" in the start-up function at 0x405900, which is not rebuilt yet. */
+/* 0x46CE6C: the module that holds the editor's strings, menus, dialogs, accelerators and bitmaps (LoadStringA, DialogBoxParamA,
+ * CreateToolbarEx, ...). In the hybrid DLL it is the language DLL "%sLngSat%02d.dll" loaded by the start-up function at 0x405900
+ * (EditorStartup.cpp). In the standalone exe it is the exe's own module (editor\resources\LngSat00.rc, English). */
 inline HINSTANCE &LanguageModule() { return OriginalGlobal<HINSTANCE>(0x46CE6C); }
 
 /* 0x46B014: text of the message boxes (2048 bytes). */

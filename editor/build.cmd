@@ -23,7 +23,7 @@ if not exist build\editor\obj mkdir build\editor\obj
 
 if not defined STANDALONE %PYTHON% -I editor\tools\gen_hooks.py "%EDITOREXE%" editor\hooks build\editor\HookTable.inc build\editor\HookIncludes.inc || goto :failed
 
-set FLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec -Wno-unnecessary-virtual-specifier -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -DXML_STATIC -I common -I main\src -I dependencies\expat-2.11.0\lib -I editor\src -I build\editor -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
+set FLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec -Wno-unnecessary-virtual-specifier -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -DXML_STATIC -I common -I dependencies\expat-2.11.0\lib -I editor\src -I build\editor -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 
 rem expat, a C library (dependencies\expat-2.11.0)
 set EXPATFLAGS=--target=i686-pc-windows-msvc -O2 -g0 -ffunction-sections -fdata-sections -w -DXML_STATIC -fno-ms-compatibility -fms-extensions -D_X86_ -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
@@ -38,7 +38,7 @@ del /q build\editor\expat.lib 2>nul
 
 if defined STANDALONE goto :standalone
 %ZIG% rc /:auto-includes none /fo build\editor\editor.res editor\resources\editor.rc || goto :failed
-%ZIG% c++ -target x86-windows.win7-gnu -shared -s -Wl,--gc-sections -o build\editor\S4EditorRebuild.dll @build\editor\objs.rsp build\editor\common.lib build\editor\expat.lib build\editor\editor.res -luser32 -lkernel32 -lgdi32 -ladvapi32 -lversion -lcomctl32 -lshell32 -lcomdlg32 || goto :failed
+%ZIG% c++ -target x86-windows.win7-gnu -shared -s -Wl,--gc-sections -o build\editor\S4EditorRebuild.dll @build\editor\objs.rsp build\editor\common.lib build\editor\expat.lib build\editor\editor.res -luser32 -lkernel32 -lgdi32 -ladvapi32 -lversion -lcomctl32 -lshell32 -lcomdlg32 -lopengl32 || goto :failed
 %ZIG% rc /:auto-includes none /fo build\editor\launcher.res editor\launcher\launcher.rc || goto :failed
 %ZIG% c++ -target x86-windows.win7-gnu -O2 -g0 -s -Wl,--subsystem,windows --target=x86-windows.win7-gnu -o build\editor\S4EditorRebuild.exe editor\launcher\launcher.cpp build\editor\launcher.res -luser32 -lkernel32 || goto :failed
 echo Built build\editor\S4EditorRebuild.exe
@@ -49,11 +49,15 @@ rem the standalone exe: the same objects as the DLL without its DllMain (EditorD
 rem (editor\standalone), no S4Editor.exe. Same UCRT link as the DLL. The objects are the DLL's list, filtered.
 if not exist build\editor\standalone mkdir build\editor\standalone
 %ZIG% clang %FLAGS% -c editor\standalone\S4EditorStandalone.cpp -o build\editor\standalone\S4EditorStandalone.o || goto :failed
-findstr /v /c:"EditorDllMain" build\editor\objs.rsp > build\editor\standalone.rsp
+rem GfxEngine and BB_Support are inside the standalone (editor\src\engine): its own versions of the two import files
+for %%f in (GfxEngineImportsStandalone BBSupportImportsStandalone) do (
+    %ZIG% clang %FLAGS% -c editor\standalone\%%f.cpp -o build\editor\standalone\%%f.o || goto :failed
+)
+findstr /v /c:"EditorDllMain" /c:"GfxEngineImports" /c:"BBSupportImports" build\editor\objs.rsp > build\editor\standalone.rsp
 %ZIG% rc /:auto-includes none /fo build\editor\standalone.res editor\standalone\S4EditorStandalone.rc || goto :failed
 rem --image-base: the standalone's sections are not at the addresses of S4Editor.exe (0x400000..0x4AB18C), so a reference
 rem to an exe address that was not moved faults instead of reading the standalone's own code
-%ZIG% c++ -target x86-windows.win7-gnu -O2 -g0 -s -Wl,--gc-sections -Wl,--subsystem,windows -Wl,--image-base,0x10000000 -o build\editor\S4EditorStandalone.exe build\editor\standalone\S4EditorStandalone.o @build\editor\standalone.rsp build\editor\common.lib build\editor\expat.lib build\editor\standalone.res -luser32 -lkernel32 -lgdi32 -ladvapi32 -lversion -lcomctl32 -lshell32 -lcomdlg32 || goto :failed
+%ZIG% c++ -target x86-windows.win7-gnu -O2 -g0 -s -Wl,--gc-sections -Wl,--subsystem,windows -Wl,--image-base,0x10000000 -o build\editor\S4EditorStandalone.exe build\editor\standalone\S4EditorStandalone.o build\editor\standalone\GfxEngineImportsStandalone.o build\editor\standalone\BBSupportImportsStandalone.o @build\editor\standalone.rsp build\editor\common.lib build\editor\expat.lib build\editor\standalone.res -luser32 -lkernel32 -lgdi32 -ladvapi32 -lversion -lcomctl32 -lshell32 -lcomdlg32 -lopengl32 || goto :failed
 rem the header fields of S4Editor.exe: with subsystem 4.0 Windows gives the program the 16 bit colour the engine needs
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\patch_pe.ps1 -Path build\editor\S4EditorStandalone.exe || goto :failed
 echo Built build\editor\S4EditorStandalone.exe

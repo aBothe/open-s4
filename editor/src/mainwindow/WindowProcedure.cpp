@@ -31,6 +31,7 @@
 #include "mainwindow/ViewAndFileCommands.hpp"
 #include "mainwindow/WindowMouse.hpp"
 #include "mainwindow/WindowTimer.hpp"
+#include "startup/EditorStartup.hpp"
 #include "application/EditorApplicationFunctions.hpp"
 #include "dialogs/EditorDialogMessages.hpp"
 #include "dialogs/LargeDialogProcs.hpp"
@@ -104,6 +105,100 @@ void CheckItem(HWND window, UINT id, bool checked) { CheckMenuItem(MenuOf(window
 /* EnableMenuItem with MF_ENABLED (0) or MF_GRAYED (1) */
 void EnableItem(HWND window, UINT id, bool enabled) { EnableMenuItem(MenuOf(window), id, enabled ? MF_ENABLED : MF_GRAYED); }
 
+/* The standalone exe's toolbar (it has no toolbar bitmap of its own, see editor\resources\LngSat00.rc). The same buttons, ids,
+ * styles and order as kToolbarButtons. New, Open, Save, Undo and Redo show the comctl32 standard images (STD_FILENEW, ...,
+ * STD_REDOW); the brush sizes and the categories are text buttons. The original toolbar bitmap (ReplacedBitmap::ToolbarCells,
+ * id 105 of LngSat00.dll) is not used here. */
+int32_t StandardImageOf(int32_t command)
+{
+    switch (command) {
+    case 40020:
+        return STD_FILENEW;
+    case 40021:
+        return STD_FILEOPEN;
+    case 40022:
+        return STD_FILESAVE;
+    case 4:
+        return STD_UNDO;
+    case 5:
+        return STD_REDOW;
+    default:
+        return I_IMAGENONE;
+    }
+}
+
+/* the text of a text button: the brush sizes (6 to 13, in the order of the toolbar: 1, 1.5, 2, 3, 4, 5, 6, 8; the bullet is 0x95 of
+ * the ANSI code page) and the categories (14 Objects, 15 Settlers (the buildings), 16 Soldiers, 17 Landscape (the piles)) */
+const char *TextOf(int32_t command)
+{
+    switch (command) {
+    case 6:
+        return "\x95" "1";
+    case 7:
+        return "\x95" "1.5";
+    case 8:
+        return "\x95" "2";
+    case 9:
+        return "\x95" "3";
+    case 10:
+        return "\x95" "4";
+    case 11:
+        return "\x95" "5";
+    case 12:
+        return "\x95" "6";
+    case 13:
+        return "\x95" "8";
+    case 14:
+        return "Objects";
+    case 15:
+        return "Settlers";
+    case 16:
+        return "Soldiers";
+    case 17:
+        return "Landscape";
+    default:
+        return nullptr;
+    }
+}
+
+HWND CreateStandaloneToolbar(HWND parent)
+{
+    HWND toolbar = CreateWindowExA(0, TOOLBARCLASSNAMEA, nullptr, 0x54000900 | TBSTYLE_LIST /* text beside, not under */,
+                                   0, 0, 0, 0, parent,
+                                   reinterpret_cast<HMENU>(static_cast<INT_PTR>(1)), GetModuleHandleA(nullptr), nullptr);
+    /* the same font as the standalone's dialogs: "MS Shell Dlg" at the dialogs' 8 points (Wine compatible) */
+    static HFONT toolbarFont = nullptr;
+    if (toolbarFont == nullptr) {
+        HDC screen = GetDC(nullptr);
+        const int32_t height = -MulDiv(8, GetDeviceCaps(screen, LOGPIXELSY), 72);
+        ReleaseDC(nullptr, screen);
+        toolbarFont = CreateFontA(height, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                                  CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, "MS Shell Dlg");
+    }
+    SendMessageA(toolbar, WM_SETFONT, reinterpret_cast<WPARAM>(toolbarFont), FALSE);
+    SendMessageA(toolbar, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), 0);
+    TBADDBITMAP standardImages = {HINST_COMMCTRL, IDB_STD_SMALL_COLOR};
+    SendMessageA(toolbar, TB_ADDBITMAP, 0, reinterpret_cast<LPARAM>(&standardImages));
+
+    TBBUTTON buttons[20];
+    for (int index = 0; index < 20; ++index) {
+        buttons[index] = kToolbarButtons[index];
+        const char *text = TextOf(static_cast<int32_t>(buttons[index].idCommand));
+        if (text != nullptr) {
+            buttons[index].iBitmap = I_IMAGENONE;
+            buttons[index].fsStyle |= BTNS_AUTOSIZE; /* as wide as its text */
+            buttons[index].iString = SendMessageA(toolbar, TB_ADDSTRINGA, 0, reinterpret_cast<LPARAM>(text));
+        } else {
+            buttons[index].iBitmap = StandardImageOf(static_cast<int32_t>(buttons[index].idCommand));
+            buttons[index].iString = -1;
+            if (!(buttons[index].fsStyle & BTNS_SEP))
+                buttons[index].fsStyle |= BTNS_AUTOSIZE;
+        }
+    }
+    SendMessageA(toolbar, TB_ADDBUTTONSA, 20, reinterpret_cast<LPARAM>(buttons));
+    return toolbar;
+}
+
 /* ---- WM_CREATE (1), 0x40884F ---- */
 LRESULT Create(HWND window)
 {
@@ -113,9 +208,13 @@ LRESULT Create(HWND window)
     /* the original passes its stack slot as the lParam of the message below and then fills it with GetClientRect; the
      * message takes no rectangle, so the slot is the same local here too */
     RECT client;
-    ToolBarWindow() = CreateToolbarEx(
-        GetParent(window), 0x54000900, 1, 1, LanguageModule(), 0x69, kToolbarButtons, 0x14, 0, 0,
-        0, 0, sizeof(TBBUTTON)); /* COMCTL32 CreateToolbarEx; uStructSize is 0x14 */
+    if (startup::OwnResourceModule()) {
+        ToolBarWindow() = CreateStandaloneToolbar(GetParent(window));
+    } else {
+        ToolBarWindow() = CreateToolbarEx(
+            GetParent(window), 0x54000900, 1, 1, LanguageModule(), 0x69, kToolbarButtons, 0x14, 0, 0,
+            0, 0, sizeof(TBBUTTON)); /* COMCTL32 CreateToolbarEx; uStructSize is 0x14 */
+    }
     SendMessageA(ToolBarWindow(), WM_USER + 0x27 /* a toolbar message of the original (guess: TB_SETPARENT) */, 0x10001,
                  reinterpret_cast<LPARAM>(&client));
     ShowWindow(ToolBarWindow(), SW_SHOW);

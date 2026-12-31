@@ -3,7 +3,7 @@
  * dwords at 0x46C928 + 64 * (key - 0xF7): the first eight are the object kinds, the last eight their weights (the weight
  * of kind j is at +0x20 + 4 * j; the sum of the weights is taken from the row's last eight dwords at 0x46C948).
  * One draw of NextBelow(1000) per point picks a kind: the first kind whose running sum of weight * (1000 / total) reaches the
- * draw. The sums use the x87 precision of the original (inline asm, PlacementWeightedKeys.cpp). Run once per stroke point
+ * draw. The sums are exact integers, as the original's x87 sums were (PlacementWeightedKeys.cpp). Run once per stroke point
  * by the pair loop (PlacementPairLoop.hpp). Listing: the key path ends in the shared object step (PlacementObjectKindTail.hpp). */
 #pragma once
 

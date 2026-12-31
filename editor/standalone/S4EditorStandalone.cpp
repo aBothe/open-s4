@@ -24,6 +24,7 @@
 #include "data/MovedData.hpp"
 #include "startup/EditorStartup.hpp"
 #include "startup/EditorStaticInitialisers.hpp"
+#include "engine/gfxengine/GfxStaticInit.hpp"
 
 /* the logger of the sources (MovedData.cpp, VisualStyles.cpp, ...): writes to the log next to this exe */
 void S4R_Log(const char *format, ...)
@@ -135,8 +136,12 @@ extern "C" int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LP
         return static_cast<int>(exitCode);
     if (!PrepareProcess(instance))
         return 1;
+    /* what loading GfxEngine.dll ran: the editor calls the engine before it makes the engine object */
+    engine::gfxengine::GfxStaticInit::RunOnce();
     editor::data::MovedData::ActivateOwnStorage();
     editor::startup::RunStaticInitialisers();
+    /* the menus, dialogs, strings and accelerators come from this exe (editor\resources\LngSat00.rc, English) */
+    editor::startup::OwnResourceModule() = true;
     const int32_t result = editor::startup::EditorWinMain(instance, previousInstance, commandLine, showCommand);
     editor::startup::RunAtexitDestructors();
     return result;
