@@ -45,10 +45,10 @@ int32_t &ToolSettingsTop() { return OriginalGlobal<int32_t>(0x46C8CC); }
 uint8_t &SaveCommandByte() { return OriginalGlobal<uint8_t>(0x46CE5E); }
 
 /* 0x46B014 and 0x46B840: the message text and caption that LoadTextBuffers fills */
-const char *MessageText() { return reinterpret_cast<const char *>(0x46B014); }
-const char *CaptionText() { return reinterpret_cast<const char *>(0x46B840); }
+const char *MessageText() { return reinterpret_cast<const char *>(OriginalAddress(0x46B014)); }
+const char *CaptionText() { return reinterpret_cast<const char *>(OriginalAddress(0x46B840)); }
 /* 0x46CB35: the path of the map that the save command writes */
-const char *MapPathText() { return reinterpret_cast<const char *>(0x46CB35); }
+const char *MapPathText() { return reinterpret_cast<const char *>(OriginalAddress(0x46CB35)); }
 
 /* 0x40B0A6, the tail of the menu commands: CheckMenuItem(GetMenu(GetParent(window)), id, flags) */
 void CheckMenuItemOfParent(HWND window, uint32_t id, UINT flags)

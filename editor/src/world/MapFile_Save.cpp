@@ -51,7 +51,7 @@ BOOL WriteMarkerChunk(HANDLE file, uint8_t *buffer, uint32_t type) {
 
 /* a text of the map, with its terminating zero; guarded texts are saved only for maps with mapType bit 0 or 1 */
 BOOL WriteTextChunk(HANDLE file, uint8_t *buffer, uint32_t type, uintptr_t textAddress, bool guarded) {
-    char *text = reinterpret_cast<char *>(textAddress);
+    char *text = reinterpret_cast<char *>(OriginalAddress(textAddress));
     uint32_t length = static_cast<uint32_t>(strlen(text));
     text[length] = '\0';
     ++length;
@@ -79,7 +79,7 @@ uint32_t FileVersionNeeded() {
 
 /* the preview: 256 * 256 colour words (table 0x474C28 by landscape type), sampled from the ground grid */
 void FillPreview(uint8_t *buffer) {
-    const uint16_t *colourOfGroundType = reinterpret_cast<const uint16_t *>(uintptr_t(0x474C28));
+    const uint16_t *colourOfGroundType = reinterpret_cast<const uint16_t *>(OriginalAddress(uintptr_t(0x474C28)));
     uint16_t *preview = reinterpret_cast<uint16_t *>(buffer);
     /* 0x4455A0 holds 256.0f; the quotient is stored as a float, the products are truncated as 0x44455C does (a float
      * times an int below 2^11 is exact in double) */
@@ -202,7 +202,7 @@ int32_t CC_CDECL MapFile::Save(const char *path, int32_t writeEditorMarker, int3
         return fail();
 
     if (GeneralInformation().mapType & 3) {
-        memcpy(buffer, reinterpret_cast<const void *>(uintptr_t(0x485258)), 0x53);
+        memcpy(buffer, reinterpret_cast<const void *>(OriginalAddress(uintptr_t(0x485258))), 0x53);
         if (!WriteChunk(file, buffer, kMapChunkVictoryConditions, 0, 0x53, 0))
             return closeAndFail();
     }

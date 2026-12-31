@@ -87,6 +87,6 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void *)
             S4R_Log("FAILED to hook %s", hook.name);
     }
     S4R_Log("%u of %u hooks installed", installed, static_cast<unsigned>(sizeof kHooks / sizeof kHooks[0]));
-    ::editor::data::LogMovedGlobals();
+    /* the moved globals are logged by MovedData::Switch, when their addresses are the copy's */
     return TRUE;
 }

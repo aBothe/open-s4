@@ -6,6 +6,8 @@
 00411340 | editor::tools::S4R_ToolCallWithMapWidthThrice | ToolCallWithMapWidthThrice (0x411340)
 004113A0 | editor::tools::S4R_ToolTryAddEntry | ToolTryAddEntry (0x4113A0)
 004113E0 | editor::tools::S4R_ToolRunSetupSteps | ToolRunSetupSteps (0x4113E0)
+00411380 | editor::tools::S4R_HostGroundGridPointer | HostGroundGridPointer (slot 4 of the host vtable 0x445C0C, 0x411380)
+00411390 | editor::tools::S4R_HostCellInfoGridPointer | HostCellInfoGridPointer (slot 5 of the host vtable 0x445C0C, 0x411390)
 004114E0 | editor::tools::S4R_ToolStoreMapCellCount | ToolStoreMapCellCount (0x4114E0)
 00411A40 | editor::tools::S4R_ToolTripleForCellWord | ToolTripleForCellWord (0x411A40)
 00412060 | editor::tools::S4R_ToolEntryList8_HasKindFrom26To2A | ToolEntryList8::HasKindFrom26To2A (0x412060)

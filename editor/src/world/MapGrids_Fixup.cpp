@@ -16,7 +16,7 @@ namespace world {
 namespace {
 
 /* 0x485130: a byte of bits per landscape type, filled at run time */
-const uint8_t *GroundTypeBits() { return reinterpret_cast<const uint8_t *>(uintptr_t(0x485130)); }
+const uint8_t *GroundTypeBits() { return reinterpret_cast<const uint8_t *>(OriginalAddress(uintptr_t(0x485130))); }
 
 /* 0x41E2E0 (LandscapeSmoothing::Spread, cdecl, x, y and a null pointer): evens the heights from a start cell (guess), using
  * the smoothing marks */

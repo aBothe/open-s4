@@ -24,6 +24,13 @@ bool CC_STDCALL S4R_ToolTryAddEntry(int32_t firstArgument, int32_t secondArgumen
  * into the random map setup object (0x424C20 and 0x424C40), then calls 0x4245B0. */
 int32_t CC_STDCALL S4R_ToolRunSetupSteps(int32_t firstArgument, int32_t secondArgument, int32_t thirdArgument);
 
+/* 0x411380 (slot 4 of the vtable 0x445C0C of the map generator's host object; no arguments; ret; returns eax = the
+ * pointer at 0x48DB18, the ground grid). The generator calls it after the moved data was switched (MovedData.hpp). */
+uint8_t *CC_CDECL S4R_HostGroundGridPointer();
+
+/* 0x411390 (slot 5 of the same vtable; no arguments; ret; returns eax = the pointer at 0x48DB1C, the cell info grid). */
+uint8_t *CC_CDECL S4R_HostCellInfoGridPointer();
+
 /* 0x4114E0 (cdecl, no arguments; ret; returns the map width in eax): stores the square of the width at 0x4879E4. */
 int32_t CC_CDECL S4R_ToolStoreMapCellCount();
 

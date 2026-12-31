@@ -29,7 +29,7 @@ using DebugReportFunction = int32_t(CC_STDCALL *)(int32_t level, const char *fil
 /* 0x404F10 */
 uintptr_t CC_STDCALL S4R_ApplyStartupGfxOptions(int32_t mode, uint32_t firstOption, uint32_t secondOption)
 {
-    uint8_t *object = reinterpret_cast<uint8_t *>(OriginalGlobal<uintptr_t>(kGfxManagerGlobal));
+    uint8_t *object = reinterpret_cast<uint8_t *>(OriginalAddress(OriginalGlobal<uintptr_t>(kGfxManagerGlobal)));
     if (object == nullptr)
         return 0;
 

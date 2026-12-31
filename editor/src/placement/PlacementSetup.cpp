@@ -24,7 +24,7 @@ namespace placement {
 namespace {
 
 /* 0x48DB44: the footprint pairs of a control stroke (the name is a guess from its use) */
-inline uint8_t *FootprintBuffer() { return reinterpret_cast<uint8_t *>(uintptr_t(0x48DB44)); }
+inline uint8_t *FootprintBuffer() { return reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x48DB44))); }
 
 
 /* 0x4899F0 (x) and 0x4858E0 (y): the last point of the stroke */

@@ -191,7 +191,7 @@ LRESULT Create(HWND window)
     StatusBarWindow() = CreateWindowExA(0, "msctls_statusbar32", nullptr, 0x40000100 /* WS_CHILD | SBARS_SIZEGRIP */, 0,
                                         0, 0, 0, GetParent(window), nullptr, LanguageModule(), nullptr);
     SendMessageA(StatusBarWindow(), SB_SETPARTS, 3, reinterpret_cast<LPARAM>(kStatusBarPartEdges));
-    dialogs::UpdateStatusBarParts(StatusBarWindow(), 0x100, -1, -1, reinterpret_cast<const char *>(kStatusBarText));
+    dialogs::UpdateStatusBarParts(StatusBarWindow(), 0x100, -1, -1, reinterpret_cast<const char *>(OriginalAddress(kStatusBarText)));
     ShowWindow(StatusBarWindow(), SW_SHOW);
 
     /* enabled unless the flag bits 0 and 1 of the confirmed map settings are clear */
@@ -236,9 +236,9 @@ LRESULT Size(HWND window, LPARAM lParam)
 
     /* the random map settings give the two values that centre the view (0x424B30 and 0x424B50, thiscall, slot 1) */
     const uint32_t thirdValue = mapsupport::S4R_RandomMapSetup_SlotThirdValue(
-        reinterpret_cast<mapsupport::RandomMapSetup *>(kRandomMapSetup), 1);
+        reinterpret_cast<mapsupport::RandomMapSetup *>(OriginalAddress(kRandomMapSetup)), 1);
     const uint32_t secondValue = mapsupport::S4R_RandomMapSetup_SlotSecondValue(
-        reinterpret_cast<mapsupport::RandomMapSetup *>(kRandomMapSetup), 1);
+        reinterpret_cast<mapsupport::RandomMapSetup *>(OriginalAddress(kRandomMapSetup)), 1);
     application::CenterViewOnMapIndices(static_cast<int32_t>(secondValue), static_cast<int32_t>(thirdValue));
     tools::MapViewRedraw::Redraw(CursorColumn(), CursorRow());
 

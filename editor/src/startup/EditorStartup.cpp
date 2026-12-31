@@ -154,9 +154,8 @@ int32_t ForwardToRunningEditor(char *commandLine)
 
 } // namespace
 
-/* 0x405900 (stdcall, four stack arguments; ret 0x10; returns the wParam of the last message, or 0). The blocks follow the
- * listing in order. The instance and the show command are never read by the listing. */
-int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance, char *commandLine, int32_t showCommand)
+/* the body of 0x405900: see EditorWinMain */
+static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *commandLine, int32_t showCommand)
 {
     (void)instance;
     (void)showCommand;
@@ -441,6 +440,18 @@ int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance,
     DisposeGraphics();
     ReleaseLanguageModule();
     return static_cast<int32_t>(message.wParam);
+}
+
+/* 0x405900 (stdcall, four stack arguments; ret 0x10; returns the wParam of the last message, or 0). The blocks follow the
+ * listing in order. The instance and the show command are never read by the listing. The moved data of the exe (see
+ * data/MovedData.hpp) is switched to the DLL's copy before the first line and copied back when the editor has ended, so
+ * the exit code of the exe (atexit, the C runtime) runs on the exe's own memory. */
+int32_t CC_STDCALL EditorWinMain(HINSTANCE instance, HINSTANCE previousInstance, char *commandLine, int32_t showCommand)
+{
+    data::MovedData::Switch();
+    const int32_t result = RunEditor(instance, previousInstance, commandLine, showCommand);
+    data::MovedData::SwitchBack();
+    return result;
 }
 
 } // namespace editor::startup

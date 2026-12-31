@@ -47,6 +47,6 @@ inline char *FirstWindowClassBuffer() { return &OriginalGlobal<char>(0x46AC84); 
 inline char *SecondWindowClassBuffer() { return ::editor::application::SecondWindowClassBuffer(); }
 
 /* 0x4A87B8: the archive object of the exe (its entry points are in files/ArchiveEntryPoints.hpp); an address, not a value */
-inline void *ArchiveObject() { return reinterpret_cast<void *>(static_cast<uintptr_t>(0x4A87B8)); }
+inline void *ArchiveObject() { return reinterpret_cast<void *>(OriginalAddress(static_cast<uintptr_t>(0x4A87B8))); }
 
 } // namespace editor::startup

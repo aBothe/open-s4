@@ -192,7 +192,7 @@ int32_t PlaceAt(int32_t mapX, int32_t mapY, uint32_t recordKey, uint32_t stateBy
 
 /* 0x424B10 (thiscall on the random map settings, one argument; ret 4; returns eax): the dialog kind of a record */
 uint32_t DialogKindOfRecord(uint32_t kind) {
-    return mapsupport::S4R_RandomMapSetup_SlotFirstValue(reinterpret_cast<mapsupport::RandomMapSetup *>(kRandomMapSetup),
+    return mapsupport::S4R_RandomMapSetup_SlotFirstValue(reinterpret_cast<mapsupport::RandomMapSetup *>(OriginalAddress(kRandomMapSetup)),
                                                          static_cast<int32_t>(kind));
 }
 

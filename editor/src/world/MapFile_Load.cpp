@@ -44,11 +44,11 @@ BOOL ReadChunkData(HANDLE file, uint8_t *buffer, const tools::ChunkHeader &heade
 /* the chunks whose unpacked bytes are copied to a global text or record */
 void *TextBufferOf(uint16_t type) {
     switch (type) {
-    case kMapChunkText0B: return reinterpret_cast<void *>(uintptr_t(0x4879E8));
-    case kMapChunkText0C: return reinterpret_cast<void *>(uintptr_t(0x4899F4));
-    case kMapChunkText0E: return reinterpret_cast<void *>(uintptr_t(0x4859E4));
-    case kMapChunkText0F: return reinterpret_cast<void *>(uintptr_t(0x48B9F4));
-    default: return reinterpret_cast<void *>(uintptr_t(0x47512C)); /* kMapChunkText10 */
+    case kMapChunkText0B: return reinterpret_cast<void *>(OriginalAddress(uintptr_t(0x4879E8)));
+    case kMapChunkText0C: return reinterpret_cast<void *>(OriginalAddress(uintptr_t(0x4899F4)));
+    case kMapChunkText0E: return reinterpret_cast<void *>(OriginalAddress(uintptr_t(0x4859E4)));
+    case kMapChunkText0F: return reinterpret_cast<void *>(OriginalAddress(uintptr_t(0x48B9F4)));
+    default: return reinterpret_cast<void *>(OriginalAddress(uintptr_t(0x47512C))); /* kMapChunkText10 */
     }
 }
 
@@ -69,7 +69,7 @@ void FinishLoad(MapVersionBlock &version, int32_t loadedWidth, int32_t *mapWidth
         MapGrids::Fixup(tools::MapWidthGlobal(), kFixupClearShading);
     }
     if (editorVersion < 9) {
-        const uint8_t *groundTypeBits = reinterpret_cast<const uint8_t *>(uintptr_t(0x485130));
+        const uint8_t *groundTypeBits = reinterpret_cast<const uint8_t *>(OriginalAddress(uintptr_t(0x485130)));
         for (int32_t cell = 0; cell < tools::MapWidthGlobal() * tools::MapWidthGlobal(); ++cell)
             CellInformation()[cell].flags = static_cast<uint8_t>((groundTypeBits[Ground()[cell].type] >> 4) & 1);
         MapGrids::Fixup(tools::MapWidthGlobal(), kFixupClearShading);
@@ -262,7 +262,7 @@ int32_t CC_CDECL MapFile::Load(const char *path, int32_t *mapWidth) {
                 return fail(kMapDamaged);
             if (!editorMarkerSeen)
                 return fail(kMapNotEditable);
-            memcpy(reinterpret_cast<void *>(uintptr_t(0x485258)), buffer, 0x53);
+            memcpy(reinterpret_cast<void *>(OriginalAddress(uintptr_t(0x485258))), buffer, 0x53);
             break;
         case kMapChunkText0B:
         case kMapChunkText0C:

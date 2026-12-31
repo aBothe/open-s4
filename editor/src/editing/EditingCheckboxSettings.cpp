@@ -76,8 +76,8 @@ int32_t CC_STDCALL S4R_ByteSettingsToCheckboxes(HWND dialog, UINT message, WPARA
 int32_t CC_STDCALL S4R_CheckboxNotify_CopyDefault(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam) {
     (void)dialog; (void)message; (void)wParam;
     if (reinterpret_cast<const NMHDR *>(lParam)->code == NotificationCode::PropertySheetApply) {
-        S4R_CopyRecordMapEightToFf(reinterpret_cast<const uint8_t *>(kSettingsRecordAddress),
-                                   reinterpret_cast<uint8_t *>(kStoredRecordAddress));
+        S4R_CopyRecordMapEightToFf(reinterpret_cast<const uint8_t *>(OriginalAddress(kSettingsRecordAddress)),
+                                   reinterpret_cast<uint8_t *>(OriginalAddress(kStoredRecordAddress)));
         OriginalGlobal<uint32_t>(kChangedFlagAddress) = 1;
     }
     return 0;

@@ -2,6 +2,7 @@
  * 0x411A40 and 0x413410. */
 #include "tools/ToolCellFunctions.hpp"
 
+#include "Original.hpp"
 #include "mapsupport/RandomMapSetup.hpp"
 #include "tools/MapObjectCells.hpp"
 #include "world/MapGrids.hpp"
@@ -137,6 +138,12 @@ int32_t CC_CDECL S4R_ToolStoreScaledValueB() {
     ScaledValueBGlobal() = static_cast<int32_t>(kScaleFactor * kScaleBase);
     return ScaledValueBGlobal();
 }
+
+/* 0x411380: the ground grid pointer, read after the switch of the moved data (see MovedData.hpp). */
+uint8_t *CC_CDECL S4R_HostGroundGridPointer() { return OriginalGlobal<uint8_t *>(0x48DB18); }
+
+/* 0x411390: the cell info grid pointer. */
+uint8_t *CC_CDECL S4R_HostCellInfoGridPointer() { return OriginalGlobal<uint8_t *>(0x48DB1C); }
 
 } // namespace tools
 } // namespace editor

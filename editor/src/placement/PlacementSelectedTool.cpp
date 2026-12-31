@@ -71,10 +71,10 @@ int32_t &UndoMarkX() { return OriginalGlobal<int32_t>(0x4899F0); }
 int32_t &UndoMarkY() { return OriginalGlobal<int32_t>(0x4858E0); }
 
 /* 0x46CEE8: the cursor of the random offsets (0x425550 restarts it, 0x425560 gives the next one) */
-info::PointPairCursor *OffsetCursor() { return reinterpret_cast<info::PointPairCursor *>(kPointPairCursorAddress); }
+info::PointPairCursor *OffsetCursor() { return reinterpret_cast<info::PointPairCursor *>(OriginalAddress(kPointPairCursorAddress)); }
 
 /* 0x48DB44: the footprint buffer of the walk (two bytes per step, a pair of zero bytes ends it) */
-uint8_t *FootprintBuffer() { return reinterpret_cast<uint8_t *>(kFootprintBufferAddress); }
+uint8_t *FootprintBuffer() { return reinterpret_cast<uint8_t *>(OriginalAddress(kFootprintBufferAddress)); }
 
 /* 0x48DAF8 and 0x48DAFC: the two tool lists (ToolEntryList6 and ToolEntryList8) */
 tools::ToolEntryList6 *EntryList6() { return OriginalGlobal<tools::ToolEntryList6 *>(kToolEntryList6Address); }

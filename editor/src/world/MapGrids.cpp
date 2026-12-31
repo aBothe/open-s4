@@ -76,9 +76,9 @@ int32_t CC_CDECL MapGrids::Allocate(int32_t width) {
     GeneralInformation() = MapGeneralInformation{1, 8, 2, 0, 0, 0};
     GeneralInformation().width = static_cast<uint32_t>(width);
     /* 0x42B3C0 sets the six texts of the map (guess) */
-    editing::S4R_InitRecordDefaults(reinterpret_cast<uint8_t *>(uintptr_t(0x485258)), reinterpret_cast<uint8_t *>(uintptr_t(0x4879E8)),
-                                    reinterpret_cast<uint8_t *>(uintptr_t(0x4899F4)), reinterpret_cast<uint8_t *>(uintptr_t(0x4859E4)),
-                                    reinterpret_cast<uint8_t *>(uintptr_t(0x48B9F4)), reinterpret_cast<uint8_t *>(uintptr_t(0x47512C)));
+    editing::S4R_InitRecordDefaults(reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x485258))), reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x4879E8))),
+                                    reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x4899F4))), reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x4859E4))),
+                                    reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x48B9F4))), reinterpret_cast<uint8_t *>(OriginalAddress(uintptr_t(0x47512C))));
     Fixup(tools::MapWidthGlobal(), 0xB);
     SetObjectLayerAccess()(Engine(), kObjectInfoCallback, CellWords(), MinimapGrid());
     SetReloadCallback()(Engine(), reinterpret_cast<::editor::imports::gfxengine::ReloadCallbackFunction>(kReloadCallback));

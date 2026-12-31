@@ -24,7 +24,7 @@ inline uint8_t *CellInfoGrid() { return OriginalGlobal<uint8_t *>(0x48DB1C); }
 inline uint8_t *GroundGrid() { return OriginalGlobal<uint8_t *>(0x48DB18); }
 
 /* 0x46CEE8: the PointPairCursor of the spread offsets (guess: a random spread around a point) */
-inline info::PointPairCursor *SpreadOffsetCursor() { return reinterpret_cast<info::PointPairCursor *>(uintptr_t(0x46CEE8)); }
+inline info::PointPairCursor *SpreadOffsetCursor() { return reinterpret_cast<info::PointPairCursor *>(OriginalAddress(uintptr_t(0x46CEE8))); }
 
 /* 0x417110 on the recorder at 0x48DB0C (thiscall, key, tag, old value): one undo step */
 inline void RecordChange(uint32_t key, uint32_t tag, uint32_t value) {

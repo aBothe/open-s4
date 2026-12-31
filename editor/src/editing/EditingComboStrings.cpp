@@ -2,6 +2,8 @@
  * are called by name; the string loader 0x408660 is mainwindow::LoadTextBuffers. */
 #include "editing/EditingComboStrings.hpp"
 
+#include "Original.hpp"
+
 #include <windows.h>
 
 #include "ControlMessage.hpp"
@@ -30,7 +32,7 @@ int32_t CC_CDECL S4R_FillComboFromStringGroups(void *dialog, int32_t controlId) 
     for (const UINT(&group)[3] : kStringGroups) {
         mainwindow::LoadTextBuffers(group[0], group[1], group[2]);
         for (uintptr_t buffer : kBufferAddresses)
-            result = SendMessageA(combo, ControlMessage::ComboBoxAddString, 0, static_cast<LPARAM>(buffer));
+            result = SendMessageA(combo, ControlMessage::ComboBoxAddString, 0, static_cast<LPARAM>(OriginalAddress(buffer)));
     }
     return static_cast<int32_t>(result);
 }

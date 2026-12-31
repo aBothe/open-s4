@@ -2,6 +2,8 @@
  * unsigned bytes. */
 #include "world/MapTerrain.hpp"
 
+#include "Original.hpp"
+
 #include "tools/ToolGlobals.hpp"
 #include "world/MapFixup.hpp"
 #include "world/MapGrids.hpp"
@@ -208,7 +210,7 @@ int32_t CC_CDECL MapTerrain::CanExtendRiver(int32_t x, int32_t y, int32_t cell) 
     if (inMap(y) && inMap(x - 1))
         type[5] = ground[cell - 1].type;
 
-    int32_t *isRiver = reinterpret_cast<int32_t *>(uintptr_t(0x474C0C));
+    int32_t *isRiver = reinterpret_cast<int32_t *>(OriginalAddress(uintptr_t(0x474C0C)));
     int32_t riverCount = 0;
     for (int32_t index = 0; index < kNeighbourCount; ++index) {
         if (type[index] >= 0x60 && type[index] <= 0x63) {

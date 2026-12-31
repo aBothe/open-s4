@@ -40,7 +40,7 @@ inline void *&UndoRecorderGlobal() { return OriginalGlobal<void *>(0x48DB0C); }
 inline void *&EntryListGlobal() { return OriginalGlobal<void *>(0x48DAF4); }
 
 /* 0x485580: the object of the random map setup (its slots are written by 0x424C20 and 0x424C40; guess) */
-inline void *RandomMapSetupObject() { return reinterpret_cast<void *>(uintptr_t(0x485580)); }
+inline void *RandomMapSetupObject() { return reinterpret_cast<void *>(OriginalAddress(uintptr_t(0x485580))); }
 
 /* 0x485238, 0x48523C, 0x485240: three int32 values, returned as a group by ToolTripleForCellWord */
 inline int32_t &TripleFirstGlobal() { return OriginalGlobal<int32_t>(0x485238); }
