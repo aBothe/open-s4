@@ -1,11 +1,11 @@
 /* MainWindowComboBoxes.cpp - SetComboBoxSelections (0x4076B0), see MainWindowFunctions.hpp. */
 #include "mainwindow/MainWindowFunctions.hpp"
+#include "ControlMessage.hpp"
 
 namespace editor::mainwindow {
 
 namespace {
 
-constexpr UINT kSetComboBoxCursorSelection = 0x14E; /* CB_SETCURSEL */
 
 /* the control of each dword of a record, in the original's order (dword 0 first) */
 constexpr int kComboBoxIds[16] = {
@@ -22,7 +22,7 @@ void SetComboBoxSelections(HWND dialog, int32_t recordIndex, const int32_t (*rec
     const int32_t *record = records[recordIndex];
     for (int index = 0; index < 16; ++index) {
         const HWND comboBox = GetDlgItem(dialog, kComboBoxIds[index]);
-        SendMessageA(comboBox, kSetComboBoxCursorSelection, static_cast<WPARAM>(record[index]), 0);
+        SendMessageA(comboBox, ControlMessage::ComboBoxSetCurrentSelection, static_cast<WPARAM>(record[index]), 0);
     }
 }
 

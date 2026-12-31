@@ -6,19 +6,15 @@
 
 #include "Original.hpp"
 #include "editing/EditingRecordCopy.hpp"
+#include "ControlMessage.hpp"
+#include "NotificationCode.hpp"
+#include "WindowMessage.hpp"
 
 namespace editor {
 namespace editing {
 
 namespace {
 
-constexpr UINT kMessageNotify = 0x4E;        /* WM_NOTIFY */
-constexpr UINT kMessageInitDialog = 0x110;   /* WM_INITDIALOG */
-constexpr UINT kMessageCommand = 0x111;      /* WM_COMMAND */
-constexpr UINT kNotifyCodeCopyRecord = 0xFFFFFF36; /* NMHDR code -202: the one notification that copies the record */
-constexpr uint32_t kNotificationSelectText = 0x100; /* the high word of wParam that selects the text of both boxes */
-constexpr UINT kEditSetSelMessage = 0xB1;    /* EM_SETSEL */
-constexpr UINT kEditLimitTextMessage = 0xC5; /* EM_LIMITTEXT */
 constexpr WPARAM kEditLimitCharacters = 0x1FFF;
 constexpr int kTextBufferBytes = 0x2000;
 
@@ -30,25 +26,25 @@ int32_t HandleEditPairMessage(void *dialog, uint32_t message, uint32_t wParam, u
                               int32_t secondId, char *firstText, char *secondText) {
     HWND window = static_cast<HWND>(dialog);
     switch (message) {
-    case kMessageNotify: {
+    case WindowMessage::Notify: {
         NMHDR *header = reinterpret_cast<NMHDR *>(static_cast<uintptr_t>(lParam));
-        if (header->code == kNotifyCodeCopyRecord) {
+        if (header->code == NotificationCode::PropertySheetApply) {
             S4R_CopyRecordMapEightToFf(OriginalGlobal<uint8_t[0x53]>(kSettingsRecordAddress),
                                        OriginalGlobal<uint8_t[0x53]>(kStoredRecordAddress));
             OriginalGlobal<uint32_t>(kChangedFlagAddress) = 1;
         }
         return 0;
     }
-    case kMessageInitDialog:
-        SendMessageA(GetDlgItem(window, firstId), kEditLimitTextMessage, kEditLimitCharacters, 0);
-        SendMessageA(GetDlgItem(window, secondId), kEditLimitTextMessage, kEditLimitCharacters, 0);
+    case WindowMessage::InitDialog:
+        SendMessageA(GetDlgItem(window, firstId), ControlMessage::EditLimitText, kEditLimitCharacters, 0);
+        SendMessageA(GetDlgItem(window, secondId), ControlMessage::EditLimitText, kEditLimitCharacters, 0);
         SetDlgItemTextA(window, firstId, firstText);
         SetDlgItemTextA(window, secondId, secondText);
         return 0;
-    case kMessageCommand: {
-        if ((wParam >> 16) == kNotificationSelectText) {
-            SendMessageA(GetDlgItem(window, firstId), kEditSetSelMessage, static_cast<WPARAM>(-1), 0);
-            SendMessageA(GetDlgItem(window, secondId), kEditSetSelMessage, static_cast<WPARAM>(-1), 0);
+    case WindowMessage::Command: {
+        if ((wParam >> 16) == NotificationCode::EditSetFocus) {
+            SendMessageA(GetDlgItem(window, firstId), ControlMessage::EditSetSelection, static_cast<WPARAM>(-1), 0);
+            SendMessageA(GetDlgItem(window, secondId), ControlMessage::EditSetSelection, static_cast<WPARAM>(-1), 0);
         }
         int32_t controlId = static_cast<int32_t>(wParam & 0xFFFF);
         if (controlId == firstId)

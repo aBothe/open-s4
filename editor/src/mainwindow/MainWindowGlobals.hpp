@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #include "Original.hpp"
+#include "gfx/GfxManager.hpp"
 
 namespace editor::mainwindow {
 
@@ -28,6 +29,12 @@ inline char *CurrentNameText() { return &OriginalGlobal<char>(0x463788); }
 
 /* 0x46CEB8: the buffer of the name dialog, given as the dialog's LPARAM at WM_INITDIALOG (set there, read at OK). */
 inline char *&NameBuffer() { return OriginalGlobal<char *>(0x46CEB8); }
+
+/* 0x48DB10: the editor's GfxManager (the object RecreateGfxManager at 0x4055A0 replaces; null until one exists). */
+inline editor::GfxManager *&GfxManagerInstance() { return OriginalGlobal<editor::GfxManager *>(0x48DB10); }
+
+/* 0x46CE60: the IGfxEngine interface pointer, passed as `this` to the GfxEngine.dll exports. */
+inline void *&GfxEngineObject() { return OriginalGlobal<void *>(0x46CE60); }
 
 } // namespace editor::mainwindow
 

@@ -7,6 +7,8 @@
 #include "Original.hpp"
 #include "dialogs/EditorDialogGlobals.hpp"
 #include "dialogs/EditorDialogMessages.hpp"
+#include "ControlMessage.hpp"
+#include "WindowMessage.hpp"
 
 namespace editor {
 namespace dialogs {
@@ -14,12 +16,10 @@ namespace {
 
 using UnportedThreeArguments = void(__cdecl *)(int32_t, int32_t, int32_t);
 
-constexpr UINT kStatusBarSetText = WM_USER + 1; /* SB_SETTEXTA */
 constexpr int32_t kNoCursorPosition = 0x7530;   /* 30000: the caller has no position for part 1 */
 constexpr WPARAM kStatusPartSize = 0;
 constexpr WPARAM kStatusPartPosition = 1;
 constexpr WPARAM kStatusPartText = 2;
-constexpr UINT kConfirmCommand = WM_COMMAND;
 constexpr WPARAM kConfirmYesCommandId = 0x9C56;
 constexpr UINT kMessageBoxFlagsOfCode = 0x2040; /* MB_TASKMODAL | MB_ICONINFORMATION */
 constexpr UINT kConfirmFlags = 0x23;            /* MB_YESNOCANCEL | MB_ICONQUESTION */
@@ -49,24 +49,24 @@ void __cdecl UpdateStatusBarParts(HWND statusBar, int32_t size, int32_t cursorX,
     if (size > -1) {
         Original<UnportedThreeArguments>(0x408660)(0x22, 0, 0);
         sprintf(StatusPartZeroBuffer(), SharedTextBuffer(), size, size);
-        SendMessageA(statusBar, kStatusBarSetText, kStatusPartSize, reinterpret_cast<LPARAM>(StatusPartZeroBuffer()));
+        SendMessageA(statusBar, ControlMessage::StatusBarSetText, kStatusPartSize, reinterpret_cast<LPARAM>(StatusPartZeroBuffer()));
     }
 
     if (cursorX != kNoCursorPosition) {
         sprintf(StatusPartOneBuffer(), " X: %d Y: %d", cursorX, cursorY);
-        SendMessageA(statusBar, kStatusBarSetText, kStatusPartPosition, reinterpret_cast<LPARAM>(StatusPartOneBuffer()));
+        SendMessageA(statusBar, ControlMessage::StatusBarSetText, kStatusPartPosition, reinterpret_cast<LPARAM>(StatusPartOneBuffer()));
     }
 
     if (text != nullptr) {
         sprintf(StatusPartTwoBuffer(), " %s", text);
-        SendMessageA(statusBar, kStatusBarSetText, kStatusPartText, reinterpret_cast<LPARAM>(StatusPartTwoBuffer()));
+        SendMessageA(statusBar, ControlMessage::StatusBarSetText, kStatusPartText, reinterpret_cast<LPARAM>(StatusPartTwoBuffer()));
         StatusPartTwoShown() = 1;
         return;
     }
 
     if (StatusPartTwoShown() != 0) {
         StatusPartTwoShown() = 0; /* cleared before the text is sent, as in the original */
-        SendMessageA(statusBar, kStatusBarSetText, kStatusPartText, reinterpret_cast<LPARAM>(EmptyStatusPartTwoText()));
+        SendMessageA(statusBar, ControlMessage::StatusBarSetText, kStatusPartText, reinterpret_cast<LPARAM>(EmptyStatusPartTwoText()));
     }
 }
 
@@ -79,7 +79,7 @@ int32_t __cdecl ConfirmWithYesNoCancel(HWND window)
 
     const int answer = MessageBoxA(window, SharedTextBuffer(), SharedCaptionBuffer(), kConfirmFlags);
     if (answer == IDYES) {
-        SendMessageA(window, kConfirmCommand, kConfirmYesCommandId, 0);
+        SendMessageA(window, WindowMessage::Command, kConfirmYesCommandId, 0);
         return 1;
     }
     if (answer == IDCANCEL)

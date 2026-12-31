@@ -21,8 +21,20 @@ including its bugs.
    of your area. Imports (Windows, MSVCRT) are called by name. No inline assembly unless x87 results need it.
 6. Name classes and functions from evidence (strings, imports, use). Unsure: say "guess" in the comment. Each function
    carries its address in a comment.
-7. A function you cannot do correctly (SEH frames, jump table you cannot follow, unclear types): leave it out and say why.
-   A missing function costs nothing; a wrong one breaks the editor.
+7. These are not reasons to skip a function:
+   - An SEH frame (`fs:[0]`) is the compiler's cleanup of local objects (and `try`/`catch`). Write plain C++ whose local
+     objects have destructors; do not reproduce the frame.
+   - A jump table: read it from the exe with `python -I` and `pefile` (read only), e.g.
+     `pe.get_data(address - 0x400000, 4 * count)`.
+   - `call 0x44455C` is the compiler's float-to-int conversion (truncates). Where x87 precision can change the result,
+     keep the original instructions as inline asm with the listing as a comment.
+   - A large function: take the time and do it block by block.
+8. A function you still cannot do correctly (unclear types or convention): leave it out and say why. A missing function
+   costs nothing; a wrong one breaks the editor.
+
+## Messages
+Do not write a constant for a message or notification code: use `WindowMessage`, `ControlMessage` or `NotificationCode`
+(`editor\src\<name>.hpp`, written qualified) and add the value there if it is missing.
 
 ## Mistakes made before: check each function for them
 - Stack offsets move with every `push`: recount `esp` before naming an argument, above all for calls inside a function.

@@ -115,6 +115,56 @@ uint32_t ObjectRecordList::WriteFootprint(const ObjectFootprint *footprint, int3
     return static_cast<uint32_t>(index) * sizeof(ObjectRecord);
 }
 
+/* 0x4143C0 (thiscall, two arguments; ret 8). The original copies count * 20 bytes to the buffer, passes the byte count
+ * (and the buffer and the count) to 0x410F10 with the constants 8 and 0, and writes the number of bytes that it returns
+ * with WriteFile (no overlapped structure). On a failed write it closes the handle and returns 0. */
+int32_t ObjectRecordList::WriteRecords(void *buffer, void *file) {
+    uint32_t byteCount = static_cast<uint32_t>(count) * sizeof(ObjectRecord);
+    memcpy(buffer, records, byteCount);
+    uint32_t writeByteCount = Original<uint32_t (CC_CDECL *)(int32_t, int32_t, uint32_t, void *, int32_t)>(0x410F10)(
+        8, 0, byteCount, buffer, count);
+    DWORD writtenByteCount = 0;
+    if (!WriteFile(static_cast<HANDLE>(file), buffer, writeByteCount, &writtenByteCount, nullptr)) {
+        CloseHandle(static_cast<HANDLE>(file));
+        return 0;
+    }
+    return 1;
+}
+
+/* 0x4145B0 (thiscall, no arguments; ret). The branch on the added flag copies the staged record to the end of the list
+ * (saving the index first) and stamps its cell, or copies the staged slot from the saved index, moves the last record
+ * into the saved index and clears the cell. The flag is toggled last. */
+void ObjectRecordList::CommitOrRemoveStagedRecord() {
+    if (enabled == 0) {
+        return;
+    }
+    if (stagedAdded != 0) {
+        savedIndex = static_cast<uint32_t>(count);
+        records[count] = staged;
+        count += 1;
+        uint32_t cellValue = ((static_cast<uint32_t>(staged.kind) + 0x2F) << 8) + staged.variant;
+        uint32_t cellIndex = static_cast<uint32_t>(staged.y) * static_cast<uint32_t>(editor::mapsupport::MapWidth()) + staged.x;
+        RecordStampWords()[cellIndex] = static_cast<uint16_t>(cellValue);
+    } else {
+        staged = records[savedIndex];
+        uint32_t cellIndex = static_cast<uint32_t>(staged.y) * static_cast<uint32_t>(editor::mapsupport::MapWidth()) + staged.x;
+        RecordStampWords()[cellIndex] = 0;
+        count -= 1;
+        records[savedIndex] = records[count];
+    }
+    stagedAdded = (stagedAdded == 0) ? 1 : 0;
+}
+
+/* 0x4170C0 (thiscall, no arguments; ret; the old pointer is returned in eax). Guess: the list gives up its records. */
+ObjectRecord *ObjectRecordList::TakeRecords() {
+    ObjectRecord *taken = records;
+    records = nullptr;
+    return taken;
+}
+
+/* 0x415C80 (thiscall, no arguments; ret). */
+void ObjectRecordList::ClearCounter180C() { counter180C = 0; }
+
 int32_t CC_THISCALL S4R_ObjectRecordList_AllocateRecords(ObjectRecordList *self) { return self->AllocateRecords() ? 1 : 0; }
 
 int32_t CC_THISCALL S4R_ObjectRecordList_HasRecordOfKind(ObjectRecordList *self, int32_t kind) {
@@ -146,6 +196,16 @@ uint32_t CC_THISCALL S4R_ObjectRecordList_ReadFootprint(ObjectRecordList *self, 
 uint32_t CC_THISCALL S4R_ObjectRecordList_WriteFootprint(ObjectRecordList *self, const ObjectFootprint *footprint, int32_t index) {
     return self->WriteFootprint(footprint, index);
 }
+
+int32_t CC_THISCALL S4R_ObjectRecordList_WriteRecords(ObjectRecordList *self, void *buffer, void *file) {
+    return self->WriteRecords(buffer, file);
+}
+
+void CC_THISCALL S4R_ObjectRecordList_CommitOrRemoveStagedRecord(ObjectRecordList *self) { self->CommitOrRemoveStagedRecord(); }
+
+ObjectRecord *CC_THISCALL S4R_ObjectRecordList_TakeRecords(ObjectRecordList *self) { return self->TakeRecords(); }
+
+void CC_THISCALL S4R_ObjectRecordList_ClearCounter180C(ObjectRecordList *self) { self->ClearCounter180C(); }
 
 } // namespace objects
 } // namespace editor

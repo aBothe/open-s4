@@ -24,6 +24,19 @@ void SetComboBoxSelections(HWND dialog, int32_t recordIndex, const int32_t (*rec
  * NameBuffer(); OK copies the text into NameBuffer() and ends with 0x100; Cancel and WM_CLOSE end with -1. */
 INT_PTR WINAPI NameDialogProc(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam);
 
+/* 0x4055A0 (no arguments; ret; returns al: 1 when nothing was done or the new GfxManager stays, 0 when it could not be
+ * created). Destroys the GfxManager at 0x48DB10, builds a new one (0xC10 bytes; GetGfxMode of the engine decides its
+ * first constructor argument), calls its Init, and sets the engine's reload callback to 0x404F10. A C++ exception
+ * destroys the object, shows the message box of LoadTextBuffers(0x206, 2, 0) and returns 0. Guess: the graphics
+ * reload of the editor. */
+bool RecreateGfxManager();
+
+/* 0x4056F0 (cdecl, six arguments: first, second, divisor, scale, the two output pointers; ret; no result). Does nothing
+ * when the engine (0x46CE60) is null. Guess: the screen offsets that centre a map point (first and second, in units of
+ * divisor) in the engine's output (GetOutputWidth 0x4450F8, GetOutputHeight 0x4450F4), scaled by scale. The first output
+ * goes to firstOffset (the fifth argument), the second to secondOffset (the sixth). */
+void CenteredScreenOffsets(int32_t first, int32_t second, int32_t divisor, int32_t scale, int32_t *firstOffset, int32_t *secondOffset);
+
 } // namespace editor::mainwindow
 
 #endif

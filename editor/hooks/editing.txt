@@ -12,6 +12,10 @@
 !include "editing/EditingCheckboxDialog.hpp"
 !include "editing/EditingGoodsKeys.hpp"
 !include "editing/EditingBuildingKeys.hpp"
+!include "editing/EditingWrappedRange.hpp"
+!include "editing/EditingTwoByteRecordConstructors.hpp"
+!include "editing/EditingScaledValue.hpp"
+!include "editing/EditingCheckboxSettings.hpp"
 00428610 | editor::editing::S4R_RandomSequence_NextBit | RandomSequence::NextBit (0x428610)
 004285D0 | editor::editing::S4R_RandomSequence_NextBelow | RandomSequence::NextBelow (0x4285D0)
 00428BF0 | editor::editing::S4R_ClosestGfxMapPoint | ClosestGfxMapPoint (0x428BF0)
@@ -40,3 +44,15 @@
 0042B510 | editor::editing::S4R_CheckboxDialogProc | CheckboxDialogProc (0x42B510)
 0042A380 | editor::editing::S4R_GoodsKeys_Key | GoodsKeys::Key (0x42A380)
 0042A540 | editor::editing::S4R_BuildingKeys_Key | BuildingKeys::Key (0x42A540)
+00428640 | editor::editing::S4R_WrappedRangeContains | WrappedRangeContains (0x428640)
+00428CB0 | editor::editing::S4R_TwoByteRecord_InitFirstKind | TwoByteRecord::InitFirstKind (0x428CB0)
+00428CD0 | editor::editing::S4R_TwoByteRecord_InitSecondKind | TwoByteRecord::InitSecondKind (0x428CD0)
+00428CF0 | editor::editing::S4R_TwoByteRecord_InitThirdKind | TwoByteRecord::InitThirdKind (0x428CF0)
+0042A360 | editor::editing::S4R_ScaledValueToGlobal4A474C | ScaledValueToGlobal 0x4A474C (0x42A360)
+0042B5D0 | editor::editing::S4R_CheckboxToByte_519 | CheckboxToByte, control 0x519 (0x42B5D0)
+0042B5F1 | editor::editing::S4R_CheckboxToByte_51A | CheckboxToByte, control 0x51A (0x42B5F1)
+0042B611 | editor::editing::S4R_CheckboxToByte_520 | CheckboxToByte, control 0x520 (0x42B611)
+0042B632 | editor::editing::S4R_CheckboxToByte_521 | CheckboxToByte, control 0x521 (0x42B632)
+0042B653 | editor::editing::S4R_CheckboxToByte_522 | CheckboxToByte, control 0x522 (0x42B653)
+0042B673 | editor::editing::S4R_ByteSettingsToCheckboxes | ByteSettingsToCheckboxes (0x42B673)
+0042B74C | editor::editing::S4R_CheckboxNotify_CopyDefault | CheckboxNotify, code -202 (0x42B74C)

@@ -1,6 +1,6 @@
 /* EditingEditPairDialog.hpp - two message handlers of an editor dialog with a pair of edit boxes (0x42C880 and 0x42C9E0,
  * stdcall, four arguments: the dialog, the message, wParam, lParam; ret 0x10; both return eax = 0).
- * Handled messages: WM_NOTIFY (0x4E) with NMHDR code -202 copies the default record at 0x4906F8 into 0x4A4750 (through
+ * Handled messages: WM_NOTIFY (0x4E) with NMHDR code -202 copies the settings record 0x4A4750 to 0x4906F8 (through
  * EditingRecordCopy's mapping) and sets the flag 0x4A87A4; WM_INITDIALOG (0x110) limits the first edit box to 0x1FFF
  * characters, sets the second text; WM_COMMAND (0x111) with notification 0x100 selects the text of both boxes, then
  * reads the box named by the control id into its buffer. 0x42C880 uses the boxes 0x3F4 and 0x3F5 (buffers 0x49274C and

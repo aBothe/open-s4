@@ -1,4 +1,4 @@
-/* ObjectEntryLog.cpp - 0x417060, 0x4170F0 and 0x4171D0 (thiscall). */
+/* ObjectEntryLog.cpp - 0x417060, 0x4170B0, 0x4170F0, 0x417110, 0x4171C0 and 0x4171D0 (thiscall). */
 #include "objects/ObjectEntryLog.hpp"
 
 #include "Original.hpp"
@@ -54,6 +54,45 @@ void ObjectEntryLog::ReleaseBuffer() {
     unknown20 = 0;
 }
 
+/* 0x4170B0 (thiscall, no arguments; ret). The original frees the entries without a test for null. */
+void ObjectEntryLog::ReleaseEntries() { Original<void (CC_CDECL *)(void *)>(0x44452E)(entries); }
+
+/* 0x4171C0 (thiscall, no arguments; ret; nextIndex in eax). */
+uint32_t ObjectEntryLog::MarkBufferedAtNextIndex() {
+    uint32_t index = nextIndex;
+    buffer = reinterpret_cast<void *>(static_cast<uintptr_t>(1));
+    unknown20 = index;
+    return index;
+}
+
+/* 0x417110 (thiscall, three arguments; ret 0xC). The switch table (byte map 0x4171A4, targets 0x417198) reaches the engine
+ * call only for kinds 0, 1 and 14; kinds above 14 and the others skip it. The original's eax is the field +0x28 when that
+ * is nonzero, the new nextIndex otherwise, and 0 after a reset. */
+uint32_t ObjectEntryLog::Append(uint32_t value, uint32_t kind, uint32_t secondary) {
+    if (kind == 0 || kind == 1 || kind == 14) {
+        void *engine = OriginalGlobal<void *>(0x46CE60);
+        if (engine != nullptr) {
+            OriginalGlobal<void (CC_STDCALL *)(void *, int32_t)>(0x445074)(engine, static_cast<int32_t>(value));
+        }
+    }
+    if (unknown28 != 0) {
+        return unknown28;
+    }
+    Entry *entry = &static_cast<Entry *>(entries)[nextIndex];
+    entry->value = value;
+    entry->secondary = static_cast<uint16_t>(secondary);
+    entry->kind = static_cast<uint16_t>(kind);
+    nextIndex += 1;
+    uint32_t returned = nextIndex;
+    if (nextIndex == capacity) {
+        Reset();
+        returned = 0;
+    }
+    active = 1;
+    unknown04 = 1;
+    return returned;
+}
+
 ObjectEntryLog *CC_THISCALL S4R_ObjectEntryLog_Initialize(ObjectEntryLog *self, uint32_t tag, uint32_t capacity) {
     return self->Initialize(tag, capacity);
 }
@@ -61,6 +100,14 @@ ObjectEntryLog *CC_THISCALL S4R_ObjectEntryLog_Initialize(ObjectEntryLog *self, 
 uint32_t CC_THISCALL S4R_ObjectEntryLog_Reset(ObjectEntryLog *self) { return self->Reset(); }
 
 void CC_THISCALL S4R_ObjectEntryLog_ReleaseBuffer(ObjectEntryLog *self) { self->ReleaseBuffer(); }
+
+void CC_THISCALL S4R_ObjectEntryLog_ReleaseEntries(ObjectEntryLog *self) { self->ReleaseEntries(); }
+
+uint32_t CC_THISCALL S4R_ObjectEntryLog_MarkBufferedAtNextIndex(ObjectEntryLog *self) { return self->MarkBufferedAtNextIndex(); }
+
+uint32_t CC_THISCALL S4R_ObjectEntryLog_Append(ObjectEntryLog *self, uint32_t value, uint32_t kind, uint32_t secondary) {
+    return self->Append(value, kind, secondary);
+}
 
 } // namespace objects
 } // namespace editor

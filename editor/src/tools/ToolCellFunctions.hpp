@@ -36,6 +36,12 @@ int32_t *CC_FASTCALL S4R_ToolTripleForCellWord(uint32_t cellIndex);
  * argument, for any cell. */
 int32_t CC_STDCALL S4R_ToolAnyCellInfoEquals(int32_t value);
 
+/* 0x411270 (cdecl, no arguments; ret; returns the value it stores in 0x46CEE0, which is 1.65 times 256 truncated). */
+int32_t CC_CDECL S4R_ToolStoreScaledValueA();
+
+/* 0x411430 (cdecl, no arguments; ret; returns the value it stores in 0x485244, the same product as ScaledValueA). */
+int32_t CC_CDECL S4R_ToolStoreScaledValueB();
+
 } // namespace tools
 } // namespace editor
 

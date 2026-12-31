@@ -2,6 +2,12 @@
 !include "views/ViewRegionGrid.hpp"
 !include "views/ViewRecordTable.hpp"
 !include "views/ViewStepPath.hpp"
+!include "views/ViewCellNeighbours.hpp"
+!include "views/ViewScaledValues.hpp"
+00424300 | editor::views::S4R_CountMatchingNeighbours | CountMatchingNeighbours (0x424300)
+00424F80 | editor::views::S4R_StoreScaledValueAt48DB38 | StoreScaledValueAt48DB38 (0x424F80)
+00425250 | editor::views::S4R_StoreScaledValueAt48DB40 | StoreScaledValueAt48DB40 (0x425250)
+00426740 | editor::views::S4R_StoreScaledValueAt48F58C | StoreScaledValueAt48F58C (0x426740)
 00424FA0 | editor::views::S4R_ViewRegionGrid_Initialize | ViewRegionGrid::Initialize (0x424FA0)
 00425020 | editor::views::S4R_ViewRegionGrid_LabelRegions | ViewRegionGrid::LabelRegions (0x425020)
 00425080 | editor::views::S4R_ViewRegionGrid_LabelRun | ViewRegionGrid::LabelRun (0x425080)

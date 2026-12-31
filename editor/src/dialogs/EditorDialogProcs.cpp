@@ -6,6 +6,7 @@
 
 #include "dialogs/EditorDialogGlobals.hpp"
 #include "dialogs/EditorDialogProcs.hpp"
+#include "ControlMessage.hpp"
 
 namespace editor {
 namespace dialogs {
@@ -14,9 +15,6 @@ namespace {
 constexpr int kCheckBoxId = 0x533;
 
 constexpr int kChoiceListBoxId = 0x3F2;
-constexpr UINT kListAddString = 0x180;      /* LB_ADDSTRING */
-constexpr UINT kListSetCursorSelection = 0x186; /* LB_SETCURSEL */
-constexpr UINT kListGetCursorSelection = 0x188; /* LB_GETCURSEL */
 constexpr int kChoiceCount = 13;
 
 constexpr int kRadioGroupAFirst = 0x4EE, kRadioGroupALast = 0x4F0;
@@ -200,8 +198,8 @@ INT_PTR WINAPI ListChoiceDialogProc(HWND dialog, UINT message, WPARAM wParam, LP
             const int32_t value = ChoiceValues()[index];
             char text[16];
             sprintf(text, "%d x %d", value, value);
-            SendMessageA(ChoiceListBox(), kListAddString, 0, reinterpret_cast<LPARAM>(text));
-            SendMessageA(ChoiceListBox(), kListSetCursorSelection, 0, 0);
+            SendMessageA(ChoiceListBox(), ControlMessage::ListBoxAddString, 0, reinterpret_cast<LPARAM>(text));
+            SendMessageA(ChoiceListBox(), ControlMessage::ListBoxSetCurrentSelection, 0, 0);
             SetFocus(ChoiceListBox());
         }
         return 1;
@@ -209,7 +207,7 @@ INT_PTR WINAPI ListChoiceDialogProc(HWND dialog, UINT message, WPARAM wParam, LP
     case WM_COMMAND: {
         const uint16_t controlId = static_cast<uint16_t>(wParam);
         if (controlId == 1) {
-            const LRESULT selection = SendMessageA(ChoiceListBox(), kListGetCursorSelection, 0, 0);
+            const LRESULT selection = SendMessageA(ChoiceListBox(), ControlMessage::ListBoxGetCurrentSelection, 0, 0);
             if (selection > -1 && selection < kChoiceCount)
                 EndDialog(dialog, ChoiceValues()[selection]);
             else

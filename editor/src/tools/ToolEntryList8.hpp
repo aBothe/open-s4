@@ -16,6 +16,10 @@ namespace tools {
 
 class ToolEntryList8 {
 public:
+    /* 0x413110 (thiscall, no arguments; ret; returns this in eax): sets the vtable 0x445BFC, count 0, unknownC 0 and the
+     * capacity of EntryListCapacityForMapCells(). The entries pointer is not set here. */
+    ToolEntryList8 *Construct();
+
     /* 0x412090 (thiscall, two stack arguments x, y; ret 8; returns the index in eax, or -1 when no record has x and y). */
     int32_t FindIndex(int32_t x, int32_t y);
 
@@ -40,6 +44,20 @@ public:
     /* 0x4133E0 (thiscall, no arguments; ret; returns what the virtual slot 0 returns): clears the first dword of the
      * minimap words and of the cell words, calls ClearEntries, then calls virtual slot 0 of this object. */
     int32_t ResetAll();
+
+    /* 0x412220 (thiscall, two stack arguments x, y; ret 8; returns the new value, or -1 when there is no record): gives the
+     * record a random value from 1 to 8 (RandomBelow(8) plus one), after an undo step of the old value. */
+    int32_t RandomizeValueAt(int32_t x, int32_t y);
+
+    /* 0x4122B0 (thiscall, three stack arguments x, y, value; ret 0xC; the callers do not read eax): sets the value of the record
+     * at x and y with an undo step. It does nothing when no record has x and y, or when the record's unknown6 is nonzero and
+     * value is 0. */
+    void SetValueAt(int32_t x, int32_t y, int32_t value);
+
+    /* 0x4123B0 (thiscall, three stack arguments x, y, kind; ret 0xC; returns the index, or -1 when no record has x and y):
+     * sets the record's kind and the cell word as (word and 0xF000) + (kind + (word and 0xF00)) (guess: the kind is added
+     * into the cell word, which the original does and this comment does not explain). */
+    int32_t SetKindAt(int32_t x, int32_t y, int32_t kind);
 
     /* 0x4120E0 (thiscall, two stack arguments x, y; ret 8; returns the new value, or -1 when there is no record): records an
      * undo step (key y << 16 + x, tag 0xB, old value), lowers the value by one but not below 1, and writes it to the record
@@ -78,6 +96,10 @@ int32_t CC_THISCALL S4R_ToolEntryList8_ClearEntries(ToolEntryList8 *self);      
 int32_t CC_THISCALL S4R_ToolEntryList8_ResetAll(ToolEntryList8 *self);                             /* 0x4133E0 */
 int32_t CC_THISCALL S4R_ToolEntryList8_DecrementValueAt(ToolEntryList8 *self, int32_t x, int32_t y); /* 0x4120E0 */
 int32_t CC_THISCALL S4R_ToolEntryList8_IncrementValueAt(ToolEntryList8 *self, int32_t x, int32_t y); /* 0x412180 */
+ToolEntryList8 *CC_THISCALL S4R_ToolEntryList8_Construct(ToolEntryList8 *self);                    /* 0x413110 */
+int32_t CC_THISCALL S4R_ToolEntryList8_RandomizeValueAt(ToolEntryList8 *self, int32_t x, int32_t y); /* 0x412220 */
+void CC_THISCALL S4R_ToolEntryList8_SetValueAt(ToolEntryList8 *self, int32_t x, int32_t y, int32_t value); /* 0x4122B0 */
+int32_t CC_THISCALL S4R_ToolEntryList8_SetKindAt(ToolEntryList8 *self, int32_t x, int32_t y, int32_t kind); /* 0x4123B0 */
 
 } // namespace tools
 } // namespace editor

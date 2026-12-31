@@ -124,5 +124,22 @@ int32_t CC_STDCALL S4R_ToolAnyCellInfoEquals(int32_t value) {
     return 0;
 }
 
+/* 0x411270 and 0x411430: the factor 1.65 (float 0x445698 and 0x445764) times 256 (float 0x4455A0) is exact in a float, and
+ * the original's _ftol (0x44455C) truncates it to an int32, which static_cast does too. */
+namespace {
+constexpr float kScaleFactor = 1.65f;
+constexpr float kScaleBase = 256.0f;
+} // namespace
+
+int32_t CC_CDECL S4R_ToolStoreScaledValueA() {
+    ScaledValueAGlobal() = static_cast<int32_t>(kScaleFactor * kScaleBase);
+    return ScaledValueAGlobal();
+}
+
+int32_t CC_CDECL S4R_ToolStoreScaledValueB() {
+    ScaledValueBGlobal() = static_cast<int32_t>(kScaleFactor * kScaleBase);
+    return ScaledValueBGlobal();
+}
+
 } // namespace tools
 } // namespace editor

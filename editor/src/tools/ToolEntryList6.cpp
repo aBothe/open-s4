@@ -51,5 +51,28 @@ int32_t CC_THISCALL S4R_ToolEntryList6_WriteEntriesToCellGrids(ToolEntryList6 *s
 
 int32_t CC_THISCALL S4R_ToolEntryList6_HasValue(ToolEntryList6 *self, int32_t value) { return self->HasValue(value); }
 
+/* 0x412670: the original first runs the ToolEntryList8 constructor (0x413110) on the object and then overwrites its vtable,
+ * count and capacity. The bytes that remain are the same as written here (unknownC is 0 in both). */
+ToolEntryList6 *ToolEntryList6::Construct() {
+    vtableAddress = 0x445BF8;
+    count = 0;
+    unknownC = 0;
+    capacity = EntryListCapacityForMapCells();
+    entries = static_cast<ToolEntry6 *>(AllocateEntryBytes(uint32_t(capacity) * sizeof(ToolEntry6)));
+    return this;
+}
+
+/* 0x4126E0: the entries are freed first, then the ToolEntryList8 destructor body (0x413140) runs; the vtable is changed
+ * back to the ToolEntryList8 one there. */
+void ToolEntryList6::Release() {
+    vtableAddress = 0x445BF8;
+    FreeEntryBytes(entries);
+    Original<void(CC_THISCALL *)(void *)>(0x413140)(this);
+}
+
+ToolEntryList6 *CC_THISCALL S4R_ToolEntryList6_Construct(ToolEntryList6 *self) { return self->Construct(); }
+
+void CC_THISCALL S4R_ToolEntryList6_Release(ToolEntryList6 *self) { self->Release(); }
+
 } // namespace tools
 } // namespace editor

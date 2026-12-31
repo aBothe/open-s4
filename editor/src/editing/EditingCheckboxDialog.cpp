@@ -6,16 +6,14 @@
 
 #include "Original.hpp"
 #include "editing/EditingRecordCopy.hpp"
+#include "NotificationCode.hpp"
+#include "WindowMessage.hpp"
 
 namespace editor {
 namespace editing {
 
 namespace {
 
-constexpr UINT kMessageNotify = 0x4E;
-constexpr UINT kMessageInitDialog = 0x110;
-constexpr UINT kMessageCommand = 0x111;
-constexpr UINT kNotifyCodeCopyRecord = 0xFFFFFF36; /* NMHDR code -202 */
 
 constexpr uintptr_t kStoredRecordAddress = 0x4906F8;
 constexpr uintptr_t kSettingsRecordAddress = 0x4A4750;
@@ -54,19 +52,19 @@ void SetCheckboxesFromBytes(HWND dialog) {
 int32_t CC_STDCALL S4R_CheckboxDialogProc(void *dialog, uint32_t message, uint32_t wParam, uint32_t lParam) {
     HWND window = static_cast<HWND>(dialog);
     switch (message) {
-    case kMessageNotify: {
+    case WindowMessage::Notify: {
         NMHDR *header = reinterpret_cast<NMHDR *>(static_cast<uintptr_t>(lParam));
-        if (header->code == kNotifyCodeCopyRecord) {
+        if (header->code == NotificationCode::PropertySheetApply) {
             S4R_CopyRecordMapEightToFf(OriginalGlobal<uint8_t[0x53]>(kSettingsRecordAddress),
                                        OriginalGlobal<uint8_t[0x53]>(kStoredRecordAddress));
             OriginalGlobal<uint32_t>(kChangedFlagAddress) = 1;
         }
         return 0;
     }
-    case kMessageInitDialog:
+    case WindowMessage::InitDialog:
         SetCheckboxesFromBytes(window);
         return 0;
-    case kMessageCommand: {
+    case WindowMessage::Command: {
         UINT controlId = static_cast<UINT>(wParam & 0xFFFF);
         if (const CheckboxBinding *binding = FindCheckbox(controlId))
             OriginalGlobal<uint8_t>(binding->byteAddress) = IsDlgButtonChecked(window, controlId) == 1 ? 1 : 0;

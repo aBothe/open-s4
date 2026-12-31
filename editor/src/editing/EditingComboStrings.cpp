@@ -5,6 +5,7 @@
 #include <windows.h>
 
 #include "Original.hpp"
+#include "ControlMessage.hpp"
 
 namespace editor {
 namespace editing {
@@ -12,7 +13,6 @@ namespace editing {
 namespace {
 
 constexpr uintptr_t kLoadStringGroupAddress = 0x408660;
-constexpr UINT kComboAddStringMessage = 0x143; /* CB_ADDSTRING */
 
 /* the three string buffers of 0x408660 (the editor's data, 0x800 bytes each) */
 constexpr uintptr_t kBufferAddresses[3] = {0x46B014, 0x46B840, 0x46C040};
@@ -36,7 +36,7 @@ int32_t CC_CDECL S4R_FillComboFromStringGroups(void *dialog, int32_t controlId) 
     for (const UINT(&group)[3] : kStringGroups) {
         loadStringGroup(group[0], group[1], group[2]);
         for (uintptr_t buffer : kBufferAddresses)
-            result = SendMessageA(combo, kComboAddStringMessage, 0, static_cast<LPARAM>(buffer));
+            result = SendMessageA(combo, ControlMessage::ComboBoxAddString, 0, static_cast<LPARAM>(buffer));
     }
     return static_cast<int32_t>(result);
 }

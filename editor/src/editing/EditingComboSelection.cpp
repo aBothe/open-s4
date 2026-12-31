@@ -5,18 +5,18 @@
 #include <windows.h>
 
 #include "Original.hpp"
+#include "ControlMessage.hpp"
 
 namespace editor {
 namespace editing {
 
 namespace {
 
-constexpr UINT kGetCurrentSelectionMessage = 0x147; /* CB_GETCURSEL */
 
 /* the eight handlers differ only in the control id and the byte they store */
 int32_t StoreComboSelection(void *dialog, int32_t controlId, uintptr_t byteAddress) {
     HWND combo = GetDlgItem(static_cast<HWND>(dialog), controlId);
-    LRESULT selection = SendMessageA(combo, kGetCurrentSelectionMessage, 0, 0);
+    LRESULT selection = SendMessageA(combo, ControlMessage::ComboBoxGetCurrentSelection, 0, 0);
     OriginalGlobal<uint8_t>(byteAddress) = static_cast<uint8_t>(selection);
     return 0;
 }

@@ -161,5 +161,68 @@ int32_t CC_THISCALL S4R_ToolEntryList8_IncrementValueAt(ToolEntryList8 *self, in
     return self->IncrementValueAt(x, y);
 }
 
+/* 0x412220: the random value is taken after the undo step (the recorder is called first in the original). */
+int32_t ToolEntryList8::RandomizeValueAt(int32_t x, int32_t y) {
+    int32_t index = FindIndex(x, y);
+    if (index == -1) {
+        return -1;
+    }
+    RecordUndoChange((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x), kRecordTagValueChange,
+                     entries[index].value);
+    int32_t newValue = static_cast<int32_t>(RandomBelow(8)) + 1;
+    StoreValueAt(index, x, y, newValue);
+    return newValue;
+}
+
+/* 0x4122B0 */
+void ToolEntryList8::SetValueAt(int32_t x, int32_t y, int32_t value) {
+    int32_t index = FindIndex(x, y);
+    if (index == -1) {
+        return;
+    }
+    if (entries[index].unknown6 != 0 && value == 0) {
+        return;
+    }
+    RecordUndoChange((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x), kRecordTagValueChange,
+                     entries[index].value);
+    StoreValueAt(index, x, y, value);
+}
+
+/* 0x4123B0 */
+int32_t ToolEntryList8::SetKindAt(int32_t x, int32_t y, int32_t kind) {
+    int32_t index = FindIndex(x, y);
+    if (index == -1) {
+        return -1;
+    }
+    uint16_t *cellWord = &CellWordsGlobal()[y * MapWidthGlobal() + x];
+    uint32_t oldWord = *cellWord;
+    *cellWord = static_cast<uint16_t>((oldWord & 0xF000) + (static_cast<uint32_t>(kind) + (oldWord & 0xF00)));
+    entries[index].kind = static_cast<uint8_t>(kind);
+    return index;
+}
+
+int32_t CC_THISCALL S4R_ToolEntryList8_RandomizeValueAt(ToolEntryList8 *self, int32_t x, int32_t y) {
+    return self->RandomizeValueAt(x, y);
+}
+
+void CC_THISCALL S4R_ToolEntryList8_SetValueAt(ToolEntryList8 *self, int32_t x, int32_t y, int32_t value) {
+    self->SetValueAt(x, y, value);
+}
+
+int32_t CC_THISCALL S4R_ToolEntryList8_SetKindAt(ToolEntryList8 *self, int32_t x, int32_t y, int32_t kind) {
+    return self->SetKindAt(x, y, kind);
+}
+
+/* 0x413110 */
+ToolEntryList8 *ToolEntryList8::Construct() {
+    vtableAddress = 0x445BFC;
+    count = 0;
+    unknownC = 0;
+    capacity = EntryListCapacityForMapCells();
+    return this;
+}
+
+ToolEntryList8 *CC_THISCALL S4R_ToolEntryList8_Construct(ToolEntryList8 *self) { return self->Construct(); }
+
 } // namespace tools
 } // namespace editor

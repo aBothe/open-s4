@@ -1,0 +1,10 @@
+# address in S4Editor.exe | replacement | name. A file may start with '!include <header>' lines.
+!include "world/WorldConstants.hpp"
+!include "world/WorldRecords.hpp"
+!include "world/WorldPendingObjects.hpp"
+0041DCF0 | editor::world::S4R_ConstantByte19 | ConstantByte19 (0x41DCF0)
+0041B460 | editor::world::S4R_ByteTableEntry | ByteTableEntry (0x41B460)
+004182B0 | editor::world::S4R_RecordValueOfOrdinal | RecordValueOfOrdinal (0x4182B0)
+00420420 | editor::world::S4R_RecordValueOfKind | RecordValueOfKind (0x420420)
+0041F1A0 | editor::world::S4R_ListContainsWord | ListContainsWord (0x41F1A0)
+004203E0 | editor::world::S4R_ReleasePendingObjects | ReleasePendingObjects (0x4203E0)

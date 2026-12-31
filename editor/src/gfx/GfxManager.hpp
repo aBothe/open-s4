@@ -3,9 +3,8 @@
  * fields that the rebuilt functions touch are declared; the rest of the object (vtable 0x4454E8, the file tables and the
  * std::string members at 0xBE4 and 0xBFC) is not named yet and stays as bytes.
  * Rewrite boundary: Init and EnableGfxFile are rebuilt. EnableGfxFile calls the original steps at 0x401810, 0x401D60,
- * 0x402060, 0x402350, 0x402640, 0x402900 and 0x402D50 (each has an SEH frame; not ported). The constructor (0x401100),
- * the destructor (0x401390, it resets the vptr and the strings) and the string helpers 0x401280
- * and 0x401BC0 are not ported. */
+ * 0x402060, 0x402350, 0x402640, 0x402900 and 0x402D50 (each has an SEH frame; not ported). The constructor,
+ * destructor and DisableGfxFile are in src\startup; the string helper 0x401280 is the game's code and stays original. */
 #ifndef S4E_GFX_GFXMANAGER_HPP
 #define S4E_GFX_GFXMANAGER_HPP
 
