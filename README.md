@@ -17,8 +17,6 @@ Nothing in your installation is overwritten. S4Rebuild is one extra program next
   - [Your own screen resolution](#your-own-screen-resolution)
   - [Cheats](#cheats)
 - [Installation](#installation)
-- [A rebuild in progress](#a-rebuild-in-progress)
-  - [What to expect](#what-to-expect)
 - [For developers](#for-developers)
 - [License](#license)
 
@@ -116,23 +114,6 @@ Keep all the other files of the game, including `ddraw.dll`.
 Your savegames keep working: the original game can load saves written with S4Rebuild.
 
 If something goes wrong, `S4Rebuild.log` next to it says what happened. Please include it when you report a problem.
-
-## A rebuild in progress
-
-S4Rebuild is a rewrite of the game's program code in C++. None of the code of `S4_Main.exe` runs any more: `S4Rebuild.exe` is the game's process and reads the original exe only as data. That is why the fixes above became possible.
-
-The game also came with its own DLL files. State as of 2026-12-30:
-
-| Part of the original | State |
-|---|---|
-| `S4_Main.exe` (the game) | rewritten |
-| Events, menus and panels, map reading, random map generator, video, sound, graphics, economy of computer players, run-time compiler, screenshot writer | replaced, these DLLs are no longer used (the cursors are still read from `GfxEngine.dll`) |
-| Game Channel client | dropped |
-
-Third-party libraries, such as the Bink video player, stay. How the figures are measured: [docs/independence.md](docs/independence.md).
-
-### What to expect
-This is work in progress. Single-player campaigns, saving and loading and random maps are what gets tested. Multiplayer has had only a short LAN game between two PCs, both with S4Rebuild. **Windowed mode is untested**, and OpenGL has mainly been tried on AMD graphics.
 
 ## For developers
 Building from source, the source layout and the technical documents: [DEVELOPMENT.md](DEVELOPMENT.md). Bugs of the original game and how they are handled: [BUGS.md](BUGS.md).
