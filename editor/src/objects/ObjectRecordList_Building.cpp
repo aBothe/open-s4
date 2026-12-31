@@ -9,7 +9,6 @@
 #include "objects/ObjectGlobals.hpp"
 #include "objects/ObjectKinds.hpp"
 #include "settings/EditorSettings.hpp"
-#include "tools/ToolEntryList8.hpp"
 #include "views/ViewRecordTable.hpp"
 #include "world/MapGrids.hpp"
 #include "world/MapTerrain.hpp"
@@ -293,14 +292,8 @@ int32_t ObjectRecordList::PlaceBuilding(int32_t x, int32_t y, int32_t variant, i
     ++count;
     RecordStampWords()[mapsupport::MapWidth() * y + x] = static_cast<uint16_t>(((owner + 0x2F) << 8) + variant);
 
-    if (variant == 0x22 && slotType < 0xFF) {
-        BuildingShape shape;
-        CopyShape(&shape, slotType, variant);
-        for (int32_t follower = 0; follower < 8; ++follower) {
-            OriginalGlobal<tools::ToolEntryList8 *>(0x48DAFC)->Add(
-                x + shape.followerOffsetX[follower], y + shape.followerOffsetY[follower], 7, 1, 1, 0);
-        }
-    }
+    /* not in the original: it puts eight goods piles onto a storage area (variant 0x22) here. The game creates the piles
+     * of a storage area itself, so those of the map are not part of it and lie there as loose piles */
 
     if (ObjectKinds::IsKindFrom46To48(variant)) {
         /* 0x46CEE8: 0x425550 restarts the offsets, 0x425560 gives the next one (see SpreadOwnerAndCheck) */

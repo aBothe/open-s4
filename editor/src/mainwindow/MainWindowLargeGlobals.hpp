@@ -2,6 +2,7 @@
  * their use; a guess is marked. */
 #pragma once
 
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "mainwindow/ToolTreeItem.hpp"
 #include <stdint.h>
 #include <windows.h>
@@ -82,8 +83,8 @@ inline uint8_t &SizeChangeByte() { return OriginalGlobal<uint8_t>(0x48DB14); }
 inline HWND &ToolTree() { return OriginalGlobal<HWND>(0x46CE78); }
 
 /* 0x463C30: one tree item per record of the table at 0x44F0C0. */
-inline ToolTreeItem (&ToolTreeItems())[541] {
-    static ToolTreeItem items[541] = {};
+inline ToolTreeItem (&ToolTreeItems())[ObjectRecordTable::kEntryCount] {
+    static ToolTreeItem items[ObjectRecordTable::kEntryCount] = {};
     return items;
 }
 

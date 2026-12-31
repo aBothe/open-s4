@@ -16,7 +16,9 @@ namespace editor::dialogs {
 
 namespace {
 
-constexpr int kToolCount = 541;
+constexpr int kToolCount = mainwindow::ObjectRecordTable::kEntryCount;
+/* the added storage area record is shown after the marketplace, not at the end of the table */
+constexpr int kMarketplaceTool = 100;
 
 /* menu commands sent to the parent window */
 constexpr WPARAM kCloseToolWindowCommand = 0x9C53;
@@ -43,27 +45,37 @@ void MarkSelectedTool()
     SetItem(entry);
 }
 
+HTREEITEM InsertTool(int index)
+{
+    const mainwindow::ObjectRecordTableEntry &record = ToolRecords()[index];
+    const HTREEITEM *groups = mainwindow::ToolTreeGroups();
+    mainwindow::ToolTreeItem &entry = mainwindow::ToolTreeItems()[index];
+    if (record.group != 0 && groups[record.group] != nullptr)
+        entry.hParent = groups[record.group];
+    else
+        entry.hParent = TVI_ROOT;
+    entry.hInsertAfter = TVI_LAST;
+    entry.item.mask = TVIF_TEXT;
+    entry.item.pszText = const_cast<char *>(record.name);
+    entry.item.cchTextMax = 30;
+    const HTREEITEM item = reinterpret_cast<HTREEITEM>(
+        SendMessageA(mainwindow::ToolTree(), TVM_INSERTITEMA, 0, reinterpret_cast<LPARAM>(&entry)));
+    entry.item.hItem = item;
+    entry.item.mask |= TVIF_HANDLE;
+    return item;
+}
+
 void FillTree()
 {
     const mainwindow::ObjectRecordTableEntry *records = ToolRecords();
     HTREEITEM *groups = mainwindow::ToolTreeGroups();
-    for (int index = 0; index < kToolCount; ++index) {
-        const mainwindow::ObjectRecordTableEntry &record = records[index];
-        mainwindow::ToolTreeItem &entry = mainwindow::ToolTreeItems()[index];
-        if (record.group != 0 && groups[record.group] != nullptr)
-            entry.hParent = groups[record.group];
-        else
-            entry.hParent = TVI_ROOT;
-        entry.hInsertAfter = TVI_LAST;
-        entry.item.mask = TVIF_TEXT;
-        entry.item.pszText = const_cast<char *>(record.name);
-        entry.item.cchTextMax = 30;
-        const HTREEITEM item = reinterpret_cast<HTREEITEM>(
-            SendMessageA(mainwindow::ToolTree(), TVM_INSERTITEMA, 0, reinterpret_cast<LPARAM>(&entry)));
-        entry.item.hItem = item;
-        entry.item.mask |= TVIF_HANDLE;
-        if (index < kToolCount - 1 && records[index + 1].group > record.group)
+    constexpr int originalCount = mainwindow::ObjectRecordTable::kOriginalEntryCount;
+    for (int index = 0; index < originalCount; ++index) {
+        const HTREEITEM item = InsertTool(index);
+        if (index < originalCount - 1 && records[index + 1].group > records[index].group)
             groups[records[index + 1].group] = item;
+        if (index == kMarketplaceTool)
+            InsertTool(mainwindow::ObjectRecordTable::kStorageAreaIndex);
     }
 }
 

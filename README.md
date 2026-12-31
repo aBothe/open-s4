@@ -17,6 +17,7 @@ Nothing in your installation is overwritten. S4Rebuild is one extra program next
   - [Your own screen resolution](#your-own-screen-resolution)
   - [Cheats](#cheats)
 - [Installation](#installation)
+- [Map editor](#map-editor)
 - [For developers](#for-developers)
 - [License](#license)
 
@@ -114,6 +115,9 @@ Keep all the other files of the game, including `ddraw.dll`.
 Your savegames keep working: the original game can load saves written with S4Rebuild.
 
 If something goes wrong, `S4Rebuild.log` next to it says what happened. Please include it when you report a problem.
+
+## Map editor
+The map editor is rewritten too, as a separate program, `S4EditorStandalone.exe`. Among other things it can place the Storage Area, which the original editor lacks. Installation and all differences from the original: [docs/editor.md](docs/editor.md).
 
 ## For developers
 Building from source, the source layout and the technical documents: [DEVELOPMENT.md](DEVELOPMENT.md). Bugs of the original game and how they are handled: [BUGS.md](BUGS.md).

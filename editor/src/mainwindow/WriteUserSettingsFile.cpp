@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "editing/EditingRegistryRecord.hpp"
+#include "mainwindow/ObjectRecordTable.hpp"
 #include "settings/EditorSettings.hpp"
 
 namespace editor::mainwindow {
@@ -27,7 +28,12 @@ void WriteUserSettingsFile(UserSettingsBlock *settings)
     if (file != INVALID_HANDLE_VALUE) {
         DWORD written;
         WriteFile(file, &magic, sizeof(magic), &written, nullptr);
-        WriteFile(file, settings, sizeof(*settings), &written, nullptr);
+        /* the file is shared with S4Editor.exe, whose tool table ends before the added records: they are not stored, the
+         * default tool is stored in their place */
+        UserSettingsBlock stored = *settings;
+        if (stored.selectedTool >= ObjectRecordTable::kOriginalEntryCount)
+            stored.selectedTool = 1;
+        WriteFile(file, &stored, sizeof(stored), &written, nullptr);
     }
     CloseHandle(file); /* also for INVALID_HANDLE_VALUE, as the original */
 }

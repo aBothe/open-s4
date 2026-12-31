@@ -2,10 +2,15 @@
  * editor\tools\copy_exe_data.py into data\ObjectRecordTableInitial.inc. */
 #include "mainwindow/ObjectRecordTable.hpp"
 
+#include "game/BuildingKind.hpp"
+
 namespace editor::mainwindow {
 
 ObjectRecordTableEntry ObjectRecordTable::s_entries[ObjectRecordTable::kEntryCount] = {
 #include "data/ObjectRecordTableInitial.inc"
+    /* kStorageAreaIndex: a building tool (category 1) of the Special Buildings group for BUILDING_STORAGEAREA, with string
+     * 276 "Storage Area" and the four races that have one, like its neighbours */
+    {2, 276, 0, 0x17, 1, static_cast<uint16_t>(game::BuildingKind::Storagearea), 0, {}},
 };
 
 ObjectRecordTableEntry *ObjectRecordTable::Entries() { return s_entries; }

@@ -21,7 +21,7 @@ constexpr int32_t kStartZoomLevel = 4; /* "Zoom Level 4", the default: 24 pixels
 void LoadEmptyObjectNames()
 {
     ObjectRecordTableEntry *entries = ObjectRecordTable::Entries();
-    for (int index = 0; index < 541; ++index) {
+    for (int index = 0; index < static_cast<int>(ObjectRecordTable::kEntryCount); ++index) {
         ObjectRecordTableEntry &entry = entries[index];
         if (strlen(entry.name) != 0)
             continue;
