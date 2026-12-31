@@ -188,6 +188,28 @@ static int RunCatchClause(int clause)
     return 0;
 }
 
+namespace {
+
+/* not in the original: a 1516 S4_Main.exe in an installation whose other files were not patched starts, but some screens (the end
+   statistics) break. game.lib tells the two apart: its Adler-32, as the multiplayer join compares other files. The value is the
+   one of the GOG and of the patched German Gold+ game.lib. */
+void WarnIfOldGameData()
+{
+    constexpr uint32_t kGameLib1516 = 0x45F53E5F;
+    const uint32_t checksum = game::info::CInstallationInfo::FileRoutine("game.lib", 1);
+    if (checksum == kGameLib1516)
+        return;
+    S4R_Log("game.lib is not the one of 2.50.1516: checksum %08X, expected %08X", checksum, kGameLib1516);
+    util::ShowMessage(nullptr,
+                      "The game files in this folder are not those of version 2.50.1516 (game.lib differs), "
+                      "for example of version 1508 or earlier. There may be incompatibilities, "
+                      "such as a broken end statistics screen.\n\n"
+                      "Please install the 2.50.1516 patch for the whole game, not only S4_Main.exe.",
+                      "S4Rebuild: different game version", MB_ICONWARNING);
+}
+
+} /* namespace */
+
 /* The part of WinMain inside the try block. */
 static int WinMainTryBody(HINSTANCE hInstance)
 {
@@ -219,6 +241,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     util::SAppGlobals::DisplayValue0() = static_cast<int>(installationInfo->LoadStartupConfigs());
     util::SAppGlobals::DisplayValue1() = static_cast<int>(installationInfo->RunStartResources());
     util::SAppGlobals::DisplayValue2() = static_cast<int>(installationInfo->LoadStartupGfx());
+    WarnIfOldGameData();
 
     S4R_RegisterConfigTables();
     S4R_ReadSettings();
