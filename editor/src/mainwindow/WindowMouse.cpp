@@ -12,6 +12,7 @@
  * The stack offsets of the listing are translated to the locals of each function (the comments give the listing's
  * offsets, the argument order is that of the pushes). */
 #include "placement/PlaceDirectKeys.hpp"
+#include "placement/PlaceGround.hpp"
 #include "placement/PlaceMapTool.hpp"
 #include "placement/PlaceObjectEntries.hpp"
 #include "placement/PlaceObjectKind.hpp"
@@ -133,6 +134,10 @@ int32_t PlaceAt(int32_t mapX, int32_t mapY, uint32_t recordKey, uint32_t stateBy
     switch (recordKey) {
     case 1: case 2: case 0x3E9: case 0x3EA: case 0x3EB: case 0x3EC: case 0x3EE: case 0x3EF:
         return placement::PlaceStroke(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
+                                      static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0xC9: case 0xCA: case 0xCB: case 0xCC: case 0xCD: case 0xCE: case 0xCF: case 0xD0: case 0xD1: case 0xD2:
+    case 0xD8: case 0xDA: case 0xDB: case 0xDC: case 0xDD: case 0xDE: case 0xDF: case 0xE0: case 0xE1:
+        return placement::PlaceGround(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
                                       static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     case 0xD3: case 0xD4: case 0xD5: case 0xD6:
         return placement::PlaceRiver(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),

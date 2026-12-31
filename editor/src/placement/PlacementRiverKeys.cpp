@@ -11,6 +11,7 @@
 #include "Original.hpp"
 #include "mapsupport/MapSupportGlobals.hpp"
 #include "objects/ObjectGlobals.hpp"
+#include "placement/PlacementShared.hpp"
 #include "tools/NeighbourCells.hpp"
 #include "tools/ToolGlobals.hpp"
 #include "world/LandscapeSmoothing.hpp"
@@ -36,28 +37,12 @@ constexpr uint8_t kFirstRiverGround = 0x60;
 /* the bit 8: tested in cell record byte 2 by the gate (0x418F41), and set in the byte grid of 0x48DB2C (0x418FDA) */
 constexpr uint8_t kBlockedBit = 8;
 
-/* 0x48DB2C: the byte grid of the stroke (W * W bytes); the original reads the pointer stored there */
-inline uint8_t *StrokeByteGrid() { return OriginalGlobal<uint8_t *>(0x48DB2C); }
-
 /* 0x46CE60: the GfxEngine object (the `this` of the engine calls) */
 inline void *GfxEngineObject() { return OriginalGlobal<void *>(0x46CE60); }
 
 /* 0x445074 with one cell argument: the engine's UpdateWorldPosition (stdcall, the engine first; import slot) */
 void UpdateWorldPosition(int32_t cell) {
     OriginalGlobal<void(CC_STDCALL *)(void *, int32_t)>(0x445074)(GfxEngineObject(), cell);
-}
-
-/* the gate of 0x418F41: cell record byte 2 with bit 8, cell record byte 0 nonzero, or 0x48DB20 with bit 1 or 2 set. The
- * exit 0x419578 sets the release flag and the tail runs */
-bool GateBlocks(int32_t cell) {
-    const uint8_t *cellRecord = objects::CellInfoGrid() + 4 * cell;
-    if ((cellRecord[2] & kBlockedBit) != 0) {
-        return true;
-    }
-    if (cellRecord[0] != 0) {
-        return true;
-    }
-    return (tools::CellFlagsGlobal()[cell] & 3) != 0;
 }
 
 /* 0x419126 to 0x419159: the ground's first byte is set to 1 when it is zero; the change is recorded with the tag 0, and
