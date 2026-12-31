@@ -11,7 +11,14 @@
  * The original has no x87 arithmetic in these blocks. Names of globals are guesses from their use unless a header says so.
  * The stack offsets of the listing are translated to the locals of each function (the comments give the listing's
  * offsets, the argument order is that of the pushes). */
+#include "placement/PlaceDirectKeys.hpp"
 #include "placement/PlaceMapTool.hpp"
+#include "placement/PlaceObjectEntries.hpp"
+#include "placement/PlaceObjectKind.hpp"
+#include "placement/PlaceOwnerMark.hpp"
+#include "placement/PlaceToolListEntry.hpp"
+#include "placement/PlacePickRecord.hpp"
+#include "placement/PlaceRiver.hpp"
 #include "placement/PlacementSelectedTool.hpp"
 #include "placement/PlacementStroke.hpp"
 #include "mainwindow/WindowMouse.hpp"
@@ -127,6 +134,27 @@ int32_t PlaceAt(int32_t mapX, int32_t mapY, uint32_t recordKey, uint32_t stateBy
     case 1: case 2: case 0x3E9: case 0x3EA: case 0x3EB: case 0x3EC: case 0x3EE: case 0x3EF:
         return placement::PlaceStroke(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
                                       static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0xD3: case 0xD4: case 0xD5: case 0xD6:
+        return placement::PlaceRiver(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
+                                     static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0x12C:
+        return placement::PlaceOwnerMark(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
+                                         static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0xEC: case 0xEE: case 0xF0: case 0xF1: case 0xF2: case 0xF3:
+        return placement::PlaceObjectKind(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                          static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0x1F5: case 0x1F6: case 0x2710: case 0x3E8: case 0x3ED:
+        return placement::PlaceObjectEntries(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                             static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0x196: case 0x1A1:
+        return placement::PlaceToolListEntry(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                             static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0x1A0:
+        return placement::PlacePickRecord(mapX, mapY, key, brushRadius, stateDword, footprintCount, static_cast<int32_t>(control),
+                                          static_cast<int32_t>(flag), static_cast<int32_t>(shift));
+    case 0xD7: case 0xF6:
+        return placement::PlaceDirectKeys(mapX, mapY, key, brushRadius, stateDword, footprintCount,
+                                          static_cast<int32_t>(control), static_cast<int32_t>(flag), static_cast<int32_t>(shift));
     case 0x12D: case 0x12E: case 0x12F: case 0x130: case 0x131: case 0x132: case 0x133: case 0x134: case 0x135:
     case 0x190: case 0x191: case 0x192: case 0x193: case 0x194: case 0x195:
         return placement::PlaceMapTool(mapX, mapY, key, brushRadius, stateDword, footprintCount,

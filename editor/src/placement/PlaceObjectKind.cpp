@@ -1,0 +1,110 @@
+/* PlaceObjectKind.cpp - 0x4182F0 for the random-kind ground keys (see PlaceObjectKind.hpp). Checked against the listing
+ * 0x418BFE to 0x418CF5, 0x418D19 to 0x418D35, 0x418E0B to 0x418F3C. The random draws keep the listing's order and count
+ * (NextBelow with the bound of each arm), one draw per point. */
+
+#include "placement/PlaceObjectKind.hpp"
+
+#include <stdint.h>
+
+#include "editing/EditingRandomSequence.hpp"
+#include "placement/PlacementFrame.hpp"
+#include "placement/PlacementPairLoop.hpp"
+#include "placement/PlacementSetup.hpp"
+#include "placement/PlacementToolLists.hpp"
+
+namespace editor {
+namespace placement {
+
+namespace {
+
+constexpr int32_t kTableSevenKey = 0xEC;
+constexpr int32_t kArcKey = 0xEE;
+constexpr int32_t kFourKindKey = 0xF0;
+constexpr int32_t kOwnerKindKey = 0xF1;
+constexpr int32_t kTenKindKey = 0xF2;
+constexpr int32_t kFiveKindKey = 0xF3;
+
+/* the kinds of 0xEC for NextBelow(10) = 0..9 (listing 0x418E21 to 0x418E53, dword table 0x41AF34) */
+constexpr int32_t kTenKindValues[10] = {0x32, 0x32, 0x78, 0x78, 0x79, 0x79, 0x7A, 0x7A, 0x34, 0x35};
+
+/* the kinds of 0xF0 for NextBelow(4) = 0..3 */
+constexpr int32_t kFourKindValues[4] = {0x5D, 0x63, 0x64, 0x65};
+
+/* the kinds of 0xF1 for NextBelow(4) = 0..3 */
+constexpr int32_t kOwnerKindValues[4] = {0x6B, 0x6C, 0x6D, 0x6E};
+
+/* 0xEE: 0xA6 + the draw of NextBelow(3); 0xF2: 0x4C + the draw of NextBelow(10); 0xF3: 0xB8 + the draw of NextBelow(5) when it
+ * is 0..3, and 0xBC for 4 (listing 0x418C0D, the default of the compare chain) */
+constexpr int32_t kArcKindFirst = 0xA6;
+constexpr int32_t kTenKindFirst = 0x4C;
+constexpr int32_t kFiveKindFirst = 0xB8;
+constexpr int32_t kFiveKindDefault = 0xBC;
+
+/* the random draw of the arm (NextBelow with bound) */
+int32_t Draw(uint32_t bound) {
+    return static_cast<int32_t>(editing::RandomSequence::NextBelow(bound));
+}
+
+/* the kind of the key, drawn at this point (the draws happen in the order of the listing) */
+int32_t KindOfKey(int32_t toolKey) {
+    switch (toolKey) {
+    case kTableSevenKey:
+        return kTenKindValues[Draw(10)];
+    case kArcKey:
+        return kArcKindFirst + Draw(3);
+    case kFourKindKey:
+        return kFourKindValues[Draw(4)];
+    case kOwnerKindKey:
+        return kOwnerKindValues[Draw(4)];
+    case kTenKindKey:
+        return kTenKindFirst + Draw(10);
+    case kFiveKindKey: {
+        const int32_t draw = Draw(5);
+        return draw <= 3 ? kFiveKindFirst + draw : kFiveKindDefault;
+    }
+    default:
+        return 0;
+    }
+}
+
+/* 0x418CF5 to 0x418D35 (and the shared 0x418D19 and 0x418E5B to 0x418E8D, 0x418F0A to 0x418F3C): the object of the kind at
+ * the point; with the control or the shift flag the object is removed (and with shift its entries too) */
+void RemoveOrAddObjectOfKind(const PlacementFrame &frame, int32_t kind, int32_t pointX, int32_t pointY) {
+    if (frame.controlFlag != 0 || frame.shiftFlag != 0) {
+        ObjectCells()->RemoveObjectAt(pointX, pointY);
+        if (frame.shiftFlag != 0) {
+            RemoveToolEntriesAt(pointX, pointY);
+        }
+        return;
+    }
+    ObjectCells()->AddObject(pointX, pointY, kind, 0);
+}
+
+/* the key path of the pair loop for the listed keys */
+void ObjectKindKey(PlacementFrame &frame, int32_t cell, int32_t pointX, int32_t pointY) {
+    (void)cell;
+    const int32_t kind = KindOfKey(frame.toolKey);
+    RemoveOrAddObjectOfKind(frame, kind, pointX, pointY);
+}
+
+bool IsKindKey(int32_t toolKey) {
+    return toolKey == kTableSevenKey || toolKey == kArcKey || toolKey == kFourKindKey || toolKey == kOwnerKindKey ||
+           toolKey == kTenKindKey || toolKey == kFiveKindKey;
+}
+
+} // namespace
+
+/* 0x4182F0 for the keys listed in the header */
+int32_t CC_CDECL PlaceObjectKind(int32_t mapX, int32_t mapY, int32_t toolKey, int32_t stateByteB, int32_t stateDword,
+                                 int32_t stateByteA, int32_t controlFlag, int32_t leftButtonFlag, int32_t shiftFlag) {
+    if (!IsKindKey(toolKey)) {
+        return 0;
+    }
+    PlacementFrame frame = BeginPlacement(mapX, mapY, toolKey, stateByteB, stateDword, stateByteA, controlFlag,
+                                          leftButtonFlag, shiftFlag);
+    RunPairLoop(frame, ObjectKindKey);
+    return -1;
+}
+
+} // namespace placement
+} // namespace editor
