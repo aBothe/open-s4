@@ -16,9 +16,16 @@ inline void *&GfxEngineInterface() { return OriginalGlobal<void *>(0x46CE60); }
 inline int32_t &ScrollOffsetX() { return OriginalGlobal<int32_t>(0x46CD88); }
 inline int32_t &ScrollOffsetY() { return OriginalGlobal<int32_t>(0x46CD8C); }
 
-/* 0x46378C and 0x46ACA4: results of the scaled constants (StoreScaledValueFirst / Second); meaning unknown */
-inline int32_t &ScaledValueFirst() { return OriginalGlobal<int32_t>(0x46378C); }
-inline int32_t &ScaledValueSecond() { return OriginalGlobal<int32_t>(0x46ACA4); }
+/* results of the scaled constants (StoreScaledValueFirst / Second), stored at 0x46378C and 0x46ACA4 of the exe. Nothing
+ * reads them: no function of the exe's listing loads either address, so they are kept here. Meaning unknown. */
+inline int32_t &ScaledValueFirst() {
+    static int32_t value = 0;
+    return value;
+}
+inline int32_t &ScaledValueSecond() {
+    static int32_t value = 0;
+    return value;
+}
 
 /* 0x456F04: one letter of the edition, stored as a dword (SetEditionLetter) */
 inline int32_t &EditionLetter() { return ::editor::gfx::RenderConfiguration().editionLetter; }

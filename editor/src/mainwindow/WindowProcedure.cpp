@@ -95,10 +95,6 @@ constexpr uintptr_t kRandomMapSetup = 0x485580;
  * (OpenPendingMap) with that path (guess: a dropped file; the id is not in ViewAndFileCommand) */
 constexpr uint32_t kCopyPathCommand = 0x6B;
 
-/* IAT slots of the exe for the imports the DLL does not link (comctl32, shell32, DestroyWindow) */
-using CreateToolbarFunction = HWND(CC_STDCALL *)(HWND, DWORD, UINT, int32_t, HINSTANCE, UINT_PTR, LPCTBBUTTON, int32_t,
-                                                 int32_t, int32_t, int32_t, int32_t, UINT);
-
 /* a menu item of the main window's menu, found as the original does for each change (GetMenu(GetParent(window))) */
 HMENU MenuOf(HWND window) { return GetMenu(GetParent(window)); }
 

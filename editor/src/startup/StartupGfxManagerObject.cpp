@@ -28,9 +28,6 @@ constexpr uintptr_t kGfxManagerVtable = 0x4454E8;
 using FileExAssertFunction = void(CC_THISCALL *)(void *self, const char *fileName, int32_t line);
 using DeletingDestructorFunction = void(CC_THISCALL *)(void *self, int32_t deleteFlag);
 
-/* MSVCRT free of the editor (cdecl) */
-using FreeFunction = void(CC_CDECL *)(void *pointer);
-
 /* BBSupportTracePrintF (BB_Support.dll, cdecl; level, format, arguments) */
 using TracePrintFFunction = void(CC_CDECL *)(unsigned level, const char *format, ...);
 

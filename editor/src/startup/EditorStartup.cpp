@@ -82,7 +82,6 @@ using TraceFileFunction = void(CC_STDCALL *)(int32_t enable, const char *path);
 using GfxManagerConstructorFunction = GfxManager *(CC_THISCALL *)(void *block, int32_t flag, int32_t one);
 using GfxManagerDestructorFunction = void(CC_THISCALL *)(GfxManager *manager);
 using AllocateFunction = void *(CC_CDECL *)(uint32_t byteCount);
-using FreeFunction = void(CC_CDECL *)(void *block);
 
 void *Allocate(uint32_t byteCount) { return malloc(byteCount); }
 

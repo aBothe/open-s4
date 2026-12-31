@@ -1,5 +1,6 @@
-/* MovedData.hpp - the zero-initialised part of S4Editor.exe's .data lives in this DLL while the rebuilt code runs.
- * The range is from the end of the section's raw data (VA 0x464000) to the end of the section (VA 0x4AA18C); pefile
+/* MovedData.hpp - the variables of S4Editor.exe's .data without a starting value live in this DLL while the rebuilt code runs.
+ * The range is from the last variables of the raw data (VA 0x463780, zero in the file: the text buffers below the
+ * end of the raw data at 0x464000) to the end of the section (VA 0x4AA18C); pefile
  * gives .data raw 0x44F000 + 0x15000 and virtual 0x44F000 + 0x5B18C. The copy has the same offsets as the original, so
  * variables that overlap or lie next to each other keep their relation.
  *
@@ -15,7 +16,7 @@ namespace editor::data {
 
 class MovedData {
 public:
-    static constexpr uintptr_t kFirstAddress = 0x464000;
+    static constexpr uintptr_t kFirstAddress = 0x463780;
     static constexpr uintptr_t kEndAddress = 0x4AA18C;
     static constexpr uintptr_t kSize = kEndAddress - kFirstAddress;
 
@@ -38,6 +39,6 @@ private:
     alignas(16) static inline uint8_t s_bytes[kSize];
 };
 
-static_assert(MovedData::kSize == 0x4618C, "the zero-initialised part of .data of S4Editor.exe");
+static_assert(MovedData::kSize == 0x46A0C, "the variables of S4Editor.exe without a starting value");
 
 } // namespace editor::data
