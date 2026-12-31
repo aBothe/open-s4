@@ -24,7 +24,6 @@ namespace {
 constexpr unsigned kFirstControl = 0x243;
 constexpr unsigned kLastControl = 0x24D;
 constexpr unsigned kFirstEventControl = 0x24B;
-constexpr unsigned kFlagControls = 8;
 
 /* the event types: 0x23 (plain, wParam 0) for the flag controls, 0x24 (plain, wParam = the control minus 0x24B) for the others */
 constexpr unsigned kEventFlag = 0x23;

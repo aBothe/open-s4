@@ -336,7 +336,7 @@ bool game::net::CGameHost::OnSingleEventRecord(const void *record)
 {
     engine::CEvn_Logic &ev = ReceivedRecordEvent();
     const uint16_t      length = static_cast<uint16_t>(ReceivedPayloadLength());
-    __builtin_memcpy(&ev, record, length);
+    __builtin_memcpy(static_cast<void *>(&ev), record, length);
     if (ev.logic18 != 0) {
         const uint16_t logicLength = ev.logic1c;
         void *const    block = game_new(logicLength);

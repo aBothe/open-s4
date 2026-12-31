@@ -58,8 +58,6 @@ ObjectIdList *ObjectIdList::Load(io::stream::TextReader &stream)
    The result is always true, whether or not the id was found. */
 bool ObjectIdList::RemoveId(uint32_t id)
 {
-    using FreeFn = void(CC_CDECL *)(void *);
-
     Node *const head = sentinel;
     Node *node = head->next;
     if (node == head) {
@@ -105,7 +103,6 @@ void ObjectIdList::NotifyEach(uint32_t arg)
    (0, value): the value is the last push, so it is the second argument. The original links the node with the sentinel and the old tail; a null link points at the node itself. */
 void ObjectIdList::AppendIdAndNotify(uint32_t value, uint32_t id)
 {
-    using AllocFn = void *(CC_CDECL *)(uint32_t);
     Node *const head = sentinel;
     Node *const tail = head->prev;
     Node *const node = static_cast<Node *>(msvc6::OperatorNew(12u));
@@ -137,7 +134,6 @@ void ObjectIdList::NotifyWhere(uint32_t value, void *filter)
 /* 0x47A1D0 (thiscall, no arguments; ret 0): see the header. The next node is read after the virtual call, as the original does. */
 void ObjectIdList::RemoveNotPilesAndNotify()
 {
-    using FreeFn = void(CC_CDECL *)(void *);
     Node *node = sentinel->next;
     while (node != sentinel) {
         ObjectBase *obj = nullptr;

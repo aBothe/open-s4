@@ -33,12 +33,6 @@ void Fail(const char *what, DWORD error)
     MessageBoxA(nullptr, message, "S4Rebuild", MB_ICONERROR);
 }
 
-bool Flag(const char *name, char value)
-{
-    char text[4] = "";
-    return GetEnvironmentVariableA(name, text, sizeof text) == 1 && text[0] == value;
-}
-
 } // namespace
 
 extern "C" int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)

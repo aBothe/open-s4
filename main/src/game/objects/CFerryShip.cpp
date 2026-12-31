@@ -84,7 +84,6 @@ uint32_t CC_THISCALL S4R_CFerryShip_TypeId(game::simulation::CFerryShip *self)
 namespace game::simulation {
 CFerryShip::~CFerryShip()
 {
-    using FreeFn = void(CC_CDECL *)(void *);
     msvc6::OperatorDelete(entries.first);
     entries.first = nullptr;
     entries.last = nullptr;

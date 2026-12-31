@@ -19,13 +19,11 @@ namespace game::tasks {
    original's; they are called at their addresses. */
 static EntityTaskNode *AllocateNode()
 {
-    using AllocFn = void *(CC_CDECL *)(size_t);
     return static_cast<EntityTaskNode *>(msvc6::OperatorNew(sizeof(EntityTaskNode)));
 }
 
 static void FreeNode(EntityTaskNode *node)
 {
-    using FreeFn = void(CC_CDECL *)(void *);
     msvc6::OperatorDelete(node);
 }
 

@@ -52,7 +52,6 @@ using SendSix = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, ui
 void CVehicle::FlaggedEvent(uint32_t targetObjectId, uint32_t packedPosition)
 {
     CLogic *const logic = CLogic::Current();
-    void *const sender = logic->effects;
     const VehicleTypeData *const info = typeData;
     const uint32_t x = packedPosition & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(packedPosition) >> 16;

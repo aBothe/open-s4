@@ -221,7 +221,7 @@ bool CGameHost::Poll()
                 ev.extra = target;
                 uint8_t buf[0x22];
                 *reinterpret_cast<uint16_t *>(buf) = 0x40F;
-                __builtin_memcpy(buf + 2, &ev, 0x20);
+                __builtin_memcpy(buf + 2, static_cast<const void *>(&ev), 0x20);
                 const unsigned to = static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]);
                 static_cast<game::net::CSimpleNet *>(engine)->SendPacket(to, 0xC21, buf, 0x22, 0, 1);
                 const char *const name = static_cast<game::net::CSimpleNet *>(engine)->StoreAddressAndConvert(

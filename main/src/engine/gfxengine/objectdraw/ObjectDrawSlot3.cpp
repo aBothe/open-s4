@@ -36,11 +36,6 @@ int32_t AddLow16(int32_t acc, uint32_t product)
     return (int32_t)(((uint32_t)acc & 0xFFFF0000u) | (((uint32_t)acc + product) & 0xFFFFu));
 }
 
-uint32_t Load32(uint32_t address)
-{
-    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(address));
-}
-
 uint16_t Load16(const uint8_t *address)
 {
     return *reinterpret_cast<const uint16_t *>(address);

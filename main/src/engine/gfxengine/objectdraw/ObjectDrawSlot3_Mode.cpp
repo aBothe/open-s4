@@ -39,16 +39,6 @@ int32_t Add32(int32_t a, int32_t b)
     return (int32_t)((uint32_t)a + (uint32_t)b);
 }
 
-uint32_t Load32At(uint32_t address)
-{
-    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(address));
-}
-
-uint16_t Load16At(uint32_t address)
-{
-    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(address));
-}
-
 uint16_t Load16(const uint8_t *address)
 {
     return *reinterpret_cast<const uint16_t *>(address);
