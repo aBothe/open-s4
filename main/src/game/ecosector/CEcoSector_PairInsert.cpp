@@ -26,7 +26,7 @@ namespace {
 
 /* the helpers of one pair list, with the original's conventions (the two on the vector are stdcall: they do not read ecx) */
 struct PairCallees {
-    uint32_t (CC_CDECL *copyPair)(uint32_t, uint32_t);              /* (src, dst), copies one pair; ret 0 */
+    uint32_t (CC_CDECL *copyPair)(uint32_t, uint32_t);              /* (dst, src), copies one pair; ret 0 */
     uint32_t (CC_STDCALL *insertN)(uint32_t, uint32_t, uint32_t);   /* (pos, count, value pointer); ret 0xC */
     uint32_t (CC_STDCALL *copyRange)(uint32_t, uint32_t, uint32_t); /* (first, last, dest); ret 0xC */
 };
@@ -77,7 +77,7 @@ bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCalle
     /* the old pairs, from begin up to the old end, go to the new block */
     uint32_t cursor = block;
     for (uint32_t src = begin; src != end; src += 8u, cursor += 8u)
-        cal.copyPair(src, cursor);
+        cal.copyPair(cursor, src);
 
     cal.insertN(cursor, 1u, pairAddress);
     cursor += 8u;
