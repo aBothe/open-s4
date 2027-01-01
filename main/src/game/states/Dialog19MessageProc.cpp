@@ -22,16 +22,20 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the words of the slot events (0x687 to 0x6A2 and 0x6A8 to 0x6AD) and the slot each one copies into the selection */
-constexpr unsigned WORD_FIRST = 0x687;
+constexpr unsigned WORD_FIRST = ControlWord(GuiButton::TransportPriorityGoods1);
 constexpr unsigned WORD_LAST = 0x6AD;
-constexpr unsigned WORD_LOGIC_FIRST = 0x6A3;      /* 0x6A3 to 0x6A6: the logic 0x1BE with the selection */
-constexpr unsigned WORD_LOGIC_LAST = 0x6A6;
+constexpr unsigned WORD_LOGIC_FIRST = ControlWord(GuiButton::TransportPriorityTop);      /* 0x6A3 to 0x6A6: the logic 0x1BE with the selection */
+constexpr unsigned WORD_LOGIC_LAST = ControlWord(GuiButton::TransportPriorityLowest);
 constexpr unsigned WORD_NONE = 0x6A7;             /* does nothing */
 constexpr int LOGIC_TYPE = 0x1BE;
 constexpr int SLOT_COUNT = 34;                    /* the slots of the original's fill (0x22 dwords) */

@@ -37,6 +37,10 @@
 #include "util/Ftol.hpp"
 #include "msvc6_crt.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace BuildMenuDialog = game::BuildMenuDialog;
 
@@ -139,7 +143,7 @@ void CGuiEventHandler::RefreshPanel()
 {
     if (sliderDialog == engine::GuiDialog::None)
         return;
-    Gui().SelectControl(engine::GuiDialog::Dialog00, 0x25E, true);
+    Gui().SelectControl(engine::GuiDialog::Dialog00, ControlWord(GuiButton::MainBuildMenu), true);
 }
 
 /* 0x56D9A0 (cdecl, no arguments; ret 0): the counter at 0x66197C is decremented on every call (also when it stays above 0). When
@@ -168,10 +172,10 @@ void CGuiEventHandler::ShakeTooltip()
  * eax; no caller reads it, so this is void. */
 void CGuiEventHandler::SelectMenuButtons(uint32_t flags)
 {
-    Gui().SelectControl(engine::GuiDialog::Dialog00, 0x266, (flags & 1) != 0);
-    Gui().SelectControl(engine::GuiDialog::Dialog00, 0x268, ((flags >> 1) & 1) != 0);
-    Gui().SelectControl(engine::GuiDialog::Dialog00, 0x267, ((flags >> 2) & 1) != 0);
-    Gui().SelectControl(engine::GuiDialog::Dialog00, 0x269, ((flags >> 3) & 1) != 0);
+    Gui().SelectControl(engine::GuiDialog::Dialog00, ControlWord(GuiButton::MainShowBuildings), (flags & 1) != 0);
+    Gui().SelectControl(engine::GuiDialog::Dialog00, ControlWord(GuiButton::MainShowWarriors), ((flags >> 1) & 1) != 0);
+    Gui().SelectControl(engine::GuiDialog::Dialog00, ControlWord(GuiButton::MainShowSettlers), ((flags >> 2) & 1) != 0);
+    Gui().SelectControl(engine::GuiDialog::Dialog00, ControlWord(GuiButton::MainShowSectorColors), ((flags >> 3) & 1) != 0);
     MenuButtonFlags() = flags;
 }
 
@@ -571,10 +575,10 @@ uint8_t CGuiEventHandler::OnTick()
     if (--BarBlinkCounter() > 0)
         return 0;
     if (BarBlinkFlag() != 0) {
-        Gui().SetImages(BAR_DIALOG, 0x37B, 0x148, 0x149);
+        Gui().SetImages(BAR_DIALOG, ControlWord(GuiButton::MessagesToggle), 0x148, 0x149);
         BarBlinkFlag() = 0;
     } else {
-        Gui().SetImages(BAR_DIALOG, 0x37B, 0x14A, 0x14B);
+        Gui().SetImages(BAR_DIALOG, ControlWord(GuiButton::MessagesToggle), 0x14A, 0x14B);
         BarBlinkFlag() = 1;
     }
     BarBlinkCounter() = 5;
@@ -603,21 +607,21 @@ uint8_t CGuiEventHandler::ResetPanelButtons()
 {
     if (subDialog != engine::GuiDialog::None) {
         if (subDialog == engine::GuiDialog::Dialog34) {
-            Gui().ResetRadioGroup(engine::GuiDialog::Dialog34, 0x2A0);
+            Gui().ResetRadioGroup(engine::GuiDialog::Dialog34, ControlWord(GuiButton::EyeCatcherCoatOfArms));
             SendLogic(0x1CC, 0);
             Send(engine::EvnEventType::kCloseSubDialog);
         }
         if (subDialog == engine::GuiDialog::Dialog38) {
-            Gui().ResetRadioGroup(engine::GuiDialog::Dialog38, 0x3A4);
+            Gui().ResetRadioGroup(engine::GuiDialog::Dialog38, ControlWord(GuiButton::MagicGodlyGift));
             return 0;
         }
     }
     switch (panelDialog) {
-    case BuildMenuDialog::Basic: Gui().ResetRadioGroup(BuildMenuDialog::Basic, 0x177); break;
-    case BuildMenuDialog::Metal: Gui().ResetRadioGroup(BuildMenuDialog::Metal, 0x1EC); break;
-    case BuildMenuDialog::Food: Gui().ResetRadioGroup(BuildMenuDialog::Food, 0x1B3); break;
-    case BuildMenuDialog::Transport: Gui().ResetRadioGroup(BuildMenuDialog::Transport, 0x221); break;
-    case BuildMenuDialog::Military: Gui().ResetRadioGroup(BuildMenuDialog::Military, 0x1F9); break;
+    case BuildMenuDialog::Basic: Gui().ResetRadioGroup(BuildMenuDialog::Basic, ControlWord(GuiButton::BuildBasicForestersHut)); break;
+    case BuildMenuDialog::Metal: Gui().ResetRadioGroup(BuildMenuDialog::Metal, ControlWord(GuiButton::BuildMetalWeaponsmithsWorks)); break;
+    case BuildMenuDialog::Food: Gui().ResetRadioGroup(BuildMenuDialog::Food, ControlWord(GuiButton::BuildFoodFishermansHut)); break;
+    case BuildMenuDialog::Transport: Gui().ResetRadioGroup(BuildMenuDialog::Transport, ControlWord(GuiButton::BuildTransportStorageArea)); break;
+    case BuildMenuDialog::Military: Gui().ResetRadioGroup(BuildMenuDialog::Military, ControlWord(GuiButton::BuildMilitarySmallTower)); break;
     default:  break;
     }
     return 1;
@@ -866,7 +870,7 @@ uint8_t CC_STDCALL CGuiEventHandler::HandleEvent(engine::CEvn_Event &message)
             menuDialog = engine::GuiDialog::None;
             Gui().OpenDialog(BAR_DIALOG, &S4R_BarDialog_MessageProc);
             barDialog = BAR_DIALOG;
-            Gui().SetImages(BAR_DIALOG, 0x37B, 0x148, 0x149);
+            Gui().SetImages(BAR_DIALOG, ControlWord(GuiButton::MessagesToggle), 0x148, 0x149);
             Redraw(1);
             barBlinking = 0;
         }
@@ -917,7 +921,7 @@ uint8_t CC_STDCALL CGuiEventHandler::HandleEvent(engine::CEvn_Event &message)
             DrawPanel4C();
         return 0;
     case 0x278:
-        Gui().SelectControl(engine::GuiDialog::Dialog04, 0x2EC, true);
+        Gui().SelectControl(engine::GuiDialog::Dialog04, ControlWord(GuiButton::SettlersTabFindSettler), true);
         return 1;
     default: return 0;
     }

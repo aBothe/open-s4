@@ -26,6 +26,10 @@
 #include "game/GuiRefreshDialog36Flags.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace BuildMenuDialog = game::BuildMenuDialog;
 
@@ -384,7 +388,7 @@ const int32_t kDialog12Rows[7][3] = {
    (select control 0x18A, busy flag 0xA1820C) go to S4R_SetRowValueTextsDialog9. */
 void CC_CDECL S4R_RefreshDialog9Rows(void)
 {
-    RefreshRowRecords(BuildMenuDialog::Basic, 0x18A, ::game::InGameDialogState::Instance().dialog9Busy, kDialog9Rows, S4R_SetRowValueTextsDialog9);
+    RefreshRowRecords(BuildMenuDialog::Basic, ControlWord(GuiButton::BuildBasicEcoSector), ::game::InGameDialogState::Instance().dialog9Busy, kDialog9Rows, S4R_SetRowValueTextsDialog9);
 }
 
 /* 0x557C60 (cdecl, no arguments; ret 0): the row records of dialog 0xA (select control 0x1EF, busy flag 0xA18214) go to
@@ -397,21 +401,21 @@ void CC_CDECL S4R_RefreshDialog10Rows(void)
         {0x14, 0x1E5, 0x1EB}, {0x15, 0x1E4, 0x1EA}, {0x16, 0x1ED, 0x1EE},
         {0x19, 0xB56, 0xB57},
     };
-    RefreshRowRecords(BuildMenuDialog::Metal, 0x1EF, ::game::InGameDialogState::Instance().dialog10Busy, rows, S4R_SetRowValueTextsDialog10);
+    RefreshRowRecords(BuildMenuDialog::Metal, ControlWord(GuiButton::BuildMetalEcoSector), ::game::InGameDialogState::Instance().dialog10Busy, rows, S4R_SetRowValueTextsDialog10);
 }
 
 /* 0x559150 (cdecl, no arguments; ret 0): the row records of dialog 0xD (select control 0x211, busy flag 0xA18218) go to
    S4R_SetRowValueTextsDialog13. Nothing when the GUI engine does not exist. */
 void CC_CDECL S4R_RefreshDialog13Rows(void)
 {
-    RefreshRowRecords(BuildMenuDialog::Military, 0x211, ::game::InGameDialogState::Instance().dialog13Busy, kDialog13Rows, S4R_SetRowValueTextsDialog13);
+    RefreshRowRecords(BuildMenuDialog::Military, ControlWord(GuiButton::BuildMilitaryEcoSector), ::game::InGameDialogState::Instance().dialog13Busy, kDialog13Rows, S4R_SetRowValueTextsDialog13);
 }
 
 /* 0x55A4B0 (cdecl, no arguments; ret 0): the row records of dialog 0xC (select control 0x233, busy flag 0xA1821C) go to
    S4R_SetRowValueTextsDialog12. Nothing when the GUI engine does not exist. */
 void CC_CDECL S4R_RefreshDialog12Rows(void)
 {
-    RefreshRowRecords(BuildMenuDialog::Transport, 0x233, ::game::InGameDialogState::Instance().dialog12Busy, kDialog12Rows, S4R_SetRowValueTextsDialog12);
+    RefreshRowRecords(BuildMenuDialog::Transport, ControlWord(GuiButton::BuildTransportEcoSector), ::game::InGameDialogState::Instance().dialog12Busy, kDialog12Rows, S4R_SetRowValueTextsDialog12);
 }
 
 /* 0x5546D0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the text 0x370 goes to
@@ -720,7 +724,7 @@ void CC_CDECL S4R_RefreshGoodsSelection(void)
     CGoodsStatisticInfo &info = CGoodsStatisticInfo::Instance();
     const uint8_t flag = info.flag08;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SelectControl(engine::GuiDialog::Dialog1B, 0x143, flag == 0);
+    gui->SelectControl(engine::GuiDialog::Dialog1B, ControlWord(GuiButton::GoodsMenuEcoSector), flag == 0);
     const int32_t *const controlOfKey = GoodsControlOfKey();
     char buf[0x100];
     for (int32_t k = 0; k < 43; ++k) {

@@ -33,6 +33,10 @@
 #include "game/states/InGameDialogProcs.hpp"
 #include "game/RaceKind.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace BuildMenuDialog = game::BuildMenuDialog;
 
@@ -42,8 +46,8 @@ namespace {
 
 /* the dialog number of this procedure (the GUI engine's SelectControl) and the first control (tab 0) */
 constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog03;
-constexpr unsigned CONTROL_FIRST = 0x218;
-constexpr unsigned CONTROL_LAST = 0x21C;
+constexpr unsigned CONTROL_FIRST = ControlWord(GuiButton::BuildTabBasic);
+constexpr unsigned CONTROL_LAST = ControlWord(GuiButton::BuildTabMilitary);
 
 /* the race of the local player (the record's race dword: 1, 2, 3 and 4 are the races the tables use) */
 int LocalRace()
@@ -139,10 +143,10 @@ bool CC_CDECL S4R_InGameDialog03_MessageProc(int msg, int wParam, int lParam)
         if (control < CONTROL_FIRST || control > CONTROL_LAST)
             return true;
         switch (control) {
-        case 0x218: OpenTab0(); break;
-        case 0x219: OpenTab1(); break;
-        case 0x21A: OpenTab2(); break;
-        case 0x21B: OpenTab3(); break;
+        case ControlWord(GuiButton::BuildTabBasic): OpenTab0(); break;
+        case ControlWord(GuiButton::BuildTabMetal): OpenTab1(); break;
+        case ControlWord(GuiButton::BuildTabFood): OpenTab2(); break;
+        case ControlWord(GuiButton::BuildTabTown): OpenTab3(); break;
         default: OpenTab4(); break;
         }
         return true;

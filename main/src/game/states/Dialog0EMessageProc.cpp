@@ -17,6 +17,10 @@
 #include "resources/CTextManager.hpp"
 #include "game/GuiRefreshBuildingSite.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -49,11 +53,11 @@ bool CC_CDECL S4R_Dialog0E_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
         switch (word) {
-        case 0x194: SendLogicThenSound(0x198, 0, 0); break;
-        case 0x195: SendLogicThenSound(0x193, 0, 0); break;
-        case 0x196: SendLogicThenSound(0x194, 0, 0); break;
-        case 0x197: SendBusyGatedLogicThenSound(0x196, (unsigned)wParam); break;
-        case 0x1A1: SendBusyGatedLogicThenSound(0x197, (unsigned)wParam); break;
+        case ControlWord(GuiButton::BuildingSiteNextBuilding): SendLogicThenSound(0x198, 0, 0); break;
+        case ControlWord(GuiButton::BuildingSiteSetWorkingArea): SendLogicThenSound(0x193, 0, 0); break;
+        case ControlWord(GuiButton::BuildingSiteCrushBuilding): SendLogicThenSound(0x194, 0, 0); break;
+        case ControlWord(GuiButton::BuildingSiteStopProduction): SendBusyGatedLogicThenSound(0x196, (unsigned)wParam); break;
+        case ControlWord(GuiButton::BuildingSiteHighPriority): SendBusyGatedLogicThenSound(0x197, (unsigned)wParam); break;
         default: break;
         }
         return true;

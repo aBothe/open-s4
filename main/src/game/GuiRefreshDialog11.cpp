@@ -8,6 +8,10 @@
 #include "game/GuiRefreshDialog11.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace BuildMenuDialog = game::BuildMenuDialog;
 
@@ -15,7 +19,7 @@ namespace {
 
 /* the dialog of the rows and its select control */
 const engine::GuiDialog kDialog11 = BuildMenuDialog::Food;
-const int32_t kSelectCtrl = 0x1CA;
+const int32_t kSelectCtrl = ControlWord(GuiButton::BuildFoodEcoSector);
 
 const uint32_t kRowRecordCount = 10;
 

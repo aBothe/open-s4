@@ -23,6 +23,10 @@
 #include "game/info/CPlayerInfo.hpp"
 #include "game/GuiRefreshRaceRows.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 using game::racerows::RaceIndex;
@@ -31,15 +35,15 @@ using game::racerows::RowsBusyFlag;
 namespace {
 
 /* the words of the events (the low word of wParam) and the logic events they send */
-constexpr unsigned WORD_FIRST = 0x3CA;
-constexpr unsigned WORD_LAST = 0x3FC;
-constexpr unsigned WORD_EVENT_0 = 0x3CA;          /* logic 0x198 */
-constexpr unsigned WORD_EVENT_1 = 0x3CB;          /* logic 0x194 */
-constexpr unsigned WORD_EVENT_BIT16 = 0x3CC;      /* logic 0x196, lParam from bit 16 */
-constexpr unsigned WORD_EVENT_1BB = 0x3E7;        /* logic 0x1BB with lParam -1 */
-constexpr unsigned WORD_EVENT_1BC_MINUS1 = 0x3E8; /* logic 0x1BC with lParam -1 */
-constexpr unsigned WORD_EVENT_WPARAM1 = 0x3E9;    /* the first of the logics 0x1BC with wParam 1, lParam 0 to 9 */
-constexpr unsigned WORD_EVENT_WPARAM0 = 0x3F3;    /* the first of the logics 0x1BC with wParam 0, lParam 0 to 9 */
+constexpr unsigned WORD_FIRST = ControlWord(GuiButton::StorageNextBuilding);
+constexpr unsigned WORD_LAST = ControlWord(GuiButton::StorageGoods20);
+constexpr unsigned WORD_EVENT_0 = ControlWord(GuiButton::StorageNextBuilding);          /* logic 0x198 */
+constexpr unsigned WORD_EVENT_1 = ControlWord(GuiButton::StorageCrushBuilding);          /* logic 0x194 */
+constexpr unsigned WORD_EVENT_BIT16 = ControlWord(GuiButton::StorageStopProduction);      /* logic 0x196, lParam from bit 16 */
+constexpr unsigned WORD_EVENT_1BB = ControlWord(GuiButton::StorageFull);        /* logic 0x1BB with lParam -1 */
+constexpr unsigned WORD_EVENT_1BC_MINUS1 = ControlWord(GuiButton::StorageEmpty); /* logic 0x1BC with lParam -1 */
+constexpr unsigned WORD_EVENT_WPARAM1 = ControlWord(GuiButton::StorageGoods1);    /* the first of the logics 0x1BC with wParam 1, lParam 0 to 9 */
+constexpr unsigned WORD_EVENT_WPARAM0 = ControlWord(GuiButton::StorageGoods11);    /* the first of the logics 0x1BC with wParam 0, lParam 0 to 9 */
 
 /* 0xA094E0: the race index, set to the local player's race (CPlayerInfo::race); 0xA094DC: the rows-busy byte */
 

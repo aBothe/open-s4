@@ -8,6 +8,10 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/SetWaitCountdown.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -19,9 +23,9 @@ constexpr unsigned kKeyWait = 0x76;
 /* the dialogs and the controls that are selected */
 constexpr engine::GuiDialog kDialogMain = engine::GuiDialog::Dialog00;
 constexpr engine::GuiDialog kDialogMenu = engine::GuiDialog::Dialog08;
-constexpr int32_t kSelectCtrlMain = 0x263;
-constexpr int32_t kSelectCtrlMenuFirst = 0x3A2;
-constexpr int32_t kSelectCtrlMenuSecond = 0x3A3;
+constexpr int32_t kSelectCtrlMain = ControlWord(GuiButton::MainExtras);
+constexpr int32_t kSelectCtrlMenuFirst = ControlWord(GuiButton::ExtrasTabQuit);
+constexpr int32_t kSelectCtrlMenuSecond = ControlWord(GuiButton::ExtrasTabChatOptions);
 
 /* the messages sent for the wait key: 0x274 when the wait dialog is open, else 0x273 */
 constexpr unsigned kWaitOpenMessage = 0x274;

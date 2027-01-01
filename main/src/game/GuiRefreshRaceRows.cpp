@@ -10,6 +10,10 @@
 #include "Win32Imports.h"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using game::racerows::RaceIndex;
 using game::racerows::RowsBusyFlag;
@@ -24,7 +28,7 @@ constexpr int32_t kRaceImageCtrl = 0x3D0;
 constexpr int32_t kTypeTextCtrl = 0x3CD;
 constexpr int32_t kCountTextCtrl = 0x3CE;
 constexpr int32_t kPlusCountCtrl = 0x3CF;
-constexpr int32_t kSelectCtrl = 0x3CC;
+constexpr int32_t kSelectCtrl = ControlWord(GuiButton::StorageStopProduction);
 
 /* the images of the two special row kinds (0xFE and 0xFF) */
 constexpr int32_t kImageSpecialFE = 0x9E;

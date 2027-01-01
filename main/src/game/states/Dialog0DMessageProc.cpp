@@ -24,6 +24,10 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/info/CInfoPanel.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -42,14 +46,14 @@ constexpr unsigned LPARAM_1E6 = 0x10001;
 void InfoRowOfKey(unsigned word)
 {
     switch (word) {
-    case 0x1F9: S4R_CInfoPanel_RowDialog13(1, 0); break;
-    case 0x1FB: S4R_CInfoPanel_RowDialog13(4, 0); break;
-    case 0x1FD: S4R_CInfoPanel_RowDialog13(0, 0); break;
-    case 0x1FF: S4R_CInfoPanel_RowDialog13(2, 0); break;
+    case ControlWord(GuiButton::BuildMilitarySmallTower): S4R_CInfoPanel_RowDialog13(1, 0); break;
+    case ControlWord(GuiButton::BuildMilitaryCastle): S4R_CInfoPanel_RowDialog13(4, 0); break;
+    case ControlWord(GuiButton::BuildMilitaryBarracks): S4R_CInfoPanel_RowDialog13(0, 0); break;
+    case ControlWord(GuiButton::BuildMilitaryLargeTower): S4R_CInfoPanel_RowDialog13(2, 0); break;
     case 0x200: S4R_CInfoPanel_RowDialog13(9, 0); break;
-    case 0x201: S4R_CInfoPanel_RowDialog13(5, 0); break;
-    case 0x20D: S4R_CInfoPanel_RowDialog13(3, 0); break;
-    case 0x20E: S4R_CInfoPanel_RowDialog13(6, 0); break;
+    case ControlWord(GuiButton::BuildMilitaryHealersQuarters): S4R_CInfoPanel_RowDialog13(5, 0); break;
+    case ControlWord(GuiButton::BuildMilitaryLookoutTower): S4R_CInfoPanel_RowDialog13(3, 0); break;
+    case ControlWord(GuiButton::BuildMilitaryVehicleHall): S4R_CInfoPanel_RowDialog13(6, 0); break;
     default: S4R_CInfoPanel_RowDialog13(-1, 1); break;
     }
 }
@@ -59,14 +63,14 @@ void SendEventOfKey(unsigned word, bool bit16)
 {
     unsigned lParam = 0;
     switch (word) {
-    case 0x1F9: lParam = 0x2E; break;
-    case 0x1FB: lParam = 0x30; break;
-    case 0x1FD: lParam = 0x18; break;
-    case 0x1FF: lParam = 0x2F; break;
+    case ControlWord(GuiButton::BuildMilitarySmallTower): lParam = 0x2E; break;
+    case ControlWord(GuiButton::BuildMilitaryCastle): lParam = 0x30; break;
+    case ControlWord(GuiButton::BuildMilitaryBarracks): lParam = 0x18; break;
+    case ControlWord(GuiButton::BuildMilitaryLargeTower): lParam = 0x2F; break;
     case 0x200: lParam = 0x1C; break;
-    case 0x201: lParam = 0x1B; break;
-    case 0x20D: lParam = 0x2D; break;
-    case 0x20E: lParam = 0x17; break;
+    case ControlWord(GuiButton::BuildMilitaryHealersQuarters): lParam = 0x1B; break;
+    case ControlWord(GuiButton::BuildMilitaryLookoutTower): lParam = 0x2D; break;
+    case ControlWord(GuiButton::BuildMilitaryVehicleHall): lParam = 0x17; break;
     default: return;
     }
     if (bit16)
@@ -80,17 +84,17 @@ void SendLogicOfKey(unsigned word, bool wide)
 {
     unsigned lParam = 0;
     switch (word) {
-    case 0x1F9: lParam = 0x2E; break;
-    case 0x1FB: lParam = 0x30; break;
-    case 0x1FD: lParam = 0x18; break;
-    case 0x1FF: lParam = 0x2F; break;
+    case ControlWord(GuiButton::BuildMilitarySmallTower): lParam = 0x2E; break;
+    case ControlWord(GuiButton::BuildMilitaryCastle): lParam = 0x30; break;
+    case ControlWord(GuiButton::BuildMilitaryBarracks): lParam = 0x18; break;
+    case ControlWord(GuiButton::BuildMilitaryLargeTower): lParam = 0x2F; break;
     case 0x200: lParam = 0x1C; break;
-    case 0x201: lParam = 0x1B; break;
-    case 0x20D: lParam = 0x2D; break;
-    case 0x20E: lParam = 0x17; break;
+    case ControlWord(GuiButton::BuildMilitaryHealersQuarters): lParam = 0x1B; break;
+    case ControlWord(GuiButton::BuildMilitaryLookoutTower): lParam = 0x2D; break;
+    case ControlWord(GuiButton::BuildMilitaryVehicleHall): lParam = 0x17; break;
     default: return;
     }
-    if (wide && (word == 0x1FD || word == 0x20E))
+    if (wide && (word == ControlWord(GuiButton::BuildMilitaryBarracks) || word == ControlWord(GuiButton::BuildMilitaryVehicleHall)))
         PendingSelectFlag() = 1;
     SendLogic(wide ? 0x1E6u : 0x1B6u, 0, lParam);
 }
@@ -113,7 +117,7 @@ bool CC_CDECL S4R_Dialog0D_MessageProc(int msg, int wParam, int lParam)
         S4R_GuiSound(Bit16(w));
         return true;
     case MSG_EVENT:
-        if (word == 0x211) {
+        if (word == ControlWord(GuiButton::BuildMilitaryEcoSector)) {
             /* the key 0x211: the logic 0x1B8 with lParam 1 (bit 16 set) or 0, only while the busy byte is clear */
             if (Dialog13BusyByte() == 0)
                 SendLogic(0x1B8, 0, Bit16(w) ? 1u : 0u);

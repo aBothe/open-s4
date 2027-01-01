@@ -19,6 +19,10 @@
 #include "game/GuiRefresh.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -59,14 +63,14 @@ bool CC_CDECL S4R_Dialog2C_MessageProc(int msg, int wParam, int lParam)
         const unsigned word = (unsigned)wParam & WORD_MASK;
         const unsigned wordBit16 = (unsigned)wParam & SOUND_FLAG;
         switch (word) {
-        case 0x5B9: SendLogicThenSound(0x19F, 0, 0); break;
-        case 0x5BA:
+        case ControlWord(GuiButton::SpecialistSelectionSelectWounded): SendLogicThenSound(0x19F, 0, 0); break;
+        case ControlWord(GuiButton::SpecialistSelectionSidebarGroups):
             if (wordBit16)
                 SendLogicThenSound(0x1C2, 0, 0);
             else
                 SendLogicThenEventThenSound(0x1CC, EVENT_PLAIN_AFTER_1CC);
             break;
-        case 0x5BB: SendLogicThenSound(0x1A7, 0, 0); break;
+        case ControlWord(GuiButton::SpecialistSelectionTransformSpecialists): SendLogicThenSound(0x1A7, 0, 0); break;
         default: break;
         }
         return true;

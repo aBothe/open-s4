@@ -29,6 +29,10 @@
 #include "game/GuiRefreshDialog11.hpp"
 #include "game/info/CInfoPanel.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -40,27 +44,27 @@ namespace {
 constexpr unsigned LPARAM_1E6 = 0x10001;
 
 /* the key of the busy case of msg 3 (the logic 0x1B8) */
-constexpr unsigned KEY_BUSY = 0x1CA;
+constexpr unsigned KEY_BUSY = ControlWord(GuiButton::BuildFoodEcoSector);
 
 /* the lParam of the key's logic (msg 3 and msg 7); false for a key outside the table */
 bool KeyLParam(unsigned word, unsigned &lParam)
 {
     switch (word) {
-    case 0x1AC: lParam = 0x0C; return true;
-    case 0x1AE: lParam = 0x08; return true;
-    case 0x1B0: lParam = 0x0B; return true;
-    case 0x1B2: lParam = 0x09; return true;
-    case 0x1B3: lParam = 0x06; return true;
-    case 0x1B4: lParam = 0x07; return true;
-    case 0x1BE: lParam = 0x05; return true;
-    case 0x1C3: lParam = 0x0A; return true;
+    case ControlWord(GuiButton::BuildFoodPigRanch): lParam = 0x0C; return true;
+    case ControlWord(GuiButton::BuildFoodSlaughterhouse): lParam = 0x08; return true;
+    case ControlWord(GuiButton::BuildFoodGrainFarm): lParam = 0x0B; return true;
+    case ControlWord(GuiButton::BuildFoodGrainMill): lParam = 0x09; return true;
+    case ControlWord(GuiButton::BuildFoodFishermansHut): lParam = 0x06; return true;
+    case ControlWord(GuiButton::BuildFoodHuntersHut): lParam = 0x07; return true;
+    case ControlWord(GuiButton::BuildFoodWaterworkersHut): lParam = 0x05; return true;
+    case ControlWord(GuiButton::BuildFoodBakery): lParam = 0x0A; return true;
     case 0x1C8: lParam = 0x24; return true;
     case 0x1C9: lParam = 0x25; return true;
     case 0x7F3: lParam = 0x23; return true;
     case 0xB3C: lParam = 0x52; return true;
     case 0xB3D: lParam = 0x51; return true;
-    case 0xB54: lParam = 0x26; return true;
-    case 0xB55: lParam = 0x27; return true;
+    case ControlWord(GuiButton::BuildFoodBeekeepersHut): lParam = 0x26; return true;
+    case ControlWord(GuiButton::BuildFoodMeadMakersHut): lParam = 0x27; return true;
     default: return false;
     }
 }
@@ -69,21 +73,21 @@ bool KeyLParam(unsigned word, unsigned &lParam)
 int InfoIndexOfKey(unsigned word)
 {
     switch (word) {
-    case 0x1AC: return 1;
-    case 0x1AE: return 4;
-    case 0x1B0: return 0;
-    case 0x1B2: return 2;
-    case 0x1B3: return 5;
-    case 0x1B4: return 6;
-    case 0x1BE: return 7;
-    case 0x1C3: return 3;
+    case ControlWord(GuiButton::BuildFoodPigRanch): return 1;
+    case ControlWord(GuiButton::BuildFoodSlaughterhouse): return 4;
+    case ControlWord(GuiButton::BuildFoodGrainFarm): return 0;
+    case ControlWord(GuiButton::BuildFoodGrainMill): return 2;
+    case ControlWord(GuiButton::BuildFoodFishermansHut): return 5;
+    case ControlWord(GuiButton::BuildFoodHuntersHut): return 6;
+    case ControlWord(GuiButton::BuildFoodWaterworkersHut): return 7;
+    case ControlWord(GuiButton::BuildFoodBakery): return 3;
     case 0x1C8: return 8;
     case 0x1C9: return 9;
     case 0x7F3: return 8;
     case 0xB3C: return 9;
     case 0xB3D: return 8;
-    case 0xB54: return 8;
-    case 0xB55: return 9;
+    case ControlWord(GuiButton::BuildFoodBeekeepersHut): return 8;
+    case ControlWord(GuiButton::BuildFoodMeadMakersHut): return 9;
     default: return -1;
     }
 }

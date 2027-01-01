@@ -9,6 +9,10 @@
 #include "game/CGameSettings.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -32,9 +36,9 @@ void CC_CDECL S4R_RefreshOptionsDialog26Values(void)
         return;
     ::GuiRefreshOptions::OptionsBusyFlag() = 1;
     const ::game::states::game::SGameOptions *const options = ::game::states::game::CStateGame::Current()->Options();
-    gui->SelectControl(engine::GuiDialog::Dialog26, 0x473, options->extendedTooltip != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog26, 0x47A, options->borderScroll != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog26, 0x47E, options->popupAllMsgs != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog26, ControlWord(GuiButton::GameSettingsExtendedToolTips), options->extendedTooltip != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog26, ControlWord(GuiButton::GameSettingsBorderScroll), options->borderScroll != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog26, ControlWord(GuiButton::GameSettingsPopupAllMessages), options->popupAllMsgs != 0);
     gui->SetSliderPosition(engine::GuiDialog::Dialog26, 0x47D, options->scrollStep);
     /* the AI level (CGameSettings::ChosenAILevel, 0x7B874C) picks the text of control 0x476 */
     const int textId = game::CGameSettings::ChosenAILevel() == 0 ? 0x379 : 0x37B;
@@ -67,14 +71,14 @@ void CC_CDECL S4R_RefreshSoundDialog25Values(void)
         return;
     ::GuiRefreshOptions::SoundBusyFlag() = 1;
     const ::game::states::game::SGameOptions *const options = ::game::states::game::CStateGame::Current()->Options();
-    gui->SelectControl(engine::GuiDialog::Dialog25, 0x4C2, options->musicEnabled != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog25, 0x4C3, options->soundFXEnabled != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog25, 0x4C9, options->voiceChatEnabled != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog25, ControlWord(GuiButton::SoundMusic), options->musicEnabled != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog25, ControlWord(GuiButton::SoundEffects), options->soundFXEnabled != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog25, ControlWord(GuiButton::SoundVoiceChat), options->voiceChatEnabled != 0);
     gui->SetSliderPosition(engine::GuiDialog::Dialog25, 0x4C0, options->musicVolume);
     gui->SetSliderPosition(engine::GuiDialog::Dialog25, 0x4C1, options->soundFXVolume);
     gui->SetSliderPosition(engine::GuiDialog::Dialog25, 0x4C8, options->voiceChatVolume);
     gui->SetSliderPosition(engine::GuiDialog::Dialog25, 0x4CD, options->voiceChatMicro);
-    gui->SelectControl(engine::GuiDialog::Dialog25, 0x4D1, options->mp3UserFolder != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog25, ControlWord(GuiButton::SoundOwnMusic), options->mp3UserFolder != 0);
     ::GuiRefreshOptions::SoundBusyFlag() = 0;
 }
 
@@ -100,19 +104,19 @@ void CC_CDECL S4R_RefreshOptionsDialog27Checks(void)
 {
     ::GuiRefreshOptions::MsgLevelBusyFlag() = 1;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4B6, (MsgLevelMask() & 0x3) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4B5, (MsgLevelMask() & 0x5) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4B4, ((MsgLevelMask() >> 8) & 0x3) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4B3, ((MsgLevelMask() >> 8) & 0x5) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4B2, ((MsgLevelMask() >> 8) & 0x9) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4B1, ((MsgLevelMask() >> 8) & 0x11) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4AF, ((MsgLevelMask() >> 8) & 0x41) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4AE, (MsgLevelMask() & 0x30000) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4AD, (MsgLevelMask() & 0x50000) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4AC, (MsgLevelMask() & 0x90000) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4AB, (MsgLevelMask() & 0x5000000) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4AA, (MsgLevelMask() & 0x9000000) != 0);
-    gui->SelectControl(engine::GuiDialog::Dialog27, 0x4B0, (MsgLevelMask() & 0x3000000) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterPeriodicSave), (MsgLevelMask() & 0x3) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterNetwork), (MsgLevelMask() & 0x5) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterBattleStarted), ((MsgLevelMask() >> 8) & 0x3) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterUnitLost), ((MsgLevelMask() >> 8) & 0x5) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterLandLost), ((MsgLevelMask() >> 8) & 0x9) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterEnemySighted), ((MsgLevelMask() >> 8) & 0x11) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterBuildingSabotaged), ((MsgLevelMask() >> 8) & 0x41) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterResourcesMissing), (MsgLevelMask() & 0x30000) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterToolsMissing), (MsgLevelMask() & 0x50000) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterOccupyBuilding), (MsgLevelMask() & 0x90000) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterResourcesFound), (MsgLevelMask() & 0x5000000) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterBuildingSite), (MsgLevelMask() & 0x9000000) != 0);
+    gui->SelectControl(engine::GuiDialog::Dialog27, ControlWord(GuiButton::MessageFilterThievesSighted), (MsgLevelMask() & 0x3000000) != 0);
     ::GuiRefreshOptions::MsgLevelBusyFlag() = 0;
 }
 

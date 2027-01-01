@@ -23,6 +23,10 @@
 #include "engine/WinApi.hpp"
 #include "game/GuiRefreshDialog2DPanel.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using game::states::menus::CStateMainMenu;
 using game::states::addons::CStateMDRandomMapParameters;
@@ -112,8 +116,8 @@ void CC_CDECL S4R_RefreshDialog1D(void)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (game::CGameType::Current()->IsType3())
-        gui->SetControlVisibility(engine::GuiDialog::Dialog1D, 0x4DA, false);
-    gui->SelectControl(engine::GuiDialog::Dialog1D, 0x4D8, true);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog1D, ControlWord(GuiButton::FindSettlerSaboteur), false);
+    gui->SelectControl(engine::GuiDialog::Dialog1D, ControlWord(GuiButton::FindSettlerGardeners), true);
 }
 
 /* 0x530CC0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). */
@@ -367,7 +371,7 @@ void CC_CDECL S4R_RefreshDialog1FValues(void)
     if (gui == nullptr)
         return;
     ::GuiRefresh::Dialog1FBusyFlag() = 1;
-    gui->SelectControl(engine::GuiDialog::Dialog1F, 0x546, Dialog1FSelectFlag() == 0);
+    gui->SelectControl(engine::GuiDialog::Dialog1F, ControlWord(GuiButton::JobOverviewEcoSector), Dialog1FSelectFlag() == 0);
     char buf[32];
     for (int k = 0; k < kDialog1FSlotCount; ++k) {
         const SDialog1FSlot &slot = Dialog1FSlots()[k];
@@ -426,7 +430,7 @@ void CC_CDECL S4R_SetDialog1ERow(int ctrl1, int value1, int ctrl2, int value2, i
 void CC_CDECL S4R_RefreshDialog1ERows(void)
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    for (int ctrl = 0x4F4; ctrl <= 0x4F8; ++ctrl)
+    for (int ctrl = ControlWord(GuiButton::SpecialistZero); ctrl <= ControlWord(GuiButton::SpecialistOneLess); ++ctrl)
         gui->EnableControl(engine::GuiDialog::Dialog1E, ctrl, ::GuiRefresh::Dialog1EButtonsEnabledByte() != 0);
     S4R_SetDialog1ERow(0x4EE, Dialog1ETotal(), -1, 0, -1, 0, -1, 0);
     for (int i = 0; i < kDialog1ERecordCount; ++i) {

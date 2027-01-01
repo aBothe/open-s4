@@ -21,19 +21,22 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/PanelDialog24MessageProc.hpp"
 #include "game/states/CStateGame.hpp"
-#include "game/states/GraphicsPanelControl.hpp"
 #include "game/states/PanelSetting.hpp"
 #include "game/states/SGameOptions.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
 using namespace game::states::game; /* the panel controls and settings */
 
 /* the controls of msg 3 (the low word of wParam) */
-constexpr unsigned CTRL_FIRST = kControlScreenMode1;
-constexpr unsigned CTRL_LAST = kControlTextureFiltering;
-constexpr unsigned CTRL_TOGGLE_BIT16 = kControlTextureFiltering; /* the one control whose event takes bit 16 of wParam */
+constexpr unsigned CTRL_FIRST = ControlWord(GuiButton::GraphicsResolution800x600);
+constexpr unsigned CTRL_LAST = ControlWord(GuiButton::GraphicsTextureFiltering);
+constexpr unsigned CTRL_TOGGLE_BIT16 = ControlWord(GuiButton::GraphicsTextureFiltering); /* the one control whose event takes bit 16 of wParam */
 
 /* the message numbers */
 constexpr int MSG_INIT = 0;
@@ -75,47 +78,47 @@ void ControlEvent(unsigned control, unsigned wParam)
         return;
     game::states::game::SGameOptions &opt = Options();
     switch (control) {
-    case kControlScreenMode1:
+    case ControlWord(GuiButton::GraphicsResolution800x600):
         if (opt.screenMode == engine::ScreenMode::kMenu800x600) return;
         S4R_GuiSound(SOUND_ON);
         SendPanelEvent(PanelSetting::ScreenMode, engine::ScreenMode::kMenu800x600);
         return;
-    case kControlScreenMode2:
+    case ControlWord(GuiButton::GraphicsResolution1024x768):
         if (opt.screenMode == engine::ScreenMode::k1024x768) return;
         S4R_GuiSound(SOUND_ON);
         SendPanelEvent(PanelSetting::ScreenMode, engine::ScreenMode::k1024x768);
         return;
-    case kControlScreenMode3:
+    case ControlWord(GuiButton::GraphicsResolution1280x1024):
         if (opt.screenMode == engine::ScreenMode::k1280x1024) return;
         S4R_GuiSound(SOUND_ON);
         SendPanelEvent(PanelSetting::ScreenMode, engine::ScreenMode::k1280x1024);
         return;
-    case kControlTextureQualityLow:
+    case ControlWord(GuiButton::GraphicsTextureQualityLow):
         if (opt.textureQuality == 0) return;
         S4R_GuiSound(SOUND_ON);
         SendPanelEvent(PanelSetting::TextureQuality, 0);
         return;
-    case kControlTextureQualityHigh:
+    case ControlWord(GuiButton::GraphicsTextureQualityHigh):
         if (opt.textureQuality == 1) return;
         S4R_GuiSound(SOUND_ON);
         SendPanelEvent(PanelSetting::TextureQuality, 1);
         return;
-    case kControlObjectHardwareOff:
+    case ControlWord(GuiButton::GraphicsObjectHardwareOff):
         if (opt.objectHardware == 0) return;
         S4R_GuiSound(SOUND_ON);
         SendPanelEvent(PanelSetting::ObjectHardware, 0);
         return;
-    case kControlObjectHardwareOn:
+    case ControlWord(GuiButton::GraphicsObjectHardwareOn):
         if (opt.objectHardware == 1) return;
         S4R_GuiSound(SOUND_ON);
         SendPanelEvent(PanelSetting::ObjectHardware, 1);
         return;
-    case kControlLandscapeHardwareOff:
+    case ControlWord(GuiButton::GraphicsLandscapeHardwareOff):
         if (opt.landscapeHardware == 0) return;
         S4R_GuiSound(SOUND_ON);
         SendPanelEvent(PanelSetting::LandscapeHardware, 0);
         return;
-    case kControlLandscapeHardwareOn:
+    case ControlWord(GuiButton::GraphicsLandscapeHardwareOn):
         if (opt.landscapeHardware == 1) return;
         S4R_GuiSound(SOUND_ON);
         SendPanelEvent(PanelSetting::LandscapeHardware, 1);

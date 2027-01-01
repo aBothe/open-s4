@@ -26,6 +26,10 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -33,8 +37,8 @@ namespace {
 
 /* the dialog number of this procedure and the controls 0x618..0x61A */
 constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog06;
-constexpr unsigned CONTROL_FIRST = 0x618;
-constexpr unsigned CONTROL_LAST = 0x61A;
+constexpr unsigned CONTROL_FIRST = ControlWord(GuiButton::StatisticsTabWarriors);
+constexpr unsigned CONTROL_LAST = ControlWord(GuiButton::StatisticsTabGoods);
 
 /* the swap of a panel dialog and its redraw; the original makes both only when the handler exists */
 void SwapAndDraw(engine::GuiDialog dialog, GuiDialogProc proc, void (*draw)())
@@ -50,8 +54,8 @@ void OnClick(unsigned control)
 {
     SendLogic(0x192, 0, 0);
     switch (control) {
-    case 0x618: SwapAndDraw(engine::GuiDialog::Dialog1C, S4R_CPlayerStatisticGraph_MessageProc1C, S4R_CGuiEventHandler_DrawPanel1C); break;
-    case 0x619: SwapAndDraw(engine::GuiDialog::Dialog4B, S4R_CPlayerStatisticGraph_MessageProc4B, S4R_CGuiEventHandler_DrawPanel4B); break;
+    case ControlWord(GuiButton::StatisticsTabWarriors): SwapAndDraw(engine::GuiDialog::Dialog1C, S4R_CPlayerStatisticGraph_MessageProc1C, S4R_CGuiEventHandler_DrawPanel1C); break;
+    case ControlWord(GuiButton::StatisticsTabLand): SwapAndDraw(engine::GuiDialog::Dialog4B, S4R_CPlayerStatisticGraph_MessageProc4B, S4R_CGuiEventHandler_DrawPanel4B); break;
     default:    SwapAndDraw(engine::GuiDialog::Dialog4C, S4R_CLocalStatisticGraph_DialogProc, S4R_CGuiEventHandler_DrawPanel4C); break;
     }
 }

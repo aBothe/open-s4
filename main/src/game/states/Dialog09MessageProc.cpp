@@ -28,6 +28,10 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/info/CInfoPanel.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -43,20 +47,20 @@ uint8_t &Dialog9BusyByte()
 constexpr unsigned LPARAM_1E6 = 0x10001;
 
 /* the key of the busy case of msg 3 (the logic 0x1B8) */
-constexpr unsigned KEY_BUSY = 0x18A;
+constexpr unsigned KEY_BUSY = ControlWord(GuiButton::BuildBasicEcoSector);
 
 /* the lParam of the key's logic (msg 3 and msg 7); false for a key outside the table */
 bool KeyLParam(unsigned word, unsigned &lParam)
 {
     switch (word) {
-    case 0x175: lParam = 0x03; return true;
-    case 0x177: lParam = 0x02; return true;
-    case 0x179: lParam = 0x04; return true;
-    case 0x17B: lParam = 0x01; return true;
-    case 0x17D: lParam = 0x28; return true;
-    case 0x17E: lParam = 0x29; return true;
-    case 0x17F: lParam = 0x2A; return true;
-    case 0x191: lParam = 0x0E; return true;
+    case ControlWord(GuiButton::BuildBasicSawmill): lParam = 0x03; return true;
+    case ControlWord(GuiButton::BuildBasicForestersHut): lParam = 0x02; return true;
+    case ControlWord(GuiButton::BuildBasicStonecuttersHut): lParam = 0x04; return true;
+    case ControlWord(GuiButton::BuildBasicWoodcuttersHut): lParam = 0x01; return true;
+    case ControlWord(GuiButton::BuildBasicSmallResidence): lParam = 0x28; return true;
+    case ControlWord(GuiButton::BuildBasicMediumResidence): lParam = 0x29; return true;
+    case ControlWord(GuiButton::BuildBasicLargeResidence): lParam = 0x2A; return true;
+    case ControlWord(GuiButton::BuildBasicStoneMine): lParam = 0x0E; return true;
     default: return false;
     }
 }
@@ -65,14 +69,14 @@ bool KeyLParam(unsigned word, unsigned &lParam)
 void InfoRowOfKey(unsigned word)
 {
     switch (word) {
-    case 0x175: S4R_CInfoPanel_RowDialog9(0, 0); break;
-    case 0x177: S4R_CInfoPanel_RowDialog9(1, 0); break;
-    case 0x179: S4R_CInfoPanel_RowDialog9(2, 0); break;
-    case 0x17B: S4R_CInfoPanel_RowDialog9(3, 0); break;
-    case 0x17D: S4R_CInfoPanel_RowDialog9(4, 0); break;
-    case 0x17E: S4R_CInfoPanel_RowDialog9(5, 0); break;
-    case 0x17F: S4R_CInfoPanel_RowDialog9(6, 0); break;
-    case 0x191: S4R_CInfoPanel_RowDialog9(7, 0); break;
+    case ControlWord(GuiButton::BuildBasicSawmill): S4R_CInfoPanel_RowDialog9(0, 0); break;
+    case ControlWord(GuiButton::BuildBasicForestersHut): S4R_CInfoPanel_RowDialog9(1, 0); break;
+    case ControlWord(GuiButton::BuildBasicStonecuttersHut): S4R_CInfoPanel_RowDialog9(2, 0); break;
+    case ControlWord(GuiButton::BuildBasicWoodcuttersHut): S4R_CInfoPanel_RowDialog9(3, 0); break;
+    case ControlWord(GuiButton::BuildBasicSmallResidence): S4R_CInfoPanel_RowDialog9(4, 0); break;
+    case ControlWord(GuiButton::BuildBasicMediumResidence): S4R_CInfoPanel_RowDialog9(5, 0); break;
+    case ControlWord(GuiButton::BuildBasicLargeResidence): S4R_CInfoPanel_RowDialog9(6, 0); break;
+    case ControlWord(GuiButton::BuildBasicStoneMine): S4R_CInfoPanel_RowDialog9(7, 0); break;
     default: S4R_CInfoPanel_RowDialog9(-1, 1); break;
     }
 }

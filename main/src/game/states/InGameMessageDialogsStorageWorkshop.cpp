@@ -28,6 +28,10 @@
 #include "game/states/InGameMessageDialogsStorageWorkshop.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/roles/buildings/CMineRole.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -60,15 +64,15 @@ bool CC_CDECL S4R_Dialog17_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
-        if (word == 0x645)
+        if (word == ControlWord(GuiButton::StorageStatisticNextBuilding))
             SendImportedLogic(0x198);
-        else if (word == 0x646)
+        else if (word == ControlWord(GuiButton::StorageStatisticCrushBuilding))
             SendImportedLogic(0x194);
-        else if (word == 0x647) {
+        else if (word == ControlWord(GuiButton::StorageStatisticStopProduction)) {
             if (::GuiRefreshStatPanels::StorageBusyFlag() != 0)
                 return true;
             SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
-        } else if (word == 0x657) {
+        } else if (word == ControlWord(GuiButton::StorageStatisticSidebarMenu)) {
             if (Bit16((unsigned)wParam) != 0) {
                 SendLogic(0x1C9, 0, 0);
             } else {
@@ -106,22 +110,22 @@ bool CC_CDECL S4R_Dialog18_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
-        if (word == 0x553)
+        if (word == ControlWord(GuiButton::WorkshopNextBuilding))
             SendImportedLogic(0x198);
-        else if (word == 0x554)
+        else if (word == ControlWord(GuiButton::WorkshopCrushBuilding))
             SendImportedLogic(0x194);
-        else if (word == 0x555) {
+        else if (word == ControlWord(GuiButton::WorkshopStopProduction)) {
             if (::GuiRefreshWorkshop::RefreshBusyFlag() != 0)
                 return true;
             SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
-        } else if (word == 0x565) {
+        } else if (word == ControlWord(GuiButton::WorkshopSidebarMenu)) {
             if (Bit16((unsigned)wParam) != 0) {
                 SendImportedLogic(0x1CB);
             } else {
                 SendLogic(0x1CC, 0, 0);
                 SendPlainEvent(EVENT_PLAIN_AFTER_1CC);
             }
-        } else if (word == 0x567)
+        } else if (word == ControlWord(GuiButton::WorkshopCrushVehicle))
             SendLogic(0x1BF, 0, 0);
         else
             return true;
@@ -154,15 +158,15 @@ bool CC_CDECL S4R_Dialog13_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
-        if (word == 0x449)
+        if (word == ControlWord(GuiButton::Dialog13NextBuilding))
             SendImportedLogic(0x198);
-        else if (word == 0x44A)
+        else if (word == ControlWord(GuiButton::Dialog13CrushBuilding))
             SendImportedLogic(0x194);
-        else if (word == 0x44B) {
+        else if (word == ControlWord(GuiButton::Dialog13StopProduction)) {
             if (::GuiRefreshDialog13::Dialog13BusyFlag() != 0)
                 return true;
             SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
-        } else if (word == 0x472) {
+        } else if (word == ControlWord(GuiButton::Dialog13SidebarMenu)) {
             if (::GuiRefreshDialog13::Dialog13BusyFlag() != 0)
                 return true;
             if (Bit16((unsigned)wParam) != 0) {

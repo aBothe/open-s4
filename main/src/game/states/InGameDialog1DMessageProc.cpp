@@ -28,16 +28,20 @@
 #include "game/info/CPlayerInfo.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the controls of msg 3 (the low word of wParam): 0x4D4..0x4E0; the logic event type of the three controls 0x4DD..0x4DF */
-constexpr unsigned CONTROL_FIRST = 0x4D4;
-constexpr unsigned CONTROL_LAST = 0x4E0;
-constexpr unsigned CONTROL_EVENT_FIRST = 0x4DD;
-constexpr unsigned CONTROL_EVENT_LAST = 0x4DF;
+constexpr unsigned CONTROL_FIRST = ControlWord(GuiButton::FindSettlerSwordsmen);
+constexpr unsigned CONTROL_LAST = ControlWord(GuiButton::FindSettlerPriests);
+constexpr unsigned CONTROL_EVENT_FIRST = ControlWord(GuiButton::FindSettlerOneUnit);
+constexpr unsigned CONTROL_EVENT_LAST = ControlWord(GuiButton::FindSettlerSector);
 constexpr unsigned EVENT_TYPE = 0x1B9;
 
 /* 0x00A30CB0: the value the controls set and the events send as wParam (set to 0 by S4R_RefreshDialog1D) */
@@ -72,16 +76,16 @@ void SendValueEvent(unsigned lParam)
 void OnControl(unsigned control)
 {
     switch (control) {
-    case 0x4D4: Dialog1DValue() = 0x1D; break;
-    case 0x4D5: Dialog1DValue() = 0x20; break;
-    case 0x4D6: Dialog1DValue() = RaceValue(); break;
-    case 0x4D7: Dialog1DValue() = 0x2C; break;
-    case 0x4D8: Dialog1DValue() = 0x32; break;
-    case 0x4D9: Dialog1DValue() = 0x31; break;
-    case 0x4DA: Dialog1DValue() = 0x2E; break;
-    case 0x4DB: Dialog1DValue() = 0x2F; break;
-    case 0x4DC: Dialog1DValue() = 0x30; break;
-    case 0x4E0: Dialog1DValue() = 0x2D; break;
+    case ControlWord(GuiButton::FindSettlerSwordsmen): Dialog1DValue() = 0x1D; break;
+    case ControlWord(GuiButton::FindSettlerBowmen): Dialog1DValue() = 0x20; break;
+    case ControlWord(GuiButton::FindSettlerAxeWarriors): Dialog1DValue() = RaceValue(); break;
+    case ControlWord(GuiButton::FindSettlerSquadLeaders): Dialog1DValue() = 0x2C; break;
+    case ControlWord(GuiButton::FindSettlerGardeners): Dialog1DValue() = 0x32; break;
+    case ControlWord(GuiButton::FindSettlerGeologists): Dialog1DValue() = 0x31; break;
+    case ControlWord(GuiButton::FindSettlerSaboteur): Dialog1DValue() = 0x2E; break;
+    case ControlWord(GuiButton::FindSettlerPioneers): Dialog1DValue() = 0x2F; break;
+    case ControlWord(GuiButton::FindSettlerThieves): Dialog1DValue() = 0x30; break;
+    case ControlWord(GuiButton::FindSettlerPriests): Dialog1DValue() = 0x2D; break;
     default:
         break;
     }

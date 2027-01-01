@@ -13,6 +13,10 @@
 #include "Win32Imports.h"
 #include "game/roles/buildings/CMineRole.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -23,9 +27,9 @@ constexpr int32_t kCtrlTypeText = 0x44C;
 constexpr int32_t kCtrlValueText = 0x44D;
 constexpr int32_t kCtrlPlusText = 0x44E;
 constexpr int32_t kCtrlFlagShown = 0x453;
-constexpr int32_t kCtrlSelect = 0x44B;
+constexpr int32_t kCtrlSelect = ControlWord(GuiButton::Dialog13StopProduction);
 constexpr int32_t kCtrlSlider = 0x471;
-constexpr int32_t kCtrlPendingSelect = 0x472;
+constexpr int32_t kCtrlPendingSelect = ControlWord(GuiButton::Dialog13SidebarMenu);
 
 /* the slider is hidden when its state byte holds this value (unsigned compare) */
 constexpr uint8_t kSliderHidden = 0xFF;

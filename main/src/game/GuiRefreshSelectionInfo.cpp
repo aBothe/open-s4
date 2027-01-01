@@ -13,6 +13,10 @@
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -23,7 +27,7 @@ constexpr int32_t kCtrlPlus = 0x570;       /* "+n" when the count 0x7944B7 is ab
 constexpr int32_t kCtrlTypeImage = 0x572;  /* image of the type (0x5706B0) */
 constexpr int32_t kCtrlRowText = 0x575;    /* the text of the row 0x7944BD as "%u" (its absolute value) */
 constexpr int32_t kCtrlRowImage = 0x574;   /* image of the row (0x572190) and its tooltip; font by the sign of 0x7944BD */
-constexpr int32_t kCtrlCheck = 0x56D;      /* checkbox, selected while 0x7944B4 is 0 */
+constexpr int32_t kCtrlCheck = ControlWord(GuiButton::TempleStopProduction);      /* checkbox, selected while 0x7944B4 is 0 */
 constexpr int32_t kCtrlState = 0x573;      /* visibility from 0x7944B2 */
 constexpr int32_t kCtrlNumber = 0x577;     /* the number 0x7944C0 as "%u" */
 

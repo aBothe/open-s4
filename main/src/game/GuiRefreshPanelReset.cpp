@@ -6,6 +6,10 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -15,7 +19,7 @@ constexpr unsigned kEventMessageType = 0x260;
 
 /* the radio group of dialog 0 that is reset when the slider dialog is open */
 constexpr engine::GuiDialog kRadioDialog = engine::GuiDialog::Dialog00;
-constexpr int32_t kRadioCtrl = 0x25E;
+constexpr int32_t kRadioCtrl = ControlWord(GuiButton::MainBuildMenu);
 
 void SendResetMessages()
 {

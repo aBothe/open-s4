@@ -14,6 +14,10 @@
 #include "game/objects/CCart.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 // BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
@@ -99,35 +103,35 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
 
     const int32_t mode = static_cast<int32_t>(::game::roles::settlers::CDonkeyRole::SnapshotSize());
     if (mode == 0x16) {
-        gui->SetControlVisibility(kDialog29, 0x6D7, false);
-        gui->SetControlVisibility(kDialog29, 0x6D6, false);
-        gui->SetControlVisibility(kDialog29, 0x6B5, false);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportEstablishSettlement), false);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportFoundationCart), false);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportUnload), false);
         gui->SetImages(kDialog29, 0x6B4, ImageTableA(LocalPlayerKind()), 0);
         gui->SetText(kDialog29, 0x6B2, Texts()->GetText(0x8C6));
-        gui->SetControlVisibility(kDialog29, 0x6D8, false);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportCrush), false);
     } else if (mode == 0x18) {
-        gui->SetControlVisibility(kDialog29, 0x6D7, false);
-        gui->SetControlVisibility(kDialog29, 0x6D6, false);
-        gui->SetControlVisibility(kDialog29, 0x6B1, false);
-        gui->SetControlVisibility(kDialog29, 0x6B5, false);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportEstablishSettlement), false);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportFoundationCart), false);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportNext), false);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportUnload), false);
         gui->SetImages(kDialog29, 0x6B4, ImageTableB(LocalPlayerKind()), 0);
         gui->SetText(kDialog29, 0x6B2, Texts()->GetText(0x372));
-        gui->SetControlVisibility(kDialog29, 0x6D8, false);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportCrush), false);
     } else {
-        gui->SetControlVisibility(kDialog29, 0x6B5, PlanFlag() != 0);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportUnload), PlanFlag() != 0);
         if (mode == 0x15) {
-            gui->SetControlVisibility(kDialog29, 0x6D6, true);
+            gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportFoundationCart), true);
             if (::game::simulation::CCart::ResultCanBecomeFoundationCart() == 0)
-                gui->SetImages(kDialog29, 0x6D6, 0x112, 0x113);
+                gui->SetImages(kDialog29, ControlWord(GuiButton::TransportFoundationCart), 0x112, 0x113);
             else
-                gui->SetImages(kDialog29, 0x6D6, 0x110, 0x111);
+                gui->SetImages(kDialog29, ControlWord(GuiButton::TransportFoundationCart), 0x110, 0x111);
         } else {
-            gui->SetControlVisibility(kDialog29, 0x6D6, ::game::simulation::CCart::ResultCanBecomeFoundationCart() != 0);
+            gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportFoundationCart), ::game::simulation::CCart::ResultCanBecomeFoundationCart() != 0);
         }
-        gui->SetControlVisibility(kDialog29, 0x6D7, ::game::simulation::CCart::ResultSettlementSpace() != 0);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportEstablishSettlement), ::game::simulation::CCart::ResultSettlementSpace() != 0);
         gui->SetImages(kDialog29, 0x6B4, ImageTableC(LocalPlayerKind()), 0);
         gui->SetText(kDialog29, 0x6B2, Texts()->GetText(::game::simulation::CCart::ResultIsFoundationCart() == 0 ? 0x8B6 : 0x373));
-        gui->SetControlVisibility(kDialog29, 0x6D8, true);
+        gui->SetControlVisibility(kDialog29, ControlWord(GuiButton::TransportCrush), true);
     }
 
     /* the fifteen entries: a kind above 0 shows the text, the image and the tooltip; otherwise both controls are hidden */

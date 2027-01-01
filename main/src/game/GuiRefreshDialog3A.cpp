@@ -9,6 +9,10 @@
 #include "engine/IGuiEngine.hpp"
 #include "msvc6_string.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using game::states::game::CStateGame;
 
@@ -16,9 +20,9 @@ namespace {
 
 /* the dialog of the rows and of the footer */
 const engine::GuiDialog kDialog3A = engine::GuiDialog::Dialog3A;
-const int32_t kFooterCtrl0 = 0x24B;
-const int32_t kFooterCtrl1 = 0x24C;
-const int32_t kFooterCtrl2 = 0x24D;
+const int32_t kFooterCtrl0 = ControlWord(GuiButton::ChatAllPlayers);
+const int32_t kFooterCtrl1 = ControlWord(GuiButton::ChatAlliesOnly);
+const int32_t kFooterCtrl2 = ControlWord(GuiButton::ChatEnemiesOnly);
 
 /* the font templates of the label: 0xD when the record's font byte is set, else 0xB */
 const int32_t kFontWhenSet = 0xD;

@@ -15,12 +15,16 @@
 #include "game/GuiRefresh.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
 /* the dialog and the control selected when it opens */
 constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog2F;
-constexpr int32_t kOpenControl = 0xE4;
+constexpr int32_t kOpenControl = ControlWord(GuiButton::ToolProductionHammer);
 
 /* the mode word of this dialog (0xA17B54; written by the clicks 0xE3..0xE9, sent by the commands; its meaning is not known) */
 int32_t &Mode() { return ::game::InGameDialogState::Instance().dialog2FMode; }
@@ -32,10 +36,10 @@ constexpr unsigned kEventDialogCommand = 0x1CE;
 constexpr int kSoundClick = 2;
 
 /* the control ids of the click switch */
-constexpr unsigned kFirstCommandCtrl = 0xDD; /* 0xDD..0xE2: the commands of kCommandOfCtrl */
-constexpr unsigned kLastCommandCtrl = 0xE2;
-constexpr unsigned kFirstModeCtrl = 0xE3;    /* 0xE3..0xE9: the mode of ModeOfCtrl */
-constexpr unsigned kLastModeCtrl = 0xE9;
+constexpr unsigned kFirstCommandCtrl = ControlWord(GuiButton::ToolProductionConstantly); /* 0xDD..0xE2: the commands of kCommandOfCtrl */
+constexpr unsigned kLastCommandCtrl = ControlWord(GuiButton::ToolProductionOneLess);
+constexpr unsigned kFirstModeCtrl = ControlWord(GuiButton::ToolProductionAxe);    /* 0xE3..0xE9: the mode of ModeOfCtrl */
+constexpr unsigned kLastModeCtrl = ControlWord(GuiButton::ToolProductionSaw);
 
 /* the command value (lParam) of each of the controls 0xDD..0xE2 */
 constexpr int32_t kCommandOfCtrl[6] = {0x64, 0, 5, -5, 1, -1};
@@ -45,12 +49,12 @@ constexpr int32_t kCommandOfCtrl[6] = {0x64, 0, 5, -5, 1, -1};
 int32_t ModeOfCtrl(unsigned ctrl, bool checked)
 {
     switch (ctrl) {
-    case 0xE3: return checked ? 4 : 0;
-    case 0xE4: return checked ? 0x12 : 0;
-    case 0xE5: return checked ? 0x19 : 0;
-    case 0xE6: return checked ? 0x1B : 0;
-    case 0xE7: return checked ? 0x1D : 0;
-    case 0xE8: return checked ? 0x1F : 0;
+    case ControlWord(GuiButton::ToolProductionAxe): return checked ? 4 : 0;
+    case ControlWord(GuiButton::ToolProductionHammer): return checked ? 0x12 : 0;
+    case ControlWord(GuiButton::ToolProductionPickaxe): return checked ? 0x19 : 0;
+    case ControlWord(GuiButton::ToolProductionFishingPole): return checked ? 0x1B : 0;
+    case ControlWord(GuiButton::ToolProductionScythe): return checked ? 0x1D : 0;
+    case ControlWord(GuiButton::ToolProductionShovel): return checked ? 0x1F : 0;
     default:   return checked ? 0x1C : 0; /* 0xE9 */
     }
 }

@@ -25,6 +25,10 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -104,16 +108,16 @@ bool CC_CDECL S4R_InGameDialog0_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT:                                 /* msg 3 */
         switch (control) {
-        case 0x25E: OpenDialogCase(engine::GuiDialog::Dialog03, S4R_InGameDialog03_MessageProc, true); break;
-        case 0x25F: OpenDialogCase(engine::GuiDialog::Dialog04, S4R_InGameDialog04_MessageProc, false); break;
-        case 0x260: OpenDialogCase(engine::GuiDialog::Dialog05, S4R_InGameDialog05_MessageProc, false); break;
-        case 0x261: OpenDialogCase(engine::GuiDialog::Dialog06, S4R_InGameDialog06_MessageProc, false); break;
-        case 0x262: OpenDialogCase(engine::GuiDialog::Dialog07, S4R_InGameDialog07_MessageProc, false); break;
-        case 0x263: OpenDialogCase(engine::GuiDialog::Dialog08, S4R_ExtrasDialogProc, false); break;
-        case 0x266: SetFlagCase((unsigned)wParam, 1); break;
-        case 0x267: SetFlagCase((unsigned)wParam, 4); break;
-        case 0x268: SetFlagCase((unsigned)wParam, 2); break;
-        case 0x269: SetFlagCase((unsigned)wParam, 8); break;
+        case ControlWord(GuiButton::MainBuildMenu): OpenDialogCase(engine::GuiDialog::Dialog03, S4R_InGameDialog03_MessageProc, true); break;
+        case ControlWord(GuiButton::MainSettlers): OpenDialogCase(engine::GuiDialog::Dialog04, S4R_InGameDialog04_MessageProc, false); break;
+        case ControlWord(GuiButton::MainProduction): OpenDialogCase(engine::GuiDialog::Dialog05, S4R_InGameDialog05_MessageProc, false); break;
+        case ControlWord(GuiButton::MainStatistics): OpenDialogCase(engine::GuiDialog::Dialog06, S4R_InGameDialog06_MessageProc, false); break;
+        case ControlWord(GuiButton::MainOptions): OpenDialogCase(engine::GuiDialog::Dialog07, S4R_InGameDialog07_MessageProc, false); break;
+        case ControlWord(GuiButton::MainExtras): OpenDialogCase(engine::GuiDialog::Dialog08, S4R_ExtrasDialogProc, false); break;
+        case ControlWord(GuiButton::MainShowBuildings): SetFlagCase((unsigned)wParam, 1); break;
+        case ControlWord(GuiButton::MainShowSettlers): SetFlagCase((unsigned)wParam, 4); break;
+        case ControlWord(GuiButton::MainShowWarriors): SetFlagCase((unsigned)wParam, 2); break;
+        case ControlWord(GuiButton::MainShowSectorColors): SetFlagCase((unsigned)wParam, 8); break;
         default:
             ReplyTail(control, lParam);
             break;

@@ -19,16 +19,20 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/Dialog1EControls.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the radio controls 0x4E3 .. 0x4E7 and the buttons 0x4F4 .. 0x4F8 of the dialog (the byte table 0x5681BC of the listing) */
-constexpr unsigned CONTROL_RADIO_FIRST = 0x4E3;
-constexpr unsigned CONTROL_RADIO_LAST = 0x4E7;
-constexpr unsigned CONTROL_BUTTON_FIRST = 0x4F4;
-constexpr unsigned CONTROL_BUTTON_LAST = 0x4F8;
+constexpr unsigned CONTROL_RADIO_FIRST = ControlWord(GuiButton::SpecialistGardener);
+constexpr unsigned CONTROL_RADIO_LAST = ControlWord(GuiButton::SpecialistThief);
+constexpr unsigned CONTROL_BUTTON_FIRST = ControlWord(GuiButton::SpecialistZero);
+constexpr unsigned CONTROL_BUTTON_LAST = ControlWord(GuiButton::SpecialistOneLess);
 /* the selection each radio control stores, by control id - CONTROL_RADIO_FIRST */
 constexpr uint32_t RADIO_SELECTION[] = { 0x32, 0x31, 0x2E, 0x2F, 0x30 };
 /* the lParam of the logic event each button sends, by control id - CONTROL_BUTTON_FIRST */

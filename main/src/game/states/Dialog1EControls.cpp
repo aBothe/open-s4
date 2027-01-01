@@ -13,6 +13,10 @@
 #include "game/states/Dialog1EControls.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -32,7 +36,7 @@ void CC_CDECL S4R_Dialog1EControls(void)
     if (resources::CTextManager::Current() == nullptr)
         return;
     if (game::CGameType::Current()->IsType3()) {
-        Gui()->SetControlVisibility(DIALOG_1E, 0x4E5, false);
+        Gui()->SetControlVisibility(DIALOG_1E, ControlWord(GuiButton::SpecialistSaboteur), false);
         Gui()->SetControlVisibility(DIALOG_1E, 0x4F2, false);
         Gui()->SetControlVisibility(DIALOG_1E, 0x4EC, false);
         Gui()->SetControlVisibility(DIALOG_1E, 0x4FD, false);
@@ -40,6 +44,6 @@ void CC_CDECL S4R_Dialog1EControls(void)
     }
     Gui()->SetControlVisibility(DIALOG_1E, 0x4F3, false);
     Gui()->SetControlVisibility(DIALOG_1E, 0x501, false);
-    Gui()->SelectControl(DIALOG_1E, 0x4E3, true);
+    Gui()->SelectControl(DIALOG_1E, ControlWord(GuiButton::SpecialistGardener), true);
     S4R_RefreshDialog1ERows();
 }

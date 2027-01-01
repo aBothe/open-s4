@@ -31,6 +31,10 @@
 #include "game/states/InGameDialogProcs.hpp"
 #include "game/RaceKind.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -38,10 +42,10 @@ namespace {
 
 /* the dialog number of this procedure and the controls 0x2E9..0x2EC (the statistic table is written by 0x2EB) */
 constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog04;
-constexpr unsigned CONTROL_FIRST = 0x2E9;
-constexpr unsigned CONTROL_LAST = 0x2EC;
-constexpr unsigned CONTROL_TABLE = 0x2EB;
-constexpr unsigned CONTROL_CLOSE_AND_OPEN = 0x2EC;
+constexpr unsigned CONTROL_FIRST = ControlWord(GuiButton::SettlersTabSpecialists);
+constexpr unsigned CONTROL_LAST = ControlWord(GuiButton::SettlersTabFindSettler);
+constexpr unsigned CONTROL_TABLE = ControlWord(GuiButton::SettlersTabJobOverview);
+constexpr unsigned CONTROL_CLOSE_AND_OPEN = ControlWord(GuiButton::SettlersTabFindSettler);
 
 /* the dialog 0x1D that control 0x2EC opens (its procedure is 0x5674E0) */
 constexpr engine::GuiDialog DIALOG_1D = engine::GuiDialog::Dialog1D;
@@ -130,12 +134,12 @@ void SwapToDialog1D()
 void OnClick(unsigned control)
 {
     switch (control) {
-    case 0x2E9:
+    case ControlWord(GuiButton::SettlersTabSpecialists):
         S4R_GuiSound(SOUND_CLICK);
         SendLogic(0x192, 0, 0);
         SendLogic(0x1AF, 0, 0);
         break;
-    case 0x2EA:
+    case ControlWord(GuiButton::SettlersTabBasicOccupations):
         S4R_GuiSound(SOUND_CLICK);
         SendLogic(0x192, 0, 0);
         SendLogic(0x1AE, 0, 0);

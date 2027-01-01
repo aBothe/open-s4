@@ -14,6 +14,10 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -21,8 +25,8 @@ namespace {
 constexpr int MSG_OTHER_COMMAND = 7;
 
 /* the nine controls of the command switches: 0x369..0x371 (number = control - 0x368, 1..9) */
-constexpr unsigned kFirstControl = 0x369;
-constexpr unsigned kLastControl = 0x371;
+constexpr unsigned kFirstControl = ControlWord(GuiButton::SidebarGroupsSelectGroup1);
+constexpr unsigned kLastControl = ControlWord(GuiButton::SidebarGroupsSelectGroup9);
 constexpr unsigned kControlNumberBase = 0x368;
 
 /* the command types: the click of message 3 sends 0x1D6 (bit 16 of lParam set) or 0x1D8 (clear); message 7 sends 0x1D9 for

@@ -26,13 +26,17 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/info/CInfoPanel.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the first key of the switches (index = key - 0x21D) */
-constexpr unsigned KEY_FIRST = 0x21D;
+constexpr unsigned KEY_FIRST = ControlWord(GuiButton::BuildTransportMarketplace);
 
 /* the busy byte 0xA1821C: set while S4R_RefreshDialog12Rows runs; the key 0x233 does nothing while it is set */
 uint8_t &BusyByteA1821C()

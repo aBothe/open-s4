@@ -20,6 +20,10 @@
 #include "resources/CTextManager.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -27,8 +31,8 @@ namespace {
 
 /* the dialog and its controls */
 constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog21;
-constexpr int32_t kOkButton = 0x390;
-constexpr int32_t kControl391 = 0x391;
+constexpr int32_t kOkButton = ControlWord(GuiButton::SaveMenuSave);
+constexpr int32_t kControl391 = ControlWord(GuiButton::SaveMenuDelete);
 constexpr int32_t kNameLabel = 0x392;
 constexpr int32_t kFirstRow = 0x393;   /* the ten save rows 0x393..0x39C */
 constexpr int32_t kLastRow = 0x39C;

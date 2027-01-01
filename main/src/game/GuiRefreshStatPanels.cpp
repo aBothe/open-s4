@@ -16,6 +16,10 @@
 #include "game/roles/buildings/CBarrackRole.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using game::roles::buildings::CBarrackRole;
 using game::roles::buildings::CStorageBuildingRole;
@@ -61,8 +65,8 @@ constexpr int32_t kStorageImageCtrl = 0x64E;
 constexpr int32_t kStorageTypeTextCtrl = 0x648;
 constexpr int32_t kStorageCount1Ctrl = 0x649;
 constexpr int32_t kStorageCount0Ctrl = 0x64A;
-constexpr int32_t kStorageWorkingCtrl = 0x647;
-constexpr int32_t kStoragePendingSelectCtrl = 0x657;
+constexpr int32_t kStorageWorkingCtrl = ControlWord(GuiButton::StorageStatisticStopProduction);
+constexpr int32_t kStoragePendingSelectCtrl = ControlWord(GuiButton::StorageStatisticSidebarMenu);
 
 /* the ten listed pairs at 0x7945AC: byte +0 is the key (slot 15 of the listed object, written by CStorageBuildingRole::Slot22), byte +1 the
    amount (slot 10) */
@@ -117,8 +121,8 @@ constexpr int32_t kBarracksImageCtrl = 0x151;
 constexpr int32_t kBarracksTypeTextCtrl = 0x14B;
 constexpr int32_t kBarracksCount1Ctrl = 0x14C;
 constexpr int32_t kBarracksCount0Ctrl = 0x14D;
-constexpr int32_t kBarracksWorkingCtrl = 0x14A;
-constexpr int32_t kBarracksPendingSelectCtrl = 0x158;
+constexpr int32_t kBarracksWorkingCtrl = ControlWord(GuiButton::BarracksStopProduction);
+constexpr int32_t kBarracksPendingSelectCtrl = ControlWord(GuiButton::BarracksSidebarMenu);
 
 /* the table of five rows (0x5F9898): the text control at +0 and the image control at +4 of each 8-byte row */
 constexpr int kBarracksRowCount = 5;

@@ -17,6 +17,10 @@
 #include "resources/CTextManager.hpp"
 #include "game/GuiRefreshDialog29Goods.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -35,11 +39,11 @@ bool CC_CDECL S4R_Dialog29_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
         switch (word) {
-        case 0x6B1: SendLogicThenSound(engine::EvnEventType::kPanelNextVehicle, 0, 0); break;
-        case 0x6B5: SendLogicThenSound(engine::EvnEventType::kPanelUnload, 0, 0); break;
-        case 0x6D6: SendLogicThenSound(0x1A3, 0, 0); break;
-        case 0x6D7: SendLogicThenSound(0x1A5, 0, 0); break;
-        case 0x6D8: SendLogicThenSound(0x1C0, 0, 0); break;
+        case ControlWord(GuiButton::TransportNext): SendLogicThenSound(engine::EvnEventType::kPanelNextVehicle, 0, 0); break;
+        case ControlWord(GuiButton::TransportUnload): SendLogicThenSound(engine::EvnEventType::kPanelUnload, 0, 0); break;
+        case ControlWord(GuiButton::TransportFoundationCart): SendLogicThenSound(0x1A3, 0, 0); break;
+        case ControlWord(GuiButton::TransportEstablishSettlement): SendLogicThenSound(0x1A5, 0, 0); break;
+        case ControlWord(GuiButton::TransportCrush): SendLogicThenSound(0x1C0, 0, 0); break;
         default: break;
         }
         return true;

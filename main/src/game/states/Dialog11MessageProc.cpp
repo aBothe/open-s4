@@ -27,13 +27,13 @@
 #include "game/GuiButton.hpp"
 
 using namespace game::states::dialogproc;
+using ::game::ControlWord;
 using ::game::GuiButton;
 
 namespace {
 
 /* the dialog of the panel and the words of its controls and events */
 constexpr engine::GuiDialog DIALOG_TRADE = engine::GuiDialog::Dialog11;
-constexpr unsigned ControlWord(GuiButton control) { return static_cast<unsigned>(control); }
 constexpr int PLAIN_EVENT_AFTER_1CC = 0x260;      /* EVENT_PLAIN_AFTER_1CC of the header */
 
 /* the flags of the dialog (bytes; the names are guesses from their writes and reads) */

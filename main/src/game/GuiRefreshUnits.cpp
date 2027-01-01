@@ -10,6 +10,10 @@
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 // BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
@@ -60,9 +64,9 @@ void CC_CDECL S4R_RefreshDialog28Rows(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E2, false);
-    gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E3, false);
-    gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E4, false);
+    gui->EnableControl(engine::GuiDialog::Dialog28, ControlWord(GuiButton::WarMachineEscort), false);
+    gui->EnableControl(engine::GuiDialog::Dialog28, ControlWord(GuiButton::WarMachineUnload), false);
+    gui->EnableControl(engine::GuiDialog::Dialog28, ControlWord(GuiButton::WarMachineLoad), false);
     const ::game::info::CVehicleInfo::Row *const records = ::game::info::CVehicleInfo::Instance().rows;
     for (int i = 0; i < 3; ++i) {
         const int32_t kind = records[i].kind;
@@ -71,18 +75,18 @@ void CC_CDECL S4R_RefreshDialog28Rows(void)
         switch (kind) {
         case 1:
             if (value > 0)
-                gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E2, true);
+                gui->EnableControl(engine::GuiDialog::Dialog28, ControlWord(GuiButton::WarMachineEscort), true);
             textCtrl = 0x6DE;
             break;
         case 2:
             if (value > 0)
-                gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E3, true);
+                gui->EnableControl(engine::GuiDialog::Dialog28, ControlWord(GuiButton::WarMachineUnload), true);
             textCtrl = 0x6DF;
             break;
         case 4:
             if (value > 0)
-                gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E4, true);
-            gui->SetControlVisibility(engine::GuiDialog::Dialog28, 0x6E5, value == 1);
+                gui->EnableControl(engine::GuiDialog::Dialog28, ControlWord(GuiButton::WarMachineLoad), true);
+            gui->SetControlVisibility(engine::GuiDialog::Dialog28, ControlWord(GuiButton::WarMachineCrush), value == 1);
             textCtrl = 0x6DD;
             break;
         default:
@@ -94,7 +98,7 @@ void CC_CDECL S4R_RefreshDialog28Rows(void)
     }
     /* the pending select flag (0xA094F1) selects control 0x6E1 and is cleared */
     if (PendingSelectFlag() != 0) {
-        gui->SelectControl(engine::GuiDialog::Dialog28, 0x6E1, true);
+        gui->SelectControl(engine::GuiDialog::Dialog28, ControlWord(GuiButton::WarMachineSidebarGroups), true);
         PendingSelectFlag() = 0;
     }
 }

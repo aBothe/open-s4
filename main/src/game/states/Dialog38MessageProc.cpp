@@ -14,13 +14,17 @@
 #include "engine/IEventEngine.hpp"
 #include "game/GuiRefreshDialog38.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
 namespace {
 
-constexpr unsigned CONTROL_FIRST = 0x3A4;          /* the controls of msg 3: 0x3A4 .. 0x3AB */
-constexpr unsigned CONTROL_LAST = 0x3AB;
+constexpr unsigned CONTROL_FIRST = ControlWord(GuiButton::MagicGodlyGift);          /* the controls of msg 3: 0x3A4 .. 0x3AB */
+constexpr unsigned CONTROL_LAST = ControlWord(GuiButton::MagicThorsHammer);
 constexpr unsigned EVENT_CONTROL = 0x1DA;          /* the logic event of the controls */
 constexpr unsigned VALUE_NONE = 0xFFFFFFFF;        /* wParam -1 of the controls without bit 16 */
 constexpr unsigned IMPORTED_LAST = 4;              /* controls 0 .. 4 always, control 5 with bit 16: the imported constructor */

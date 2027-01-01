@@ -22,6 +22,10 @@
 #include "game/GuiRefreshPanels.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -84,13 +88,13 @@ void RefreshTexts()
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     ::GuiRefreshPanels::Dialog2EBusyFlag() = 1;
-    gui->SelectControl(kDialog2E, 0x6F2, ::GuiRefreshPanels::Dialog2EFlag() == 0);
+    gui->SelectControl(kDialog2E, ControlWord(GuiButton::WeaponProductionAutoProduction), ::GuiRefreshPanels::Dialog2EFlag() == 0);
     for (int k = 0; k < kRecordCount; ++k)
         ApplyRecord(gui, RecordCode(k), RecordValue(k), RecordPercent(k));
     ::GuiRefreshPanels::Dialog2EBusyFlag() = 0;
     SelectionWord() = 0;
     S4R_RefreshDialog2EEnables();
-    engine::IGuiEngine::Current()->SelectControl(kDialog2E, 0x6EF, true);
+    engine::IGuiEngine::Current()->SelectControl(kDialog2E, ControlWord(GuiButton::WeaponProductionSword), true);
 }
 
 /* the selection word is set to sel and the click sound 2 plays (the common tail of the selection keys) */
@@ -111,7 +115,7 @@ void OnKey(unsigned wParam)
     const unsigned word = wParam & WORD_MASK;
     const bool bit16 = Bit16(wParam) != 0;
     if (word > 0xB48u) {
-        if (word == 0xB60u && ::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
+        if (word == ControlWord(GuiButton::WeaponProductionBattleAxe) && ::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 5 : 0);
         return;
     }
@@ -120,7 +124,7 @@ void OnKey(unsigned wParam)
             SetSelectionAndClick(bit16 ? 0x26 : 0);
         return;
     }
-    const unsigned index = word - 0x6E6;
+    const unsigned index = word - ControlWord(GuiButton::WeaponProductionConstantly);
     if (index > 0x16)
         return;
     /* the case of each key: the byte table of the listing (0x553F04), the cases 0..11 */

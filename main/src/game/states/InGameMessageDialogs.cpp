@@ -29,6 +29,10 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -66,9 +70,9 @@ bool CC_CDECL S4R_Dialog0F_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
-        if (word == 0x1D1)
+        if (word == ControlWord(GuiButton::BuildingNextBuilding))
             SendLogicThenSound(0x198, 0, 0);
-        else if (word == 0x1D2)
+        else if (word == ControlWord(GuiButton::BuildingCrushBuilding))
             SendLogicThenSound(0x194, 0, 0);
         return true;
     }
@@ -98,9 +102,9 @@ bool CC_CDECL S4R_Dialog2B_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
-        if (word == 0x707)
+        if (word == ControlWord(GuiButton::CrushConfirmYes))
             SendLogicThenSound(0x195, 1, 0);
-        else if (word == 0x708)
+        else if (word == ControlWord(GuiButton::CrushConfirmNo))
             SendLogicThenSound(0x195, 0, 0);
         return true;
     }
@@ -137,7 +141,7 @@ bool CC_CDECL S4R_Dialog1B_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT:
         if (::GuiRefreshDialogs::GoodsBusyFlag() != 0)
             return true;
-        if (((unsigned)lParam & WORD_MASK) != 0x143)
+        if (((unsigned)lParam & WORD_MASK) != ControlWord(GuiButton::GoodsMenuEcoSector))
             return true;
         SendLogicThenSound(0x1B8, 0, Bit16((unsigned)lParam));
         return true;
@@ -172,7 +176,7 @@ bool CC_CDECL S4R_Dialog1F_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT:
         if (::GuiRefresh::Dialog1FBusyFlag() != 0)
             return true;
-        if (((unsigned)lParam & WORD_MASK) != 0x546)
+        if (((unsigned)lParam & WORD_MASK) != ControlWord(GuiButton::JobOverviewEcoSector))
             return true;
         SendLogicThenSound(0x1B8, 0, Bit16((unsigned)lParam));
         return true;
@@ -199,7 +203,7 @@ bool CC_CDECL S4R_BarDialog_MessageProc(int msg, int wParam, int lParam)
         S4R_GuiSound(Bit16((unsigned)wParam));
         return true;
     case 3:
-        if (((unsigned)wParam & WORD_MASK) == 0x37B) {
+        if (((unsigned)wParam & WORD_MASK) == ControlWord(GuiButton::MessagesToggle)) {
             SendPlainEvent(0x269);
             SendPlainEvent(0x1773);
             S4R_GuiSound(SOUND_CLICK);
@@ -231,11 +235,11 @@ bool CC_CDECL S4R_Dialog2A_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
-        if (word == 0x2CA)
+        if (word == ControlWord(GuiButton::VehicleCargoNext))
             SendLogicThenSound(engine::EvnEventType::kPanelNextVehicle, 0, 0);
-        else if (word == 0x2DA)
+        else if (word == ControlWord(GuiButton::VehicleCargoUnload))
             SendLogicThenSound(engine::EvnEventType::kPanelUnload, 0, 0);
-        else if (word == 0x2E6)
+        else if (word == ControlWord(GuiButton::VehicleCargoContextMenu))
             SendLogicThenSound(engine::EvnEventType::kPanelVehicleOverview, 0, 0);
         return true;
     }
@@ -267,13 +271,13 @@ bool CC_CDECL S4R_Dialog12_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
-        if (word == 0x43B)
+        if (word == ControlWord(GuiButton::WorkingAreaNextBuilding))
             SendImportedLogicThenSound(0x198);
-        else if (word == 0x43C)
+        else if (word == ControlWord(GuiButton::WorkingAreaSetWorkingArea))
             SendImportedLogicThenSound(0x193);
-        else if (word == 0x43D)
+        else if (word == ControlWord(GuiButton::WorkingAreaCrushBuilding))
             SendLogicThenSound(0x194, 0, 0);
-        else if (word == 0x43E) {
+        else if (word == ControlWord(GuiButton::WorkingAreaStopProduction)) {
             if (::GuiRefreshResourceCollector::RefreshBusyFlag() != 0)
                 return true;
             SendLogicThenSound(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
@@ -308,11 +312,11 @@ bool CC_CDECL S4R_Dialog14_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
-        if (word == 0x56B)
+        if (word == ControlWord(GuiButton::TempleNextBuilding))
             SendImportedLogicThenSound(0x198);
-        else if (word == 0x56C)
+        else if (word == ControlWord(GuiButton::TempleCrushBuilding))
             SendLogicThenSound(0x194, 0, 0);
-        else if (word == 0x56D) {
+        else if (word == ControlWord(GuiButton::TempleStopProduction)) {
             if (::GuiRefreshSelectionInfo::RefreshBusyFlag() != 0)
                 return true;
             SendLogicThenSound(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);

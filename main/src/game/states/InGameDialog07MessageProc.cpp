@@ -20,6 +20,10 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -27,8 +31,8 @@ namespace {
 
 /* the dialog number of this procedure and the controls 0x3FD..0x400 */
 constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog07;
-constexpr unsigned CONTROL_FIRST = 0x3FD;
-constexpr unsigned CONTROL_LAST = 0x400;
+constexpr unsigned CONTROL_FIRST = ControlWord(GuiButton::OptionsTabGraphics);
+constexpr unsigned CONTROL_LAST = ControlWord(GuiButton::OptionsTabMessageFilter);
 
 /* a click: the sound 2, the logic event 0x192, then the plain event of the control */
 void OnClick(unsigned control)
@@ -36,9 +40,9 @@ void OnClick(unsigned control)
     S4R_GuiSound(SOUND_CLICK);
     SendLogic(0x192, 0, 0);
     switch (control) {
-    case 0x3FD: SendPlainEvent(0x1A); break;
-    case 0x3FE: SendPlainEvent(0x1B); break;
-    case 0x3FF: SendPlainEvent(0x1C); break;
+    case ControlWord(GuiButton::OptionsTabGraphics): SendPlainEvent(0x1A); break;
+    case ControlWord(GuiButton::OptionsTabSound): SendPlainEvent(0x1B); break;
+    case ControlWord(GuiButton::OptionsTabGameSettings): SendPlainEvent(0x1C); break;
     default:    SendPlainEvent(0x1D); break;
     }
 }

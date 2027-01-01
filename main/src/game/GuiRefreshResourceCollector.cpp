@@ -12,6 +12,10 @@
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using game::roles::buildings::CEyeCatcherRole;
 using game::roles::buildings::CFarmBuildingRole;
@@ -26,8 +30,8 @@ constexpr int32_t kCount1Ctrl = 0x440;     /* the count 1 as "%u" */
 constexpr int32_t kCount0Ctrl = 0x441;     /* the count 0 as "+%u", visible when above 0 */
 constexpr int32_t kByteACtrl = 0x446;      /* visibility from the byte 0x793F2A */
 constexpr int32_t kSliderCtrl = 0x448;     /* slider, visible unless the byte 0x793F2E is 0xFF */
-constexpr int32_t kEnableCtrl = 0x43C;     /* enable from the byte 0x793F2D */
-constexpr int32_t kSelectCtrl = 0x43E;     /* selected when the byte 0x793F2C is 0; visible from the byte 0x793F2B */
+constexpr int32_t kEnableCtrl = ControlWord(GuiButton::WorkingAreaSetWorkingArea);     /* enable from the byte 0x793F2D */
+constexpr int32_t kSelectCtrl = ControlWord(GuiButton::WorkingAreaStopProduction);     /* selected when the byte 0x793F2C is 0; visible from the byte 0x793F2B */
 constexpr int32_t kStatImageCtrl = 0x442;  /* the image and tooltip of the stat index 0x793F34 */
 constexpr int32_t kStatTextCtrl = 0x443;   /* the value 0x793F35 as "%u" */
 

@@ -24,6 +24,10 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/info/CInfoPanel.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -41,19 +45,19 @@ constexpr unsigned LPARAM_1E6 = 0x10001;
 /* the lParam of the key's logic (msg 3 and msg 7); 0 for a key outside the table */
 bool KeyLParam(unsigned word, unsigned &lParam)
 {
-    if (word == 0xB58u) {
+    if (word == ControlWord(GuiButton::BuildMetalCoalMakersHut)) {
         lParam = 0x19;
         return true;
     }
     switch (word) {
-    case 0x1DA: lParam = 0xF; return true;
-    case 0x1DC: lParam = 0x14; return true;
-    case 0x1DE: lParam = 0x11; return true;
-    case 0x1E0: lParam = 0x10; return true;
-    case 0x1E1: lParam = 0x13; return true;
-    case 0x1E2: lParam = 0x15; return true;
-    case 0x1EC: lParam = 0x16; return true;
-    case 0x1F2: lParam = 0x12; return true;
+    case ControlWord(GuiButton::BuildMetalIronMine): lParam = 0xF; return true;
+    case ControlWord(GuiButton::BuildMetalIronSmeltingWorks): lParam = 0x14; return true;
+    case ControlWord(GuiButton::BuildMetalCoalMine): lParam = 0x11; return true;
+    case ControlWord(GuiButton::BuildMetalGoldMine): lParam = 0x10; return true;
+    case ControlWord(GuiButton::BuildMetalGoldSmeltingWorks): lParam = 0x13; return true;
+    case ControlWord(GuiButton::BuildMetalToolsmithsWorks): lParam = 0x15; return true;
+    case ControlWord(GuiButton::BuildMetalWeaponsmithsWorks): lParam = 0x16; return true;
+    case ControlWord(GuiButton::BuildMetalSulfurMine): lParam = 0x12; return true;
     default: return false;
     }
 }
@@ -61,19 +65,19 @@ bool KeyLParam(unsigned word, unsigned &lParam)
 /* msg 5 / 6: the info row of the key (index, blank); the default row is (-1, 1) */
 void InfoRowOfKey(unsigned word)
 {
-    if (word == 0xB58u) {
+    if (word == ControlWord(GuiButton::BuildMetalCoalMakersHut)) {
         S4R_CInfoPanel_RowDialog10(8, 0);
         return;
     }
     switch (word) {
-    case 0x1DA: S4R_CInfoPanel_RowDialog10(0, 0); break;
-    case 0x1DC: S4R_CInfoPanel_RowDialog10(1, 0); break;
-    case 0x1DE: S4R_CInfoPanel_RowDialog10(2, 0); break;
-    case 0x1E0: S4R_CInfoPanel_RowDialog10(3, 0); break;
-    case 0x1E1: S4R_CInfoPanel_RowDialog10(5, 0); break;
-    case 0x1E2: S4R_CInfoPanel_RowDialog10(6, 0); break;
-    case 0x1EC: S4R_CInfoPanel_RowDialog10(7, 0); break;
-    case 0x1F2: S4R_CInfoPanel_RowDialog10(4, 0); break;
+    case ControlWord(GuiButton::BuildMetalIronMine): S4R_CInfoPanel_RowDialog10(0, 0); break;
+    case ControlWord(GuiButton::BuildMetalIronSmeltingWorks): S4R_CInfoPanel_RowDialog10(1, 0); break;
+    case ControlWord(GuiButton::BuildMetalCoalMine): S4R_CInfoPanel_RowDialog10(2, 0); break;
+    case ControlWord(GuiButton::BuildMetalGoldMine): S4R_CInfoPanel_RowDialog10(3, 0); break;
+    case ControlWord(GuiButton::BuildMetalGoldSmeltingWorks): S4R_CInfoPanel_RowDialog10(5, 0); break;
+    case ControlWord(GuiButton::BuildMetalToolsmithsWorks): S4R_CInfoPanel_RowDialog10(6, 0); break;
+    case ControlWord(GuiButton::BuildMetalWeaponsmithsWorks): S4R_CInfoPanel_RowDialog10(7, 0); break;
+    case ControlWord(GuiButton::BuildMetalSulfurMine): S4R_CInfoPanel_RowDialog10(4, 0); break;
     default: S4R_CInfoPanel_RowDialog10(-1, 1); break;
     }
 }
@@ -97,7 +101,7 @@ bool CC_CDECL S4R_Dialog0A_MessageProc(int msg, int wParam, int lParam)
         S4R_GuiSound(Bit16(w));
         return true;
     case MSG_EVENT: {
-        if (word == 0x1EF) {
+        if (word == ControlWord(GuiButton::BuildMetalEcoSector)) {
             if (Dialog10BusyByte() == 0)
                 SendLogic(0x1B8, 0, bit16 ? 1u : 0u);
             return true;
@@ -122,7 +126,7 @@ bool CC_CDECL S4R_Dialog0A_MessageProc(int msg, int wParam, int lParam)
         if (!KeyLParam(word, key))
             return true;
         const bool wide = (unsigned)lParam == LPARAM_1E6;
-        if (wide && (word == 0x1E2 || word == 0x1EC))
+        if (wide && (word == ControlWord(GuiButton::BuildMetalToolsmithsWorks) || word == ControlWord(GuiButton::BuildMetalWeaponsmithsWorks)))
             PendingSelectFlag() = 1;
         SendLogic(wide ? 0x1E6u : 0x1B6u, 0, key);
         return true;

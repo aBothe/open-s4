@@ -10,6 +10,10 @@
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using game::roles::buildings::CBuildingSiteRole;
 
@@ -21,10 +25,10 @@ constexpr int32_t kSiteImageCtrl = 0x1A4;
 constexpr int32_t kSiteTypeTextCtrl = 0x198;
 constexpr int32_t kSiteCount1Ctrl = 0x199;
 constexpr int32_t kSiteCount0Ctrl = 0x19A;
-constexpr int32_t kSiteFlagCtrl = 0x195;
+constexpr int32_t kSiteFlagCtrl = ControlWord(GuiButton::BuildingSiteSetWorkingArea);
 constexpr int32_t kSiteSliderCtrl = 0x1A2;
-constexpr int32_t kSiteSelectCtrl = 0x197;
-constexpr int32_t kSiteFlag1B8Ctrl = 0x1A1;
+constexpr int32_t kSiteSelectCtrl = ControlWord(GuiButton::BuildingSiteStopProduction);
+constexpr int32_t kSiteFlag1B8Ctrl = ControlWord(GuiButton::BuildingSiteHighPriority);
 
 /* 0x660A44 = "+%u" (read-only data): the count 0x794AFF when it is above 0 */
 const char *PlusUnsignedFormat() { return "+%u"; }

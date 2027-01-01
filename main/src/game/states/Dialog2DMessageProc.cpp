@@ -25,6 +25,10 @@
 #include "game/GuiRefreshDialog2DPanel.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -34,15 +38,15 @@ namespace {
 constexpr engine::GuiDialog DIALOG_2D = engine::GuiDialog::Dialog2D;
 constexpr int CONTROL_TEXT = 0x579;               /* the control of the text 0x375 (set by msg 0) */
 constexpr int TEXT_ID = 0x375;
-constexpr unsigned CONTROL_5A0 = 0x5A0;
-constexpr unsigned CONTROL_5A4 = 0x5A4;
-constexpr unsigned WORD_FIRST = 0x59D;
-constexpr unsigned WORD_LAST = 0x5A4;
-constexpr unsigned WORD_EVENT_19F = 0x59D;        /* logic 0x19F, wParam from bit 2 of lParam, sent by the local player */
-constexpr unsigned WORD_EVENT_19E = 0x59E;        /* logic 0x19E, sent by the local player */
-constexpr unsigned WORD_EVENT_19C = 0x59F;        /* logic 0x19C, sent by the local player */
-constexpr unsigned WORD_TOGGLE_5A0 = 0x5A0;
-constexpr unsigned WORD_TOGGLE_5A4 = 0x5A4;
+constexpr unsigned CONTROL_5A0 = ControlWord(GuiButton::SoldierSelectionSidebarGroups);
+constexpr unsigned CONTROL_5A4 = ControlWord(GuiButton::SoldierSelectionSidebarMagic);
+constexpr unsigned WORD_FIRST = ControlWord(GuiButton::SoldierSelectionSelectWounded);
+constexpr unsigned WORD_LAST = ControlWord(GuiButton::SoldierSelectionSidebarMagic);
+constexpr unsigned WORD_EVENT_19F = ControlWord(GuiButton::SoldierSelectionSelectWounded);        /* logic 0x19F, wParam from bit 2 of lParam, sent by the local player */
+constexpr unsigned WORD_EVENT_19E = ControlWord(GuiButton::SoldierSelectionPatrol);        /* logic 0x19E, sent by the local player */
+constexpr unsigned WORD_EVENT_19C = ControlWord(GuiButton::SoldierSelectionHoldPosition);        /* logic 0x19C, sent by the local player */
+constexpr unsigned WORD_TOGGLE_5A0 = ControlWord(GuiButton::SoldierSelectionSidebarGroups);
+constexpr unsigned WORD_TOGGLE_5A4 = ControlWord(GuiButton::SoldierSelectionSidebarMagic);
 constexpr int PLAIN_EVENT_AFTER_1CC = 0x260;      /* EVENT_PLAIN_AFTER_1CC of the header */
 
 /* the flags of the dialog (bytes): 0xA094FF is the pending flag, 0xA09500 the row select flag (both named in

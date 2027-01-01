@@ -21,6 +21,10 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -28,8 +32,8 @@ namespace {
 
 /* the dialog number of this procedure and the controls 0x42B..0x42D */
 constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog05;
-constexpr unsigned CONTROL_FIRST = 0x42B;
-constexpr unsigned CONTROL_LAST = 0x42D;
+constexpr unsigned CONTROL_FIRST = ControlWord(GuiButton::ProductionTabDistribution);
+constexpr unsigned CONTROL_LAST = ControlWord(GuiButton::ProductionTabGoods);
 
 /* the dialog that control 0x42B opens (0x1A, the info panel) */
 constexpr engine::GuiDialog DIALOG_1A = engine::GuiDialog::Dialog1A;
@@ -40,8 +44,8 @@ void OnClick(unsigned control)
     S4R_GuiSound(SOUND_CLICK);
     SendLogic(0x192, 0, 0);
     switch (control) {
-    case 0x42B: SwapPanelDialog(DIALOG_1A, S4R_Dialog1A_MessageProc); break;
-    case 0x42C: SendLogic(0x1B1, 0, 0); break;
+    case ControlWord(GuiButton::ProductionTabDistribution): SwapPanelDialog(DIALOG_1A, S4R_Dialog1A_MessageProc); break;
+    case ControlWord(GuiButton::ProductionTabTransportPriority): SendLogic(0x1B1, 0, 0); break;
     default:    SendLogic(0x1B0, 0, 0); break;
     }
 }

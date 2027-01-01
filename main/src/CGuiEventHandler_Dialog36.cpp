@@ -17,24 +17,28 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
 /* the dialog and the control selected when it opens */
 constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog36;
-constexpr int32_t kOpenControl = 0x34A;
+constexpr int32_t kOpenControl = ControlWord(GuiButton::TradeCargoBasics);
 
 /* the GUI sounds: 2 is the click sound that a handled control plays */
 constexpr int kSoundClick = 2;
 
 /* the control ids of the click switch: 0x34A..0x34D choose the key, 0x34E..0x355 send a command, 0x356..0x35F do nothing,
  * 0x360..0x368 post a row event */
-constexpr unsigned kFirstControl = 0x34A;
-constexpr unsigned kLastControl = 0x368;
-constexpr unsigned kLastKeyControl = 0x34D;
-constexpr unsigned kFirstSendControl = 0x34E;
-constexpr unsigned kLastSendControl = 0x355;
-constexpr unsigned kFirstRowEventControl = 0x360;
+constexpr unsigned kFirstControl = ControlWord(GuiButton::TradeCargoBasics);
+constexpr unsigned kLastControl = ControlWord(GuiButton::TradeCargoSlot9);
+constexpr unsigned kLastKeyControl = ControlWord(GuiButton::TradeCargoWeapons);
+constexpr unsigned kFirstSendControl = ControlWord(GuiButton::TradeCargoPartner8);
+constexpr unsigned kLastSendControl = ControlWord(GuiButton::TradeCargoPartner1);
+constexpr unsigned kFirstRowEventControl = ControlWord(GuiButton::TradeCargoSlot1);
 
 /* the type of the command events (CEvn_Logic) of this dialog */
 constexpr unsigned kEventDialogCommand = 0x1E3;
@@ -58,9 +62,9 @@ void SendCommand(engine::IEventEngine *events, unsigned number, bool checked)
 void SetKey(unsigned ctrl, bool checked)
 {
     switch (ctrl) {
-    case 0x34A: ::GuiRefreshDialog36Flags::Dialog36Key() = 0; break;
-    case 0x34B: ::GuiRefreshDialog36Flags::Dialog36Key() = checked ? 1 : 0; break;
-    case 0x34C: ::GuiRefreshDialog36Flags::Dialog36Key() = checked ? 2 : 0; break;
+    case ControlWord(GuiButton::TradeCargoBasics): ::GuiRefreshDialog36Flags::Dialog36Key() = 0; break;
+    case ControlWord(GuiButton::TradeCargoFood): ::GuiRefreshDialog36Flags::Dialog36Key() = checked ? 1 : 0; break;
+    case ControlWord(GuiButton::TradeCargoTools): ::GuiRefreshDialog36Flags::Dialog36Key() = checked ? 2 : 0; break;
     default:    ::GuiRefreshDialog36Flags::Dialog36Key() = checked ? 3 : 0; break; /* 0x34D */
     }
     S4R_RefreshDialog36Rows();

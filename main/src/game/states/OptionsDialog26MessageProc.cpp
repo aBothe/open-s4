@@ -22,6 +22,10 @@
 #include "resources/CTextManager.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -29,11 +33,11 @@ namespace {
 
 /* the dialog and its controls (the ids are the low word of wParam in msg 3, and lParam in msg 2) */
 constexpr engine::GuiDialog DIALOG = engine::GuiDialog::Dialog26;
-constexpr unsigned CONTROL_EXT_TOOLTIP = 0x473;   /* extended tooltip: the option extendedTooltip */
-constexpr unsigned CONTROL_BORDER_SCROLL = 0x47A; /* border scroll: the option borderScroll, enables 0x47D and 0x47C */
+constexpr unsigned CONTROL_EXT_TOOLTIP = ControlWord(GuiButton::GameSettingsExtendedToolTips);   /* extended tooltip: the option extendedTooltip */
+constexpr unsigned CONTROL_BORDER_SCROLL = ControlWord(GuiButton::GameSettingsBorderScroll); /* border scroll: the option borderScroll, enables 0x47D and 0x47C */
 constexpr unsigned CONTROL_SCROLL_STEP = 0x47D;   /* scroll step slider: the option scrollStep (msg 2) */
 constexpr unsigned CONTROL_SCROLL_LABEL = 0x47C;  /* enabled together with the scroll step by the border scroll */
-constexpr unsigned CONTROL_POPUP_ALL = 0x47E;     /* popup all messages: the option popupAllMsgs */
+constexpr unsigned CONTROL_POPUP_ALL = ControlWord(GuiButton::GameSettingsPopupAllMessages);     /* popup all messages: the option popupAllMsgs */
 
 /* the message number of the value (the others are in the header) */
 constexpr int MSG_VALUE = 2;

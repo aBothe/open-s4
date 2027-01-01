@@ -19,12 +19,16 @@
 #include "game/states/SGameOptions.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "CGuiEventHandler.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
 namespace {
 
-constexpr unsigned FIRST_CHECKBOX = 0x4AA;          /* the checkbox of the lowest message level bits */
+constexpr unsigned FIRST_CHECKBOX = ControlWord(GuiButton::MessageFilterBuildingSite);          /* the checkbox of the lowest message level bits */
 constexpr unsigned CHECKBOX_COUNT = 13;             /* 0x4AA .. 0x4B6 */
 constexpr unsigned EVENT_CHECKBOX = 0x22;           /* the plain event each checkbox sends */
 constexpr int SOUND_ON = 1;                         /* the GUI sound of the checkboxes */

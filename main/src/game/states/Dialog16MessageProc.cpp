@@ -23,6 +23,10 @@
 #include "game/GuiRefreshStatPanels.hpp"
 #include "game/roles/buildings/CBarrackRole.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -66,9 +70,9 @@ bool CC_CDECL S4R_Dialog16_MessageProc(int msg, int wParam, int lParam)
         const unsigned word = (unsigned)wParam & WORD_MASK;
         const bool bit16 = Bit16((unsigned)wParam) != 0;
         switch (word) {
-        case 0x148: SendLogicThenSound(0x198, 0, 0); break;
-        case 0x149: SendLogicThenSound(0x194, 0, 0); break;
-        case 0x14A:
+        case ControlWord(GuiButton::BarracksNextBuilding): SendLogicThenSound(0x198, 0, 0); break;
+        case ControlWord(GuiButton::BarracksCrushBuilding): SendLogicThenSound(0x194, 0, 0); break;
+        case ControlWord(GuiButton::BarracksStopProduction):
             if (::GuiRefreshStatPanels::BarracksBusyFlag() != 0)
                 break;
             if (bit16)
@@ -76,14 +80,14 @@ bool CC_CDECL S4R_Dialog16_MessageProc(int msg, int wParam, int lParam)
             else
                 SendLogicThenSound(0x196, 0, 1);
             break;
-        case 0x158:
+        case ControlWord(GuiButton::BarracksSidebarMenu):
             if (bit16) {
                 SendBit16Event();
             } else {
                 SendLogicThenEventThenSound(0x1CC, EVENT_PLAIN_AFTER_1CC);
             }
             break;
-        case 0x15B: SendLogicThenSound(0x193, 0, 0); break;
+        case ControlWord(GuiButton::BarracksSetAssemblyPoint): SendLogicThenSound(0x193, 0, 0); break;
         default: break;
         }
         return true;

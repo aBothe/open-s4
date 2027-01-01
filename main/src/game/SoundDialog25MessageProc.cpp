@@ -23,6 +23,10 @@
 #include "game/states/CStateGame.hpp"
 #include "game/states/SGameOptions.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -32,11 +36,11 @@ constexpr unsigned CTRL_VALUE_FX_VOLUME = 0x4C1;
 constexpr unsigned CTRL_VALUE_VOICE_VOLUME = 0x4C8;
 constexpr unsigned CTRL_VALUE_VOICE_MICRO = 0x4CD;
 constexpr unsigned CTRL_TOGGLE_FIRST = 0x4C0;
-constexpr unsigned CTRL_TOGGLE_LAST = 0x4D1;
-constexpr unsigned CTRL_TOGGLE_MUSIC = 0x4C2;
-constexpr unsigned CTRL_TOGGLE_FX = 0x4C3;
-constexpr unsigned CTRL_TOGGLE_VOICE = 0x4C9;
-constexpr unsigned CTRL_TOGGLE_MP3 = 0x4D1;
+constexpr unsigned CTRL_TOGGLE_LAST = ControlWord(GuiButton::SoundOwnMusic);
+constexpr unsigned CTRL_TOGGLE_MUSIC = ControlWord(GuiButton::SoundMusic);
+constexpr unsigned CTRL_TOGGLE_FX = ControlWord(GuiButton::SoundEffects);
+constexpr unsigned CTRL_TOGGLE_VOICE = ControlWord(GuiButton::SoundVoiceChat);
+constexpr unsigned CTRL_TOGGLE_MP3 = ControlWord(GuiButton::SoundOwnMusic);
 
 /* the message numbers */
 constexpr int MSG_INIT = 0;

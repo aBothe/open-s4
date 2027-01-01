@@ -16,24 +16,28 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
 /* the dialog and its controls */
 constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog35;
-constexpr int32_t kOpenControl = 0x338;   /* selected when the dialog opens */
-constexpr int32_t kRowControl = 0x33D;    /* selected by the key clicks; 0x33D..0x345 are the nine row controls */
-constexpr unsigned kFirstRowCtrl = 0x33D;
-constexpr unsigned kLastRowCtrl = 0x345;
+constexpr int32_t kOpenControl = ControlWord(GuiButton::TradeGoodsBasics);   /* selected when the dialog opens */
+constexpr int32_t kRowControl = ControlWord(GuiButton::TradeGoodsSlot1);    /* selected by the key clicks; 0x33D..0x345 are the nine row controls */
+constexpr unsigned kFirstRowCtrl = ControlWord(GuiButton::TradeGoodsSlot1);
+constexpr unsigned kLastRowCtrl = ControlWord(GuiButton::TradeGoodsSlot9);
 
 /* the key controls 0x338..0x33B and the modes they set: 0x338 key 0 and row 0x16, 0x339 key bit 16 and row 9, 0x33A key 2 or
  * 0 and row 0x12, 0x33B key 3 or 0 and row 0x22 */
-constexpr unsigned kFirstKeyCtrl = 0x338;
-constexpr unsigned kLastKeyCtrl = 0x33B;
+constexpr unsigned kFirstKeyCtrl = ControlWord(GuiButton::TradeGoodsBasics);
+constexpr unsigned kLastKeyCtrl = ControlWord(GuiButton::TradeGoodsWeapons);
 
 /* the command controls 0x325..0x32A: their command values (lParam) */
-constexpr unsigned kFirstCommandCtrl = 0x325;
-constexpr unsigned kLastCommandCtrl = 0x32A;
+constexpr unsigned kFirstCommandCtrl = ControlWord(GuiButton::TradeGoodsConstantly);
+constexpr unsigned kLastCommandCtrl = ControlWord(GuiButton::TradeGoodsOneLess);
 constexpr int32_t kCommandOfCtrl[6] = {0x64, 0, 5, -5, 1, -1};
 
 /* the type of the command events (CEvn_Logic) of this dialog */

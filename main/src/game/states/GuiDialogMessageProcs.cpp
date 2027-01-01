@@ -32,6 +32,10 @@
 #include "resources/CTextManager.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -47,8 +51,8 @@ constexpr unsigned EVENT_STATE_20 = 0x1BA;         /* dialog 0x20: the state eve
 
 /* dialog 0x20 */
 constexpr engine::GuiDialog DIALOG_20 = engine::GuiDialog::Dialog20;
-constexpr int CTRL_20_FIRST = 0x2F3;
-constexpr int CTRL_20_SELECT = 0x2FD;
+constexpr int CTRL_20_FIRST = ControlWord(GuiButton::BasicOccupationZero);
+constexpr int CTRL_20_SELECT = ControlWord(GuiButton::BasicOccupationCarriers);
 
 /* dialog 0x02 (camera): the triangle size and the hovered object (0 none) */
 constexpr int CAMERA_ENABLE_X = 0x10;
@@ -155,33 +159,33 @@ bool CC_CDECL S4R_Dialog20_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
         switch (word) {
-        case 0x2F3:
+        case ControlWord(GuiButton::BasicOccupationZero):
             SendLogic(EVENT_STATE_20, (unsigned)StateOf20(), 0xFFFFFFFFu);
             S4R_GuiSound(SOUND_CLICK);
             break;
-        case 0x2F4:
+        case ControlWord(GuiButton::BasicOccupationFiveMore):
             SendLogic(EVENT_STATE_20, (unsigned)StateOf20(), 5u);
             S4R_GuiSound(SOUND_CLICK);
             break;
-        case 0x2F5:
+        case ControlWord(GuiButton::BasicOccupationFiveLess):
             SendLogic(EVENT_STATE_20, (unsigned)StateOf20(), static_cast<unsigned>(-5));
             S4R_GuiSound(SOUND_CLICK);
             break;
-        case 0x2F6:
+        case ControlWord(GuiButton::BasicOccupationOneMore):
             SendLogic(EVENT_STATE_20, (unsigned)StateOf20(), 1u);
             S4R_GuiSound(SOUND_CLICK);
             break;
-        case 0x2F7:
+        case ControlWord(GuiButton::BasicOccupationOneLess):
             SendLogic(EVENT_STATE_20, (unsigned)StateOf20(), 0xFFFFFFFFu);
             S4R_GuiSound(SOUND_CLICK);
             break;
-        case 0x2F8:
+        case ControlWord(GuiButton::BasicOccupationBuilders):
             StateOf20() = 3;
             break;
-        case 0x2F9:
+        case ControlWord(GuiButton::BasicOccupationDiggers):
             StateOf20() = 2;
             break;
-        case 0x2FD:
+        case ControlWord(GuiButton::BasicOccupationCarriers):
             StateOf20() = 1;
             break;
         default:
@@ -224,18 +228,18 @@ bool CC_CDECL S4R_Dialog02_CameraMessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
         switch (word) {
-        case 0x282:
+        case ControlWord(GuiButton::CameraSelection):
             SendLogic(0x1E7, 0, 0);
             break;
-        case 0x283:
+        case ControlWord(GuiButton::CameraMinimumZoom):
             CameraTriangle() = 0xA;
             engine::IGfxEngine::Current()->SetCameraTriangleSize(0xA << CAMERA_TRIANGLE_SHIFT);
             break;
-        case 0x284:
+        case ControlWord(GuiButton::CameraNormalZoom):
             CameraTriangle() = 0x18;
             engine::IGfxEngine::Current()->SetCameraTriangleSize(0x18 << CAMERA_TRIANGLE_SHIFT);
             break;
-        case 0x285:
+        case ControlWord(GuiButton::CameraMaximumZoom):
             CameraTriangle() = 0x30;
             engine::IGfxEngine::Current()->SetCameraTriangleSize(0x30 << CAMERA_TRIANGLE_SHIFT);
             break;
@@ -251,7 +255,7 @@ bool CC_CDECL S4R_Dialog02_CameraMessageProc(int msg, int wParam, int lParam)
         SetTooltipOf(lParam, true);
         return true;
     case MSG_HOVER_CAMERA:
-        if (((unsigned)wParam & WORD_MASK) == 0x282)
+        if (((unsigned)wParam & WORD_MASK) == ControlWord(GuiButton::CameraSelection))
             CameraHover();
         CameraWindowTail();
         return true;
@@ -283,7 +287,7 @@ bool CC_CDECL S4R_Dialog28_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
         switch (word) {
-        case 0x6E1:
+        case ControlWord(GuiButton::WarMachineSidebarGroups):
             if ((unsigned)wParam & SOUND_FLAG) {
                 SendLogic(0x1C2, 0, 0);
             } else {
@@ -292,19 +296,19 @@ bool CC_CDECL S4R_Dialog28_MessageProc(int msg, int wParam, int lParam)
             }
             S4R_GuiSound(SOUND_CLICK);
             break;
-        case 0x6E2:
+        case ControlWord(GuiButton::WarMachineEscort):
             SendLogic(0x1A0, 0, 0);
             S4R_GuiSound(SOUND_CLICK);
             break;
-        case 0x6E3:
+        case ControlWord(GuiButton::WarMachineUnload):
             SendLogic(engine::EvnEventType::kPanelUnload, 0, 0);
             S4R_GuiSound(SOUND_CLICK);
             break;
-        case 0x6E4:
+        case ControlWord(GuiButton::WarMachineLoad):
             SendLogic(0x1A2, 0, 0);
             S4R_GuiSound(SOUND_CLICK);
             break;
-        case 0x6E5:
+        case ControlWord(GuiButton::WarMachineCrush):
             SendLogic(0x1C0, 0, 0);
             S4R_GuiSound(SOUND_CLICK);
             break;

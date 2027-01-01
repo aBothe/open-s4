@@ -15,15 +15,19 @@
 #include "game/GuiRefreshDialog3A.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using game::states::game::CStateGame;
 
 namespace {
 
 /* the click controls: 0x243..0x24A are the eight flag controls, 0x24B..0x24D the three event controls */
-constexpr unsigned kFirstControl = 0x243;
-constexpr unsigned kLastControl = 0x24D;
-constexpr unsigned kFirstEventControl = 0x24B;
+constexpr unsigned kFirstControl = ControlWord(GuiButton::ChatPlayer1);
+constexpr unsigned kLastControl = ControlWord(GuiButton::ChatEnemiesOnly);
+constexpr unsigned kFirstEventControl = ControlWord(GuiButton::ChatAllPlayers);
 
 /* the event types: 0x23 (plain, wParam 0) for the flag controls, 0x24 (plain, wParam = the control minus 0x24B) for the others */
 constexpr unsigned kEventFlag = 0x23;

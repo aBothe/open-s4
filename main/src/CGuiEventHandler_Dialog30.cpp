@@ -17,6 +17,10 @@
 #include "resources/CTextManager.hpp"
 #include "game/RaceKind.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -35,13 +39,13 @@ constexpr unsigned kEventDialogCommand = 0x1CD;
 constexpr int kSoundClick = 2;
 
 /* the control ids of the click switch */
-constexpr unsigned kFirstModeCtrl = 0x8C;    /* 0x8C..0x91: the modes of kModeOfCtrl */
-constexpr unsigned kLastModeCtrl = 0x91;
-constexpr unsigned kRaceCtrlFirst = 0x92;    /* 0x92..0x94: the modes by the race of the local player */
-constexpr unsigned kRaceCtrlLast = 0x94;
-constexpr unsigned kCtrlOfMode95 = 0x95;     /* sets the mode 0x2C */
-constexpr unsigned kFirstCommandCtrl = 0xA0; /* 0xA0..0xA5: the commands of kCommandOfCtrl */
-constexpr unsigned kLastCommandCtrl = 0xA5;
+constexpr unsigned kFirstModeCtrl = ControlWord(GuiButton::BarracksProductionSwordsmanLevel1);    /* 0x8C..0x91: the modes of kModeOfCtrl */
+constexpr unsigned kLastModeCtrl = ControlWord(GuiButton::BarracksProductionBowmanLevel3);
+constexpr unsigned kRaceCtrlFirst = ControlWord(GuiButton::BarracksProductionAxeWarriorLevel1);    /* 0x92..0x94: the modes by the race of the local player */
+constexpr unsigned kRaceCtrlLast = ControlWord(GuiButton::BarracksProductionAxeWarriorLevel3);
+constexpr unsigned kCtrlOfMode95 = ControlWord(GuiButton::BarracksProductionSquadLeader);     /* sets the mode 0x2C */
+constexpr unsigned kFirstCommandCtrl = ControlWord(GuiButton::BarracksProductionConstantly); /* 0xA0..0xA5: the commands of kCommandOfCtrl */
+constexpr unsigned kLastCommandCtrl = ControlWord(GuiButton::BarracksProductionOneLess);
 
 /* the mode of each of the controls 0x8C..0x91 */
 constexpr int32_t kModeOfCtrl[6] = {0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22};
@@ -86,10 +90,10 @@ void OnClick(engine::IEventEngine *events, unsigned ctrl)
     } else if (ctrl >= kRaceCtrlFirst && ctrl <= kRaceCtrlLast) {
         /* 0x92 has no click sound; 0x93 and 0x94 play it */
         switch (ctrl) {
-        case 0x92:
+        case ControlWord(GuiButton::BarracksProductionAxeWarriorLevel1):
             Mode() = RaceMode(0x26, 0x29, 0x3D, 0x23);
             break;
-        case 0x93:
+        case ControlWord(GuiButton::BarracksProductionAxeWarriorLevel2):
             SetModeClicked(RaceMode(0x27, 0x2A, 0x3E, 0x24));
             break;
         default:

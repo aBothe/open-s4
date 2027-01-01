@@ -21,6 +21,10 @@
 #include "game/info/CVehicleProductionInfo.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -30,12 +34,12 @@ constexpr int32_t kRaceImageCtrl = 0x55C;
 constexpr int32_t kTypeTextCtrl = 0x556;
 constexpr int32_t kFinishedCountCtrl = 0x557;
 constexpr int32_t kUnderConstructionCtrl = 0x558;
-constexpr int32_t kSelectCtrl = 0x555;
+constexpr int32_t kSelectCtrl = ControlWord(GuiButton::WorkshopStopProduction);
 constexpr int32_t kRoleFlagCtrl = 0x56A;
 constexpr int32_t kStatImageCtrl = 0x569;
-constexpr int32_t kStatBarCtrl = 0x567;
+constexpr int32_t kStatBarCtrl = ControlWord(GuiButton::WorkshopCrushVehicle);
 constexpr int32_t kSliderCtrl = 0x568;
-constexpr int32_t kPendingSelectCtrl = 0x565;
+constexpr int32_t kPendingSelectCtrl = ControlWord(GuiButton::WorkshopSidebarMenu);
 
 /* the info record CVehicleProductionInfo as the refresh reads it (the layout that CWorkshopBuildingRole::Slot22 writes) */
 struct AnswerPair {

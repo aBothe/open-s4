@@ -17,6 +17,10 @@
 #include "engine/IEventEngine.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 using namespace game::states::dialogproc;
 
@@ -34,18 +38,18 @@ constexpr int CASE_COUNT = 12;
 int CaseOfControl(unsigned control)
 {
     switch (control) {
-    case 0x2A0: return 0;
-    case 0x2A2: return 1;
-    case 0x2A4: return 2;
-    case 0x2A6: return 3;
-    case 0x2A7: return 4;
-    case 0x2A8: return 5;
-    case 0x2B2: return 6;
-    case 0x2B7: return 7;
-    case 0x2BA: return 8;
-    case 0x2C1: return 9;
-    case 0x2C2: return 10;
-    case 0x2C3: return 11;
+    case ControlWord(GuiButton::EyeCatcherCoatOfArms): return 0;
+    case ControlWord(GuiButton::EyeCatcherSmallGarden): return 1;
+    case ControlWord(GuiButton::EyeCatcherRoundBench): return 2;
+    case ControlWord(GuiButton::EyeCatcherTwoBouquets): return 3;
+    case ControlWord(GuiButton::EyeCatcherHolyCarving): return 4;
+    case ControlWord(GuiButton::EyeCatcherHolyTrunk): return 5;
+    case ControlWord(GuiButton::EyeCatcherGreatWarrior): return 6;
+    case ControlWord(GuiButton::EyeCatcherFlowerBasket): return 7;
+    case ControlWord(GuiButton::EyeCatcherGreatFarmer): return 8;
+    case ControlWord(GuiButton::EyeCatcherParkOfPeace): return 9;
+    case ControlWord(GuiButton::EyeCatcherBurialChamber): return 10;
+    case ControlWord(GuiButton::EyeCatcherFountain): return 11;
     default: return -1;
     }
 }

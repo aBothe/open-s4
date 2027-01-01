@@ -3,10 +3,13 @@
 #include "s4.h"
 #include "game/GuiRefreshDialog24Buttons.hpp"
 #include "game/states/CStateGame.hpp"
-#include "game/states/GraphicsPanelControl.hpp"
 #include "game/states/SGameOptions.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -46,13 +49,13 @@ void CC_CDECL S4R_RefreshDialog24Buttons(void)
     ::GuiRefreshDialog24Buttons::Dialog24BusyFlag() = 1;
 
     const SGameOptions &o = *CStateGame::Current()->Options();
-    Enable(kControlTextureQualityLow, o.textureQualityLowEnabled != 0);
-    Enable(kControlTextureQualityHigh, o.textureQualityHighEnabled != 0);
-    Enable(kControlLandscapeHardwareOff, o.landscapeHardwareOffEnabled != 0);
-    Enable(kControlLandscapeHardwareOn, o.landscapeHardwareOnEnabled != 0);
-    Enable(kControlObjectHardwareOff, o.objectHardwareOffEnabled != 0);
-    Enable(kControlObjectHardwareOn, o.objectHardwareOnEnabled != 0);
-    Enable(kControlTextureFiltering, (o.textureFilteringEnabled & o.textureFilteringHasObjects) != 0);
+    Enable(ControlWord(GuiButton::GraphicsTextureQualityLow), o.textureQualityLowEnabled != 0);
+    Enable(ControlWord(GuiButton::GraphicsTextureQualityHigh), o.textureQualityHighEnabled != 0);
+    Enable(ControlWord(GuiButton::GraphicsLandscapeHardwareOff), o.landscapeHardwareOffEnabled != 0);
+    Enable(ControlWord(GuiButton::GraphicsLandscapeHardwareOn), o.landscapeHardwareOnEnabled != 0);
+    Enable(ControlWord(GuiButton::GraphicsObjectHardwareOff), o.objectHardwareOffEnabled != 0);
+    Enable(ControlWord(GuiButton::GraphicsObjectHardwareOn), o.objectHardwareOnEnabled != 0);
+    Enable(ControlWord(GuiButton::GraphicsTextureFiltering), (o.textureFilteringEnabled & o.textureFilteringHasObjects) != 0);
     /* 0x481..0x48B: a second control for each button above, enabled with it */
     Enable(0x485, o.textureQualityLowEnabled != 0);
     Enable(0x484, o.textureQualityHighEnabled != 0);
@@ -63,32 +66,32 @@ void CC_CDECL S4R_RefreshDialog24Buttons(void)
 
     if (o.possibleResolutions < 3) {
         Enable(0x483, false);
-        Enable(kControlScreenMode3, false);
+        Enable(ControlWord(GuiButton::GraphicsResolution1280x1024), false);
     }
     if (o.possibleResolutions < 2) {
         Enable(0x482, false);
-        Enable(kControlScreenMode2, false);
+        Enable(ControlWord(GuiButton::GraphicsResolution1024x768), false);
     }
     if (o.possibleResolutions < 1) {
         Enable(0x481, false);
-        Enable(kControlScreenMode1, false);
+        Enable(ControlWord(GuiButton::GraphicsResolution800x600), false);
     }
 
-    ResetRadio(kControlScreenMode2);
+    ResetRadio(ControlWord(GuiButton::GraphicsResolution1024x768));
     switch (o.screenMode) {
-    case engine::ScreenMode::k1024x768: Select(kControlScreenMode2); break;
-    case engine::ScreenMode::k1280x1024: Select(kControlScreenMode3); break;
-    default: Select(kControlScreenMode1); break;
+    case engine::ScreenMode::k1024x768: Select(ControlWord(GuiButton::GraphicsResolution1024x768)); break;
+    case engine::ScreenMode::k1280x1024: Select(ControlWord(GuiButton::GraphicsResolution1280x1024)); break;
+    default: Select(ControlWord(GuiButton::GraphicsResolution800x600)); break;
     }
 
     /* from here the original calls SelectControl (its register holds 0x5C12B8 after the switch), not EnableControl */
-    ResetRadio(kControlLandscapeHardwareOff);
-    Select(o.landscapeHardware != 0 ? kControlLandscapeHardwareOn : kControlLandscapeHardwareOff);
-    engine::IGuiEngine::Current()->SelectControl(kDialog, kControlTextureFiltering, o.textureFiltering != 0);
-    ResetRadio(kControlTextureQualityLow);
-    Select(o.textureQuality != 0 ? kControlTextureQualityHigh : kControlTextureQualityLow);
-    ResetRadio(kControlObjectHardwareOff);
-    Select(o.objectHardware != 0 ? kControlObjectHardwareOn : kControlObjectHardwareOff);
+    ResetRadio(ControlWord(GuiButton::GraphicsLandscapeHardwareOff));
+    Select(o.landscapeHardware != 0 ? ControlWord(GuiButton::GraphicsLandscapeHardwareOn) : ControlWord(GuiButton::GraphicsLandscapeHardwareOff));
+    engine::IGuiEngine::Current()->SelectControl(kDialog, ControlWord(GuiButton::GraphicsTextureFiltering), o.textureFiltering != 0);
+    ResetRadio(ControlWord(GuiButton::GraphicsTextureQualityLow));
+    Select(o.textureQuality != 0 ? ControlWord(GuiButton::GraphicsTextureQualityHigh) : ControlWord(GuiButton::GraphicsTextureQualityLow));
+    ResetRadio(ControlWord(GuiButton::GraphicsObjectHardwareOff));
+    Select(o.objectHardware != 0 ? ControlWord(GuiButton::GraphicsObjectHardwareOn) : ControlWord(GuiButton::GraphicsObjectHardwareOff));
 
     ::GuiRefreshDialog24Buttons::Dialog24BusyFlag() = 0;
 }

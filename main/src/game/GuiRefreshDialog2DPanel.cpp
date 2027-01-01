@@ -9,12 +9,16 @@
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
 /* the dialog and its controls */
 constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog2D;
-constexpr int32_t kButtonCtrl = 0x5A4;
+constexpr int32_t kButtonCtrl = ControlWord(GuiButton::SoldierSelectionSidebarMagic);
 constexpr int32_t kTextCtrlA = 0x5A5;
 constexpr int32_t kTextCtrlB = 0x58E;
 constexpr int32_t kTextCtrlC = 0x5A8;

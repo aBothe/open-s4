@@ -10,15 +10,19 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
 /* the dialog of the in-game save and its controls: the OK button (0x390, enabled when a save is chosen), the name label (0x392,
    with the chosen name) and the two controls 0x391 and 0x39F that the refresh hides */
 const engine::GuiDialog kDialog = engine::GuiDialog::Dialog21;
-const int kOkButton = 0x390;
+const int kOkButton = ControlWord(GuiButton::SaveMenuSave);
 const int kNameLabel = 0x392;
-const int kControl391 = 0x391;
+const int kControl391 = ControlWord(GuiButton::SaveMenuDelete);
 const int kControl39F = 0x39F;
 
 /* the ten row controls of the in-game save dialog (read-only data of the original at 0x601D98) */

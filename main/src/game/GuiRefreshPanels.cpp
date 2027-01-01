@@ -6,6 +6,10 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
+
+using ::game::ControlWord;
+using ::game::GuiButton;
 
 namespace {
 
@@ -71,7 +75,7 @@ void CC_CDECL S4R_RefreshDialog2EEnables(void)
     if (gui == nullptr)
         return;
     ::GuiRefreshPanels::Dialog2EBusyFlag() = 1;
-    gui->SelectControl(kDialog2E, 0x6F2, ::GuiRefreshPanels::Dialog2EFlag() == 0);
+    gui->SelectControl(kDialog2E, ControlWord(GuiButton::WeaponProductionAutoProduction), ::GuiRefreshPanels::Dialog2EFlag() == 0);
     for (int k = 0; k < kRecordCount; ++k)
         ApplyRecord(gui, RecordCode(k), RecordValue(k));
     ::GuiRefreshPanels::Dialog2EBusyFlag() = 0;
