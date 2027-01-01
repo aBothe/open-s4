@@ -21,13 +21,14 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/GuiRefreshPanels.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog of the controls (0x2E) */
-constexpr int kDialog2E = 0x2E;
+constexpr engine::GuiDialog kDialog2E = engine::GuiDialog::Dialog2E;
 
 /* the command type of the selection events (CEvn_Logic 0x1CE, wParam = the selection word, lParam = the case's value) */
 constexpr unsigned kCommandType = 0x1CE;

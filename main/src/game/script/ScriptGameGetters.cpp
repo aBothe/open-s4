@@ -35,6 +35,7 @@
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/states/CStateGame.hpp"
+#include "engine/GuiDialog.hpp"
 
 
 #define lua_pushnumber lua::PushNumber
@@ -296,7 +297,7 @@ void CC_CDECL S4R_LuaSelectControl(void)
     int x = ReadIntArg(holder, 1);
     int y = ReadIntArg(holder, 2);
     if (x >= 0 && x < 0x4E && y > 0 && y < 0xB8B)
-        engine::IGuiEngine::Current()->SelectControl(x, y, true);
+        engine::IGuiEngine::Current()->SelectControl(engine::ToGuiDialog(x), y, true);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -24,6 +24,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
@@ -43,7 +44,7 @@ uint8_t &FlagsBlocked() { return ::game::InGameDialogState::Instance().dialog0Bl
 
 /* the dialog switch of 0x25E..0x263: nothing when the dialog is open already; the events are the same for every dialog,
  * except that the event 0x260 of dialog 3 is a logic event (the listing builds it with the logic vtable) */
-void OpenDialogCase(int dialog, GuiDialogProc proc, bool logicPlain)
+void OpenDialogCase(engine::GuiDialog dialog, GuiDialogProc proc, bool logicPlain)
 {
     if (CGuiEventHandler::Current()->dialog28 == dialog)
         return;
@@ -103,12 +104,12 @@ bool CC_CDECL S4R_InGameDialog0_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT:                                 /* msg 3 */
         switch (control) {
-        case 0x25E: OpenDialogCase(3, S4R_InGameDialog03_MessageProc, true); break;
-        case 0x25F: OpenDialogCase(4, S4R_InGameDialog04_MessageProc, false); break;
-        case 0x260: OpenDialogCase(5, S4R_InGameDialog05_MessageProc, false); break;
-        case 0x261: OpenDialogCase(6, S4R_InGameDialog06_MessageProc, false); break;
-        case 0x262: OpenDialogCase(7, S4R_InGameDialog07_MessageProc, false); break;
-        case 0x263: OpenDialogCase(8, S4R_ExtrasDialogProc, false); break;
+        case 0x25E: OpenDialogCase(engine::GuiDialog::Dialog03, S4R_InGameDialog03_MessageProc, true); break;
+        case 0x25F: OpenDialogCase(engine::GuiDialog::Dialog04, S4R_InGameDialog04_MessageProc, false); break;
+        case 0x260: OpenDialogCase(engine::GuiDialog::Dialog05, S4R_InGameDialog05_MessageProc, false); break;
+        case 0x261: OpenDialogCase(engine::GuiDialog::Dialog06, S4R_InGameDialog06_MessageProc, false); break;
+        case 0x262: OpenDialogCase(engine::GuiDialog::Dialog07, S4R_InGameDialog07_MessageProc, false); break;
+        case 0x263: OpenDialogCase(engine::GuiDialog::Dialog08, S4R_ExtrasDialogProc, false); break;
         case 0x266: SetFlagCase((unsigned)wParam, 1); break;
         case 0x267: SetFlagCase((unsigned)wParam, 4); break;
         case 0x268: SetFlagCase((unsigned)wParam, 2); break;

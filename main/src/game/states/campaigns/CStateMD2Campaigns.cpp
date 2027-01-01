@@ -24,13 +24,14 @@
 #include "resources/CTextManager.hpp"
 #include "game/GameState.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::CGameStateHandler;
 using ::game::states::addons::CStateMD2Campaigns;
 
-#define MD2C_DLG                0        /* the campaigns screen (dialog 0) */
+#define MD2C_DLG                engine::GuiDialog::Dialog00        /* the campaigns screen (dialog 0) */
 #define MD2C_PROC               ((GuiDialogProc)&CStateMD2Campaigns::DialogProc) /* 0x544550 */
 #define MD2C_CTRL_CLICK_BASE    0x720    /* click table: index = control - 0x720, 0..22 */
 #define MD2C_CTRL_LEVEL0        0x720    /* the AI level 0 button; 0x721 is level 1 */

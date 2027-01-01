@@ -5223,7 +5223,7 @@ uint32_t CallLogicHelper4261D0(uint32_t player, uint32_t kind, uint32_t mode)
 void game::CInputProcessor::RefreshOpenBuildMenu()
 {
     const CGuiEventHandler *const handler = CGuiEventHandler::Current();
-    if (handler != nullptr && game::IsBuildMenu(handler->panelDialog)) {
+    if (handler != nullptr && game::BuildMenuDialog::Contains(handler->panelDialog)) {
         S4R_LogicRecordCommand426710(&game::info::SBuildingMenu::Instance(), 1u, infoDetailFlag);
     }
 }

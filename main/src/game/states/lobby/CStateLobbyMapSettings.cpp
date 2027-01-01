@@ -40,13 +40,14 @@
 #include "msvc6_crt.h"
 #include "game/GuiRefreshRandomMapParameters.hpp"
 #include "game/net/CNetGame.hpp"
+#include "engine/GuiDialog.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;
 using ::game::states::lobby::CStateLobbyMapSettings;
 
-#define MS_DIALOG_SINGLE    0x12        /* dialog id when the flag is 0 */
-#define MS_DIALOG_MULTI     3           /* dialog id when the flag is set */
+#define MS_DIALOG_SINGLE    engine::GuiDialog::Dialog12   /* dialog id when the flag is 0 */
+#define MS_DIALOG_MULTI     engine::GuiDialog::Dialog03/* dialog id when the flag is set */
 #define MS_TEXT_ID          0x315       /* the text of the default game name: "dummy" or the "%s's Game" format */
 #define MS_TEXT_DUMMY       L"dummy"    /* the text is replaced by the format L"%s's Game" when it is "dummy" */
 #define MS_TEXT_FORMAT      L"%s's Game"
@@ -495,7 +496,7 @@ void CStateLobbyMapSettings::SelectEntry(int index)
     name.Assign(e->strB);
     ::game::CGameSettings::Current()->LoadMap(name, 1, 0, 1, 0, ::game::states::addons::CStateMDRandomMapParameters::Unnamed7710(), -1, -1, 0, 0);
 
-    const int dlg = ::game::states::menus::CStateMainMenu::CurrentDialog();
+    const engine::GuiDialog dlg = ::game::states::menus::CStateMainMenu::CurrentDialog();
     engine::IGuiEngine *gui = engine::IGuiEngine::Current();
     const int ctrl = 0x9CC;
     ::game::CGameSettings *s = ::game::CGameSettings::Current();
@@ -648,7 +649,7 @@ void CStateLobbyMapSettings::RefreshList()
     };
     ListRedrawing() = 1;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    const int dialog = ::game::states::menus::CStateMainMenu::CurrentDialog();
+    const engine::GuiDialog dialog = ::game::states::menus::CStateMainMenu::CurrentDialog();
     char buf[0x100];
     for (int row = 0; row < LIST_ROWS; ++row) {
         const int32_t *const ctrl = rows[row];
@@ -708,7 +709,7 @@ void CStateLobbyMapSettings::RefreshDialog()
     const wchar_t *const gameName = ::game::states::addons::CStateMDRandomMapParameters::GameName().ptr;
     crt_wcstombs(buf, gameName != nullptr ? gameName : msvc6::MsvcWString::Nullstr(), sizeof buf);
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    const int dialog = ::game::states::menus::CStateMainMenu::CurrentDialog();
+    const engine::GuiDialog dialog = ::game::states::menus::CStateMainMenu::CurrentDialog();
     gui->SetText(dialog, 0x994, buf);
 
     int modeControl = 0x991;

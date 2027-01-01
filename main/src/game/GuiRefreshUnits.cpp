@@ -9,6 +9,7 @@
 #include "game/info/CFerryLoadInfo.hpp"
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 // BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
@@ -34,7 +35,7 @@ void ShowFerryLabels(int first, int count, const int32_t *controls)
     char buf[0x100];
     for (int i = 0; i < count; ++i) {
         winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), values[first + i]);
-        engine::IGuiEngine::Current()->SetText(0x2A, controls[i], buf);
+        engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog2A, controls[i], buf);
     }
 }
 
@@ -47,7 +48,7 @@ void CC_CDECL S4R_RefreshDialog2ALabels(void)
     if (engine::IGuiEngine::Current() == nullptr)
         return;
     resources::CTextManager *const texts = resources::CTextManager::Current();
-    engine::IGuiEngine::Current()->SetText(0x2A, 0x2CB, texts->GetText(0x507));
+    engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog2A, 0x2CB, texts->GetText(0x507));
     ShowFerryLabels(0, 5, kFerryLabelControlsFirst);
     ShowFerryLabels(5, 5, kFerryLabelControlsSecond);
     ShowFerryLabels(10, 2, kFerryLabelControlsThird);
@@ -59,9 +60,9 @@ void CC_CDECL S4R_RefreshDialog28Rows(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    gui->EnableControl(0x28, 0x6E2, false);
-    gui->EnableControl(0x28, 0x6E3, false);
-    gui->EnableControl(0x28, 0x6E4, false);
+    gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E2, false);
+    gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E3, false);
+    gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E4, false);
     const ::game::info::CVehicleInfo::Row *const records = ::game::info::CVehicleInfo::Instance().rows;
     for (int i = 0; i < 3; ++i) {
         const int32_t kind = records[i].kind;
@@ -70,18 +71,18 @@ void CC_CDECL S4R_RefreshDialog28Rows(void)
         switch (kind) {
         case 1:
             if (value > 0)
-                gui->EnableControl(0x28, 0x6E2, true);
+                gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E2, true);
             textCtrl = 0x6DE;
             break;
         case 2:
             if (value > 0)
-                gui->EnableControl(0x28, 0x6E3, true);
+                gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E3, true);
             textCtrl = 0x6DF;
             break;
         case 4:
             if (value > 0)
-                gui->EnableControl(0x28, 0x6E4, true);
-            gui->SetControlVisibility(0x28, 0x6E5, value == 1);
+                gui->EnableControl(engine::GuiDialog::Dialog28, 0x6E4, true);
+            gui->SetControlVisibility(engine::GuiDialog::Dialog28, 0x6E5, value == 1);
             textCtrl = 0x6DD;
             break;
         default:
@@ -89,11 +90,11 @@ void CC_CDECL S4R_RefreshDialog28Rows(void)
         }
         char buf[0x100];
         winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(value));
-        gui->SetText(0x28, textCtrl, buf);
+        gui->SetText(engine::GuiDialog::Dialog28, textCtrl, buf);
     }
     /* the pending select flag (0xA094F1) selects control 0x6E1 and is cleared */
     if (PendingSelectFlag() != 0) {
-        gui->SelectControl(0x28, 0x6E1, true);
+        gui->SelectControl(engine::GuiDialog::Dialog28, 0x6E1, true);
         PendingSelectFlag() = 0;
     }
 }

@@ -5,11 +5,12 @@
 #include "game/GuiRefreshPanels.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog of the controls (0x2E) */
-const int kDialog2E = 0x2E;
+const engine::GuiDialog kDialog2E = engine::GuiDialog::Dialog2E;
 
 /* the byte 0x794830: the flag of the enable calls; the selection of control 0x6F2 is its inverse. The name is not known. */
 

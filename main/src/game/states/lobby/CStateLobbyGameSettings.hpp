@@ -8,6 +8,7 @@
 #include "msvc6_string.h"
 #include "game/states/CGameState.hpp"
 #include "game/GuiRefresh.hpp"
+#include "engine/GuiDialog.hpp"
 
 /* The network game settings screen (STATE_NETGAME, factory 0x4CD040): vtable 0x5D9460 (slot 0 deleting dtor 0x4CD630,
  * slot 1 Run 0x4CE330, slot 2 HandleEvent 0x4CE550, slot 3 0x4CDB60 (ret 4), slot 4 0x4D0EF0 (ret 8)). The ctor 0x4CD0A0
@@ -210,7 +211,7 @@ public:
     int32_t m_41c8;                          /* +0x41C8: set to 0 as the last store of ClearTexts (0x4CDA80) */
     int32_t m_localPlayerIndex;              /* +0x41CC: the settings' local player index (CGameSettings +0x4A5, sign-extended), set by ConstructTail; its readers are not known */
     msvc6::MsvcString m_texts[0x3E8];        /* +0x41D0..+0x804F: 1000 strings, destroyed by DtorBody (their use is not known) */
-    int     m_dialog;                        /* +0x8050: the dialog the body closes (CloseDialog in 0x4CD690) */
+    engine::GuiDialog m_dialog;                        /* +0x8050: the dialog the body closes (CloseDialog in 0x4CD690) */
     uint8_t m_dirty[GS_DIRTY_COUNT];         /* +0x8054: one flag per changed setting, cleared by Run */
 };
 static_assert(sizeof(::game::states::CGameState) == 4, "CGameState is the vtable pointer only");

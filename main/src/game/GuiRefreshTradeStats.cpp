@@ -13,13 +13,14 @@
 #include "game/CGameSettings.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 using game::roles::buildings::CTradingBuildingRole;
 
 namespace {
 
 /* the dialog of the panel (0x11) and its controls (the ids of the original's calls) */
-constexpr int32_t kDialog = 0x11;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog11;
 constexpr int32_t kTypeTextCtrl = 0x404;
 constexpr int32_t kCount1TextCtrl = 0x405;
 constexpr int32_t kCount0TextCtrl = 0x406;

@@ -16,6 +16,7 @@
 using engine::IGuiEngine;
 #include "game/CScreenManager.hpp"
 #include "config/CConfigManager.hpp"
+#include "engine/GuiDialog.hpp"
 using game::CScreenManager;
 
 
@@ -54,7 +55,7 @@ void CScreenManager::Destroy()
 }
 
 /* 0x572550 (ret 0x10) */
-bool CScreenManager::Show(int screen, void *guiSet, int dialog, GuiDialogProc proc)
+bool CScreenManager::Show(int screen, void *guiSet, engine::GuiDialog dialog, GuiDialogProc proc)
 {
     if (!resources::CGfxManager::Current())
         return false;
@@ -96,7 +97,7 @@ CScreenManager *CC_CDECL S4R_CScreenManager_Get() { return CScreenManager::Get()
 void CC_CDECL S4R_CScreenManager_Reset() { CScreenManager::Reset(); }
 void CC_CDECL S4R_CScreenManager_Destroy() { CScreenManager::Destroy(); }
 CScreenManager *CC_THISCALL S4R_CScreenManager_Construct(CScreenManager *self) { return self->Construct(); }
-bool CC_THISCALL S4R_CScreenManager_Show(CScreenManager *self, int screen, void *guiSet, int dialog, GuiDialogProc proc)
+bool CC_THISCALL S4R_CScreenManager_Show(CScreenManager *self, int screen, void *guiSet, engine::GuiDialog dialog, GuiDialogProc proc)
 {
     return self->Show(screen, guiSet, dialog, proc);
 }

@@ -21,6 +21,7 @@
 #include "CRandomMaps.hpp"
 #include "game/GuiRefreshGameClock.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 // BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
@@ -64,7 +65,7 @@ const int32_t kHiddenOverlapControlIds[6] = {
 };
 // END GENERATED FROM S4_Main.exe
 
-const int kDialog = 0x16;   /* the dialog of the clock and the player table */
+const engine::GuiDialog kDialog = engine::GuiDialog::Dialog16;   /* the dialog of the clock and the player table */
 const int kRows = 8;        /* rows of the table: players 1..8, row = player - 1 */
 const int kColumns = 7;     /* statistic columns: the kinds of the kind table; the grid is int[8][7] */
 const int kIcons = 8;       /* icon controls, one per kind of the kind table */

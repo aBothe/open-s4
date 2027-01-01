@@ -31,6 +31,7 @@
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using ::game::StateList;
 using ::game::states::addons::CStateMDRandomMapParameters;
@@ -62,7 +63,7 @@ using msvc6::MsvcWString;
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_TRACE_NET_ERROR     reinterpret_cast<uintptr_t>("GameHost: Unrecoverable network error while starting network for Creating Game!")   /* "GameHost: Unrecoverable network error ..." */
 #define TEXT_NET_ERROR           0x962        /* the text of the network error (CTextManager, slot 1) */
-#define ERROR_DIALOG             0x14         /* dialog 20 */
+#define ERROR_DIALOG             engine::GuiDialog::Dialog14         /* dialog 20 */
 #define GUI_CTRL_PREVIEW_SET     0x7D6        /* SetImages control of the preview (0x4DBB0E) */
 
 /* the typed cast helpers */
@@ -84,7 +85,7 @@ static void CloseScreenDialog()
 
 static void ShowMainScreenNone()
 {
-    ::addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)ADDR_MAIN_SCREEN_PROC);
+    ::addons::CMissionCD::Current()->ShowMainScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)ADDR_MAIN_SCREEN_PROC);
 }
 
 /* the event of the original: the event engine's SendAMessage of CEvn_Event(type, 0, 0), handled 0 */

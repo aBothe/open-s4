@@ -51,6 +51,6 @@ void CC_CDECL S4R_NoCdFndInit_581BE0(void)
  * 3, 7, so the callee sees (7, 3, 7, 0x0E, 7) */
 void CC_CDECL S4R_TextScrollerInit_52FB30(void)
 {
-    game::states::addons::CStateAOBriefing::Scroller().Init(7, 3, 7, 0x0E, 7);
+    game::states::addons::CStateAOBriefing::Scroller().Init(engine::GuiDialog::Dialog07, 3, engine::GuiDialog::Dialog07, 0x0E, 7);
     S4R_NO_TAIL_JUMP();
 }

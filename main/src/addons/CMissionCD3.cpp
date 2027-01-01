@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "addons/CMissionCD3.hpp"
 #include "addons/IExtraCD.hpp"
+#include "engine/GuiDialog.hpp"
 
 using addons::CMissionCD3;
 using addons::IExtraCD;
@@ -43,13 +44,13 @@ IExtraCD *CC_CDECL S4R_NewMissionCD3() { return CMissionCD3::Create(); }
 bool CMissionCD3::Detect() { return DetectExtra(FILES_MISSIONCD3, "MissionCD3", GUI_SET_MISSIONCD3); }
 
 /* 0x4e4640 */
-void CMissionCD3::ShowStartScreen(int a, int b)
+void CMissionCD3::ShowStartScreen(engine::GuiDialog a, int b)
 {
     ShowStartScreenOf(GUI_SET_MISSIONCD3, SCREEN_MISSIONCD2, true, false, a, b);
 }
 
 bool CC_THISCALL S4R_MissionCD3_Detect(CMissionCD3 *self) { return self->CMissionCD3::Detect(); }
-void CC_THISCALL S4R_MissionCD3_ShowStartScreen(CMissionCD3 *self, int a, int b) { self->CMissionCD3::ShowStartScreen(a, b); }
+void CC_THISCALL S4R_MissionCD3_ShowStartScreen(CMissionCD3 *self, engine::GuiDialog a, int b) { self->CMissionCD3::ShowStartScreen(a, b); }
 
 /* 0x4e3e40 (slot 0; thiscall, one stack argument; ret 4): the same listing as CExtraCD's deleting destructor (0x4e3e90):
  * the body (the original's 0x4e3e60, a jump to 0x4e3eb0), then operator delete when bit 0 of flags is set; returns this */

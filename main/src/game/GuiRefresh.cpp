@@ -22,6 +22,7 @@
 #include "Win32Imports.h"
 #include "engine/WinApi.hpp"
 #include "game/GuiRefreshDialog2DPanel.hpp"
+#include "engine/GuiDialog.hpp"
 
 using game::states::menus::CStateMainMenu;
 using game::states::addons::CStateMDRandomMapParameters;
@@ -85,8 +86,8 @@ void CC_CDECL S4R_RefreshExchangeTexts(void)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     const int textId = ExchangeMode() == 1 ? 0x9F6 : 0x7B3;
-    gui->SetText(0x2B, 0x706, texts->GetText(textId));
-    gui->SetText(0x2B, 0x704, texts->GetText(0x58D));
+    gui->SetText(engine::GuiDialog::Dialog2B, 0x706, texts->GetText(textId));
+    gui->SetText(engine::GuiDialog::Dialog2B, 0x704, texts->GetText(0x58D));
 }
 
 /* 0x52F270 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the text 0x377 goes
@@ -97,7 +98,7 @@ void CC_CDECL S4R_RefreshDialog28Text(void)
     if (texts == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SetText(0x28, 0x6D9, texts->GetText(0x377));
+    gui->SetText(engine::GuiDialog::Dialog28, 0x6D9, texts->GetText(0x377));
 }
 
 /* the dword that the refresh of dialog 0x1D clears; its meaning is not known */
@@ -111,8 +112,8 @@ void CC_CDECL S4R_RefreshDialog1D(void)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (game::CGameType::Current()->IsType3())
-        gui->SetControlVisibility(0x1D, 0x4DA, false);
-    gui->SelectControl(0x1D, 0x4D8, true);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog1D, 0x4DA, false);
+    gui->SelectControl(engine::GuiDialog::Dialog1D, 0x4D8, true);
 }
 
 /* 0x530CC0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). */
@@ -122,11 +123,11 @@ void CC_CDECL S4R_RefreshDialog0Texts(void)
     if (texts == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SetText(0, 0x4B, texts->GetText(0x378));
-    gui->SetText(0, 0x4A, texts->GetText(0x74));
-    gui->SetControlVisibility(0, 0x4C, false);
-    gui->ResetRadioGroup(0, 0x41);
-    gui->SelectControl(0, game::CGameSettings::ChosenAILevel() != 0 ? 0x41 : 0x40, true);
+    gui->SetText(engine::GuiDialog::Dialog00, 0x4B, texts->GetText(0x378));
+    gui->SetText(engine::GuiDialog::Dialog00, 0x4A, texts->GetText(0x74));
+    gui->SetControlVisibility(engine::GuiDialog::Dialog00, 0x4C, false);
+    gui->ResetRadioGroup(engine::GuiDialog::Dialog00, 0x41);
+    gui->SelectControl(engine::GuiDialog::Dialog00, game::CGameSettings::ChosenAILevel() != 0 ? 0x41 : 0x40, true);
 }
 
 /* 0x533530 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). */
@@ -136,12 +137,12 @@ void CC_CDECL S4R_RefreshDialog2Edits(void)
     if (texts == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SetText(2, 0x907, texts->GetText(0x7CF));
-    gui->SetText(2, 0x8E4, texts->GetText(0x814));
-    gui->SetText(2, 0x8E2, texts->GetText(0x836));
-    gui->SetText(2, 0x8E3, Dialog2Control8E3Text());
-    gui->SetEditProperties(2, 0x908, 0x20, engine::guiengine::EditFlags::Name);
-    gui->SetEditProperties(2, 0x909, 0x20, engine::guiengine::EditFlags::Name | engine::guiengine::EditFlags::Punctuation);
+    gui->SetText(engine::GuiDialog::Dialog02, 0x907, texts->GetText(0x7CF));
+    gui->SetText(engine::GuiDialog::Dialog02, 0x8E4, texts->GetText(0x814));
+    gui->SetText(engine::GuiDialog::Dialog02, 0x8E2, texts->GetText(0x836));
+    gui->SetText(engine::GuiDialog::Dialog02, 0x8E3, Dialog2Control8E3Text());
+    gui->SetEditProperties(engine::GuiDialog::Dialog02, 0x908, 0x20, engine::guiengine::EditFlags::Name);
+    gui->SetEditProperties(engine::GuiDialog::Dialog02, 0x909, 0x20, engine::guiengine::EditFlags::Name | engine::guiengine::EditFlags::Punctuation);
 }
 
 /* 0x53CF10 (cdecl, no arguments; ret 0): the two values as text on the current dialog. One buffer of 0x100 bytes; the second value
@@ -150,7 +151,7 @@ void CC_CDECL S4R_RefreshPlayerTeamLabels(void)
 {
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    const int dialog = CStateMainMenu::CurrentDialog();
+    const engine::GuiDialog dialog = CStateMainMenu::CurrentDialog();
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Players());
     gui->SetText(dialog, 0x98B, buf);
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Teams());
@@ -175,11 +176,11 @@ void CC_CDECL S4R_RefreshRandomMapCounts(void)
     const bool cycleB = game::states::addons::CStateMDRandomMapParameters::CycleB() != 0;
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7CE, cycleB);
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7CF, cycleB);
-    gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7E1, CStateMainMenu::CurrentDialog() == 7);
+    gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7E1, CStateMainMenu::CurrentDialog() == engine::GuiDialog::Dialog07);
 }
 
 /* the count text of one control of a dialog (shared by 0x54CDD0 on dialog 0x2F and 0x54A790 on dialog 0x30) */
-static void SetCountTextOn(int dialog, int ctrl, int value)
+static void SetCountTextOn(engine::GuiDialog dialog, int ctrl, int value)
 {
     char buf[0x100];
     bool visible;
@@ -205,7 +206,7 @@ static void SetCountTextOn(int dialog, int ctrl, int value)
 static int32_t SlotLabelControl(int32_t player) { return game::states::lobby::CStateLobbyGameSettings::kSlotDialogWords[player * 11]; }
 
 /* the single-number label of 0x539320 (the original's block at 0x53945A): the text "player + 1" on the player's control with font template 1 */
-static void ShowPlayerNumber(engine::IGuiEngine *gui, int32_t dialog, int32_t player)
+static void ShowPlayerNumber(engine::IGuiEngine *gui, engine::GuiDialog dialog, int32_t player)
 {
     char buf[0x20];
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), player + 1);
@@ -231,7 +232,7 @@ void CC_CDECL S4R_RefreshSlotNumbers(int32_t player)
     const int32_t slot = settings->m_21c[player];
     const uint8_t flag = settings->m_1a0[player];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    const int32_t dialog = ::GuiRefresh::SettingsPageDialog();
+    const engine::GuiDialog dialog = ::GuiRefresh::SettingsPageDialog();
     if (slot == -1) {
         /* the original returns here when the flag is clear, the player is in the slots and the player is not -1 */
         if (flag == 0 && inSlots && player != -1)
@@ -256,7 +257,7 @@ void CC_CDECL S4R_RefreshSlotNumbers(int32_t player)
    low byte replaced by the visible flag; the callee reads the bool, so only the flag is passed here. */
 void CC_CDECL S4R_SetCountText(int ctrl, int value)
 {
-    SetCountTextOn(0x2F, ctrl, value);
+    SetCountTextOn(engine::GuiDialog::Dialog2F, ctrl, value);
 }
 
 /* 0x54CE70 (cdecl, no arguments; ret 0): seven signed bytes shown on the controls 0xEA to 0xF0 */
@@ -281,14 +282,14 @@ void CC_CDECL S4R_RefreshDialog30Counts(void)
     const int32_t *ctrlSecond = Dialog30ControlsSecond();
     const int32_t *ctrlThird = Dialog30ControlsThird();
     for (int row = 0; row < 3; ++row) {
-        SetCountTextOn(0x30, ctrlFirst[2 * row], Dialog30CountFirst(row));
-        SetCountTextOn(0x30, ctrlSecond[2 * row], Dialog30CountSecond(row));
-        SetCountTextOn(0x30, ctrlThird[2 * row], Dialog30CountThird(row));
+        SetCountTextOn(engine::GuiDialog::Dialog30, ctrlFirst[2 * row], Dialog30CountFirst(row));
+        SetCountTextOn(engine::GuiDialog::Dialog30, ctrlSecond[2 * row], Dialog30CountSecond(row));
+        SetCountTextOn(engine::GuiDialog::Dialog30, ctrlThird[2 * row], Dialog30CountThird(row));
     }
-    SetCountTextOn(0x30, 0x9F, Dialog30CountFlag());
+    SetCountTextOn(engine::GuiDialog::Dialog30, 0x9F, Dialog30CountFlag());
     char buf[0x100];
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), Dialog30Total());
-    engine::IGuiEngine::Current()->SetText(0x30, 0xA7, buf);
+    engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog30, 0xA7, buf);
 }
 
 /* 0x54B200 (cdecl, no arguments; ret 0): the busy flag 0xA17AA4 is 1 during the loop. The pairs run from 0x794080 (index, flag) while
@@ -303,7 +304,7 @@ void CC_CDECL S4R_RefreshSelectionFlags(void)
         const bool selected = static_cast<int8_t>(pairs[k].state) == 1;
         const int32_t control = controls[index];
         if (control >= 0)
-            engine::IGuiEngine::Current()->SelectControl(0x32, control, selected);
+            engine::IGuiEngine::Current()->SelectControl(engine::GuiDialog::Dialog32, control, selected);
     }
     ::GuiRefresh::SelectionBusyFlag() = 0;
 }
@@ -318,7 +319,7 @@ void CC_CDECL S4R_SetControlFontByKind(int32_t control, int32_t kind, int32_t fl
         font = (static_cast<uint8_t>(flag) != 0) ? 1 : 2;
     else if (kind == 1)
         font = 0xC;
-    engine::IGuiEngine::Current()->SetFontTemplate(6, control, font);
+    engine::IGuiEngine::Current()->SetFontTemplate(engine::GuiDialog::Dialog06, control, font);
 }
 
 namespace {
@@ -366,27 +367,27 @@ void CC_CDECL S4R_RefreshDialog1FValues(void)
     if (gui == nullptr)
         return;
     ::GuiRefresh::Dialog1FBusyFlag() = 1;
-    gui->SelectControl(0x1F, 0x546, Dialog1FSelectFlag() == 0);
+    gui->SelectControl(engine::GuiDialog::Dialog1F, 0x546, Dialog1FSelectFlag() == 0);
     char buf[32];
     for (int k = 0; k < kDialog1FSlotCount; ++k) {
         const SDialog1FSlot &slot = Dialog1FSlots()[k];
         if (slot.flag != 0) {
             wsprintfA(buf, "%u", slot.value);
-            gui->SetText(0x1F, Dialog1FControls()[k], buf);
+            gui->SetText(engine::GuiDialog::Dialog1F, Dialog1FControls()[k], buf);
         }
     }
     wsprintfA(buf, "%u", Dialog1FFirstValue());
-    gui->SetText(0x1F, Dialog1FControls()[0], buf);
+    gui->SetText(engine::GuiDialog::Dialog1F, Dialog1FControls()[0], buf);
     wsprintfA(buf, "%u", Dialog1FValue551());
-    gui->SetText(0x1F, 0x551, buf);
+    gui->SetText(engine::GuiDialog::Dialog1F, 0x551, buf);
     wsprintfA(buf, "%u", Dialog1FValue552());
-    gui->SetText(0x1F, 0x552, buf);
+    gui->SetText(engine::GuiDialog::Dialog1F, 0x552, buf);
     wsprintfA(buf, "%u", Dialog1FValue54D());
-    gui->SetText(0x1F, 0x54D, buf);
+    gui->SetText(engine::GuiDialog::Dialog1F, 0x54D, buf);
     wsprintfA(buf, "%u", Dialog1FValue54B());
-    gui->SetText(0x1F, 0x54B, buf);
+    gui->SetText(engine::GuiDialog::Dialog1F, 0x54B, buf);
     wsprintfA(buf, "(%u/%u)", Dialog1FNumerator(), Dialog1FDenominator());
-    gui->SetText(0x1F, 0x54C, buf);
+    gui->SetText(engine::GuiDialog::Dialog1F, 0x54C, buf);
     ::GuiRefresh::Dialog1FBusyFlag() = 0;
 }
 
@@ -407,18 +408,18 @@ void CC_CDECL S4R_SetDialog1ERow(int ctrl1, int value1, int ctrl2, int value2, i
     char buf[0x34];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), value1);
-    gui->SetText(0x1E, ctrl1, buf);
+    gui->SetText(engine::GuiDialog::Dialog1E, ctrl1, buf);
     if (ctrl2 > -1) {
         winapi::user32::wsprintfA(buf, value2 >= 0 ? "+%d" : "%d", value2);
-        gui->SetText(0x1E, ctrl2, buf);
+        gui->SetText(engine::GuiDialog::Dialog1E, ctrl2, buf);
     }
     if (ctrl3 > -1) {
         winapi::user32::wsprintfA(buf, "%d", value3);
-        gui->SetText(0x1E, ctrl3, buf);
+        gui->SetText(engine::GuiDialog::Dialog1E, ctrl3, buf);
     }
     if (ctrl4 > -1) {
         winapi::user32::wsprintfA(buf, "%d", value4);
-        gui->SetText(0x1E, ctrl4, buf);
+        gui->SetText(engine::GuiDialog::Dialog1E, ctrl4, buf);
     }
 }
 
@@ -426,29 +427,29 @@ void CC_CDECL S4R_RefreshDialog1ERows(void)
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     for (int ctrl = 0x4F4; ctrl <= 0x4F8; ++ctrl)
-        gui->EnableControl(0x1E, ctrl, ::GuiRefresh::Dialog1EButtonsEnabledByte() != 0);
+        gui->EnableControl(engine::GuiDialog::Dialog1E, ctrl, ::GuiRefresh::Dialog1EButtonsEnabledByte() != 0);
     S4R_SetDialog1ERow(0x4EE, Dialog1ETotal(), -1, 0, -1, 0, -1, 0);
     for (int i = 0; i < kDialog1ERecordCount; ++i) {
         const SDialog1ERecord &r = Dialog1ERecords()[i];
         switch (r.kind) {
         case 0x2E:
             S4R_SetDialog1ERow(0x4EC, r.value1, 0x4FD, r.value2, 0x502, r.value3, -1, 0);
-            gui->SetImages(0x1E, 0x4F2, r.flag != 0 ? 0x1B9 : 0x1F5, 0);
+            gui->SetImages(engine::GuiDialog::Dialog1E, 0x4F2, r.flag != 0 ? 0x1B9 : 0x1F5, 0);
             break;
         case 0x2F:
             S4R_SetDialog1ERow(0x4EB, r.value1, 0x4F9, r.value2, 0x500, r.value3, -1, 0);
-            gui->SetImages(0x1E, 0x4F1, r.flag != 0 ? 0x1B5 : 0x1F4, 0);
+            gui->SetImages(engine::GuiDialog::Dialog1E, 0x4F1, r.flag != 0 ? 0x1B5 : 0x1F4, 0);
             break;
         case 0x30:
             S4R_SetDialog1ERow(0x4EA, r.value1, 0x4FC, r.value2, -1, 0, -1, 0);
             break;
         case 0x31:
             S4R_SetDialog1ERow(0x4E9, r.value1, 0x4FA, r.value2, 0x4FF, r.value3, -1, 0);
-            gui->SetImages(0x1E, 0x4EF, r.flag != 0 ? 0x1BB : 0x1F6, 0);
+            gui->SetImages(engine::GuiDialog::Dialog1E, 0x4EF, r.flag != 0 ? 0x1BB : 0x1F6, 0);
             break;
         case 0x32:
             S4R_SetDialog1ERow(0x4E8, r.value1, 0x4FB, r.value2, 0x4FE, r.value3, -1, 0);
-            gui->SetImages(0x1E, 0x4F0, r.flag != 0 ? 0x1B5 : 0x1F4, 0);
+            gui->SetImages(engine::GuiDialog::Dialog1E, 0x4F0, r.flag != 0 ? 0x1B5 : 0x1F4, 0);
             break;
         default:
             break;
@@ -461,7 +462,7 @@ namespace {
 /* the part shared by 0x52D090 and 0x52DAF0. Returns false when the count is zero or less: then both controls are hidden. Otherwise
  * the slider gets part * 100 / (part + rest) (unsigned 32-bit, as the original's div), the text gets the count, and both controls
  * are shown. */
-bool FillPercentRow(int32_t dialog, const game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl)
+bool FillPercentRow(engine::GuiDialog dialog, const game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl)
 {
     engine::IGuiEngine *gui = engine::IGuiEngine::Current();
     if (row->count <= 0) {
@@ -490,14 +491,14 @@ bool FillPercentRow(int32_t dialog, const game::GuiPercentRow *row, int32_t text
  * byte at 0xA09500 is cleared (its meaning is not known). Nothing is cleared when the row is hidden. */
 void CC_CDECL S4R_RefreshPercentRow2D(game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl)
 {
-    if (FillPercentRow(0x2D, row, textCtrl, sliderCtrl) && textCtrl != 0x5A2)
+    if (FillPercentRow(engine::GuiDialog::Dialog2D, row, textCtrl, sliderCtrl) && textCtrl != 0x5A2)
         ::GuiRefreshDialog2DPanel::RowSelectFlag() = 0;
 }
 
 /* 0x52DAF0 (cdecl, three arguments; ret 0): the same row on dialog 0x2C, without the flag. */
 void CC_CDECL S4R_RefreshPercentRow2C(game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl)
 {
-    FillPercentRow(0x2C, row, textCtrl, sliderCtrl);
+    FillPercentRow(engine::GuiDialog::Dialog2C, row, textCtrl, sliderCtrl);
 }
 
 namespace {

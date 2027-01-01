@@ -27,6 +27,7 @@
 #include "game/StateList.hpp"
 #include "game/GameState.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -34,7 +35,7 @@ using ::game::CGameStateHandler;
 using ::game::states::addons::CStateMDCampaigns;
 
 #define MDCampaignsDialogProc   ((GuiDialogProc)&CStateMDCampaigns::DialogProc) /* 0x5462B0: dialog 0 of the start screens */
-#define MD_HUB_DLG              0       /* the campaigns screen (dialog 0) */
+#define MD_HUB_DLG              engine::GuiDialog::Dialog00       /* the campaigns screen (dialog 0) */
 #define MD_HUB_CTRL_CLICK_BASE  0x77C   /* click table: index = control - 0x77C, 0..9 (see DialogProc) */
 #define MD_HUB_CTRL_PROGRESS    0x77D   /* the briefing button: shown when CStateMDCampaigns::Progress() is not 0 */
 #define MD_HUB_CTRL_TITLE       0x782   /* the title (text 0x378) */
@@ -69,15 +70,15 @@ CStateMDCampaigns::CStateMDCampaigns(int)
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
-    ::addons::CMissionCD::Current()->ShowStartScreen(0, (int)(uintptr_t)MDCampaignsDialogProc);
+    ::addons::CMissionCD::Current()->ShowStartScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)MDCampaignsDialogProc);
     Open();
 }
 
 /* 0x4D9EC0 */
-CStateMDCampaigns::~CStateMDCampaigns() { engine::IGuiEngine::Current()->CloseDialog(0); }
+CStateMDCampaigns::~CStateMDCampaigns() { engine::IGuiEngine::Current()->CloseDialog(engine::GuiDialog::Dialog00); }
 
 /* 0x4DA250 */
-void CStateMDCampaigns::Open() { engine::IGuiEngine::Current()->OpenDialog(0, MDCampaignsDialogProc); }
+void CStateMDCampaigns::Open() { engine::IGuiEngine::Current()->OpenDialog(engine::GuiDialog::Dialog00, MDCampaignsDialogProc); }
 
 /* 0x4DA1E0: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateMDCampaigns::Run()
@@ -124,8 +125,8 @@ bool CStateMDCampaigns::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_MD_MAIN_MENU: /* 0x1B5A: back to the main menu's screens */
         SaveAILevelIfChanged();
-        engine::IGuiEngine::Current()->CloseDialog(0);
-        ::addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MAIN_SCREEN_PROC);
+        engine::IGuiEngine::Current()->CloseDialog(engine::GuiDialog::Dialog00);
+        ::addons::CMissionCD::Current()->ShowMainScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)MAIN_SCREEN_PROC);
         PushBackState(&::game::states::menus::CStateMainMenu::Create, 0);
         break;
     case CMD_MD_STATE_5B: /* 0x1B5B */

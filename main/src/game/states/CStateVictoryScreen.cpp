@@ -19,12 +19,13 @@
 #include "game/states/CStateVictoryScreen.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/GuiRefreshDialogCImage.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::states::menus::CStateVictoryScreen;
 
-#define DLG_VICTORY            0x0C
+#define DLG_VICTORY            engine::GuiDialog::Dialog0C
 
 /* 0x4DD7F0 */
 CGameState *CC_CDECL CStateVictoryScreen::Create(int param) { return new CStateVictoryScreen(param); }

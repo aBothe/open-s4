@@ -8,11 +8,12 @@
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/WinApi.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog of the texts */
-const uint32_t kDialog38 = 0x38;
+const engine::GuiDialog kDialog38 = engine::GuiDialog::Dialog38;
 
 /* the first control of value1 (kind 0) and of value2 (kind 0); each kind adds its number */
 const uint32_t kValue1Ctrl = 0x3AC;
@@ -42,7 +43,7 @@ void CC_CDECL S4R_RefreshDialog38Texts(void)
         engine::winapi::user32::wsprintfA(value2Text, game::GuiStrings::PercentU(), static_cast<int32_t>(record.second));
         if (kind >= kKindCount)
             continue;
-        gui->SetText(static_cast<int32_t>(kDialog38), static_cast<int32_t>(kValue1Ctrl + kind), value1Text);
-        gui->SetText(static_cast<int32_t>(kDialog38), static_cast<int32_t>(kValue2Ctrl + kind), value2Text);
+        gui->SetText(kDialog38, static_cast<int32_t>(kValue1Ctrl + kind), value1Text);
+        gui->SetText(kDialog38, static_cast<int32_t>(kValue2Ctrl + kind), value2Text);
     }
 }

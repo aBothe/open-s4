@@ -25,13 +25,14 @@
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "game/statistics/CPlayerStatisticLegend.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::statistics {
 
 namespace {
 
 /* the panel dialog and its controls (the ids of the original; the mode, series and visibility controls are ranges) */
-constexpr int32_t PANEL_DIALOG = 0x1C;
+constexpr engine::GuiDialog PANEL_DIALOG = engine::GuiDialog::Dialog1C;
 constexpr int32_t CONTROL_MODE_FIRST = 0x61C;     /* 0x61C..0x61E: mode 0, 1, 2 */
 constexpr int32_t CONTROL_VISIBLE_FIRST = 0x61F;  /* 0x61F..0x626: visible[0..7] */
 constexpr int32_t CONTROL_VISIBLE_LAST = 0x626;

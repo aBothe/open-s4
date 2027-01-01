@@ -16,11 +16,12 @@
 #include "game/GuiRefresh.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/RaceKind.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog */
-constexpr int32_t kDialog = 0x30;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog30;
 
 /* the mode word of this dialog (0xA17A94; written by the clicks, sent as wParam of the commands; its meaning is not known) */
 int32_t &Mode() { return ::game::InGameDialogState::Instance().dialog30Mode; }

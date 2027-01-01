@@ -19,13 +19,14 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog number of this procedure and the controls 0x3FD..0x400 */
-constexpr int DIALOG_NUMBER = 7;
+constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog07;
 constexpr unsigned CONTROL_FIRST = 0x3FD;
 constexpr unsigned CONTROL_LAST = 0x400;
 

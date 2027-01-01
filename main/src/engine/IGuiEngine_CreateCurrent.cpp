@@ -13,6 +13,7 @@
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "game/states/campaigns/CStateXMD3Briefing.hpp"
 #include "engine/gfxengine/opengl/VirtualScreen.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::gfxengine::opengl::VirtualScreen;
 
@@ -22,7 +23,7 @@ namespace {
 /* the interface version GetGuiInterfaceVersion must return (0x78) */
 constexpr unsigned kGuiInterfaceVersion = 0x78;
 /* the dialog id of the GUI set that the original passes to Init (10) */
-constexpr int kGuiSetDialog = 10;
+constexpr engine::GuiDialog kGuiSetDialog = engine::GuiDialog::Dialog0A;
 } /* namespace */
 
 /* 0x4D70A0 and 0x4DF110 (stdcall, one argument: the GUI set; ret 4; returns al) */

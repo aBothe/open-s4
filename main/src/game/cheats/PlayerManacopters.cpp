@@ -21,6 +21,7 @@
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
+#include "engine/GuiDialog.hpp"
 
 using game::simulation::CManakopter;
 using game::simulation::CObjectList;
@@ -239,7 +240,7 @@ void CC_CDECL PlayerManacopters::ReportPanel(void *record, uint32_t refresh)
     engine::IEventEngine::Current()->SendAMessage(event);
     /* the ferry panel's title control; the dialog writes "Ferry" when it opens, so the periodic refresh replaces it */
     if (static_cast<uint8_t>(refresh) != 0 && engine::IGuiEngine::Current() != nullptr)
-        engine::IGuiEngine::Current()->SetText(0x2A, 0x2CB, "Manacopter");
+        engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog2A, 0x2CB, "Manacopter");
 }
 
 void PlayerManacopters::Unload(CManakopter &manacopter)

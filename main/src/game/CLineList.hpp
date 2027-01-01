@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include "msvc6.h"
+#include "engine/GuiDialog.hpp"
 
 /* CLineList.cpp */
 
@@ -17,7 +18,7 @@ public:
     /* one control of the list: the dialog, the control and a third dword that this class does not read (its use is
        in the helper FillControl, the original 0x539100, not here) */
     struct Control {
-        int32_t dlg;
+        engine::GuiDialog dlg;
         int32_t ctrl;
         int32_t extra;
     };

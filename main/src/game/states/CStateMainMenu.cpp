@@ -94,6 +94,7 @@ using ::game::states::menus::CStateMainMenu;
 #include "msvc6_crt.h"
 #include "game/AddOnFlags.hpp"
 #include "engine/gfxengine/opengl/VirtualScreen.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::gfxengine::opengl::VirtualScreen;
 
@@ -109,10 +110,10 @@ using engine::IGuiEngine;
 using ::game::states::MenuEntry;
 using msvc6::MsvcString;
 
-#define DLG_MAIN         0
-#define DLG_LOBBY        2
-#define DLG_SETUP_SINGLE 0x12
-#define DLG_ERROR        0x14
+#define DLG_MAIN         engine::GuiDialog::Dialog00
+#define DLG_LOBBY        engine::GuiDialog::Dialog02
+#define DLG_SETUP_SINGLE engine::GuiDialog::Dialog12
+#define DLG_ERROR        engine::GuiDialog::Dialog14
 
 /* menu commands (CEvn_Event::type) */
 #define CMD_KEY            0x0D
@@ -150,7 +151,7 @@ void S4R_LoadStartScreensGuiSet()
 }
 
 /* 0x4D59C0 and its copies: the GUI set, then create the GUI engine with `dialog` or open `dialog` */
-void S4R_OpenStartScreensWith(int dialog, GuiDialogProc proc)
+void S4R_OpenStartScreensWith(engine::GuiDialog dialog, GuiDialogProc proc)
 {
     S4R_LoadStartScreensGuiSet();
     if (!engine::IGuiEngine::Current()) {
@@ -614,7 +615,7 @@ void CC_CDECL S4R_UpdateLobbyList()
 #define TEXT_MISSIONCD3 0xEAA
 #define CMD_SINGLEPLAYER_ROW_MARK 0x2B /* the Mission CD 3 button is inserted above the entry with this command */
 
-#define GUI_DIALOG_MAIN 0
+#define GUI_DIALOG_MAIN engine::GuiDialog::Dialog00
 #define CTRL_VERSION    0x9EB
 #define CTRL_COPYRIGHT  0x9F3
 #define CTRL_LOGO       0x9EC
@@ -737,7 +738,7 @@ void CC_CDECL S4R_BuildMainScreen()
     /* the box of the original only fits the game's version: widen it to the left, its right edge stays (not found when
      * the original GUI engine runs: the text is then cut off) */
     constexpr uint16_t kVersionWidth = 300;
-    engine::guiengine::GuiControl *box = engine::guiengine::FindControl(GUI_DIALOG_MAIN, CTRL_VERSION);
+    engine::guiengine::GuiControl *box = engine::guiengine::FindControl(engine::DialogNumber(GUI_DIALOG_MAIN), CTRL_VERSION);
     if (box && box->w < kVersionWidth && box->x + box->w >= kVersionWidth) {
         box->x = static_cast<uint16_t>(box->x + box->w - kVersionWidth);
         box->w = kVersionWidth;
@@ -760,7 +761,7 @@ void CC_CDECL S4R_BuildMainScreen()
  * CStateBriefing (0x4c22d0) and CStateEndStatistic (0x4c4680) have copies of this function that
  * differ only in the dialog and its procedure; all three use S4R_CreateGuiEngineWith.
  */
-bool S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc)
+bool S4R_CreateGuiEngineWith(void *guiSet, engine::GuiDialog dialog, GuiDialogProc proc)
 {
     if (engine::IGuiEngine::Current())
         return false;

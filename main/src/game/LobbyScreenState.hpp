@@ -6,6 +6,7 @@
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "game/StartResourceLevel.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game {
 
@@ -42,7 +43,7 @@ struct LobbyScreenState {
     uint8_t  unused769C[0x10];
     uint8_t  lobbyReadyFlag;
     uint8_t  unused76AD[0xF];
-    int32_t  settingsPageDialog;
+    engine::GuiDialog  settingsPageDialog;
     uint8_t  applyOnDestruction;
     uint8_t  lastCode;
     uint8_t  selectFlag76C2;
@@ -82,7 +83,7 @@ struct LobbyScreenState {
     uint8_t  unused7729[0x3];
     msvc6::MsvcWString gameName;
     msvc6::MsvcString  editText;
-    int32_t  mainMenuDialog;
+    engine::GuiDialog  mainMenuDialog;
     uint8_t  buttonFlags;
     uint8_t  buttonFlagB;
     uint8_t  unused7752[0x6];

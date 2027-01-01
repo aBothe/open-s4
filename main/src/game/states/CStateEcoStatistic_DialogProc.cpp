@@ -24,6 +24,7 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace ::game::states::dialogproc;
 
@@ -31,7 +32,7 @@ namespace game::states::menus {
 
 namespace {
 
-constexpr int      kEcoStatisticDialog = 0x16;
+constexpr engine::GuiDialog kEcoStatisticDialog = engine::GuiDialog::Dialog16;
 constexpr unsigned kEventEcoClose      = 0x77;  /* CMD_ECO_CLOSE of CStateEcoStatistic.cpp */
 unsigned ControlClose()     { return 0xA78u; }
 unsigned ControlClockOff()  { return 0xA81u; }

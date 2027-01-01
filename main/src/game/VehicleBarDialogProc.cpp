@@ -26,11 +26,12 @@
 #include "game/VehicleBarDialogProc.hpp"
 #include "game/CPlayerManager.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog and its controls */
-constexpr int DIALOG = 0x33;
+constexpr engine::GuiDialog DIALOG = engine::GuiDialog::Dialog33;
 constexpr int CTRL_FD = 0xFD;
 constexpr int CTRL_FE = 0xFE;
 constexpr int CTRL_FF = 0xFF;

@@ -51,7 +51,7 @@ bool CStateGame::SetupGui(void *guiSet)
         pending = mem;
         engine::IGuiEngine *gui = mem ? engine::IGuiEngine::Construct(mem) : nullptr;
         engine::IGuiEngine::Current() = gui;
-        gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, 0,
+        gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, engine::GuiDialog::Dialog00,
                   S4R_InGameDialog0_MessageProc, ::config::CConfigManager::Language());
 
         /* 2. the screen origin and the window rectangle */

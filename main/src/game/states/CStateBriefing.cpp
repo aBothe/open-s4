@@ -508,7 +508,7 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
    briefing state; the caller is not known yet. */
 ::game::CTextScroller *CC_CDECL ::game::states::campaigns::CStateBriefing::InitBodyScroller()
 {
-    return CTextScroller::Instance().Init(0xA, 0x818, 0xA, 0x809, 7);
+    return CTextScroller::Instance().Init(engine::GuiDialog::Dialog0A, 0x818, engine::GuiDialog::Dialog0A, 0x809, 7);
 }
 
 /* 0x534420: thunk to CStateBriefing::InitBodyScroller (cdecl, no arguments; ret) */

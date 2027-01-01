@@ -8,11 +8,12 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog and its controls */
-constexpr int32_t kDialog = 0x2D;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog2D;
 constexpr int32_t kButtonCtrl = 0x5A4;
 constexpr int32_t kTextCtrlA = 0x5A5;
 constexpr int32_t kTextCtrlB = 0x58E;

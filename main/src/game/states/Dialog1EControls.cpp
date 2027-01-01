@@ -12,10 +12,11 @@
 #include "game/GuiRefresh.hpp"
 #include "game/states/Dialog1EControls.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
-constexpr int DIALOG_1E = 0x1E;
+constexpr engine::GuiDialog DIALOG_1E = engine::GuiDialog::Dialog1E;
 
 /* the selection of the radio controls (0xA30CB8), shared with Dialog1EMessageProc.cpp */
 

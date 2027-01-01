@@ -8,6 +8,7 @@
 #include "game/InGameDialogState.hpp"
 #include "CMenuItemList.hpp"
 #include "msvc6.h"
+#include "engine/GuiDialog.hpp"
 
 namespace engine {
 struct CEvn_Event;
@@ -38,18 +39,18 @@ public:
     uint8_t pad06[2];
     int32_t screen[4];         /* +0x08: copied from the rectangle of message 0x272; screen[2] is the width */
     uint32_t lastProgressTick; /* +0x18: the tick of the last progress update of the wait dialog */
-    int32_t panelDialog;       /* +0x1C: -1 when none (9..0xD, 0x1C, 0x4B, 0x4C seen) */
-    int32_t subDialog;         /* +0x20 */
-    int32_t sliderDialog;      /* +0x24 */
-    int32_t dialog28;          /* +0x28: a dialog id, -1 when none (closed by CloseDialog28, 0x5634D0) */
-    int32_t noticeDialog;      /* +0x2C: dialog 0x48 */
-    int32_t dialog30;          /* +0x30: dialog 1, open when the screen is higher than 600 (0x561430); -1 when none */
-    int32_t dialog34;          /* +0x34: dialog 2, open when the screen is higher than 768; -1 when none */
-    int32_t menuDialog;        /* +0x38: one of 0x3C..0x47 */
-    int32_t pad3c[2];
-    int32_t barDialog;         /* +0x44: dialog 0x3B */
-    int32_t tooltipDialog;     /* +0x48: dialog 0x39 */
-    int32_t waitDialog;        /* +0x4C: dialog 0x4A */
+    engine::GuiDialog panelDialog;       /* +0x1C: -1 when none (9..0xD, 0x1C, 0x4B, 0x4C seen) */
+    engine::GuiDialog subDialog;         /* +0x20 */
+    engine::GuiDialog sliderDialog;      /* +0x24 */
+    engine::GuiDialog dialog28;          /* +0x28: a dialog id, -1 when none (closed by CloseDialog28, 0x5634D0) */
+    engine::GuiDialog noticeDialog;      /* +0x2C: dialog 0x48 */
+    engine::GuiDialog dialog30;          /* +0x30: dialog 1, open when the screen is higher than 600 (0x561430); -1 when none */
+    engine::GuiDialog dialog34;          /* +0x34: dialog 2, open when the screen is higher than 768; -1 when none */
+    engine::GuiDialog menuDialog;        /* +0x38: one of 0x3C..0x47 */
+    engine::GuiDialog pad3c[2];
+    engine::GuiDialog barDialog;         /* +0x44: dialog 0x3B */
+    engine::GuiDialog tooltipDialog;     /* +0x48: dialog 0x39 */
+    engine::GuiDialog waitDialog;        /* +0x4C: dialog 0x4A */
     uint8_t netGame;           /* +0x50: picks the menu dialog set and blocks several messages */
     uint8_t barBlinking;       /* +0x51: the bar dialog's button blinks */
     uint8_t pad52;             /* +0x52: cleared by ResetFields; read by HandleMenuMessage (0x562110) and set by 0x55C970 */
@@ -180,7 +181,7 @@ private:
     uint8_t ResetPanelButtons();                                /* message 0x259 */
     uint8_t ShowNotice(const engine::CEvn_Event &message);      /* message 0x261 */
     uint8_t ShowMenu();                                         /* message 0x269 */
-    uint8_t ShowMenuDialog(int dialog, bool network);
+    uint8_t ShowMenuDialog(engine::GuiDialog dialog, bool network);
     uint8_t SetMenuText(const engine::CEvn_Event &message);     /* message 0x263 */
     uint8_t OnBarClick(const engine::CEvn_Event &message);      /* messages 0x264 (after the sound) and 0x265 */
     uint8_t OnKey(const engine::CEvn_Event &message);           /* messages 0x267, 0x268, 0x279 and 0x27A */

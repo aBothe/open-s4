@@ -9,6 +9,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
+#include "engine/GuiDialog.hpp"
 
 using game::racerows::RaceIndex;
 using game::racerows::RowsBusyFlag;
@@ -16,7 +17,7 @@ using game::racerows::RowsBusyFlag;
 namespace {
 
 /* the dialog of the controls */
-constexpr int32_t kDialog = 0x10;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog10;
 
 /* the controls of the header */
 constexpr int32_t kRaceImageCtrl = 0x3D0;

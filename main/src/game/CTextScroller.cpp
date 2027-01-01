@@ -12,6 +12,7 @@
 #include "config/CConfigManager.hpp"
 #include "msvc6_crt.h"
 #include "game/GuiStrings.hpp"
+#include "engine/GuiDialog.hpp"
 
 game::CTextScroller game::CTextScroller::s_instance;
 game::CTextScroller game::CTextScroller::s_addOnScroller;
@@ -26,7 +27,7 @@ static_assert(offsetof(CTextScroller, count) == 0x7D0, "CTextScroller layout");
 static_assert(offsetof(CTextScroller, text) == 0x7EC, "CTextScroller layout");
 
 /* 0x572750 (ret 0x14): clears the lines only, not the count and position */
-CTextScroller *CTextScroller::Init(int wrapDlg_, int wrapCtrl_, int dlg_, int ctrl_, int visible_)
+CTextScroller *CTextScroller::Init(engine::GuiDialog wrapDlg_, int wrapCtrl_, engine::GuiDialog dlg_, int ctrl_, int visible_)
 {
     __builtin_memset(lines, 0, sizeof lines);
     wrapDlg  = wrapDlg_;
@@ -138,7 +139,7 @@ void CTextScroller::SetText(const char *text_)
     engine::IGuiEngine::Current()->SetText(dlg, ctrl, lines[0]);
 }
 
-CTextScroller *CC_THISCALL S4R_CTextScroller_Init(CTextScroller *self, int wrapDlg, int wrapCtrl, int dlg, int ctrl, int visible)
+CTextScroller *CC_THISCALL S4R_CTextScroller_Init(CTextScroller *self, engine::GuiDialog wrapDlg, int wrapCtrl, engine::GuiDialog dlg, int ctrl, int visible)
 {
     return self->Init(wrapDlg, wrapCtrl, dlg, ctrl, visible);
 }

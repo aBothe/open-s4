@@ -32,16 +32,16 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
 #include "game/RaceKind.hpp"
+#include "engine/GuiDialog.hpp"
 
-using game::BuildMenuDialog;
-using game::DialogId;
+namespace BuildMenuDialog = game::BuildMenuDialog;
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog number of this procedure (the GUI engine's SelectControl) and the first control (tab 0) */
-constexpr int DIALOG_NUMBER = 3;
+constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog03;
 constexpr unsigned CONTROL_FIRST = 0x218;
 constexpr unsigned CONTROL_LAST = 0x21C;
 
@@ -54,7 +54,7 @@ int LocalRace()
 /* the tab 0x218: nothing while the panel dialog is 9 */
 void OpenTab0()
 {
-    if (CGuiEventHandler::Current()->panelDialog == DialogId(BuildMenuDialog::Basic))
+    if (CGuiEventHandler::Current()->panelDialog == BuildMenuDialog::Basic)
         return;
     static const unsigned keys[MENU_ROW_COUNT] = {3, 2, 4, 1, 0x28, 0x29, 0x2A, 0x0E, 0, 0};
     SendMenuOpen(0, keys);
@@ -63,7 +63,7 @@ void OpenTab0()
 /* the tab 0x219: nothing while the panel dialog is 10 */
 void OpenTab1()
 {
-    if (CGuiEventHandler::Current()->panelDialog == DialogId(BuildMenuDialog::Metal))
+    if (CGuiEventHandler::Current()->panelDialog == BuildMenuDialog::Metal)
         return;
     const int race = LocalRace();
     const unsigned keys[MENU_ROW_COUNT] = {
@@ -77,7 +77,7 @@ void OpenTab1()
 /* the tab 0x21A: nothing while the panel dialog is 11 */
 void OpenTab2()
 {
-    if (CGuiEventHandler::Current()->panelDialog == DialogId(BuildMenuDialog::Food))
+    if (CGuiEventHandler::Current()->panelDialog == BuildMenuDialog::Food)
         return;
     const int race = LocalRace();
     unsigned row8 = 0x23;
@@ -99,7 +99,7 @@ void OpenTab2()
 /* the tab 0x21B: nothing while the panel dialog is 12; the click sound is played once more after the logic event 0x1AC */
 void OpenTab3()
 {
-    if (CGuiEventHandler::Current()->panelDialog == DialogId(BuildMenuDialog::Transport))
+    if (CGuiEventHandler::Current()->panelDialog == BuildMenuDialog::Transport)
         return;
     static const unsigned keys[MENU_ROW_COUNT] = {0x22, 0x21, 0x0D, 0x20, 0x1F, 0x1E, 0x2B, 0x2C, 0, 0};
     SendMenuOpen(3, keys);
@@ -109,7 +109,7 @@ void OpenTab3()
 /* the tab 0x21C: nothing while the panel dialog is 13 */
 void OpenTab4()
 {
-    if (CGuiEventHandler::Current()->panelDialog == DialogId(BuildMenuDialog::Military))
+    if (CGuiEventHandler::Current()->panelDialog == BuildMenuDialog::Military)
         return;
     const int race = LocalRace();
     const unsigned keys[MENU_ROW_COUNT] = {

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "msvc6.h"
+#include "engine/GuiDialog.hpp"
 
 /* CTextScroller.cpp */
 
@@ -18,14 +19,14 @@ struct CTextScroller {
     const char *lines[500]; /* +0x000: start of each line */
     int         count;      /* +0x7D0 */
     int         current;    /* +0x7D4: first visible line */
-    int         wrapDlg;    /* +0x7D8: the measuring control (hidden, as wide as the shown one) */
+    engine::GuiDialog         wrapDlg;    /* +0x7D8: the measuring control (hidden, as wide as the shown one) */
     int         wrapCtrl;   /* +0x7DC */
-    int         dlg;        /* +0x7E0: the shown control */
+    engine::GuiDialog         dlg;        /* +0x7E0: the shown control */
     int         ctrl;       /* +0x7E4 */
     int         visible;    /* +0x7E8: lines that fit in it */
     const char *text;       /* +0x7EC */
 
-    CTextScroller *Init(int wrapDlg, int wrapCtrl, int dlg, int ctrl, int visible); /* 0x572750 */
+    CTextScroller *Init(engine::GuiDialog wrapDlg, int wrapCtrl, engine::GuiDialog dlg, int ctrl, int visible); /* 0x572750 */
     void           Up();                         /* 0x5727a0 */
     void           Down();                       /* 0x5727e0 */
     const char    *WrapLine(const char *text);   /* 0x572830: the start of the next line, NULL at the end */
@@ -35,7 +36,7 @@ struct CTextScroller {
 };
 }
 
-game::CTextScroller *CC_THISCALL S4R_CTextScroller_Init(game::CTextScroller *self, int wrapDlg, int wrapCtrl, int dlg, int ctrl, int visible);
+game::CTextScroller *CC_THISCALL S4R_CTextScroller_Init(game::CTextScroller *self, engine::GuiDialog wrapDlg, int wrapCtrl, engine::GuiDialog dlg, int ctrl, int visible);
 void CC_THISCALL S4R_CTextScroller_Up(game::CTextScroller *self);
 void CC_THISCALL S4R_CTextScroller_Down(game::CTextScroller *self);
 const char *CC_THISCALL S4R_CTextScroller_WrapLine(game::CTextScroller *self, const char *text);

@@ -28,6 +28,7 @@
 #include "config/CConfigManager.hpp"
 #include "BBSupportImports.h"
 #include "game/RaceKind.hpp"
+#include "engine/GuiDialog.hpp"
 
 using msvc6::MsvcString;
 
@@ -60,7 +61,7 @@ void SaveGameWriter::WriteSection(const char *name, const char *alt)
    flags and shown. The listing reads the engine globals again for each call. The name is a guess from the use. */
 void SaveGameWriter::SetProgress(int32_t percent)
 {
-    const int kDialog = 0x21;
+    const engine::GuiDialog kDialog = engine::GuiDialog::Dialog21;
     const int kBar    = 0x39F;
     if (percent > 0) {
         engine::IGuiEngine::Current()->SetControlVisibility(kDialog, kBar, true);

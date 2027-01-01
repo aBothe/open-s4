@@ -24,13 +24,14 @@
 #include "config/CConfigManager.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/CStateLocalType.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::CGameStateHandler;
 using ::game::states::campaigns::CStateCampaignDark;
 
-#define DLG_CAMPAIGN_DARK         9
+#define DLG_CAMPAIGN_DARK         engine::GuiDialog::Dialog09
 #define CMD_DARK_START            0x64 /* wParam = the chosen mission (0..11) */
 #define CMD_DARK_LOCAL_TYPE       0x65 /* pushes the single player type menu; Esc sends it too */
 #define STATE_VIDEO_FACTORY       (&::game::states::menus::CStateVideo::Create) /* 0x4DDE70 */

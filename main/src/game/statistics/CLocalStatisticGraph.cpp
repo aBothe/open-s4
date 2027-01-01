@@ -12,6 +12,7 @@
 #include "game/info/CPlayerInfo.hpp"
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 namespace game::statistics {
 
@@ -32,7 +33,7 @@ const float &LabelColumnScale() { return kLabelColumnScale; }
  * the second is for control 0x5C7 and the third for 0x5C8). Then labelColumn = 15 and xScale = 299 * (1/15). */
 void CLocalStatisticGraph::SetModeTexts()
 {
-    constexpr int DIALOG = 0x4C;
+    constexpr engine::GuiDialog DIALOG = engine::GuiDialog::Dialog4C;
     const char *const zeroText = game::GuiStrings::Zero();
     const char *const literal = game::GuiStrings::Space();
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
@@ -66,8 +67,8 @@ void CLocalStatisticGraph::SetHeaderTexts()
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SetText(0x4C, 0x5C5, game::GuiStrings::Zero());
-    gui->SetText(0x4C, 0x5C9, game::GuiStrings::Space());
+    gui->SetText(engine::GuiDialog::Dialog4C, 0x5C5, game::GuiStrings::Zero());
+    gui->SetText(engine::GuiDialog::Dialog4C, 0x5C9, game::GuiStrings::Space());
 }
 
 /* 0x568700 (cdecl, no arguments; ret 0): the axis marks, drawn with LineDDA (GDI32, IAT 0x5C10F4) through the plotter 0x5691F0 (stdcall,
@@ -103,13 +104,13 @@ void CLocalStatisticGraph::RedrawRescaled()
     /* ftol (truncation toward zero) of the largest value, which is at least 10 */
     const int32_t value = static_cast<int32_t>(Instance().largest);
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), value);
-    engine::IGuiEngine::Current()->SetText(0x4C, 0x5C4, buf);
+    engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4C, 0x5C4, buf);
     Instance().Draw();
 }
 
 void CLocalStatisticGraph::Draw()
 {
-    constexpr int DIALOG = 0x4C;
+    constexpr engine::GuiDialog DIALOG = engine::GuiDialog::Dialog4C;
     constexpr int IMAGE = 0x5BF;
     static const int32_t LABEL = 0x5C3;
 

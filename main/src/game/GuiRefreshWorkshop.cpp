@@ -20,11 +20,12 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/info/CVehicleProductionInfo.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog of the workshop panel and its controls (the ids of the original's calls) */
-constexpr int32_t kWorkshopDialog = 0x18;
+constexpr engine::GuiDialog kWorkshopDialog = engine::GuiDialog::Dialog18;
 constexpr int32_t kRaceImageCtrl = 0x55C;
 constexpr int32_t kTypeTextCtrl = 0x556;
 constexpr int32_t kFinishedCountCtrl = 0x557;

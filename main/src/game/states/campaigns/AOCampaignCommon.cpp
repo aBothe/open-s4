@@ -27,6 +27,7 @@
 #include "game/GameState.hpp"
 #include "config/CConfigManager.hpp"
 #include "game/states/CStateVideo.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameStateHandler;
@@ -43,7 +44,7 @@ namespace game::states::addons::aocampaign {
 /* the start of a screen, as the six constructors do it: the GUI mode is set when needed, the add-on start screen is
  * shown through the add-on object (its vtable slot 0xC, as the original calls it), the menu id is set and the
  * progress of the campaign is read */
-int EnterScreen(int dialog, GuiDialogProc proc, int menuId, int campaign)
+int EnterScreen(engine::GuiDialog dialog, GuiDialogProc proc, int menuId, int campaign)
 {
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
@@ -55,13 +56,13 @@ int EnterScreen(int dialog, GuiDialogProc proc, int menuId, int campaign)
 }
 
 /* OpenDialog(dialog, proc) */
-void OpenScreen(int dialog, GuiDialogProc proc)
+void OpenScreen(engine::GuiDialog dialog, GuiDialogProc proc)
 {
     engine::IGuiEngine::Current()->OpenDialog(dialog, proc);
 }
 
 /* CloseDialog(dialog) */
-void CloseScreen(int dialog)
+void CloseScreen(engine::GuiDialog dialog)
 {
     engine::IGuiEngine::Current()->CloseDialog(dialog);
 }

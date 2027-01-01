@@ -9,13 +9,14 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 using game::roles::buildings::CBuildingSiteRole;
 
 namespace {
 
 /* the dialog and its controls (the ids of the original's calls) */
-constexpr int32_t kSiteDialog = 0x0E;
+constexpr engine::GuiDialog kSiteDialog = engine::GuiDialog::Dialog0E;
 constexpr int32_t kSiteImageCtrl = 0x1A4;
 constexpr int32_t kSiteTypeTextCtrl = 0x198;
 constexpr int32_t kSiteCount1Ctrl = 0x199;

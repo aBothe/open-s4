@@ -18,6 +18,7 @@
 #include "game/GuiRefresh.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::states::lobby {
 
@@ -58,7 +59,7 @@ constexpr int32_t kNoValue = 6;
 /* the dialog's text buffer for wcstombs and wsprintfA (0x100 bytes in the original frame) */
 constexpr int kTextBufferSize = 0x100;
 
-int32_t Dialog() { return ::GuiRefresh::SettingsPageDialog(); }
+engine::GuiDialog Dialog() { return ::GuiRefresh::SettingsPageDialog(); }
 ::engine::IGuiEngine *GuiEngine() { return ::engine::IGuiEngine::Current(); }
 ::game::CGameSettings *Settings() { return ::game::CGameSettings::Current(); }
 Slot *Slots() { return reinterpret_cast<Slot *>(Lobby::Records()); }
@@ -77,7 +78,7 @@ int32_t TypeTooltip(int32_t type) { return TableEntry(kPlayerTypeTable, 3 * type
 bool IsComputerType(int32_t type) { return type == 2 || type == 3; }
 
 /* the wide text of a player's name (or the summary's name) as a narrow text: wcstombs(text, wide, 0x100), then SetText */
-void SetWideText(int32_t dialog, int32_t control, const wchar_t *wide)
+void SetWideText(engine::GuiDialog dialog, int32_t control, const wchar_t *wide)
 {
     char text[kTextBufferSize];
     crt_wcstombs(text, wide, kTextBufferSize);

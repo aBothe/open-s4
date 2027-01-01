@@ -17,6 +17,7 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/CGameType.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
@@ -39,11 +40,11 @@ const uint8_t kKeyGroupTable[kKeyLast - kKeyFirst + 1] = {
 };
 
 /* the dialogs and the controls the groups select (the menu dialog is 8, the main dialog 0) */
-constexpr int32_t kDialogMain = 0;
-constexpr int32_t kDialogMenu = 8;
-constexpr int32_t kDialog3 = 3;
-constexpr int32_t kDialog4 = 4;
-constexpr int32_t kDialog5 = 5;
+constexpr engine::GuiDialog kDialogMain = engine::GuiDialog::Dialog00;
+constexpr engine::GuiDialog kDialogMenu = engine::GuiDialog::Dialog08;
+constexpr engine::GuiDialog kDialog3 = engine::GuiDialog::Dialog03;
+constexpr engine::GuiDialog kDialog4 = engine::GuiDialog::Dialog04;
+constexpr engine::GuiDialog kDialog5 = engine::GuiDialog::Dialog05;
 
 /* the flag at 0x7B4404 (name not decoded): when it is set, group 5 selects its controls without the mode test */
 uint32_t &ShortcutFlag() { return reinterpret_cast<uint32_t &>(::game::unnamed::StaticStringsAt7B43D8::Instance().stringAt24.len); } /* the length of the briefing's subtitle */
@@ -67,7 +68,7 @@ void SendKeyLogic()
 }
 
 /* SelectControl(dialog, control, true) on the GUI engine (0xA32A0C); the original's result is not read */
-void Select(int32_t dialog, int32_t control)
+void Select(engine::GuiDialog dialog, int32_t control)
 {
     engine::IGuiEngine::Current()->SelectControl(dialog, control, true);
 }

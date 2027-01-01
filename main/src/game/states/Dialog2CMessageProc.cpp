@@ -18,13 +18,14 @@
 #include "resources/CTextManager.hpp"
 #include "game/GuiRefresh.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog and its text control */
-constexpr int DIALOG = 0x2C;                       /* the dialog id of the texts */
+constexpr engine::GuiDialog DIALOG = engine::GuiDialog::Dialog2C;                       /* the dialog id of the texts */
 constexpr int CONTROL_TEXT = 0x5AA;                /* the control of the text 0x376 */
 constexpr unsigned TEXT_ID = 0x376;
 

@@ -25,18 +25,19 @@
 #include "game/states/DialogPanelSwap.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog number of this procedure and the controls 0x618..0x61A */
-constexpr int DIALOG_NUMBER = 6;
+constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog06;
 constexpr unsigned CONTROL_FIRST = 0x618;
 constexpr unsigned CONTROL_LAST = 0x61A;
 
 /* the swap of a panel dialog and its redraw; the original makes both only when the handler exists */
-void SwapAndDraw(int dialog, GuiDialogProc proc, void (*draw)())
+void SwapAndDraw(engine::GuiDialog dialog, GuiDialogProc proc, void (*draw)())
 {
     if (CGuiEventHandler::Current() == nullptr)
         return;
@@ -49,9 +50,9 @@ void OnClick(unsigned control)
 {
     SendLogic(0x192, 0, 0);
     switch (control) {
-    case 0x618: SwapAndDraw(0x1C, S4R_CPlayerStatisticGraph_MessageProc1C, S4R_CGuiEventHandler_DrawPanel1C); break;
-    case 0x619: SwapAndDraw(0x4B, S4R_CPlayerStatisticGraph_MessageProc4B, S4R_CGuiEventHandler_DrawPanel4B); break;
-    default:    SwapAndDraw(0x4C, S4R_CLocalStatisticGraph_DialogProc, S4R_CGuiEventHandler_DrawPanel4C); break;
+    case 0x618: SwapAndDraw(engine::GuiDialog::Dialog1C, S4R_CPlayerStatisticGraph_MessageProc1C, S4R_CGuiEventHandler_DrawPanel1C); break;
+    case 0x619: SwapAndDraw(engine::GuiDialog::Dialog4B, S4R_CPlayerStatisticGraph_MessageProc4B, S4R_CGuiEventHandler_DrawPanel4B); break;
+    default:    SwapAndDraw(engine::GuiDialog::Dialog4C, S4R_CLocalStatisticGraph_DialogProc, S4R_CGuiEventHandler_DrawPanel4C); break;
     }
 }
 

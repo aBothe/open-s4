@@ -21,6 +21,7 @@
 #include "game/states/StatDetailEntry.hpp"
 #include "game/RaceKind.hpp"
 #include "util/Ftol.hpp"
+#include "engine/GuiDialog.hpp"
 
 using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
@@ -30,7 +31,7 @@ namespace game::states::menus {
 
 namespace {
 
-#define IDS_DIALOG          0x15 /* the details dialog */
+#define IDS_DIALOG          engine::GuiDialog::Dialog15 /* the details dialog */
 #define IDS_ROWS_MAX        100  /* entries of the table (StatDetailEntry::Table) */
 
 /* the text of a table id */

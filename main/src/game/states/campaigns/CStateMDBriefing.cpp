@@ -39,6 +39,7 @@
 #include "game/states/campaigns/CStateMDCampaignsEcoConflict.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -49,7 +50,7 @@ using ::game::states::addons::CStateMDBriefing;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
 
-#define MD_BRIEFING_DLG          5        /* the Mission CD's screen of the briefing */
+#define MD_BRIEFING_DLG          engine::GuiDialog::Dialog05        /* the Mission CD's screen of the briefing */
 #define MD_MAIN_SCREEN_PROC      S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
 #define CMD_MD_BRIEFING_BACK     0x1B75   /* back to the campaign screen (Esc sends it too) */
 #define CMD_MD_BRIEFING_OK       0x1B76   /* start the mission map */
@@ -314,7 +315,7 @@ static void ShowMissionCdError(const char *text)
 {
     (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG);
-    ::addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MD_MAIN_SCREEN_PROC);
+    ::addons::CMissionCD::Current()->ShowMainScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)MD_MAIN_SCREEN_PROC);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }
 

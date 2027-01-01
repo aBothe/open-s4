@@ -12,11 +12,12 @@
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
 #include "game/roles/buildings/CMineRole.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog and its controls (ids of the original's calls) */
-constexpr int32_t kDialog = 0x13;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog13;
 constexpr int32_t kCtrlImage = 0x452;
 constexpr int32_t kCtrlTypeText = 0x44C;
 constexpr int32_t kCtrlValueText = 0x44D;

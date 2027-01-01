@@ -19,13 +19,14 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog and its controls */
-constexpr int32_t kDialog = 0x21;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog21;
 constexpr int32_t kOkButton = 0x390;
 constexpr int32_t kControl391 = 0x391;
 constexpr int32_t kNameLabel = 0x392;

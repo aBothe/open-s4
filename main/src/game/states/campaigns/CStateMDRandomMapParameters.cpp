@@ -29,14 +29,15 @@
 #include "game/states/CStateEndStatistic.hpp"
 #include "CRandomMaps.hpp"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::addons::CStateMDRandomMapParameters;
 using msvc6::MsvcWString;
 
 #define RANDOM_MAP_OBJECT_SIZE   0x0C       /* 0x4DAB20: the factory allocates 12 bytes (the object is larger than its vptr) */
-#define RANDOM_MAP_CLOSE_DLG     9          /* 0x4DAF10: the dtor body closes dialog 9 */
-#define RANDOM_MAP_START_DLG     6          /* 0x4DAB80: the Mission CD start screen 6 (ShowStartScreen) for the constructor */
+#define RANDOM_MAP_CLOSE_DLG     engine::GuiDialog::Dialog09          /* 0x4DAF10: the dtor body closes dialog 9 */
+#define RANDOM_MAP_START_DLG     engine::GuiDialog::Dialog06          /* 0x4DAB80: the Mission CD start screen 6 (ShowStartScreen) for the constructor */
 #define RANDOM_MAP_FRAME_MS      30         /* 0x4DBC00: the frame period of Run */
 #define RANDOM_MAP_GAME_SETTINGS 0x4C4      /* 0x4DAB80: the size of the settings object (CGameSettings) */
 #define RANDOM_MAP_SEED_RANGE    1000000    /* 0x4DAB80: the seed is a remainder of the two rand() values */
@@ -65,7 +66,7 @@ CGameState *CC_CDECL CStateMDRandomMapParameters::Create(int param)
 CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
 {
     m_flag = (uint8_t)flag;
-    ::game::states::menus::CStateMainMenu::CurrentDialog() = (m_flag != 0) ? 6 : 7;
+    ::game::states::menus::CStateMainMenu::CurrentDialog() = (m_flag != 0) ? engine::GuiDialog::Dialog06 : engine::GuiDialog::Dialog07;
     SetGuiModeIfNeeded();
     if (::game::net::CNetGame::Current() != nullptr) {
         ::game::net::CNetGame::Current()->DeletingDestructor(1);

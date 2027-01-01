@@ -12,6 +12,7 @@
 #include "game/info/CPlayerInfo.hpp"
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 namespace game::statistics {
 
@@ -48,7 +49,7 @@ const float &LabelColumnScale() { return kLabelColumnScale; }
  * 0x60D..0x60F with the value in 0x60B, the image 0x5EF, the floats 0x602AEC (height) and 0x602AE8 (width) */
 const CPlayerStatisticGraph::Panel &Layout4B()
 {
-    static const CPlayerStatisticGraph::Panel panel = {0x4B, 0x5EF, kLabels4B, &kPanel4BHeight, &kPanel4BWidth, 0x60B,
+    static const CPlayerStatisticGraph::Panel panel = {engine::GuiDialog::Dialog4B, 0x5EF, kLabels4B, &kPanel4BHeight, &kPanel4BWidth, 0x60B,
                                                        reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint4B)};
     return panel;
 }
@@ -57,7 +58,7 @@ const CPlayerStatisticGraph::Panel &Layout4B()
  * 0x602BC8 (height) and 0x602BC4 (width) */
 const CPlayerStatisticGraph::Panel &Layout1C()
 {
-    static const CPlayerStatisticGraph::Panel panel = {0x1C, 0x61B, kLabels1C, &kPanel1CHeight, &kPanel1CWidth, 0x637,
+    static const CPlayerStatisticGraph::Panel panel = {engine::GuiDialog::Dialog1C, 0x61B, kLabels1C, &kPanel1CHeight, &kPanel1CWidth, 0x637,
                                                        reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint1C)};
     return panel;
 }
@@ -68,7 +69,7 @@ const CPlayerStatisticGraph::Panel &Layout1C()
  * The mode 0, 1 or 2 picks the texts of the three controls: the format 0x661570, then for mode 0 the literal 0x62CC10 and the text 0x39D;
  * for mode 1 the text 0x3A0 and 0x39F; for mode 2 the text 0x3A1 and 0x39E. Then labelColumn = 15 and xScale = scale * (1/15). Nothing else
  * happens when the mode is not 0, 1 or 2. */
-void CPlayerStatisticGraph::SetModeTexts(int dialog, int firstLabel, const float *scale)
+void CPlayerStatisticGraph::SetModeTexts(engine::GuiDialog dialog, int firstLabel, const float *scale)
 {
     const char *const zeroText = game::GuiStrings::Zero();
     const char *const literal = game::GuiStrings::Space();
@@ -215,14 +216,14 @@ void CC_CDECL S4R_CPlayerStatisticGraph_Draw1C()
 /* 0x56AE90: dialog 0x4B, the labels 0x60D..0x60F, the scale at 0x602AE8 */
 void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts4B()
 {
-    game::statistics::CPlayerStatisticGraph::Panel4B().SetModeTexts(0x4B, 0x60D, &game::statistics::kPanel4BWidth);
+    game::statistics::CPlayerStatisticGraph::Panel4B().SetModeTexts(engine::GuiDialog::Dialog4B, 0x60D, &game::statistics::kPanel4BWidth);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x56C550: dialog 0x1C, the labels 0x639..0x63B, the scale at 0x602BC4 */
 void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts1C()
 {
-    game::statistics::CPlayerStatisticGraph::Panel1C().SetModeTexts(0x1C, 0x639, &game::statistics::kPanel1CWidth);
+    game::statistics::CPlayerStatisticGraph::Panel1C().SetModeTexts(engine::GuiDialog::Dialog1C, 0x639, &game::statistics::kPanel1CWidth);
     S4R_NO_TAIL_JUMP();
 }
 

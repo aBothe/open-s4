@@ -21,13 +21,14 @@
 #include "game/states/SGameOptions.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog and its controls (the ids are the low word of wParam in msg 3, and lParam in msg 2) */
-constexpr int DIALOG = 0x26;
+constexpr engine::GuiDialog DIALOG = engine::GuiDialog::Dialog26;
 constexpr unsigned CONTROL_EXT_TOOLTIP = 0x473;   /* extended tooltip: the option extendedTooltip */
 constexpr unsigned CONTROL_BORDER_SCROLL = 0x47A; /* border scroll: the option borderScroll, enables 0x47D and 0x47C */
 constexpr unsigned CONTROL_SCROLL_STEP = 0x47D;   /* scroll step slider: the option scrollStep (msg 2) */

@@ -20,13 +20,14 @@
 #include "game/states/campaigns/CStateAOCampaignBonus.hpp"
 #include "game/states/campaigns/ButtonText.hpp"
 #include "game/states/campaigns/ScreenLayout.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::states::addons::CStateAOCampaignBonus;
 namespace aocampaign = ::game::states::addons::aocampaign;
 
-#define AOBONUS_DIALOG          6       /* dialog of the screen (the add-on start screen 6) */
+#define AOBONUS_DIALOG          engine::GuiDialog::Dialog06       /* dialog of the screen (the add-on start screen 6) */
 #define AOBONUS_PROC            ((GuiDialogProc)&CStateAOCampaignBonus::DialogProc) /* 0x5300B0 */
 #define AOBONUS_MENU_ID         0x17    /* g_aoCampaignMenu while this screen is open */
 #define AOBONUS_CAMPAIGN        0x10    /* the campaign: its progress (GetCampaignProgress) and the briefing's param */

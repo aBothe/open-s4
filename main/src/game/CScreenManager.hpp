@@ -3,6 +3,7 @@
 
 #include "msvc6.h"
 #include "engine/IGuiEngine.hpp"
+#include "engine/GuiDialog.hpp"
 
 /* CScreenManager.cpp */
 
@@ -19,7 +20,7 @@ struct CScreenManager {
     CScreenManager        *Construct(); /* 0x572530 */
     /* 0x572550: replace the GuiEngine by a new one that shows graphics file `screen` with the given GUI
        set and dialog; false when it could not be created or initialised */
-    bool Show(int screen, void *guiSet, int dialog, GuiDialogProc proc);
+    bool Show(int screen, void *guiSet, engine::GuiDialog dialog, GuiDialogProc proc);
     int  CurrentScreen();                   /* 0x5726b0 */
 };
 }
@@ -28,5 +29,5 @@ game::CScreenManager *CC_CDECL S4R_CScreenManager_Get();
 void CC_CDECL S4R_CScreenManager_Reset();
 void CC_CDECL S4R_CScreenManager_Destroy();
 game::CScreenManager *CC_THISCALL S4R_CScreenManager_Construct(game::CScreenManager *self);
-bool CC_THISCALL S4R_CScreenManager_Show(game::CScreenManager *self, int screen, void *guiSet, int dialog, GuiDialogProc proc);
+bool CC_THISCALL S4R_CScreenManager_Show(game::CScreenManager *self, int screen, void *guiSet, engine::GuiDialog dialog, GuiDialogProc proc);
 int CC_THISCALL S4R_CScreenManager_Current(game::CScreenManager *self);

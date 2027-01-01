@@ -16,12 +16,13 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::states::menus::CStateEcoStatistic;
 
-#define DLG_ECO_STATISTIC      0x16
+#define DLG_ECO_STATISTIC      engine::GuiDialog::Dialog16
 #define CMD_ECO_ESC            0x5D /* what Esc as key 0x0B sends; no case of this state handles it */
 #define CMD_ECO_CLOSE          0x77 /* Esc as key 0x0D; the state list goes on */
 

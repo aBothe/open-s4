@@ -14,6 +14,7 @@
 #include "resources/CTextManager.hpp"
 #include "msvc6_crt.h"
 #include "game/AddOnFlags.hpp"
+#include "engine/GuiDialog.hpp"
 
 using game::states::menus::CStateMainMenu;
 using game::states::addons::CStateMDRandomMapParameters;
@@ -45,7 +46,7 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void)
         ::AddOnFlags::Bits() = static_cast<uint8_t>(::AddOnFlags::Bits() | 1u);
 
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    const int dialog = CStateMainMenu::CurrentDialog();
+    const engine::GuiDialog dialog = CStateMainMenu::CurrentDialog();
     const uint8_t flags = ::AddOnFlags::Bits();
     CStateMDRandomMapParameters::ButtonFlags() = flags;
     ::GuiRefreshRandomMapParameters::Byte15881() = 0;

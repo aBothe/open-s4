@@ -34,12 +34,13 @@
 #include "game/states/MenuStateCommon.hpp"
 #include "game/GuiRefresh.hpp"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CLobbySession;
 using ::game::states::lobby::CStateLobbyConnect;
 
-#define CONNECT_DIALOG        2           /* OpenDialog(2, proc) in Open, CloseDialog(2) in the dtor */
+#define CONNECT_DIALOG        engine::GuiDialog::Dialog02           /* OpenDialog(2, proc) in Open, CloseDialog(2) in the dtor */
 #define CONNECT_TEXT_ID       0x962       /* the message text of the failed network start */
 #define CONNECT_ERR_STARTUP   0x416       /* the error report id of a network start or check failure */
 #define CONNECT_NET_SIZE      0x18        /* CNetGame object size (game_new(0x18) of the callers) */
@@ -289,9 +290,9 @@ void CStateLobbyConnect::RefreshDialog()
         char buf[0x100];
         const wchar_t *wide = WideName().ptr;
         crt_wcstombs(buf, wide != nullptr ? wide : msvc6::MsvcWString::Nullstr(), sizeof buf);
-        engine::IGuiEngine::Current()->SetText(2, 0x908, buf);
+        engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog02, 0x908, buf);
         const char *narrow = Name().ptr;
-        engine::IGuiEngine::Current()->SetText(2, 0x909, narrow != nullptr ? narrow : msvc6::MsvcString::Nullstr());
+        engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog02, 0x909, narrow != nullptr ? narrow : msvc6::MsvcString::Nullstr());
         S4R_UpdateLobbyList();
     }
 }
@@ -323,7 +324,7 @@ static void LobbyScrollBy(int step)
 static void LobbyNameFromText(int ctrl)
 {
     if (ctrl == 0x908) {
-        const char *text = engine::IGuiEngine::Current()->GetText(2, 0x908);
+        const char *text = engine::IGuiEngine::Current()->GetText(engine::GuiDialog::Dialog02, 0x908);
         if (text == nullptr)
             return;
         wchar_t wide[0x100];
@@ -332,7 +333,7 @@ static void LobbyNameFromText(int ctrl)
         CStateLobbyConnect::WideName().Assign(wide, (unsigned)crt_wcslen(wide));
     } else if (ctrl == 0x909) {
         S4R_GuiSound(2);
-        const char *text = engine::IGuiEngine::Current()->GetText(2, 0x909);
+        const char *text = engine::IGuiEngine::Current()->GetText(engine::GuiDialog::Dialog02, 0x909);
         if (text == nullptr)
             return;
         CStateLobbyConnect::Name().Assign(text);

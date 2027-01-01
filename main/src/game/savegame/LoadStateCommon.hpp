@@ -11,9 +11,10 @@
 #include "game/savegame/MsvcFindData.hpp"
 #include "game/savegame/LoadMenuGlobals.hpp"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
-#define DLG_LOAD_TYPE 5
-#define DLG_LOAD_GAME 6
+#define DLG_LOAD_TYPE engine::GuiDialog::Dialog05
+#define DLG_LOAD_GAME engine::GuiDialog::Dialog06
 
 /* commands (CEvn_Event::type) */
 #define EV_KEY_B          0x0B /* keyboard events: wParam = virtual key */

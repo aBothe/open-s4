@@ -11,6 +11,7 @@
 #include "game/roles/buildings/CFarmBuildingRole.hpp"
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 using game::roles::buildings::CEyeCatcherRole;
 using game::roles::buildings::CFarmBuildingRole;
@@ -18,7 +19,7 @@ using game::roles::buildings::CFarmBuildingRole;
 namespace {
 
 /* the dialog and its controls (the ids of the original's calls) */
-constexpr int32_t kPanelDialog = 0x12;
+constexpr engine::GuiDialog kPanelDialog = engine::GuiDialog::Dialog12;
 constexpr int32_t kImageCtrl = 0x445;      /* the statistic image, SetImages(image, 0) */
 constexpr int32_t kTypeTextCtrl = 0x43F;   /* the text of the type */
 constexpr int32_t kCount1Ctrl = 0x440;     /* the count 1 as "%u" */

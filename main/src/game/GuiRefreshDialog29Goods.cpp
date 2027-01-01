@@ -13,6 +13,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 // BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
@@ -29,7 +30,7 @@ const int32_t kGoodsImageControlIds[15] = {
 // END GENERATED FROM S4_Main.exe
 
 /* the dialog of the panel */
-const int kDialog29 = 0x29;
+const engine::GuiDialog kDialog29 = engine::GuiDialog::Dialog29;
 
 /* the mode word (0x794294): 0x15 is the cart's snapshot mode, 0x16 and 0x18 are the two special panels */
 

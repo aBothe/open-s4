@@ -14,11 +14,12 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 using resources::CTextManager;
 
 /* the dialog's id and controls (the texts of the messages) */
-#define INFO_DIALOG         0x14
+#define INFO_DIALOG         engine::GuiDialog::Dialog14
 #define INFO_TEXT_LABEL     0x9CE            /* label whose click sends the event 0x72 */
 #define INFO_TEXT_SECOND    0x9CF
 #define INFO_TEXT_BOTTOM    0x9D7

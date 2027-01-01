@@ -12,6 +12,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/states/CStateEndStatistic.hpp"
 #include "game/states/StatDetailEntry.hpp"
+#include "engine/GuiDialog.hpp"
 
 using ::game::states::menus::CStateEndStatistic;
 using ::game::states::menus::StatDetailEntry;
@@ -20,7 +21,7 @@ namespace game::states::menus {
 
 namespace {
 
-#define ESD_DIALOG 0x15 /* the details dialog */
+#define ESD_DIALOG engine::GuiDialog::Dialog15 /* the details dialog */
 #define ESD_ROWS   10   /* rows (and control pairs) of the dialog */
 
 /* the text of an entry's string: its buffer pointer, or the empty text when the string has no buffer (the original's test) */

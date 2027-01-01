@@ -6,6 +6,7 @@
 #include "game/info/CGoodDistributionInfo.hpp"
 #include "game/info/CEconomyGameInfo.hpp"
 #include "msvc6.h"
+#include "engine/GuiDialog.hpp"
 
 namespace game::info {
 
@@ -22,7 +23,7 @@ public:
     /* 0x554A50, 0x555E70, 0x557D70, 0x559270, 0x55A5C0 all call this (cdecl, index and blank as the arguments of their thunks):
        three signed bytes of record 'index' (all zero when blank is set) are written as "%u" into the controls
        firstCtrl, firstCtrl + 1 and firstCtrl + 2 of the dialog. */
-    static void SetRowText(int32_t index, uint8_t blank, int32_t dialog, int32_t firstCtrl);
+    static void SetRowText(int32_t index, uint8_t blank, engine::GuiDialog dialog, int32_t firstCtrl);
 
     /* 0x55D700 (cdecl, no arguments; ret): for each entry of the count at 0x7943A0 (re-read every pass): the slider of control
        table66173C[i] in dialog 0x1A is read, clamped to 0 when negative, kept in 0xA1823C[i] and shown as "%u%%" in control

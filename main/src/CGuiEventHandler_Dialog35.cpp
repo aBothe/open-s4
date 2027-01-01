@@ -15,11 +15,12 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog and its controls */
-constexpr int32_t kDialog = 0x35;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog35;
 constexpr int32_t kOpenControl = 0x338;   /* selected when the dialog opens */
 constexpr int32_t kRowControl = 0x33D;    /* selected by the key clicks; 0x33D..0x345 are the nine row controls */
 constexpr unsigned kFirstRowCtrl = 0x33D;

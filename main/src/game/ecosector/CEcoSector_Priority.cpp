@@ -14,6 +14,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::ecosector {
 
@@ -21,7 +22,7 @@ namespace {
 
 /* the transport-priority buttons of the GUI (dialog 0x19) and the tables they are drawn from. The names are not verified:
    they describe what the listing of 0x56CBB0 does with the values. */
-constexpr int kTransportDialog  = 0x19;
+constexpr engine::GuiDialog kTransportDialog  = engine::GuiDialog::Dialog19;
 constexpr int kTransportButtons = 0x2A;
 /* the words of the index table (0xA30DA0) that ResetTransportButtonIndices sets to -1 (the listing's count of rep stosd) */
 constexpr int kLastIndexResetCount = 0x22;

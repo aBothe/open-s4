@@ -7,6 +7,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/gfxengine/misc/PerformanceDisplayOverlay.hpp"
 #include "CGuiEventHandler.hpp"
+#include "engine/GuiDialog.hpp"
 
 using ::engine::gfxengine::misc::PerformanceDisplayOverlay;
 
@@ -14,7 +15,7 @@ namespace game::misc {
 
 namespace {
 
-constexpr int kWaitDialog = 0x4A;
+constexpr engine::GuiDialog kWaitDialog = engine::GuiDialog::Dialog4A;
 constexpr int32_t kGapBelowTimer = 16; /* pixels between the clock and the lines */
 constexpr uint32_t kWindowMs = 1000; /* one measurement spans at least this long, from a tick to a tick */
 constexpr uint32_t kGapMs = 500;     /* a longer pause between frames (pause, loading, menu) is not measured */

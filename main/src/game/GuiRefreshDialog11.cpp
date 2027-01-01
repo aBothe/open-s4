@@ -9,13 +9,12 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "engine/IGuiEngine.hpp"
 
-using game::BuildMenuDialog;
-using game::DialogId;
+namespace BuildMenuDialog = game::BuildMenuDialog;
 
 namespace {
 
 /* the dialog of the rows and its select control */
-const int32_t kDialog11 = DialogId(BuildMenuDialog::Food);
+const engine::GuiDialog kDialog11 = BuildMenuDialog::Food;
 const int32_t kSelectCtrl = 0x1CA;
 
 const uint32_t kRowRecordCount = 10;

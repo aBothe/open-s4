@@ -21,13 +21,14 @@
 #include "game/states/campaigns/ButtonText.hpp"
 #include "game/states/campaigns/ButtonEnable.hpp"
 #include "game/states/campaigns/ScreenLayout.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::states::addons::CStateAOCampaignsSettle;
 namespace aocampaign = ::game::states::addons::aocampaign;
 
-#define AOSETTLE_DIALOG         4       /* dialog of the screen (the add-on start screen 4) */
+#define AOSETTLE_DIALOG         engine::GuiDialog::Dialog04       /* dialog of the screen (the add-on start screen 4) */
 #define AOSETTLE_PROC           ((GuiDialogProc)&CStateAOCampaignsSettle::DialogProc) /* 0x531360 */
 #define AOSETTLE_MENU_ID        0x16    /* g_aoCampaignMenu while this screen is open */
 #define AOSETTLE_CAMPAIGN       0x0E    /* the campaign: its progress (GetCampaignProgress) and the briefing's param */

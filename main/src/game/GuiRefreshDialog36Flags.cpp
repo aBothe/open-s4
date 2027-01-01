@@ -8,11 +8,12 @@
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog of the controls */
-const int kDialog36 = 0x36;
+const engine::GuiDialog kDialog36 = engine::GuiDialog::Dialog36;
 
 /* the busy flag (0xA18128): 1 while this refresh runs; its meaning is not known */
 

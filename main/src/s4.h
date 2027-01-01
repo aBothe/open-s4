@@ -47,6 +47,7 @@ namespace game::roles {}
 
 #include "msvc6.h"
 #include "msvc6_heap.h"
+#include "engine/GuiDialog.hpp"
 #include "engine/ScreenMode.hpp"
 #include "engine/GraphicsFlags.hpp"
 
@@ -178,7 +179,7 @@ void  CC_THISCALL S4R_RandomizeRaces(void *self);                               
 /* CStateMainMenu.cpp */
 void  CC_CDECL    S4R_BuildMainScreen();                                                      /* 0x53f1d0 */
 bool  CC_CDECL    S4R_CreateGuiEngine(void *guiSet);                                          /* 0x4d6050 */
-bool  S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc);                  /* shared body */
+bool  S4R_CreateGuiEngineWith(void *guiSet, engine::GuiDialog dialog, GuiDialogProc proc);                  /* shared body */
 void  S4R_LoadStartScreensGuiSet();                                                           /* shared by 0x4d59c0, 0x4c2030, 0x4c43e0 */
 
 /* CConfigManager.cpp */
@@ -198,7 +199,7 @@ void  CC_CDECL    S4R_LoadAINames();                                            
 
 /* CStateMainMenu.cpp */
 void  CC_CDECL    S4R_OpenStartScreens();                                                     /* 0x4d59c0 */
-void  S4R_OpenStartScreensWith(int dialog, GuiDialogProc proc);                               /* 0x4d59c0 and its copies */
+void  S4R_OpenStartScreensWith(engine::GuiDialog dialog, GuiDialogProc proc);                               /* 0x4d59c0 and its copies */
 bool  CC_CDECL    S4R_MainScreenDialogProc(int event, int ctrl, int param);                   /* 0x540420 */
 void  CC_CDECL    S4R_InitGameSetupDialog();                                                  /* 0x53d8f0 */
 void  CC_CDECL    S4R_UpdateLobbyList();                                                      /* 0x532e70 */

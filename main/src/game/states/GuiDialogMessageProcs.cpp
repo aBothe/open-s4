@@ -31,6 +31,7 @@
 #include "game/states/GuiDialogMessageProcs.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
@@ -45,7 +46,7 @@ constexpr unsigned EVENT_VIEW = 0x13;              /* the plain event of the cam
 constexpr unsigned EVENT_STATE_20 = 0x1BA;         /* dialog 0x20: the state event */
 
 /* dialog 0x20 */
-constexpr int DIALOG_20 = 0x20;
+constexpr engine::GuiDialog DIALOG_20 = engine::GuiDialog::Dialog20;
 constexpr int CTRL_20_FIRST = 0x2F3;
 constexpr int CTRL_20_SELECT = 0x2FD;
 

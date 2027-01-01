@@ -5,12 +5,13 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "game/states/campaigns/CStateXMD3Briefing.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::states::addons {
 
 namespace {
 /* dialog 1 of the Mission CD 3 briefing, and its owner image 0xB6E (XMD3B_CTRL_IMAGE_HIDDEN in CStateXMD3Briefing.cpp) */
-constexpr int kBriefingDialog = 1;
+constexpr engine::GuiDialog kBriefingDialog = engine::GuiDialog::Dialog01;
 constexpr int kPreviewImageControl = 0xB6E;
 } /* namespace */
 

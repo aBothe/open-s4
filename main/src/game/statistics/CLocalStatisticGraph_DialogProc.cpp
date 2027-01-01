@@ -8,13 +8,14 @@
 #include "game/GuiTooltips.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::statistics {
 
 namespace {
 
 /* the panel dialog and its control ids (the numbers of the original) */
-constexpr int32_t kPanelDialog = 0x4C;
+constexpr engine::GuiDialog kPanelDialog = engine::GuiDialog::Dialog4C;
 constexpr int32_t kModeControlFirst = 0x5C0;       /* 0x5C0, 0x5C1, 0x5C2: the modes 0, 1, 2 */
 constexpr int32_t kModeControlLast = 0x5C2;
 constexpr int32_t kLabelUpControl = 0x5CA;         /* labelColumn + 1, at most 15 */

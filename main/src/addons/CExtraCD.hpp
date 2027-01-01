@@ -3,6 +3,7 @@
 
 #include "msvc6.h"
 #include "addons/IExtraCD.hpp"
+#include "engine/GuiDialog.hpp"
 
 /* CExtraCD.cpp: the base of the add-ons; each add-on has its own header */
 namespace addons {
@@ -15,7 +16,7 @@ public:
     void *DeletingDestructor(uint8_t flags);
     void Reset() override;                         /* 0x4e3f30 */
     bool IsAvailable() override;                   /* 0x4e43d0 */
-    void ShowMainScreen(int a, int b) override;    /* 0x4e43f0 */
+    void ShowMainScreen(engine::GuiDialog a, int b) override;    /* 0x4e43f0 */
     void LoadGuiSet(const char *guiSetFile);       /* 0x4e4180: replaces m_guiSet with the file's contents */
 
     void *m_guiSet;    /* +4: GUI set with the add-on's start screens, loaded on first use */
@@ -25,7 +26,7 @@ public:
 protected:
     /* shared body of the Detect() functions; alsoNeeded: one more file that must exist, or NULL */
     static bool DetectExtra(const char *const *files, const char *name, const char *alsoNeeded = nullptr);
-    void ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, int a, int b);
+    void ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, engine::GuiDialog a, int b);
 };
 }
 
@@ -34,7 +35,7 @@ bool CC_CDECL S4R_AllFilesExist(const char *const *files);
 
 /* hook entry points on the original members (CExtraCD.cpp) */
 bool CC_THISCALL S4R_ExtraCD_IsAvailable(addons::CExtraCD *self);                      /* 0x4e43d0 */
-void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, int a, int b);      /* 0x4e43f0 */
+void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, engine::GuiDialog a, int b);      /* 0x4e43f0 */
 void CC_THISCALL S4R_ExtraCD_LoadGuiSet(addons::CExtraCD *self, const char *guiSetFile); /* 0x4e4180, ret 4 */
 void CC_THISCALL S4R_ExtraCD_Destructor(addons::CExtraCD *self);                       /* 0x4e3eb0, ret */
 void *CC_THISCALL S4R_ExtraCD_DeletingDestructor(addons::CExtraCD *self, uint8_t flags); /* 0x4e3e90, ret 4 */

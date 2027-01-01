@@ -26,12 +26,13 @@
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "config/CConfigManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::states::lobby::CStateLobbyMultiplayerType;
 
-#define MT_DIALOG           1
+#define MT_DIALOG           engine::GuiDialog::Dialog01
 #define MT_PROC             ((GuiDialogProc)&CStateLobbyMultiplayerType::DialogProc) /* 0x549480 */
 #define MT_TEXT_TITLE       0x809   /* the text of the button 0x9DA (InitTexts) */
 #define MT_CTRL_TITLE       0x9DA

@@ -6,11 +6,12 @@
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog of the texts */
-constexpr int32_t kGoodsDialog = 1;
+constexpr engine::GuiDialog kGoodsDialog = engine::GuiDialog::Dialog01;
 
 /* 0x660A48 = "%u%%" (read-only data): the value and a percent sign */
 const char *UnsignedPercentFormat() { return "%u%%"; }

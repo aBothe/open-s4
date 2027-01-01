@@ -6,20 +6,21 @@
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game {
 namespace states {
 namespace dialogproc {
 
 /* the swap to the dialog (its number and procedure); the handler is read first, as the original does */
-inline void SwapPanelDialog(int dialog, GuiDialogProc proc)
+inline void SwapPanelDialog(engine::GuiDialog dialog, GuiDialogProc proc)
 {
     if (CGuiEventHandler::Current() == nullptr)
         return;
-    const int32_t panel = CGuiEventHandler::Current()->panelDialog;
-    if (panel != -1) {
+    const engine::GuiDialog panel = CGuiEventHandler::Current()->panelDialog;
+    if (panel != engine::GuiDialog::None) {
         ::engine::IGuiEngine::Current()->CloseDialog(panel);
-        CGuiEventHandler::Current()->panelDialog = -1;
+        CGuiEventHandler::Current()->panelDialog = engine::GuiDialog::None;
     }
     ::engine::IGuiEngine::Current()->OpenDialog(dialog, proc);
     CGuiEventHandler::Current()->panelDialog = dialog;

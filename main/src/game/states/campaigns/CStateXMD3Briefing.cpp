@@ -43,6 +43,7 @@
 #include "game/states/CStateMessageBox.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -53,7 +54,7 @@ using ::game::states::addons::CStateXMD3Briefing;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
 
-#define XMD3B_DLG                1        /* the Mission CD 3's screen of the briefing */
+#define XMD3B_DLG                engine::GuiDialog::Dialog01        /* the Mission CD 3's screen of the briefing */
 #define XMD3B_PROC               ((GuiDialogProc)&CStateXMD3Briefing::DialogProc) /* 0x549870 */
 #define XMD3B_MAIN_SCREEN_PROC   S4R_MainScreenDialogProc /* 0x540420 */
 #define XMD3B_CAMPAIGNS_FACTORY  (&::game::states::addons::CStateXMD3Campaigns::Create) /* 0x4DF860 */
@@ -95,7 +96,7 @@ static void ShowMissionCd3Error(const char *text)
 {
     (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(XMD3B_DLG);
-    ::addons::CMissionCD3::Current()->ShowMainScreen(0, (int)(uintptr_t)XMD3B_MAIN_SCREEN_PROC);
+    ::addons::CMissionCD3::Current()->ShowMainScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)XMD3B_MAIN_SCREEN_PROC);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }
 
@@ -377,7 +378,7 @@ bool CStateXMD3Briefing::HandleEvent(const CEvn_Event *ev)
    wrapCtrl 0xB6B, dlg 1, ctrl 0xB65, visible 7), the arguments as the listing pushes them. */
 void CC_CDECL CStateXMD3Briefing::InitScroller()
 {
-    Scroller().Init(1, 0xB6B, 1, 0xB65, 7);
+    Scroller().Init(engine::GuiDialog::Dialog01, 0xB6B, engine::GuiDialog::Dialog01, 0xB65, 7);
 }
 
 void CC_CDECL S4R_CStateXMD3Briefing_InitScroller() { CStateXMD3Briefing::InitScroller(); }

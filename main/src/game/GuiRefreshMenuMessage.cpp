@@ -7,6 +7,7 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/SetWaitCountdown.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
@@ -16,8 +17,8 @@ constexpr unsigned kKeySelectSecond = 0x75;
 constexpr unsigned kKeyWait = 0x76;
 
 /* the dialogs and the controls that are selected */
-constexpr int32_t kDialogMain = 0;
-constexpr int32_t kDialogMenu = 8;
+constexpr engine::GuiDialog kDialogMain = engine::GuiDialog::Dialog00;
+constexpr engine::GuiDialog kDialogMenu = engine::GuiDialog::Dialog08;
 constexpr int32_t kSelectCtrlMain = 0x263;
 constexpr int32_t kSelectCtrlMenuFirst = 0x3A2;
 constexpr int32_t kSelectCtrlMenuSecond = 0x3A3;
@@ -26,7 +27,7 @@ constexpr int32_t kSelectCtrlMenuSecond = 0x3A3;
 constexpr unsigned kWaitOpenMessage = 0x274;
 constexpr unsigned kWaitClosedMessage = 0x273;
 
-void SelectControl(int32_t dialog, int32_t ctrl)
+void SelectControl(engine::GuiDialog dialog, int32_t ctrl)
 {
     engine::IGuiEngine::Current()->SelectControl(dialog, ctrl, true);
 }
@@ -58,8 +59,8 @@ uint8_t CGuiEventHandler::HandleMenuMessage(const engine::CEvn_Event &message)
 
     case kKeyWait:
         if (pad52 == 0) {
-            s_showPerformanceDisplay = waitDialog == -1; /* rebuild only: the player opens or closes the map timer */
-            if (waitDialog != -1) {
+            s_showPerformanceDisplay = waitDialog == engine::GuiDialog::None; /* rebuild only: the player opens or closes the map timer */
+            if (waitDialog != engine::GuiDialog::None) {
                 SendMessageNoArgs(kWaitOpenMessage);
             } else {
                 SendMessageNoArgs(kWaitClosedMessage);

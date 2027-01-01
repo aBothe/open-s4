@@ -15,11 +15,12 @@
 #include "CRandomMaps.hpp"
 #include "msvc6_crt.h"
 #include "util/Ftol.hpp"
+#include "engine/GuiDialog.hpp"
 
 using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
 
-#define ES_DIALOG          0x0D
+#define ES_DIALOG          engine::GuiDialog::Dialog0D
 #define ES_PERCENT         ("%") /* "%" */
 
 /* control ids of the eight rows, indexed by player - 1 */

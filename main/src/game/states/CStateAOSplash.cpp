@@ -24,12 +24,13 @@
 #include "game/CTextScroller.hpp"
 #include "game/GuiRefreshAddOnPicture.hpp"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::states::addons::CStateAOSplash;
 
-#define DLG_AO_SPLASH              8
+#define DLG_AO_SPLASH              engine::GuiDialog::Dialog08
 #define EV_AO_SPLASH_END           0x1F57  /* ends the splash without the music being stopped */
 #define CTRL_AO_SPLASH_UP          0x7D
 #define CTRL_AO_SPLASH_DOWN        0x7E

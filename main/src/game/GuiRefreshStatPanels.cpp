@@ -15,6 +15,7 @@
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/roles/buildings/CBarrackRole.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 using game::roles::buildings::CBarrackRole;
 using game::roles::buildings::CStorageBuildingRole;
@@ -55,7 +56,7 @@ int32_t Magnitude(int32_t value) { return value < 0 ? -value : value; }
 /* ---- the storage (0x52E060) ---- */
 
 /* the dialog and its controls (the ids of the original's calls) */
-constexpr int32_t kStorageDialog = 0x17;
+constexpr engine::GuiDialog kStorageDialog = engine::GuiDialog::Dialog17;
 constexpr int32_t kStorageImageCtrl = 0x64E;
 constexpr int32_t kStorageTypeTextCtrl = 0x648;
 constexpr int32_t kStorageCount1Ctrl = 0x649;
@@ -110,8 +111,8 @@ void StorageRow(engine::IGuiEngine *gui, int i, char *buf)
 /* ---- the barracks (0x526F00) ---- */
 
 /* the dialog and its controls. The font calls of the original use the dialog 0xE, not 0x16 (kept as it is). */
-constexpr int32_t kBarracksDialog = 0x16;
-constexpr int32_t kBarracksFontDialog = 0x0E;
+constexpr engine::GuiDialog kBarracksDialog = engine::GuiDialog::Dialog16;
+constexpr engine::GuiDialog kBarracksFontDialog = engine::GuiDialog::Dialog0E;
 constexpr int32_t kBarracksImageCtrl = 0x151;
 constexpr int32_t kBarracksTypeTextCtrl = 0x14B;
 constexpr int32_t kBarracksCount1Ctrl = 0x14C;

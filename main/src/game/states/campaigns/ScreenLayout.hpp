@@ -4,12 +4,13 @@
 #include <stdint.h>
 #include "game/states/campaigns/ButtonText.hpp"
 #include "game/states/campaigns/ButtonEnable.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::states::addons::aocampaign {
 
 /* the constants of one campaign screen (see the .cpp file of each screen) */
 struct ScreenLayout {
-    int dialog;               /* the dialog of the screen (ShowStartScreen and OpenDialog) */
+    engine::GuiDialog dialog;               /* the dialog of the screen (ShowStartScreen and OpenDialog) */
     int titleCtrl;            /* the title control and its text */
     int titleText;
     const ButtonText *texts;  /* the mission button texts, after the title, in the original's order */

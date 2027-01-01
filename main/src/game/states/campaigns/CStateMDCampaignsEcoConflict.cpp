@@ -23,13 +23,14 @@
 #include "game/states/campaigns/CStateMDBriefing.hpp"
 #include "game/states/campaigns/CStateMDCampaignsEcoConflict.hpp"
 #include "game/StateList.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::CGameStateHandler;
 using ::game::states::addons::CStateMDCampaignsEcoConflict;
 
-#define MD_ECO_DLG               4       /* the Eco and Conflict screen in the Mission CD start screens */
+#define MD_ECO_DLG               engine::GuiDialog::Dialog04       /* the Eco and Conflict screen in the Mission CD start screens */
 #define MD_ECO_PROC              ((GuiDialogProc)&CStateMDCampaignsEcoConflict::DialogProc) /* 0x5468B0 */
 #define MD_ECO_CAMPAIGN_A        8       /* the first campaign of the screen (progress 0x7B4514, buttons 0x795..0x797) */
 #define MD_ECO_CAMPAIGN_B        9       /* the second campaign (progress 0x7B4518, buttons 0x798..0x79A) */

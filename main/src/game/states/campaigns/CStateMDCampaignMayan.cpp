@@ -23,13 +23,14 @@
 #include "game/states/campaigns/CStateMDBriefing.hpp"
 #include "game/states/campaigns/CStateMDCampaignMayan.hpp"
 #include "game/StateList.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::CGameStateHandler;
 using ::game::states::addons::CStateMDCampaignMayan;
 
-#define MD_MAYAN_DLG            2       /* the Mayan campaign screen in the Mission CD start screens */
+#define MD_MAYAN_DLG            engine::GuiDialog::Dialog02       /* the Mayan campaign screen in the Mission CD start screens */
 #define MD_MAYAN_PROC           ((GuiDialogProc)&CStateMDCampaignMayan::DialogProc) /* 0x5457F0 */
 #define MD_MAYAN_CAMPAIGN       7       /* the campaign number of the Mayans (the progress and the briefing's param) */
 #define MD_MAYAN_MENU_ID        0x0F    /* ::game::states::campaigns::SCampaignMenuState::MenuId() while this screen is open */

@@ -5,6 +5,7 @@
 #pragma once
 
 #include "msvc6.h"
+#include "engine/GuiDialog.hpp"
 
 class CMenuItemList {
 public:
@@ -13,7 +14,7 @@ public:
 
     /* one row: a dialog, two controls of it, and the item the row shows */
     struct Row {
-        int32_t dialog; /* +0 */
+        engine::GuiDialog dialog; /* +0 */
         int32_t ctrl;   /* +4 */
         int32_t ctrlB;  /* +8 */
         int32_t item;   /* +0xC: stored by WrapItem */

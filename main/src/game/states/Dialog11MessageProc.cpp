@@ -23,13 +23,14 @@
 #include "resources/CTextManager.hpp"
 #include "game/GuiRefreshTradeStats.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog of the panel and the words of its controls and events */
-constexpr int DIALOG_TRADE = 0x11;
+constexpr engine::GuiDialog DIALOG_TRADE = engine::GuiDialog::Dialog11;
 constexpr unsigned WORD_FIRST = 0x401;
 constexpr unsigned WORD_LAST = 0x425;
 constexpr unsigned WORD_EVENT_0 = 0x401;          /* logic 0x198 */

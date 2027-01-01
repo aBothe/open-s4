@@ -27,6 +27,7 @@
 #include "game/GameState.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "game/GuiRefresh.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -120,15 +121,15 @@ CGameState *CC_CDECL CStateAOCampaigns::Create(int unused) { return new CStateAO
 CStateAOCampaigns::CStateAOCampaigns(int)
 {
     SetGuiModeIfNeeded();
-    ::addons::CAddOn::Current()->ShowStartScreen(0, (int)(uintptr_t)S4R_CStateAOCampaigns_DialogProc);
+    ::addons::CAddOn::Current()->ShowStartScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)S4R_CStateAOCampaigns_DialogProc);
     Open();
 }
 
 /* 0x4BF550 */
-CStateAOCampaigns::~CStateAOCampaigns() { engine::IGuiEngine::Current()->CloseDialog(0); }
+CStateAOCampaigns::~CStateAOCampaigns() { engine::IGuiEngine::Current()->CloseDialog(engine::GuiDialog::Dialog00); }
 
 /* 0x4BF940 */
-void CStateAOCampaigns::Open() { engine::IGuiEngine::Current()->OpenDialog(0, S4R_CStateAOCampaigns_DialogProc); }
+void CStateAOCampaigns::Open() { engine::IGuiEngine::Current()->OpenDialog(engine::GuiDialog::Dialog00, S4R_CStateAOCampaigns_DialogProc); }
 
 /* 0x4BF8D0: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateAOCampaigns::Run()
@@ -174,8 +175,8 @@ bool CStateAOCampaigns::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_AO_LEAVE: /* 0x1F42: back to the main menu's screens (0x4BF61B) */
         SaveAILevelIfChanged();
-        engine::IGuiEngine::Current()->CloseDialog(0);
-        ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AO_MAIN_SCREEN_PROC);
+        engine::IGuiEngine::Current()->CloseDialog(engine::GuiDialog::Dialog00);
+        ::addons::CAddOn::Current()->ShowMainScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)AO_MAIN_SCREEN_PROC);
         PushBackState(&::game::states::menus::CStateMainMenu::Create, 0);
         break;
     case CMD_AO_STATE_43: /* 0x1F43: the Roman campaign screen (0x4BF5E8, the icon's command) */

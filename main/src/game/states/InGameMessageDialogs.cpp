@@ -28,6 +28,7 @@
 #include "game/GuiRefreshSelectionInfo.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
@@ -50,7 +51,7 @@ bool CC_CDECL S4R_Dialog0F_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
-    constexpr int DIALOG = 0x0F;
+    constexpr engine::GuiDialog DIALOG = engine::GuiDialog::Dialog0F;
     constexpr int CONTROL = 0x1D9;
     switch (msg) {
     case MSG_TEXTS: {

@@ -37,6 +37,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/AddOnFlags.hpp"
 #include "crt/Msvcrt.hpp"
+#include "engine/GuiDialog.hpp"
 
 using game::states::addons::CStateMDRandomMapParameters;
 using msvc6::MsvcString;
@@ -73,7 +74,7 @@ constexpr int32_t kControlPreviewOwner = 0x7E6;
 const wchar_t *NamePrefix() { return L"(Troja) "; } /* the wide text the start puts before the name (the exe's wide text at 0x661540) */
 const char *TooltipWithoutText() { return ""; } /* the tooltip of text id -1 */
 
-int32_t CurrentDialog() { return ::game::states::menus::CStateMainMenu::CurrentDialog(); }
+engine::GuiDialog CurrentDialog() { return ::game::states::menus::CStateMainMenu::CurrentDialog(); }
 engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }
 
 /* the length of a NUL-terminated text (the original's repne scasb) */

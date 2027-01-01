@@ -24,13 +24,14 @@
 #include "game/CPlayerManager.hpp"
 #include "game/GuiRefreshDialog2DPanel.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog, its texts and controls */
-constexpr int DIALOG_2D = 0x2D;
+constexpr engine::GuiDialog DIALOG_2D = engine::GuiDialog::Dialog2D;
 constexpr int CONTROL_TEXT = 0x579;               /* the control of the text 0x375 (set by msg 0) */
 constexpr int TEXT_ID = 0x375;
 constexpr unsigned CONTROL_5A0 = 0x5A0;

@@ -32,6 +32,7 @@
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::states::lobby {
 
@@ -44,8 +45,8 @@ constexpr unsigned kCommandJoin = 0x3C;       /* join the session of the clicked
 constexpr unsigned kCommandCreate = 0x3D;     /* create a game (button 0x907) */
 constexpr unsigned kCommandSearch = 0x3E;     /* search for games (button 0x8E4) */
 constexpr unsigned kCommandCloseError = 0x72; /* close the error dialog and reopen this screen */
-constexpr int kDialogConnect = 2;             /* this screen's dialog */
-constexpr int kDialogErrorInfo = 0x14;        /* the error dialog (its procedure 0x53EF70) */
+constexpr engine::GuiDialog kDialogConnect = engine::GuiDialog::Dialog02;             /* this screen's dialog */
+constexpr engine::GuiDialog kDialogErrorInfo = engine::GuiDialog::Dialog14;        /* the error dialog (its procedure 0x53EF70) */
 constexpr int kTextNetworkStartFailed = 0x962;
 constexpr int kSoundNetworkError = 0x416;
 constexpr int kSoundSessionSelected = 0x400;

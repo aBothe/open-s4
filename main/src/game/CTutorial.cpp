@@ -13,6 +13,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/CEffects.hpp"
+#include "engine/GuiDialog.hpp"
 
 using game::script::CGameScriptManager;
 using game::CTutorial;
@@ -234,7 +235,7 @@ void CTutorial::Teardown()
     unknown04 = 0;
     ClearStateTables();
     ResetGuiSize();
-    engine::IGuiEngine::Current()->SetDlgToIgnore(0x24, false);
+    engine::IGuiEngine::Current()->SetDlgToIgnore(engine::GuiDialog::Dialog24, false);
     engine::IGuiEngine::Current()->SetCtrlStatusCallback(nullptr);
     engine::IEventEngine::Current()->UnRegisterHandle(&CTutorial::Instance());
 }
@@ -275,7 +276,7 @@ void CC_STDCALL S4R_CTutorial_UnlockControl(uint32_t control)
 namespace {
 
 /* the GUI dialog that the tutorial ignores (0x24) */
-constexpr int kTutorialDialog = 0x24;
+constexpr engine::GuiDialog kTutorialDialog = engine::GuiDialog::Dialog24;
 /* the first argument of the sender's slot 10 (0x39) */
 constexpr uint32_t kSenderHandleKind = 0x39;
 

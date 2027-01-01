@@ -23,13 +23,14 @@
 #include "game/states/campaigns/CStateMDBriefing.hpp"
 #include "game/states/campaigns/CStateMDCampaignRoman.hpp"
 #include "game/StateList.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::CGameStateHandler;
 using ::game::states::addons::CStateMDCampaignRoman;
 
-#define MD_ROMAN_DLG            1       /* the Roman campaign screen in the Mission CD start screens */
+#define MD_ROMAN_DLG            engine::GuiDialog::Dialog01       /* the Roman campaign screen in the Mission CD start screens */
 #define MD_ROMAN_PROC           ((GuiDialogProc)&CStateMDCampaignRoman::DialogProc) /* 0x545D90 */
 #define MD_ROMAN_CAMPAIGN       5       /* the campaign number of the Romans (the progress and the briefing's param) */
 #define MD_ROMAN_MENU_ID        0x0E    /* ::game::states::campaigns::SCampaignMenuState::MenuId() while this screen is open */

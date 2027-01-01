@@ -27,6 +27,7 @@
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/LobbyGameSettingsDialogProc.hpp"
 #include "game/GuiRefresh.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace dp = ::game::states::dialogproc;
 
@@ -75,7 +76,7 @@ constexpr SlotEventCtrl kSlotEvents[8] = {
 };
 
 /* the GUI engine's control ids of the procedure's pages */
-int32_t Page() { return ::GuiRefresh::SettingsPageDialog(); }
+engine::GuiDialog Page() { return ::GuiRefresh::SettingsPageDialog(); }
 ::engine::IGuiEngine *Gui() { return ::engine::IGuiEngine::Current(); }
 
 /* the settings object (0x7B65C0); the procedure reads it without a check where the original does not check */

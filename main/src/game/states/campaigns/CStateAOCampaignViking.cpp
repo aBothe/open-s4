@@ -22,13 +22,14 @@
 #include "game/states/campaigns/ButtonEnable.hpp"
 #include "game/states/campaigns/ScreenLayout.hpp"
 #include "game/CTextScroller.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::states::addons::CStateAOCampaignViking;
 namespace aocampaign = ::game::states::addons::aocampaign;
 
-#define AOVIKING_DIALOG         2       /* dialog of the screen (the add-on start screen 2) */
+#define AOVIKING_DIALOG         engine::GuiDialog::Dialog02       /* dialog of the screen (the add-on start screen 2) */
 #define AOVIKING_PROC           ((GuiDialogProc)&CStateAOCampaignViking::DialogProc) /* 0x5321E0 */
 #define AOVIKING_MENU_ID        0x14    /* g_aoCampaignMenu while this screen is open */
 #define AOVIKING_CAMPAIGN       0x0C    /* the campaign: its progress (GetCampaignProgress) and the briefing's param */
@@ -118,7 +119,7 @@ void CC_CDECL S4R_CStateAOCampaignViking_InitTexts() { CStateAOCampaignViking::I
    0x81 in dialog 8, shown control 0x7C in dialog 8, four lines visible. Guess of the owner (see the header). */
 ::game::CTextScroller *CC_CDECL CStateAOCampaignViking::InitScroller()
 {
-    return ::game::CTextScroller::AddOnScroller().Init(8, 0x81, 8, 0x7C, 4);
+    return ::game::CTextScroller::AddOnScroller().Init(engine::GuiDialog::Dialog08, 0x81, engine::GuiDialog::Dialog08, 0x7C, 4);
 }
 
 /* 0x5325B0: thunk to CStateAOCampaignViking::InitScroller (cdecl, no arguments; ret; eax = the scroller) */

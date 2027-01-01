@@ -36,35 +36,35 @@
 #include "game/GuiRefreshWorkshop.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/states/GuiDialogMessageProcs.hpp"
+#include "engine/GuiDialog.hpp"
 
-using game::BuildMenuDialog;
-using game::DialogId;
+namespace BuildMenuDialog = game::BuildMenuDialog;
 
 namespace {
 /* the dialog of an object type: its id, its procedure, and whether 0x560960 runs first */
 struct TypePanel {
     int32_t  type;
-    int32_t  dialog;
+    engine::GuiDialog  dialog;
     GuiDialogProc procedure;
     bool     reset;
 };
 
 const TypePanel kTypePanels[] = {
-    {0, 0x0F, S4R_Dialog0F_MessageProc, true},   {1, 0x0E, S4R_Dialog0E_MessageProc, true},   {2, 0x12, S4R_Dialog12_MessageProc, true},   {3, 0x13, S4R_Dialog13_MessageProc, true},
-    {4, 0x10, S4R_Dialog10_MessageProc, true},   {5, 0x11, S4R_Dialog11_MessageProc, true},   {6, 0x17, S4R_Dialog17_MessageProc, true},   {7, 0x16, S4R_Dialog16_MessageProc, true},
-    {8, 0x14, S4R_Dialog14_MessageProc, true},   {9, 0x18, S4R_Dialog18_MessageProc, true},   {10, 0x2B, S4R_Dialog2B_MessageProc, false}, {18, 0x2D, S4R_Dialog2D_MessageProc, true},
-    {19, 0x2C, S4R_Dialog2C_MessageProc, true},  {20, 0x28, S4R_Dialog28_MessageProc, true},  {21, 0x29, S4R_Dialog29_MessageProc, true},  {22, 0x29, S4R_Dialog29_MessageProc, true},
-    {23, 0x2A, S4R_Dialog2A_MessageProc, true},  {24, 0x29, S4R_Dialog29_MessageProc, true},  {29, 0x1F, S4R_Dialog1F_MessageProc, false}, {30, 0x1E, S4R_Dialog1E_MessageProc, false},
-    {31, 0x20, S4R_Dialog20_MessageProc, false}, {32, 0x1B, S4R_Dialog1B_MessageProc, false}, {33, 0x19, S4R_Dialog19_MessageProc, false}, {34, 0x1A, S4R_Dialog1A_MessageProc, false},
-    {36, 0x4D, S4R_CInfoPanel_DialogProc, false},
+    {0, engine::GuiDialog::Dialog0F, S4R_Dialog0F_MessageProc, true},   {1, engine::GuiDialog::Dialog0E, S4R_Dialog0E_MessageProc, true},   {2, engine::GuiDialog::Dialog12, S4R_Dialog12_MessageProc, true},   {3, engine::GuiDialog::Dialog13, S4R_Dialog13_MessageProc, true},
+    {4, engine::GuiDialog::Dialog10, S4R_Dialog10_MessageProc, true},   {5, engine::GuiDialog::Dialog11, S4R_Dialog11_MessageProc, true},   {6, engine::GuiDialog::Dialog17, S4R_Dialog17_MessageProc, true},   {7, engine::GuiDialog::Dialog16, S4R_Dialog16_MessageProc, true},
+    {8, engine::GuiDialog::Dialog14, S4R_Dialog14_MessageProc, true},   {9, engine::GuiDialog::Dialog18, S4R_Dialog18_MessageProc, true},   {10, engine::GuiDialog::Dialog2B, S4R_Dialog2B_MessageProc, false}, {18, engine::GuiDialog::Dialog2D, S4R_Dialog2D_MessageProc, true},
+    {19, engine::GuiDialog::Dialog2C, S4R_Dialog2C_MessageProc, true},  {20, engine::GuiDialog::Dialog28, S4R_Dialog28_MessageProc, true},  {21, engine::GuiDialog::Dialog29, S4R_Dialog29_MessageProc, true},  {22, engine::GuiDialog::Dialog29, S4R_Dialog29_MessageProc, true},
+    {23, engine::GuiDialog::Dialog2A, S4R_Dialog2A_MessageProc, true},  {24, engine::GuiDialog::Dialog29, S4R_Dialog29_MessageProc, true},  {29, engine::GuiDialog::Dialog1F, S4R_Dialog1F_MessageProc, false}, {30, engine::GuiDialog::Dialog1E, S4R_Dialog1E_MessageProc, false},
+    {31, engine::GuiDialog::Dialog20, S4R_Dialog20_MessageProc, false}, {32, engine::GuiDialog::Dialog1B, S4R_Dialog1B_MessageProc, false}, {33, engine::GuiDialog::Dialog19, S4R_Dialog19_MessageProc, false}, {34, engine::GuiDialog::Dialog1A, S4R_Dialog1A_MessageProc, false},
+    {36, engine::GuiDialog::Dialog4D, S4R_CInfoPanel_DialogProc, false},
 };
 constexpr int32_t kSubTypeSwitch = 28; /* this type picks its dialog by the signed byte at +8 of the record */
 const TypePanel kSubPanels[] = {
-    {0, DialogId(BuildMenuDialog::Basic), S4R_Dialog09_MessageProc, false},
-    {1, DialogId(BuildMenuDialog::Food), S4R_Dialog0B_MessageProc, false},
-    {2, DialogId(BuildMenuDialog::Metal), S4R_Dialog0A_MessageProc, false},
-    {3, DialogId(BuildMenuDialog::Transport), S4R_Dialog0C_MessageProc, false},
-    {4, DialogId(BuildMenuDialog::Military), S4R_Dialog0D_MessageProc, false},
+    {0, BuildMenuDialog::Basic, S4R_Dialog09_MessageProc, false},
+    {1, BuildMenuDialog::Food, S4R_Dialog0B_MessageProc, false},
+    {2, BuildMenuDialog::Metal, S4R_Dialog0A_MessageProc, false},
+    {3, BuildMenuDialog::Transport, S4R_Dialog0C_MessageProc, false},
+    {4, BuildMenuDialog::Military, S4R_Dialog0D_MessageProc, false},
 };
 
 /* the refresh function of each type, 0 for none */
@@ -102,9 +102,9 @@ void CGuiEventHandler::OpenTypePanel(const engine::CEvn_Event &message)
     const int32_t *const record = Record(message);
     if (record == nullptr)
         return;
-    if (panelDialog != -1) {
+    if (panelDialog != engine::GuiDialog::None) {
         engine::IGuiEngine::Current()->CloseDialog(panelDialog);
-        panelDialog = -1;
+        panelDialog = engine::GuiDialog::None;
     }
     const int32_t type = record[1];
     if (type == kSubTypeSwitch) {
@@ -140,7 +140,7 @@ void CGuiEventHandler::RefreshTypePanel(const engine::CEvn_Event &message)
         return;
     }
     if (type == kDialog30Type) {
-        if (dialog30 != -1)
+        if (dialog30 != engine::GuiDialog::None)
             S4R_RefreshGoodsStatisticTexts();
         return;
     }

@@ -4,6 +4,7 @@
 #pragma once
 
 #include <stdint.h>
+#include "engine/GuiDialog.hpp"
 
 namespace game::statistics {
 
@@ -21,7 +22,7 @@ public:
     float         *yScale;
     const float   *height;     /* the image height (179.0) */
     const void    *plotProc;   /* the LineDDA callback of the graph */
-    int            dialog;
+    engine::GuiDialog dialog;
     const int32_t *labelCtrl;  /* the control that shows the value */
     uint32_t       color;
     uint32_t       white;

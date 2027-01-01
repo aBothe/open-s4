@@ -34,6 +34,7 @@
 #include "game/states/CStateMessageBox.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -44,7 +45,7 @@ using ::game::states::addons::CStateMD2Briefing;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
 
-#define MD2B_DLG                 1        /* the Mission CD 2's screen of the briefing */
+#define MD2B_DLG                 engine::GuiDialog::Dialog01        /* the Mission CD 2's screen of the briefing */
 #define MD2B_PROC                ((GuiDialogProc)&CStateMD2Briefing::DialogProc) /* 0x543DB0 */
 #define MD2B_MAIN_SCREEN_PROC    S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
 #define MD2B_CAMPAIGNS_FACTORY   (&::game::states::addons::CStateMD2Campaigns::Create) /* 0x4D77F0 */
@@ -125,7 +126,7 @@ CStateMD2Briefing::CStateMD2Briefing(int param)
 {
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
-    ::addons::CMissionCD2::Current()->ShowStartScreen(1, (int)(uintptr_t)MD2B_PROC);
+    ::addons::CMissionCD2::Current()->ShowStartScreen(engine::GuiDialog::Dialog01, (int)(uintptr_t)MD2B_PROC);
     m_previewShown = 0;
     m_campaign     = param & 0xFFFF;
     m_mission      = (param >> 16) & 0xFFFF;
@@ -201,7 +202,7 @@ static void ShowMissionCd2Error(const char *text)
 {
     (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(MD2B_DLG);
-    ::addons::CMissionCD2::Current()->ShowMainScreen(0, (int)(uintptr_t)MD2B_MAIN_SCREEN_PROC);
+    ::addons::CMissionCD2::Current()->ShowMainScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)MD2B_MAIN_SCREEN_PROC);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }
 
@@ -401,7 +402,7 @@ bool CStateMD2Briefing::HandleEvent(const CEvn_Event *ev)
    wrapCtrl 0x713, dlg 1, ctrl 0x70D, visible 7). The arguments are pushed in that order by the listing (7 first). */
 void CC_CDECL CStateMD2Briefing::InitScroller()
 {
-    Scroller().Init(1, 0x713, 1, 0x70D, 7);
+    Scroller().Init(engine::GuiDialog::Dialog01, 0x713, engine::GuiDialog::Dialog01, 0x70D, 7);
 }
 
 /* 0x542FB0 (cdecl, one argument; ret 0). Guess: the class is not proven, so the function sits here by its job. The

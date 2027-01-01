@@ -1,28 +1,20 @@
-/* game/BuildMenuDialog.hpp - BuildMenuDialog: the GUI dialog ids of the five build menus of the side panel. The names say what the
-   buildings of each menu have in common. */
+/* BuildMenuDialog.hpp - the dialogs of the game's build menus, one per tab of the build panel (sub-panels of the record type
+ * 28) */
 #pragma once
 
-#include <stdint.h>
+#include "engine/GuiDialog.hpp"
 
-namespace game {
+namespace game::BuildMenuDialog {
 
-enum class BuildMenuDialog : int32_t {
-    Basic     = 0x09, /* wood, stone and residences */
-    Metal     = 0x0A, /* the other mines, smelters and smiths */
-    Food      = 0x0B,
-    Transport = 0x0C, /* storage, trade, ships and temples */
-    Military  = 0x0D,
-};
+inline constexpr engine::GuiDialog Basic = engine::GuiDialog::Dialog09;     /* the woodcutter's menu, open at the start */
+inline constexpr engine::GuiDialog Metal = engine::GuiDialog::Dialog0A;     /* mines and smelters */
+inline constexpr engine::GuiDialog Food = engine::GuiDialog::Dialog0B;
+inline constexpr engine::GuiDialog Transport = engine::GuiDialog::Dialog0C; /* with storage */
+inline constexpr engine::GuiDialog Military = engine::GuiDialog::Dialog0D;
 
-/* the number the GUI engine takes */
-constexpr int32_t DialogId(BuildMenuDialog dialog)
+constexpr bool Contains(engine::GuiDialog dialog)
 {
-    return static_cast<int32_t>(dialog);
+    return dialog >= Basic && dialog <= Military;
 }
 
-constexpr bool IsBuildMenu(int32_t dialog)
-{
-    return dialog >= DialogId(BuildMenuDialog::Basic) && dialog <= DialogId(BuildMenuDialog::Military);
-}
-
-}
+} /* namespace game::BuildMenuDialog */

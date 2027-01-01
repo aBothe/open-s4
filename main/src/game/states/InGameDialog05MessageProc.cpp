@@ -20,18 +20,19 @@
 #include "game/states/DialogPanelSwap.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog number of this procedure and the controls 0x42B..0x42D */
-constexpr int DIALOG_NUMBER = 5;
+constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog05;
 constexpr unsigned CONTROL_FIRST = 0x42B;
 constexpr unsigned CONTROL_LAST = 0x42D;
 
 /* the dialog that control 0x42B opens (0x1A, the info panel) */
-constexpr int DIALOG_1A = 0x1A;
+constexpr engine::GuiDialog DIALOG_1A = engine::GuiDialog::Dialog1A;
 
 /* a click: the sound 2, then the logic event 0x192 and the logic event of the control (0x42B opens dialog 0x1A instead) */
 void OnClick(unsigned control)

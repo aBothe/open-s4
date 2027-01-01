@@ -23,13 +23,14 @@
 #include "game/states/campaigns/CStateMDBriefing.hpp"
 #include "game/states/campaigns/CStateMDCampaignViking.hpp"
 #include "game/StateList.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::CGameStateHandler;
 using ::game::states::addons::CStateMDCampaignViking;
 
-#define MD_VIKING_DLG            3       /* the Viking campaign screen in the Mission CD start screens */
+#define MD_VIKING_DLG            engine::GuiDialog::Dialog03       /* the Viking campaign screen in the Mission CD start screens */
 #define MD_VIKING_PROC           ((GuiDialogProc)&CStateMDCampaignViking::DialogProc) /* 0x546EB0 */
 #define MD_VIKING_CAMPAIGN       6       /* the campaign number of the Vikings (the progress and the briefing's param) */
 #define MD_VIKING_MENU_ID        0x10    /* ::game::states::campaigns::SCampaignMenuState::MenuId() while this screen is open */

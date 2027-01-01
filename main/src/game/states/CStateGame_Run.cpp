@@ -51,6 +51,7 @@
 #include "game/GuiTooltips.hpp"
 #include "game/net/CMessageStacks.hpp"
 #include "game/net/NetLog.hpp"
+#include "engine/GuiDialog.hpp"
 
 using ::game::CEndStatistic;
 using engine::CEvn_Event;
@@ -63,9 +64,9 @@ using ::game::statistics::CStatistic;
 using ::game::CTextMsgHandler;
 using msvc6::MsvcString;
 
-#define DLG_EXTRAS 8    /* in the game's GUI set */
-#define DLG_QUIT   0x22
-#define DLG_GOALS  0x23 /* opened by the second Extras button; its procedure 0x554720 is original */
+#define DLG_EXTRAS engine::GuiDialog::Dialog08    /* in the game's GUI set */
+#define DLG_QUIT   engine::GuiDialog::Dialog22
+#define DLG_GOALS  engine::GuiDialog::Dialog23 /* opened by the second Extras button; its procedure 0x554720 is original */
 
 /* commands sent by these dialogs (CEvn_Event::type); 0x17 is handled by CStateGame::HandleEvent */
 #define CMD_EXTRAS_CLOSE   0x192 /* sent first by every Extras button */
@@ -100,11 +101,11 @@ static void SendLogic(unsigned type)
 }
 
 /* close the open pop-up dialog of the in-game GUI and open `dialog` in its place */
-static void OpenPopup(int dialog, GuiDialogProc proc)
+static void OpenPopup(engine::GuiDialog dialog, GuiDialogProc proc)
 {
-    if (IngamePopup() != -1) {
+    if (IngamePopup() != engine::GuiDialog::None) {
         engine::IGuiEngine::Current()->CloseDialog(IngamePopup());
-        IngamePopup() = -1;
+        IngamePopup() = engine::GuiDialog::None;
     }
     engine::IGuiEngine::Current()->OpenDialog(dialog, proc);
     IngamePopup() = dialog;
@@ -385,8 +386,8 @@ bool CStateGame::Run()
         S4R_SendCommand(0x6A, 7);
         CTextMsgHandler::Refresh(0, 1);
         if (Field70() == 3) {
-            engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
-            engine::IGuiEngine::Current()->SelectControl(8, 0x3A1, true);
+            engine::IGuiEngine::Current()->SelectControl(engine::GuiDialog::Dialog00, 0x263, true);
+            engine::IGuiEngine::Current()->SelectControl(engine::GuiDialog::Dialog08, 0x3A1, true);
         }
     }
     if (!engine::IEventEngine::Current()->DispatchSystemMessages())

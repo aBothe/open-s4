@@ -25,13 +25,14 @@
 #include "resources/CTextManager.hpp"
 #include "game/GameState.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::CGameStateHandler;
 using ::game::states::addons::CStateXMD3Campaigns;
 
-#define XMD3C_DLG                0        /* the campaigns screen (dialog 0) */
+#define XMD3C_DLG                engine::GuiDialog::Dialog00        /* the campaigns screen (dialog 0) */
 #define XMD3C_PROC               ((GuiDialogProc)&CStateXMD3Campaigns::DialogProc) /* 0x549D70 */
 #define XMD3C_CTRL_CLICK_BASE    0xB78    /* click table: index = control - 0xB78, 0..18 */
 #define XMD3C_CTRL_LEVEL0        0xB78    /* the AI level 0 button; 0xB79 is level 1 */

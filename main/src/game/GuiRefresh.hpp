@@ -8,6 +8,7 @@
 #include "game/info/CSettlerProductionInfo.hpp"
 #include "msvc6.h"
 #include "game/GuiPercentRow.hpp"
+#include "engine/GuiDialog.hpp"
 
 /* 0x52F7C0 (cdecl, no arguments; ret 0): text 0x9F6 (mode 1) or 0x7B3 (other modes) on dialog 0x2B, control 0x706; text 0x58D on control 0x704 */
 void CC_CDECL S4R_RefreshExchangeTexts(void);
@@ -105,7 +106,7 @@ inline uint8_t &Dialog1FBusyFlag() { return ::game::InGameDialogState::Instance(
 namespace GuiRefresh {
 
 /* 0x007B76BC */
-inline int32_t &SettingsPageDialog() { return ::game::LobbyScreenState::Instance().settingsPageDialog; }
+inline engine::GuiDialog &SettingsPageDialog() { return ::game::LobbyScreenState::Instance().settingsPageDialog; }
 
 } /* namespace GuiRefresh */
 

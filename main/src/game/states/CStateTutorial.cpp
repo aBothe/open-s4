@@ -27,6 +27,7 @@
 #include "game/states/CStateMessageBox.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -35,7 +36,7 @@ using ::game::CGameStateHandler;
 using ::game::states::menus::CStateTutorial;
 using msvc6::MsvcString;
 
-#define DLG_TUTORIAL           0x0B
+#define DLG_TUTORIAL           engine::GuiDialog::Dialog0B
 #define CMD_TUTORIAL_START     0x68 /* wParam = the tutorial, 0-based */
 #define CMD_TUTORIAL_BACK      0x69
 #define CMD_TUTORIAL_CLOSE_ERR 0x72

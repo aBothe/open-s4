@@ -12,10 +12,11 @@
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
-constexpr int32_t kDialog = 0x14;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog14;
 constexpr int32_t kCtrlTypeText = 0x56E;   /* text of the type (0x571A90) */
 constexpr int32_t kCtrlCount = 0x56F;      /* the count 0x7944B8 as "%u" */
 constexpr int32_t kCtrlPlus = 0x570;       /* "+n" when the count 0x7944B7 is above 0 */

@@ -22,6 +22,7 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateCredits.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "engine/GuiDialog.hpp"
 
 const game::states::menus::CStateCredits::TextRow game::states::menus::CStateCredits::kRows[158] = {
     {0xA66, 0x0, 0xA64, 60}, {0xA48, 0x0, 0xA49, 60}, {0xA2D, 0x0, 0xA2E, 60}, {0xA40, 0x0, 0xA41, 60},
@@ -71,10 +72,10 @@ using ::game::states::CGameState;
 using ::game::CGameStateHandler;
 using ::game::states::menus::CStateCredits;
 
-#define DLG_CREDITS_1 0x0E /* dialog procedures: original (the scrolling credits) */
-#define DLG_CREDITS_2 0x0F
-#define DLG_CREDITS_3 0x10
-#define DLG_CREDITS_4 0x11
+#define DLG_CREDITS_1 engine::GuiDialog::Dialog0E /* dialog procedures: original (the scrolling credits) */
+#define DLG_CREDITS_2 engine::GuiDialog::Dialog0F
+#define DLG_CREDITS_3 engine::GuiDialog::Dialog10
+#define DLG_CREDITS_4 engine::GuiDialog::Dialog11
 #define CreditsDialogProc1 ((GuiDialogProc)&CStateCredits::DialogProc1)
 #define CreditsDialogProc2 ((GuiDialogProc)&CStateCredits::DialogProc2)
 #define CreditsDialogProc3 ((GuiDialogProc)&CStateCredits::DialogProc3)
@@ -278,8 +279,8 @@ void CC_CDECL CStateCredits::Scroll()
     }
 
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->MoveDialog(0x10, 0x64, y + 0x14);
-    gui->MoveDialog(0x11, 0x7B, ScrollY() + 0x4A);
+    gui->MoveDialog(engine::GuiDialog::Dialog10, 0x64, y + 0x14);
+    gui->MoveDialog(engine::GuiDialog::Dialog11, 0x7B, ScrollY() + 0x4A);
 }
 
 void CC_CDECL S4R_CStateCredits_Scroll()
@@ -370,8 +371,8 @@ bool CC_CDECL game::states::menus::CStateCredits::DialogProc1(int event, int, in
         ScrollPhase() = 0;
         ScrollPhaseLimit() = 0x64;
         CStateCredits::ScrollStart(); /* 0x534AE0 */
-        engine::IGuiEngine::Current()->MoveDialog(0x10, 0x64, ScrollY() + 0x14);
-        engine::IGuiEngine::Current()->MoveDialog(0x11, 0x7B, ScrollY() + 0x4A);
+        engine::IGuiEngine::Current()->MoveDialog(engine::GuiDialog::Dialog10, 0x64, ScrollY() + 0x14);
+        engine::IGuiEngine::Current()->MoveDialog(engine::GuiDialog::Dialog11, 0x7B, ScrollY() + 0x4A);
         break;
     }
     case 1:

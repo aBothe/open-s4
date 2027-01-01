@@ -30,20 +30,21 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
 #include "game/RaceKind.hpp"
+#include "engine/GuiDialog.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog number of this procedure and the controls 0x2E9..0x2EC (the statistic table is written by 0x2EB) */
-constexpr int DIALOG_NUMBER = 4;
+constexpr engine::GuiDialog DIALOG_NUMBER = engine::GuiDialog::Dialog04;
 constexpr unsigned CONTROL_FIRST = 0x2E9;
 constexpr unsigned CONTROL_LAST = 0x2EC;
 constexpr unsigned CONTROL_TABLE = 0x2EB;
 constexpr unsigned CONTROL_CLOSE_AND_OPEN = 0x2EC;
 
 /* the dialog 0x1D that control 0x2EC opens (its procedure is 0x5674E0) */
-constexpr int DIALOG_1D = 0x1D;
+constexpr engine::GuiDialog DIALOG_1D = engine::GuiDialog::Dialog1D;
 
 /* the statistic table: the header dword and the 8-byte entries (the key dword of entry i at 0x794890 + 8 * i) */
 /* the header dword of the table, and entry 31 (0x794988), both 0x1D (the dialog number, the value the original keeps in esi) */

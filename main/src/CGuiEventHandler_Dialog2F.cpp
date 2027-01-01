@@ -14,11 +14,12 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefresh.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog and the control selected when it opens */
-constexpr int32_t kDialog = 0x2F;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog2F;
 constexpr int32_t kOpenControl = 0xE4;
 
 /* the mode word of this dialog (0xA17B54; written by the clicks 0xE3..0xE9, sent by the commands; its meaning is not known) */

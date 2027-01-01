@@ -6,13 +6,14 @@
 #include "game/states/GraphicsPanelControl.hpp"
 #include "game/states/SGameOptions.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 using namespace game::states::game; /* CStateGame, SGameOptions and the panel controls */
 
 /* the dialog of the buttons */
-constexpr int32_t kDialog = 0x24;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog24;
 
 /* the busy flag of the refresh (0xA30CA0) */
 

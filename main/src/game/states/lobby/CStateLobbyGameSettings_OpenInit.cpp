@@ -21,6 +21,7 @@
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/GuiRefresh.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::states::lobby {
 
@@ -40,7 +41,7 @@ void CC_CDECL CStateLobbyGameSettings::OpenDialogInit()
     if (text == nullptr)
         return;
 
-    const int32_t dialog = ::GuiRefresh::SettingsPageDialog();
+    const engine::GuiDialog dialog = ::GuiRefresh::SettingsPageDialog();
     ::engine::IGuiEngine *gui = ::engine::IGuiEngine::Current();
     gui->SetText(dialog, 0x863, text->GetText(0x7E6));
     gui->SetText(dialog, 0x864, text->GetText(0x7E4));

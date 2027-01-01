@@ -22,6 +22,7 @@
 #include "game/savegame/SaveEntry.hpp"
 #include "game/savegame/MsvcFindData.hpp"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using addons::IExtraCD;
 using engine::IGuiEngine;
@@ -198,8 +199,8 @@ void CC_CDECL S4R_SelectSaveRow(int row)
     const char *text = game::states::menus::SaveListGlobals::Instance().list[i]->name.ptr;
     if (!text)
         text = msvc6::MsvcString::Nullstr();
-    engine::IGuiEngine::Current()->SetText(0x21, 0x392, text);
+    engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog21, 0x392, text);
     /* the original's inline std::string assign: the same value (the buffer may differ) */
     game::states::menus::SaveListGlobals::Instance().saveName.Assign(text);
-    engine::IGuiEngine::Current()->EnableControl(0x21, 0x390, true);
+    engine::IGuiEngine::Current()->EnableControl(engine::GuiDialog::Dialog21, 0x390, true);
 }

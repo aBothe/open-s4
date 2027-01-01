@@ -15,9 +15,9 @@
 #include "engine/IEventEngine.hpp"
 #include "game/GuiTooltips.hpp"
 #include "game/GuiKindImages.hpp"
+#include "engine/GuiDialog.hpp"
 
-using game::BuildMenuDialog;
-using game::DialogId;
+namespace BuildMenuDialog = game::BuildMenuDialog;
 
 namespace game::info {
 
@@ -36,7 +36,7 @@ const int32_t *TextControls() { return kSliderDialogControls; }
 int32_t *SliderValues() { return ::game::InGameDialogState::Instance().dialog1ASliderValues; }
 
 /* GuiEngine2 GetSliderPosition (stdcall; this, dialog, control; returns the position) */
-int32_t GetSliderPosition(engine::IGuiEngine *engine, int32_t dialog, int32_t ctrl)
+int32_t GetSliderPosition(engine::IGuiEngine *engine, engine::GuiDialog dialog, int32_t ctrl)
 {
     return engine->GetSliderPosition(dialog, ctrl);
 }
@@ -45,7 +45,7 @@ int32_t GetSliderPosition(engine::IGuiEngine *engine, int32_t dialog, int32_t ct
 
 /* 0x554A50 and the four siblings (cdecl, two stack arguments: index, blank; ret). Row 'index' of SBuildingMenu has
  * three signed bytes; when blank is set, all three are 0. Each value is written as "%u" to control firstCtrl + k. */
-void CInfoPanel::SetRowText(int32_t index, uint8_t blank, int32_t dialog, int32_t firstCtrl)
+void CInfoPanel::SetRowText(int32_t index, uint8_t blank, engine::GuiDialog dialog, int32_t firstCtrl)
 {
     uint32_t values[3] = {0, 0, 0};
     if (blank == 0) {
@@ -66,14 +66,14 @@ void CInfoPanel::SetRowText(int32_t index, uint8_t blank, int32_t dialog, int32_
 void CInfoPanel::RefreshSliders()
 {
     for (int32_t i = 0; i < ::game::info::CInfoPanel::EntryCount(); ++i) {
-        int32_t value = GetSliderPosition(engine::IGuiEngine::Current(), 0x1A, ImageControls()[i]);
+        int32_t value = GetSliderPosition(engine::IGuiEngine::Current(), engine::GuiDialog::Dialog1A, ImageControls()[i]);
         if (value < 0) {
             value = 0;
         }
         SliderValues()[i] = value;
         char buf[32];
         wsprintfA(buf, "%u%%", static_cast<uint32_t>(value));
-        engine::IGuiEngine::Current()->SetText(0x1A, TextControls()[i], buf);
+        engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog1A, TextControls()[i], buf);
     }
 }
 
@@ -85,9 +85,9 @@ void CInfoPanel::RefreshImages()
     }
     for (int32_t i = 0; i < 5; ++i) {
         SliderValues()[i] = 0;
-        engine::IGuiEngine::Current()->SetImages(0x1A, ImageControls()[i], 0x11F, 0x151);
+        engine::IGuiEngine::Current()->SetImages(engine::GuiDialog::Dialog1A, ImageControls()[i], 0x11F, 0x151);
     }
-    engine::IGuiEngine::Current()->SelectControl(0x1A, 0x308, true);
+    engine::IGuiEngine::Current()->SelectControl(engine::GuiDialog::Dialog1A, 0x308, true);
 }
 
 /* 0x55CB60 (cdecl, no arguments; ret): see CInfoPanel.hpp */
@@ -98,9 +98,9 @@ void CInfoPanel::RefreshTexts()
         return;
     }
     const char *const text = texts->GetText(0x7FA);
-    engine::IGuiEngine::Current()->SetText(0x4D, 0x286, text);
-    engine::IGuiEngine::Current()->SetText(0x4D, 0x29E, "I");
-    engine::IGuiEngine::Current()->SetText(0x4D, 0x29F, "II");
+    engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4D, 0x286, text);
+    engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4D, 0x29E, "I");
+    engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4D, 0x29F, "II");
 }
 
 namespace {
@@ -132,18 +132,18 @@ void CInfoPanel::RefreshCountRows()
         const int32_t fontB = firstValue < secondValue ? 1 : 2;
 
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
-        gui->SetFontTemplate(0x4D, ctrlA, fontA);
-        gui->SetFontTemplate(0x4D, ctrlB, fontB);
+        gui->SetFontTemplate(engine::GuiDialog::Dialog4D, ctrlA, fontA);
+        gui->SetFontTemplate(engine::GuiDialog::Dialog4D, ctrlB, fontB);
         char buf[32];
         wsprintfA(buf, "%u", static_cast<uint32_t>(firstValue));
-        engine::IGuiEngine::Current()->SetText(0x4D, ctrlA, buf);
+        engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4D, ctrlA, buf);
         wsprintfA(buf, "%u", static_cast<uint32_t>(secondValue));
-        engine::IGuiEngine::Current()->SetText(0x4D, ctrlB, buf);
+        engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4D, ctrlB, buf);
 
         /* the image id of the stat index: GuiKindImages::MaterialImage (0x572190, cdecl, one argument) */
         const int32_t image = S4R_GuiKindImages_MaterialImage(index);
-        engine::IGuiEngine::Current()->SetImages(0x4D, imageCtrl, image, 0);
-        engine::IGuiEngine::Current()->SetTooltipID(0x4D, imageCtrl, TooltipTextId(index, 0), TooltipTextId(index, 1));
+        engine::IGuiEngine::Current()->SetImages(engine::GuiDialog::Dialog4D, imageCtrl, image, 0);
+        engine::IGuiEngine::Current()->SetTooltipID(engine::GuiDialog::Dialog4D, imageCtrl, TooltipTextId(index, 0), TooltipTextId(index, 1));
     }
 }
 
@@ -161,31 +161,31 @@ bool CInfoPanel::DialogProc(int32_t event, int32_t ctrl, int32_t param)
 /* the hook entry points: each row writer passes its own dialog and first control */
 void CC_CDECL S4R_CInfoPanel_RowDialog9(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Basic), 0x18E);
+    game::info::CInfoPanel::SetRowText(index, blank, BuildMenuDialog::Basic, 0x18E);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CInfoPanel_RowDialog11(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Food), 0x1CB);
+    game::info::CInfoPanel::SetRowText(index, blank, BuildMenuDialog::Food, 0x1CB);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CInfoPanel_RowDialog10(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Metal), 0x1F6);
+    game::info::CInfoPanel::SetRowText(index, blank, BuildMenuDialog::Metal, 0x1F6);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CInfoPanel_RowDialog13(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Military), 0x212);
+    game::info::CInfoPanel::SetRowText(index, blank, BuildMenuDialog::Military, 0x212);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CInfoPanel_RowDialog12(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Transport), 0x237);
+    game::info::CInfoPanel::SetRowText(index, blank, BuildMenuDialog::Transport, 0x237);
     S4R_NO_TAIL_JUMP();
 }
 

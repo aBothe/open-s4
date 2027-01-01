@@ -8,6 +8,7 @@
 #include "game/states/lobby/CMapEntry.hpp"
 #include "game/GuiRefreshRandomMapParameters.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
+#include "engine/GuiDialog.hpp"
 
 /* The map settings of a multiplayer game (RTTI CStateLobbyMapSettings, vtable 0x5D9640, the 0x14-byte object of the
  * factory 0x4D18F0). Rebuilt: the factory 0x4D18F0, the ctor 0x4D1950, the deleting dtor 0x4D1D70, the dtor 0x4D1D90,
@@ -67,7 +68,7 @@ public:
     uint8_t  flag;       /* +0x04: the flag the factory passes (0 or not) */
     uint32_t sortKind;   /* +0x08: the key kind of the map list's sort, 0 (the ctor); the list's key click sets it (kEventSortKey) */
     uint8_t  isSortInverted; /* +0x0C: 1 (the ctor); a click on the same key toggles it, a new key sets it to 1 */
-    int      dialogId;   /* +0x10: 3 when the flag is set, 0x12 otherwise (set by Open, read by the dtor) */
+    engine::GuiDialog dialogId;   /* +0x10: 3 when the flag is set, 0x12 otherwise (set by Open, read by the dtor) */
 };
 /* the member offsets (flag +0x04, sortKind +0x08, isSortInverted +0x0C, dialogId +0x10) are not asserted: offsetof is not
  * defined for the class (it has the base's virtual functions), the fields are in the comments above */

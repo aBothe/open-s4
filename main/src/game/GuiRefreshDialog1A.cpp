@@ -8,11 +8,12 @@
 #include "game/GuiKindImages.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/info/CInfoPanel.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog of the entries */
-const int kDialog1A = 0x1A;
+const engine::GuiDialog kDialog1A = engine::GuiDialog::Dialog1A;
 
 /* the loop of the original runs over five entries whatever the count (the pointer stops at 0x7943D4) */
 const int kEntries = 5;

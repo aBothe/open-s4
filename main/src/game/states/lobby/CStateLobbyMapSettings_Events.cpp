@@ -26,6 +26,7 @@
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "resources/CTextManager.hpp"
 #include "util/GameHeap.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::states::lobby {
 
@@ -53,7 +54,7 @@ constexpr unsigned kEventOption = 0x4B;          /* wParam: the value of the opt
 constexpr unsigned kEventCloseError = 0x72;      /* the network error box is closed */
 constexpr unsigned kEventRandomMap = 0x1B69;     /* pushes the random map parameters state */
 
-constexpr int kDialogNetworkError = 0x14;        /* the dialog of the network error (procedure S4R_InGameInfoDialog) */
+constexpr engine::GuiDialog kDialogNetworkError = engine::GuiDialog::Dialog14;        /* the dialog of the network error (procedure S4R_InGameInfoDialog) */
 constexpr unsigned kTextNetworkError = 0x962;    /* the text of the network error */
 constexpr int kSoundNetGameCreated = 0x41B;      /* the sound played after the network game is set up (guess: its meaning) */
 
@@ -92,7 +93,7 @@ void ApplyCycleFlags(const CMapEntry *entry)
  * allocated (state 2 while the constructor runs), the session starts with the host flag set; a failed start with the flag
  * set opens the network error dialog, otherwise the map of the selected entry is loaded as the game settings, the settings
  * take the map screen's values, and the lobby game settings state is pushed. */
-void StartNetGame(uint8_t flag, int dialogId)
+void StartNetGame(uint8_t flag, engine::GuiDialog dialogId)
 {
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
     if (CNetGame::Current() != nullptr) {

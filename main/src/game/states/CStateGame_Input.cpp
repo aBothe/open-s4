@@ -55,6 +55,7 @@
 #include "game/CPlayTimeReminder.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
 #include "engine/gfxengine/opengl/VirtualScreen.hpp"
+#include "engine/GuiDialog.hpp"
 
 using engine::gfxengine::opengl::VirtualScreen;
 
@@ -130,8 +131,8 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
     self->Flag54()     = 1;
     if (self->gameType.IsType4())
         return;
-    engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
-    engine::IGuiEngine::Current()->SelectControl(8, 0x3A2, true);
+    engine::IGuiEngine::Current()->SelectControl(engine::GuiDialog::Dialog00, 0x263, true);
+    engine::IGuiEngine::Current()->SelectControl(engine::GuiDialog::Dialog08, 0x3A2, true);
     unsigned color = ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).colour;
     if ((unsigned)::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer()) == ev->wParam) {
         ::game::map::CFogging::Current()->SetLifted(::game::map::CFogging::FogLift::On);
@@ -964,8 +965,8 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         name.Assign(full);
         full.Free();
     }
-    engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
-    engine::IGuiEngine::Current()->SelectControl(8, 0x3A0, true);
+    engine::IGuiEngine::Current()->SelectControl(engine::GuiDialog::Dialog00, 0x263, true);
+    engine::IGuiEngine::Current()->SelectControl(engine::GuiDialog::Dialog08, 0x3A0, true);
     S4R_Trace("StateGameII: Saving %s" /* "StateGameII: Saving %s" */, name.CStr());
     if (!S4R_WriteSave(&name)) {
         CTextMsgHandler::ShowMessage(0x9E4, 0, 1);

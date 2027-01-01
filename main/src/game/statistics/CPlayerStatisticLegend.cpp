@@ -21,6 +21,7 @@
 #include "msvc6_crt.h"
 #include "msvc6_string.h"
 #include "game/info/CPlayerInfo.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::statistics {
 
@@ -68,7 +69,7 @@ void ConvertName(const ::game::info::CPlayerInfo &record, char (&text)[kTextSize
 
 /* the rows of the legend; the title texts are already set. labelRows is the generated control table of the panel (three ids per
    row), pairs its image pairs */
-void RefreshRows(CPlayerStatisticGraph &graph, int dialog, const int32_t *labelRows, const int32_t *pairs)
+void RefreshRows(CPlayerStatisticGraph &graph, engine::GuiDialog dialog, const int32_t *labelRows, const int32_t *pairs)
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
 
@@ -136,8 +137,8 @@ void RefreshLegend4B()
 {
     if (resources::CTextManager::Current() == nullptr)
         return;
-    engine::IGuiEngine::Current()->SetText(0x4B, 0x60C, kTitleText);
-    RefreshRows(CPlayerStatisticGraph::Panel4B(), 0x4B, kLabelRows4B, kImagePairs4B);
+    engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4B, 0x60C, kTitleText);
+    RefreshRows(CPlayerStatisticGraph::Panel4B(), engine::GuiDialog::Dialog4B, kLabelRows4B, kImagePairs4B);
 }
 
 /* 0x56C170: dialog 0x1C, the titles on controls 0x638 and 0x63C */
@@ -146,9 +147,9 @@ void RefreshLegend1C()
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SetText(0x1C, 0x638, kTitleText);
-    gui->SetText(0x1C, 0x63C, kSecondTitleText);
-    RefreshRows(CPlayerStatisticGraph::Panel1C(), 0x1C, kLabelRows1C, kImagePairs1C);
+    gui->SetText(engine::GuiDialog::Dialog1C, 0x638, kTitleText);
+    gui->SetText(engine::GuiDialog::Dialog1C, 0x63C, kSecondTitleText);
+    RefreshRows(CPlayerStatisticGraph::Panel1C(), engine::GuiDialog::Dialog1C, kLabelRows1C, kImagePairs1C);
 }
 
 } /* namespace */

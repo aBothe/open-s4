@@ -3,7 +3,7 @@
  * Listing in short (the original's order):
  *   if the byte 0xA0A530 (CStateAOSplash::EscFlag) is set: return
  *   CSoundManager (0xA32A20)->StopMusic()                         (0x4F4450)
- *   engine (0xA32A0C)->SetControlVisibility(8, 0x81, false)
+ *   engine (0xA32A0C)->SetControlVisibility(engine::GuiDialog::Dialog08, 0x81, false)
  *   if the text manager (0xA32A3C) is null: return
  *   first switch on v + 1 (v = the dword at 0x7B43CC, unsigned, 0..10; else nothing):
  *     idx 0: SetImages(8, 0x7F, 0x92, 0), text 0x1FC    idx 2: 0x8F, 0x1F7    idx 4: 0x90, 0x1F8
@@ -15,7 +15,7 @@
  *   name = empty std::string; found = CFileSystem (0x65380C)->FindFile(&name, buf, 0x300010)
  *   found: CSoundManager->PlaySpeech(name or "", 100, 0x40); byte 0xA0A530 = 1
  *   not found: text 0x184 is copied into the global std::string at 0xA15890 (_Grow(len, true), copy, len, terminator);
- *              engine->CloseDialog(10); engine->OpenDialog(0x14, the dialog proc at 0x53EF70)
+ *              engine->CloseDialog(engine::GuiDialog::Dialog0A); engine->OpenDialog(engine::GuiDialog::Dialog14, the dialog proc at 0x53EF70)
  *   the name string is released (ReleaseShared) on both paths.
  * The original's exception frame has the release of the name as its only cleanup: an UnwindGuard does it here.
  */
@@ -30,6 +30,7 @@
 #include "game/SErrorDialogText.hpp"
 #include "game/states/CStateAOSplash.hpp"
 #include "util/StaticStrings.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
@@ -57,7 +58,7 @@ void SetPictureImageAndText(uint32_t idx)
     case 10: image = 0x93; textId = 0x1FB; break;
     default: return;
     }
-    engine::IGuiEngine::Current()->SetImages(8, 0x7F, image, 0);
+    engine::IGuiEngine::Current()->SetImages(engine::GuiDialog::Dialog08, 0x7F, image, 0);
     const char *text = resources::CTextManager::Current()->GetText(textId);
     ::game::CTextScroller::AddOnScroller().SetText(text);
 }
@@ -84,7 +85,7 @@ void CC_CDECL S4R_RefreshAddOnPicture(void)
         return;
 
     resources::CSoundManager::Current()->StopMusic();
-    engine::IGuiEngine::Current()->SetControlVisibility(8, 0x81, false);
+    engine::IGuiEngine::Current()->SetControlVisibility(engine::GuiDialog::Dialog08, 0x81, false);
     if (resources::CTextManager::Current() == nullptr)
         return;
 
@@ -120,8 +121,8 @@ void CC_CDECL S4R_RefreshAddOnPicture(void)
             errorText->len = len;
             errorText->ptr[len] = 0;
         }
-        engine::IGuiEngine::Current()->CloseDialog(0xA);
-        engine::IGuiEngine::Current()->OpenDialog(0x14, ErrorDialogProc());
+        engine::IGuiEngine::Current()->CloseDialog(engine::GuiDialog::Dialog0A);
+        engine::IGuiEngine::Current()->OpenDialog(engine::GuiDialog::Dialog14, ErrorDialogProc());
     }
 
     name.ReleaseShared();

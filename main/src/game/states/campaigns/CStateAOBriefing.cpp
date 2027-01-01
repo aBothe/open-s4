@@ -40,6 +40,7 @@
 #include "game/states/campaigns/CStateAOCampaignsSettle.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "engine/GuiDialog.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -50,7 +51,7 @@ using ::game::states::addons::CStateAOBriefing;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
 
-#define AOBRIEF_DLG                 7    /* the Add-On briefing's dialog (the add-on start screen 7) */
+#define AOBRIEF_DLG                 engine::GuiDialog::Dialog07    /* the Add-On briefing's dialog (the add-on start screen 7) */
 #define AOBRIEF_PROC                ((GuiDialogProc)&CStateAOBriefing::DialogProc) /* 0x52FC70 */
 #define AOBRIEF_MAIN_PROC           ((GuiDialogProc)S4R_MainScreenDialogProc) /* the main menu's screens (ShowMainScreen), see s4.h */
 #define AOBRIEF_CAMPAIGN_FIRST      0x0B /* the Add-On campaigns of the briefing: 0xB..0x10 */
@@ -186,7 +187,7 @@ static void AOBriefingStartMap(int campaign, int mission)
         const char *text = resources::CTextManager::Current()->GetText(AOBRIEF_TEXT_NOT_FOUND);
         (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
         engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
-        ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
+        ::addons::CAddOn::Current()->ShowMainScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
         engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
         BBSupportTracePrintF(3, "Add On Map '%s' not found!", path);
         engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
@@ -201,7 +202,7 @@ static void AOBriefingStartMap(int campaign, int mission)
         const char *text = "Error reading Campaign Map File!";
         (::game::SErrorDialogText::Text())->Assign(text, (unsigned)strlen(text));
         engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
-        ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
+        ::addons::CAddOn::Current()->ShowMainScreen(engine::GuiDialog::Dialog00, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
         engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
         engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);

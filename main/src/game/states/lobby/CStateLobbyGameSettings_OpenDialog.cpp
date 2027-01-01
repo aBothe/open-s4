@@ -4,10 +4,11 @@
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/LobbyGameSettingsDialogProc.hpp"
 #include "game/GuiRefresh.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
-constexpr int kDialogSkipApply = 4;     /* the dialog when SkipApply (0x7B7673) is set */
-constexpr int kDialogDefault = 0x13;    /* the dialog otherwise */
+constexpr engine::GuiDialog kDialogSkipApply = engine::GuiDialog::Dialog04;     /* the dialog when SkipApply (0x7B7673) is set */
+constexpr engine::GuiDialog kDialogDefault = engine::GuiDialog::Dialog13;    /* the dialog otherwise */
 }
 
 namespace game::states::lobby {
@@ -17,7 +18,7 @@ namespace game::states::lobby {
  * GUI engine (0xA32A0C) opens it with the settings procedure 0x53A540 (S4R_LobbyGameSettingsDialogProc). The name is a guess from its job. */
 void CStateLobbyGameSettings::OpenDialog()
 {
-    const int dialog = SkipApply() ? kDialogSkipApply : kDialogDefault;
+    const engine::GuiDialog dialog = SkipApply() ? kDialogSkipApply : kDialogDefault;
     m_dialog = dialog;
     ::GuiRefresh::SettingsPageDialog() = dialog;
     engine::IGuiEngine::Current()->OpenDialog(dialog, S4R_LobbyGameSettingsDialogProc);

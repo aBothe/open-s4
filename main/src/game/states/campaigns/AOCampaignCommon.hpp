@@ -9,6 +9,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/campaigns/ScreenLayout.hpp"
 #include "game/states/campaigns/SCampaignMenuState.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace game::states::addons {
 namespace aocampaign {
@@ -19,11 +20,11 @@ namespace aocampaign {
 
 /* the screen is started: the Add-On's start screen of the dialog is shown (through the add-on object), the menu id is
  * set and the campaign progress is read. Returns the progress. */
-int EnterScreen(int dialog, GuiDialogProc proc, int menuId, int campaign);
+int EnterScreen(engine::GuiDialog dialog, GuiDialogProc proc, int menuId, int campaign);
 /* OpenDialog(dialog, proc) */
-void OpenScreen(int dialog, GuiDialogProc proc);
+void OpenScreen(engine::GuiDialog dialog, GuiDialogProc proc);
 /* CloseDialog(dialog) */
-void CloseScreen(int dialog);
+void CloseScreen(engine::GuiDialog dialog);
 /* a frame at most every 30 ms (the first call starts the clock); the flag and the time are the screen's own globals */
 bool RunFrame(uint8_t &initFlag, DWORD &lastRender);
 /* the events of a screen: Esc (the escape command is sent by the screen), the mission and back commands */

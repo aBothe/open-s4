@@ -6,11 +6,12 @@
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog of the controls */
-constexpr int32_t kDialog20 = 0x20;
+constexpr engine::GuiDialog kDialog20 = engine::GuiDialog::Dialog20;
 
 /* 0x661724 = "+%d" (read-only data): a value of 0 and above, with the plus sign */
 const char *SignedPlusFormat() { return "+%d"; }

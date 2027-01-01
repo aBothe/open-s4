@@ -4,11 +4,12 @@
 #include "game/GuiRefreshDialogCImage.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog of the image */
-constexpr int32_t kDialog = 0x0C;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog0C;
 
 /* the images by state kind (1, 2, 3) */
 constexpr int32_t kImageForKind1 = 0xFE;

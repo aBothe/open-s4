@@ -5,6 +5,7 @@
 #include "engine/Rectangle.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/guiengine/EditFlags.hpp"
+#include "engine/GuiDialog.hpp"
 
 /* dialog procedure of GuiEngine2: bool cb(int event, int control, int param) */
 typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
@@ -35,36 +36,36 @@ public:
     void Destruct();
     /* GuiEngine2_EventProc (0x18804B60; bool __stdcall (SEventStruct&)) for the event engine */
     static void *EventProcedure();
-    bool Init(IGfxEngine *gfx, void *gfxManager, void *guiSet, int dialog, GuiDialogProc proc, int language);
+    bool Init(IGfxEngine *gfx, void *gfxManager, void *guiSet, GuiDialog dialog, GuiDialogProc proc, int language);
     void Resize(int x, int y, int w, int h);
     bool RenderGui();
-    bool OpenDialog(int dialog, GuiDialogProc proc);
-    bool CloseDialog(int dialog);
+    bool OpenDialog(GuiDialog dialog, GuiDialogProc proc);
+    bool CloseDialog(GuiDialog dialog);
     void EnableTooltipsExt(bool enable);
-    int GetWrapPosition(int dialog, int ctrl); /* chars of the control's text that fit, 0: all */
-    bool SetText(int dialog, int ctrl, const char *text);
-    bool SetControlVisibility(int dialog, int ctrl, bool visible);
-    bool SetFontTemplate(int dialog, int ctrl, int font);
-    bool SetImages(int dialog, int ctrl, int image, int image2);
-    bool SetSliderPosition(int dialog, int ctrl, int value);
-    bool SetTooltipID(int dialog, int ctrl, int text, int text2);
-    bool EnableControl(int dialog, int ctrl, bool enable);
-    bool SelectControl(int dialog, int ctrl, bool select);
-    bool ResetRadioGroup(int dialog, int ctrl);
-    bool SetEditProperties(int dialog, int ctrl, uint8_t maxLen, guiengine::EditFlags flags);
+    int GetWrapPosition(GuiDialog dialog, int ctrl); /* chars of the control's text that fit, 0: all */
+    bool SetText(GuiDialog dialog, int ctrl, const char *text);
+    bool SetControlVisibility(GuiDialog dialog, int ctrl, bool visible);
+    bool SetFontTemplate(GuiDialog dialog, int ctrl, int font);
+    bool SetImages(GuiDialog dialog, int ctrl, int image, int image2);
+    bool SetSliderPosition(GuiDialog dialog, int ctrl, int value);
+    bool SetTooltipID(GuiDialog dialog, int ctrl, int text, int text2);
+    bool EnableControl(GuiDialog dialog, int ctrl, bool enable);
+    bool SelectControl(GuiDialog dialog, int ctrl, bool select);
+    bool ResetRadioGroup(GuiDialog dialog, int ctrl);
+    bool SetEditProperties(GuiDialog dialog, int ctrl, uint8_t maxLen, guiengine::EditFlags flags);
     bool SetTooltip(const char *text);
     bool SetTooltipExt(const char *text);
-    bool SetUserLogoImage(int dialog, int ctrl, int image);
+    bool SetUserLogoImage(GuiDialog dialog, int ctrl, int image);
     void EnableEventInput(bool enable);
-    const char * GetText(int dialog, int ctrl);
-    bool EraseOwnerImage(int dialog, int ctrl);
+    const char * GetText(GuiDialog dialog, int ctrl);
+    bool EraseOwnerImage(GuiDialog dialog, int ctrl);
     /* SGuiRect &rect, unsigned short *&pixels, unsigned &pitch */
-    bool LockOwnerImage(int dialog, int ctrl, void *rect, uint16_t **pixels, unsigned *pitch);
-    bool UnlockOwnerImage(int dialog, int ctrl);
-    bool MoveDialog(int dialog, int x, int y);
-    bool GetDialogRect(int dialog, Rectangle *rectangle);
-    void SetDlgToIgnore(int dialog, bool ignore);
-    int32_t GetSliderPosition(int dialog, int ctrl);
+    bool LockOwnerImage(GuiDialog dialog, int ctrl, void *rect, uint16_t **pixels, unsigned *pitch);
+    bool UnlockOwnerImage(GuiDialog dialog, int ctrl);
+    bool MoveDialog(GuiDialog dialog, int x, int y);
+    bool GetDialogRect(GuiDialog dialog, Rectangle *rectangle);
+    void SetDlgToIgnore(GuiDialog dialog, bool ignore);
+    int32_t GetSliderPosition(GuiDialog dialog, int ctrl);
     /* the control status callback (the game passes nullptr to clear it) */
     void SetCtrlStatusCallback(void *callback);
 };

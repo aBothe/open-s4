@@ -12,13 +12,14 @@
 #include "config/CConfigManager.hpp"
 #include "game/SErrorDialogText.hpp"
 #include "game/states/campaigns/SCampaignMenuState.hpp"
+#include "engine/GuiDialog.hpp"
 
-#define DLG_LOCAL_TYPE    7
-#define DLG_CAMPAIGN_3X3  8
-#define DLG_BRIEFING      0x0A
-#define DLG_END_STATISTIC 0x0D
-#define DLG_ERROR         0x14
-#define DLG_STAT_DETAILS  0x15
+#define DLG_LOCAL_TYPE    engine::GuiDialog::Dialog07
+#define DLG_CAMPAIGN_3X3  engine::GuiDialog::Dialog08
+#define DLG_BRIEFING      engine::GuiDialog::Dialog0A
+#define DLG_END_STATISTIC engine::GuiDialog::Dialog0D
+#define DLG_ERROR         engine::GuiDialog::Dialog14
+#define DLG_STAT_DETAILS  engine::GuiDialog::Dialog15
 
 /* commands (engine::CEvn_Event::type) */
 #define EV_KEY_B                 0x0B /* keyboard events: wParam = virtual key */
@@ -97,7 +98,7 @@ static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetToo
 static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
 
 /* the error dialog of the start screens (0x14) in place of `dialog`, with `text` */
-static inline void ShowError(int dialog, const char *text)
+static inline void ShowError(engine::GuiDialog dialog, const char *text)
 {
     game::SErrorDialogText::Text()->Assign(text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(dialog);

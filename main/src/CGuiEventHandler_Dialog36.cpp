@@ -16,11 +16,12 @@
 #include "game/GuiRefreshDialog36Flags.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/GuiDialog.hpp"
 
 namespace {
 
 /* the dialog and the control selected when it opens */
-constexpr int32_t kDialog = 0x36;
+constexpr engine::GuiDialog kDialog = engine::GuiDialog::Dialog36;
 constexpr int32_t kOpenControl = 0x34A;
 
 /* the GUI sounds: 2 is the click sound that a handled control plays */

@@ -44,6 +44,7 @@
 #include "io/FileLookup.hpp"
 #include "addons/CExtraCD.hpp"
 #include "addons/SStartScreens.hpp"
+#include "engine/GuiDialog.hpp"
 
 using game::CScreenManager;
 using io::CFileEx;
@@ -134,7 +135,7 @@ bool CExtraCD::DetectExtra(const char *const *files, const char *name, const cha
 }
 
 /* 0x4e43f0 - back to the main menu's screen set */
-void CExtraCD::ShowMainScreen(int a, int b)
+void CExtraCD::ShowMainScreen(engine::GuiDialog a, int b)
 {
     CScreenManager *mgr = CScreenManager::Get();
     if (mgr->Current() != 0)
@@ -160,7 +161,7 @@ void CExtraCD::LoadGuiSet(const char *guiSetFile)
 void CC_THISCALL S4R_ExtraCD_LoadGuiSet(addons::CExtraCD *self, const char *guiSetFile) { self->LoadGuiSet(guiSetFile); }
 
 /* load the add-on's GUI set on first use, then show its start screen unless it is already shown */
-void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, int a, int b)
+void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, engine::GuiDialog a, int b)
 {
     if (alwaysLoad || !m_guiSet)
         LoadGuiSet(guiSetFile);
@@ -172,7 +173,7 @@ void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIf
 
 /* Entry points for the hooks on the original member functions (qualified calls, no virtual dispatch) */
 bool CC_THISCALL S4R_ExtraCD_IsAvailable(addons::CExtraCD *self) { return self->CExtraCD::IsAvailable(); }
-void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, int a, int b) { self->CExtraCD::ShowMainScreen(a, b); }
+void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, engine::GuiDialog a, int b) { self->CExtraCD::ShowMainScreen(a, b); }
 
 /* 0x4e3eb0 (thiscall, no arguments; ret): thunk to the destructor body */
 void CC_THISCALL S4R_ExtraCD_Destructor(addons::CExtraCD *self) { self->CExtraCD::~CExtraCD(); }

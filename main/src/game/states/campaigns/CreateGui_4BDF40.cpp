@@ -20,7 +20,7 @@ namespace campaigns {
  * the result is al (false when the engine exists or the version differs, true after Resize). */
 bool CC_STDCALL S4R_CreateGui_4BDF40(void *guiSet)
 {
-    return S4R_CreateGuiEngineWith(guiSet, 10, &::game::states::addons::CStateAOBriefing::DialogProc);
+    return S4R_CreateGuiEngineWith(guiSet, engine::GuiDialog::Dialog0A, &::game::states::addons::CStateAOBriefing::DialogProc);
 }
 
 }

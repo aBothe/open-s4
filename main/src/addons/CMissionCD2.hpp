@@ -4,6 +4,7 @@
 #include "msvc6.h"
 #include "addons/CExtraCD.hpp"
 #include "addons/IExtraCD.hpp"
+#include "engine/GuiDialog.hpp"
 
 /* CMissionCD2.cpp */
 
@@ -21,7 +22,7 @@ public:
     {
         return static_cast<CMissionCD2 *>(Current())->CExtraCD::IsAvailable();
     }
-    void ShowStartScreen(int a, int b) override; /* 0x4e45a0 */
+    void ShowStartScreen(engine::GuiDialog a, int b) override; /* 0x4e45a0 */
     bool Detect() override;                      /* 0x4e4550 */
 
 private:
@@ -33,6 +34,6 @@ static_assert(sizeof(CMissionCD2) == 12, "CMissionCD2 layout");
 
 addons::IExtraCD *CC_CDECL S4R_NewMissionCD2(); /* 0x4e3d70 */
 bool CC_THISCALL S4R_MissionCD2_Detect(addons::CMissionCD2 *self);
-void CC_THISCALL S4R_MissionCD2_ShowStartScreen(addons::CMissionCD2 *self, int a, int b);
+void CC_THISCALL S4R_MissionCD2_ShowStartScreen(addons::CMissionCD2 *self, engine::GuiDialog a, int b);
 /* 0x4e3dc0 (vtable slot 0; thiscall, one stack argument; ret 4): the scalar deleting destructor of CMissionCD2 */
 void *CC_THISCALL S4R_MissionCD2_DeletingDestructor(addons::CMissionCD2 *self, uint8_t flags);

@@ -8,13 +8,14 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
 #include "Win32Imports.h"
+#include "engine/GuiDialog.hpp"
 
 using game::roles::buildings::CEyeCatcherRole;
 
 namespace {
 
 /* the dialog of the statistic and its controls (dialog 0xF; the controls are the ids of the original's calls) */
-constexpr int32_t kStatDialog = 0x0F;
+constexpr engine::GuiDialog kStatDialog = engine::GuiDialog::Dialog0F;
 constexpr int32_t kStatImageCtrl = 0x1D6;
 constexpr int32_t kStatTypeTextCtrl = 0x1D3;
 constexpr int32_t kStatCount1Ctrl = 0x1D4;

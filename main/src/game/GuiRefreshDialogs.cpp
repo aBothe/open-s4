@@ -25,9 +25,9 @@
 #include "game/GuiRefreshDialog11.hpp"
 #include "game/GuiRefreshDialog36Flags.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
+#include "engine/GuiDialog.hpp"
 
-using game::BuildMenuDialog;
-using game::DialogId;
+namespace BuildMenuDialog = game::BuildMenuDialog;
 
 using game::info::CAddVehicleBarInfo;
 using game::info::CEyeCatcherBarInfo;
@@ -157,7 +157,7 @@ void FormatUnsigned(char *buf, uint32_t value) { winapi::user32::wsprintfA(buf, 
 
 /* the value text of a control (the rule of 0x54D600 and 0x552FF0): 1..99 as a number, 100 and more as "E", 0 and less as "0"; the
    control is visible for values above 0 */
-void SetValueTextOn(int32_t dialog, int32_t ctrl, int32_t value)
+void SetValueTextOn(engine::GuiDialog dialog, int32_t ctrl, int32_t value)
 {
     char buf[0x100];
     bool visible;
@@ -230,15 +230,15 @@ void CC_CDECL S4R_SetBarEntryLabels(int32_t index, bool blank)
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     FormatUnsigned(buf, static_cast<uint32_t>(boards));
-    gui->SetText(0x33, 0x102, buf);
+    gui->SetText(engine::GuiDialog::Dialog33, 0x102, buf);
     FormatUnsigned(buf, static_cast<uint32_t>(ironbars));
-    gui->SetText(0x33, 0x103, buf);
+    gui->SetText(engine::GuiDialog::Dialog33, 0x103, buf);
 }
 
 /* 0x54D600 (cdecl, control and value; ret 0): dialog 0x33 */
 void CC_CDECL S4R_SetBarCountText(int32_t ctrl, int32_t value)
 {
-    SetValueTextOn(0x33, ctrl, value);
+    SetValueTextOn(engine::GuiDialog::Dialog33, ctrl, value);
 }
 
 /* 0x54D6A0 (cdecl, no arguments; ret 0): the vehicle bar labels. Mode 0 (kinds 4 and 5, with 0 for the others); mode 1 (kinds 1, 2 and 3) */
@@ -283,7 +283,7 @@ void CC_CDECL S4R_RefreshVehicleBarLabels(void)
 
 /* a row of two values on one dialog: value1 as "%u" on ctrl1; value2 as "+%u" on ctrl2, and ctrl2 is visible when value2 is above 0.
    The bodies of 0x54DFF0 (dialog 0x34), 0x554890 (9), 0x557BD0 (0xA), 0x555C10 (0xB), 0x55A420 (0xC) and 0x5590C0 (0xD) are this one. */
-static void SetRowValueTextsOn(int32_t dialog, int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
+static void SetRowValueTextsOn(engine::GuiDialog dialog, int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
 {
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
@@ -297,37 +297,37 @@ static void SetRowValueTextsOn(int32_t dialog, int32_t value1, int32_t value2, i
 /* 0x54DFF0 (cdecl, value1, value2, ctrl1, ctrl2; ret 0): dialog 0x34 */
 void CC_CDECL S4R_SetRowValueTexts(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
 {
-    SetRowValueTextsOn(0x34, value1, value2, ctrl1, ctrl2);
+    SetRowValueTextsOn(engine::GuiDialog::Dialog34, value1, value2, ctrl1, ctrl2);
 }
 
 /* 0x554890 (cdecl, four arguments as S4R_SetRowValueTexts; ret 0): dialog 9 */
 void CC_CDECL S4R_SetRowValueTextsDialog9(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
 {
-    SetRowValueTextsOn(DialogId(BuildMenuDialog::Basic), value1, value2, ctrl1, ctrl2);
+    SetRowValueTextsOn(BuildMenuDialog::Basic, value1, value2, ctrl1, ctrl2);
 }
 
 /* 0x557BD0 (cdecl, four arguments; ret 0): dialog 0xA */
 void CC_CDECL S4R_SetRowValueTextsDialog10(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
 {
-    SetRowValueTextsOn(DialogId(BuildMenuDialog::Metal), value1, value2, ctrl1, ctrl2);
+    SetRowValueTextsOn(BuildMenuDialog::Metal, value1, value2, ctrl1, ctrl2);
 }
 
 /* 0x555C10 (cdecl, four arguments; ret 0): dialog 0xB */
 void CC_CDECL S4R_SetRowValueTextsDialog11(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
 {
-    SetRowValueTextsOn(DialogId(BuildMenuDialog::Food), value1, value2, ctrl1, ctrl2);
+    SetRowValueTextsOn(BuildMenuDialog::Food, value1, value2, ctrl1, ctrl2);
 }
 
 /* 0x55A420 (cdecl, four arguments; ret 0): dialog 0xC */
 void CC_CDECL S4R_SetRowValueTextsDialog12(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
 {
-    SetRowValueTextsOn(DialogId(BuildMenuDialog::Transport), value1, value2, ctrl1, ctrl2);
+    SetRowValueTextsOn(BuildMenuDialog::Transport, value1, value2, ctrl1, ctrl2);
 }
 
 /* 0x5590C0 (cdecl, four arguments; ret 0): dialog 0xD */
 void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
 {
-    SetRowValueTextsOn(DialogId(BuildMenuDialog::Military), value1, value2, ctrl1, ctrl2);
+    SetRowValueTextsOn(BuildMenuDialog::Military, value1, value2, ctrl1, ctrl2);
 }
 
 namespace {
@@ -339,7 +339,7 @@ constexpr uint32_t kRowRecordCount = 10;
    control 2) is shown by setRow with the record's two counts; other keys are skipped. The busy flag is set
    while the refresh runs and cleared after it. */
 template <size_t N>
-void RefreshRowRecords(int32_t dialog, int32_t selectCtrl, uint8_t &busyFlag, const int32_t (&table)[N][3],
+void RefreshRowRecords(engine::GuiDialog dialog, int32_t selectCtrl, uint8_t &busyFlag, const int32_t (&table)[N][3],
                        void (CC_CDECL *setRow)(int32_t, int32_t, int32_t, int32_t))
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
@@ -384,7 +384,7 @@ const int32_t kDialog12Rows[7][3] = {
    (select control 0x18A, busy flag 0xA1820C) go to S4R_SetRowValueTextsDialog9. */
 void CC_CDECL S4R_RefreshDialog9Rows(void)
 {
-    RefreshRowRecords(DialogId(BuildMenuDialog::Basic), 0x18A, ::game::InGameDialogState::Instance().dialog9Busy, kDialog9Rows, S4R_SetRowValueTextsDialog9);
+    RefreshRowRecords(BuildMenuDialog::Basic, 0x18A, ::game::InGameDialogState::Instance().dialog9Busy, kDialog9Rows, S4R_SetRowValueTextsDialog9);
 }
 
 /* 0x557C60 (cdecl, no arguments; ret 0): the row records of dialog 0xA (select control 0x1EF, busy flag 0xA18214) go to
@@ -397,21 +397,21 @@ void CC_CDECL S4R_RefreshDialog10Rows(void)
         {0x14, 0x1E5, 0x1EB}, {0x15, 0x1E4, 0x1EA}, {0x16, 0x1ED, 0x1EE},
         {0x19, 0xB56, 0xB57},
     };
-    RefreshRowRecords(DialogId(BuildMenuDialog::Metal), 0x1EF, ::game::InGameDialogState::Instance().dialog10Busy, rows, S4R_SetRowValueTextsDialog10);
+    RefreshRowRecords(BuildMenuDialog::Metal, 0x1EF, ::game::InGameDialogState::Instance().dialog10Busy, rows, S4R_SetRowValueTextsDialog10);
 }
 
 /* 0x559150 (cdecl, no arguments; ret 0): the row records of dialog 0xD (select control 0x211, busy flag 0xA18218) go to
    S4R_SetRowValueTextsDialog13. Nothing when the GUI engine does not exist. */
 void CC_CDECL S4R_RefreshDialog13Rows(void)
 {
-    RefreshRowRecords(DialogId(BuildMenuDialog::Military), 0x211, ::game::InGameDialogState::Instance().dialog13Busy, kDialog13Rows, S4R_SetRowValueTextsDialog13);
+    RefreshRowRecords(BuildMenuDialog::Military, 0x211, ::game::InGameDialogState::Instance().dialog13Busy, kDialog13Rows, S4R_SetRowValueTextsDialog13);
 }
 
 /* 0x55A4B0 (cdecl, no arguments; ret 0): the row records of dialog 0xC (select control 0x233, busy flag 0xA1821C) go to
    S4R_SetRowValueTextsDialog12. Nothing when the GUI engine does not exist. */
 void CC_CDECL S4R_RefreshDialog12Rows(void)
 {
-    RefreshRowRecords(DialogId(BuildMenuDialog::Transport), 0x233, ::game::InGameDialogState::Instance().dialog12Busy, kDialog12Rows, S4R_SetRowValueTextsDialog12);
+    RefreshRowRecords(BuildMenuDialog::Transport, 0x233, ::game::InGameDialogState::Instance().dialog12Busy, kDialog12Rows, S4R_SetRowValueTextsDialog12);
 }
 
 /* 0x5546D0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the text 0x370 goes to
@@ -422,9 +422,9 @@ void CC_CDECL S4R_RefreshDialog23Texts(void)
     if (texts == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SetText(0x23, 0x171, texts->GetText(0x370));
+    gui->SetText(engine::GuiDialog::Dialog23, 0x171, texts->GetText(0x370));
     const char *const extra = ::game::savegame::SaveGameWriter::Dialog23ExtraText();
-    gui->SetText(0x23, 0x172, extra != nullptr ? extra : msvc6::MsvcString::Nullstr());
+    gui->SetText(engine::GuiDialog::Dialog23, 0x172, extra != nullptr ? extra : msvc6::MsvcString::Nullstr());
 }
 
 /* 0x55EE80 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the labels of dialog 1 are
@@ -438,10 +438,10 @@ void CC_CDECL S4R_RefreshDialog1Zeros(void)
     const char *const zeroPercent = ZeroPercentText();
     const int32_t zeroControls[8] = {0x26E, 0x26F, 0x270, 0x271, 0x276, 0x277, 0x278, 0x279};
     for (int32_t ctrl : zeroControls)
-        gui->SetText(1, ctrl, zero);
-    gui->SetText(1, 0x27D, zeroPercent);
-    gui->SetText(1, 0x27E, zeroPercent);
-    gui->SetText(1, 0x27F, zero);
+        gui->SetText(engine::GuiDialog::Dialog01, ctrl, zero);
+    gui->SetText(engine::GuiDialog::Dialog01, 0x27D, zeroPercent);
+    gui->SetText(engine::GuiDialog::Dialog01, 0x27E, zeroPercent);
+    gui->SetText(engine::GuiDialog::Dialog01, 0x27F, zero);
 }
 
 /* 0x55E5C0 (cdecl, no arguments; ret 0): nothing outside a game (the pointer at 0xA32A04 is NULL). Otherwise, for the ten rows of the
@@ -453,8 +453,8 @@ void CC_CDECL S4R_RefreshInGameSaveRows(void)
         return;
     const int32_t count = game::states::menus::SaveListGlobals::Instance().count;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->EnableControl(0x21, 0x39D, count > 10);
-    gui->EnableControl(0x21, 0x39E, count > 10);
+    gui->EnableControl(engine::GuiDialog::Dialog21, 0x39D, count > 10);
+    gui->EnableControl(engine::GuiDialog::Dialog21, 0x39E, count > 10);
     const int32_t *const rowControls = InGameSaveRowControls();
     for (int32_t i = 0; i < 10; ++i) {
         const int32_t ctrl = rowControls[i];
@@ -462,10 +462,10 @@ void CC_CDECL S4R_RefreshInGameSaveRows(void)
             const game::states::menus::SaveEntry *const entry =
                 game::states::menus::SaveListGlobals::Instance().list[game::savegame::LoadMenuGlobals::DialogScroll() + i];
             const char *const name = entry->name.CStr();
-            gui->SetText(0x21, ctrl, name);
-            gui->SetControlVisibility(0x21, ctrl, true);
+            gui->SetText(engine::GuiDialog::Dialog21, ctrl, name);
+            gui->SetControlVisibility(engine::GuiDialog::Dialog21, ctrl, true);
         } else {
-            gui->SetControlVisibility(0x21, ctrl, false);
+            gui->SetControlVisibility(engine::GuiDialog::Dialog21, ctrl, false);
         }
     }
 }
@@ -488,7 +488,7 @@ void CC_CDECL S4R_RefreshDialog36Texts(void)
     };
     for (const TextLabel &label : labels) {
         const char *const text = texts->GetText(label.textId);
-        engine::IGuiEngine::Current()->SetText(0x24, label.ctrl, text);
+        engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog24, label.ctrl, text);
     }
 }
 
@@ -507,11 +507,11 @@ void CC_CDECL S4R_SetEyeCatcherFlagTexts(int32_t index, bool blank)
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     FormatUnsigned(buf, static_cast<uint32_t>(firstDisplayedValue));
-    gui->SetText(0x34, 0x2BE, buf);
+    gui->SetText(engine::GuiDialog::Dialog34, 0x2BE, buf);
     FormatUnsigned(buf, static_cast<uint32_t>(secondDisplayedValue));
-    gui->SetText(0x34, 0x2BF, buf);
+    gui->SetText(engine::GuiDialog::Dialog34, 0x2BF, buf);
     FormatUnsigned(buf, static_cast<uint32_t>(thirdDisplayedValue));
-    gui->SetText(0x34, 0x2C0, buf);
+    gui->SetText(engine::GuiDialog::Dialog34, 0x2C0, buf);
 }
 
 /* 0x54E140 (cdecl, no arguments; ret 0): the twelve eye catcher entries (value1, value2, id) go to S4R_SetRowValueTexts by id */
@@ -536,8 +536,8 @@ void CC_CDECL S4R_RefreshDialog35Rows(void)
     const int32_t *const hiddenA = Dialog35HiddenA();
     const int32_t *const hiddenB = Dialog35HiddenB();
     for (int32_t i = 0; i < 9; ++i) {
-        gui->SetControlVisibility(0x35, hiddenA[i], false);
-        gui->SetControlVisibility(0x35, hiddenB[i], false);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog35, hiddenA[i], false);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog35, hiddenB[i], false);
     }
     const int32_t key = ::GuiRefreshDialogs::Dialog35Key();
     ::game::DialogGoodsRow *const rows = Dialog35Rows();
@@ -547,11 +547,11 @@ void CC_CDECL S4R_RefreshDialog35Rows(void)
         const int32_t *const a = art + 5 * i;
         if (row.category != key)
             continue;
-        gui->SetText(0x35, row.control, engine::IGuiEngine::EmptyText());
-        gui->SetControlVisibility(0x35, row.control, true);
-        gui->SetControlVisibility(0x35, row.secondControl, true);
-        gui->SetImages(0x35, row.secondControl, a[0], a[1]);
-        gui->SetTooltipID(0x35, row.secondControl, a[2], a[3]);
+        gui->SetText(engine::GuiDialog::Dialog35, row.control, engine::IGuiEngine::EmptyText());
+        gui->SetControlVisibility(engine::GuiDialog::Dialog35, row.control, true);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog35, row.secondControl, true);
+        gui->SetImages(engine::GuiDialog::Dialog35, row.secondControl, a[0], a[1]);
+        gui->SetTooltipID(engine::GuiDialog::Dialog35, row.secondControl, a[2], a[3]);
     }
 }
 
@@ -577,7 +577,7 @@ void CC_CDECL S4R_RefreshDialog35Counts(void)
         if (row.category != ::GuiRefreshDialogs::Dialog35Key())
             continue;
         if (!nonZero) {
-            gui->SetControlVisibility(0x35, row.control, false);
+            gui->SetControlVisibility(engine::GuiDialog::Dialog35, row.control, false);
             continue;
         }
         char buf[0x100];
@@ -590,11 +590,11 @@ void CC_CDECL S4R_RefreshDialog35Counts(void)
             winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), row.value);
             text = buf;
         }
-        gui->SetText(0x35, row.control, text);
-        gui->SetControlVisibility(0x35, row.control, true);
+        gui->SetText(engine::GuiDialog::Dialog35, row.control, text);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog35, row.control, true);
     }
     for (int32_t k = 0; k < 4; ++k)
-        gui->SetControlVisibility(0x35, 0x332 + k, Dialog35KeyFlag(k) == 0);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog35, 0x332 + k, Dialog35KeyFlag(k) == 0);
 }
 
 /* 0x54FBB0 (cdecl, the ctrlB value; ret 0): the 1-based row of the current key with that ctrlB, 0 when none */
@@ -620,8 +620,8 @@ void CC_CDECL S4R_RefreshDialog36Rows(void)
     const int32_t *const hiddenA = Dialog36HiddenA();
     const int32_t *const hiddenB = Dialog36HiddenB();
     for (int32_t i = 0; i < 9; ++i) {
-        gui->SetControlVisibility(0x36, hiddenA[i], false);
-        gui->SetControlVisibility(0x36, hiddenB[i], false);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog36, hiddenA[i], false);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog36, hiddenB[i], false);
     }
     const int32_t key = ::GuiRefreshDialog36Flags::Dialog36Key();
     ::game::DialogGoodsRow *const rows = Dialog36Rows();
@@ -631,10 +631,10 @@ void CC_CDECL S4R_RefreshDialog36Rows(void)
         const int32_t *const a = art + 5 * i;
         if (row.category != key || row.secondControl == -1)
             continue;
-        gui->SetControlVisibility(0x36, row.control, true);
-        gui->SetControlVisibility(0x36, row.secondControl, true);
-        gui->SetImages(0x36, row.secondControl, a[0], a[1]);
-        gui->SetTooltipID(0x36, row.secondControl, a[2], a[3]);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog36, row.control, true);
+        gui->SetControlVisibility(engine::GuiDialog::Dialog36, row.secondControl, true);
+        gui->SetImages(engine::GuiDialog::Dialog36, row.secondControl, a[0], a[1]);
+        gui->SetTooltipID(engine::GuiDialog::Dialog36, row.secondControl, a[2], a[3]);
     }
 }
 
@@ -668,20 +668,20 @@ void CC_CDECL S4R_RefreshDialog37Images(void)
     for (int32_t i = 0; i < 9; ++i) {
         switch (state[i]) {
         case 0:
-            gui->SetControlVisibility(0x37, ctrls[i], false);
+            gui->SetControlVisibility(engine::GuiDialog::Dialog37, ctrls[i], false);
             break;
         case 1:
-            gui->SetControlVisibility(0x37, ctrls[i], true);
-            gui->SetImages(0x37, ctrls[i], 0x163, 0);
+            gui->SetControlVisibility(engine::GuiDialog::Dialog37, ctrls[i], true);
+            gui->SetImages(engine::GuiDialog::Dialog37, ctrls[i], 0x163, 0);
             break;
         case 2:
-            gui->SetControlVisibility(0x37, ctrls[i], true);
-            gui->SetImages(0x37, ctrls[i], 0x162, 0);
+            gui->SetControlVisibility(engine::GuiDialog::Dialog37, ctrls[i], true);
+            gui->SetImages(engine::GuiDialog::Dialog37, ctrls[i], 0x162, 0);
             break;
         case 3:
         case 4:
-            gui->SetControlVisibility(0x37, ctrls[i], true);
-            gui->SetImages(0x37, ctrls[i], 0x164, 0);
+            gui->SetControlVisibility(engine::GuiDialog::Dialog37, ctrls[i], true);
+            gui->SetImages(engine::GuiDialog::Dialog37, ctrls[i], 0x164, 0);
             break;
         default:
             break;
@@ -698,19 +698,19 @@ void CC_CDECL S4R_RefreshDialog2ESliders(void)
     char buf[0x100];
     for (int32_t k = 0; k < 4; ++k) {
         engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-        int32_t value = gui->GetSliderPosition(0x2E, kSliders[k]);
+        int32_t value = gui->GetSliderPosition(engine::GuiDialog::Dialog2E, kSliders[k]);
         if (value < 0)
             value = 0;
         stored[k] = value;
         winapi::user32::wsprintfA(buf, UnsignedPercentFormat(), static_cast<uint32_t>(value));
-        gui->SetText(0x2E, kTexts[k], buf);
+        gui->SetText(engine::GuiDialog::Dialog2E, kTexts[k], buf);
     }
 }
 
 /* 0x552FF0 (cdecl, control and value; ret 0): dialog 0x2E */
 void CC_CDECL S4R_SetValueTextDialog2E(int32_t ctrl, int32_t value)
 {
-    SetValueTextOn(0x2E, ctrl, value);
+    SetValueTextOn(engine::GuiDialog::Dialog2E, ctrl, value);
 }
 
 /* 0x553FA0 (cdecl, no arguments; ret 0): the goods selection of dialog 0x1B; the busy flag 0xA18154 is set while it runs */
@@ -720,14 +720,14 @@ void CC_CDECL S4R_RefreshGoodsSelection(void)
     CGoodsStatisticInfo &info = CGoodsStatisticInfo::Instance();
     const uint8_t flag = info.flag08;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SelectControl(0x1B, 0x143, flag == 0);
+    gui->SelectControl(engine::GuiDialog::Dialog1B, 0x143, flag == 0);
     const int32_t *const controlOfKey = GoodsControlOfKey();
     char buf[0x100];
     for (int32_t k = 0; k < 43; ++k) {
         const int32_t key = info.pairs[k].key;
         const int32_t value = info.pairs[k].value;
         FormatUnsigned(buf, static_cast<uint32_t>(value));
-        gui->SetText(0x1B, controlOfKey[key], buf);
+        gui->SetText(engine::GuiDialog::Dialog1B, controlOfKey[key], buf);
     }
     ::GuiRefreshDialogs::GoodsBusyFlag() = 0;
 }
