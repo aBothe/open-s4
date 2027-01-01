@@ -13,7 +13,7 @@ constexpr int kKept = 128;       /* 36 shapes at the menu's and the mission's sc
 
 struct Kept {
     HCURSOR source;
-    int size;
+    SIZE size;
     HCURSOR scaled;
 };
 
@@ -46,18 +46,22 @@ HCURSOR ScaledCursor::For(HCURSOR cursor)
     if (cursor == NULL || !VirtualScreen::Enabled())
         return cursor;
     const RECT picture = VirtualScreen::Picture();
-    int size = MulDiv(kDesignSize, picture.right - picture.left, static_cast<int>(VirtualScreen::Width()));
-    if (size > kMaximumSize)
-        size = kMaximumSize;
+    /* stretched like the picture */
+    SIZE size = {MulDiv(kDesignSize, picture.right - picture.left, static_cast<int>(VirtualScreen::Width())),
+                 MulDiv(kDesignSize, picture.bottom - picture.top, static_cast<int>(VirtualScreen::Height()))};
+    if (size.cx > kMaximumSize)
+        size.cx = kMaximumSize;
+    if (size.cy > kMaximumSize)
+        size.cy = kMaximumSize;
 
     static Kept kept[kKept];
     static int count = 0;
     for (int i = 0; i < count; ++i)
-        if (kept[i].source == cursor && kept[i].size == size)
+        if (kept[i].source == cursor && kept[i].size.cx == size.cx && kept[i].size.cy == size.cy)
             return kept[i].scaled;
     if (count == kKept) /* more scales than a run has: the cursor stays small */
         return cursor;
-    const HCURSOR scaled = Scale(cursor, size, size);
+    const HCURSOR scaled = Scale(cursor, size.cx, size.cy);
     if (scaled == NULL)
         return cursor;
     kept[count++] = {cursor, size, scaled};

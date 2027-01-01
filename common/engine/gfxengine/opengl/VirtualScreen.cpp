@@ -48,6 +48,8 @@ void VirtualScreen::Disable()
 RECT VirtualScreen::Picture()
 {
     const int desktopWidth = GetSystemMetrics(SM_CXSCREEN), desktopHeight = GetSystemMetrics(SM_CYSCREEN);
+    if (stretched)
+        return {0, 0, desktopWidth, desktopHeight};
     int width = desktopWidth, height = MulDiv(desktopWidth, screenHeight, screenWidth);
     if (height > desktopHeight) {
         height = desktopHeight;

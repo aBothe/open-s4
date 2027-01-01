@@ -77,8 +77,9 @@ void GlPresenter::Show(HWND hwnd, SoftSurface &surface)
         target = VirtualScreen::Picture();
         height = GetSystemMetrics(SM_CYSCREEN);
         const LONG width = target.right - target.left;
-        if (width % static_cast<LONG>(VirtualScreen::Width()) != 0)
-            filter = GL_LINEAR; /* nearest would make some columns wider than others */
+        if (width % static_cast<LONG>(VirtualScreen::Width()) != 0
+            || (target.bottom - target.top) % static_cast<LONG>(VirtualScreen::Height()) != 0)
+            filter = GL_LINEAR; /* nearest would make some columns or rows wider than others */
         glDisable(GL_SCISSOR_TEST);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);

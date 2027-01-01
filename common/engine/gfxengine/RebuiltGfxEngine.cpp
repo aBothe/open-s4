@@ -111,6 +111,9 @@ bool RebuiltGfxEngine::SetUpRenderDevice()
 {
     GfxDevice *dev = GfxDevice::Current();
 
+    /* for the display mode the device sets below: the menus fill the screen */
+    opengl::VirtualScreen::SetStretched(RenderConfig().guiMode != 0);
+
     /* the NT4 flag (the configuration's isNT4) picks the common init or the other creator */
     bool ok = RenderConfig().isNT4 != 0 ? dev->InitCommon() : OriginalRenderSetup::CreateRenderDevice(dev);
     OriginalRenderSetup::SetCameraTriangle(this, 0x180000);
