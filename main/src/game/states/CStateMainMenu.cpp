@@ -68,6 +68,7 @@
 #include "addons/SStartScreens.hpp"
 #include "game/SErrorDialogText.hpp"
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::states::menus::CStateMainMenu;
 #include "game/states/CStateEndStatistic.hpp"
@@ -575,7 +576,7 @@ void CC_CDECL S4R_UpdateLobbyList()
             engine::IGuiEngine::Current()->SetText(DLG_LOBBY, row[1], map ? map : msvc6::MsvcString::Nullstr());
             engine::IGuiEngine::Current()->SetControlVisibility(DLG_LOBBY, row[1], true);
 
-            wsprintfA(buf, " %d - %d", SESSION_PLAYERS(SESSION(idx)), SESSION_MAX_PLAYERS(SESSION(idx)));
+            util::FormatText(buf, " %d - %d", SESSION_PLAYERS(SESSION(idx)), SESSION_MAX_PLAYERS(SESSION(idx)));
             engine::IGuiEngine::Current()->SetText(DLG_LOBBY, row[2], buf);
             engine::IGuiEngine::Current()->SetControlVisibility(DLG_LOBBY, row[2], true);
 
@@ -739,7 +740,7 @@ void CC_CDECL S4R_BuildMainScreen()
 
     /* not in the original: "S4Rebuild" and the commit of this build behind the game's version */
     char version[64];
-    wsprintfA(version, " V%d.%02d.%d S4Rebuild %s %s", util::SAppGlobals::VersionMajor(), util::SAppGlobals::VersionMinor(),
+    util::FormatText(version, " V%d.%02d.%d S4Rebuild %s %s", util::SAppGlobals::VersionMajor(), util::SAppGlobals::VersionMinor(),
               util::SAppGlobals::VersionBuild(), util::BuildInfo::CommitHash(), util::BuildInfo::CommitDate());
     S4R_Log("  S4Rebuild commit %s of %s", util::BuildInfo::CommitHash(), util::BuildInfo::CommitTimestamp());
     /* the box of the original only fits the game's version: widen it to the left, its right edge stays (not found when

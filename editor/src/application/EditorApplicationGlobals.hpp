@@ -46,9 +46,10 @@ inline float ScaleFactorSecondConstant() { return 1.65f; }
 
 /* window class names of the editor, 0x46AC84 and 0x463B20 */
 inline const char *FirstWindowClassName() { return &OriginalGlobal<const char>(0x46AC84); }
+constexpr int kSecondWindowClassBufferBytes = 40;
 /* 0x463B20: the class name of the second window (40 bytes; copied by the entry and read by the window classes) */
 inline char *SecondWindowClassBuffer() {
-    static char name[40] = {};
+    static char name[kSecondWindowClassBufferBytes] = {};
     return name;
 }
 inline const char *SecondWindowClassName() { return SecondWindowClassBuffer(); }

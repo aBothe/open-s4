@@ -5,6 +5,7 @@
 #include "engine/ExeFile.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "BBSupportImports.h"
+#include "util/BoundedText.hpp"
 
 #define S4R_CCDDRIVE_NAME_COUNT 9 /* the table of CD file names (0x5DA904 of the original) */
 namespace {
@@ -89,7 +90,7 @@ int CCDDrive::ProbeDrive(char letter)
         if (name == nullptr)
             continue;
         char path[0x100];
-        wsprintfA(path, HasCdCheck() ? "%c:\\%s" : "%c\\%s", c, name);
+        util::FormatText(path, HasCdCheck() ? "%c:\\%s" : "%c\\%s", c, name);
         if (FileExists(path))
             return i;
     }
@@ -228,7 +229,7 @@ bool CCDDrive::FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t fl
             if (searched[(uint8_t)letter] != 0)
                 continue;
             searched[(uint8_t)letter] = 1;
-            wsprintfA(path, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, engine::ExeFile::CdDirectory(), name);
+            util::FormatText(path, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, engine::ExeFile::CdDirectory(), name);
             BBSupportTracePrint(1, path);
             if (FileExists(path))
                 goto foundLetter;
@@ -270,16 +271,16 @@ tailCheck:
 
 dotPath:
     if ((flags & 0x20000) != 0)
-        wsprintfA(text, ".\\");
+        util::FormatText(text, ".\\");
     else
-        wsprintfA(text, ".\\%s", name);
+        util::FormatText(text, ".\\%s", name);
     goto storeText;
 
 letterText:
     if ((flags & 0x20000) == 0)
-        wsprintfA(text, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, engine::ExeFile::CdDirectory(), name);
+        util::FormatText(text, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, engine::ExeFile::CdDirectory(), name);
     else
-        wsprintfA(text, HasCdCheck() ? "%c:\\%s\\" : "%c\\%s\\", (int)letter, engine::ExeFile::CdDirectory());
+        util::FormatText(text, HasCdCheck() ? "%c:\\%s\\" : "%c\\%s\\", (int)letter, engine::ExeFile::CdDirectory());
 
 storeText:
     BBSupportTracePrint(1, text);

@@ -8,6 +8,7 @@
 #include "xml/InfoNameEntry.hpp"
 #include "xml/InfoQuery.hpp"
 #include "xml/InfoXmlReader.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace xml {
@@ -48,7 +49,7 @@ bool StandsAtWater(int32_t id)
 void AskLines(InfoQuery *queries, int32_t &count, RaceKind race, int32_t id, const char *list, int32_t lineCount)
 {
     for (int32_t line = 0; line < lineCount; ++line)
-        sprintf(queries[count++].path, "buildinglist/race=%s/building=%s/%s/value", RaceName(race),
+        util::FormatText(queries[count++].path, "buildinglist/race=%s/building=%s/%s/value", RaceName(race),
                 InfoNameEntry::BuildingName(id), list);
 }
 
@@ -69,15 +70,15 @@ bool BuildingInfoTable::LoadSizes(InfoXmlReader &reader, const BuildingIdList &l
             const int32_t id = list.At(race, position);
             if (id != BuildingIdList::kNoBuilding) {
                 const char *const name = InfoNameEntry::BuildingName(id);
-                sprintf(queries[count++].path, "buildinglist/race=%s/building=%s/iHotSpotX", RaceName(race), name);
-                sprintf(queries[count++].path, "buildinglist/race=%s/building=%s/iHotSpotY", RaceName(race), name);
-                sprintf(queries[count++].path, "buildinglist/race=%s/building=%s/lines", RaceName(race), name);
+                util::FormatText(queries[count++].path, "buildinglist/race=%s/building=%s/iHotSpotX", RaceName(race), name);
+                util::FormatText(queries[count++].path, "buildinglist/race=%s/building=%s/iHotSpotY", RaceName(race), name);
+                util::FormatText(queries[count++].path, "buildinglist/race=%s/building=%s/lines", RaceName(race), name);
             }
             if (id == kStorageArea) {
                 const char *const name = InfoNameEntry::BuildingName(kStorageArea);
                 for (int32_t pile = 0; pile < BuildingInfoRecord::kPileCount; ++pile) {
-                    sprintf(queries[count++].path, "buildinglist/race=%s/building=%s/pile/xOffset", RaceName(race), name);
-                    sprintf(queries[count++].path, "buildinglist/race=%s/building=%s/pile/yOffset", RaceName(race), name);
+                    util::FormatText(queries[count++].path, "buildinglist/race=%s/building=%s/pile/xOffset", RaceName(race), name);
+                    util::FormatText(queries[count++].path, "buildinglist/race=%s/building=%s/pile/yOffset", RaceName(race), name);
                 }
             }
         }

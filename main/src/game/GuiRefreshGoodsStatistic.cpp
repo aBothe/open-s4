@@ -7,6 +7,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 namespace {
 
@@ -41,9 +42,9 @@ void CC_CDECL S4R_RefreshGoodsStatisticTexts(void)
     for (const GoodsText &entry : kGoodsTexts) {
         const int32_t value = static_cast<int32_t>(*entry.value);
         if (entry.percent)
-            winapi::user32::wsprintfA(text, UnsignedPercentFormat(), value);
+            util::FormatText(text, UnsignedPercentFormat(), value);
         else
-            winapi::user32::wsprintfA(text, game::GuiStrings::PercentU(), value);
+            util::FormatText(text, game::GuiStrings::PercentU(), value);
         gui->SetText(kGoodsDialog, entry.ctrl, text);
     }
 }

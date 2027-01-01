@@ -10,6 +10,7 @@
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/ObjectRecordTable.hpp"
 #include "settings/EditorSettings.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor::mainwindow {
 
@@ -84,7 +85,7 @@ void SetDefaults(UserSettingsBlock &settings)
     settings.miniMapSettlers = 1;
     settings.miniMapObjects = 0;
     settings.miniMapPiles = 1;
-    strcpy(settings.mapFileName, "576_Demo.edm");
+    util::CopyText(settings.mapFileName, "576_Demo.edm");
 }
 
 } // namespace
@@ -102,8 +103,8 @@ void LoadUserSettings(UserSettingsBlock *settings)
     path[0] = CurrentNameText()[0];
     const editing::RegistryRecord *found = record.ReadTextValue(record.textValueName514);
     if (found != nullptr) {
-        strcpy(path, found->text);
-        strcat(path, "S4Editor.uif");
+        util::CopyText(path, found->text);
+        util::AppendText(path, "S4Editor.uif");
     }
 
     const HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);

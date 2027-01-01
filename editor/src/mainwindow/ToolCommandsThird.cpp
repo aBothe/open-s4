@@ -21,6 +21,7 @@
 #include "mainwindow/ViewAndFileCommandGlobals.hpp"
 #include "settings/EditorSettings.hpp"
 #include "tools/MapViewRedraw.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor::mainwindow {
 
@@ -76,7 +77,7 @@ void OpenHelpFile(HWND window)
     /* the original passes the returned record pointer to "%s": its first field is the text, and 0 prints "(null)" */
     const editing::RegistryRecord *value = editing::S4R_RegistryRecord_ReadTextValue71C(&record);
     char fileName[0x208];
-    sprintf(fileName, "%s", value != nullptr ? value->text : nullptr);
+    util::FormatText(fileName, "%s", value != nullptr ? value->text : nullptr);
 
     SHELLEXECUTEINFOA information = {};
     information.cbSize = sizeof(information);

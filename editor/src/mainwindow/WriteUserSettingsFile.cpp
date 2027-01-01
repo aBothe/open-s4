@@ -6,6 +6,7 @@
 #include "editing/EditingRegistryRecord.hpp"
 #include "mainwindow/ObjectRecordTable.hpp"
 #include "settings/EditorSettings.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor::mainwindow {
 
@@ -22,8 +23,8 @@ void WriteUserSettingsFile(UserSettingsBlock *settings)
         return;
 
     char path[MAX_PATH];
-    strcpy(path, found->text);
-    strcat(path, "S4Editor.uif");
+    util::CopyText(path, found->text);
+    util::AppendText(path, "S4Editor.uif");
     const HANDLE file = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file != INVALID_HANDLE_VALUE) {
         DWORD written;

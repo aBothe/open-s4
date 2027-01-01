@@ -22,7 +22,6 @@ constexpr unsigned long long kMsvcrtCompatibility = 0x08;         /* LEGACY_MSVC
 constexpr unsigned long long kThreeExponentDigits = 0x10;         /* LEGACY_THREE_DIGIT_EXPONENTS */
 
 constexpr unsigned long long kMsvcrt = kMsvcrtCompatibility | kThreeExponentDigits;
-constexpr size_t             kNoLimit = static_cast<size_t>(-1);
 
 constexpr int kSignificantDigits = DecimalDigits::kCount;
 constexpr int kMaximumPrecision = 500;
@@ -338,27 +337,10 @@ int __cdecl Snprintf(char *out, size_t count, const char *format, ...)
     return length;
 }
 
-int __cdecl Vsprintf(char *out, const char *format, va_list arguments)
+int __cdecl Vsnwprintf(wchar_t *out, size_t count, const wchar_t *format, va_list arguments)
 {
-    return Vsnprintf(out, kNoLimit, format, arguments);
-}
-
-int __cdecl Sprintf(char *out, const char *format, ...)
-{
-    va_list arguments;
-    va_start(arguments, format);
-    const int length = Vsprintf(out, format, arguments);
-    va_end(arguments);
-    return length;
-}
-
-int __cdecl Swprintf(wchar_t *out, const wchar_t *format, ...)
-{
-    va_list arguments;
-    va_start(arguments, format);
     const int length = __stdio_common_vswprintf(kMsvcrt | kWideStringInWideFormat | kTruncationWithoutTerminator, out,
-                                                kNoLimit, format, nullptr, arguments);
-    va_end(arguments);
+                                                count, format, nullptr, arguments);
     return length < 0 ? -1 : length;
 }
 

@@ -13,6 +13,7 @@
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -69,14 +70,14 @@ void CC_CDECL S4R_RefreshResourceCollectorPanel(void)
 
     /* count 1: a signed byte as "%u" (a negative value shows as its unsigned 32-bit form, as the original) */
     const int32_t statValue = static_cast<int8_t>(CFarmBuildingRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kPanelDialog, kCount1Ctrl, buf);
 
     /* count 0: "+%u" and visible when above 0, hidden otherwise. The original TESTS the byte 0x794657 (the count 0 of the eye catcher
        statistic, CEyeCatcherRole::StatCount0) but FORMATS the byte 0x793F2F (this panel's count 0). Both are kept as read. */
     if (static_cast<int8_t>(CEyeCatcherRole::StatCount0()) > 0) {
         const int32_t statIncrease = static_cast<int8_t>(CFarmBuildingRole::StatCount0());
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kPanelDialog, kCount0Ctrl, buf);
         gui->SetControlVisibility(kPanelDialog, kCount0Ctrl, true);
     } else {
@@ -102,7 +103,7 @@ void CC_CDECL S4R_RefreshResourceCollectorPanel(void)
     const int32_t statIndex = static_cast<int8_t>(CFarmBuildingRole::StatSlot15());
     if (statIndex > 0) {
         const int32_t value = static_cast<int8_t>(CFarmBuildingRole::StatSlot10());
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(value));
+        util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(value));
         gui->SetText(kPanelDialog, kStatTextCtrl, buf);
 
         gui->SetImages(kPanelDialog, kStatImageCtrl, game::GuiKindImages::MaterialImage(statIndex), 0);

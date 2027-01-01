@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include "msvc6_string.h"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace mapcheck {
@@ -25,7 +26,7 @@ public:
     /* sprintf into the 1024 byte line buffer of the original, then Append. The format and the arguments are the original's. */
     template <typename... Arguments> void AppendFormatted(const char *format, Arguments... arguments) {
         char line[kLineBytes];
-        sprintf(line, format, arguments...);
+        util::FormatText(line, format, arguments...);
         Append(line);
     }
 

@@ -22,6 +22,7 @@
 #include "tools/ToolCellFunctions.hpp"
 #include "views/ViewRegionGrid.hpp"
 #include "world/WorldMapGlobals.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace mapcheck {
@@ -69,7 +70,7 @@ constexpr int32_t kStartValueTwo = 2;
 void ReportPlayerLabelMismatch(MapCheckState &state, int32_t player) {
     mainwindow::LoadTextBuffers(kPlayerCaptionId, kPlayerRecordLabelTextId, 0);
     char text[MapCheckReport::kLineBytes];
-    sprintf(text, dialogs::SharedCaptionBuffer(), player);
+    util::FormatText(text, dialogs::SharedCaptionBuffer(), player);
     state.Report.AppendFormatted("%s%s\r\n", application::LoadedStringBuffer(), text);
     ++state.ProblemCount;
 }

@@ -2,6 +2,7 @@
  * MSVCP60 formats them. */
 #include "io/stream/TextWriter.hpp"
 #include "msvc6_crt.h"
+#include "util/BoundedText.hpp"
 
 namespace io::stream {
 
@@ -19,13 +20,13 @@ constexpr size_t kNumberCapacity = 64;
 void AppendSigned(TextWriter &writer, long value)
 {
     char number[kNumberCapacity];
-    writer.Append(number, static_cast<size_t>(crt_sprintf(number, "%ld", value)));
+    writer.Append(number, static_cast<size_t>(util::FormatText(number, "%ld", value)));
 }
 
 void AppendUnsigned(TextWriter &writer, unsigned long value)
 {
     char number[kNumberCapacity];
-    writer.Append(number, static_cast<size_t>(crt_sprintf(number, "%lu", value)));
+    writer.Append(number, static_cast<size_t>(util::FormatText(number, "%lu", value)));
 }
 
 }
@@ -62,7 +63,7 @@ TextWriter &TextWriter::PutFloatBits(uint32_t bits)
     if (crt_fpclass(value) & kNotFinite)
         value = 0.0;
     char number[kNumberCapacity];
-    const int length = crt_sprintf(number, "%.18g", value);
+    const int length = util::FormatText(number, "%.18g", value);
     Put(' ');
     Append(number, static_cast<size_t>(length));
     return Put(' ');

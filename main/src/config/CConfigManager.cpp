@@ -43,6 +43,7 @@
 #include "UnwindGuard.hpp"
 #include "msvc6_string.h"
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 
 using io::CFileSystem;
 
@@ -221,7 +222,7 @@ void CC_CDECL S4R_LoadAINames()
     int i = 0;
     for (MsvcWString *dst = CConfigManager::AiNames(); dst < CConfigManager::AiNamesEnd(); dst++) {
         char key[64];
-        crt_sprintf(key, "Player%d", ++i);
+        util::FormatText(key, "Player%d", ++i);
 
         MsvcString def, name, tmp;
         def.Init("AI Player");

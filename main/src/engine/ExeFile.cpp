@@ -1,5 +1,6 @@
 /* engine/ExeFile.cpp - see ExeFile.hpp */
 #include "engine/ExeFile.hpp"
+#include "util/BoundedText.hpp"
 
 namespace {
 
@@ -49,7 +50,7 @@ bool engine::ExeFile::Load(const char *path)
 {
     if (lstrlenA(path) >= MAX_PATH)
         return false;
-    lstrcpyA(exePath, path);
+    util::CopyText(exePath, path);
     const HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
                                     FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE)

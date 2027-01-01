@@ -19,6 +19,7 @@
 #include "io/OpenFileList.hpp"
 #include "io/ThrowFileException.hpp"
 #include "util/GameHeap.hpp"
+#include "util/BoundedText.hpp"
 
 namespace io {
 
@@ -110,7 +111,7 @@ void ReportDebugErrorV(const char *format, const char *srcFile, int32_t line, va
     (void)srcFile;
     (void)line;
     char buf[0x100];
-    crt_vsprintf(buf, format, args);
+    util::FormatTextList(buf, format, args);
     S4R_Log("%s", buf);
 }
 

@@ -8,6 +8,7 @@
 #include "msvc6.h"
 #include "msvc6_heap.h"
 #include "msvc6_crt.h"
+#include "util/BoundedText.hpp"
 
 namespace game::savegame {
 namespace {
@@ -21,9 +22,9 @@ constexpr int OPEN_WRITE = 0xA;
 const char kLogoExtensions[] = ".gfx\0.gil\0.p24\0.p25\0.p26\0.p44\0.p45\0.p46\0.pi2\0.pi4\0\0\0\0\0\0";
 constexpr int EXTENSION_BYTES = 5;
 
-void LogoPath(char *path, const char *extension)
+template <size_t Size> void LogoPath(char (&path)[Size], const char *extension)
 {
-    crt_sprintf(path, "Gfx\\%d%s", 1, extension);
+    util::FormatText(path, "Gfx\\%d%s", 1, extension);
 }
 
 } /* namespace */

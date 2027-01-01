@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "xml/InfoQuery.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace xml {
@@ -130,7 +131,7 @@ bool InfoXmlReader::TakeSegment()
     memcpy(elementName, path, static_cast<size_t>(length));
     elementName[length] = 0;
     if (valueOffset != 0) {
-        strcpy(attributeValue, elementName + valueOffset);
+        util::CopyText(attributeValue, elementName + valueOffset);
         elementName[valueOffset - 1] = 0;
     } else {
         attributeValue[0] = 0;
@@ -207,7 +208,7 @@ bool InfoXmlReader::ReadValues(InfoQuery *queries, int32_t count)
             }
             if (!hasText)
                 continue;
-            strcpy(queries[index].value, text);
+            util::CopyText(queries[index].value, text);
             text[0] = 0;
             if (index < count - 1)
                 StartPath(queries[index].path, queries[index + 1].path);

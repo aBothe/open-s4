@@ -8,6 +8,7 @@
 #include "mainwindow/MainWindowFunctions.hpp"
 #include "mainwindow/MainWindowGlobals.hpp"
 #include "mainwindow/MainWindowLargeGlobals.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor::mainwindow {
 
@@ -50,7 +51,7 @@ void ShowPartySettings(mapsupport::RandomMapSetup *setup, HWND dialog, int32_t s
     LoadTextBuffers(0x1C, 0, 0);
     char title[0x3C];
     const int32_t rowCount = setup->RowCount();
-    sprintf(title, MessageTextBuffer(), slotNumber, setup->SlotCount(), constellationNumber, rowCount);
+    util::FormatText(title, MessageTextBuffer(), slotNumber, setup->SlotCount(), constellationNumber, rowCount);
 
     EnableWindow(GetDlgItem(dialog, PartySettingsControl::Team), setup->CellFirstByte(slotNumber, row) != kNoValue);
     const bool raceChoosesPlayer =

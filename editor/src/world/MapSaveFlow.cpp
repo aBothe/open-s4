@@ -22,6 +22,7 @@
 #include "msvc6_string.h"
 #include "settings/EditorSettings.hpp"
 #include "world/MapFile.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace world {
@@ -42,17 +43,17 @@ void SetEdmExtension(char *path)
     char fileName[kPathPartSize];
     char extension[kPathPartSize];
     _splitpath(path, drive, directory, fileName, extension);
-    sprintf(path, "%s%s%s%s", drive, directory, fileName, ".edm");
+    util::FormatText(path, sizeof mainwindow::UserSettings().mapFileName, "%s%s%s%s", drive, directory, fileName, ".edm");
 }
 
 /* the title of the map window: "<class name> - [<map file name>]" (built inline by the original) */
 void SetMapWindowTitle(HWND window)
 {
     char title[0x208];
-    strcpy(title, application::FirstWindowClassName());
-    strcat(title, " - [");
-    strcat(title, mainwindow::UserSettings().mapFileName);
-    strcat(title, "]");
+    util::CopyText(title, application::FirstWindowClassName());
+    util::AppendText(title, " - [");
+    util::AppendText(title, mainwindow::UserSettings().mapFileName);
+    util::AppendText(title, "]");
     SetWindowTextA(GetParent(window), title);
 }
 
@@ -76,7 +77,7 @@ int32_t SaveCopyInUserMapDirectory(HWND window, const char *path)
     char extension[kPathPartSize];
     _splitpath(path, drive, directory, fileName, extension);
     char copyPath[kPathPartSize];
-    sprintf(copyPath, "%s%s.map", userMapDirectory->text, fileName);
+    util::FormatText(copyPath, "%s%s.map", userMapDirectory->text, fileName);
 
     int32_t &flag = FlagAroundMapCopyWrite();
     const int32_t previousFlag = flag;

@@ -17,6 +17,7 @@
 #include "io/CFileEx.hpp"
 #include "msvc6.h"
 #include "msvc6_crt.h"
+#include "util/BoundedText.hpp"
 
 using io::CFileEx;
 using resources::CGfxManager;
@@ -55,7 +56,7 @@ static void EraseNameAndFree(MsvcString *s)
 bool CGfxManager::LoadGf5Or6File(int file, uint8_t mapped, int version)
 {
     char path[260];
-    crt_sprintf(path, m_highColor ? "%s\\%d.gf6" : "%s\\%d.gf5", m_path.CStr(), file);
+    util::FormatText(path, m_highColor ? "%s\\%d.gf6" : "%s\\%d.gf5", m_path.CStr(), file);
     MsvcString name;
     name.Init(path);
 

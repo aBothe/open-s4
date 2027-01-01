@@ -26,6 +26,7 @@
 #include "msvc6_crt.h"
 #include "msvc6_heap.h"
 #include "msvc6/LengthError.hpp"
+#include "util/BoundedText.hpp"
 
 using io::CFile;
 using io::MsvcFile;
@@ -37,23 +38,23 @@ using msvc6::MsvcString;
 
 /* 0x588970: the fopen mode text of a set of mode bits; 't' / 'b' set the text flag (+0x14).
  * The original appends to a std::string; the text is only passed on to fopen. */
-void ModeString(CFile *self, unsigned mode, char *out)
+void ModeString(CFile *self, unsigned mode, char (&out)[8])
 {
     out[0] = 0;
     if (mode & 0x20)
-        strcat(out, "a");
+        util::AppendText(out, "a");
     if (mode & 0x04)
-        strcat(out, "r");
+        util::AppendText(out, "r");
     if (mode & 0x08)
-        strcat(out, "w");
+        util::AppendText(out, "w");
     if (mode & 0x10)
-        strcat(out, "+");
+        util::AppendText(out, "+");
     if (mode & 0x01) {
-        strcat(out, "t");
+        util::AppendText(out, "t");
         self->isTextMode = 1;
     }
     if (mode & 0x02) {
-        strcat(out, "b");
+        util::AppendText(out, "b");
         self->isTextMode = 0;
     }
 }

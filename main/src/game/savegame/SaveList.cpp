@@ -24,6 +24,7 @@
 #include "game/savegame/MsvcFindData.hpp"
 #include "msvc6_crt.h"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 using addons::IExtraCD;
 using engine::IGuiEngine;
@@ -168,7 +169,7 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
                 *slot = e;
                 e->file.Assign(fd.name);
                 char name[260];
-                strcpy(name, fd.name);
+                util::CopyText(name, fd.name);
                 if (unsigned char *ext = crt_mbsstr((unsigned char *)name, (const unsigned char *)".exe"))
                     *ext = 0;
                 e->name.Assign(name);

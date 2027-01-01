@@ -10,6 +10,7 @@
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -99,13 +100,13 @@ void CC_CDECL S4R_RefreshDialog2DPanel(void)
     }
 
     char buf[0x40];
-    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(::game::info::CSoldierInfo::Instance().value8C));
+    util::FormatText(buf, PercentFormat(), static_cast<uint32_t>(::game::info::CSoldierInfo::Instance().value8C));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlA, buf);
 
-    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(::game::info::CSoldierInfo::Instance().value90));
+    util::FormatText(buf, PercentFormat(), static_cast<uint32_t>(::game::info::CSoldierInfo::Instance().value90));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlB, buf);
 
-    winapi::user32::wsprintfA(buf, UnsignedFormat(), static_cast<uint32_t>(::game::info::CSoldierInfo::Instance().value94));
+    util::FormatText(buf, UnsignedFormat(), static_cast<uint32_t>(::game::info::CSoldierInfo::Instance().value94));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlC, buf);
 
     if (::GuiRefreshDialog2DPanel::RowSelectFlag() != 0) {

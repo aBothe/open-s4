@@ -22,7 +22,6 @@
 #define crt_itoa                                 (reinterpret_cast<char*(CC_CDECL*)(int, char*, int)>(&_itoa))
 #define crt_stricmp                              (reinterpret_cast<int(CC_CDECL*)(const char*, const char*)>(&crt::CompareNoCase))
 #define crt_strcmpi                              (reinterpret_cast<int(CC_CDECL*)(const char*, const char*)>(&crt::CompareNoCase))
-#define crt_wcscpy                               (reinterpret_cast<wchar_t*(CC_CDECL*)(wchar_t*, const wchar_t*)>(&wcscpy))
 #define crt_strstr                               (reinterpret_cast<char*(CC_CDECL*)(const char*, const char*)>(&strstr))
 #define crt_strtol                               (reinterpret_cast<long(CC_CDECL*)(const char*, char**, int)>(&strtol))
 #define crt_strtoul                              (reinterpret_cast<unsigned long(CC_CDECL*)(const char*, char**, int)>(&crt::StringToUnsignedLong))
@@ -30,7 +29,6 @@
 #define crt_printf                               (reinterpret_cast<int(CC_CDECL*)(const char*, ...)>(&printf))
 #define crt_bsearch                              (reinterpret_cast<void*(CC_CDECL*)(const void*, const void*, size_t, size_t, int(CC_CDECL*)(const void*, const void*))>(&crt::BinarySearch))
 #define crt_qsort                                (reinterpret_cast<void(CC_CDECL*)(void*, size_t, size_t, int(CC_CDECL*)(const void*, const void*))>(&crt::QuickSort))
-#define crt_vsprintf                             (reinterpret_cast<int(CC_CDECL*)(char*, const char*, va_list)>(&crt::Vsprintf))
 #define crt_fseek                                (reinterpret_cast<int(CC_CDECL*)(io::MsvcFile*, long, int)>(&fseek))
 #define crt_ftell                                (reinterpret_cast<long(CC_CDECL*)(io::MsvcFile*)>(&ftell))
 #define crt_fwrite                               (reinterpret_cast<size_t(CC_CDECL*)(const void*, size_t, size_t, io::MsvcFile*)>(&fwrite))
@@ -71,13 +69,11 @@
 #define crt_snprintf                             (reinterpret_cast<int(CC_CDECL*)(char*, size_t, const char*, ...)>(&crt::Snprintf))
 #define crt_vsnprintf                            (reinterpret_cast<int(CC_CDECL*)(char*, size_t, const char*, va_list)>(&crt::Vsnprintf))
 #define crt_wcscmp                               (reinterpret_cast<int(CC_CDECL*)(const wchar_t*, const wchar_t*)>(&wcscmp))
-#define crt_swprintf                             (reinterpret_cast<int(CC_CDECL*)(wchar_t*, const wchar_t*, ...)>(&crt::Swprintf))
-#define crt_sprintf                              (reinterpret_cast<int(CC_CDECL*)(char*, const char*, ...)>(&crt::Sprintf))
 #define crt_rand                                 (reinterpret_cast<int(CC_CDECL*)(void)>(&rand))
 #define crt_fpclass                              (reinterpret_cast<int(CC_CDECL*)(double)>(&_fpclass))
 #define crt_wcslen                               (reinterpret_cast<size_t(CC_CDECL*)(const wchar_t*)>(&wcslen))
 
-/* the _mbs functions the game's DLLs used besides the exe's imports; the UCRT has no _mbscpy, which is strcpy */
+/* the _mbs functions the game's DLLs used besides the exe's imports; text is copied with util/BoundedText.hpp */
 inline size_t crt_mbstrlen(const char *text) { return _mbstrlen(text); }
 inline char *crt_mbsncpy(char *to, const char *from, size_t count)
 {
@@ -88,7 +84,6 @@ inline char *crt_mbsnset(char *text, int value, size_t count)
     return reinterpret_cast<char *>(_mbsnset(reinterpret_cast<unsigned char *>(text), static_cast<unsigned>(value), count));
 }
 inline unsigned char *crt_mbsstr(const unsigned char *text, const unsigned char *part) { return const_cast<unsigned char *>(_mbsstr(text, part)); }
-inline char *crt_mbscpy(char *to, const char *from) { return strcpy(to, from); }
 
 /* operator new / operator delete / atexit of the game ; runtime.cpp routes C++ new/delete there */
 #define game_atexit                              msvc6::AtExit

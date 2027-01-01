@@ -7,6 +7,7 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "thrown/CBBFileException.hpp"
+#include "util/BoundedText.hpp"
 
 
 namespace resources {
@@ -63,22 +64,19 @@ bool CTextManager::Load(const char *path, bool append)
    (0x65DB60: the trace line, 0x65DB80: the 19 bytes of the file name). */
 CTextManager *CTextManager::Construct(int language)
 {
-    typedef int (CC_CDECL *SprintfFn)(char *, const char *, ...);
-
     char format[19];
     __builtin_memcpy(format, "Txt\\S4_Texts.dat%d", sizeof format);
     BBSupportTracePrintF(1u,"Init strings for language %i...", language);
-    const SprintfFn print = crt_sprintf; /* MSVCRT sprintf (the import slot 0x5C1780) */
     char path[32];
-    print(path, format, language);
+    util::FormatText(path, format, language);
     table = nullptr;
     if (language == 1) {
         Load(path, 0);
     } else {
         Load(path, 1);
-        print(path, format, 0);
+        util::FormatText(path, format, 0);
         Load(path, 1);
-        print(path, format, 1);
+        util::FormatText(path, format, 1);
         Load(path, 0);
     }
     return this;

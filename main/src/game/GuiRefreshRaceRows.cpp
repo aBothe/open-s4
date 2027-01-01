@@ -11,6 +11,7 @@
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -177,12 +178,12 @@ void CC_CDECL S4R_RefreshRaceRows(void)
 
     char buf[0x100];
     const int32_t count = static_cast<int8_t>(::game::roles::buildings::CMilitaryBuildingRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(count));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(count));
     gui->SetText(kDialog, kCountTextCtrl, buf);
 
     const int32_t plus = static_cast<int8_t>(::game::roles::buildings::CMilitaryBuildingRole::StatCount0());
     if (plus > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(plus));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(plus));
         gui->SetText(kDialog, kPlusCountCtrl, buf);
         gui->SetControlVisibility(kDialog, kPlusCountCtrl, true);
     } else {

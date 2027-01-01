@@ -6,6 +6,7 @@
 
 #include "editing/EditingBuildingKeys.hpp"
 #include "editing/EditingGoodsKeys.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace editing {
@@ -23,7 +24,7 @@ struct ConditionWriter {
     char *script;
     bool first;
 
-    void Append(const char *text) { strcat(script, text); }
+    void Append(const char *text) { util::AppendText(script, text, kScriptBytes); }
     void AppendCondition(const char *line) {
         if (first) {
             Append("  if Game.HasPlayerLost(1) == 0\r\n");
@@ -87,7 +88,7 @@ void CC_CDECL S4R_WriteVictoryConditionScript(const VictoryConditionRecord *reco
 
     if (!anything && (strlen(script) == 0 || strncmp(script, kHeader, headerLength) == 0)) {
         /* 0x463788 is an empty string */
-        strcpy(script, "");
+        util::CopyText(script, "", kScriptBytes);
         return;
     }
     if (strlen(script) != 0 && strncmp(script, kHeader, headerLength) != 0)
@@ -95,7 +96,7 @@ void CC_CDECL S4R_WriteVictoryConditionScript(const VictoryConditionRecord *reco
 
     ConditionWriter writer = {script, true};
     char line[kLineBytes];
-    strcpy(script, kHeader);
+    util::CopyText(script, kHeader, kScriptBytes);
     writer.Append("--// Editor Script Compiler Version 1.2\r\n\r\n");
     writer.Append("function new_game()\r\n");
     writer.Append("  request_event(VictoryConditionCheck, Events.VICTORY_CONDITION_CHECK)\r\n");
@@ -111,7 +112,7 @@ void CC_CDECL S4R_WriteVictoryConditionScript(const VictoryConditionRecord *reco
             uint32_t minutes = record->minutes[i];
             if (minutes == 0)
                 continue;
-            sprintf(line, "  and Game.Time()>=%d and Game.HasPlayerLost(%d)==0\r\n", static_cast<int>(minutes), i + 1);
+            util::FormatText(line, "  and Game.Time()>=%d and Game.HasPlayerLost(%d)==0\r\n", static_cast<int>(minutes), i + 1);
             writer.AppendCondition(line);
         }
     }
@@ -124,10 +125,10 @@ void CC_CDECL S4R_WriteVictoryConditionScript(const VictoryConditionRecord *reco
             int32_t good = record->goods[i].good;
             const char *key = S4R_GoodsKeys_Key(static_cast<uint32_t>(good));
             if (key == nullptr) {
-                sprintf(line, "  --// Error: No lua ID found for good: %d\r\n", static_cast<int>(good));
+                util::FormatText(line, "  --// Error: No lua ID found for good: %d\r\n", static_cast<int>(good));
                 writer.Append(line);
             } else {
-                sprintf(line, "  and Goods.Amount(1,%s)>=%d\r\n", key, static_cast<int>(amount));
+                util::FormatText(line, "  and Goods.Amount(1,%s)>=%d\r\n", key, static_cast<int>(amount));
                 writer.AppendCondition(line);
             }
         }
@@ -142,12 +143,12 @@ void CC_CDECL S4R_WriteVictoryConditionScript(const VictoryConditionRecord *reco
                 type += kBuildingTypeShift;
             const char *key = S4R_BuildingKeys_Key(static_cast<uint32_t>(type));
             if (key == nullptr) {
-                sprintf(line, "  --// Error: No lua ID found for building: %d\r\n", static_cast<int>(type));
+                util::FormatText(line, "  --// Error: No lua ID found for building: %d\r\n", static_cast<int>(type));
                 writer.Append(line);
             } else {
                 char party[16];
-                sprintf(party, "%d", record->buildings[i].party + 1);
-                sprintf(line, "  and Buildings.Amount(%s,%s,Buildings.READY)==0\r\n", party, key);
+                util::FormatText(party, "%d", record->buildings[i].party + 1);
+                util::FormatText(line, "  and Buildings.Amount(%s,%s,Buildings.READY)==0\r\n", party, key);
                 writer.AppendCondition(line);
             }
         }
@@ -159,7 +160,7 @@ void CC_CDECL S4R_WriteVictoryConditionScript(const VictoryConditionRecord *reco
                 continue;
             int32_t x = record->areas[i].x;
             int32_t y = record->areas[i].y;
-            sprintf(line, "  and Game.IsAreaOwned(1,%d,%d,2) == 1\r\n", static_cast<int>(x), static_cast<int>(y));
+            util::FormatText(line, "  and Game.IsAreaOwned(1,%d,%d,2) == 1\r\n", static_cast<int>(x), static_cast<int>(y));
             writer.AppendCondition(line);
         }
     }
@@ -168,7 +169,7 @@ void CC_CDECL S4R_WriteVictoryConditionScript(const VictoryConditionRecord *reco
         for (int32_t party = 1; party <= VictoryConditionRecord::kPartyCount; ++party) {
             if (record->destroyParties[party - 1] == 0)
                 continue;
-            sprintf(line, "  and Game.HasPlayerLost(%d) == 1\r\n", static_cast<int>(party));
+            util::FormatText(line, "  and Game.HasPlayerLost(%d) == 1\r\n", static_cast<int>(party));
             writer.AppendCondition(line);
         }
     }

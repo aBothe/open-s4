@@ -7,6 +7,7 @@
 #include "engine/gfxengine/opengl/ddraw/SoftClipper.hpp"
 #include "engine/gfxengine/opengl/SoftDisplay.hpp"
 #include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
+#include "util/BoundedText.hpp"
 
 namespace engine::gfxengine::opengl {
 
@@ -104,8 +105,8 @@ HRESULT WINAPI SoftDirectDraw7::GetDeviceIdentifier(LPDDDEVICEIDENTIFIER2 identi
 {
     /* up to dwWHQLLevel: the engine's buffer ends there (0x42C bytes, without the structure's tail padding) */
     memset(identifier, 0, offsetof(DDDEVICEIDENTIFIER2, dwWHQLLevel) + sizeof identifier->dwWHQLLevel);
-    strcpy(identifier->szDriver, "S4Rebuild");
-    strcpy(identifier->szDescription, "software DirectDraw on OpenGL");
+    util::CopyText(identifier->szDriver, "S4Rebuild");
+    util::CopyText(identifier->szDescription, "software DirectDraw on OpenGL");
     return DD_OK;
 }
 

@@ -25,6 +25,7 @@
 #include "game/states/dialogproc/DialogProcHelpers.hpp"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -67,7 +68,7 @@ void ShowRecord(engine::IGuiEngine *gui, int slot, int32_t valueCtrl, int32_t sl
     gui->SetImages(kDialog2E, slider, 0x11F, 0x151);
     gui->SetSliderPosition(kDialog2E, slider, percent);
     char buf[0x100];
-    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(percent));
+    util::FormatText(buf, PercentFormat(), static_cast<uint32_t>(percent));
     gui->SetText(kDialog2E, textId, buf);
 }
 

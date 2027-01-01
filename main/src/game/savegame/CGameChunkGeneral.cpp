@@ -26,6 +26,7 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "io/stream/CMemStream.hpp"
+#include "util/BoundedText.hpp"
 
 using game::savegame::CGameChunkGeneral;
 using game::savegame::GeneralEntry;
@@ -307,10 +308,10 @@ MsvcString *CC_CDECL S4R_DateString(MsvcString *out, int dayFirst)
             tm->hour -= 12;
         if (tm->hour == 0)
             tm->hour = 12;
-        crt_sprintf(buf, "%s %dth, %d, %02i:%02i%s", kMonthNamesEnglish[tm->mon], tm->mday, tm->year + 1900,
+        util::FormatText(buf, "%s %dth, %d, %02i:%02i%s", kMonthNamesEnglish[tm->mon], tm->mday, tm->year + 1900,
                     tm->hour, tm->min, suffix);
     } else {
-        crt_sprintf(buf, "%d. %s, %d, %02i:%02i", tm->mday, kMonthNamesDayFirst[tm->mon], tm->year + 1900,
+        util::FormatText(buf, "%d. %s, %d, %02i:%02i", tm->mday, kMonthNamesDayFirst[tm->mon], tm->year + 1900,
                     tm->hour, tm->min);
     }
     out->InitEmpty();

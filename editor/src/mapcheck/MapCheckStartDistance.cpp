@@ -20,6 +20,7 @@
 #include "objects/ObjectRecordList.hpp"
 #include "tools/NeighbourCells.hpp"
 #include "world/WorldMapGlobals.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace mapcheck {
@@ -51,7 +52,7 @@ constexpr int32_t kMinimumStartDistance = 0x32;
 void ReportStartProblem(MapCheckState &state, int32_t player) {
     mainwindow::LoadTextBuffers(kCaptionTextId, kStartProblemTextId, 0);
     char problemText[MapCheckReport::kLineBytes];
-    sprintf(problemText, dialogs::SharedCaptionBuffer(), player);
+    util::FormatText(problemText, dialogs::SharedCaptionBuffer(), player);
     state.Report.AppendFormatted("%s %s\r\n", application::LoadedStringBuffer(), problemText);
     ++state.ProblemCount;
 }

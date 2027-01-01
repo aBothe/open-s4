@@ -57,10 +57,13 @@ inline int32_t &CommittedRadioGroupC() { return OriginalGlobal<int32_t>(0x46C900
 inline char *SharedTextBuffer() { return &OriginalGlobal<char>(0x46B014); }
 /* 0x46B840: caption of the message boxes. */
 inline char *SharedCaptionBuffer() { return &OriginalGlobal<char>(0x46B840); }
+constexpr int kStatusPartZeroBufferBytes = 0x34;
 /* 0x46AA14: status bar part 0 text (the size). */
 inline char *StatusPartZeroBuffer() { return &OriginalGlobal<char>(0x46AA14); }
+constexpr int kStatusPartOneBufferBytes = 0x32;
 /* 0x46CD44: status bar part 1 text (the cursor position). */
 inline char *StatusPartOneBuffer() { return &OriginalGlobal<char>(0x46CD44); }
+constexpr int kStatusPartTwoBufferBytes = 0x34;
 /* 0x46C844: status bar part 2 text (the caller's text). */
 inline char *StatusPartTwoBuffer() { return &OriginalGlobal<char>(0x46C844); }
 /* text that clears status bar part 2 (the exe's byte at 0x46CE0C is 0, the text is empty). */

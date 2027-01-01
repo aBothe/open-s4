@@ -35,6 +35,7 @@
 #include "util/GameHeap.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
+#include "util/BoundedText.hpp"
 
 using io::archive::CLibraryArchive;
 using io::archive::SArchiveRecord;
@@ -160,7 +161,7 @@ int CLibraryArchive::BuildLibrary(const char *libraryPath, const char *comment, 
                 const char *source = root->strings[2];
                 if (*source == '\\')
                     ++source;
-                strcpy(prefix, source);
+                util::CopyText(prefix, source);
                 const size_t prefixLength = strlen(prefix);
                 if (prefixLength >= 2 && prefix[prefixLength - 1] == '\\')
                     prefix[prefixLength - 1] = '\0';
@@ -177,16 +178,16 @@ int CLibraryArchive::BuildLibrary(const char *libraryPath, const char *comment, 
                 /* pass 0 scans the directories ("root\rel\*"), pass 1 the files ("root\rel\mask") */
                 if (pass == 1) {
                     if (item->strings[0] != nullptr) {
-                        crt_sprintf(pattern, "%s\\%s\\%s", root->strings[0], item->strings[0], root->strings[1]);
+                        util::FormatText(pattern, "%s\\%s\\%s", root->strings[0], item->strings[0], root->strings[1]);
                     } else {
-                        crt_sprintf(pattern, "%s\\%s", root->strings[0], root->strings[1]);
+                        util::FormatText(pattern, "%s\\%s", root->strings[0], root->strings[1]);
                         atRoot = true;
                     }
                 } else {
                     if (item->strings[0] != nullptr) {
-                        crt_sprintf(pattern, "%s\\%s\\*", root->strings[0], item->strings[0]);
+                        util::FormatText(pattern, "%s\\%s\\*", root->strings[0], item->strings[0]);
                     } else {
-                        crt_sprintf(pattern, "%s\\*", root->strings[0]);
+                        util::FormatText(pattern, "%s\\*", root->strings[0]);
                         atRoot = true;
                     }
                 }
@@ -200,16 +201,16 @@ int CLibraryArchive::BuildLibrary(const char *libraryPath, const char *comment, 
 
                 /* the directory path of this scan (root\rel, or the root) and the descriptor of the root */
                 if (item->strings[0] != nullptr)
-                    crt_sprintf(pathText, "%s\\%s", root->strings[0], item->strings[0]);
+                    util::FormatText(pathText, "%s\\%s", root->strings[0], item->strings[0]);
                 else
-                    crt_sprintf(pathText, "%s", root->strings[0]);
+                    util::FormatText(pathText, "%s", root->strings[0]);
 
                 TwoStringNode *sourceDescriptor = NewTwoStringNode();   /* [esp+0x14] */
                 sourceDescriptor->strings[0] = CopyText(pathText);
                 if (item->strings[0] != nullptr)
-                    crt_sprintf(pathText, "Root: \"%s\"\n  Directory: \"\\%s\\%s\"", root->strings[0], prefix, item->strings[0]);
+                    util::FormatText(pathText, "Root: \"%s\"\n  Directory: \"\\%s\\%s\"", root->strings[0], prefix, item->strings[0]);
                 else
-                    crt_sprintf(pathText, "Root: \"%s\"\n  Directory: \"\\%s\\\"", root->strings[0], prefix);
+                    util::FormatText(pathText, "Root: \"%s\"\n  Directory: \"\\%s\\\"", root->strings[0], prefix);
                 sourceDescriptor->strings[1] = CopyText(pathText);
                 sourceDescriptor->next = sourceDescriptors;
                 sourceDescriptors = sourceDescriptor;
@@ -218,11 +219,11 @@ int CLibraryArchive::BuildLibrary(const char *libraryPath, const char *comment, 
                 if (!atRoot) {
                     if (item->strings[0] != nullptr) {
                         if (prefix[0] != '\0')
-                            crt_sprintf(pathText, "%s\\%s", prefix, item->strings[0]);
+                            util::FormatText(pathText, "%s\\%s", prefix, item->strings[0]);
                         else
-                            crt_sprintf(pathText, "%s", item->strings[0]);
+                            util::FormatText(pathText, "%s", item->strings[0]);
                     } else {
-                        crt_sprintf(pathText, "%s", prefix);
+                        util::FormatText(pathText, "%s", prefix);
                     }
 
                     bool directoryKnown = false;
@@ -269,9 +270,9 @@ int CLibraryArchive::BuildLibrary(const char *libraryPath, const char *comment, 
                             while (tail->next != nullptr)
                                 tail = tail->next;
                             if (item->strings[0] != nullptr)
-                                crt_sprintf(pathText, "%s\\%s", item->strings[0], name);
+                                util::FormatText(pathText, "%s\\%s", item->strings[0], name);
                             else
-                                crt_sprintf(pathText, "%s", name);
+                                util::FormatText(pathText, "%s", name);
                             TwoStringNode *queued = NewTwoStringNode();
                             tail->next = queued;
                             queued->strings[0] = CopyText(pathText);
@@ -283,7 +284,7 @@ int CLibraryArchive::BuildLibrary(const char *libraryPath, const char *comment, 
                             for (FileNode *existing = FileListHead(*this); existing != nullptr; existing = existing->next) {
                                 if (crt_stricmp(existing->name, name) == 0 && existing->directoryIndex == foundDirectoryIndex) {
                                     resultCode = kBuildResultDuplicate;
-                                    crt_sprintf(message,
+                                    util::FormatText(message,
                                             "The same file names were found:\n\n%s\n  File: \"%s\"\n\n%s\n  File: \"%s\"\n",
                                             existing->source->strings[1], existing->name, sourceDescriptor->strings[1], name);
                                     if (winapi::user32::MessageBoxA(nullptr, message, "Error Creating File Library",
@@ -338,7 +339,7 @@ int CLibraryArchive::BuildLibrary(const char *libraryPath, const char *comment, 
         void *handle = winapi::kernel32::CreateFileA(libraryPath, kGenericReadWrite, 0, nullptr, kCreateAlways,
                                                      kFileAttributeNormal, nullptr);
         if (handle == reinterpret_cast<void *>(-1)) {
-            crt_sprintf(message, "Error Creating File Library file: \"%s\"", libraryPath);
+            util::FormatText(message, "Error Creating File Library file: \"%s\"", libraryPath);
             winapi::user32::MessageBoxA(nullptr, message, "Error Creating File Library", kMessageErrorStop);
             resultCode = kBuildResultCreateFailed;
         } else {
@@ -355,7 +356,7 @@ int CLibraryArchive::BuildLibrary(const char *libraryPath, const char *comment, 
                     commentBuffer[bytesRead] = '\0';
                     winapi::kernel32::CloseHandle(commentFile);
                 } else {
-                    strcpy(commentBuffer, "\n\nComment File Not Found !!!!\n\n");
+                    util::CopyText(commentBuffer, "\n\nComment File Not Found !!!!\n\n");
                 }
             }
 
@@ -409,13 +410,13 @@ int CLibraryArchive::BuildLibrary(const char *libraryPath, const char *comment, 
                 record->flags = static_cast<uint16_t>(file->flags);
                 record->pad1 = static_cast<uint16_t>(file->flags >> 16);
 
-                crt_sprintf(sourcePath, "%s\\%s", file->source->strings[0], file->name);
+                util::FormatText(sourcePath, "%s\\%s", file->source->strings[0], file->name);
                 state.fileSize = file->size;
                 state.flags = file->flags;
                 const int writeResult = WriteFileRecord(sourcePath, handle, readSize, &state);
                 if (writeResult != 0) {
                     if (writeResult == static_cast<int>(kWriteResultCopyShort)) {
-                        strcpy(message, "Error copying file data into a file library.\nThere is not enough space on the disk !!!!");
+                        util::CopyText(message, "Error copying file data into a file library.\nThere is not enough space on the disk !!!!");
                         winapi::user32::MessageBoxA(nullptr, message, "Error Creating File Library", kMessageErrorStop);
                     }
                     resultCode = static_cast<uint32_t>(writeResult);

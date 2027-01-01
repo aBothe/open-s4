@@ -64,6 +64,7 @@
 #include "engine/gfxengine/opengl/VirtualScreen.hpp"
 #include "engine/GuiDialog.hpp"
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 
 using engine::gfxengine::opengl::VirtualScreen;
 
@@ -875,7 +876,7 @@ static void OnChatReceived(const CEvn_Event *ev)
     size_t limit = 0x200 - strlen(buf);
     if (strlen(text) > limit)
         text[limit] = 0;
-    strcpy(buf + n, text);
+    util::CopyText(buf + n, text, sizeof buf - n);
     CTextMsgHandler::ShowChat(buf, ::game::CPlayerManager::Info(lev->player).colour);
 }
 
@@ -924,7 +925,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
     if (ev->wParam == 1) {
         if (self->SendSync()) {
             char buf[0x400];
-            strcpy(buf, ::game::CGameSettings::Current()->m_mapFile.CStr());
+            util::CopyText(buf, ::game::CGameSettings::Current()->m_mapFile.CStr());
             /* bug of the original fixed: for a name shorter than ".MAP" it pointed before buf */
             if (strlen(buf) >= strlen(".MAP"))
                 crt_mbsupr((unsigned char *)buf + strlen(buf) - strlen(".MAP"));
@@ -936,7 +937,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             /* the file-name object of the end statistic (Obj65D6D0) */
             CRandomMaps *const fileNames = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
             fileNames->CallResolveMapName(&path);
-            strcpy(buf, path.CStr());
+            util::CopyText(buf, path.CStr());
             /* the part after the last '\' */
             const char *file = buf;
             if (unsigned char *p = crt_mbsstr((unsigned char *)buf, (const unsigned char *)"\\")) {

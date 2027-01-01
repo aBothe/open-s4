@@ -46,6 +46,7 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "thrown/CBBFileException.hpp"
+#include "util/BoundedText.hpp"
 
 using io::CFileEx;
 using resources::CGfxManager;
@@ -343,7 +344,7 @@ bool CGfxManager::LoadGfx(int file, bool mapped, int version)
         fmt = m_landscapeHigh ? (m_highColor ? "%s\\%d.gh6" : "%s\\%d.gh5") : (m_highColor ? "%s\\%d.gl6" : "%s\\%d.gl5");
     else
         fmt = "%s\\%d.gfx";
-    crt_sprintf(path, fmt, m_path.CStr(), file);
+    util::FormatText(path, fmt, m_path.CStr(), file);
     MsvcString name;
     name.Init(path);
 
@@ -373,7 +374,7 @@ bool CGfxManager::LoadGfx(int file, bool mapped, int version)
 static bool LoadIndexList(CGfxManager *self, GfxIndexList *list, const char *fmt, int file, int version, unsigned *size)
 {
     char path[260];
-    crt_sprintf(path, fmt, self->m_path.CStr(), file);
+    util::FormatText(path, fmt, self->m_path.CStr(), file);
     MsvcString name;
     name.Init(path);
     list->data = (uintptr_t *)self->LoadFile(CopyString(name), size, version);
@@ -458,7 +459,7 @@ bool CGfxManager::LoadPalette(int file, int version, bool gui)
     MsvcString name;
     name.InitEmpty();
     if ((!engine::IGfxEngine::Current()->IsGuiMode() || file != 1) && engine::IGfxEngine::Current()->Use4444Palettes()) {
-        crt_sprintf(path, "%s\\%d.p24", m_path.CStr(), file);
+        util::FormatText(path, "%s\\%d.p24", m_path.CStr(), file);
         MsvcString tmp;
         tmp.Init(path);
         name.Assign(tmp);
@@ -471,7 +472,7 @@ bool CGfxManager::LoadPalette(int file, int version, bool gui)
         BBSupportTracePrintF(2, "WARNING: 4444 RGBA file %s not found!*****************", path);
     }
     const char *fmt = m_highColor ? (gui ? "%s\\%d.pa6" : "%s\\%d.p26") : (gui ? "%s\\%d.pa5" : "%s\\%d.p25");
-    crt_sprintf(path, fmt, m_path.CStr(), file);
+    util::FormatText(path, fmt, m_path.CStr(), file);
     MsvcString tmp;
     tmp.Init(path);
     name.Assign(tmp);
@@ -486,7 +487,7 @@ bool CGfxManager::LoadPalette(int file, int version, bool gui)
 bool CGfxManager::LoadPaletteIndex(int file, int version, bool gui)
 {
     char path[260];
-    crt_sprintf(path, gui ? "%s\\%d.pil" : "%s\\%d.pi2", m_path.CStr(), file);
+    util::FormatText(path, gui ? "%s\\%d.pil" : "%s\\%d.pi2", m_path.CStr(), file);
     MsvcString name;
     name.Init(path);
     unsigned size;

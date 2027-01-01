@@ -16,6 +16,7 @@
 #include "game/GuiTooltips.hpp"
 #include "game/GuiKindImages.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 namespace BuildMenuDialog = game::BuildMenuDialog;
 
@@ -57,7 +58,7 @@ void CInfoPanel::SetRowText(int32_t index, uint8_t blank, engine::GuiDialog dial
     }
     for (int k = 0; k < 3; ++k) {
         char buf[32];
-        wsprintfA(buf, "%u", values[k]);
+        util::FormatText(buf, "%u", values[k]);
         engine::IGuiEngine::Current()->SetText(dialog, firstCtrl + k, buf);
     }
 }
@@ -72,7 +73,7 @@ void CInfoPanel::RefreshSliders()
         }
         SliderValues()[i] = value;
         char buf[32];
-        wsprintfA(buf, "%u%%", static_cast<uint32_t>(value));
+        util::FormatText(buf, "%u%%", static_cast<uint32_t>(value));
         engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog1A, TextControls()[i], buf);
     }
 }
@@ -135,9 +136,9 @@ void CInfoPanel::RefreshCountRows()
         gui->SetFontTemplate(engine::GuiDialog::Dialog4D, ctrlA, fontA);
         gui->SetFontTemplate(engine::GuiDialog::Dialog4D, ctrlB, fontB);
         char buf[32];
-        wsprintfA(buf, "%u", static_cast<uint32_t>(firstValue));
+        util::FormatText(buf, "%u", static_cast<uint32_t>(firstValue));
         engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4D, ctrlA, buf);
-        wsprintfA(buf, "%u", static_cast<uint32_t>(secondValue));
+        util::FormatText(buf, "%u", static_cast<uint32_t>(secondValue));
         engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4D, ctrlB, buf);
 
         /* the image id of the stat index: GuiKindImages::MaterialImage (0x572190, cdecl, one argument) */

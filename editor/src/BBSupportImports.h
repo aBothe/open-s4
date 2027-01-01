@@ -6,6 +6,7 @@
 #include "engine/BBSupport.hpp"
 #include "thrown/CBBException.hpp"
 #include "thrown/CBBFileException.hpp"
+#include "util/BoundedText.hpp"
 
 inline void BBSupportSmartOpenTraceFile(const char *, const char *) { engine::BBSupport::CreateLogDirectory(); }
 inline void BBSupportActivateNewHandler() { engine::BBSupport::ActivateNewHandler(); }
@@ -42,7 +43,7 @@ inline void BBSupportTracePrintF(unsigned, const char *format, ...)
     char line[1025];
     va_list arguments;
     va_start(arguments, format);
-    wvsprintfA(line, format, arguments);
+    util::FormatTextList(line, format, arguments);
     va_end(arguments);
     S4R_Log("%s", line);
 }

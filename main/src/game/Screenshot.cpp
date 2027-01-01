@@ -19,6 +19,7 @@
 #include "msvc6_crt.h"
 #include "UnwindGuard.hpp"
 #include "engine/gfxengine/opengl/VirtualScreen.hpp"
+#include "util/BoundedText.hpp"
 
 using engine::gfxengine::opengl::VirtualScreen;
 
@@ -119,7 +120,7 @@ void CC_CDECL S4R_SaveScreenshot()
     for (;;) {
         int number = ::game::ScreenshotCounter::Next()++;
         char name[128];
-        crt_sprintf(name, "Grab\\frame%6d.bmp", number);
+        util::FormatText(name, "Grab\\frame%6d.bmp", number);
         for (size_t i = 0; name[i] != '\0'; i++) {
             if (name[i] == ' ')
                 name[i] = '0';
@@ -166,9 +167,9 @@ void CC_CDECL S4R_SaveJpegScreenshot(msvc6::MsvcString name)
             empty.Free();
         }
         if (named)
-            crt_sprintf(path, name.CStr(), number++);
+            util::FormatText(path, name.CStr(), number++);
         else
-            crt_sprintf(path, "Grab\\snap%06i.jpg", number++);
+            util::FormatText(path, "Grab\\snap%06i.jpg", number++);
 
         HANDLE file = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
         if (file != INVALID_HANDLE_VALUE) {

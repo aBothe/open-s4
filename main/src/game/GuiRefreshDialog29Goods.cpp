@@ -15,6 +15,7 @@
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -142,9 +143,9 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
         if (kind > 0) {
             char buf[32];
             if (::game::simulation::CCart::ResultIsFoundationCart() != 0)
-                engine::winapi::user32::wsprintfA(buf, "%u/%u", static_cast<uint32_t>(GoodsCurrent(i)), static_cast<uint32_t>(GoodsMaximum(i)));
+                util::FormatText(buf, "%u/%u", static_cast<uint32_t>(GoodsCurrent(i)), static_cast<uint32_t>(GoodsMaximum(i)));
             else
-                engine::winapi::user32::wsprintfA(buf, "%u", static_cast<uint32_t>(GoodsCurrent(i)));
+                util::FormatText(buf, "%u", static_cast<uint32_t>(GoodsCurrent(i)));
             gui->SetText(kDialog29, textControl, buf);
             gui->SetImages(kDialog29, imageControl, game::GuiKindImages::MaterialImage(kind), 0);
             gui->SetTooltipID(kDialog29, imageControl, TooltipText(kind), TooltipText2(kind));
@@ -159,9 +160,9 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
     /* the counter line: "%u/%u" with the limit sum when the direct-damage flag is set, otherwise "%u" */
     char counter[32];
     if (::game::simulation::CCart::ResultIsFoundationCart() != 0)
-        engine::winapi::user32::wsprintfA(counter, "%u/%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultSettlersInside())), static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultRequiredSettlers())));
+        util::FormatText(counter, "%u/%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultSettlersInside())), static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultRequiredSettlers())));
     else
-        engine::winapi::user32::wsprintfA(counter, "%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultSettlersInside())));
+        util::FormatText(counter, "%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultSettlersInside())));
     gui->SetText(kDialog29, 0x6C5, counter);
 
     const int32_t endMode = static_cast<int32_t>(::game::roles::settlers::CDonkeyRole::SnapshotSize());

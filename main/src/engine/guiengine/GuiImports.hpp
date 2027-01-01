@@ -38,7 +38,6 @@ void GUI_SetWidthOfLeftGuiBorder(void *gfx, int32_t width);
 #define GUI_mbstrlen                crt_mbstrlen
 #define GUI_mbsnset                 crt_mbsnset
 #define GUI_mbsncpy                 crt_mbsncpy
-#define GUI_mbscpy                  crt_mbscpy
 /* BB_Support.dll: trace (unsigned category, const char *format, ...) */
 #define GUI_BBSupportTracePrintF    BBSupportTracePrintF
 

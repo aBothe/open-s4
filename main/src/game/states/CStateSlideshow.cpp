@@ -22,6 +22,7 @@
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -57,7 +58,7 @@ CStateSlideshow::~CStateSlideshow()
         GetCurrentDirectoryA(sizeof(dir), dir);
         bool needSeparator = dir[0] == '\0' || dir[strlen(dir) - 1] != '\\';
         char path[260 + 16];
-        crt_sprintf(path, needSeparator ? "%s\\%s" : "%s%s", dir, SLIDE_DEMO_FILE);
+        util::FormatText(path, needSeparator ? "%s\\%s" : "%s%s", dir, SLIDE_DEMO_FILE);
         MsvcString file;
         file.Init(path);
         /* the callee takes both strings and frees them; the parameters are empty */
@@ -133,9 +134,9 @@ bool CC_CDECL CStateSlideshow::CountKeyBody()
     HBITMAP bitmap;
     for (;;) {
         if (CStateSlideshow::SurfaceMode() == 0)
-            crt_sprintf(name, "upsell%d.bmp", CStateSlideshow::KeyCount());
+            util::FormatText(name, "upsell%d.bmp", CStateSlideshow::KeyCount());
         else
-            crt_sprintf(name, "downsell%d.bmp", CStateSlideshow::KeyCount());
+            util::FormatText(name, "downsell%d.bmp", CStateSlideshow::KeyCount());
         bitmap = (HBITMAP)winapi::user32::LoadImageA(NULL, name, 0 /* IMAGE_BITMAP */, 0, 0, SLIDE_LR_LOADFROMFILE);
         if (bitmap)
             break;

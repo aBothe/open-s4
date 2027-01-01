@@ -36,6 +36,7 @@
 #include "tools/MapData.hpp"
 #include "imports/GfxEngineImports.hpp"
 #include "imports/BBSupportImports.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor::startup {
 
@@ -205,7 +206,7 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
     /* 0x40593B-0x405986: the language module "<editor path>LngSat<number>.dll" */
     const uint32_t languageNumber = editing::S4R_RegistryRecord_ReadDwordValue(&registryPrimary);           /* 0x42A1F0 */
     const char *languagePath = reinterpret_cast<const char *>(editing::S4R_RegistryRecord_ReadTextValue514(&registryPrimary)); /* 0x42A0A0 */
-    sprintf(pathBuffer, "%sLngSat%02d.dll", languagePath, static_cast<int>(languageNumber));
+    util::FormatText(pathBuffer, "%sLngSat%02d.dll", languagePath, static_cast<int>(languageNumber));
     /* the hybrid: the language DLL holds the texts and the artwork. The standalone takes no file of the game: its own module
      * holds the texts (English, editor\resources\LngSat00.rc) and it has no artwork left */
     if (OwnResourceModule()) {
@@ -254,7 +255,7 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
                 const uint32_t *fixedWords = static_cast<const uint32_t *>(fixedInfo);  /* +8: FileVersionMS, +0xC: FileVersionLS */
                 const uint32_t mostSignificant = fixedWords[2];
                 const uint32_t leastSignificant = fixedWords[3];
-                sprintf(VersionTextBuffer(), " Version %d.%d.%d", static_cast<int>(mostSignificant >> 16),
+                util::FormatText(VersionTextBuffer(), kVersionTextBufferBytes, " Version %d.%d.%d", static_cast<int>(mostSignificant >> 16),
                         static_cast<int>(mostSignificant & 0xFFFF), static_cast<int>(leastSignificant >> 16));
             }
         }
@@ -263,8 +264,8 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
 
     /* 0x405B34-0x405B7B: the application name (string 0x189) and the child frame class name */
     mainwindow::LoadTextBuffers(0x189, 0, 0);
-    strcpy(FirstWindowClassBuffer(), MessageTextBuffer());
-    sprintf(SecondWindowClassBuffer(), "%sChildFrame", FirstWindowClassBuffer());
+    util::CopyText(FirstWindowClassBuffer(), MessageTextBuffer(), kFirstWindowClassBufferBytes);
+    util::FormatText(SecondWindowClassBuffer(), ::editor::application::kSecondWindowClassBufferBytes, "%sChildFrame", FirstWindowClassBuffer());
 
     /* 0x405B7E-0x405BAC: the mutex that keeps one editor running */
     HANDLE mutex = CreateMutexA(nullptr, TRUE, "S4EDMOBB0106UNI6");
@@ -290,8 +291,8 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
             reinterpret_cast<const char *>(editing::S4R_RegistryRecord_ReadTextValue30C(&registryDemo)); /* 0x42A2E0 */
         if (sourceMapDirectory == nullptr)
             return FailWithMessage(0x196, mutex);                                       /* 0x405C56 */
-        strcpy(DefaultMapFileBuffer(), sourceMapDirectory);
-        strcat(DefaultMapFileBuffer(), "576_Demo.edm");
+        util::CopyText(DefaultMapFileBuffer(), sourceMapDirectory, kDefaultMapFileBufferBytes);
+        util::AppendText(DefaultMapFileBuffer(), "576_Demo.edm", kDefaultMapFileBufferBytes);
     }
 
     /* 0x405D52-0x405D6E: the trace file of BB_Support; the command line's '!' sets the batch flag */
@@ -422,11 +423,11 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
     }
 
     /* 0x40611B-0x4061FB: the title is "<name> - [<string 3>]", then the window is shown */
-    strcpy(windowTitle, FirstWindowClassBuffer());
-    strcat(windowTitle, " - [");
+    util::CopyText(windowTitle, FirstWindowClassBuffer());
+    util::AppendText(windowTitle, " - [");
     mainwindow::LoadTextBuffers(3, 0, 0);
-    strcat(windowTitle, MessageTextBuffer());
-    strcat(windowTitle, "]");
+    util::AppendText(windowTitle, MessageTextBuffer());
+    util::AppendText(windowTitle, "]");
     SetWindowTextA(mainWindow, windowTitle);
     if (OwnResourceModule()) {
         /* the window appears at its final place: arranged while hidden, and once more shown, when the system tells the
@@ -453,7 +454,7 @@ static int32_t RunEditor(HINSTANCE instance, HINSTANCE previousInstance, char *c
         }
         const HANDLE findHandle = FindFirstFileA(mapPath, &findData);                   /* 0x406260 */
         if (findHandle != INVALID_HANDLE_VALUE && strlen(mapPath) <= 0x104) {          /* 0x406274 */
-            strcpy(OpenMapPathBuffer(), mapPath);                                       /* 0x406292 */
+            util::CopyText(OpenMapPathBuffer(), mapPath, kOpenMapPathBufferBytes);                                       /* 0x406292 */
             PostMessageA(SaveCommandWindow(), WindowMessage::Command,
                          static_cast<WPARAM>(mainwindow::ViewAndFileCommand::OpenPendingMap), 0); /* 0x4062B1 */
             openedMap = true;

@@ -67,7 +67,6 @@ S4R_WIN32_IMPORT(EmptyClipboard, "__imp__EmptyClipboard@0", int32_t(CC_STDCALL*)
 S4R_WIN32_IMPORT(SetClipboardData, "__imp__SetClipboardData@8", void*(CC_STDCALL*)(uint32_t, void*));
 S4R_WIN32_IMPORT(CloseClipboard, "__imp__CloseClipboard@0", int32_t(CC_STDCALL*)());
 S4R_WIN32_IMPORT(LoadImageA, "__imp__LoadImageA@24", HANDLE(CC_STDCALL*)(HINSTANCE, const char*, UINT, int, int, UINT));
-S4R_WIN32_IMPORT(wsprintfA, "__imp__wsprintfA", int(CC_CDECL*)(char*, const char*, ...));
 S4R_WIN32_IMPORT(MessageBoxA, "__imp__MessageBoxA@16", int32_t(CC_STDCALL*)(void*, const char*, const char*, uint32_t));
 S4R_WIN32_IMPORT(ClientToScreen, "__imp__ClientToScreen@8", int32_t(CC_STDCALL*)(void*, int32_t*));
 S4R_WIN32_IMPORT(PostQuitMessage, "__imp__PostQuitMessage@4", void(CC_STDCALL*)(int));

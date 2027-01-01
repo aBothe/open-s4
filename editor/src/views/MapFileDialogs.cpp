@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "Original.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace views {
@@ -25,15 +26,15 @@ char s_openFilter[kFilterBytes];
 char s_saveFilter[kFilterBytes];
 
 /* "<first name>\0*.edm\0<second name>\0*.*\0\0" */
-void BuildFilter(char *filter, HINSTANCE strings) {
+void BuildFilter(char (&filter)[kFilterBytes], HINSTANCE strings) {
     char name[kTextBytes] = {};
     LoadStringA(strings, kFirstFilterNameId, name, kTextBytes);
-    strcpy(filter, name);
+    util::CopyText(filter, name);
     char *end = filter + strlen(name);
     memcpy(end, "\0*.edm\0", 7);
     char *second = end + 7;
     LoadStringA(strings, kSecondFilterNameId, name, kTextBytes);
-    strcpy(second, name);
+    util::CopyText(second, name, static_cast<size_t>(filter + kFilterBytes - second));
     memcpy(second + strlen(name), "\0*.*\0\0", 6);
 }
 
@@ -49,11 +50,11 @@ void SplitDialogPath(DialogPaths &paths, const char *path, const char *extension
     char directory[kTextBytes];
     char oldExtension[kTextBytes];
     _splitpath(path, drive, directory, paths.name, oldExtension);
-    strcpy(paths.file, paths.name);
-    strcat(paths.file, ".");
-    strcat(paths.file, extension);
-    strcpy(paths.directory, drive);
-    strcat(paths.directory, directory);
+    util::CopyText(paths.file, paths.name);
+    util::AppendText(paths.file, ".");
+    util::AppendText(paths.file, extension);
+    util::CopyText(paths.directory, drive);
+    util::AppendText(paths.directory, directory);
 }
 
 } // namespace
@@ -83,7 +84,7 @@ BOOL CC_CDECL S4R_ShowOpenMapDialog(char *path, HWND owner, HINSTANCE strings, c
 
     BOOL chosen = GetOpenFileNameA(&request);
     if (chosen)
-        strcpy(path, paths.file);
+        util::CopyText(path, paths.file, kTextBytes);
     return chosen;
 }
 
@@ -107,7 +108,7 @@ BOOL CC_CDECL S4R_ShowSaveMapDialog(char *path, HWND owner, HINSTANCE strings, c
 
     BOOL chosen = GetSaveFileNameA(&request);
     if (chosen)
-        strcpy(path, paths.file);
+        util::CopyText(path, paths.file, kTextBytes);
     return chosen;
 }
 

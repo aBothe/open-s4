@@ -31,6 +31,7 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -106,7 +107,7 @@ static void ShowTutorialError()
 bool CStateTutorial::StartTutorial(int index)
 {
     char path[0xF0];
-    crt_sprintf(path, CStateTutorial::MapFormat()->CStr(), index + 1);
+    util::FormatText(path, CStateTutorial::MapFormat()->CStr(), index + 1);
     void *mem      = game_new(0x4C4);
     ::game::CGameSettings::Current() = mem ? new (mem) CGameSettings : NULL;
 

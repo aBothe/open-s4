@@ -6,6 +6,7 @@
 #include "game/ConcatStrings.hpp"
 #include "game/trace/FrameStatisticsLine.hpp"
 #include "game/trace/TraceText.hpp"
+#include "util/BoundedText.hpp"
 
 namespace game {
 namespace trace {
@@ -71,7 +72,7 @@ void FrameStatisticsLine::Update(float fps, float total, float logic, float ai, 
     msvc6::UnwindGuard onThrowStatistics([&statistics] { statistics.Free(); });
 
     char buffer[1024];
-    crt_sprintf(buffer, kStatisticsFormat, (double)fps, (double)total, (double)logic, (double)ai, (double)script, (double)tiling,
+    util::FormatText(buffer, kStatisticsFormat, (double)fps, (double)total, (double)logic, (double)ai, (double)script, (double)tiling,
                 (double)animals, netSent);
 
     msvc6::MsvcString formatted;

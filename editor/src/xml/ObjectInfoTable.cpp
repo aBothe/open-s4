@@ -7,6 +7,7 @@
 #include "xml/InfoNameEntry.hpp"
 #include "xml/InfoQuery.hpp"
 #include "xml/InfoXmlReader.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace xml {
@@ -39,9 +40,9 @@ bool ObjectInfoTable::Load()
         if (id == -1)
             continue;
         const char *const name = InfoNameEntry::ObjectName(id);
-        sprintf(queries[count++].path, "objectlist/object=%s/blocking", name);
-        sprintf(queries[count++].path, "objectlist/object=%s/building", name);
-        sprintf(queries[count++].path, "objectlist/object=%s/repellent", name);
+        util::FormatText(queries[count++].path, "objectlist/object=%s/blocking", name);
+        util::FormatText(queries[count++].path, "objectlist/object=%s/building", name);
+        util::FormatText(queries[count++].path, "objectlist/object=%s/repellent", name);
     }
 
     const bool found = reader.ReadValues(queries, count);

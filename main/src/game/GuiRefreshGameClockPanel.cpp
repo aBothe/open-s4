@@ -21,6 +21,7 @@
 #include "game/GuiRefreshGameClock.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 namespace {
 // BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
@@ -203,7 +204,7 @@ void ShowCell(::engine::IGuiEngine *gui, int cell, int font, int32_t value) {
     gui->SetControlVisibility(kDialog, cell, true);
     gui->SetFontTemplate(kDialog, cell, font);
     char text[0x20];
-    crt_sprintf(text, "%u", static_cast<unsigned>(value));
+    util::FormatText(text, "%u", static_cast<unsigned>(value));
     gui->SetText(kDialog, cell, text);
 }
 
@@ -226,7 +227,7 @@ void RefreshTeamView(::engine::IGuiEngine *gui) {
         gui->SetControlVisibility(kDialog, TeamCtrl(row), true);
         gui->SetControlVisibility(kDialog, StatusCtrl(row), true);
         char label[0x64];
-        crt_sprintf(label, "Team %d", team);
+        util::FormatText(label, "Team %d", team);
         gui->SetText(kDialog, NameCtrl(row), label);
         gui->SetImages(kDialog, ColorCtrl(row), ColorImage(Stat().Color(player)), 0);
         gui->SetImages(kDialog, TeamCtrl(row), TeamImage(Stat().Team(player)), 0);

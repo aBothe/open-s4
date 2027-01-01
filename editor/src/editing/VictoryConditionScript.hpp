@@ -10,6 +10,9 @@
 namespace editor {
 namespace editing {
 
+/* the size of the script buffer 0x49474C */
+constexpr uint32_t kScriptBytes = 0xFFFE;
+
 /* 0x42A830 (cdecl, one argument; ret; no result). A script in the buffer that does not start with the generator's first
  * line is left alone. */
 void CC_CDECL S4R_WriteVictoryConditionScript(const VictoryConditionRecord *record);

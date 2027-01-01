@@ -28,6 +28,7 @@
 #include "game/savegame/SaveGameWriter.hpp"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -158,7 +159,7 @@ const int32_t *Dialog36Art() { return kDialog36ArtRecords; }
 int32_t *GoodsControlOfKey() { return ::game::InGameDialogState::Instance().goodsControlOfKey; }
 
 /* 0x62CC14 = "%u", 0x660A44 = "+%u", 0x660A48 = "%u%%", 0x6829C4 = "" (the empty text), 0x661574 = "E" (100 and more), 0x661570 = "0" */
-void FormatUnsigned(char *buf, uint32_t value) { winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), value); }
+void FormatUnsigned(char (&buf)[0x100], uint32_t value) { util::FormatText(buf, game::GuiStrings::PercentU(), value); }
 
 /* the value text of a control (the rule of 0x54D600 and 0x552FF0): 1..99 as a number, 100 and more as "E", 0 and less as "0"; the
    control is visible for values above 0 */
@@ -170,10 +171,10 @@ void SetValueTextOn(engine::GuiDialog dialog, int32_t ctrl, int32_t value)
         if (value < 100)
             FormatUnsigned(buf, static_cast<uint32_t>(value));
         else
-            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::CountOverflow());
+            util::FormatText(buf, game::GuiStrings::PercentS(), game::GuiStrings::CountOverflow());
         visible = true;
     } else {
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::Zero());
+        util::FormatText(buf, game::GuiStrings::PercentS(), game::GuiStrings::Zero());
         visible = false;
     }
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
@@ -294,7 +295,7 @@ static void SetRowValueTextsOn(engine::GuiDialog dialog, int32_t value1, int32_t
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     FormatUnsigned(buf, static_cast<uint32_t>(value1));
     gui->SetText(dialog, ctrl1, buf);
-    winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(value2));
+    util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(value2));
     gui->SetText(dialog, ctrl2, buf);
     gui->SetControlVisibility(dialog, ctrl2, value2 > 0);
 }
@@ -592,7 +593,7 @@ void CC_CDECL S4R_RefreshDialog35Counts(void)
         } else if (row.value >= 100) {
             text = game::GuiStrings::CountOverflow();
         } else {
-            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), row.value);
+            util::FormatText(buf, game::GuiStrings::PercentU(), row.value);
             text = buf;
         }
         gui->SetText(engine::GuiDialog::Dialog35, row.control, text);
@@ -707,7 +708,7 @@ void CC_CDECL S4R_RefreshDialog2ESliders(void)
         if (value < 0)
             value = 0;
         stored[k] = value;
-        winapi::user32::wsprintfA(buf, UnsignedPercentFormat(), static_cast<uint32_t>(value));
+        util::FormatText(buf, UnsignedPercentFormat(), static_cast<uint32_t>(value));
         gui->SetText(engine::GuiDialog::Dialog2E, kTexts[k], buf);
     }
 }

@@ -32,6 +32,7 @@
 #include "msvc6_crt.h"
 #include "engine/GuiDialog.hpp"
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::addons::CStateMDRandomMapParameters;
@@ -118,7 +119,7 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
     wchar_t text[RANDOM_MAP_TEXT_BUFFER];
     crt_mbstowcs(text, ::resources::CTextManager::Current()->GetText(RANDOM_MAP_TEXT_GAME), RANDOM_MAP_TEXT_BUFFER);
     if (crt_wcscmp(text, L"dummy") == 0)
-        crt_wcscpy(text, L"%s's Game");
+        util::CopyText(text, L"%s's Game");
     MsvcWString playerName;
     playerName.InitEmpty();
     MsvcWString *player = ::config::CConfigManager::CopyPlayerName(&playerName);
@@ -128,7 +129,7 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
     util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(playerShort), reinterpret_cast<const uint16_t *>(player->CStr()),
                              RANDOM_MAP_NAME_CHARS);
     wchar_t name[RANDOM_MAP_TEXT_BUFFER + RANDOM_MAP_NAME_CHARS];
-    crt_swprintf(name, text, playerShort);
+    util::FormatText(name, text, playerShort);
     playerName.Free();
     size_t len = crt_wcslen(name);
     GameName().Assign(name, (unsigned)len);

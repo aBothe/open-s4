@@ -5,10 +5,14 @@
 
 #include "application/EditorApplicationGlobals.hpp"
 #include "mainwindow/MainWindowFunctions.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor::application {
 
 namespace {
+
+/* the distance of the string globals of the table below: 31 bytes each */
+constexpr size_t kStringGlobalBytes = 0x1F;
 
 /* 0x408660: LoadStringA of up to three resource ids into their buffers (0x46B014, 0x46B840, 0x46C040); id 0 is skipped.
  * Only the first id is used here, so the other two are 0. cdecl. */
@@ -20,13 +24,13 @@ void LoadStringIntoBuffer(uint32_t id)
 /* strcpy of the loaded buffer (the original copies strlen + 1 bytes) */
 void CopyLoadedStringTo(uintptr_t destination)
 {
-    strcpy(StringGlobal(destination), LoadedStringBuffer());
+    util::CopyText(StringGlobal(destination), LoadedStringBuffer(), kStringGlobalBytes);
 }
 
 /* strcpy of a string global to another global */
 void CopyStringGlobalTo(uintptr_t source, uintptr_t destination)
 {
-    strcpy(StringGlobal(destination), StringGlobal(source));
+    util::CopyText(StringGlobal(destination), StringGlobal(source), kStringGlobalBytes);
 }
 
 } // namespace

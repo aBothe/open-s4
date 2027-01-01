@@ -45,7 +45,6 @@ using ::SetClassLongA;
 using ::SetCursor;
 using ::ShowCursor;
 using ::TranslateMessage;
-using ::wsprintfA;
 } /* namespace user32 */
 
 namespace gdi32 {

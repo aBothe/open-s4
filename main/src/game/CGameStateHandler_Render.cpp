@@ -43,6 +43,7 @@
 #include "game/states/CStateGame.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 using resources::CGfxManager;
 using engine::IGfxEngine;
 #include "engine/gfxengine/GfxStaticInit.hpp"
@@ -104,7 +105,7 @@ static void CorrectScreenSettings()
     char text[512];
     ScreenMode::Id &mode = ::config::CConfigManager::GfxMode();
     if (!ScreenMode::IsLegal(mode)) {
-        wsprintfA(text, "Screenmode = %d in Config\\GameSettings.cfg is not a screen mode (0 to %d).\n\nIt has been set to %d.",
+        util::FormatText(text, "Screenmode = %d in Config\\GameSettings.cfg is not a screen mode (0 to %d).\n\nIt has been set to %d.",
                   static_cast<int>(mode), ScreenMode::kCount - 1, static_cast<int>(ScreenMode::kMenu800x600));
         mode = ScreenMode::kMenu800x600;
     } else if (mode == ScreenMode::kConfigured) {
@@ -118,7 +119,7 @@ static void CorrectScreenSettings()
         desktop.dmSize = sizeof desktop;
         if (!EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &desktop))
             return;
-        wsprintfA(text, "The screen size %d x %d (WindowWidth and WindowHeight in Config\\GameSettings.cfg) cannot be used: %s."
+        util::FormatText(text, "The screen size %d x %d (WindowWidth and WindowHeight in Config\\GameSettings.cfg) cannot be used: %s."
                         "\n\nIt has been set to the size of the desktop, %d x %d.",
                   width, height, tooSmall ? "it is smaller than 800 x 600" : "the monitor does not offer it",
                   static_cast<int>(desktop.dmPelsWidth), static_cast<int>(desktop.dmPelsHeight));

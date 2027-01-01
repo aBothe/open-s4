@@ -15,6 +15,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "resources/logos/LogoCompiler.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "util/BoundedText.hpp"
 
 namespace {
 constexpr int kExtensionCount = 11; /* the last one is the empty string that ends the loops */
@@ -85,9 +86,9 @@ int32_t CStateLobbyGameSettings::CheckRtCompiler()
     const int error = static_cast<int>(compiler.Compile(resources::logos::LogoCompiler::kMaximumLogoCount));
     if (error != 0) {
         char message[0x104];
-        crt_sprintf(message, "RTComp Reported Error %d!", error);
+        util::FormatText(message, "RTComp Reported Error %d!", error);
         BBSupportTracePrintF(3, message);
-        crt_sprintf(message, "RTComp Error loading file %s!", compiler.ErrorFile());
+        util::FormatText(message, "RTComp Error loading file %s!", compiler.ErrorFile());
         BBSupportTracePrintF(3, message);
         for (const msvc6::MsvcString *extension = extensions; extension->CStr()[0] != '\0'; extension++) {
             msvc6::MsvcString file;

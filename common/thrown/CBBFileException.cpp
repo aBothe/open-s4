@@ -1,6 +1,7 @@
 #include "thrown/CBBFileException.hpp"
 #include "util/CopyBoundedString.hpp"
 #include <windows.h>
+#include "util/BoundedText.hpp"
 
 /* 0x180016CF (BB_Support.dll) */
 CBBFileException::CBBFileException(io::FileExceptionCause cause_value, const char *name) : cause(cause_value)
@@ -18,7 +19,7 @@ bool CBBFileException::GetErrorMessage(char *buffer, uint32_t size)
         format = "File \"%s\" not found!";
     else if (cause == io::FileExceptionCause::ReadError)
         format = "Error reading file \"%s\"!";
-    wsprintfA(message, format, fileName);
+    util::FormatText(message, format, fileName);
     util::CopyBoundedString(buffer, message, size);
     return true;
 }

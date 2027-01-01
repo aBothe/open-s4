@@ -17,6 +17,7 @@
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -86,7 +87,7 @@ int32_t StorageTooltipText2(int32_t key) { return game::MaterialTooltip::Of(key)
 /* one listed pair of the storage: a key of 0 hides both controls; otherwise the amount as "%u" (its magnitude) on the text control, the
    image of the key on the image control, the tooltip of the key, both controls shown, and the font: 1 on the text control when the amount is
    not negative, 2 on the image control when it is negative. The pending flag is cleared. */
-void StorageRow(engine::IGuiEngine *gui, int i, char *buf)
+void StorageRow(engine::IGuiEngine *gui, int i, char (&buf)[0x20])
 {
     const int32_t textCtrl = StorageRowTextCtrl(i);
     const int32_t imageCtrl = StorageRowImageCtrl(i);
@@ -99,7 +100,7 @@ void StorageRow(engine::IGuiEngine *gui, int i, char *buf)
     }
 
     const int32_t amount = StoragePairAmount(i);
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(Magnitude(amount)));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(Magnitude(amount)));
     gui->SetText(kStorageDialog, textCtrl, buf);
     gui->SetImages(kStorageDialog, imageCtrl, game::GuiKindImages::MaterialImage(key), 0);
     gui->SetTooltipID(kStorageDialog, imageCtrl, StorageTooltipText(key), StorageTooltipText2(key));
@@ -178,13 +179,13 @@ void CC_CDECL S4R_RefreshStorageStats(void)
 
     /* count 1: a signed byte shown as "%u" */
     const int32_t statValue = static_cast<int8_t>(CStorageBuildingRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kStorageDialog, kStorageCount1Ctrl, buf);
 
     /* count 0: "+%u" and shown above 0; otherwise only hidden (no text change) */
     const int32_t statIncrease = static_cast<int8_t>(CStorageBuildingRole::StatCount0());
     if (statIncrease > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kStorageDialog, kStorageCount0Ctrl, buf);
         gui->SetControlVisibility(kStorageDialog, kStorageCount0Ctrl, true);
     } else {
@@ -225,13 +226,13 @@ void CC_CDECL S4R_RefreshBarracksStats(void)
 
     /* count 1: a signed byte shown as "%u" */
     const int32_t statValue = static_cast<int8_t>(CBarrackRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kBarracksDialog, kBarracksCount1Ctrl, buf);
 
     /* count 0: "+%u" and shown above 0; otherwise only hidden */
     const int32_t statIncrease = static_cast<int8_t>(CBarrackRole::StatCount0());
     if (statIncrease > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kBarracksDialog, kBarracksCount0Ctrl, buf);
         gui->SetControlVisibility(kBarracksDialog, kBarracksCount0Ctrl, true);
     } else {
@@ -256,7 +257,7 @@ void CC_CDECL S4R_RefreshBarracksStats(void)
         const int32_t textCtrl = BarracksRowTextCtrl(slot);
         const int32_t imageCtrl = BarracksRowImageCtrl(slot);
 
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(Magnitude(amount)));
+        util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(Magnitude(amount)));
         gui->SetText(kBarracksDialog, textCtrl, buf);
         gui->SetImages(kBarracksDialog, imageCtrl, game::GuiKindImages::MaterialImage(key), 0);
         gui->SetControlVisibility(kBarracksDialog, textCtrl, true);

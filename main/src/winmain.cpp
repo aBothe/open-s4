@@ -44,6 +44,7 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 
 enum CatchClause {
     CATCH_BAD_ALLOC,
@@ -130,7 +131,7 @@ extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_WinMainCatchHandler(EXCEPTION_RECO
     g_caughtTextIsNull = false;
     if (clause == CATCH_S4_ERROR || clause == CATCH_BB_EXCEPTION) {
         /* char buf[0x400] = "Unknown error!"; e.GetErrorMessage(buf, sizeof buf); */
-        strcpy(g_caughtText, "Unknown error!");
+        util::CopyText(g_caughtText, "Unknown error!");
         if (clause == CATCH_S4_ERROR)
             static_cast<CS4ErrorException *>(caught)->CopyTextTo(g_caughtText, sizeof g_caughtText);
         else
@@ -176,14 +177,14 @@ static int RunCatchClause(int clause)
     case CATCH_BB_EXCEPTION:
         BBSupportTracePrintF(3, "EXCEPTION: %s", g_caughtText);
         memset(message, 0, sizeof message);
-        wsprintfA(message, "Fatal error: %s", g_caughtText);
+        util::FormatText(message, "Fatal error: %s", g_caughtText);
         S4R_ShowFatalError(message);
         break;
     case CATCH_C_STRING: {
         const char *text = g_caughtTextIsNull ? "Unknown exception!" : g_caughtText;
         BBSupportTracePrintF(3, "UNINTENTIONAL EXCEPTION: %s", text);
         memset(message, 0, sizeof message);
-        wsprintfA(message, "Fatal error: %s", text);
+        util::FormatText(message, "Fatal error: %s", text);
         S4R_ShowFatalError(message);
         break;
     }
@@ -352,7 +353,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
     /* find the data directory (the one containing "Gfx") */
     if (!S4R_IsDirectory("Gfx")) {
         crt_splitpath(modulePath, drive, dir, fname, ext);
-        crt_sprintf(fname, "%s%s", drive, dir);
+        util::FormatText(fname, "%s%s", drive, dir);
         SetCurrentDirectoryA(fname);
     }
     GetCurrentDirectoryA(0x3FF, startDir);

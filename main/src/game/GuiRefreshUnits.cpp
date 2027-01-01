@@ -11,6 +11,7 @@
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -38,7 +39,7 @@ void ShowFerryLabels(int first, int count, const int32_t *controls)
     const uint32_t *const values = game::info::CFerryLoadInfo::Instance().values;
     char buf[0x100];
     for (int i = 0; i < count; ++i) {
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), values[first + i]);
+        util::FormatText(buf, game::GuiStrings::PercentU(), values[first + i]);
         engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog2A, controls[i], buf);
     }
 }
@@ -93,7 +94,7 @@ void CC_CDECL S4R_RefreshDialog28Rows(void)
             continue;
         }
         char buf[0x100];
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(value));
+        util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(value));
         gui->SetText(engine::GuiDialog::Dialog28, textCtrl, buf);
     }
     /* the pending select flag (0xA094F1) selects control 0x6E1 and is cleared */

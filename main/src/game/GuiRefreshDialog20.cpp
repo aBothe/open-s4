@@ -7,6 +7,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 namespace {
 
@@ -24,7 +25,7 @@ const char *SignedPlusFormat() { return "+%d"; }
 void SetValueText(engine::IGuiEngine *gui, int32_t ctrl, const char *format, int32_t value)
 {
     char text[0x34];
-    winapi::user32::wsprintfA(text, format, value);
+    util::FormatText(text, format, value);
     gui->SetText(kDialog20, ctrl, text);
 }
 

@@ -37,6 +37,7 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::states::lobby::CStateLobbyGameSettings;
 using ::game::states::lobby::RunFrame;
@@ -307,7 +308,7 @@ static bool CopyLogosAndCheckCompiler(const msvc6::MsvcString *texts)
     msvc6::UnwindGuard releasePath([&] { path.ReleaseShared(); });
     for (int k = 0; k < 8; k++) {
         char fileName[0x40];
-        crt_sprintf(fileName, "\\HerFig_%d.png", k);
+        util::FormatText(fileName, "\\HerFig_%d.png", k);
         AssignLogoDir(path);
         AppendInline(path, fileName, (unsigned)strlen(fileName));
         const char *from = texts[k].CStr();
@@ -432,7 +433,7 @@ void CStateLobbyGameSettings::ApplyChange(int a, int b)
     }
     if (a >= 0 && b >= 0) {
         for (int k = 0; k < 8; k++) {
-            crt_sprintf(buf, "\\HerFig_%d.png", k);
+            util::FormatText(buf, "\\HerFig_%d.png", k);
             AssignLogoDir(path);
             path.Append(buf, (unsigned)strlen(buf));
             const char *from = m_texts[settings->m_158[k]].CStr();
@@ -441,7 +442,7 @@ void CStateLobbyGameSettings::ApplyChange(int a, int b)
                 S4R_Trace("::CopyFile() %s -> %s failed!", from, to);
         }
     } else {
-        crt_sprintf(buf, "\\HerFig_%d.png", sel);
+        util::FormatText(buf, "\\HerFig_%d.png", sel);
         AssignLogoDir(path);
         AppendInline(path, buf, (unsigned)strlen(buf));
         const char *from = m_texts[settings->m_158[sel]].CStr();

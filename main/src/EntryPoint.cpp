@@ -14,6 +14,7 @@
 #include <windows.h>
 
 #include "GameStart.hpp"
+#include "util/BoundedText.hpp"
 
 void S4R_Log(const char *fmt, ...); /* GameStart.cpp */
 
@@ -27,9 +28,9 @@ void Fail(const char *what, DWORD error)
         return;
     char message[2 * MAX_PATH];
     if (error != 0)
-        wsprintfA(message, "%s (error %lu)", what, error);
+        util::FormatText(message, "%s (error %lu)", what, error);
     else
-        wsprintfA(message, "%s", what);
+        util::FormatText(message, "%s", what);
     MessageBoxA(nullptr, message, "S4Rebuild", MB_ICONERROR);
 }
 
@@ -49,7 +50,7 @@ extern "C" int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     /* S4REBUILD_EXE names another exe of the game in the same folder */
     char name[64] = "";
     const DWORD length = GetEnvironmentVariableA("S4REBUILD_EXE", name, sizeof name);
-    wsprintfA(gameExe, "%s%s", directory, length > 0 && length < sizeof name ? name : "S4_Main.exe");
+    util::FormatText(gameExe, "%s%s", directory, length > 0 && length < sizeof name ? name : "S4_Main.exe");
     if (GetFileAttributesA(gameExe) == INVALID_FILE_ATTRIBUTES) {
         Fail("S4Rebuild.exe must be in the folder of S4_Main.exe.", 0);
         return 1;
@@ -67,7 +68,7 @@ extern "C" int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     const int result = S4R_RunGame(gameExe); /* returns only when the game cannot run */
     if (result != 0) {
         char text[MAX_PATH + 128];
-        wsprintfA(text, "%s is not version 2.50.1516 of the game, or could not be read.", gameExe);
+        util::FormatText(text, "%s is not version 2.50.1516 of the game, or could not be read.", gameExe);
         Fail(text, 0);
     }
     return result;

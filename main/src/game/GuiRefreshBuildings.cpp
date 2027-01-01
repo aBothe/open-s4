@@ -9,6 +9,7 @@
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 using game::roles::buildings::CEyeCatcherRole;
 
@@ -52,13 +53,13 @@ void CC_CDECL S4R_RefreshEyeCatcherStats(void)
 
     /* count 1: a signed byte shown as "%u" (a negative value shows as its unsigned 32-bit form, as the original) */
     const int32_t statValue = static_cast<int8_t>(CEyeCatcherRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kStatDialog, kStatCount1Ctrl, buf);
 
     /* count 0: "+%u" and visible above 0; otherwise only hidden (no text change) */
     const int32_t statIncrease = static_cast<int8_t>(CEyeCatcherRole::StatCount0());
     if (statIncrease > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kStatDialog, kStatCount0Ctrl, buf);
         gui->SetControlVisibility(kStatDialog, kStatCount0Ctrl, true);
     } else {
@@ -71,7 +72,7 @@ void CC_CDECL S4R_RefreshEyeCatcherStats(void)
     /* the free count, only for the three types 0x28, 0x29 and 0x2A */
     const uint8_t typeByte = CEyeCatcherRole::StatTypeLow();
     if (typeByte == kFreeCountTypeA || typeByte == kFreeCountTypeB || typeByte == kFreeCountTypeC) {
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(CEyeCatcherRole::StatFreeCount()));
+        util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(CEyeCatcherRole::StatFreeCount()));
         gui->SetText(kStatDialog, kStatFreeCtrl, buf);
     }
 }

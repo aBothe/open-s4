@@ -16,6 +16,7 @@
 #include "util/GameHeap.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
+#include "util/BoundedText.hpp"
 
 using io::archive::CLibraryArchive;
 
@@ -295,9 +296,9 @@ void CLibraryArchive::InsertFile(SArchiveDir *dir, const char *name, const SArch
     f->flags = rec->flags;
     f->extra = rec->extra;
 
-    /* a file that also exists on disk takes priority: marked 0xFFFC (bug of the original kept: sprintf without a size) */
+    /* a file that also exists on disk takes priority: marked 0xFFFC (the original formats the path without a size; here a longer one is cut) */
     char path[0x200];
-    crt_sprintf(path, "%s\\%s", dir->name, name);
+    util::FormatText(path, "%s\\%s", dir->name, name);
     void *h = winapi::kernel32::CreateFileA(path, 0x80000000u, 1, 0, 3, 0x80, 0);
     if (h != (void *)-1) {
         f->index = 0xFFFC;

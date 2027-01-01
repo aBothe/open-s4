@@ -16,7 +16,7 @@ if "%ZIGLIB%"=="" (
 )
 if not exist build\editor\obj mkdir build\editor\obj
 
-set FLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec -Wno-unnecessary-virtual-specifier -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -DXML_STATIC -I common -I dependencies\expat-2.11.0\lib -I editor\src -I build\editor -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
+set FLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec -Wno-unnecessary-virtual-specifier -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -DXML_STATIC -I common -I dependencies\expat-2.11.0\lib -I editor\src -I build\editor -include common\util\BannedFunctions.hpp -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 
 rem expat, a C library (dependencies\expat-2.11.0)
 set EXPATFLAGS=--target=i686-pc-windows-msvc -O2 -g0 -ffunction-sections -fdata-sections -w -DXML_STATIC -fno-ms-compatibility -fms-extensions -D_X86_ -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"

@@ -9,6 +9,7 @@
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiImports.hpp"
 #include "resources/CGfxManager.hpp"
+#include "util/BoundedText.hpp"
 
 namespace engine::guiengine {
 
@@ -196,15 +197,16 @@ bool GuiEventHit::RemoveCharAt(char *s, int32_t n)
         end = GUI_mbsninc(buf, static_cast<size_t>(n));
     } else {
         /* n == 0: the scratch text is copied first; the tail below overwrites it */
-        GUI_mbscpy(buf, scratch);
+        util::CopyText(buf, scratch);
         rest = GUI_mbsninc(s, 1);
         end = buf;
     }
 
     /* the rest after character n, or the scratch text when character n was the last one */
     const char *tail = (mbLen > n + 1) ? rest : scratch;
-    GUI_mbscpy(end, tail);
-    GUI_mbscpy(s, buf);
+    util::CopyText(end, tail, static_cast<size_t>(buf + kTextBuffer - end));
+    /* the result is shorter than s was */
+    util::CopyText(s, buf, strlen(s) + 1);
     return true;
 }
 
@@ -236,7 +238,7 @@ bool GuiEventHit::InsertCharAt(char *s, int32_t maxLen, int32_t n, int32_t c)
         dst = GUI_mbsninc(buf, static_cast<size_t>(n));
     } else {
         /* n == 0: the scratch text is copied first; the character below overwrites it */
-        GUI_mbscpy(buf, scratch);
+        util::CopyText(buf, scratch);
         dst = buf;
     }
 
@@ -244,13 +246,13 @@ bool GuiEventHit::InsertCharAt(char *s, int32_t maxLen, int32_t n, int32_t c)
     char one[2];
     one[0] = static_cast<char>(c & 0xFF);
     one[1] = '\0';
-    GUI_mbscpy(dst, one);
+    util::CopyText(dst, one, static_cast<size_t>(buf + kTextBuffer - dst));
 
     /* the text after the inserted character: the tail of s, or the scratch text at the end of s */
     char *after = GUI_mbsninc(dst, 1);
     const char *src = (mbLen <= n) ? scratch : tail;
-    GUI_mbscpy(after, src);
-    GUI_mbscpy(s, buf);
+    util::CopyText(after, src, static_cast<size_t>(buf + kTextBuffer - after));
+    util::CopyText(s, buf, static_cast<size_t>(byteLen) + 2); /* s grows by the one character */
     return true;
 }
 

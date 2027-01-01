@@ -23,6 +23,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/GuiRefresh.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 namespace game::states::lobby {
 
@@ -62,7 +63,7 @@ void CC_CDECL CStateLobbyGameSettings::OpenDialogInit()
 
     for (int i = 0; i < kSlotCount; i++) {
         char number[16];
-        winapi::user32::wsprintfA(number, ::game::GuiStrings::PercentU(), i + 1);
+        util::FormatText(number, ::game::GuiStrings::PercentU(), i + 1);
         gui->SetText(dialog, slots[i].label, number);
     }
 

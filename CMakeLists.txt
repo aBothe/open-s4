@@ -70,6 +70,8 @@ target_compile_options(S4RMixer PRIVATE -target x86-windows.win7-gnu -w -O2)
 target_link_libraries(S4Rebuild PRIVATE S4RMixer ole32)
 target_include_directories(S4Rebuild PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/common ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
 target_compile_options(S4Rebuild PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})
+# the unbounded C string functions are compile errors (common/util/BannedFunctions.hpp)
+target_compile_options(S4Rebuild PRIVATE "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/common/util/BannedFunctions.hpp")
 # Built for i686 (the game is 32-bit); the link goes through zig's gnu target, with the base of build.cmd.
 target_link_options(S4Rebuild PRIVATE -target x86-windows.win7-gnu -Wl,--subsystem,windows -Wl,--image-base=0x10000000)
 target_link_libraries(S4Rebuild PRIVATE version winmm advapi32 user32 kernel32 gdi32 opengl32)

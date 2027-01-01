@@ -15,6 +15,7 @@
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using game::roles::buildings::CTradingBuildingRole;
 using game::GuiButton;
@@ -87,13 +88,13 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
 
     /* count 1: a signed byte shown as "%u" (a negative value shows as its unsigned 32-bit form, as the original) */
     const int32_t statValue = static_cast<int8_t>(CTradingBuildingRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kDialog, kCount1TextCtrl, buf);
 
     /* count 0: "+%u" and visible above 0; hidden otherwise (no text change) */
     const int32_t statIncrease = static_cast<int8_t>(CTradingBuildingRole::StatCount0());
     if (statIncrease > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kDialog, kCount0TextCtrl, buf);
     }
     gui->SetControlVisibility(kDialog, kCount0TextCtrl, statIncrease > 0);
@@ -112,7 +113,7 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
 
         if (kind > 0 && kind < kTradeKindLimit && value > 0) {
             const int32_t magnitude = value < 0 ? -value : value; /* the original's (v ^ s) - s */
-            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(magnitude));
+            util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(magnitude));
             gui->SetText(kDialog, pair.textCtrl, buf);
 
             gui->SetImages(kDialog, pair.imageCtrl, game::GuiKindImages::MaterialImage(kind), 0);

@@ -32,6 +32,7 @@
 #include "config/CConfigManager.hpp"
 #include "config/ConfigSection.hpp"
 #include "thrown/CBBFileException.hpp"
+#include "util/BoundedText.hpp"
 
 using config::CConfigManager;
 using config::CConfigVar;
@@ -94,28 +95,28 @@ void FormatVariable(CFile *file, char *buffer, const char *name, CConfigVar *var
     switch (static_cast<unsigned>(variable->m_flag5) - 1u) {
     case 0: {
         int32_t number = variable->IntValue();
-        crt_sprintf(buffer, "    %s = %d\r\n", name, number);
+        util::FormatText(buffer, kTextBufferSize, "    %s = %d\r\n", name, number);
         break;
     }
     case 1: {
         int32_t *numbers = variable->ArrayAddress();
         unsigned count = variable->m_flag6;
         if (numbers != nullptr && count != 0) {
-            crt_sprintf(buffer, "    %s[%d] = ", name, count);
+            util::FormatText(buffer, kTextBufferSize, "    %s[%d] = ", name, count);
             WriteText(file, buffer);
             for (unsigned index = 0; index + 1 < count; ++index) {
-                crt_sprintf(buffer, "%d,", numbers[index]);
+                util::FormatText(buffer, kTextBufferSize, "%d,", numbers[index]);
                 WriteText(file, buffer);
             }
-            crt_sprintf(buffer, "%d", numbers[count - 1]);
+            util::FormatText(buffer, kTextBufferSize, "%d", numbers[count - 1]);
             WriteText(file, buffer);
-            crt_sprintf(buffer, "\r\n");
+            util::FormatText(buffer, kTextBufferSize, "\r\n");
         }
         break;
     }
     case 2: {
         double number = variable->FloatValue();
-        crt_sprintf(buffer, "    %s = %f\r\n", name, number);
+        util::FormatText(buffer, kTextBufferSize, "    %s = %f\r\n", name, number);
         break;
     }
     case 3: {
@@ -123,11 +124,11 @@ void FormatVariable(CFile *file, char *buffer, const char *name, CConfigVar *var
         variable->StringValue(&text);
         value->Assign(text);
         text.ReleaseShared();
-        crt_sprintf(buffer, "    %s = \"%s\"\r\n", name, value->CStr());
+        util::FormatText(buffer, kTextBufferSize, "    %s = \"%s\"\r\n", name, value->CStr());
         break;
     }
     default:
-        crt_sprintf(buffer, "");
+        util::FormatText(buffer, kTextBufferSize, "");
         break;
     }
 }
@@ -141,7 +142,7 @@ __attribute__((noinline)) void WriteSectionBody(ConfigSection *section, CFile *f
 
     char buffer[kTextBufferSize];
     S4R_CFile_OpenC(file, path, kWriteModeBits, kSourceFileTrace, 0);
-    crt_sprintf(buffer, "//\r\n// Automatically generated file. Do not edit!\r\n// \r\n\r\n");
+    util::FormatText(buffer, "//\r\n// Automatically generated file. Do not edit!\r\n// \r\n\r\n");
     WriteText(file, buffer);
     crt_snprintf(buffer, kSnprintfLimit, "[%s]\r\n{\r\n", section->name.CStr());
     WriteText(file, buffer);

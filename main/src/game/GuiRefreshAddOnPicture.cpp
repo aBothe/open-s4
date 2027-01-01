@@ -32,6 +32,7 @@
 #include "game/states/CStateAOSplash.hpp"
 #include "util/StaticStrings.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 namespace {
 
@@ -98,7 +99,7 @@ void CC_CDECL S4R_RefreshAddOnPicture(void)
     if (idx <= 10u && number != 0) {
         crt_snprintf(buf, 0xFF, util::AddOnPictureSpeechFormatString().CStr(), number);
     } else {
-        crt_sprintf(buf, "Snd\\Campaign\\ao_picture4V.mp3");
+        util::FormatText(buf, "Snd\\Campaign\\ao_picture4V.mp3");
     }
 
     /* the picture's speech: the name is an empty std::string that FindFile fills; released on both paths */

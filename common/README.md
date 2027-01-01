@@ -10,7 +10,7 @@ Code that the game and the map editor share. `build.cmd` and `CMakeLists.txt` co
 | `io\` | BaseLib's files (`CFile`, `CFileEx`, the list of open files), the `game.lib` / `gfx.lib` archive, cipher and packed format |
 | `thrown\` | the file exception |
 | `engine\` | the rebuilt graphics engine (`gfxengine\`, its interface and DirectDraw wrappers) and random map generator (`mapgenerator\`) |
-| `util\` | checksum, heap helpers, the log line (each program defines `S4R_Log`), small helpers |
+| `util\` | checksum, heap helpers, the log line (each program defines `S4R_Log`), bounded text copies and formats (`BoundedText.hpp`; the unbounded C functions are banned by `BannedFunctions.hpp`), small helpers |
 
 Rules: no game or editor state, no addresses of either exe in the code, and no header of the game.
 Nothing here includes a header of `main\src`; the one thing a program has to supply is

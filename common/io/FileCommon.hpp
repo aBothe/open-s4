@@ -22,4 +22,4 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
 static inline io::MsvcFile *&FileFp(io::CFile *f) { return *(io::MsvcFile **)&f->msvcFile; }
 
 /* CFile.cpp: shared with CFileEx.cpp */
-void ModeString(io::CFile *self, unsigned mode, char *out); /* the fopen mode text of a BaseLib mode */
+void ModeString(io::CFile *self, unsigned mode, char (&out)[8]); /* the fopen mode text of a BaseLib mode */

@@ -18,6 +18,7 @@
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "util/GameHeap.hpp"
+#include "util/BoundedText.hpp"
 
 namespace {
 void QueueState(::GameStateFactory factory, int param)
@@ -179,7 +180,7 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
                 {
                     msvc6::MsvcWString name;
                     ::game::CGameSettings::AIPlayerName(&name, slot);
-                    crt_wcscpy(player.name, name.CStr());
+                    util::CopyText(player.name, name.CStr());
                     name.ReleaseShared();
                 }
                 ::game::CGameSettings::SeatJoiningPlayer(&player, slot);

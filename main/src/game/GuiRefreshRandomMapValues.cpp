@@ -18,6 +18,7 @@
 #include "msvc6_crt.h"
 #include "game/GuiRefreshRandomMapParameters.hpp"
 #include "game/AddOnFlags.hpp"
+#include "util/BoundedText.hpp"
 
 using game::states::menus::CStateMainMenu;
 using game::states::addons::CStateMDRandomMapParameters;
@@ -151,7 +152,7 @@ void CC_CDECL S4R_RefreshRandomMapParameterValues(void)
     CStateMDRandomMapParameters::Block().unk20 = static_cast<uint32_t>(CStateMDRandomMapParameters::Players());
     {
         char numberBuf[0x100];
-        crt_sprintf(numberBuf, "%i", static_cast<int>(CStateMDRandomMapParameters::Block().seed));
+        util::FormatText(numberBuf, "%i", static_cast<int>(CStateMDRandomMapParameters::Block().seed));
         SetDialogText(0x7B4, numberBuf);
     }
 

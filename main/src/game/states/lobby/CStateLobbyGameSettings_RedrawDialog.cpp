@@ -19,6 +19,7 @@
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 namespace game::states::lobby {
 
@@ -173,7 +174,7 @@ void RedrawOpenRow(int player, const int32_t *row)
 
     char text[kTextBufferSize];
     if (slot.displayedNumber != 0)
-        winapi::user32::wsprintfA(text, kNumberText, slot.displayedNumber);
+        util::FormatText(text, kNumberText, slot.displayedNumber);
     else
         __builtin_memcpy(text, kDashText, 2); /* "-" with its terminator */
     GuiEngine()->SetText(Dialog(), row[6], text);
@@ -247,10 +248,10 @@ void CC_CDECL CStateLobbyGameSettings::RedrawDialog()
     SetWideText(Dialog(), 0x861, summary.m_name.CStr());
     GuiEngine()->SetText(Dialog(), 0x868, summary.m_text14.CStr());
     char text[kTextBufferSize];
-    winapi::user32::wsprintfA(text, kNumberText, summary.m_054);
+    util::FormatText(text, kNumberText, summary.m_054);
     GuiEngine()->SetText(Dialog(), 0x862, text);
     GuiEngine()->SetText(Dialog(), 0x860, summary.m_text24.CStr());
-    winapi::user32::wsprintfA(text, kNumberPairText, summary.m_048, summary.m_04c);
+    util::FormatText(text, kNumberPairText, summary.m_048, summary.m_04c);
     GuiEngine()->SetText(Dialog(), 0x85F, text);
 
     /* the selected player's images (none without a selection) and the user logo */

@@ -29,6 +29,7 @@
 #include "game/CTextMsgHandler.hpp"
 #include "game/net/NetLog.hpp"
 #include "startup.hpp"
+#include "util/BoundedText.hpp"
 
 using engine::IEventEngine;
 using msvc6::MsvcTm;
@@ -322,13 +323,13 @@ void CC_CDECL S4R_ClearReadOnly(const char *dir, const char *pattern)
     if (dir == NULL || pattern == NULL || *pattern == '\0')
         return;
 
-    wsprintfA(search, "%s%s", dir, pattern);
+    util::FormatText(search, "%s%s", dir, pattern);
     memset(&fd, 0, sizeof fd);
     HANDLE hFind = FindFirstFileA(search, &fd);
     if (hFind == INVALID_HANDLE_VALUE)
         return;
     do {
-        wsprintfA(path, "%s%s", dir, fd.cFileName);
+        util::FormatText(path, "%s%s", dir, fd.cFileName);
         SetFileAttributesA(path, FILE_ATTRIBUTE_NORMAL);
     } while (FindNextFileA(hFind, &fd));
     FindClose(hFind);

@@ -42,6 +42,7 @@
 #include "game/GuiRefreshRandomMapParameters.hpp"
 #include "game/net/CNetGame.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;
@@ -135,12 +136,12 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     wchar_t text[0x200];
     crt_mbstowcs(text, resources::CTextManager::Current()->GetText(MS_TEXT_ID), 0x200);
     if (crt_wcscmp(text, MS_TEXT_DUMMY) == 0)
-        crt_wcscpy(text, MS_TEXT_FORMAT);
+        util::CopyText(text, MS_TEXT_FORMAT);
 
     msvc6::MsvcWString player; /* a copy of the player's name (the original does not free this copy) */
     ::config::CConfigManager::CopyPlayerName(&player);
     wchar_t out[0x200];
-    crt_swprintf(out, text, player.CStr());
+    util::FormatText(out, text, player.CStr());
     /* the wide game name: the format with the player's name */
     ::game::states::addons::CStateMDRandomMapParameters::GameName().Assign(out, (unsigned)crt_wcslen(out));
 
@@ -667,15 +668,15 @@ void CStateLobbyMapSettings::RefreshList()
         gui->SetControlVisibility(dialog, ctrl[0], true);
         gui->SetFontTemplate(dialog, ctrl[0], font);
 
-        winapi::user32::wsprintfA(buf, " %d ", e->key24);
+        util::FormatText(buf, " %d ", e->key24);
         gui->SetText(dialog, ctrl[1], buf);
         gui->SetControlVisibility(dialog, ctrl[1], true);
         gui->SetFontTemplate(dialog, ctrl[1], font);
 
         if (e->cycleA == 0)
-            winapi::user32::wsprintfA(buf, "%d-%d", 1, e->key20);
+            util::FormatText(buf, "%d-%d", 1, e->key20);
         else
-            winapi::user32::wsprintfA(buf, "%d", e->key20);
+            util::FormatText(buf, "%d", e->key20);
         gui->SetText(dialog, ctrl[2], buf);
         gui->SetControlVisibility(dialog, ctrl[2], true);
         gui->SetFontTemplate(dialog, ctrl[2], font);

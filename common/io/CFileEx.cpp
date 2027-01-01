@@ -20,6 +20,7 @@
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
 #include "msvc6_crt.h"
+#include "util/BoundedText.hpp"
 
 using io::CFile;
 using io::CFileEx;
@@ -49,11 +50,11 @@ CFileEx *FromVirtualBase(void *base)
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...)
 {
     char buf[0x100];
-    crt_sprintf(buf, "DEBUGLIB Error (Line %ld, MsvcFile '%s'): ", line, file);
+    util::FormatText(buf, "DEBUGLIB Error (Line %ld, MsvcFile '%s'): ", line, file);
     va_list args;
     va_start(args, line);
     /* bug of the original kept: the message is written to the start of the buffer, over the prefix */
-    crt_vsprintf(buf, format, args);
+    util::FormatTextList(buf, format, args);
     va_end(args);
     S4R_Log("%s", buf);
 }

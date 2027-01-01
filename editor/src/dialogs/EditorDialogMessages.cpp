@@ -9,6 +9,7 @@
 #include "ControlMessage.hpp"
 #include "WindowMessage.hpp"
 #include "mainwindow/MainWindowFunctions.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace dialogs {
@@ -46,17 +47,17 @@ void __cdecl UpdateStatusBarParts(HWND statusBar, int32_t size, int32_t cursorX,
 {
     if (size > -1) {
         mainwindow::LoadTextBuffers(0x22, 0, 0);
-        sprintf(StatusPartZeroBuffer(), SharedTextBuffer(), size, size);
+        util::FormatText(StatusPartZeroBuffer(), kStatusPartZeroBufferBytes, SharedTextBuffer(), size, size);
         SendMessageA(statusBar, ControlMessage::StatusBarSetText, kStatusPartSize, reinterpret_cast<LPARAM>(StatusPartZeroBuffer()));
     }
 
     if (cursorX != kNoCursorPosition) {
-        sprintf(StatusPartOneBuffer(), " X: %d Y: %d", cursorX, cursorY);
+        util::FormatText(StatusPartOneBuffer(), kStatusPartOneBufferBytes, " X: %d Y: %d", cursorX, cursorY);
         SendMessageA(statusBar, ControlMessage::StatusBarSetText, kStatusPartPosition, reinterpret_cast<LPARAM>(StatusPartOneBuffer()));
     }
 
     if (text != nullptr) {
-        sprintf(StatusPartTwoBuffer(), " %s", text);
+        util::FormatText(StatusPartTwoBuffer(), kStatusPartTwoBufferBytes, " %s", text);
         SendMessageA(statusBar, ControlMessage::StatusBarSetText, kStatusPartText, reinterpret_cast<LPARAM>(StatusPartTwoBuffer()));
         StatusPartTwoShown() = 1;
         return;

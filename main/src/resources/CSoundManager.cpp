@@ -54,6 +54,7 @@
 #include "msvc6_crt.h"
 #include "thrown/CBBFileException.hpp"
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 
 using io::CFileEx;
 
@@ -726,11 +727,11 @@ bool CSoundManager::LoadDirPlaylist(const char *dir)
         title.Free();
         return false;
     }
-    strcpy(pattern, dir);
+    util::CopyText(pattern, dir);
     if (dir[strlen(dir) - 1] == '\\') {
-        strcat(pattern, "*.mp3");
+        util::AppendText(pattern, "*.mp3");
     } else {
-        strcat(pattern, "\\*.mp3");
+        util::AppendText(pattern, "\\*.mp3");
         StrAppend(&folder, "\\");
     }
     WIN32_FIND_DATAA found;
@@ -814,7 +815,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
         engine::ISoundEngine::Current()->InitPlaylist(list);
         for (int i = 0; i < count; i++) {
             char num[12];
-            crt_sprintf(num, "%d", i);
+            util::FormatText(num, "%d", i);
             msvc6::MsvcString::Concatenate(&tmp, &raceName, num);
             key.Assign(tmp);
             tmp.Free();

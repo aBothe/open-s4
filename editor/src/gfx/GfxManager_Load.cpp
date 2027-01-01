@@ -9,6 +9,7 @@
 #include "msvc6_crt.h"
 #include "thrown/CBBFileException.hpp"
 #include "imports/GfxEngineImports.hpp"
+#include "util/BoundedText.hpp"
 
 using msvc6::MsvcString;
 
@@ -45,7 +46,7 @@ void RelocateEntries(uint32_t *list, uint32_t count, const void *base)
 uint32_t *GfxManager::LoadNumberedFile(const char *format, int file, int version, uint32_t *size)
 {
     char path[260];
-    crt_sprintf(path, format, pathPrefix.CStr(), file);
+    util::FormatText(path, format, pathPrefix.CStr(), file);
     MsvcString name;
     name.Init(path);
     uint32_t *const data = reinterpret_cast<uint32_t *>(LoadFile(PassedCopy(name), size, version));
@@ -65,7 +66,7 @@ bool GfxManager::LoadGfx(int file, int mapped, int version)
             format = flagBf4 != 0 ? "%s\\%d.gl6" : "%s\\%d.gl5";
     }
     char path[260];
-    crt_sprintf(path, format, pathPrefix.CStr(), file);
+    util::FormatText(path, format, pathPrefix.CStr(), file);
     MsvcString name;
     name.Init(path);
 
@@ -163,7 +164,7 @@ bool GfxManager::LoadPalette(int file, int version, uint8_t gui)
     name.InitEmpty();
     if ((!EngineIsGuiMode() || file != 1) && EngineUses4444Palettes()) {
         try {
-            crt_sprintf(path, "%s\\%d.p24", pathPrefix.CStr(), file);
+            util::FormatText(path, "%s\\%d.p24", pathPrefix.CStr(), file);
             MsvcString built;
             built.Init(path);
             name.Assign(built);
@@ -182,7 +183,7 @@ bool GfxManager::LoadPalette(int file, int version, uint8_t gui)
         format = gui != 0 ? "%s\\%d.pa6" : "%s\\%d.p26";
     else
         format = gui != 0 ? "%s\\%d.pa5" : "%s\\%d.p25";
-    crt_sprintf(path, format, pathPrefix.CStr(), file);
+    util::FormatText(path, format, pathPrefix.CStr(), file);
     MsvcString built;
     built.Init(path);
     name.Assign(built);

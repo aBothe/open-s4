@@ -24,6 +24,7 @@
 #include "game/GuiRefreshDialog2DPanel.hpp"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -156,9 +157,9 @@ void CC_CDECL S4R_RefreshPlayerTeamLabels(void)
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     const engine::GuiDialog dialog = CStateMainMenu::CurrentDialog();
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Players());
+    util::FormatText(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Players());
     gui->SetText(dialog, 0x98B, buf);
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Teams());
+    util::FormatText(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Teams());
     gui->SetText(dialog, 0x98F, buf);
 }
 
@@ -170,9 +171,9 @@ void CC_CDECL S4R_RefreshRandomMapCounts(void)
         CStateMDRandomMapParameters::Teams() = CStateMDRandomMapParameters::Players();
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Players());
+    util::FormatText(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Players());
     gui->SetText(CStateMainMenu::CurrentDialog(), 0x7C7, buf);
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Teams());
+    util::FormatText(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Teams());
     gui->SetText(CStateMainMenu::CurrentDialog(), 0x7CD, buf);
     const bool cycleA = CStateMDRandomMapParameters::CycleA() != 0;
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7C8, cycleA);
@@ -190,12 +191,12 @@ static void SetCountTextOn(engine::GuiDialog dialog, int ctrl, int value)
     bool visible;
     if (value > 0) {
         if (value < 100)
-            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), value);
+            util::FormatText(buf, game::GuiStrings::PercentU(), value);
         else
-            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::CountOverflow());
+            util::FormatText(buf, game::GuiStrings::PercentS(), game::GuiStrings::CountOverflow());
         visible = true;
     } else {
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::Zero());
+        util::FormatText(buf, game::GuiStrings::PercentS(), game::GuiStrings::Zero());
         visible = false;
     }
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
@@ -213,7 +214,7 @@ static int32_t SlotLabelControl(int32_t player) { return game::states::lobby::CS
 static void ShowPlayerNumber(engine::IGuiEngine *gui, engine::GuiDialog dialog, int32_t player)
 {
     char buf[0x20];
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), player + 1);
+    util::FormatText(buf, game::GuiStrings::PercentU(), player + 1);
     gui->SetFontTemplate(dialog, SlotLabelControl(player), 1);
     gui->SetText(dialog, SlotLabelControl(player), buf);
 }
@@ -249,10 +250,10 @@ void CC_CDECL S4R_RefreshSlotNumbers(int32_t player)
         return;
     }
     char buf[0x20];
-    winapi::user32::wsprintfA(buf, game::GuiStrings::NumberPair(), player + 1, slot + 1);
+    util::FormatText(buf, game::GuiStrings::NumberPair(), player + 1, slot + 1);
     gui->SetFontTemplate(dialog, SlotLabelControl(player), 0x12);
     gui->SetText(dialog, SlotLabelControl(player), buf);
-    winapi::user32::wsprintfA(buf, game::GuiStrings::NumberPair(), slot + 1, player + 1);
+    util::FormatText(buf, game::GuiStrings::NumberPair(), slot + 1, player + 1);
     gui->SetFontTemplate(dialog, SlotLabelControl(slot), 0x12);
     gui->SetText(dialog, SlotLabelControl(slot), buf);
 }
@@ -292,7 +293,7 @@ void CC_CDECL S4R_RefreshDialog30Counts(void)
     }
     SetCountTextOn(engine::GuiDialog::Dialog30, 0x9F, Dialog30CountFlag());
     char buf[0x100];
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), Dialog30Total());
+    util::FormatText(buf, game::GuiStrings::PercentU(), Dialog30Total());
     engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog30, 0xA7, buf);
 }
 
@@ -376,21 +377,21 @@ void CC_CDECL S4R_RefreshDialog1FValues(void)
     for (int k = 0; k < kDialog1FSlotCount; ++k) {
         const SDialog1FSlot &slot = Dialog1FSlots()[k];
         if (slot.flag != 0) {
-            wsprintfA(buf, "%u", slot.value);
+            util::FormatText(buf, "%u", slot.value);
             gui->SetText(engine::GuiDialog::Dialog1F, Dialog1FControls()[k], buf);
         }
     }
-    wsprintfA(buf, "%u", Dialog1FFirstValue());
+    util::FormatText(buf, "%u", Dialog1FFirstValue());
     gui->SetText(engine::GuiDialog::Dialog1F, Dialog1FControls()[0], buf);
-    wsprintfA(buf, "%u", Dialog1FValue551());
+    util::FormatText(buf, "%u", Dialog1FValue551());
     gui->SetText(engine::GuiDialog::Dialog1F, 0x551, buf);
-    wsprintfA(buf, "%u", Dialog1FValue552());
+    util::FormatText(buf, "%u", Dialog1FValue552());
     gui->SetText(engine::GuiDialog::Dialog1F, 0x552, buf);
-    wsprintfA(buf, "%u", Dialog1FValue54D());
+    util::FormatText(buf, "%u", Dialog1FValue54D());
     gui->SetText(engine::GuiDialog::Dialog1F, 0x54D, buf);
-    wsprintfA(buf, "%u", Dialog1FValue54B());
+    util::FormatText(buf, "%u", Dialog1FValue54B());
     gui->SetText(engine::GuiDialog::Dialog1F, 0x54B, buf);
-    wsprintfA(buf, "(%u/%u)", Dialog1FNumerator(), Dialog1FDenominator());
+    util::FormatText(buf, "(%u/%u)", Dialog1FNumerator(), Dialog1FDenominator());
     gui->SetText(engine::GuiDialog::Dialog1F, 0x54C, buf);
     ::GuiRefresh::Dialog1FBusyFlag() = 0;
 }
@@ -411,18 +412,18 @@ void CC_CDECL S4R_SetDialog1ERow(int ctrl1, int value1, int ctrl2, int value2, i
 {
     char buf[0x34];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), value1);
+    util::FormatText(buf, game::GuiStrings::PercentU(), value1);
     gui->SetText(engine::GuiDialog::Dialog1E, ctrl1, buf);
     if (ctrl2 > -1) {
-        winapi::user32::wsprintfA(buf, value2 >= 0 ? "+%d" : "%d", value2);
+        util::FormatText(buf, value2 >= 0 ? "+%d" : "%d", value2);
         gui->SetText(engine::GuiDialog::Dialog1E, ctrl2, buf);
     }
     if (ctrl3 > -1) {
-        winapi::user32::wsprintfA(buf, "%d", value3);
+        util::FormatText(buf, "%d", value3);
         gui->SetText(engine::GuiDialog::Dialog1E, ctrl3, buf);
     }
     if (ctrl4 > -1) {
-        winapi::user32::wsprintfA(buf, "%d", value4);
+        util::FormatText(buf, "%d", value4);
         gui->SetText(engine::GuiDialog::Dialog1E, ctrl4, buf);
     }
 }
@@ -476,7 +477,7 @@ bool FillPercentRow(engine::GuiDialog dialog, const game::GuiPercentRow *row, in
     }
 
     char text[16];
-    engine::winapi::user32::wsprintfA(text, "%u", row->count);
+    util::FormatText(text, "%u", row->count);
 
     const uint32_t part = static_cast<uint32_t>(row->part);
     const uint32_t sum = part + static_cast<uint32_t>(row->rest);

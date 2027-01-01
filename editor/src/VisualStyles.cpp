@@ -10,6 +10,7 @@
 #include <windows.h>
 
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 
@@ -25,7 +26,8 @@ bool DDrawCompatActive()
     if (length == 0 || length >= MAX_PATH)
         return false;
     char *name = strrchr(path, '\\');
-    strcpy(name != nullptr ? name + 1 : path, "dxwrapper.ini");
+    char *const leaf = name != nullptr ? name + 1 : path;
+    util::CopyText(leaf, "dxwrapper.ini", static_cast<size_t>(path + sizeof path - leaf));
     return GetPrivateProfileIntA("Compatibility", "DDrawCompat", 0, path) != 0;
 }
 

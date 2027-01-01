@@ -13,6 +13,7 @@
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 namespace game::statistics {
 
@@ -103,7 +104,7 @@ void CLocalStatisticGraph::RedrawRescaled()
     char buf[0x40];
     /* ftol (truncation toward zero) of the largest value, which is at least 10 */
     const int32_t value = static_cast<int32_t>(Instance().largest);
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), value);
+    util::FormatText(buf, game::GuiStrings::PercentD(), value);
     engine::IGuiEngine::Current()->SetText(engine::GuiDialog::Dialog4C, 0x5C4, buf);
     Instance().Draw();
 }

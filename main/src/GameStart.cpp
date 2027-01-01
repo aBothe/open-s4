@@ -140,6 +140,7 @@
 #include "game/ai/agents/CAIAgentEvalOffence.hpp"
 #include "game/simulation/NearbyObjectIterator.hpp"
 #include "game/simulation/ClaimNearestFlaggedInCellPair.hpp"
+#include "util/BoundedText.hpp"
 bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIAgentIntruderCombat.hpp"
@@ -831,7 +832,7 @@ void S4R_OpenLog()
         g_logPath[0] = '\0';
         return;
     }
-    lstrcpyA(g_logPath + n, "S4Rebuild.log");
+    util::CopyText(g_logPath + n, "S4Rebuild.log", MAX_PATH - n);
     /* each start of the game has its own log: empty the one of the last start */
     HANDLE f = CreateFileA(g_logPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
                            FILE_ATTRIBUTE_NORMAL, NULL);
@@ -848,9 +849,9 @@ void S4R_Log(const char *fmt, ...)
     if (!g_logPath[0])
         return;
     GetLocalTime(&t);
-    int n = wsprintfA(line, "%02u:%02u:%02u.%03u  ", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
+    int n = util::FormatText(line, "%02u:%02u:%02u.%03u  ", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
     va_start(ap, fmt);
-    n += wvsprintfA(line + n, fmt, ap); /* wvsprintfA writes at most 1024 chars */
+    n += util::FormatTextList(line + n, sizeof line - n - 2, fmt, ap); /* room for the line end */
     va_end(ap);
     line[n++] = '\r';
     line[n++] = '\n';
@@ -7935,7 +7936,7 @@ void S4R_PreloadSystemDbgHelp()
     UINT n = GetSystemDirectoryA(path, MAX_PATH - 16); /* SysWOW64 for this 32-bit process */
     if (n == 0 || n >= MAX_PATH - 16)
         return;
-    lstrcatA(path, "\\dbghelp.dll");
+    util::AppendText(path, "\\dbghelp.dll");
     S4R_Log("preloading %s: %s", path, LoadLibraryA(path) ? "ok" : "FAILED");
 }
 
@@ -7995,7 +7996,7 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
             break;
         if (!self || v < (DWORD)(uintptr_t)self || v >= (DWORD)(uintptr_t)self + selfSize)
             continue;
-        n += wsprintfA(line + n, " s4r+%08lX", v - (DWORD)(uintptr_t)self);
+        n += util::FormatText(line + n, sizeof line - n, " s4r+%08lX", v - (DWORD)(uintptr_t)self);
         found++;
         if (n > 200) {
             S4R_Log("CRASH stack:%s", line);

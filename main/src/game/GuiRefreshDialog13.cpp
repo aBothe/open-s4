@@ -14,6 +14,7 @@
 #include "game/roles/buildings/CMineRole.hpp"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -67,7 +68,7 @@ const char *PlusUnsignedFormat() { return "+%u"; }
 /* one row (the two addresses are the row and its control pair): the text of the value (its absolute value as "%u"), the image of the
    kind and its tooltip, then both controls shown and the font 2 for a negative value, 1 otherwise. A row whose kind is not above 0
    hides both controls. */
-void ShowRow(engine::IGuiEngine *gui, const ::game::info::SlotValuePair *row, int32_t pair, char *buf)
+void ShowRow(engine::IGuiEngine *gui, const ::game::info::SlotValuePair *row, int32_t pair, char (&buf)[0x100])
 {
     const int32_t kind = RowKind(row);
     const int32_t value = RowValue(row);
@@ -76,7 +77,7 @@ void ShowRow(engine::IGuiEngine *gui, const ::game::info::SlotValuePair *row, in
 
     if (kind > 0) {
         const int32_t magnitude = value < 0 ? -value : value;
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(magnitude));
+        util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(magnitude));
         gui->SetText(kDialog, text, buf);
 
         gui->SetImages(kDialog, image, game::GuiKindImages::MaterialImage(kind), 0);
@@ -112,13 +113,13 @@ void CC_CDECL S4R_RefreshDialog13Panel(void)
     char buf[0x100];
 
     /* the count 0x794AC8 as "%u" (a signed byte shown as its unsigned 32-bit form, as the original) */
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(::game::roles::buildings::CMineRole::StatCount1()))));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(::game::roles::buildings::CMineRole::StatCount1()))));
     gui->SetText(kDialog, kCtrlValueText, buf);
 
     /* the count 0x794AC7: "+%u" and visible above 0; otherwise hidden (no text change) */
     const int32_t plus = static_cast<int8_t>(::game::roles::buildings::CMineRole::StatCount0());
     if (plus > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(plus));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(plus));
         gui->SetText(kDialog, kCtrlPlusText, buf);
         gui->SetControlVisibility(kDialog, kCtrlPlusText, true);
     } else {

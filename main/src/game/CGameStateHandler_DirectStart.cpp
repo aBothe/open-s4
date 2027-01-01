@@ -17,6 +17,7 @@
 #include "msvc6_crt.h"
 #include "engine/mapaccess/MapReader.hpp"
 #include "UnwindGuard.hpp"
+#include "util/BoundedText.hpp"
 using game::CGameSettings;
 using engine::mapaccess::MapReader;
 using game::CGameStateHandler;
@@ -112,7 +113,7 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
            wide characters (the two extra zeros end the wide string) */
         static const char kNameFormat[] = "[%s] Player ID %d\0\0";
         wchar_t           label[0x100];
-        crt_swprintf(label, reinterpret_cast<const wchar_t *>(kNameFormat), kind, (int)i + 1);
+        util::FormatText(label, reinterpret_cast<const wchar_t *>(kNameFormat), kind, (int)i + 1);
         CGameSettings::Current()->m_playerName[i].Assign(label, (unsigned)crt_wcslen(label));
     }
 

@@ -9,6 +9,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/WinApi.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 namespace {
 
@@ -39,8 +40,8 @@ void CC_CDECL S4R_RefreshDialog38Texts(void)
         const uint32_t kind = record.index;
         char value1Text[kTextSize];
         char value2Text[kTextSize];
-        engine::winapi::user32::wsprintfA(value1Text, game::GuiStrings::PercentU(), static_cast<int32_t>(record.first));
-        engine::winapi::user32::wsprintfA(value2Text, game::GuiStrings::PercentU(), static_cast<int32_t>(record.second));
+        util::FormatText(value1Text, game::GuiStrings::PercentU(), static_cast<int32_t>(record.first));
+        util::FormatText(value2Text, game::GuiStrings::PercentU(), static_cast<int32_t>(record.second));
         if (kind >= kKindCount)
             continue;
         gui->SetText(kDialog38, static_cast<int32_t>(kValue1Ctrl + kind), value1Text);

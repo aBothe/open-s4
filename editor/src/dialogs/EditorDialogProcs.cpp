@@ -10,6 +10,7 @@
 #include "controls/ContourControl.hpp"
 #include "controls/ExportNoticeControl.hpp"
 #include "controls/MapSizeControl.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace dialogs {
@@ -191,7 +192,7 @@ INT_PTR WINAPI ListChoiceDialogProc(HWND dialog, UINT message, WPARAM wParam, LP
         for (int index = 0; index < kChoiceCount; ++index) {
             const int32_t value = ChoiceValues()[index];
             char text[16];
-            sprintf(text, "%d x %d", value, value);
+            util::FormatText(text, "%d x %d", value, value);
             SendMessageA(ChoiceListBox(), ControlMessage::ListBoxAddString, 0, reinterpret_cast<LPARAM>(text));
             SendMessageA(ChoiceListBox(), ControlMessage::ListBoxSetCurrentSelection, 0, 0);
             SetFocus(ChoiceListBox());

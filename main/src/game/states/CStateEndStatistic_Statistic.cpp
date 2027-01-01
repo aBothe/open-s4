@@ -17,6 +17,7 @@
 #include "msvc6_crt.h"
 #include "util/Ftol.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
@@ -39,7 +40,7 @@ static const char *Number(int value, char *buffer) { return crt_itoa(value, buff
 static const char *Percent(int value, char *buffer)
 {
     char *text = crt_itoa((int)((unsigned)value * 100u) >> 8, buffer, 10);
-    strcat(text, ES_PERCENT);
+    util::AppendText(text, ES_PERCENT, 16); /* text is the 16-byte buffer */
     return text;
 }
 
@@ -132,7 +133,7 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column0()[row], Number((int)stats.PlayerWord220(player), buffer));
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column1()[row], Number((int)stats.PlayerWord760(player), buffer));
             char *text = crt_itoa((int)stats.PlayerMaxDisplayStrength(player), buffer, 10);
-            strcat(text, ES_PERCENT);
+            util::AppendText(text, ES_PERCENT, 16); /* text is the 16-byte buffer */
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column2()[row], text);
             Gui()->SetFontTemplate(ES_DIALOG, CStateEndStatistic::Score()[row], 3);
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Score()[row], Number((int)stats.PlayerWord1068(player), buffer));
@@ -173,7 +174,7 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
 
     char map[0x400];
     if (stats.MapName() != nullptr) {
-        strcpy(map, stats.MapName());
+        util::CopyText(map, stats.MapName());
         char *name = crt_strrchr(map, '\\');
         if (name != nullptr) {
             ++name;

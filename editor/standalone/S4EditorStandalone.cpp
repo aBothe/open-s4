@@ -21,6 +21,7 @@
 #include "startup/EditorStartup.hpp"
 #include "startup/EditorStaticInitialisers.hpp"
 #include "engine/gfxengine/GfxStaticInit.hpp"
+#include "util/BoundedText.hpp"
 
 namespace {
 
@@ -30,7 +31,7 @@ bool LogPath(char (&path)[MAX_PATH])
     const DWORD length = GetModuleFileNameA(nullptr, path, MAX_PATH - 4);
     if (length < 4)
         return false;
-    strcpy(path + length - 3, "log");
+    util::CopyText(path + length - 3, "log", 4); /* over "exe" */
     return true;
 }
 
@@ -67,12 +68,12 @@ namespace {
 /* the folder of the game's Editor: the folder of the file named by S4REBUILD_EDITOR, else the current directory. Returns
  * false when that folder has no GfxEngine.dll (the engine the editor cannot start without). */
 /* the current directory, with a backslash at its end */
-void CurrentDirectoryWithSeparator(char *folder)
+void CurrentDirectoryWithSeparator(char (&folder)[MAX_PATH])
 {
     GetCurrentDirectoryA(MAX_PATH, folder);
     const size_t length = strlen(folder);
     if (length == 0 || folder[length - 1] != '\\')
-        strcat(folder, "\\");
+        util::AppendText(folder, "\\");
 }
 
 bool UseEditorFolder()
@@ -83,7 +84,7 @@ bool UseEditorFolder()
     if (length == 0 || length >= MAX_PATH || GetFileAttributesA(named) == INVALID_FILE_ATTRIBUTES) {
         CurrentDirectoryWithSeparator(folder);
     } else {
-        strcpy(folder, named);
+        util::CopyText(folder, named);
         char *lastSeparator = strrchr(folder, '\\');
         if (lastSeparator != nullptr)
             lastSeparator[1] = '\0';
@@ -91,8 +92,8 @@ bool UseEditorFolder()
             CurrentDirectoryWithSeparator(folder);
     }
     char engine[MAX_PATH + sizeof "GfxEngine.dll"];
-    strcpy(engine, folder);
-    strcat(engine, "GfxEngine.dll");
+    util::CopyText(engine, folder);
+    util::AppendText(engine, "GfxEngine.dll");
     if (GetFileAttributesA(engine) == INVALID_FILE_ATTRIBUTES)
         return false;
     /* the engine DLLs, ddraw.dll and dxwrapper.dll of the folder are found before the system's copies */

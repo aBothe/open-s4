@@ -18,11 +18,9 @@ void *__cdecl BinarySearch(const void *key, const void *base, size_t count, size
 
 /* the printf family of msvcrt.dll: three exponent digits, %s is wide in a wide format, "-1 and no terminator" for a
  * truncated _snprintf */
-int __cdecl Sprintf(char *out, const char *format, ...);
-int __cdecl Vsprintf(char *out, const char *format, va_list arguments);
 int __cdecl Snprintf(char *out, size_t count, const char *format, ...) __asm__("_S4R_Snprintf"); /* named for inline assembly */
 int __cdecl Vsnprintf(char *out, size_t count, const char *format, va_list arguments);
-int __cdecl Swprintf(wchar_t *out, const wchar_t *format, ...);
+int __cdecl Vsnwprintf(wchar_t *out, size_t count, const wchar_t *format, va_list arguments);
 
 /* atoi of msvcrt.dll wraps on overflow, atof reads 'd' exponents and no hexadecimal, "inf" or "nan", and strtoul
  * returns 1 for a negative number that does not fit */

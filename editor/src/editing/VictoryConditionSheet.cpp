@@ -27,7 +27,6 @@ namespace {
 
 constexpr int32_t kPageCount = 7;
 constexpr uint32_t kTextBytes = 0x2000;
-constexpr uint32_t kScriptBytes = 0xFFFE;
 constexpr DWORD kUseTitle = 0x8;      /* PSP_USETITLE */
 constexpr DWORD kNoApplyButton = 0x80; /* PSH_NOAPPLYNOW */
 constexpr uintptr_t kSheetCaption = 0x16D;

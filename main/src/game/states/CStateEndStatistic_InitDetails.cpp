@@ -23,6 +23,7 @@
 #include "game/RaceKind.hpp"
 #include "util/Ftol.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
@@ -103,7 +104,7 @@ public:
     const char *Percent(int value)
     {
         crt_itoa(value, buf_, 10);
-        strcat(buf_, PercentSign());
+        util::AppendText(buf_, PercentSign());
         return buf_;
     }
 

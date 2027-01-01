@@ -34,6 +34,7 @@
 #include "util/Traces.hpp"
 #include "startup.hpp"
 #include "thrown/CBBFileException.hpp"
+#include "util/BoundedText.hpp"
 
 using msvc6::MsvcString;
 using io::CFile;
@@ -88,7 +89,7 @@ __attribute__((noinline)) bool TryWriteIniFile(CFile *file, const MsvcString *in
 
         char formatted[kTextBufferSize];
         const uint32_t version = util::SAppGlobals::FileVersionMS();
-        crt_sprintf(formatted, kIniFormat, drive, directory, fileName, extension, static_cast<int>(version >> 16),
+        util::FormatText(formatted, kIniFormat, drive, directory, fileName, extension, static_cast<int>(version >> 16),
                     static_cast<int>(version & 0xFFFFu));
 
         char escaped[kTextBufferSize];

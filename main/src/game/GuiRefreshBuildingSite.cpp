@@ -11,6 +11,7 @@
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -70,7 +71,7 @@ void ShowRow(engine::IGuiEngine *gui, const SiteRow &row, const RowControls &ctr
     const int32_t value = row.value;
     const uint32_t magnitude = static_cast<uint32_t>(value < 0 ? -value : value);
     char buf[0x34];
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), magnitude);
+    util::FormatText(buf, game::GuiStrings::PercentU(), magnitude);
     gui->SetText(kSiteDialog, ctrl.text, buf);
     gui->SetImages(kSiteDialog, ctrl.image, game::GuiKindImages::MaterialImage(row.kind), 0);
     const game::MaterialTooltip &tip = game::MaterialTooltip::Of(row.kind);
@@ -108,13 +109,13 @@ void CC_CDECL S4R_RefreshBuildingSitePanel(void)
 
     /* count 1: a signed byte shown as "%u" (a negative value shows as its unsigned 32-bit form, as the original) */
     const int32_t statValue = static_cast<int8_t>(CBuildingSiteRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kSiteDialog, kSiteCount1Ctrl, buf);
 
     /* count 0: "+%u" and visible above 0; otherwise only hidden (no text change) */
     const int32_t statIncrease = static_cast<int8_t>(CBuildingSiteRole::StatCount0());
     if (statIncrease > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kSiteDialog, kSiteCount0Ctrl, buf);
         gui->SetControlVisibility(kSiteDialog, kSiteCount0Ctrl, true);
     } else {

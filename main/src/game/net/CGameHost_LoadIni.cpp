@@ -35,6 +35,7 @@
 #include "CRandomMaps.hpp"
 #include "CInputProcessor.hpp"
 #include "thrown/CBBFileException.hpp"
+#include "util/BoundedText.hpp"
 
 using msvc6::CatchAllFrame;
 
@@ -85,21 +86,6 @@ void ReportIniFailure(uint32_t line, const char *expression)
 {
     if (BBSupportDbgReport(1, GameHostSourceFile(), line, expression) == 1)
         __asm__ volatile("int3");
-}
-
-/* strcat(path, text) as the listing copies it: the bytes of text and its terminator at the end of path (no bound). */
-void AppendText(char *path, const char *text)
-{
-    char *end = path;
-    while (*end != 0)
-        ++end;
-    for (;;) {
-        *end = *text;
-        if (*text == 0)
-            return;
-        ++end;
-        ++text;
-    }
 }
 
 /* strlen of a key that was formatted with sprintf (the listing's repne scasb over the key) */
@@ -171,8 +157,8 @@ bool CGameHost::LoadIni(const char *iniName)
     crt_splitpath(path, drive, directory, fileNameOnly, extension);
     winapi::kernel32::GetCurrentDirectoryA(0x100, directory);
     util::BoundedCopy::Chars(path, directory, 0x104);
-    AppendText(path, "\\"); /* "\" */
-    AppendText(path, iniName);
+    util::AppendText(path, "\\"); /* "\" */
+    util::AppendText(path, iniName);
 
     /* the file object: built by its constructor (the name "test", the delimiters, the text mode); its destructor runs at the
        end of the function, after the last use */
@@ -438,7 +424,7 @@ bool CGameHost::LoadIni(const char *iniName)
     for (int32_t playerIndex = 0; playerIndex < numberOfPlayers; ++playerIndex) {
         /* PlayerIP%d=: the address text of the player (key length 11, the value starts at key + 10); the line is ended by a
          * zero while it is copied; the engine (CGameHost +0xC4) turns the text into the address: vfunc slot 16 (offset 0x40) */
-        crt_sprintf(keyText, "PlayerIP%d=", playerIndex);
+        util::FormatText(keyText, "PlayerIP%d=", playerIndex);
         char *ipValue = crt_strstr(buffer, keyText);
         if (ipValue == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <PlayerIP%d>!", playerIndex); /* "...malformed in phase <PlayerIP%d>!" */
@@ -462,7 +448,7 @@ bool CGameHost::LoadIni(const char *iniName)
 
         /* PlayerName%d=: the wide name of the player (the key is taken as 12 characters, the value starts at key + 12;
          * the value is the text up to its "\n") */
-        crt_sprintf(keyText, "PlayerName%d=", playerIndex);
+        util::FormatText(keyText, "PlayerName%d=", playerIndex);
         char *nameValue = crt_strstr(buffer, keyText);
         if (nameValue == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <PlayerName%d>!", playerIndex); /* "...malformed in phase <PlayerName%d>!" */
@@ -482,7 +468,7 @@ bool CGameHost::LoadIni(const char *iniName)
         playerNameWide[playerIndex].Assign(nameCopy);
 
         /* PlayerID%d=: the database id of the player (key length 11, value at key + 10) */
-        crt_sprintf(keyText, "PlayerID%d=", playerIndex);
+        util::FormatText(keyText, "PlayerID%d=", playerIndex);
         char *idValue = crt_strstr(buffer, keyText);
         if (idValue == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <PlayerID%d>!", playerIndex); /* "...malformed in phase <PlayerID%d>!" */
@@ -497,7 +483,7 @@ bool CGameHost::LoadIni(const char *iniName)
         /* ClanShortcut%d= (0x57649D): only when m_usePlayerName2 (+0x4AC) is set; the value starts at key + 14 and is
          * stored with SetPlayerName2 */
         if (settings->m_usePlayerName2 != 0) {
-            crt_sprintf(keyText, "ClanShortcut%d=", playerIndex);
+            util::FormatText(keyText, "ClanShortcut%d=", playerIndex);
             char *shortcutValue = crt_strstr(buffer, keyText);
             if (shortcutValue == nullptr) {
                 S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <PlayerIP%d>!", playerIndex); /* "...malformed in phase <PlayerIP%d>!" (the listing's text) */
@@ -622,7 +608,7 @@ bool CGameHost::LoadIni(const char *iniName)
     {
         const int32_t sessionCount = settings->m_sessionPlayerCount;
         for (int32_t teamIndex = 0; teamIndex < sessionCount; ++teamIndex) {
-            crt_sprintf(keyText, "PlayerTeam%d=", teamIndex);   /* "PlayerTeam%d=" */
+            util::FormatText(keyText, "PlayerTeam%d=", teamIndex);   /* "PlayerTeam%d=" */
             char *teamValue = crt_strstr(buffer, keyText);
             if (teamValue != nullptr) {
                 const int32_t team = static_cast<int32_t>(crt_strtol(teamValue + KeyLength(keyText), &numberEnd, 10));

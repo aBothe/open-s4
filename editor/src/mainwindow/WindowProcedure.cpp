@@ -45,6 +45,7 @@
 #include "tools/MapData.hpp"
 #include "tools/MapViewRedraw.hpp"
 #include "imports/GfxEngineImports.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor::mainwindow {
 
@@ -469,7 +470,7 @@ LRESULT Command(HWND window, WPARAM wParam, LPARAM lParam)
     if (command == kCopyPathCommand) {
         /* 0x408F6F: the path in lParam goes to 0x463A00 (PendingMapPath()), then WM_COMMAND 0x69 (OpenPendingMap) is sent
          * with that path in lParam; the original copies the bytes up to and including the terminating zero */
-        strcpy(PendingMapPath(), reinterpret_cast<const char *>(lParam));
+        util::CopyText(PendingMapPath(), reinterpret_cast<const char *>(lParam), ::editor::startup::kOpenMapPathBufferBytes);
         SendMessageA(window, WM_COMMAND, 0x69, reinterpret_cast<LPARAM>(PendingMapPath()));
         return 0;
     }

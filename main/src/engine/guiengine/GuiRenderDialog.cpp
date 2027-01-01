@@ -20,6 +20,7 @@
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiImports.hpp"
 #include "resources/CGfxManager.hpp"
+#include "util/BoundedText.hpp"
 
 namespace engine::guiengine {
 
@@ -278,7 +279,7 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
     if (type == 5 || type == 0x14) {
         textPtr = GUI_mbsninc(textPtr, ctrl->wrapSkip);
         if ((static_cast<uint8_t>(ctrl->editFlags) & 0x80) != 0) {
-            GUI_mbscpy(passwordBuf, textPtr);
+            util::CopyText(passwordBuf, textPtr);
             size_t n = GUI_mbstrlen(passwordBuf);
             textPtr = GUI_mbsnset(passwordBuf, 0x2A, n);
         }

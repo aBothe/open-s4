@@ -33,6 +33,7 @@
 #include "world/MapLoadResult.hpp"
 #include "world/MapSaveFlow.hpp"
 #include "world/WorldMapGlobals.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor::mainwindow {
 
@@ -46,10 +47,10 @@ HCURSOR ShowWaitCursor() { return SetCursor(LoadCursorA(nullptr, MAKEINTRESOURCE
 void SetMapWindowTitle(HWND window)
 {
     char title[0x208];
-    strcpy(title, application::FirstWindowClassName());
-    strcat(title, " - [");
-    strcat(title, UserSettings().mapFileName);
-    strcat(title, "]");
+    util::CopyText(title, application::FirstWindowClassName());
+    util::AppendText(title, " - [");
+    util::AppendText(title, UserSettings().mapFileName);
+    util::AppendText(title, "]");
     SetWindowTextA(GetParent(window), title);
 }
 
@@ -79,7 +80,7 @@ void UpdatePartyControls()
 /* 0x409D60 - 0x40A098: what follows a successful load */
 void ShowLoadedMap(HWND window, int32_t mapWidth, LPARAM lParam)
 {
-    strcpy(UserSettings().mapFileName, PendingMapPath());
+    util::CopyText(UserSettings().mapFileName, PendingMapPath());
     MSG mouseMessage;
     while (PeekMessageA(&mouseMessage, window, WM_MOUSEFIRST, WM_MBUTTONDBLCLK, PM_REMOVE)) {
     }
@@ -151,7 +152,7 @@ void OpenMapCommand(HWND window, bool askForFile, LPARAM lParam)
             CommandDialogOpen() = 0;
             return;
         }
-        strcpy(PendingMapPath(), UserSettings().mapFileName);
+        util::CopyText(PendingMapPath(), UserSettings().mapFileName, ::editor::startup::kOpenMapPathBufferBytes);
     }
 
     const HCURSOR previousCursor = ShowWaitCursor();

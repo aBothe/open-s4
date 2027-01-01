@@ -27,6 +27,7 @@
 #include "mapcheck/MapCheckSlotCells.hpp"
 #include "mapcheck/MapCheckSummary.hpp"
 #include "mapcheck/MapCheckVictory.hpp"
+#include "util/BoundedText.hpp"
 
 namespace editor {
 namespace mapcheck {
@@ -47,7 +48,7 @@ constexpr uintptr_t kHeaderEmptyStringAddress = 0x46C040;
 void WriteReportHeader(MapCheckState &state) {
     mainwindow::LoadTextBuffers(kHeaderCaptionTextId, kHeaderFirstTextId, kHeaderSecondTextId);
     char header[MapCheckReport::kLineBytes];
-    sprintf(header, "%s\r\n\r\n%s %d\r\n%s %d\r\n\r\n", application::LoadedStringBuffer(), dialogs::SharedCaptionBuffer(),
+    util::FormatText(header, "%s\r\n\r\n%s %d\r\n%s %d\r\n\r\n", application::LoadedStringBuffer(), dialogs::SharedCaptionBuffer(),
             state.Grids.First->Count, application::StringGlobal(kHeaderEmptyStringAddress), state.Grids.Second->Count);
     state.Report.AppendUnlessCountOnly(header);
 }

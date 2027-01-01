@@ -14,6 +14,7 @@
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -81,12 +82,12 @@ void CC_CDECL S4R_RefreshSelectionInfo(void)
     gui->SetText(kDialog, kCtrlTypeText, game::GuiKindImages::TypeText(race, type));
 
     char buf[kBufSize];
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(SelCount()));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(SelCount()));
     gui->SetText(kDialog, kCtrlCount, buf);
 
     const int32_t plus = SelPlusCount();
     if (plus > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(plus));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(plus));
         gui->SetText(kDialog, kCtrlPlus, buf);
         gui->SetControlVisibility(kDialog, kCtrlPlus, true);
     } else {
@@ -96,7 +97,7 @@ void CC_CDECL S4R_RefreshSelectionInfo(void)
     const int32_t row = SelRow();
     if (row != 0) {
         const int32_t sign = SelRowSign();
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(sign < 0 ? -sign : sign));
+        util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(sign < 0 ? -sign : sign));
         gui->SetText(kDialog, kCtrlRowText, buf);
         gui->SetImages(kDialog, kCtrlRowImage, game::GuiKindImages::MaterialImage(row), 0);
         gui->SetTooltipID(kDialog, kCtrlRowImage, RowTooltip(row), RowTooltip2(row));
@@ -114,7 +115,7 @@ void CC_CDECL S4R_RefreshSelectionInfo(void)
     gui->SelectControl(kDialog, kCtrlCheck, !SelCheckFlag());
     gui->SetControlVisibility(kDialog, kCtrlCheck, SelCheckVisible());
     gui->SetControlVisibility(kDialog, kCtrlState, SelStateFlag());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), SelNumber());
+    util::FormatText(buf, game::GuiStrings::PercentU(), SelNumber());
     gui->SetText(kDialog, kCtrlNumber, buf);
 
     ::GuiRefreshSelectionInfo::RefreshBusyFlag() = 0;

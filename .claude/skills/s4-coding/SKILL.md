@@ -215,6 +215,12 @@ instructions: `ecx` used before written means `CC_THISCALL`, pass the object. No
 **Out-buffers.** A local passed by address to a callee or import gets the size the original frame reserves for it
 (`sub esp, N`), not only the fields the function reads.
 
+**Unbounded string functions are banned.** `strcpy`, `strcat`, the `sprintf` and `wsprintfA` families and their wide,
+`lstr` and `_mbs` forms do not compile (`common\util\BannedFunctions.hpp`, included by the build before every C++ file).
+Use `util::CopyText`, `util::AppendText` and `util::FormatText` (`util/BoundedText.hpp`). They take the size from an array;
+for a pointer, pass the size of the buffer it points into, and do not add a pointer overload without one. Text that does
+not fit is cut. Hand-written copy loops and `memcpy` of a text are not caught: bound them too.
+
 **Floating point.** Values that feed the simulation, seeds or saves use the original x87 instructions as inline asm (do
 not call the original code). Display-only values may be plain C++, with a comment saying where they can differ. Either
 way, keep the original listing as a comment above the function.

@@ -22,6 +22,7 @@
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
 #include "game/GuiButton.hpp"
+#include "util/BoundedText.hpp"
 
 using ::game::ControlWord;
 using ::game::GuiButton;
@@ -153,13 +154,13 @@ int32_t CC_CDECL S4R_RefreshWorkshopPanel(void)
     gui->SetText(kWorkshopDialog, kTypeTextCtrl, game::GuiKindImages::TypeText(race, objectType));
 
     /* the finished count, as "%u" of the signed byte */
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(static_cast<int32_t>(info.countFinished)));
+    util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(static_cast<int32_t>(info.countFinished)));
     gui->SetText(kWorkshopDialog, kFinishedCountCtrl, buf);
 
     /* the count under construction: "+%u" and visible above 0 (a signed compare); otherwise hidden */
     const int32_t underConstruction = info.countUnderConstruction;
     if (underConstruction > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(underConstruction));
+        util::FormatText(buf, PlusUnsignedFormat(), static_cast<uint32_t>(underConstruction));
         gui->SetText(kWorkshopDialog, kUnderConstructionCtrl, buf);
         gui->SetControlVisibility(kWorkshopDialog, kUnderConstructionCtrl, true);
     } else {
@@ -186,7 +187,7 @@ int32_t CC_CDECL S4R_RefreshWorkshopPanel(void)
 
         const int32_t count = answer.count;
         const int32_t magnitude = count < 0 ? -count : count;
-        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(magnitude));
+        util::FormatText(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(magnitude));
         gui->SetText(kWorkshopDialog, ctrl.textCtrl, buf);
 
         const int32_t kind = answer.kind;

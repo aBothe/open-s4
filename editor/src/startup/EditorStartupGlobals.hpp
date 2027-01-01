@@ -26,20 +26,24 @@ inline int32_t &EditionNumber() { return OriginalGlobal<int32_t>(0x46C910); }
 /* 0x46CE68: the tick counter address given to the GfxEngine (SetTickCounterAdress) */
 inline uint32_t &GfxTickCounter() { return OriginalGlobal<uint32_t>(0x46CE68); }
 
+constexpr int kDefaultMapFileBufferBytes = 0x20B;
 /* 0x46CB35: the default map file name (size not known from the entry); "576_Demo.edm" is replaced by the source map folder
  * from the registry followed by that name */
 inline char *DefaultMapFileBuffer() { return &OriginalGlobal<char>(0x46CB35); }
 
 /* 0x463A00: the path of the map to open, posted to the main window as ViewAndFileCommand::OpenPendingMap */
+constexpr int kOpenMapPathBufferBytes = 260;
 /* 0x463A00: the path of the map to open (260 bytes, zero at the start) */
 inline char *OpenMapPathBuffer() {
-    static char path[260] = {};
+    static char path[kOpenMapPathBufferBytes] = {};
     return path;
 }
 
+constexpr int kVersionTextBufferBytes = 0x40;
 /* 0x46CE0C: the version text ' Version %d.%d.%d' of the exe (the status bar text, guess) */
 inline char *VersionTextBuffer() { return &OriginalGlobal<char>(0x46CE0C); }
 
+constexpr int kFirstWindowClassBufferBytes = 0x20;
 /* 0x46AC84: the first window class name, also the title of the main window (copied from the application's name) */
 inline char *FirstWindowClassBuffer() { return &OriginalGlobal<char>(0x46AC84); }
 

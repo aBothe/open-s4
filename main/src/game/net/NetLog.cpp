@@ -3,6 +3,7 @@
 #include "Win32Imports.h"
 #include "game/net/NetLog.hpp"
 #include "util/Log.hpp"
+#include "util/BoundedText.hpp"
 
 using game::net::NetLog;
 
@@ -15,7 +16,7 @@ struct SAddressText {
 
     explicit SAddressText(uint32_t address)
     {
-        wsprintfA(text, "%u.%u.%u.%u", address & 0xFF, (address >> 8) & 0xFF, (address >> 16) & 0xFF, address >> 24);
+        util::FormatText(text, "%u.%u.%u.%u", address & 0xFF, (address >> 8) & 0xFF, (address >> 16) & 0xFF, address >> 24);
     }
 };
 

@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
+#include "util/BoundedText.hpp"
 
 namespace engine {
 
@@ -23,7 +24,7 @@ inline bool GfxResourceFilePath(char (&path)[MAX_PATH])
         length--;
     if (length == 0 || length + sizeof(kFileName) > MAX_PATH)
         return false;
-    lstrcpyA(path + length, kFileName);
+    util::CopyText(path + length, kFileName, MAX_PATH - length);
     return true;
 }
 
