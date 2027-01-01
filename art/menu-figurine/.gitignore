@@ -3,6 +3,8 @@
 /raw/cut-*.png
 /raw/preview.png
 /game/carrier/
-/game/render*/
+/game/render-x*/
+# holds the game's frames beside the rendered ones
+compare.png
 # Blender backups
 *.blend1
