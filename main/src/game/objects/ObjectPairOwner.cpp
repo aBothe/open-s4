@@ -3,8 +3,7 @@
  * Returns true when:
  *   - the first object has kind 8 (byte +0x0A) and the second has kind 8 too (else it is treated as absent);
  *   - both objects have flag 0x2000000 (dword +0x14);
- *   - the vtable slot 0x20 of the global object at 0x66063C accepts the position (dword +0x18: the high word is y, the low word x)
- *     of the second object and then of the first;
+ *   - the position (+0x18) of the second object and then of the first is visible (CFogging::IsCellVisible, slot 8; x first);
  *   - the first's type word (+0x0C) is 0x20 and the second's equals it, or the type is 0x20 or 0x21 and the owner words of the two
  *     map cells (grid at 0x681DFC, stride dword 0x6829A8, positions at +0x4C) match in the table at 0x9040FC (20 bytes per entry).
  * The original reads the second object's flags without a null test; here an absent object gives false.
@@ -24,12 +23,6 @@ namespace {
 game::simulation::CBuilding *ObjectAt(uint32_t id)
 {
     return static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
-}
-
-/* the vtable slot 0x20 of the object (thiscall: this, the high and low words of a position; returns a bool) */
-bool CallSlot20(uint32_t object, uint32_t hi, uint32_t lo)
-{
-    return reinterpret_cast<game::map::CFogging *>(static_cast<uintptr_t>(object))->IsCellVisible(static_cast<int>(hi), static_cast<int>(lo));
 }
 
 /* the map cell of a position: y (the high word, signed) times the stride plus x (the low word) */
@@ -59,12 +52,10 @@ bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
     if (second == nullptr || second->HasNoFlag(ObjectFlags::Bit25))
         return false;
 
-    const uint32_t global = reinterpret_cast<uintptr_t>(game::map::CFogging::Current());
-    const uint32_t secondPos = static_cast<uint32_t>(static_cast<int>(second->pos));
-    if (!CallSlot20(global, secondPos >> 16, secondPos & 0xFFFFu))
+    game::map::CFogging *const fogging = game::map::CFogging::Current();
+    if (!fogging->IsCellVisible(second->pos.X(), second->pos.Y()))
         return false;
-    const uint32_t firstPos = static_cast<uint32_t>(static_cast<int>(first->pos));
-    if (!CallSlot20(global, firstPos >> 16, firstPos & 0xFFFFu))
+    if (!fogging->IsCellVisible(first->pos.X(), first->pos.Y()))
         return false;
 
     const uint16_t type = first->type;
