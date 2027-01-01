@@ -212,10 +212,9 @@ adjustRightTile1C:
     S[0x2C / 4] = 0x10;                                    /* mov dword [esp+2c],0x10 */
 
 clearRightCornerBit:
-    /* 0x18C25EDD..0x18C25EEC: clears bit 6 of the cell's byte 3 (the flag of the corner), then the batch state */
-    cl = static_cast<uint8_t>(Byte((uint32_t)eax + 3) & 0xBF);   /* mov cl,[eax+3]; and cl,0xbf */
-    Byte((uint32_t)eax + 3) = cl;                          /* mov [eax+3],cl */
-    ecx = SetLow8(ecx, cl);
+    /* 0x18C25EDD..0x18C25EEC: the batch state. The original also clears bit 6 of the cell's byte 3 here. Not done, as in
+       BeginCell: this is the lower cell of the next column, and the next row still has to see the flag */
+    ecx = SetLow8(ecx, Byte((uint32_t)eax + 3));
     esi = (int32_t)VertexEnd();                            /* mov esi,[0x18ca11d8] */
     edi = (int32_t)S[0x30 / 4];                            /* mov edi,[esp+30] */
     goto sampleLowerCorner;                                        /* jmp 0x18c25f23 */

@@ -348,9 +348,13 @@ void CFogging::RefreshRows(int startRow, int endRow)
                 const uint8_t X    = (Gsec == 0x38u) ? 0x38u : 0x18u;
                 const uint8_t M    = Gsec > X ? Gsec : X;
                 const uint8_t mn   = secLevel[k] < M ? secLevel[k] : M;
-                if (mn != Gsec)
-                    rowEqual = false;
-                cell.state = (uint8_t)(mn | Gkp | (Gsec >> 3));
+                const uint8_t next = (uint8_t)(mn | Gkp | (Gsec >> 3));
+                if (next == G)
+                    continue;
+                /* not in the original, which reports a row only when a new level differs and flags no cell: its partial
+                   ground draw then leaves triangles with the shade of an earlier level (see docs/rebuild-differences.md) */
+                rowEqual = false;
+                cell.state = (uint8_t)(next | FogCell::kRedraw);
             }
         }
         if (!rowEqual) {

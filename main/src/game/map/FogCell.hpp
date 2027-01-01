@@ -14,6 +14,9 @@ namespace game::map {
  * team entity moves past it. The mapping of the 3-bit levels to these states is NOT verified yet; the cell test
  * only shows that a level below 3 counts as visible. */
 struct FogCell {
+    /* the bit of state that makes the partial ground draw repaint the cell; the draw clears it */
+    static constexpr uint8_t kRedraw = 0x40;
+
     uint8_t pad[3];
     uint8_t state;           /* +3: bits 0-2 = primaryLevel, bits 3-5 = secondaryLevel; a cell is visible when the
                                 level picked by the rule is below FogLevelVisibleLimit */

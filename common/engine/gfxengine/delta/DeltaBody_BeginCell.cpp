@@ -406,10 +406,9 @@ adjustBottomTile1C:
     S[0x58 / 4] = 0x10;
 
 clearBottomCornerBit:
-    /* 0x18C25CF2..0x18C25D05: bit 6 of byte 3 of the second cell is cleared; esi = VertexEnd; edi = the first kind */
-    ecx = SetLow8(ecx, TileByte(eax, 3));               /* mov cl,[eax+3] */
-    ecx = SetLow8(ecx, Lo(ecx) & 0xBF);                 /* and cl,0xbf */
-    SetTileByte(eax, 3, Lo(ecx));                       /* mov [eax+3],cl */
+    /* 0x18C25CF2..0x18C25D05: esi = VertexEnd; edi = the first kind. The original also clears bit 6 of byte 3 of the
+       second cell here (0x18C25CF5..0x18C25CFC). Not done: the next row reads that cell as its first corner and would
+       keep the triangles' old shade (see docs/rebuild-differences.md) */
     esi = (int32_t)landscape::VertexEnd();                         /* mov esi,[0x18ca11d8] */
     edi = (int32_t)S[0x30 / 4];                         /* mov edi,[esp+0x30] */
     LEAVE(DeltaBlock::SelectFirstTexture);

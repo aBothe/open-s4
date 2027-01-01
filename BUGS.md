@@ -2,7 +2,7 @@
 
 Found while rebuilding. The rebuild **keeps** the behaviour unless the last column says otherwise, and the source marks the place. Most rows come from reading the disassembly and were never triggered in a game.
 
-Row numbers are permanent: source comments and documents cite them. A new finding takes the next free number (306) and goes into the table of its area; withdrawn numbers are not reused. Faults of the rebuild itself do not belong here.
+Row numbers are permanent: source comments and documents cite them. A new finding takes the next free number (307) and goes into the table of its area; withdrawn numbers are not reused. Faults of the rebuild itself do not belong here.
 
 Where the rebuild differs from the original on purpose: [docs/rebuild-differences.md](docs/rebuild-differences.md).
 
@@ -129,6 +129,7 @@ Where the rebuild differs from the original on purpose: [docs/rebuild-difference
 | 287 | CGfxManager loader of `.gf5` / `.gf6` 0x584640 | When the file cannot be mapped, the code goes on and reads the size of the file pointer that is NULL, so it crashes instead of failing. No caller is known. | kept |
 | 301 | RTComp.dll libpng error and warning handlers 0x10007380, 0x100073B0 | The stream is taken as the address of the import slot of `_iob` plus 0x40 (0x1001909C) instead of the table it points to, which is read-only memory: any libpng error or warning, such as from a damaged logo, crashes the game. | fixed in the rebuild (`resources::logos::PngReader` returns an error) |
 | 304 | InitDetails 0x535C60 (`CStateEndStatistic_InitDetails.cpp`), details dialog 0x15 | Its header has a fourth control, 2140 (0x85C, 22x22, right of the team icon), that the code never gives an image. The GUI engine draws it with image 0, which is 20x20, rejects it and traces "Control size mismatch or illegal gfx data! ID: 2140". Nothing shows on screen. | kept (harmless) |
+| 306 | `CFogging::RefreshRows` 0x51AB30 and the partial ground draw of GfxEngine.dll (0x18C25610) | The ground keeps old fog shades in stair-shaped patches. The fog update changes a cell's old level without flagging the cell or reporting its row, and the partial draw clears a cell's redraw flag when it reads it as a lower corner, before the next row has drawn with it. | fixed |
 
 ## Sound
 
