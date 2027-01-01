@@ -325,10 +325,10 @@ void CTradingBuildingRole::CleanUpOwnerNeed()
 }
 
 /* 0x43C100 (thiscall, no arguments; ret 0): virtual slot 8 */
-void CTradingBuildingRole::Slot8()
+void CTradingBuildingRole::SwitchProduction()
 {
-    /* the base slot 8 of IBuildingRole (IBuildingRole::BaseSlot8, called directly, not virtually) */
-    IBuildingRole::BaseSlot8();
+    /* the base part of IBuildingRole (IBuildingRole::ToggleWorkingFlag, called directly, not virtually) */
+    IBuildingRole::ToggleWorkingFlag();
 
     /* the owner's flags (0x1000 unset: 0x43EE50 and 0x43F000 run on the role) */
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
@@ -2836,9 +2836,9 @@ CC_THISCALL void S4R_CTradingBuildingRole_Slot7(game::roles::buildings::CTrading
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CTradingBuildingRole_Slot8(game::roles::buildings::CTradingBuildingRole *self)
+CC_THISCALL void S4R_CTradingBuildingRole_SwitchProduction(game::roles::buildings::CTradingBuildingRole *self)
 {
-    self->Slot8();
+    self->CTradingBuildingRole::SwitchProduction();
     S4R_NO_TAIL_JUMP();
 }
 

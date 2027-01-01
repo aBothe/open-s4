@@ -173,7 +173,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
              o = ObjectIfBuilding(o->nextInList)) {
             if (o->HasFlag(ObjectFlags::Working)) {
                 ::game::roles::IBuildingRole *role = o->role;
-                role->CallBaseSlot8();
+                role->CallSwitchProduction();
             }
         }
     }

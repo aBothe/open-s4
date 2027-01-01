@@ -42,7 +42,7 @@ public:
     void RunStep(game::simulation::CBuilding *building) override { StartObjectTask(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
     void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
     void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SelectFootprint(object); }
-    void VirtualSlot8() override { Slot8(); }
+    void SwitchProduction() override;
     uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
     uint8_t VirtualSlot11() override { return Slot11() ? 1 : 0; }
     uint32_t VirtualSlot13(int32_t value) override { return static_cast<uint32_t>(ReturnZeroSlot13(static_cast<int>(value))); }
@@ -133,7 +133,6 @@ public:
        a building, else null) gives its cell (0x420290); the sector of that cell and the cell list entry of the sector get the
        owner's clean-up (0x49C8A0); then for each index 1 to 42 with a byte in the record at +0x180, 0x49B2D0 (flag 0x1000 of the
        owner clear) or 0x49B0D0 (set) runs with (cell, owner id, index). See the .cpp */
-    void Slot8();
 
     /* 0x43A6F0 (thiscall, one argument: the key, 0 to 42; ret 4): virtual slot 14. Returns the id of the first listed object (a pile)
        whose slot 15 gives the key and whose reservedRoomCount is below 8 minus its slot 10 value; 0 when none does. See the .cpp */
@@ -255,7 +254,7 @@ void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CSt
 int CC_THISCALL S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CStorageBuildingRole *self);
 void CC_THISCALL S4R_CStorageBuildingRole_StepAndDraw(game::roles::buildings::CStorageBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj);
-void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorageBuildingRole *self); /* 0x43A310 */
+void CC_THISCALL S4R_CStorageBuildingRole_SwitchProduction(game::roles::buildings::CStorageBuildingRole *self); /* 0x43A310 */
 void CC_THISCALL S4R_CStorageBuildingRole_Slot6(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x43A150 */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43A6F0 */
 void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x43A480 */

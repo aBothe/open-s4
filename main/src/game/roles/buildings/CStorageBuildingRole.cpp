@@ -1,7 +1,7 @@
 /* CStorageBuildingRole.cpp - CStorageBuildingRole (CStorageBuildingRole.hpp): 0x439DE0 (slot 2, the scalar deleting destructor),
    0x439E00 (its body), 0x439D90 (slot 0), 0x43A3D0 (slot 3), 0x439DC0 (slot 10), 0x439DB0 (slot 13), 0x43A790 (slot 17),
    0x439DD0 (slot 23), 0x439DA0 (slot 28), 0x43A020 (slot 1, the dump), 0x43A400 (slot 5), 0x43A2C0 (slot 7),
-   0x43A310 (slot 8, Slot8), 0x43A6F0 (slot 14, FindPileIdForKey), 0x43AE10 (SumForKey). Not rebuilt: see the header. */
+   0x43A310 (slot 8, SwitchProduction), 0x43A6F0 (slot 14, FindPileIdForKey), 0x43AE10 (SumForKey). Not rebuilt: see the header. */
 #include "game/info/CStorageInfo.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
@@ -175,9 +175,9 @@ void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
    (the table at 0x681DFC), the cell list (the entry of 0x9040FC for the sector, its high word indexes 0x7798A4) gets the
    clean-up 0x49C8A0 with ownerId. Then for each index 1 to 42 whose byte in keyStates is not 0, the cell list gets 0x49B0D0 when
    the owner has flag 0x1000 (Working), else 0x49B2D0, with (ownerId, index). A null owner crashes in 0x420290, as the original does. */
-void CStorageBuildingRole::Slot8()
+void CStorageBuildingRole::SwitchProduction()
 {
-    BaseSlot8();
+    ToggleWorkingFlag();
 
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
@@ -713,10 +713,10 @@ CC_THISCALL void S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x43A310 (thiscall, no arguments; ret 0): the thunk of CStorageBuildingRole::Slot8 (virtual slot 8) */
-void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorageBuildingRole *self)
+/* 0x43A310 (thiscall, no arguments; ret 0): the thunk of CStorageBuildingRole::SwitchProduction (virtual slot 8) */
+void CC_THISCALL S4R_CStorageBuildingRole_SwitchProduction(game::roles::buildings::CStorageBuildingRole *self)
 {
-    self->Slot8();
+    self->CStorageBuildingRole::SwitchProduction();
     S4R_NO_TAIL_JUMP();
 }
 

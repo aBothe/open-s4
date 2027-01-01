@@ -17,7 +17,7 @@ enum class ObjectFlags : uint32_t {
     Selected     = 0x00000200,   /* CInputProcessor selection */
     SelectedAux  = 0x00000400,   /* second selection flag; carts and transports also use it as state */
     Bit11        = 0x00000800,   /* settlers */
-    Working      = 0x00001000,   /* buildings: the owner's working switch; BaseSlot8 toggles it (events 7 and 8) and the stop-all input (CStateGame_Input) acts only on buildings with it; tested before economy, temple and input actions. Settlers and piles also set it at creation */
+    Working      = 0x00001000,   /* buildings: production is on; "Stop Production" toggles it (IBuildingRole::ToggleWorkingFlag, events 7 and 8) and the stop-all input (CStateGame_Input) acts only on buildings with it; tested before economy, temple and input actions. Settlers and piles also set it at creation */
     Selectable   = 0x00002000,   /* box select marks only objects with it */
     SettlerGoal  = 0x00002000,   /* settlers: set by the goal events and the logic step */
     SelectableAux= 0x00004000,   /* selects with SelectedAux instead of Selected (guess) */

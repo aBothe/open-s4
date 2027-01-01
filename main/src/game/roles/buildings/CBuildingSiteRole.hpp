@@ -65,7 +65,7 @@ public:
     void RunStep(game::simulation::CBuilding *building) override { Slot3(reinterpret_cast<game::simulation::ObjectBase *>(building)); }
     void BeginRole(game::simulation::ObjectBase *object) override { Slot6(object); }
     void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetFrameTable(object); }
-    void VirtualSlot8() override { Slot8(); }
+    void SwitchProduction() override;
     void VirtualSlot9() override { Slot9(); }
     uint8_t VirtualSlot10() override { return ReturnTrue() ? 1 : 0; }
     uint8_t VirtualSlot11() override { return CrushBuilding() ? 1 : 0; }
@@ -164,7 +164,6 @@ public:
 
     /* 0x42C3F0 (thiscall, no arguments; ret 0): virtual slot 8. Traces and starts or stops the site (flag 0x1000 of the object).
        The fs:[0] frame is not reproduced (no catch). See the .cpp */
-    void Slot8();
 
     /* 0x42C560 (thiscall, no arguments; ret 0; returns true): virtual slot 11, the crush of the building (grid cells of the site
        are cleared in mode 2). The fs:[0] frame is not reproduced (no catch). See the .cpp */
@@ -413,7 +412,7 @@ void CC_THISCALL S4R_CBuildingSiteRole_StepAndDraw(game::roles::buildings::CBuil
 void CC_THISCALL S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B170 */
 void CC_THISCALL S4R_CBuildingSiteRole_SendDeliveries(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42C8F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_PostEventToPiles(game::roles::buildings::CBuildingSiteRole *self, void *event); /* 0x42CA20 (ret 4) */
-void CC_THISCALL S4R_CBuildingSiteRole_Slot8(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C3F0 */
+void CC_THISCALL S4R_CBuildingSiteRole_SwitchProduction(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C3F0 */
 uint8_t CC_THISCALL S4R_CBuildingSiteRole_CrushBuilding(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C560 (ret 0) */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot22(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x42D4F0 (ret 8) */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot9(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C6D0 */

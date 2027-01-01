@@ -14,8 +14,10 @@
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "Win32Imports.h"
 #include "engine/GuiDialog.hpp"
+#include "game/GuiButton.hpp"
 
 using game::roles::buildings::CTradingBuildingRole;
+using game::GuiButton;
 
 namespace {
 
@@ -25,10 +27,7 @@ constexpr int32_t kTypeTextCtrl = 0x404;
 constexpr int32_t kCount1TextCtrl = 0x405;
 constexpr int32_t kCount0TextCtrl = 0x406;
 constexpr int32_t kImageCtrl = 0x409;
-constexpr int32_t kSelectCtrl = 0x403;
 constexpr int32_t kByteACtrl = 0x40A;
-constexpr int32_t kEnableCtrlA = 0x421;
-constexpr int32_t kEnableCtrlB = 0x424;
 
 /* the trade kinds are 1..0x2A; the original shows nothing for kind 0 and for the kinds 0x2B and more */
 constexpr int32_t kTradeKindLimit = 0x2B;
@@ -100,8 +99,8 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
     gui->SetControlVisibility(kDialog, kCount0TextCtrl, statIncrease > 0);
 
     /* the selection of 0x403 is the working flag being zero; its visibility is the byte B, the control 0x40A the byte A */
-    gui->SelectControl(kDialog, kSelectCtrl, CTradingBuildingRole::StatWorking() == 0);
-    gui->SetControlVisibility(kDialog, kSelectCtrl, CTradingBuildingRole::StatByteB() != 0);
+    gui->SelectControl(kDialog, static_cast<int32_t>(GuiButton::TradeStopProduction), CTradingBuildingRole::StatWorking() == 0);
+    gui->SetControlVisibility(kDialog, static_cast<int32_t>(GuiButton::TradeStopProduction), CTradingBuildingRole::StatByteB() != 0);
     gui->SetControlVisibility(kDialog, kByteACtrl, CTradingBuildingRole::StatByteA() != 0);
 
     /* the 15 trade pairs: a kind 1..0x2A with a value above 0 fills its control pair (text, image, tooltip, both shown); any other
@@ -133,13 +132,13 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
        leave; otherwise both 0x421 and 0x424 are enabled, by the byte A when the type is 0x20 and as enabled otherwise */
     const int32_t mode = game::CGameSettings::Current()->m_gameMode;
     if (mode == kModeHidesCtrl || mode == kModeHidesCtrlAlt) {
-        gui->SetControlVisibility(kDialog, kEnableCtrlA, false);
+        gui->SetControlVisibility(kDialog, static_cast<int32_t>(GuiButton::TradeCargoSidebarMenu), false);
     } else if (CTradingBuildingRole::StatTypeLow() == kTypeSelectsByteA) {
-        gui->EnableControl(kDialog, kEnableCtrlB, CTradingBuildingRole::StatByteA() != 0);
-        gui->EnableControl(kDialog, kEnableCtrlA, CTradingBuildingRole::StatByteA() != 0);
+        gui->EnableControl(kDialog, static_cast<int32_t>(GuiButton::TradeGoodsSidebarMenu), CTradingBuildingRole::StatByteA() != 0);
+        gui->EnableControl(kDialog, static_cast<int32_t>(GuiButton::TradeCargoSidebarMenu), CTradingBuildingRole::StatByteA() != 0);
     } else {
-        gui->EnableControl(kDialog, kEnableCtrlB, true);
-        gui->EnableControl(kDialog, kEnableCtrlA, true);
+        gui->EnableControl(kDialog, static_cast<int32_t>(GuiButton::TradeGoodsSidebarMenu), true);
+        gui->EnableControl(kDialog, static_cast<int32_t>(GuiButton::TradeCargoSidebarMenu), true);
     }
 
     ::GuiRefreshTradeStats::TradeStatsBusyFlag() = 0;

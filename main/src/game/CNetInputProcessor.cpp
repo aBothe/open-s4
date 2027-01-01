@@ -114,7 +114,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj != nullptr) {
             game::roles::IBuildingRole *role = RoleOf(obj);
-            role->CallBaseSlot8();
+            role->CallSwitchProduction();
         }
         break;
     }

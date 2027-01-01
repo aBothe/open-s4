@@ -64,7 +64,7 @@ public:
     void RunStep(game::simulation::CBuilding *building) override { Slot3(building); }
     void BeginRole(game::simulation::ObjectBase *object) override { Slot6(reinterpret_cast<game::simulation::CBuilding *>(object)); }
     void ApplyTypeEntry(game::simulation::ObjectBase *object) override { Slot7(reinterpret_cast<game::simulation::CBuilding *>(object)); }
-    void VirtualSlot8() override { Slot8(); }
+    void SwitchProduction() override;
     uint8_t VirtualSlot10() override { return ReturnTrueSlot10() ? 1 : 0; }
     uint8_t VirtualSlot11() override { return Slot11() ? 1 : 0; }
     void VirtualSlot12() override { Slot12(); }
@@ -129,7 +129,6 @@ public:
 
     /* 0x43C100 (thiscall, no arguments; ret 0): virtual slot 8. Runs the base slot 8 (0x4295A0), then, unless the owner's flag
        0x1000 is set, 0x43EE50 and 0x43F000 run on the role; then the owner's cell cleanup (CleanUpOwnerNeed). */
-    void Slot8();
 
     /* 0x4415A0 (thiscall, no arguments; ret 0): virtual slot 11, returns true. Runs 0x441D30, 0x43EE50, 0x43F000, 0x43F190 on the
        role; when list2AC is not null, 0x4B1720 runs with the owner (or null); then 0x441960; then the owner's cell cleanup. */
@@ -699,7 +698,7 @@ game::roles::IBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ScalarDeleting(
 int CC_THISCALL S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTradingBuildingRole *self);
 void CC_THISCALL S4R_CTradingBuildingRole_StepAndDraw(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CTradingBuildingRole_Slot7(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building);
-void CC_THISCALL S4R_CTradingBuildingRole_Slot8(game::roles::buildings::CTradingBuildingRole *self);
+void CC_THISCALL S4R_CTradingBuildingRole_SwitchProduction(game::roles::buildings::CTradingBuildingRole *self);
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_Slot11(game::roles::buildings::CTradingBuildingRole *self);
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_Slot14(game::roles::buildings::CTradingBuildingRole *self, int key);
 int CC_THISCALL S4R_CTradingBuildingRole_Slot17(game::roles::buildings::CTradingBuildingRole *self, int index);

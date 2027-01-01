@@ -446,7 +446,7 @@ int IBuildingRole::ScaledCount(int n)
    CEntityEvent (0x18 bytes; data0 is the owner id, the other data words are 0) followed by two words the original never writes
    (zeroed here) and the flag at +0x20. The owner's vtable slot 0x7C (index 31) is then called thiscall on the owner, with the
    message's address as its one argument. The owner is not checked for null, as in the original. */
-void IBuildingRole::BaseSlot8()
+void IBuildingRole::ToggleWorkingFlag()
 {
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
     struct OwnerMessage {
@@ -1155,9 +1155,9 @@ CC_THISCALL void S4R_IBuildingRole_DepositGoods(game::roles::IBuildingRole *self
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self)
+CC_THISCALL void S4R_IBuildingRole_ToggleWorkingFlag(game::roles::IBuildingRole *self)
 {
-    self->BaseSlot8();
+    self->ToggleWorkingFlag();
     S4R_NO_TAIL_JUMP();
 }
 

@@ -437,7 +437,7 @@ void CBuildingSiteRole::Slot9()
    The original's fs:[0] frame (handler 0x5B2850) is not reproduced: its state word is set to 0 and 1 around the record, and the
    normal path destroys nothing (no destructor call), so the frame only unwinds. The helpers 0x42C9E0, 0x47A1D0 and 0x49C8A0 are
    called by address (0x49C8A0 is rebuilt as CEcoSector::CleanUpBuildingNeed; the sector table is not typed here). */
-void CBuildingSiteRole::Slot8()
+void CBuildingSiteRole::SwitchProduction()
 {
     game::simulation::ObjectBase *obj = CObjectList::Instance()[ownerId];
     if (obj->HasFlag(ObjectFlags::Working)) {
@@ -1665,9 +1665,9 @@ CC_THISCALL uint32_t S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buil
     return result;
 }
 
-CC_THISCALL void S4R_CBuildingSiteRole_Slot8(game::roles::buildings::CBuildingSiteRole *self)
+CC_THISCALL void S4R_CBuildingSiteRole_SwitchProduction(game::roles::buildings::CBuildingSiteRole *self)
 {
-    self->Slot8();
+    self->CBuildingSiteRole::SwitchProduction();
     S4R_NO_TAIL_JUMP();
 }
 

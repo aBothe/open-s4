@@ -13,7 +13,7 @@
     24  0x429800  deposit goods (DepositGoods)      25  0x429670  release target (ReleaseTarget)
     27  0x4297D0  scaled count (ScaledCount)        29  0x42A680  no-op          31  0x41CF10  no-op
     30  0x429520  acquire target (AcquireTarget)      26  0x429A50  candidate search (SearchCandidate)
-   Also rebuilt: the base part of slot 8 (0x4295A0, BaseSlot8; the SEH frame without a try level is not reproduced).
+   Also rebuilt: the base part of slot 8 (0x4295A0, ToggleWorkingFlag; the SEH frame without a try level is not reproduced).
    Slot 0 is the type id of each class; the pure stub 0x5B037A of the original's table is a pure virtual here. Kept original:
    the header call 0x408740 inside the dump (it runs slot 0 and writes the stream's first part).
 
@@ -97,7 +97,7 @@ public:
     virtual void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record) = 0; /* slot 5 */
     virtual void BeginRole(game::simulation::ObjectBase *object) = 0;          /* slot 6 */
     virtual void ApplyTypeEntry(game::simulation::ObjectBase *object) = 0;     /* slot 7 */
-    virtual void VirtualSlot8() { BaseSlot8(); }
+    virtual void SwitchProduction() { ToggleWorkingFlag(); }
     virtual void VirtualSlot9() { NoOpSlot9(); }
     virtual uint8_t VirtualSlot10() = 0;
     virtual uint8_t VirtualSlot11() = 0;
@@ -162,10 +162,11 @@ public:
        record (+3, +2, +4, divided by two) and sent in batches of eight. The name is a guess. */
     void DepositGoods(game::simulation::CBuilding *building);
 
-    /* 0x4295A0 (thiscall, no arguments; ret 0): the base part of virtual slot 8 (CTradingBuildingRole::Slot8 and
-       CStorageBuildingRole::Slot8 run it by address first). Toggles bit 0x1000 of the owner's flags and sends the owner the
-       CEntityEvent 7 or 8 through its vtable slot 31 (0x7C). The name is a guess from the use. */
-    void BaseSlot8();
+    /* 0x4295A0 (thiscall, no arguments; ret 0): the base part of virtual slot 8, SwitchProduction (the overrides of CTradingBuildingRole and
+       CStorageBuildingRole run it first). Toggles bit 0x1000 of the owner's flags and sends the owner the
+       CEntityEvent 7 or 8 through its vtable slot 31 (0x7C). The "Stop Production" button of a
+       building ends here. */
+    void ToggleWorkingFlag();
 
     /* 0x4297D0 (thiscall, one argument: n; ret 4): virtual slot 27. 0 for n <= 0, else (n - 5) / 2 when that is positive, else 1 */
     static int ScaledCount(int n);
@@ -268,7 +269,7 @@ public:
     }
     void CallStep(game::simulation::CBuilding *building) { RunStep(building); }
     void CallBaseStep(game::simulation::CBuilding *building) { BaseStep(building); }
-    void CallBaseSlot8() { VirtualSlot8(); }
+    void CallSwitchProduction() { SwitchProduction(); }
     void CallNoOpSlot12() { VirtualSlot12(); }
     uint32_t CallSlot14(int32_t value) { return VirtualSlot14(value); }
     /* vtable slot 19 (two stack arguments (obj, id); no result the callers read) */
@@ -344,7 +345,7 @@ void CC_THISCALL S4R_IBuildingRole_NoOpSlot31(game::roles::IBuildingRole *self, 
 uint8_t CC_THISCALL S4R_IBuildingRole_AcquireTarget(game::roles::IBuildingRole *self, game::simulation::CBuilding *building); /* 0x429520 */
 void CC_THISCALL S4R_IBuildingRole_ReleaseTarget(game::roles::IBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x429670 */
 void CC_THISCALL S4R_IBuildingRole_DepositGoods(game::roles::IBuildingRole *self, game::simulation::CBuilding *building); /* 0x429800 */
-void CC_THISCALL S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self); /* 0x4295A0 (thiscall, ret 0) */
+void CC_THISCALL S4R_IBuildingRole_ToggleWorkingFlag(game::roles::IBuildingRole *self); /* 0x4295A0 (thiscall, ret 0) */
 void CC_THISCALL S4R_IBuildingRole_StoreBaseImages(game::roles::IBuildingRole *self, game::simulation::DrawRecord *record, uint32_t player); /* 0x429930 (thiscall, ret 8) */
 uint8_t CC_THISCALL S4R_IBuildingRole_SearchCandidate(game::roles::IBuildingRole *self, game::simulation::CBuilding *building, int n); /* 0x429A50 (thiscall, ret 8) */
 
