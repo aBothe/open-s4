@@ -156,7 +156,7 @@ int CC_CDECL S4R_LuaSetFlagSlot11(void)
 
     game::map::CFogging *const object = game::map::CFogging::Current();
     const uint32_t flag = ((uint32_t)value & 0xFFFFFF00u) | (value != 0 ? 1u : 0u);
-    object->SetFlag4D(flag);
+    object->SetAlliesDontRevealFog(flag);
     return static_cast<int>(flag & 0xFFu);
 }
 

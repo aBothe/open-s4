@@ -332,7 +332,7 @@ int32_t CellProperty::SectorSize(int32_t x, int32_t y)
 }
 
 /* 0x580B50 (stdcall; ret 8): the mode global 0 to 3 selects CFogging vtable slot 16 + mode (CellLevelsPrimary, CellLevelsSecondary,
-   GridPrimary, GridSecondary), called with the cell index; other modes give IsCellVisible (vtable slot 8) as 0 or 1 */
+   GridPreviousLevel, GridCurrentLevel), called with the cell index; other modes give IsCellVisible (vtable slot 8) as 0 or 1 */
 uint32_t CellProperty::Fogging(int32_t x, int32_t y)
 {
     const uint32_t index = CellOf(x, y);
@@ -344,9 +344,9 @@ uint32_t CellProperty::Fogging(int32_t x, int32_t y)
     case 1:
         return fogging->CellLevelsSecondary(static_cast<int32_t>(index));
     case 2:
-        return fogging->GridPrimary(static_cast<int32_t>(index));
+        return fogging->GridPreviousLevel(static_cast<int32_t>(index));
     case 3:
-        return fogging->GridSecondary(static_cast<int32_t>(index));
+        return fogging->GridCurrentLevel(static_cast<int32_t>(index));
     default:
         return fogging->IsCellVisible(x, y) ? 1u : 0u;
     }

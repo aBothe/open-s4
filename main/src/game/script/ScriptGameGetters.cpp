@@ -126,11 +126,11 @@ int CC_CDECL S4R_LuaGetCurrentZoomFactor(void)
     return r;
 }
 
-/* vtable slot 14 of the fog object (CFogging::SectorRowsDone, 0x51A450; the only body of the slot, rebuilt). The original's
+/* vtable slot 14 of the fog object (CFogging::IsLandExplored, 0x51A450; the only body of the slot, rebuilt). The original's
    eax is setge al (a bool), so the low byte the caller keeps is the bool; the rebuilt call returns 0 or 1. */
 static uint32_t CallFogSectorRowsDone(game::map::CFogging *fog)
 {
-    return fog->SectorRowsDone() ? 1u : 0u;
+    return fog->IsLandExplored() ? 1u : 0u;
 }
 
 /* 0x484130 (cdecl, plain ret): IsAlmostAllLandExplored. The object at 0x66063C: virtual slot 14 (offset 0x38), thiscall without

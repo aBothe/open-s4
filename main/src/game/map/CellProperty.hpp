@@ -61,8 +61,8 @@ public:
        slot 9) for the cell's territory word */
     static int32_t SectorSize(int32_t x, int32_t y);
     /* 0x580B50 (stdcall; ret 8; tag 0x56 "Fogging"): the mode global at 0xA325A4 (its name is not known) selects: 0..3 give the
-       CFogging value of the cell index from vtable slots 16..19 (CellLevelsPrimary, CellLevelsSecondary, GridPrimary,
-       GridSecondary); any other value gives 1 when the cell is visible for the local player (IsCellVisible), else 0 */
+       CFogging value of the cell index from vtable slots 16..19 (CellLevelsPrimary, CellLevelsSecondary, GridPreviousLevel,
+       GridCurrentLevel); any other value gives 1 when the cell is visible for the local player (IsCellVisible), else 0 */
     static uint32_t Fogging(int32_t x, int32_t y);
     /* 0x580BE0 (stdcall; ret 8; tag 0x4C "Logic Update"): dword +0x30 of the object of the cell word when its kind byte (+0x0A)
        is 1; else 0 */

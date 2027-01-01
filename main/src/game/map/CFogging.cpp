@@ -67,7 +67,7 @@ static uint8_t BuildingSightKind(uint32_t index)
 /* 0x51ad90 (ret 0): clears the state; the grid and the rule go to zero, the two heap blocks are freed */
 void CFogging::Reset()
 {
-    unknownFlag04 = 0;
+    keepLoadedGrid = 0;
     cells         = NULL;
     cellLevels    = NULL;
     ruleMode      = FogRuleNone;
@@ -80,14 +80,14 @@ void CFogging::Reset()
         GameFree(heapBlock2C);
         heapBlock2C = NULL;
     }
-    unknownFlag4C = 0;
-    unknownFlag4D = 0;
-    unknownFlag4E = 0;
+    alliesDontRevealFog = 0;
+    alliesDontRevealFogRequested = 0;
+    alliesSettingChanged = 0;
 }
 
 /* 0x51b630 (ret 8): the cell (x, y) is visible when the level picked by the rule is below 3. The state byte of the
-   cell has two 3-bit levels: primaryLevel (bits 0-2) and secondaryLevel (bits 3-5). The rule picks the secondary one
-   with FogRuleSwitchOnCounter (switchCounter >= 15) or FogRuleSwitchOnRow (y > switchRow). The other rules, and
+   cell has two 3-bit levels: previousLevel (bits 0-2) and currentLevel (bits 3-5). The rule picks the current one
+   with FogRuleSwitchOnCounter (switchCounter >= 15) or FogRuleSwitchOnRow (y > lastChangedRow). The other rules, and
    FogRuleNone with a grid, see every cell. No grid: nothing is visible. */
 bool CFogging::IsCellVisible(int x, int y)
 {
@@ -98,16 +98,16 @@ bool CFogging::IsCellVisible(int x, int y)
         return false;
 
     const FogCell &cell = cells[W * y + x];
-    const unsigned primaryLevel   = cell.state & 7u;
-    const unsigned secondaryLevel = (cell.state >> 3) & 7u;
+    const unsigned previousLevel   = cell.state & 7u;
+    const unsigned currentLevel = (cell.state >> 3) & 7u;
 
     unsigned level;
     switch (ruleMode) {
     case FogRuleSwitchOnCounter:
-        level = ((unsigned)switchCounter >= 15u) ? secondaryLevel : primaryLevel;
+        level = ((unsigned)switchCounter >= 15u) ? currentLevel : previousLevel;
         break;
     case FogRuleSwitchOnRow:
-        level = (y > switchRow) ? secondaryLevel : primaryLevel;
+        level = (y > lastChangedRow) ? currentLevel : previousLevel;
         break;
     default:
         return true;
@@ -180,18 +180,18 @@ void CFogging::SwitchRowStep()
 
     if (++sliceStep < 8)
         return;
-    if (unknownFlag4E != 0) {
-        unknownFlag4C = unknownFlag4D;
-        unknownFlag4E = 0;
+    if (alliesSettingChanged != 0) {
+        alliesDontRevealFog = alliesDontRevealFogRequested;
+        alliesSettingChanged = 0;
         ClearSectorLevels();
         CopyLevelRows(0, (::game::map::Landscape::Get().Size()));
     }
-    SweepSectors();
+    CheckLandExplored();
     if (engine::IGfxEngine *gfx = engine::IGfxEngine::Current(); gfx != nullptr) {
-        if (switchRow < 0)
+        if (lastChangedRow < 0)
             gfx->SetFoggingRange(0, -1);
         else
-            gfx->SetFoggingRange(firstChangedRow, switchRow);
+            gfx->SetFoggingRange(firstChangedRow, lastChangedRow);
     }
 
     ruleMode      = FogRuleSwitchOnCounter;
@@ -233,7 +233,7 @@ void CFogging::SwitchCounterStep()
         ruleMode      = FogRuleSwitchOnRow;
         sliceStep     = 0;
         firstChangedRow = 0x4000;
-        switchRow     = -1;
+        lastChangedRow     = -1;
     }
 
     /* the reveal records: each gives its sight ring, and the first is removed once its tick has come */
@@ -253,24 +253,24 @@ void CFogging::SwitchCounterStep()
 }
 
 /* 0x51a470 (ret 0) */
-void CFogging::SweepSectors()
+void CFogging::CheckLandExplored()
 {
-    if (byte34 == 0)
+    if (landExploredCheckEnabled == 0)
         return;
     const int B = (::game::map::Landscape::Get().Size()) >> 4;
-    while (sectorRow3C < B) {
-        if (!ScanSector((int)sectorCol38, sectorRow3C))
+    while (exploredCheckRow < B) {
+        if (!IsSectorExplored((int)exploredCheckColumn, exploredCheckRow))
             return;
-        sectorCol38++;
-        if ((int)sectorCol38 >= B) {
-            sectorCol38 = 0;
-            sectorRow3C++;
+        exploredCheckColumn++;
+        if ((int)exploredCheckColumn >= B) {
+            exploredCheckColumn = 0;
+            exploredCheckRow++;
         }
     }
 }
 
 /* 0x51a4c0 (ret 8) */
-bool CFogging::ScanSector(int col, int row)
+bool CFogging::IsSectorExplored(int col, int row)
 {
     const int W = (::game::map::Landscape::Get().Size());
     const int B = W >> 4;
@@ -313,7 +313,7 @@ void CFogging::RefreshRows(int startRow, int endRow)
     const int W = (::game::map::Landscape::Get().Size());
     const int groups = W >> 3;
     int minRow  = firstChangedRow;
-    int lastRow = switchRow;
+    int lastRow = lastChangedRow;
     for (int y = startRow; y < endRow; y++) {
         bool rowEqual = true;
         uint8_t *lv = cellLevels + W * y;
@@ -364,7 +364,7 @@ void CFogging::RefreshRows(int startRow, int endRow)
         }
     }
     firstChangedRow = minRow;
-    switchRow       = lastRow;
+    lastChangedRow       = lastRow;
 }
 
 /* 0x51a650 (ret 4): the level of every cell: 7 for a zero argument, else 0; the state's bits 6-7 are kept */
@@ -392,7 +392,7 @@ uint32_t CFogging::CellLevelsSecondary(int index)
 }
 
 /* 0x51a340 (ret 4): no grid gives 0 (the original would read a null pointer) */
-uint32_t CFogging::GridPrimary(int index)
+uint32_t CFogging::GridPreviousLevel(int index)
 {
     if (cells == NULL)
         return 0;
@@ -400,7 +400,7 @@ uint32_t CFogging::GridPrimary(int index)
 }
 
 /* 0x51a360 (ret 4): no grid gives 0 */
-uint32_t CFogging::GridSecondary(int index)
+uint32_t CFogging::GridCurrentLevel(int index)
 {
     if (cells == NULL)
         return 0;
@@ -430,50 +430,50 @@ void CFogging::SetLifted(FogLift lift)
     block[1] = ((first >> 2) + 0x3954857u) ^ 0x865F5F29u;
 }
 
-/* 0x51a3f0 (ret 4): flag4E is set when flag4D changes */
-void CFogging::SetFlag4D(uint32_t value)
+/* 0x51a3f0 (ret 4): alliesSettingChanged is set when alliesDontRevealFogRequested changes */
+void CFogging::SetAlliesDontRevealFog(uint32_t value)
 {
     const uint8_t v = (uint8_t)value;
-    if (unknownFlag4D != v) {
-        unknownFlag4D = v;
-        unknownFlag4E = 1;
+    if (alliesDontRevealFogRequested != v) {
+        alliesDontRevealFogRequested = v;
+        alliesSettingChanged = 1;
     }
 }
 
-/* 0x51a410 (ret 0): flag4C takes flag4D; flag4 and flag4E are cleared; then the update (vfunc 4) runs as a tail call */
-void CFogging::CommitFlag4D()
+/* 0x51a410 (ret 0): alliesDontRevealFog takes alliesDontRevealFogRequested; keepLoadedGrid and alliesSettingChanged are cleared; then the update (vfunc 4) runs as a tail call */
+void CFogging::ResetFogging()
 {
-    unknownFlag04 = 0;
-    unknownFlag4E = 0;
-    unknownFlag4C = unknownFlag4D;
+    keepLoadedGrid = 0;
+    alliesSettingChanged = 0;
+    alliesDontRevealFog = alliesDontRevealFogRequested;
     Update();
 }
 
 /* 0x51a430 (ret 4) */
-void CFogging::SetByte34(uint32_t value)
+void CFogging::EnableLandExploredCheck(uint32_t value)
 {
-    byte34      = (uint8_t)value;
-    sectorCol38 = 0;
-    sectorRow3C = 0;
+    landExploredCheckEnabled      = (uint8_t)value;
+    exploredCheckColumn = 0;
+    exploredCheckRow = 0;
 }
 
 /* 0x51a450 (ret 0): signed compare of the sector row with the width / 16 */
-bool CFogging::SectorRowsDone()
+bool CFogging::IsLandExplored()
 {
     const int rows = (::game::map::Landscape::Get().Size()) >> 4;
-    return sectorRow3C >= rows;
+    return exploredCheckRow >= rows;
 }
 
 uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(CFogging *self, int index) { auto result = self->CFogging::CellLevelsPrimary(index); S4R_NO_TAIL_JUMP(); return result; }
 uint32_t CC_THISCALL S4R_CFogging_CellLevelsSecondary(CFogging *self, int index) { auto result = self->CFogging::CellLevelsSecondary(index); S4R_NO_TAIL_JUMP(); return result; }
-uint32_t CC_THISCALL S4R_CFogging_GridPrimary(CFogging *self, int index) { auto result = self->CFogging::GridPrimary(index); S4R_NO_TAIL_JUMP(); return result; }
-uint32_t CC_THISCALL S4R_CFogging_GridSecondary(CFogging *self, int index) { auto result = self->CFogging::GridSecondary(index); S4R_NO_TAIL_JUMP(); return result; }
+uint32_t CC_THISCALL S4R_CFogging_GridPreviousLevel(CFogging *self, int index) { auto result = self->CFogging::GridPreviousLevel(index); S4R_NO_TAIL_JUMP(); return result; }
+uint32_t CC_THISCALL S4R_CFogging_GridCurrentLevel(CFogging *self, int index) { auto result = self->CFogging::GridCurrentLevel(index); S4R_NO_TAIL_JUMP(); return result; }
 bool CC_THISCALL S4R_CFogging_IsLifted(CFogging *self) { auto result = self->CFogging::IsLifted(); S4R_NO_TAIL_JUMP(); return result; }
 void CC_THISCALL S4R_CFogging_SetLifted(CFogging *self, uint32_t lift) { self->CFogging::SetLifted(static_cast<game::map::CFogging::FogLift>(lift)); S4R_NO_TAIL_JUMP(); }
-void CC_THISCALL S4R_CFogging_SetFlag4D(CFogging *self, uint32_t value) { self->CFogging::SetFlag4D(value); S4R_NO_TAIL_JUMP(); }
-void CC_THISCALL S4R_CFogging_CommitFlag4D(CFogging *self) { self->CFogging::CommitFlag4D(); S4R_NO_TAIL_JUMP(); }
-void CC_THISCALL S4R_CFogging_SetByte34(CFogging *self, uint32_t value) { self->CFogging::SetByte34(value); S4R_NO_TAIL_JUMP(); }
-bool CC_THISCALL S4R_CFogging_SectorRowsDone(CFogging *self) { auto result = self->CFogging::SectorRowsDone(); S4R_NO_TAIL_JUMP(); return result; }
+void CC_THISCALL S4R_CFogging_SetAlliesDontRevealFog(CFogging *self, uint32_t value) { self->CFogging::SetAlliesDontRevealFog(value); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CFogging_ResetFogging(CFogging *self) { self->CFogging::ResetFogging(); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CFogging_EnableLandExploredCheck(CFogging *self, uint32_t value) { self->CFogging::EnableLandExploredCheck(value); S4R_NO_TAIL_JUMP(); }
+bool CC_THISCALL S4R_CFogging_IsLandExplored(CFogging *self) { auto result = self->CFogging::IsLandExplored(); S4R_NO_TAIL_JUMP(); return result; }
 /* 0x51b6c0 (ret 0x10). The owner test and the list link follow the disassembly:
    - bit = (1 << level) >> 1 (the shift count is the low five bits of level), tested against the owner table entry of
      the local player (0x807700 + 4 * g_localPlayer); no match leaves the list as it is.
@@ -554,9 +554,9 @@ void CC_STDCALL CFogging::ReadState(void *stream)
         }
     }
 
-    unknownFlag4C = 0;
-    unknownFlag4D = 0;
-    unknownFlag4E = 0;
+    alliesDontRevealFog = 0;
+    alliesDontRevealFogRequested = 0;
+    alliesSettingChanged = 0;
 
     const uint32_t tag = STREAM_READ_INDEX(stream, 0x6EABCB05u, 0x6EABCB07u);
     if (tag >= 0x6EABCB06u) {
@@ -591,12 +591,12 @@ void CC_STDCALL CFogging::ReadState(void *stream)
     }
     if (tag >= 0x6EABCB07u) {
         const uint32_t flag = STREAM_READ_INDEX(stream, 0, 1);
-        unknownFlag4C = flag != 0;
-        unknownFlag4D = flag != 0;
-        unknownFlag4E = 0;
+        alliesDontRevealFog = flag != 0;
+        alliesDontRevealFogRequested = flag != 0;
+        alliesSettingChanged = 0;
         STREAM_EXPECT(stream, 0x6EABCBFFu);
     }
-    unknownFlag04 = 1;
+    keepLoadedGrid = 1;
 }
 
 /* 0x51b8d0 (vfunc 4, stdcall: this, stream): the mirror of ReadState. The original's record is 16 bytes: three dwords,
@@ -623,7 +623,7 @@ void CC_STDCALL CFogging::WriteState(void *stream)
             STREAM_WRITE_BYTES(stream, rec, 0x10);
         }
     }
-    STREAM_WRITE_DWORD_5(stream, (uint32_t)unknownFlag4D);
+    STREAM_WRITE_DWORD_5(stream, (uint32_t)alliesDontRevealFogRequested);
     STREAM_WRITE_DWORD_6(stream, 0x6EABCBFFu);
 }
 
@@ -647,7 +647,7 @@ CFogging::CFogging()
     revealList = head;
     revealCount = 0;
 
-    unknownFlag04 = 0;
+    keepLoadedGrid = 0;
     cells         = NULL;
     cellLevels    = NULL;
     ruleMode      = FogRuleNone;
@@ -655,16 +655,16 @@ CFogging::CFogging()
     objectCursor  = 0;
     switchCounter = 0;
     firstChangedRow = 0;
-    switchRow     = 0;
+    lastChangedRow     = 0;
     heapBlock28   = NULL;
     heapBlock2C   = NULL;
     heapCheckRuns = 0;
-    byte34        = 0;
-    sectorCol38   = 0;
-    sectorRow3C   = 0;
-    unknownFlag4C = 0;
-    unknownFlag4D = 0;
-    unknownFlag4E = 0;
+    landExploredCheckEnabled        = 0;
+    exploredCheckColumn   = 0;
+    exploredCheckRow   = 0;
+    alliesDontRevealFog = 0;
+    alliesDontRevealFogRequested = 0;
+    alliesSettingChanged = 0;
 
 }
 
@@ -716,7 +716,7 @@ void CFogging::Stamp(int x, int y, uint32_t level)
 {
     const int W = (::game::map::Landscape::Get().Size());
     const int local = ::game::CPlayerManager::LocalPlayer();
-    const uint32_t owner = unknownFlag4C != 0
+    const uint32_t owner = alliesDontRevealFog != 0
         ? ((1u << (local & 31)) >> 1)
         : game::ai::AIMaskTables::PlayerMasks()[static_cast<uint32_t>(local)];
     const uint32_t levelBit = (1u << (level & 31u)) >> 1;
@@ -807,7 +807,7 @@ void CFogging::ObjectSightPass(int arg)
         objectCursor = 0;
 
     const int local = ::game::CPlayerManager::LocalPlayer();
-    const uint32_t owner = unknownFlag4C != 0
+    const uint32_t owner = alliesDontRevealFog != 0
         ? ((1u << (local & 31)) >> 1)
         : game::ai::AIMaskTables::PlayerMasks()[static_cast<uint32_t>(local)];
 
@@ -912,7 +912,7 @@ void CFogging::ClearSectorLevels()
         levels[i] = 7;
 
     const int local = ::game::CPlayerManager::LocalPlayer();
-    const uint32_t owner = unknownFlag4C != 0
+    const uint32_t owner = alliesDontRevealFog != 0
         ? ((1u << (local & 31)) >> 1)
         : game::ai::AIMaskTables::PlayerMasks()[static_cast<uint32_t>(local)];
     const int B = W >> 4;
@@ -1009,9 +1009,9 @@ void CFogging::Update()
     CopyLevelRows(0, W);
     for (int k = 0; k < 32; k++)
         ObjectSightPass(k);
-    if (unknownFlag04 == 0) {
+    if (keepLoadedGrid == 0) {
         CopyLevelsToGrid();
-        unknownFlag04 = 0;
+        keepLoadedGrid = 0;
     }
 
     if (engine::IGfxEngine *gfx = engine::IGfxEngine::Current(); gfx != nullptr)
@@ -1030,14 +1030,14 @@ void CFogging::Update()
     }
 
     heapCheckRuns = 0;
-    SetByte34(0);
+    EnableLandExploredCheck(0);
 }
 
 void CC_THISCALL S4R_CFogging_AttachGrid(CFogging *self, FogCell *grid, uint8_t *levels) { self->CFogging::AttachGrid(grid, levels); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CFogging_RefreshRows(CFogging *self, int startRow, int endRow) { self->RefreshRows(startRow, endRow); }
 void CC_THISCALL S4R_CFogging_SwitchMode(CFogging *self) { self->CFogging::SwitchMode(); S4R_NO_TAIL_JUMP(); }
-void CC_THISCALL S4R_CFogging_SweepSectors(CFogging *self) { self->SweepSectors(); }
-bool CC_THISCALL S4R_CFogging_ScanSector(CFogging *self, int col, int row) { return self->ScanSector(col, row); }
+void CC_THISCALL S4R_CFogging_CheckLandExplored(CFogging *self) { self->CheckLandExplored(); }
+bool CC_THISCALL S4R_CFogging_IsSectorExplored(CFogging *self, int col, int row) { return self->IsSectorExplored(col, row); }
 void CC_THISCALL S4R_CFogging_ClearSecondaryRows(CFogging *self, int startRow, int endRow) { self->ClearSecondaryRows(startRow, endRow); }
 void CC_THISCALL S4R_CFogging_ClearSectorLevels(CFogging *self) { self->ClearSectorLevels(); }
 void CC_THISCALL S4R_CFogging_CopyLevelRows(CFogging *self, int start, int end) { self->CopyLevelRows(start, end); }

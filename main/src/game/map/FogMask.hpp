@@ -6,8 +6,8 @@ namespace game::map {
 
 /* The bit masks of a fog byte. */
 enum FogMask {
-    FogMaskPrimary = 0x07,   /* bits 0-2 */
-    FogMaskSecondary = 0x38, /* bits 3-5 */
+    FogMaskPreviousLevel = 0x07,   /* bits 0-2 */
+    FogMaskCurrentLevel = 0x38, /* bits 3-5 */
     FogMaskKept = 0xC0,      /* bits 6-7, kept by the writers */
 };
 
