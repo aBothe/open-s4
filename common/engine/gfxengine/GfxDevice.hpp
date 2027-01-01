@@ -1,6 +1,5 @@
 /*
- * GfxDevice.hpp - the 0x76C-byte object at 0x18C664F4 (GfxEngine.dll), made by the render object setup (0x18C0F5F0)
- * and by the software probe (0x18C078B0).
+ * GfxDevice.hpp - the 0x76C-byte object at 0x18C664F4 (GfxEngine.dll), made by RenderDeviceCreation.
  *
  * GUESS: the name comes from the job of the object (it holds the DirectDraw object, the clippers, the surfaces, the
  * cursors and the render surfaces of the engine); the original has no class name for it. Field names come from their
@@ -36,13 +35,6 @@ public:
     static int32_t &CurrentWord() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_objectRecords) + 0x628)); }
     /* the device a register of a transliterated body holds (the draw bodies keep the pointer as a 32-bit word) */
     static GfxDevice *FromWord(uint32_t word) { return reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(word)); }
-    /* 0x18C3B378: a flag of CreateSoftware, cleared on entry (its meaning is not known; the name comes from its use) */
-    static uint8_t &CreateFlag() { static uint8_t value = {}; return value; }
-
-    /* 0x18C01950: the software DirectDraw creator. Creates the IDirectDraw object (stored here and in the global
-     * 0x18C40958), sets the cooperative level and the mode, and the primary, test and capability surfaces.
-     * Returns 0 on success, or the error code of the failed step (the original's values, kept). */
-    uint32_t CreateSoftware(bool fullscreen, void *hwnd);
 
     /* 0x18C0C5C0: the common init (the cursors, the DirectDraw objects, the surfaces of the render engine). */
     bool InitCommon();
@@ -67,7 +59,7 @@ public:
                                        its interface is not known, the calls it receives are) */
     GfxSurface *landscapeSurface;   /* +0x38 wrapper: the landscape surface of the common init ("CreateLandscapeSurface") */
     GfxSurface *finalRenderSurface; /* +0x3C wrapper: the final render surface; ShowFrame blits it to the primary */
-    GfxSurface *testSurface;        /* +0x40 wrapper (test surface in CreateSoftware, released by the cleanup) */
+    GfxSurface *testSurface;        /* +0x40 wrapper (a test surface, released by the cleanup) */
     GfxSurface *primarySurface;     /* +0x44 primary surface wrapper */
     GfxSurface *landscapeTextures[44];      /* +0x48 the texture wrappers of the landscape */
     GfxSurface *objectTextures[2];          /* +0xF8 */
@@ -79,7 +71,7 @@ public:
     GfxSurface *zoomCursorSurface;  /* +0x14C zoom cursor surface wrapper */
     uint8_t reserved150[0x6F4 - 0x150];
     uint8_t initFlag6F4;    /* +0x6F4 the common init is done (the engine is initialized) */
-    uint8_t initFlag6F5;    /* +0x6F5 the same flag, checked by IsSoftwareRenderingAvailable */
+    uint8_t initFlag6F5;    /* +0x6F5 the same flag, checked by the draw paths */
     uint8_t resolutionPossible[engine::ScreenMode::kCount]; /* +0x6F6 per display mode 0..4: the mode can be set (filled by the mode enumeration) */
     uint8_t rebuiltSinceLastCheck;        /* +0x6FB set when the device is created or its surfaces are restored; read and cleared by IsGfxEngineRebuilded */
     GfxCacheManager *pictureManagers[2]; /* +0x6FC 0x9A4 bytes each; they begin with a GfxCacheManager */
@@ -94,8 +86,7 @@ public:
     GfxCursor zoomCursor;            /* +0x744 the cursor object of the surface 0x14C (loaded by 0x18C10340) */
 };
 
-/* hook entries (0x18C01950 and 0x18C0C5C0, thiscall): the entry points of the DLL */
-uint32_t CC_THISCALL S4R_GfxDevice_CreateSoftware(GfxDevice *self, bool fullscreen, void *hwnd);
+/* hook entries (0x18C0C5C0, thiscall): the entry points of the DLL */
 bool CC_THISCALL S4R_GfxDevice_InitCommon(GfxDevice *self);
 bool CC_THISCALL S4R_GfxDevice_CreateRenderDevice(GfxDevice *self);
 bool CC_THISCALL S4R_GfxDevice_BlitToDib(GfxDevice *self, HWND hwnd, uint32_t dib);

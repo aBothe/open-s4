@@ -38,16 +38,14 @@ public:
     /* 0x18C08BF0: the camera base y (thiscall, ret 0; no calls). Returns CameraBase().y. */
     int32_t GetCameraBaseY();
 
-    /* 0x18C05220: IGfxEngine::InitEngine (stdcall, ret 0x3C). The configuration is copied to the global block; the
-     * hardware check (not with isNT4: error 0x17), the software probe (only with mmx: otherwise error 0x16), the
-     * reports, the hardware object flags, the render step, and the render object. */
+    /* 0x18C05220: IGfxEngine::InitEngine (stdcall, ret 0x3C). The configuration is copied to the global block; then the
+     * hardware object flags and the render device. */
     bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &outSoftwareError, int &outHardwareError, int &outObjectHardwareError);
 
-    /* 0x18C078B0: the software probe (thiscall, ret 0). Stores its error code in softwareError. */
-    bool IsSoftwareRenderingAvailable();
-
-    /* 0x18C0F5F0: the render object (cdecl, ret 0): a new device, the common init or CreateRenderDevice, the tail. */
+    /* 0x18C0F5F0: the render object (cdecl, ret 0): the old device is replaced by a new one, which is set up. */
     bool InitRenderObject();
+    /* the setup of a new device: the common init or CreateRenderDevice, the tail */
+    bool SetUpRenderDevice();
 
     /* IGfxEngine accessors (stdcall, this first; no calls in their bodies) */
     bool IsGuiMode();              /* 0x18C05DF0: the configuration's guiMode */
@@ -199,13 +197,13 @@ public:
     int32_t  unk0C;             /* +0x0C constructor: -1 */
     int32_t  objectCount;       /* +0x10 PutLandscapeObject: objects left of the kind in unk0C */
     uint8_t  videoModeActive;   /* +0x14 constructor: 0 (not read by the chain) */
-    uint8_t  renderingPossible;        /* +0x15 set to 1 when the hardware or the software error code is 0 */
-    uint8_t  mmxAllowed;        /* +0x16 InitEngine: the mmx argument; nonzero = the software probe runs */
+    uint8_t  renderingPossible;        /* +0x15 set to 1 by InitEngine */
+    uint8_t  unk16;             /* +0x16 the original keeps InitEngine's mmx argument here */
     uint8_t  landscapeHardwareAvailable;       /* +0x17 InitEngine: hardware rendering is possible (always) */
-    uint8_t  softwareAvailable;       /* +0x18 InitEngine: software rendering is possible (0 without mmx) */
+    uint8_t  softwareAvailable;       /* +0x18 InitEngine: software rendering is possible (always) */
     uint8_t  unk19[3];          /* +0x19 not written by the chain */
     uint32_t hardwareError;           /* +0x1C hardware error code: 0 (InitEngine) */
-    uint32_t softwareError;           /* +0x20 software error code: 0x16 without mmx, else the probe's result */
+    uint32_t softwareError;           /* +0x20 software error code: 0 (InitEngine) */
     uint8_t  objectHardwarePossible;  /* +0x24 hardware object rendering is possible (read by InitEngine) */
 };
 
@@ -213,7 +211,6 @@ static_assert(offsetof(RebuiltGfxEngine, unk00) == 0x00, "RebuiltGfxEngine::unk0
 static_assert(offsetof(RebuiltGfxEngine, unk0C) == 0x0C, "RebuiltGfxEngine::unk0C");
 static_assert(offsetof(RebuiltGfxEngine, videoModeActive) == 0x14, "RebuiltGfxEngine::videoModeActive");
 static_assert(offsetof(RebuiltGfxEngine, renderingPossible) == 0x15, "RebuiltGfxEngine::renderingPossible");
-static_assert(offsetof(RebuiltGfxEngine, mmxAllowed) == 0x16, "RebuiltGfxEngine::mmxAllowed");
 static_assert(offsetof(RebuiltGfxEngine, landscapeHardwareAvailable) == 0x17, "RebuiltGfxEngine::landscapeHardwareAvailable");
 static_assert(offsetof(RebuiltGfxEngine, softwareAvailable) == 0x18, "RebuiltGfxEngine::softwareAvailable");
 static_assert(offsetof(RebuiltGfxEngine, hardwareError) == 0x1C, "RebuiltGfxEngine::hardwareError");

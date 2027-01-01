@@ -4,7 +4,7 @@
  * Written for this repository from the public interface order, not copied from the DirectX SDK.
  * Methods are __stdcall with the object as the first argument, as the original calls them.
  *
- * Evidence: GfxDevice.cpp and GfxDevice_InitCommon.cpp call slots 0x10, 0x20, 0x2C, 0x50 and 0x54 on the object at
+ * Evidence: GfxDevice_InitCommon.cpp calls slots 0x10, 0x20, 0x2C, 0x50 and 0x54 on the object at
  * GfxDevice::dd (+0x04); RebuiltGfxEngine.cpp calls 0x20 (EnumDisplayModes) with the callback 0x18C10180.
  */
 #pragma once

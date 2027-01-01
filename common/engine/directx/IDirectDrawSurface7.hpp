@@ -1,7 +1,7 @@
 /*
  * IDirectDrawSurface7.hpp - the IDirectDrawSurface7 interface as the rebuild uses it. Only the slots the rebuild calls
  * are declared (each pinned by a static_assert); the rest are placeholders. Public interface order, not the SDK's text.
- * Evidence: GfxDevice.cpp releases GfxDevice::surface10 and surface14 through IUnknown::Release (slot 2, 0x08).
+ * Evidence: the slots the GfxEngine port calls on its surfaces.
  */
 #pragma once
 

@@ -6,7 +6,7 @@
  *   EnableVideoMode             0x18C07380  stdcall, ret 8 (this, bool)
  *   IsHardwareRenderingAvailable 0x18C07720 thiscall, ret 0
  * The trace texts and the error codes are the original's. The SEH frame of IsHardwareRenderingAvailable (fs:[0]) is not
- * reproduced, as in IsSoftwareRenderingAvailable: it only restores the frame and does not throw here.
+ * reproduced: it only restores the frame and does not throw here.
  */
 #include "engine/gfxengine/opengl/quirks/SoftwareOnlyQuirk.hpp"
 #include "engine/GfxEngineHost.hpp"
@@ -47,7 +47,7 @@ inline bool RebuildRenderEnvironmentAt(IGfxEngine *self, engine::SGfxRenderConfi
 } /* namespace */
 
 /* 0x18C05CD0: RebuildRenderEnvironment (stdcall, ret 0x2C; this first, then the configuration by value).
- * Returns false when the engine has no render flag (renderingPossible, +0x15) or when the configuration is not available.
+ * Returns false when the engine has no render flag (renderingPossible, +0x15).
  * Otherwise: the hardware object flag is set from the configuration's LandscapeAndObjectHardware and objectHardwarePossible, the configuration
  * is validated (0x18C10520; the copy passed in is the one the original edits, and the copy is what is stored), the GUI
  * mode clears the map layer globals, the render configuration is stored, the full redraw flag is set, and the render
@@ -76,18 +76,6 @@ bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration 
         ObjectLayers::Instance().layer2 = nullptr;
         ObjectLayers::Instance().unknown3905C = 0;
         SetLayerSizeZero();
-    }
-
-    /* the configuration (read after the validation) must be available: the landscape hardware bit (bit 0) asks for the
-     * hardware, otherwise the software renderer */
-    bool available;
-    if (cfg.Has(GraphicsFlags::LandscapeHardware))
-        available = landscapeHardwareAvailable != 0;
-    else
-        available = softwareAvailable != 0;
-    if (!available) {
-        GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
-        return false;
     }
 
     RenderConfig() = cfg;

@@ -3,7 +3,6 @@
  * docs\InitEngine-chain.asm.txt:
  *   RebuiltGfxEngine()          0x18C04F80  thiscall, ret 0 (constructor)
  *   InitEngine                  0x18C05220  stdcall, ret 0x3C
- *   IsSoftwareRenderingAvailable 0x18C078B0 thiscall, ret 0
  *   InitRenderObject            0x18C0F5F0  cdecl, ret 0
  * The trace texts and the error codes are the original's. The SEH frames (fs:[0]) of the original are not reproduced:
  * they only restore the frame around the C++ calls, which do not throw here.
@@ -64,13 +63,6 @@ struct OriginalRenderSetup {
     { return dev->CreateRenderDevice(); }
 };
 
-/* a new device object, as the original makes it: operator new(0x76C), then the constructor 0x18C0EE50 */
-GfxDevice *NewDevice()
-{
-    void *raw = GfxNew(sizeof(GfxDevice));
-    return raw ? (GfxDevice *)DeviceCtor(raw) : NULL;
-}
-
 } /* namespace */
 
 /* 0x18C04F80 */
@@ -89,15 +81,13 @@ RebuiltGfxEngine::RebuiltGfxEngine()
     softwareError = 0;
     videoModeActive = 0;
     renderingPossible = 0;
-    mmxAllowed = 0;
     landscapeHardwareAvailable = 0;
     softwareAvailable = 0;
 
     GFX_TRACE("GFX ENGINE: Engine object successfully created.");
 }
 
-/* 0x18C0F5F0: the render object. The old device is destroyed and a new one is made; then the common init (NT4) or
- * CreateRenderDevice runs; then the camera step, and when the GUI mode is off the drawing mode and the ready check. */
+/* 0x18C0F5F0: the render object. The old device is destroyed, a new one is made and set up. */
 bool RebuiltGfxEngine::InitRenderObject()
 {
     GfxDevice *old = GfxDevice::Current();
@@ -111,12 +101,15 @@ bool RebuiltGfxEngine::InitRenderObject()
 
     DeviceDtor(old);
     GfxDelete(old);
-    GfxDevice *dev = NewDevice();
-    GfxDevice::Current() = dev;
-    if (dev == NULL) {
-        GFX_TRACE("GFX ENGINE: Couldn't create gfx engine interface object!");
-        return false;
-    }
+    GfxDevice::Current() = NULL;
+    return RenderDeviceCreation::Run() && SetUpRenderDevice();
+}
+
+/* the part of 0x18C0F5F0 after the creation: the common init (NT4) or CreateRenderDevice runs; then the camera step, and
+ * when the GUI mode is off the drawing mode and the ready check. */
+bool RebuiltGfxEngine::SetUpRenderDevice()
+{
+    GfxDevice *dev = GfxDevice::Current();
 
     /* the NT4 flag (the configuration's isNT4) picks the common init or the other creator */
     bool ok = RenderConfig().isNT4 != 0 ? dev->InitCommon() : OriginalRenderSetup::CreateRenderDevice(dev);
@@ -139,68 +132,18 @@ bool RebuiltGfxEngine::InitRenderObject()
     return true;
 }
 
-/* 0x18C078B0: the software probe. The configuration block is saved, a probe configuration (isNT4, flags 2, no window,
- * the saved mode and size) is installed, the device is made if there is none, and the software creator runs on it
- * when no DirectDraw object exists. The device is destroyed again and the saved block is restored on every exit.
- * The result is stored in softwareError (+0x20). */
-bool RebuiltGfxEngine::IsSoftwareRenderingAvailable()
-{
-    GfxDevice *dev = GfxDevice::Current();
-    if (dev != NULL && (dev->initFlag6F5 != 0 || dev->initFlag6F4 != 0))
-        return false;
-
-    SGfxRenderConfiguration saved = RenderConfig();
-    SGfxRenderConfiguration probe = {};
-    probe.f00 = 0;
-    probe.fullscreen = false;
-    probe.guiMode = false;
-    probe.isNT4 = true;
-    probe.flags = GraphicsFlags::ObjectHardwareBit;
-    probe.mode = saved.mode;
-    probe.hwnd = NULL;
-    probe.width = saved.width;
-    probe.height = saved.height;
-    RenderConfig() = probe;
-
-    if (dev == NULL) {
-        dev = NewDevice();
-        GfxDevice::Current() = dev;
-        if (dev == NULL) {
-            GFX_TRACE("GFX ENGINE: GFX ENGINE: Couldn't create gfx engine interface object!");
-            RenderConfig() = saved;
-            return false;
-        }
-    }
-
-    /* the software creator runs only when no DirectDraw object exists yet (otherwise the error code is 0) */
-    if (DirectDrawGlobal() == NULL)
-        softwareError = dev->CreateSoftware(saved.fullscreen, saved.hwnd);
-    else
-        softwareError = 0;
-
-    /* the probe device is destroyed, the saved configuration is restored */
-    dev = GfxDevice::Current();
-    if (dev != NULL) {
-        DeviceDtor(dev);
-        GfxDelete(dev);
-    }
-    GfxDevice::Current() = NULL;
-    RenderConfig() = saved;
-    return softwareError == 0;
-}
-
-/* 0x18C05220: IGfxEngine::InitEngine. The configuration is copied to the global block. Hardware rendering of the
- * landscape and the objects is taken as available (the original checks the card; SoftwareOnlyQuirk catches the drivers
- * that cannot). Then: the software probe (only when mmx is set: otherwise error 0x16), the reports of both,
- * the hardware object flags, the render step, and the render object. */
-bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &outSoftwareError, int &outHardwareError,
+/* 0x18C05220: IGfxEngine::InitEngine. The configuration is copied to the global block. Hardware and software rendering
+ * are taken as available (the original probes both; SoftwareOnlyQuirk catches the drivers that cannot render in
+ * hardware), so the mmx argument is not used. Then: the hardware object flags, the render device and its setup. */
+bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool /* mmx */, int &outSoftwareError, int &outHardwareError,
                                   int &outObjectHardwareError)
 {
-    mmxAllowed = mmx ? 1 : 0;
-
     RenderConfigurationCheck::Run(&cfg);
     RenderConfig() = cfg;
 
+    softwareError = 0;
+    outSoftwareError = 0;
+    softwareAvailable = 1;
     hardwareError = 0;
     outHardwareError = 0;
     landscapeHardwareAvailable = 1;
@@ -209,18 +152,6 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
 
     opengl::quirks::SoftwareOnlyQuirk::Apply(cfg);
     opengl::quirks::SoftwareOnlyQuirk::Apply(RenderConfig());
-
-    if (mmxAllowed != 0) {
-        softwareAvailable = IsSoftwareRenderingAvailable() ? 1 : 0;
-        outSoftwareError = (int)softwareError;
-    } else {
-        softwareError = 0x16;
-        outSoftwareError = 0x16;
-        softwareAvailable = 0;
-    }
-
-    GFX_TRACE(softwareAvailable ? "GFX ENGINE: Check setup: Software-rendering is possible."
-                          : "GFX ENGINE: Check setup: Software-rendering is not possible.");
 
     /* hardware object rendering: the flag 2 of the configuration and the object's own flag (+0x24) */
     LayerFullRedraw() = 1;
@@ -236,14 +167,7 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
         return false;
 
     renderingPossible = 1;
-
-    /* the configuration must be possible: flag 1 needs hardware, otherwise software is needed */
-    if (!cfg.Has(GraphicsFlags::LandscapeHardware) && softwareAvailable == 0) {
-        GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
-        return false;
-    }
-
-    return InitRenderObject();
+    return SetUpRenderDevice();
 }
 
 /* 0x18C05DF0 */
