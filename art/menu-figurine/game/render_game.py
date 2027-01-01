@@ -52,8 +52,11 @@ DEFAULTS = {
         'thigh.L': 'thigh.L', 'shin.L': 'shin.L', 'foot.L': 'foot.L',
         'upper_arm.L': 'upper_arm.L', 'forearm.L': 'forearm.L', 'hand.L': 'hand.L',
     },
-    # angles in degrees; stride_frame is the frame with the right leg furthest in front
-    'walk': {'stride_frame': 4, 'thigh': 34, 'knee': 8, 'knee_lift': 55, 'foot_level': 0.6, 'arm': 38,
+    # how tall the figure is against the carrier's picture, measured from the feet
+    'height': 1.08,
+    # angles in degrees. Like the carrier's walk: in stand_frames both legs are straight under the body, in
+    # stride_frames they are furthest apart, the right leg in front in the first, the left one in the second
+    'walk': {'stand_frames': [0, 7], 'stride_frames': [4, 10], 'thigh': 34, 'knee': 8, 'knee_lift': 55, 'foot_level': 0.6, 'arm': 38,
              'arm_from_body': 18, 'elbow': 22, 'elbow_lift': 28, 'lean': 5, 'head': -3},
     # light: direction towards the light (east, north, up); shadow: ground offset per unit of height (east, north)
     'light': {'direction': [-0.45, -0.35, 0.82], 'ambient': 0.5, 'sun': 0.65, 'shadow': [0.45, 0.15]},
@@ -164,7 +167,13 @@ class Walker:
     def rotations(self, frame):
         """Rotations in the figure's frame (facing -Y) per role; each is relative to its already turned parent."""
         w = self.walk
-        phase = 2 * math.pi * (frame - w['stride_frame']) / FRAMES
+        # the phase of the right leg, 0 = furthest in front: a quarter turn from each key frame to the next
+        stand, stride = w['stand_frames'], w['stride_frames']
+        keys = [stand[0], stride[0], stand[1], stride[1], stand[0] + FRAMES]
+        since = (frame - keys[0]) % FRAMES
+        quarter = next(i for i in range(4) if since < keys[i + 1] - keys[0])
+        start, end = keys[quarter] - keys[0], keys[quarter + 1] - keys[0]
+        phase = math.pi / 2 * (quarter - 1 + (since - start) / (end - start))
         swing, speed = math.cos(phase), -math.sin(phase)  # of the right leg
 
         def rx(degrees):
@@ -173,7 +182,9 @@ class Walker:
         pose = {'spine': rx(w['lean']), 'head': rx(w['head'])}
         for suffix, side in (('.R', 1), ('.L', -1)):
             thigh = w['thigh'] * swing * side                            # forwards
-            knee = w['knee'] + w['knee_lift'] * max(0.0, speed * side)   # bends while the leg comes forward
+            # bends while the leg comes forward, but is straight where it passes the other one
+            lift = abs(math.sin(2 * phase)) if speed * side > 1e-6 else 0.0
+            knee = w['knee'] + w['knee_lift'] * lift
             pose['thigh' + suffix] = rx(-thigh)
             pose['shin' + suffix] = rx(knee)
             pose['foot' + suffix] = rx(w['foot_level'] * (thigh - knee))
@@ -287,11 +298,13 @@ def screen_extent(vertices):
     return float(up.max()), float(up.min())
 
 
-def place_camera(camera, walker, carrier):
-    """Looks north and down, scaled and placed so that the figure is as high and as low as the carrier."""
+def place_camera(camera, walker, carrier, height):
+    """Looks north and down, scaled and placed so that the figure stands as low as the carrier and is height times
+    as tall."""
     extents = [screen_extent(walker.pose(d, f)) for d in range(6) for f in range(0, FRAMES, 3)]
     top, bottom = np.mean(extents, axis=0)
     high, low = -carrier[0], -carrier[1]  # pixels upwards from the hot spot
+    high = low + (high - low) * height
     pixels_per_unit = (high - low) / (top - bottom)
     rise = (high + low) / 2 / pixels_per_unit - (top + bottom) / 2  # of the picture against the model's origin
 
@@ -415,7 +428,7 @@ def main():
     shade_materials(meshes, config['light'])
     scene, camera = setup(scale)
     original = carrier_rows(options.race)
-    place_camera(camera, walker, carrier_extent(original))
+    place_camera(camera, walker, carrier_extent(original), config['height'])
     shadow = shadow_object(scene, meshes)
     east, north = config['light']['shadow']
 
