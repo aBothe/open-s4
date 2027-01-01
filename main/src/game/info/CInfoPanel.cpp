@@ -5,6 +5,7 @@
  */
 
 /* game/info/CInfoPanel.cpp - the bodies of the functions listed in CInfoPanel.hpp. */
+#include "game/BuildMenuDialog.hpp"
 #include "game/InGameDialogState.hpp"
 #include "game/MaterialTooltip.hpp"
 #include "s4.h"
@@ -14,6 +15,9 @@
 #include "engine/IEventEngine.hpp"
 #include "game/GuiTooltips.hpp"
 #include "game/GuiKindImages.hpp"
+
+using game::BuildMenuDialog;
+using game::DialogId;
 
 namespace game::info {
 
@@ -157,31 +161,31 @@ bool CInfoPanel::DialogProc(int32_t event, int32_t ctrl, int32_t param)
 /* the hook entry points: each row writer passes its own dialog and first control */
 void CC_CDECL S4R_CInfoPanel_RowDialog9(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, 9, 0x18E);
+    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Basic), 0x18E);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CInfoPanel_RowDialog11(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, 0xB, 0x1CB);
+    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Food), 0x1CB);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CInfoPanel_RowDialog10(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, 0xA, 0x1F6);
+    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Metal), 0x1F6);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CInfoPanel_RowDialog13(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, 0xD, 0x212);
+    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Military), 0x212);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CInfoPanel_RowDialog12(int32_t index, uint8_t blank)
 {
-    game::info::CInfoPanel::SetRowText(index, blank, 0xC, 0x237);
+    game::info::CInfoPanel::SetRowText(index, blank, DialogId(BuildMenuDialog::Transport), 0x237);
     S4R_NO_TAIL_JUMP();
 }
 

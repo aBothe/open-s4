@@ -13,6 +13,7 @@
  * [esp+0x140], once before and once after its fourth register push. The EH frame only tracks the event objects, which have
  * no destructor, and is not reproduced.
  */
+#include "game/BuildMenuDialog.hpp"
 #include "game/states/CStateGame.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
@@ -35,6 +36,9 @@
 #include "resources/CTextManager.hpp"
 #include "util/Ftol.hpp"
 #include "msvc6_crt.h"
+
+using game::BuildMenuDialog;
+using game::DialogId;
 
 /* 0x55F810 (thiscall, no arguments; ret 0): the body of the destructor. Every store of the listing is here; +8..+0x17 are left
  * as they are, as in the original. */
@@ -580,7 +584,7 @@ uint8_t CGuiEventHandler::OnTick()
 uint8_t CGuiEventHandler::OnPanelClosed()
 {
     sliderDialog = 0;
-    Gui().OpenDialog(9, S4R_Dialog09_MessageProc);
+    Gui().OpenDialog(DialogId(BuildMenuDialog::Basic), S4R_Dialog09_MessageProc);
     panelDialog = -1;
     if (netGame != 0)
         SetDlgToIgnore(0x24, true);
@@ -609,11 +613,11 @@ uint8_t CGuiEventHandler::ResetPanelButtons()
         }
     }
     switch (panelDialog) {
-    case 9:   Gui().ResetRadioGroup(9, 0x177); break;
-    case 0xA: Gui().ResetRadioGroup(0xA, 0x1EC); break;
-    case 0xB: Gui().ResetRadioGroup(0xB, 0x1B3); break;
-    case 0xC: Gui().ResetRadioGroup(0xC, 0x221); break;
-    case 0xD: Gui().ResetRadioGroup(0xD, 0x1F9); break;
+    case DialogId(BuildMenuDialog::Basic): Gui().ResetRadioGroup(DialogId(BuildMenuDialog::Basic), 0x177); break;
+    case DialogId(BuildMenuDialog::Metal): Gui().ResetRadioGroup(DialogId(BuildMenuDialog::Metal), 0x1EC); break;
+    case DialogId(BuildMenuDialog::Food): Gui().ResetRadioGroup(DialogId(BuildMenuDialog::Food), 0x1B3); break;
+    case DialogId(BuildMenuDialog::Transport): Gui().ResetRadioGroup(DialogId(BuildMenuDialog::Transport), 0x221); break;
+    case DialogId(BuildMenuDialog::Military): Gui().ResetRadioGroup(DialogId(BuildMenuDialog::Military), 0x1F9); break;
     default:  break;
     }
     return 1;

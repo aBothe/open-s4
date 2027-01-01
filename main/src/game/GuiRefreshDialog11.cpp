@@ -2,16 +2,20 @@
    The original is a loop over the ten row records with a jump table on the key. Each of the 15 keys of the table has its own pair of
    controls, passed to the row setter 0x555C10 (S4R_SetRowValueTextsDialog11) as value1, value2, ctrl1, ctrl2. The table in
    S4R_RefreshDialog11Rows is the switch written as data: one key per case, the keys are unique, so a lookup gives the same case. */
+#include "game/BuildMenuDialog.hpp"
 #include "game/info/SBuildingMenu.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog11.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "engine/IGuiEngine.hpp"
 
+using game::BuildMenuDialog;
+using game::DialogId;
+
 namespace {
 
 /* the dialog of the rows and its select control */
-const int32_t kDialog11 = 0x0B;
+const int32_t kDialog11 = DialogId(BuildMenuDialog::Food);
 const int32_t kSelectCtrl = 0x1CA;
 
 const uint32_t kRowRecordCount = 10;

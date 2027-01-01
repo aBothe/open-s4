@@ -1,6 +1,7 @@
 /* CGuiEventHandler_Panels.cpp - the handler's three panel messages: 0x560D90 (open the panel of an object type), 0x5618F0
  * (refresh it) and 0x561B10 (refresh the info panel). The tables hold the rebuilt dialog procedures and
  * refresh functions. */
+#include "game/BuildMenuDialog.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
@@ -36,6 +37,9 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/states/GuiDialogMessageProcs.hpp"
 
+using game::BuildMenuDialog;
+using game::DialogId;
+
 namespace {
 /* the dialog of an object type: its id, its procedure, and whether 0x560960 runs first */
 struct TypePanel {
@@ -56,8 +60,11 @@ const TypePanel kTypePanels[] = {
 };
 constexpr int32_t kSubTypeSwitch = 28; /* this type picks its dialog by the signed byte at +8 of the record */
 const TypePanel kSubPanels[] = {
-    {0, 0x09, S4R_Dialog09_MessageProc, false}, {1, 0x0B, S4R_Dialog0B_MessageProc, false}, {2, 0x0A, S4R_Dialog0A_MessageProc, false},
-    {3, 0x0C, S4R_Dialog0C_MessageProc, false}, {4, 0x0D, S4R_Dialog0D_MessageProc, false},
+    {0, DialogId(BuildMenuDialog::Basic), S4R_Dialog09_MessageProc, false},
+    {1, DialogId(BuildMenuDialog::Food), S4R_Dialog0B_MessageProc, false},
+    {2, DialogId(BuildMenuDialog::Metal), S4R_Dialog0A_MessageProc, false},
+    {3, DialogId(BuildMenuDialog::Transport), S4R_Dialog0C_MessageProc, false},
+    {4, DialogId(BuildMenuDialog::Military), S4R_Dialog0D_MessageProc, false},
 };
 
 /* the refresh function of each type, 0 for none */
@@ -73,12 +80,14 @@ constexpr uint32_t kRecordTypeCount = 0x26;      /* the switch of 0x5618F0 cover
 constexpr uint32_t kDialog30Type = 0x25;         /* runs 0x55EF80 when dialog30 is open */
 const RefreshFunction kSubTypeRefresh[] = {&S4R_RefreshDialog9Rows, &S4R_RefreshDialog11Rows, &S4R_RefreshDialog10Rows, &S4R_RefreshDialog12Rows, &S4R_RefreshDialog13Rows};
 
-void OpenPanel(CGuiEventHandler &self, const TypePanel &panel)
+/* false when the dialog was open already: the GUI engine then leaves it as it is and sends it no message for its texts */
+bool OpenPanel(CGuiEventHandler &self, const TypePanel &panel)
 {
     if (panel.reset)
         S4R_CGuiEventHandler_ResetPanelDialogs(&self);
-    engine::IGuiEngine::Current()->OpenDialog(panel.dialog, panel.procedure);
+    const bool opened = engine::IGuiEngine::Current()->OpenDialog(panel.dialog, panel.procedure);
     self.panelDialog = panel.dialog;
+    return opened;
 }
 
 /* the message's lParam record: the key dword, the type dword and, for type 28, a signed byte */
@@ -101,8 +110,10 @@ void CGuiEventHandler::OpenTypePanel(const engine::CEvn_Event &message)
     if (type == kSubTypeSwitch) {
         const int32_t sub = static_cast<int8_t>(record[2]);
         for (const TypePanel &panel : kSubPanels) {
-            if (panel.type == sub)
-                OpenPanel(*this, panel);
+            /* rebuild only: at the start of a game the first build menu is open before its record is filled, and stays without
+               counts until the periodic refresh, which a click on the map cancels */
+            if (panel.type == sub && !OpenPanel(*this, panel))
+                RefreshTypePanel(message);
         }
         return;
     }
