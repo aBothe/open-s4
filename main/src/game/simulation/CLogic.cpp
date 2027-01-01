@@ -287,6 +287,8 @@ void CLogic::Update()
         typedef void(CC_CDECL * Callback2)(unsigned, int, unsigned);
         if (Callback1 cb = reinterpret_cast<Callback1>(const_cast<void *>(panelRefreshFn)))
             cb(static_cast<unsigned>(reinterpret_cast<uintptr_t>(panelRefreshRecord)), 1, panelRefreshFlag);
+        else
+            game::CInputProcessor::Instance().RefreshOpenBuildMenu(); /* rebuild only */
         if (Callback2 cb = reinterpret_cast<Callback2>(const_cast<void *>(selectionRefreshFn)))
             cb(static_cast<unsigned>(reinterpret_cast<uintptr_t>(selectionRefreshRecord)), 1, selectionRefreshId);
         if (recordStatistics == 1)

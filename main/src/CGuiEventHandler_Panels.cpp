@@ -110,8 +110,8 @@ void CGuiEventHandler::OpenTypePanel(const engine::CEvn_Event &message)
     if (type == kSubTypeSwitch) {
         const int32_t sub = static_cast<int8_t>(record[2]);
         for (const TypePanel &panel : kSubPanels) {
-            /* rebuild only: at the start of a game the first build menu is open before its record is filled, and stays without
-               counts until the periodic refresh, which a click on the map cancels */
+            /* rebuild only: at the start of a game the first build menu is open before its record is filled, and would stay
+               without counts until the periodic refresh */
             if (panel.type == sub && !OpenPanel(*this, panel))
                 RefreshTypePanel(message);
         }

@@ -11,6 +11,7 @@
 #include "msvc6_vector.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/info/SBuildingMenu.hpp"
+#include "game/BuildMenuDialog.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/CNetInputProcessor.hpp"
@@ -24,6 +25,7 @@
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "CInputProcessor.hpp"
+#include "CGuiEventHandler.hpp"
 #include "game/simulation/KindHeadTable.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -5217,6 +5219,14 @@ uint32_t CallLogicHelper4261D0(uint32_t player, uint32_t kind, uint32_t mode)
 }
 
 } /* namespace */
+
+void game::CInputProcessor::RefreshOpenBuildMenu()
+{
+    const CGuiEventHandler *const handler = CGuiEventHandler::Current();
+    if (handler != nullptr && game::IsBuildMenu(handler->panelDialog)) {
+        S4R_LogicRecordCommand426710(&game::info::SBuildingMenu::Instance(), 1u, infoDetailFlag);
+    }
+}
 
 uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFlag, uint32_t selectFlag)
 {

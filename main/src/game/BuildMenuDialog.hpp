@@ -20,4 +20,9 @@ constexpr int32_t DialogId(BuildMenuDialog dialog)
     return static_cast<int32_t>(dialog);
 }
 
+constexpr bool IsBuildMenu(int32_t dialog)
+{
+    return dialog >= DialogId(BuildMenuDialog::Basic) && dialog <= DialogId(BuildMenuDialog::Military);
+}
+
 }

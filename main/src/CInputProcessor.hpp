@@ -161,6 +161,9 @@ public:
     bool SetLogicCallback(const engine::CEvn_Event &event);
     /* CLogic's command record: +4 the function, +8 the info object, +0xC the byte (the shared store of the register handlers) */
     static void SetPanelRefresh(const void *fn, const void *info, uint8_t flag);
+    /* rebuild only: refreshes the counts of the build menu on screen, for the ticks where no panel refresh is registered. A click
+       on the map cancels the registration and leaves the menu open. */
+    void RefreshOpenBuildMenu();
     /* 0x4AB460 (table offset 176), 0x4AB4A0 (offset 180), 0x4AB4E0 (offset 184): each runs its register function (cdecl: the info
        object, 0, the byte +0x69) and stores the command with SetPanelRefresh; returns false */
     bool RegisterSettlerStatisticInfo(int unused);
