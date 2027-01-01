@@ -7911,11 +7911,12 @@ extern "C" __attribute__((used)) const hooks::Hook *const S4RebuildHooks = kHook
 
 /*
  * Compatibility fix (not part of the original game):
- * the game ships DbgHelp.dll 5.00.2195 (Windows 2000), which its DLLs load with
- * LoadLibraryA("DbgHelp.dll"). Current graphics drivers (e.g. AMD atiumdag.dll)
- * import MiniDumpWriteDump from dbghelp.dll, get bound to that old copy and fail
- * with "entry point not found". Loading the system dbghelp.dll first makes every
- * LoadLibrary("DbgHelp.dll") by name return the system copy instead.
+ * the game's Exe folder holds DbgHelp.dll 5.00.2195 (Windows 2000), and Windows
+ * looks for a DLL there before the system folder. The rebuild does not use it,
+ * but DLLs of others in this process can ask for dbghelp.dll: current graphics
+ * drivers (e.g. AMD atiumdag.dll) import MiniDumpWriteDump from it, get bound to
+ * that old copy and fail with "entry point not found". With the system
+ * dbghelp.dll loaded first, every later request by name gets the system copy.
  */
 void S4R_PreloadSystemDbgHelp()
 {
