@@ -6,6 +6,7 @@
    check on the object table entry. The counterparts 0x46F540 (count down and remove) and 0x46F440 are not rebuilt.
    Checked: checkrets 0 mismatches; romans1 seed trace identical on every compared line with the hook left out (6 compared; the trace line
    count varies between runs). random-map.ps1 runs through. Not logged in a test run. */
+#include "game/objects/MovingEntityChain.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "msvc6.h"
 #include "game/simulation/FlyingEntityBuckets.hpp"
@@ -28,21 +29,19 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
     int id = static_cast<int>(heads[sub + 2 * owner]);
     if (id == 0)
         return 0;
-    do {
-        MovingEntity *object = static_cast<MovingEntity *>(CObjectList::Instance()[id]);
-        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(object->pos));
+    for (const MovingEntity &object : MovingEntityChain(static_cast<uint32_t>(id))) {
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(object.pos));
         const int objX = static_cast<int>(pos & 0xFFFF);
         const int objY = static_cast<int>(static_cast<int16_t>(pos >> 16));
         const unsigned distance = static_cast<unsigned>(game::map::HexDistance(x - objX, y - objY));
         if (distance < bestDistance) {
-            const int flags = static_cast<int16_t>(reinterpret_cast<const IFlyingEntity *>(object)->flags);
+            const int flags = static_cast<int16_t>(reinterpret_cast<const IFlyingEntity *>(&object)->flags);
             if (mask == 0 || (static_cast<int>(mask) & flags) != 0) {
                 bestDistance = distance;
-                result = id;
+                result = static_cast<int>(object.id);
             }
         }
-        id = object->nextListId;
-    } while (id != 0);
+    }
     return result;
 }
 
@@ -53,11 +52,9 @@ bool FlyingEntityBuckets::IsNear(int sub, int x, int y, int distance)
     /* owner 0 (none) and the players 1 to 8, each with two sub-kinds */
     constexpr int kOwnerSlots = sizeof(heads) / sizeof(heads[0]) / 2;
     for (int owner = 0; owner < kOwnerSlots; ++owner) {
-        for (uint32_t id = heads[sub + 2 * owner]; id != 0;) {
-            const MovingEntity *object = static_cast<MovingEntity *>(CObjectList::Instance()[id]);
-            if (game::map::HexDistance(object->pos.X() - x, object->pos.Y() - y) < distance)
+        for (const MovingEntity &object : MovingEntityChain(heads[sub + 2 * owner])) {
+            if (game::map::HexDistance(object.pos.X() - x, object.pos.Y() - y) < distance)
                 return true;
-            id = object->nextListId;
         }
     }
     return false;

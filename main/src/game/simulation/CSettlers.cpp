@@ -21,6 +21,7 @@
  *   exits normally. Not exercised: `Report`, the settler save and `PlaceOrder`.
  */
 
+#include "game/objects/MovingEntityChain.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/map/TileRecord.hpp"
@@ -524,25 +525,22 @@ uint32_t CSettlers::TakeNearestForVehicle(uint32_t vehicleId, uint32_t settlerCl
     if (next == 0)
         return 0;
     uint32_t best = 0;
-    do {
-        const uint32_t current = next;
-        ObjectBase *const settler = CObjectList::Instance()[current];
-        if (settler->HasFlag(ObjectFlags::SettlerGoal)) {
-            const uint16_t settlerTile = game::map::Landscape::Get().TileIds()[settler->CellIndex()];
+    for (MovingEntity &settler : MovingEntityChain(next)) {
+        if (settler.HasFlag(ObjectFlags::SettlerGoal)) {
+            const uint16_t settlerTile = game::map::Landscape::Get().TileIds()[settler.CellIndex()];
             if (game::map::TileRecord::At(settlerTile).EcoSector() == sector) {
                 const uint32_t a = static_cast<uint32_t>(static_cast<int>(vehicle->pos));
-                const uint32_t b = static_cast<uint32_t>(static_cast<int>(settler->pos));
+                const uint32_t b = static_cast<uint32_t>(static_cast<int>(settler.pos));
                 const uint32_t distance = static_cast<uint32_t>(game::map::HexDistance(
                     static_cast<int>(a & 0xFFFFu) - static_cast<int>(b & 0xFFFFu),
                     (static_cast<int>(a) >> 16) - (static_cast<int>(b) >> 16)));
                 if (distance < bestDistance) {
-                    best = current;
+                    best = settler.id;
                     bestDistance = distance;
                 }
             }
         }
-        next = static_cast<MovingEntity *>(settler)->nextListId;
-    } while (next != 0);
+    }
     if (best == 0)
         return 0;
 

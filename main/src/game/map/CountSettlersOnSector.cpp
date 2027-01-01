@@ -1,5 +1,6 @@
 /* game/map/CountSettlersOnSector.cpp - see CountSettlersOnSector.hpp. Original: 0x51DBE0 (cdecl, seven stack arguments; plain ret).
    The original's frame is 0x0C bytes of locals; the lists are walked as zero-ended dword arrays. */
+#include "game/objects/MovingEntityChain.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "game/map/CountSettlersOnSector.hpp"
@@ -22,12 +23,10 @@ uint32_t CountSettlersOnSector(int32_t x, int32_t y, int32_t radius, const uint3
     {
         for (const uint32_t *kindEntry = kinds; *kindEntry != 0; ++kindEntry)
         {
-            uint32_t objectId = game::simulation::CSettlers::Instance().Lookup(*playerEntry, *kindEntry);
-            while (objectId != 0)
+            const uint32_t head = game::simulation::CSettlers::Instance().Lookup(*playerEntry, *kindEntry);
+            for (const game::simulation::MovingEntity &object : game::simulation::MovingEntityChain(head))
             {
-                const auto *const object = static_cast<const game::simulation::MovingEntity *>(
-                    game::simulation::CObjectList::Instance()[objectId]);
-                const uint32_t position = static_cast<uint32_t>(static_cast<int>(object->pos));
+                const uint32_t position = static_cast<uint32_t>(static_cast<int>(object.pos));
                 const int32_t objectX = static_cast<int32_t>(position & 0xFFFFu);
                 const int32_t objectY = static_cast<int32_t>(position) >> 16;
                 if (HexDistance(objectX - x, objectY - y) <= radius)
@@ -41,7 +40,6 @@ uint32_t CountSettlersOnSector(int32_t x, int32_t y, int32_t radius, const uint3
                             return static_cast<uint32_t>(count);
                     }
                 }
-                objectId = object->nextListId;
             }
         }
     }

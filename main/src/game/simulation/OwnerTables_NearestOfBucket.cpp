@@ -2,6 +2,7 @@
    bucket is the uint16 head at +0x160 with index type + 6 * player (as BucketUnlink.cpp), and the objects link through the word at +0x2A
    (nextListId, as FlyingEntityBuckets::FindNearest). The distance is game::map::HexDistance of the difference between the position and
    the object's position. The first object of the smallest distance wins (a strict less-than); no flag check, unlike FindNearest. */
+#include "game/objects/MovingEntityChain.hpp"
 #include "msvc6.h"
 #include "game/simulation/OwnerTables.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -19,18 +20,16 @@ uint32_t game::simulation::OwnerTables::NearestOfBucket(int32_t player, int32_t 
 
     uint32_t result = 0;
     unsigned bestDistance = 0xFFFFFFFFu;
-    do {
-        MovingEntity *object = static_cast<MovingEntity *>(CObjectList::Instance()[id]);
-        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(object->pos));
+    for (const MovingEntity &object : MovingEntityChain(id)) {
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(object.pos));
         const int objX = static_cast<int>(pos & 0xFFFF);
         const int objY = static_cast<int>(static_cast<int16_t>(pos >> 16));
         const unsigned distance = static_cast<unsigned>(game::map::HexDistance(x - objX, y - objY));
         if (distance < bestDistance) {
             bestDistance = distance;
-            result = id;
+            result = object.id;
         }
-        id = object->nextListId;
-    } while (id != 0);
+    }
     return result;
 }
 
