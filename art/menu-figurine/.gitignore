@@ -1,0 +1,8 @@
+# the game's own pictures and everything cut or compared from them: make.py writes them again
+/gfx*.png
+/raw/cut-*.png
+/raw/preview.png
+/game/carrier/
+/game/render*/
+# Blender backups
+*.blend1
