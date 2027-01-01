@@ -333,11 +333,12 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(io::stream::TextR
     }
 
     stream >> (&count);
-    uint8_t *bytes = kindShares; /* bug of the original kept: it writes at +0x194 + i with no bound check on the count read from the stream */
+    /* bug of the original fixed: it did not check the count read from the stream */
     for (uint32_t i = 0; i < count; ++i) {
         short low = 0;
         stream >> (&low);
-        bytes[i] = static_cast<uint8_t>(low);
+        if (i < sizeof kindShares)
+            kindShares[i] = static_cast<uint8_t>(low);
     }
 
     onIds.Dismiss();

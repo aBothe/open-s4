@@ -178,8 +178,8 @@ bool ObjectKindNibbleFlagged(uint32_t id, uint32_t kind)
 /* 0x508390 (cdecl, one id, plain ret): field14 of the object */
 ObjectFlags ObjectField14(uint32_t id)
 {
-    /* bug of the original kept: no check of the object pointer; an empty id reads field14 from address 0x14 (see BUGS.md) */
-    return CObjectList::Instance()[id]->flags;
+    /* bug of the original fixed: an empty id read field14 from address 0x14; here it has no flags */
+    return CObjectList::Instance()[id] != nullptr ? CObjectList::Instance()[id]->flags : static_cast<ObjectFlags>(0);
 }
 
 /* the original's __RTDynamicCast (now CastEntity) and the type descriptors of 0x5085F0: the object table entry, cast from IEntity

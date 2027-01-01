@@ -384,7 +384,8 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     /* 0x4DB700: the team of each player is the remainder by the teams (the division by the teams, kept) */
     if (Settings()->m_sessionPlayerCount > 0) {
         int players = Settings()->m_sessionPlayerCount;
-        for (int i = 0; i < players; i++) {
+        /* bug of the original fixed: a team count of 0 divided by zero */
+        for (int i = 0; Settings()->m_teamCount != 0 && i < players; i++) {
             unsigned team = (unsigned)Settings()->m_team[i];
             Settings()->m_team[i] = (int)(team % (unsigned)Settings()->m_teamCount);
         }

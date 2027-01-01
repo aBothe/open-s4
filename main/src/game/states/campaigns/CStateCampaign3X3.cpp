@@ -81,7 +81,9 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
         S4R_Trace("CGameSettings.cpp: CRC of campaign save invalid !!");
         return 0;
     }
-    /* bug of the original kept: n = 0 reads before the data, n >= 25 after it */
+    /* bug of the original fixed: n = 0 read before the data, n >= 25 after it */
+    if (n < 1 || n > 4)
+        return 0;
     return CStateCampaign3X3::MiscData01()[4 * (n - 1)];
 }
 
@@ -90,7 +92,8 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
    bit 31 of Data05, only when missionsWon is not 0; every other number: a byte in Data01..04, with the CRC in bytes
    3, 6, 9 and 14 and the 16 bytes encrypted again. When a write of 5-9 leaves every one of them at its full value
    (Data05 without bit 31 == 0x33555), the function goes on with campaign 10, value 1.
-   bug of the original kept: a campaign number below 1 or above 4 in the last branch writes outside the 16 bytes; the
+   Bug of the original fixed: a campaign number below 1 or above 4 in the last branch wrote outside the 16 bytes; bug of the
+   original kept: the
    bytes of Data01..04 are not decrypted here when nothing read them before (the getter call decrypts them only for a
    campaign that reaches that branch). */
 void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsWon)
@@ -137,6 +140,8 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
         }
 
         /* the byte of campaign n is at 4 * (n - 1) of the 16 bytes */
+        if (campaign < 1 || campaign > 4)
+            return;
         CStateCampaign3X3::MiscData01()[4 * campaign - 4] = (uint8_t)missionsWon;
         const unsigned crc = S4R_Crc16Swapped(CStateCampaign3X3::MiscData01(), 16);
         CStateCampaign3X3::MiscData01()[3] = (uint8_t)crc;

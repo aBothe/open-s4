@@ -47,14 +47,14 @@ bool CLineList::SetControls(int32_t n, const Control *records)
 
 /* 0x538E30 (thiscall, one argument, the text; ret 4). A full list (200 lines) first drops its first line (RemoveLine(0)).
    A text longer than 200 bytes is refused (false). Otherwise the text is copied with its NUL (len + 1 bytes) to the line
-   at count and the count grows by one (true). Faithful to the original: a 200-byte text writes its NUL into the next
-   line's first byte, or into the anchor for the last line. */
+   at count and the count grows by one (true). Bug of the original fixed: it accepted a 200-byte text, whose NUL lands
+   past the line; here that is refused too. */
 bool CLineList::AddLine(const char *text)
 {
     if (count >= kMaxLines)
         RemoveLine(0);
     const size_t len = __builtin_strlen(text);
-    if (len > (size_t)kLineSize)
+    if (len >= (size_t)kLineSize)
         return false;
     __builtin_memcpy(Line(count), text, len + 1);
     ++count;

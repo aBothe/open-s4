@@ -528,7 +528,8 @@ void game::simulation::CTransportShip::PostPositionOfIdA8()
     game::simulation::ObjectBase *obj = TransportObjectOfId(objectIdA8);
     if (obj != nullptr && obj->kind != game::simulation::ObjectKind::Building)
         obj = nullptr;
-    /* with a null object this reads address 0x50 (a fault on Windows), as the original does */
+    if (obj == nullptr) /* bug of the original fixed: it read address 0x50 */
+        return;
     const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point50;
     game::simulation::SetByteB4(this, 0u);
     game::simulation::SetByteB5(this, 1u);

@@ -43,9 +43,11 @@ uint32_t &LastReadUniqueId()
 
 }  // namespace
 
-/* 0x40C470 (cdecl, one argument: the stream; ret 0; eax result). A null stream faults, as in the original. */
+/* 0x40C470 (cdecl, one argument: the stream; ret 0; eax result). Bug of the original fixed: a null stream faulted; here 0. */
 uint32_t ReadUniqueIdIfGood(void *stream)
 {
+    if (stream == nullptr)
+        return 0;
     if (!static_cast<io::stream::TextReader *>(stream)->Failed()) {
         const uint32_t id = CallReadUniqueId(stream);
         LastReadUniqueId() = id;

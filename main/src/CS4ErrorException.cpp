@@ -34,8 +34,8 @@ void *CC_THISCALL S4R_CS4ErrorException_DeletingDestructor(CS4ErrorException *se
  * the text is slot 0 of the global object at 0x654550 (its pointer is loaded from that address), called with ecx = the
  * object and the argument this + 4; a NULL text returns true. Then limit = size - 1 (unsigned) and count = 0; the loop
  * copies one byte per step while count < limit, and once count reached the limit it stops at a NUL; buf[count] = 0.
- * Bug of the original kept: below the limit the copy goes on past a NUL, and past the limit it copies up to a NUL, so a
- * longer text overruns buf. */
+ * Bug of the original fixed: below the limit its copy went on past a NUL, and past the limit it copied up to a NUL, so a
+ * longer text overran buf; here the copy stops at the limit or the NUL. */
 bool CS4ErrorException::CopyTextTo(char *buf, uint32_t size)
 {
     if (buf == nullptr || size == 0)
@@ -47,7 +47,7 @@ bool CS4ErrorException::CopyTextTo(char *buf, uint32_t size)
         return true;
     const uint32_t limit = size - 1;
     uint32_t count = 0;
-    while (!(count >= limit && *src == '\0')) {
+    while (count < limit && *src != '\0') {
         buf[count] = *src;
         count++;
         src++;

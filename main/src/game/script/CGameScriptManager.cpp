@@ -74,8 +74,8 @@ int SScriptHandlers::Find(int fn)
 }
 
 /* 0x47d620: fn is added unless it is there already. It goes into the first free slot (0xFF), else to the end of the
-   list; the list has no maximum (bug of the original kept: 0x40 ids per event are not checked, so a 65th handler
-   writes past the array into the next event's list). */
+   list. Bug of the original fixed: a 65th handler was written past the 0x40 ids into the next event's list; here it
+   is not added. */
 void SScriptHandlers::Add(int fn)
 {
     int freeSlot = -1;
@@ -85,8 +85,11 @@ void SScriptHandlers::Add(int fn)
         if (ids[i] == 0xFF && freeSlot < 0)
             freeSlot = i;
     }
-    if (freeSlot < 0)
+    if (freeSlot < 0) {
+        if (count >= static_cast<int>(sizeof ids))
+            return;
         freeSlot = count++;
+    }
     ids[freeSlot] = (uint8_t)fn;
 }
 

@@ -281,8 +281,10 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
                 wParam >> 16, static_cast<int32_t>(static_cast<int16_t>(wParam & 0xFFFFu)), lParam);
         break;
     }
-    case engine::EvnEventType::kCancelWorkshopVehicle: { /* slot 19: the original reads the role without a null check (kept) */
+    case engine::EvnEventType::kCancelWorkshopVehicle: { /* slot 19; bug of the original fixed: it read the role of a missing building */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        if (obj == nullptr)
+            break;
         void *cast = RoleCast<game::roles::buildings::CWorkshopBuildingRole>(obj);
         if (cast != nullptr)
             static_cast<game::roles::buildings::CWorkshopBuildingRole *>(cast)->ReleaseHolder();

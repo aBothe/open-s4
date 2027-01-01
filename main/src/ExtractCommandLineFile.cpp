@@ -57,13 +57,14 @@ constexpr int kCloseLine = 0x92;
 
 /* the argument text: the name between the quotes. The bytes after the prefix move to the front (strlen - 9 bytes, the terminator
  * stays), then the byte at strlen - 10 becomes the terminator. A text of the prefix alone gives the index -1: the byte before the
- * buffer is written (bug of the original kept). */
+ * buffer was written (bug of the original fixed: the name is then empty). */
 void CutExtractPrefix(char *text)
 {
     const int length = static_cast<int>(strlen(text));
     for (int index = 0; index < length - kExtractPrefixLength; ++index)
         text[index] = text[index + kExtractPrefixLength];
-    text[static_cast<int>(strlen(text)) - kClosingQuoteFromEnd] = '\0';
+    const int end = static_cast<int>(strlen(text)) - kClosingQuoteFromEnd;
+    text[end < 0 ? 0 : end] = '\0';
 }
 
 /* the try block of the original (state 4 of its unwind map): opens the named file for reading and reads its bytes into a new

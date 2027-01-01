@@ -161,7 +161,8 @@ void CMushroomFarmerRole::Update(game::simulation::ObjectBase *settler)
     case 0x0D: {
         int frameSum = static_cast<int>(elapsedTicks) + static_cast<int>(mover.frame);
         int framesPerCycle = static_cast<int>(static_cast<uint8_t>(frames));
-        mover.frame = static_cast<uint8_t>(frameSum % framesPerCycle); /* idiv: the remainder; divisor 0 faults as in the original */
+        /* bug of the original fixed: a frame count of 0 divided by zero */
+        mover.frame = static_cast<uint8_t>(framesPerCycle != 0 ? frameSum % framesPerCycle : 0);
         return;
     }
     case 0x15:

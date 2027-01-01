@@ -544,7 +544,11 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
         mover.frame = 0;
         /* the cursor: the first node of the settler's list (0 without a list), then two nodes on, then the release step, which
            moves the cursor one node more (the original's order) */
-        mover.task = (mover.taskList != nullptr) ? mover.taskList->sentinel->next : nullptr;
+        if (mover.taskList == nullptr) { /* bug of the original fixed: it read through a null cursor */
+            EnterWaitState(settler);
+            return;
+        }
+        mover.task = mover.taskList->sentinel->next;
         mover.task = mover.task->next;
         mover.task = mover.task->next;
         game::roles::ISettlerRole::ReleaseStep(settler);

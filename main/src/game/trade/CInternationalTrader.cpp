@@ -85,7 +85,7 @@ void InsertRecordLast(msvc6::List<CInternationalTrader::Record> &list, const CIn
 
 /* 0x4B1360 (stdcall: the object (not read), the stream; ret 8; virtual slot 0). Listing: the tag 0x2D6EBB9B (stream slot 3); the
    version dword, which must be 1 (else the function returns); the count n (signed); then for i in 0..n-1 (the table is read
-   again at each i, with no check of the table's size): 9 bytes into the entry's +0x1C; the count of list A is zeroed and read
+   again at each i; bug of the original fixed: it did not check n against the table's size): 9 bytes into the entry's +0x1C; the count of list A is zeroed and read
    (4 bytes), then that many records, each read into a buffer whose first dword is -1 and second dword 0 (the rest zero, then the
    read fills the 0x160 bytes), appended to list A with its size counted up; the count of list B is read into the same variable
    (no zeroing), then its records likewise. At the end the byte 0x794F30 is set to 1. */
@@ -97,7 +97,9 @@ void CC_STDCALL CInternationalTrader::Load(void *stream)
     if (version == 1) {
         int32_t n = 0;
         StreamRead(stream, &n, 4);
-        for (int32_t i = 0; i < n; ++i) {
+        const int32_t entries =
+            TableBegin() != nullptr ? static_cast<int32_t>(TableEnd() - TableBegin()) : 0;
+        for (int32_t i = 0; i < n && i < entries; ++i) {
             Entry *const entry = TableBegin()[i];
             StreamRead(stream, entry->flagBytes, 9);
 

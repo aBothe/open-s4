@@ -15,6 +15,7 @@
  * leaving, the random seed, results). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI
  * controller at this+0xB0. The game logic the cases call (selection, orders, view) is still original.
  */
+#include "util/BoundedCopy.hpp"
 #include "msvc6.h"
 #include "game/CGameRun.hpp"
 #include "game/CGameSettings.hpp"
@@ -616,9 +617,9 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
 /* takes the std::string by value and destroys it */
 static void SendChat(const MsvcString *text)
 {
-    /* bug of the original kept: the text is copied with strcpy into a fixed stack buffer */
+    /* bug of the original fixed: its strcpy into the buffer had no bound */
     char buf[0x764];
-    strcpy(buf, text->CStr());
+    util::BoundedCopy::Chars(buf, text->CStr(), sizeof buf);
     unsigned   len = (unsigned)strlen(buf) + 1;
     CEvn_Logic ev(0xFA5, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
     ev.logic18 = (unsigned)(uintptr_t)buf;
@@ -631,8 +632,9 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
 {
     const MsvcString *str = (const MsvcString *)(uintptr_t)ev->wParam;
     if (!str || str->len == 0) {
-        /* bug of the original kept: an empty line is sent as chat, and a NULL string crashes here */
-        SendChat(str);
+        /* bug of the original kept: an empty line is sent as chat (its crash on a NULL string is fixed) */
+        if (str)
+            SendChat(str);
         return;
     }
     const char *text = str->CStr();
@@ -923,8 +925,9 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         if (self->SendSync()) {
             char buf[0x400];
             strcpy(buf, ::game::CGameSettings::Current()->m_mapFile.CStr());
-            /* bug of the original kept: for a map name shorter than ".MAP" this points before buf */
-            crt_mbsupr((unsigned char *)buf + strlen(buf) - strlen(".MAP"));
+            /* bug of the original fixed: for a name shorter than ".MAP" it pointed before buf */
+            if (strlen(buf) >= strlen(".MAP"))
+                crt_mbsupr((unsigned char *)buf + strlen(buf) - strlen(".MAP"));
             if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)".MAP"))
                 *ext = 0;
             MsvcString path;

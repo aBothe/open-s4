@@ -161,10 +161,12 @@ uint8_t CCarrierRole::Release16(game::simulation::ObjectBase *settler, int relea
     if (byte2D != 0) {
         if (settler->HasFlag(ObjectFlags::Bit5)) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
-            void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
-            static_cast<game::roles::IBuildingRole *>(mgr)->VirtualSlot20((int)id);
-            if (settler->HasFlag(ObjectFlags::Bit5))
-                obj->CallNotifyObjectReleased((int)id);
+            if (obj != nullptr) { /* bug of the original fixed: a missing target was read */
+                void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
+                static_cast<game::roles::IBuildingRole *>(mgr)->VirtualSlot20((int)id);
+                if (settler->HasFlag(ObjectFlags::Bit5))
+                    obj->CallNotifyObjectReleased((int)id);
+            }
             targetId = 0;
         }
         void *sector = reinterpret_cast<void **>(game::ecosector::CEcoSectorManager::Instance().slots)[ecoSectorIndex];
@@ -180,7 +182,8 @@ uint8_t CCarrierRole::Release16(game::simulation::ObjectBase *settler, int relea
     byte2D = 0;
     if (targetId != 0) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
-        obj->CallNotifyObjectReleased((int)id);
+        if (obj != nullptr)
+            obj->CallNotifyObjectReleased((int)id);
     }
     const uint8_t released = ReleaseBase(settler, releaseSector);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
@@ -215,7 +218,8 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
         return;
     }
     game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
-    obj->CallNotifyObjectReleased((int)settler->id);
+    if (obj != nullptr)
+        obj->CallNotifyObjectReleased((int)settler->id);
     settlerId = settler->id;
     reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 2, 1);
     reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 3, 1);
@@ -258,7 +262,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
 /* 0x4466C0 (thiscall, three arguments: the settler, sendGoal, addToSector; ret 0xC; no return value used by the callers). Reads the
    byte +0x2D first. The settler's cell (x low word, y high word signed) gives its tile record (TileIds), whose eco sector
    (the high word of the record's dword at +4) indexes the sector table 0x7798A4; that sector gets 0x49A8D0 with the
-   settler's id (no null check in the original). Then byte +0x2D is cleared and 0x453C50 runs on the settler with the
+   settler's id (bug of the original fixed: it had no null check). Then byte +0x2D is cleared and 0x453C50 runs on the settler with the
    byte as the new type, then sendGoal and addToSector. */
 void CCarrierRole::CarryOrRelease(game::simulation::ObjectBase *settler, int sendGoal, int addToSector)
 {
@@ -268,7 +272,8 @@ void CCarrierRole::CarryOrRelease(game::simulation::ObjectBase *settler, int sen
     uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
     uint16_t eco = game::map::TileRecord::At(tile).EcoSector();
     game::ecosector::CEcoSector *sector = static_cast<game::ecosector::CEcoSector *>(game::ecosector::CEcoSectorManager::Instance().slots[eco]);
-    sector->LeaveSlot(settler->id);
+    if (sector != nullptr)
+        sector->LeaveSlot(settler->id);
     byte2D = 0;
     CallSettlerWithFlag(settler, (int)newType, sendGoal, addToSector);
 }
@@ -499,7 +504,8 @@ void CCarrierRole::StateSwitch(game::simulation::ObjectBase *settler)
 
 /* 0x445735 (thiscall, the settler and the half of the frames as the second argument; the tail of states 20 and 22): the object
    of word +0x14 (a pile, kind 0x10) gives its slot 15 answer to byte +0x2C and gets the settler's id; the settler is registered
-   for the half. Without a word +0x14 the release runs. The original calls slot 15 on null when the object is not a pile. */
+   for the half. Without a word +0x14 the release runs, and also when the object is not a pile (bug of the original fixed: it
+   called slot 15 on null). */
 void CCarrierRole::WordTargetStep(game::simulation::ObjectBase *settler, int half)
 {
     if (linkedObjectId == 0) {
@@ -510,6 +516,10 @@ void CCarrierRole::WordTargetStep(game::simulation::ObjectBase *settler, int hal
     game::simulation::ObjectBase *pile = NULL;
     if (obj != NULL && obj->kind == game::simulation::ObjectKind::Pile)
         pile = obj;
+    if (pile == NULL) {
+        Release(settler);
+        return;
+    }
     byte2C = static_cast<uint8_t>(pile->CallSlot15());
     static_cast<game::simulation::CPile *>(pile)->QueueStep((int)settler->id);
     settler->RegisterForLogicUpdate(half);
@@ -570,9 +580,8 @@ void CCarrierRole::Assign(game::simulation::ObjectBase *settler)
     uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
     uint16_t eco = ::game::map::TileRecord::At(tile).EcoSector();
     if (eco != 0) {
-        /* no null check, as in the original: an empty slot is read through */
         game::ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[eco];
-        if (sector->owner == (uint8_t)(settler->Player())) {
+        if (sector != nullptr && sector->owner == (uint8_t)(settler->Player())) { /* bug of the original fixed: no null check */
             sector->Push((int)settler->type, (unsigned)settler->id);
         }
     }
@@ -733,6 +742,8 @@ static int ObjectField48(const game::simulation::ObjectBase *obj)
 static void SlotTail(game::simulation::ObjectBase *entityObject, game::simulation::ObjectBase *flagsObject)
 {
     /* the original pushes the 1 before the slot 15 call, which takes no argument: it is slot 34's second */
+    if (entityObject == nullptr || flagsObject == nullptr) /* bug of the original fixed: a missing object was called */
+        return;
     const unsigned answer = entityObject->EntitySlot15();
     static_cast<game::simulation::CVehicle *>(flagsObject)->VirtualSlot34(answer, 1);
 }
@@ -752,6 +763,10 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
             return;
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
+        if (obj == nullptr) { /* bug of the original fixed: its objects of the cases 1, 11, 24 and 26 were not checked */
+            Release16(settler, -1);
+            return;
+        }
         SetTarget(settler, ObjectField48(obj));
         game::roles::GoalTable::SendIndexed(settler, 0);
         return;
@@ -782,7 +797,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
             SlotTail(entityObject, flagsObject);
             return;
         }
-        if (linkedObjectId == 0) {
+        if (linkedObjectId == 0 || entityObject == nullptr || flagsObject == nullptr) {
             Release16(settler, -1);
             return;
         }
@@ -840,7 +855,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
     case 24: {                                  /* 0x446328: the goal of the object of the event, when its checks pass */
         game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
         game::roles::SettlerTypeEntry *goalEntry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
-        const int foundTarget = static_cast<int>(static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot35(
+        const int foundTarget = obj == nullptr ? 0 : static_cast<int>(static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot35(
             static_cast<unsigned>(settler->kind), static_cast<unsigned>(settler->id)));
         if (foundTarget != 0 && obj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             SetTarget(settler, foundTarget);
@@ -889,6 +904,10 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
 
     case 26:                                    /* 0x44623D: byte +0x2D and the words +0x20, +0x14, +0x30 and +0x32 set: the target, goal 3 */
         if (byte2D == 0 || targetId == 0 || linkedObjectId == 0 || firstTargetId == 0 || secondTargetId == 0) {
+            Release16(settler, -1);
+            return;
+        }
+        if (CObjectList::Instance()[targetId] == nullptr) {
             Release16(settler, -1);
             return;
         }

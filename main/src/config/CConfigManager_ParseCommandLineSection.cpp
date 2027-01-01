@@ -61,6 +61,8 @@ bool CConfigManager::ParseCommandLineSection(const char *section, int32_t argume
     for (int32_t index = 0; index < argumentCount; ++index) {
         /* bug of the original kept: a null argument is passed to strlen */
         const char *argument = arguments[index];
+        if (argument == nullptr) /* bug of the original fixed: strlen of a null argument */
+            continue;
         AppendText(text, argument, (unsigned)strlen(argument));
         AppendLineBreak(text, lineBreak);
     }

@@ -1253,14 +1253,15 @@ void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::buildings::CBuildin
     /* not a tail call: a jump at the end would hide this function's ret 0x10 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
-/* 0x4282D0 (thiscall, two stack arguments: the building id and the new player; ret 8). See the header. The object is read without
-   a null check, as in the original: a non-building id (kind byte +0x0A not 8) gives a null object, and the read of its +0x20 crashes
-   in both. The original reads the type word (+0xC) and the owner nibble (+0x20) before any call, then compares the owner with the
+/* 0x4282D0 (thiscall, two stack arguments: the building id and the new player; ret 8). See the header. Bug of the original fixed: a
+   non-building id (kind byte +0x0A not 8) gave a null object whose +0x20 was read; here nothing happens. The original reads the type word (+0xC) and the owner nibble (+0x20) before any call, then compares the owner with the
    new player (equal: nothing more). The nibble is read again after the TakeOut and RemoveOfKind calls, as the original does. */
 void CBuildingLists::ChangeOwner(uint32_t id, int32_t player)
 {
     game::simulation::ObjectBase *const found = game::simulation::CObjectList::Instance()[id];
     game::simulation::ObjectBase *const building = (found != nullptr && static_cast<uint8_t>(found->kind) == 8) ? found : nullptr;
+    if (building == nullptr)
+        return;
     const int32_t kind = static_cast<int32_t>(building->type);
     const int32_t oldPlayer = static_cast<int32_t>(building->Player());
     if (oldPlayer == player)

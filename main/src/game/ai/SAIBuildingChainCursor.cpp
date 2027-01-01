@@ -38,7 +38,10 @@ bool SAIBuildingChainCursor::Next(uint32_t *x, int32_t *y)
     if (object != nullptr && object->kind == game::simulation::ObjectKind::Building)
         building = static_cast<const game::simulation::CBuilding *>(object);
 
-    /* a null building reads address 0x2A here, as the original does */
+    if (building == nullptr) { /* bug of the original fixed: it read the missing building; the chain ends here */
+        next = 0;
+        return false;
+    }
     next = building->nextInList;
 
     const uint32_t position = static_cast<uint32_t>(building->point4C);

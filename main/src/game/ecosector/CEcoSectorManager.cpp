@@ -269,15 +269,17 @@ void CEcoSectorManager::Step()
                     if (sec && sec->owner == (unsigned)p) {
                         int id = sec->FirstId(1);
                         if (id) {
-                            /* bug of the original kept: an object that is not valid (type != 1) gives a
-                               null pointer which is used right away */
+                            /* bug of the original fixed: it used the null pointer of an object that is not
+                               valid (type != 1); here the sector hands out nothing */
                             game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *>(game::simulation::CMapObject::Valid(id));
-                            SendEvent(obj, 1);
-                            uint16_t oid = obj->id;
-                            sec->Remove(oid);
-                            vec->PushBack(oid);
-                            taken = true;
-                            diff--;
+                            if (obj) {
+                                SendEvent(obj, 1);
+                                uint16_t oid = obj->id;
+                                sec->Remove(oid);
+                                vec->PushBack(oid);
+                                taken = true;
+                                diff--;
+                            }
                         }
                     }
                     it = iter->Next();
@@ -507,8 +509,8 @@ void CEcoSectorManager::DestroyIds()
 
 /* 0x49FFA0 (ret 4): the settlers of the sector's owner (ids[owner]) that stand in the sector `sector`: each id's
    object (NULL unless its type byte at +0xA is 1), its cell (0x472930) and the sector of that cell (the ecoSector of
-   the TileRecord of slotIndexTable[cell]). An invalid id gives NULL, and the cell call dereferences it
-   (kept as in the original, see BUGS.md). */
+   the TileRecord of slotIndexTable[cell]). Bug of the original fixed: an invalid id gave NULL which the
+   cell call dereferenced; here it is not counted. */
 int CEcoSectorManager::CountTakenIn(int sector)
 {
     CEcoSector *sec = slots[sector];
@@ -524,6 +526,8 @@ int CEcoSectorManager::CountTakenIn(int sector)
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             if (obj && obj->kind != game::simulation::ObjectKind::Settler)
                 obj = nullptr;
+            if (!obj)
+                continue;
             unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(obj));
             if ((int)::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).EcoSector() == sector)
                 n++;
@@ -851,9 +855,8 @@ uint32_t CEcoSectorManager::FindNearestPile(uint32_t player, int32_t x, int32_t 
             const uint32_t current = next;
             CPile *pile = static_cast<CPile *>(CObjectList::Instance()[current]);
             if (pile == nullptr || static_cast<uint8_t>(pile->kind) != 0x10) {
-                /* bug of the original kept: the pointer is zeroed and its word +0x2A is read all the same */
-                CPile *volatile none = nullptr;
-                pile = none;
+                /* bug of the original fixed: it read the word +0x2A of the zeroed pointer; the chain ends here */
+                break;
             } else {
                 const uint16_t pileTile = game::map::Landscape::Get().TileIds()[pile->CellIndex()];
                 const uint16_t ownTile = game::map::Landscape::Get().TileIds()[game::map::Landscape::Get().Size() * y + x];

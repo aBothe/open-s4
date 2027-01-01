@@ -64,13 +64,13 @@ CStateVideo::CStateVideo(int index)
         digitalDriver = engine::ISoundEngine::Current()->GetDigitalDriver();
     m_playing = false;
 
-    /* bug of the original kept: the result of new is not tested; a null object would be initialised */
+    /* bug of the original fixed: a null object was initialised */
     IVideoEngine *engine = util::NewBytes<IVideoEngine>(1);
     if (engine)
         engine = engine->Construct();
     IVideoEngine::Current() = engine;
 
-    if (engine->Init(digitalDriver) && engine::IGfxEngine::Current()->EnableVideoMode(true)) {
+    if (engine && engine->Init(digitalDriver) && engine::IGfxEngine::Current()->EnableVideoMode(true)) {
         int mode = engine::IGfxEngine::Current()->GetGfxMode();
         if (mode != 0) {
             if (mode == 1)

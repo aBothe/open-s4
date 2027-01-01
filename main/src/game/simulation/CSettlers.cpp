@@ -125,13 +125,15 @@ namespace game::simulation {
 /* 0x455A90 (thiscall with the manager's ecx never read: static here; two stack arguments: the building id and the settler id;
    ret 8; eax at the ret is the slot-20 result). The original keeps an EH frame whose handler (0x5B3898, FuncInfo 0x60FFB8) has no
    try block: it only unwinds, so it is not reproduced. The record is a CEntityEvent (0x18 bytes) on the stack, as the original's
-   local, and no destructor runs on the normal path. Bug of the original kept: a settler id whose object is not of kind 1 gives
-   a null object here (the original reads its +0x14 at address 0x14: a crash). */
+   local, and no destructor runs on the normal path. Bug of the original fixed: a settler id whose object is not of kind 1 gave
+   a null object that was read; here the answer is 0. */
 uint32_t CSettlers::ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settlerId)
 {
     game::simulation::ObjectBase *const candidate = CObjectList::Instance()[settlerId];
     game::simulation::ObjectBase *const settler =
         (candidate != nullptr && static_cast<uint8_t>(candidate->kind) == 1) ? candidate : nullptr;
+    if (settler == nullptr)
+        return 0;
     settler->RemoveFlag(ObjectFlags::SettlerGoal);
     if (static_cast<int>(settler->Player()) == game::CPlayerManager::LocalPlayer())
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(settlerId));
@@ -236,6 +238,8 @@ void CSettlers::ClearGrids()
 void CSettlers::ReleaseById(unsigned id)
 {
     game::simulation::ObjectBase *const obj = CObjectList::Instance()[id];
+    if (obj == nullptr) /* bug of the original fixed: a stale id was read */
+        return;
     const unsigned player = obj->playerAndRace >> 4;
     const unsigned type = obj->type;
     if (type < 0x43u) {

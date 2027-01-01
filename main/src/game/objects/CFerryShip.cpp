@@ -785,7 +785,7 @@ void game::simulation::CFerryShip::EraseEntry(uint32_t key)
     const uint32_t wanted = found->objectId;
     FerryEntry *const end = entries.last;
     FerryEntry *match = nullptr;
-    for (FerryEntry *p = entries.first; reinterpret_cast<uintptr_t>(p) <= reinterpret_cast<uintptr_t>(end); ++p) {
+    for (FerryEntry *p = entries.first; reinterpret_cast<uintptr_t>(p) < reinterpret_cast<uintptr_t>(end); ++p) {
         if (p->objectId == wanted) {
             match = p;
             break;
@@ -793,7 +793,7 @@ void game::simulation::CFerryShip::EraseEntry(uint32_t key)
     }
     if (match == nullptr)
         return;
-    /* the original's shift: when the match is the last entry, the loop runs on past the table (kept; a bug of the original) */
+    /* bug of the original fixed: its search also read the entry at end, and a match there ran the shift past the table */
     for (FerryEntry *q = match + 1; q != end; ++q)
         q[-1] = *q;
     entries.last = end - 1;

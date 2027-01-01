@@ -2561,8 +2561,8 @@ bool CC_THISCALL S4R_CEcoManager_CellSuitsKind(game::ecosector::CEcoManager *sel
 
 /* 0x4FAEA0 (slot 81, stdcall, two stack arguments: id, key; ret 8; ecx is written before it is read, so no this). The object of
    the id from CObjectList counts only when its kind byte (+0x0A) is 8 (Building); its role at +0x58 is passed as ecx to 0x43AE10
-   (thiscall, one stack argument key, ret 4), and that call's eax is returned. The original does not check for a missing object:
-   the role is then read from address 0x58, which faults, and this port reads the same address. 0x43AE10 is not rebuilt, so it is
+   (thiscall, one stack argument key, ret 4), and that call's eax is returned. Bug of the original fixed: it did not check for a
+   missing object and read the role from address 0x58; here the answer is 0. 0x43AE10 is not rebuilt, so it is
    called by its address. */
 uint32_t CEcoManager::RoleSumForKey(uint32_t id, uint32_t key)
 {
@@ -2570,9 +2570,9 @@ uint32_t CEcoManager::RoleSumForKey(uint32_t id, uint32_t key)
     if (object == nullptr || object->kind != game::simulation::ObjectKind::Building) {
         object = nullptr;
     }
-    void *role = object != nullptr
-        ? static_cast<void *>(static_cast<game::simulation::CBuilding *>(object)->role)
-        : *reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x58u));
+    if (object == nullptr)
+        return 0;
+    void *role = static_cast<void *>(static_cast<game::simulation::CBuilding *>(object)->role);
     return static_cast<game::roles::buildings::CStorageBuildingRole *>(static_cast<void *>(role))->SumForKey(static_cast<int32_t>(key));
 }
 

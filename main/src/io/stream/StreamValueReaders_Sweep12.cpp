@@ -70,9 +70,10 @@ int32_t ReadSignedInt(io::stream::TextReader &stream)
 
 double ReadTokenAsDouble(io::stream::TextReader &stream)
 {
-    /* 256 bytes; the original zeroes the first 255 (rep stosd 63, stosw, stosb) and leaves the last one as it is */
+    /* 256 bytes; the original zeroes the first 255 only. Bug of the original fixed: a token of 255 bytes or more is cut,
+       so the last byte is zeroed as the terminator */
     char buffer[256];
-    __builtin_memset(buffer, 0, 255);
+    __builtin_memset(buffer, 0, sizeof buffer);
 
     /* blanks before the token: each read overwrites buffer[0] */
     do {
@@ -85,7 +86,8 @@ double ReadTokenAsDouble(io::stream::TextReader &stream)
     do {
         stream.Read(cursor, 1);
         isSpace = *cursor == ' ';
-        ++cursor;
+        if (cursor < buffer + sizeof buffer - 2)
+            ++cursor;
     } while (!isSpace);
 
     /* atof runs before the state test, as in the listing */

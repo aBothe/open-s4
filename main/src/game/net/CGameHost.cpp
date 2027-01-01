@@ -176,6 +176,8 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
                     continue;
                 char     buf[0x400];
                 unsigned len = ev->logic1c;
+                if (len > sizeof buf - 0x22) /* bug of the original fixed: the payload had no bound */
+                    len = sizeof buf - 0x22;
                 *(uint16_t *)buf = 0x40F;
                 __builtin_memcpy(buf + 2, static_cast<const void *>(ev), 0x20);
                 __builtin_memcpy(buf + 0x22, (const void *)(uintptr_t)ev->logic18, len);
@@ -199,7 +201,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
    with the player's number follows. false when the address is the local one or not in the game. */
 bool CGameHost::DropPlayer(unsigned addr)
 {
-    if (NET_IS_LOCAL(engine, addr))
+    if (!engine || NET_IS_LOCAL(engine, addr)) /* bug of the original fixed: a missing engine was called */
         return false;
     unsigned count = (unsigned)game::CGameSettings::Current()->m_sessionPlayerCount;
     unsigned i     = 0;

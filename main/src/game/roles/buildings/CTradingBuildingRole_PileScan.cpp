@@ -2,8 +2,7 @@
    footprint's pile count (a signed byte at footprint +0x39) and the pile id list (pileIds), and passes a pile id on to its object
    of kind 0x10 (CPile). Functions: 0x43C370 (FirstPileIdWithoutState), 0x43E0E0 (SumAmountOfPilesOfKind), 0x43E2E0
    (SumCounterOfPilesOfKind), 0x441B30 (SumAmountOfPilesInState3), 0x441510 (IdOfFirstPileWithStateOneAndStock). The names are guesses.
-   Bug of the original kept: a pile id whose object is missing or not a pile is passed on as null, and the call on it faults, as the
-   original does. */
+   Bug of the original fixed: it called a pile id whose object is missing or not a pile through a null pointer; here it is skipped. */
 #include "msvc6.h"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
@@ -36,7 +35,8 @@ uint32_t game::roles::buildings::CTradingBuildingRole::FirstPileIdWithoutState()
 {
     for (int32_t index = 0; index < static_cast<int32_t>(footprint->tradePileCount); ++index) {
         const uint16_t id = pileIds[index];
-        if (TradeRoleOfPile(PileOfId(id))->State() == 0)
+        game::simulation::CPile *const pile = PileOfId(id);
+        if (pile != nullptr && TradeRoleOfPile(pile)->State() == 0)
             return id;
     }
     return 0;
@@ -51,7 +51,7 @@ uint32_t game::roles::buildings::CTradingBuildingRole::SumAmountOfPilesOfKind(in
     uint32_t sum = 0;
     for (int32_t index = 0; index < static_cast<int32_t>(footprint->tradePileCount); ++index) {
         game::simulation::CPile *const pile = PileOfId(pileIds[index]);
-        if (pile->GetPileKind() == static_cast<uint32_t>(pileKind))
+        if (pile != nullptr && pile->GetPileKind() == static_cast<uint32_t>(pileKind))
             sum += pile->GetAmountByte();
     }
     return sum;
@@ -66,7 +66,7 @@ uint32_t game::roles::buildings::CTradingBuildingRole::SumCounterOfPilesOfKind(i
     uint32_t sum = 0;
     for (int32_t index = 0; index < static_cast<int32_t>(footprint->tradePileCount); ++index) {
         game::simulation::CPile *const pile = PileOfId(pileIds[index]);
-        if (pile->GetPileKind() == static_cast<uint32_t>(pileKind))
+        if (pile != nullptr && pile->GetPileKind() == static_cast<uint32_t>(pileKind))
             sum += TradeRoleOfPile(pile)->Counter();
     }
     return sum;
@@ -78,6 +78,8 @@ uint32_t game::roles::buildings::CTradingBuildingRole::SumAmountOfPilesInState3(
     uint32_t sum = 0;
     for (int32_t index = 0; index < static_cast<int32_t>(footprint->tradePileCount); ++index) {
         game::simulation::CPile *const pile = PileOfId(pileIds[index]);
+        if (pile == nullptr)
+            continue;
         if (TradeRoleOfPile(pile)->State() == 3)
             sum += pile->GetAmountByte();
     }
@@ -90,6 +92,8 @@ uint32_t game::roles::buildings::CTradingBuildingRole::IdOfFirstPileWithStateOne
 {
     for (int32_t index = 0; index < static_cast<int32_t>(footprint->tradePileCount); ++index) {
         game::simulation::CPile *const pile = PileOfId(pileIds[index]);
+        if (pile == nullptr)
+            continue;
         game::roles::piles::CTradePileRole *const role = TradeRoleOfPile(pile);
         if (role->State() != 1)
             continue;

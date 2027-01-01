@@ -13,6 +13,7 @@
  * The dialog procedure 0x548070 is rebuilt (CStateMDRandomMapParameters_Dialog.cpp); the setup it calls (0x5472F0 and its
  * neighbours) is still original and reads the state block.
  */
+#include "util/BoundedCopy.hpp"
 #include "msvc6_heap.h"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -44,7 +45,7 @@ using msvc6::MsvcWString;
 #define RANDOM_MAP_SEED_RANGE    1000000    /* 0x4DAB80: the seed is a remainder of the two rand() values */
 #define RANDOM_MAP_TEXT_GAME     0x315      /* 0x4DAB80: the text of the game name ("%s's game"), a format with the player's name */
 #define RANDOM_MAP_TEXT_BUFFER   0x200      /* 0x4DAB80: the count of mbstowcs (the buffer of the original has 256 wide characters) */
-#define RANDOM_MAP_NAME_CHARS    0x100      /* 0x4DAB80: the output buffer of the game name (the original's is larger, see BUGS.md) */
+#define RANDOM_MAP_NAME_CHARS    0x100      /* the longest player name put into the game name */
 
 /* the game's CRT imports used by the constructor (cdecl; swprintf is variadic) */
 
@@ -121,8 +122,13 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
     MsvcWString playerName;
     playerName.InitEmpty();
     MsvcWString *player = ::config::CConfigManager::CopyPlayerName(&playerName);
-    wchar_t name[RANDOM_MAP_NAME_CHARS];
-    crt_swprintf(name, text, player->CStr());
+    /* bug of the original fixed: a long player name could overflow the formatted name */
+    text[RANDOM_MAP_TEXT_BUFFER - 1] = L'\0';
+    wchar_t playerShort[RANDOM_MAP_NAME_CHARS];
+    util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(playerShort), reinterpret_cast<const uint16_t *>(player->CStr()),
+                             RANDOM_MAP_NAME_CHARS);
+    wchar_t name[RANDOM_MAP_TEXT_BUFFER + RANDOM_MAP_NAME_CHARS];
+    crt_swprintf(name, text, playerShort);
     playerName.Free();
     size_t len = crt_wcslen(name);
     GameName().Assign(name, (unsigned)len);

@@ -222,14 +222,15 @@ int32_t PriestSpellCast::TeleportPile()
 
     game::simulation::ObjectBase *caster = CObjectList::Instance()[id];
     const game::simulation::ObjectBase *priest = caster != nullptr && caster->kind == ObjectKind::Settler ? caster : nullptr;
-    /* no NULL check, as the original: a cast without a casting settler faults here */
-    const unsigned casterPlayer = priest->Player();
-    if (pileId == 0 || priest == nullptr)
+    if (pileId == 0 || priest == nullptr) /* bug of the original fixed: it read the caster before this test */
         return 0;
+    const unsigned casterPlayer = priest->Player();
 
     CPile *pile = static_cast<CPile *>(CObjectList::Instance()[pileId]);
     if (pile != nullptr && pile->kind != ObjectKind::Pile)
         pile = nullptr;
+    if (pile == nullptr)
+        return 0;
     const int good = static_cast<int>(pile->GetPileKind());
     const int reserved = pile->claimedItemCount;
     const int goodCount = static_cast<int>(pile->GetAmountByte()) - reserved;

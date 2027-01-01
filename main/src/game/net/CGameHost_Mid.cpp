@@ -375,8 +375,8 @@ bool game::net::CGameHost::OnSendGameSettings(const void *)
     PutPacked(packet, 0x158, settings->m_4a8);
     PutPacked(packet, 0x161, settings->addOnFlags);
     const wchar_t *const name = settings->m_name.ptr != nullptr ? settings->m_name.ptr : kEmptyWide;
-    /* bug of the original kept: the name may take 0x40 units from +2, and the map file at +0x42 then overwrites its tail */
-    util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(packet + 0x02), reinterpret_cast<const uint16_t *>(name), 0x40);
+    /* bug of the original fixed: it let the name take 0x40 units from +2, into the map file at +0x42 */
+    util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(packet + 0x02), reinterpret_cast<const uint16_t *>(name), 0x20);
     const char *const mapFile = settings->m_mapFile.ptr != nullptr ? settings->m_mapFile.ptr : kEmptyNarrow;
     util::BoundedCopy::Chars(reinterpret_cast<char *>(packet + 0x42), mapFile, 0x100);
     game::net::CSimpleNet *const net = static_cast<game::net::CSimpleNet *>(engine);

@@ -647,7 +647,10 @@ CFileEx *CGfxManager::MapFile(MsvcString name, int version)
     CFileEx *f = util::Alloc<CFileEx>();
     if (f)
         ::new (f) CFileEx();
-    /* bug of the original kept: f is used without a NULL test */
+    if (!f) { /* bug of the original fixed: f was used without a NULL test */
+        EraseAndFree(&name);
+        return NULL;
+    }
     if (!TryVOpen(f, name.CStr(), 0x772)) {
         /* bug of the original kept: the file object is not freed */
         EraseAndFree(&name);
@@ -849,8 +852,8 @@ static bool GetJobRange(CGfxManager *m, unsigned file, int job, int *first, int 
     if (file < 10 || file >= 20) {
         uintptr_t *s = m->sil[file].data;
         *first       = (int)((s[5 + job] - 0x14) >> 2);
-        if (job == (int)m->sil[file].count - 1) /* bug of the original kept: one past the last entry */
-            *last = (int)m->jil[file].count;
+        if (job == (int)m->sil[file].count - 1) /* bug of the original fixed: it went one past the last entry */
+            *last = (int)m->jil[file].count - 1;
         else
             *last = (int)((s[6 + job] - 0x14) >> 2) - 1;
         uintptr_t *j = m->jil[file].data;
@@ -862,8 +865,8 @@ static bool GetJobRange(CGfxManager *m, unsigned file, int job, int *first, int 
     uintptr_t *j    = m->jil[file].data;
     intptr_t   dil0 = (intptr_t)m->dil[file].data;
     *first          = (int)((intptr_t)j[5 + job] - dil0 - 0x14) / 4;
-    if (job == (int)m->jil[file].count - 1) /* bug of the original kept: one past the last entry */
-        *last = (int)m->dil[file].count;
+    if (job == (int)m->jil[file].count - 1) /* bug of the original fixed: it went one past the last entry */
+        *last = (int)m->dil[file].count - 1;
     else
         *last = (int)((intptr_t)j[6 + job] - dil0 - 0x14) / 4 - 1;
     uintptr_t *d = m->dil[file].data;
@@ -881,7 +884,7 @@ static bool GetJobRange(CGfxManager *m, unsigned file, int job, int *first, int 
 void CGfxManager::GetGuiImage(uintptr_t *out, unsigned idx)
 {
     int f = m_guiFile;
-    if (idx > gil[f].count) { /* bug of the original kept: idx == count passes */
+    if (idx >= gil[f].count) { /* bug of the original fixed: idx == count passed */
         memset(out, 0, 0xB4 * 4);
         return;
     }

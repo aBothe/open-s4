@@ -1442,7 +1442,8 @@ void game::simulation::CVehicle::InitialiseLoaded(io::stream::TextReader &stream
         stream >> &word7E;
         stream >> &word80;
 
-        /* the float: skip spaces, then read up to and including the next space (no bounds check, as the original) */
+        /* the float: skip spaces, then read up to and including the next space. Bug of the original fixed: a long token
+           is cut at the buffer */
         char buffer[256] = {};
         do {
             stream.Read(buffer, 1);
@@ -1452,7 +1453,8 @@ void game::simulation::CVehicle::InitialiseLoaded(io::stream::TextReader &stream
         do {
             stream.Read(cursor, 1);
             isSpace = (*cursor == ' ');
-            ++cursor;
+            if (cursor < buffer + sizeof buffer - 2)
+                ++cursor;
         } while (!isSpace);
         progressScale = static_cast<float>(crt_atof(buffer));
 

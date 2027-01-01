@@ -341,8 +341,8 @@ bool CC_CDECL S4R_InitGfxManager()
         mgr            = new (mem) CGfxManager(bits == 2, addOn, missionCD);
     }
     resources::CGfxManager::Current() = mgr;
-    /* bug of the original kept: Init is called on a failed allocation (NULL) too */
-    if (!mgr->Init()) {
+    /* bug of the original fixed: Init was called on a failed allocation (NULL) too */
+    if (!mgr || !mgr->Init()) {
         CGfxManager *obj = resources::CGfxManager::Current();
         if (obj) {
             obj->CGfxManager::~CGfxManager();

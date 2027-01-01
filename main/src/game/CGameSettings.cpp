@@ -21,6 +21,7 @@
  *   0x4ED430  ShowHtml: open a file or URL with the shell (in the same source file)
  *   0x4EE380  ReadMapFileChecksum: LoadMap's map part without the settings (no caller)
  */
+#include "util/BoundedCopy.hpp"
 #include "game/CMapGeneratorHost.hpp"
 #include "msvc6.h"
 #include "msvc6_heap.h"
@@ -200,8 +201,8 @@ int CGameSettings::CountHumans() const
 extern "C" msvc6::MsvcString *CC_CDECL S4R_FileTitle(msvc6::MsvcString *out, const msvc6::MsvcString *path)
 {
     char drive[4], fname[0x104], copy[0x104], dir[0x100], ext[0x100];
-    /* bug of the original kept: a path of more than 259 characters overflows the copy */
-    strcpy(copy, path->CStr());
+    /* bug of the original fixed: the copy had no bound; 255 characters also fit the parts of splitpath */
+    util::BoundedCopy::Chars(copy, path->CStr(), sizeof ext);
     crt_splitpath(copy, drive, dir, fname, ext);
     out->Init(fname);
     return out;

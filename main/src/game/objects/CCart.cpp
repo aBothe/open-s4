@@ -2131,13 +2131,13 @@ void game::simulation::CCart::Slot37(uint8_t flag)
 
     if (isFoundationCart != 0) {
         /* the garrison plans: 0x79438C is the two counters, 0x794390 the global limit sum; the table at 0x794298 takes words 1 to 3
-           of each plan (the plans are 0x14 bytes; no bound check on the table, as in the original) */
+           of each plan (the plans are 0x14 bytes). Bug of the original fixed: it did not stop at the table's six entries */
         const int32_t limit = RequiredPioneers();
         ResultSettlersInside() = static_cast<uint32_t>(carriersInside) + static_cast<uint32_t>(pioneersInside);
         ResultRequiredSettlers() = RequiredCarriers() + static_cast<uint32_t>(limit);
         ResultSettlementSpace() = RingCellsReachLimit() ? 1 : 0;
         const unsigned planCount = garrisonPlans.Size();
-        for (unsigned i = 0; i < planCount; ++i) {
+        for (unsigned i = 0; i < planCount && i < kGoodsSlotCount; ++i) {
             const game::garrison::CGarrisonPlan &plan = garrisonPlans.first[i];
             ResultSlotWord0(i) = plan.goodsKind;
             ResultSlotWord1(i) = plan.arrivedCount;

@@ -8,8 +8,8 @@
 
 /* 0x466D70 (thiscall, one stack argument: a pointer to an entry whose objectId is the key; ret 4). The name is a guess.
    The walk starts at first. An empty list ends it (the count last - first is tested before every entry, but neither changes), as
-   does current above last (unsigned). bug of the original kept: the slot at last, one past the end, is compared too, and a
-   stale copy there with the key makes the shift loop run past the end. The first entry with the key is removed:
+   does current at or above last (unsigned). Bug of the original fixed: it also compared the slot at last, one past the end,
+   and a stale copy there with the key made the shift loop run past the end. The first entry with the key is removed:
    the later entries move down one slot and last goes down by one entry. The key is read from the pattern each time in the original;
    no step writes the pattern before the removal, so reading it once is the same. */
 void game::simulation::CFerryShip::RemoveEntryMatching(const FerryEntry *pattern)
@@ -20,7 +20,7 @@ void game::simulation::CFerryShip::RemoveEntryMatching(const FerryEntry *pattern
     for (;;) {
         if (entries.last - entries.first == 0)
             return;
-        if (reinterpret_cast<uintptr_t>(current) > reinterpret_cast<uintptr_t>(entries.last))
+        if (reinterpret_cast<uintptr_t>(current) >= reinterpret_cast<uintptr_t>(entries.last))
             return;
         if (current->objectId == pattern->objectId)
             break;

@@ -84,8 +84,8 @@ bool game::net::CGameHost::OnMapCheckRecord(const void *message)
 }
 
 /* 0x578220 (handler table entry 0xA8; thiscall, one stack argument: the message; ret 4; al = 1). The message's first
-   ReceivedPayloadLength() bytes are copied to a lobby record (0x78 bytes; the original's copy has no bound check; kept, as in
-   OnPlayerCountRecord) and ApplyLobbyRecord takes it. Then, when the flag +0x4D is clear:
+   ReceivedPayloadLength() bytes are copied to a lobby record (0x78 bytes; bug of the original fixed: its copy had no bound
+   check) and ApplyLobbyRecord takes it. Then, when the flag +0x4D is clear:
    - the map of the settings passes CheckMap (m_mapFile, m_mapChecksum), or a save is loaded (m_isSavegame), or a map request is
      pending (+0x4C): the flag is set and nothing else happens;
    - else the host gets the map request (kind 0x412, no data), the event 0x50 (wParam 1) goes to the event engine, the block count is
@@ -96,7 +96,7 @@ bool game::net::CGameHost::OnSettingsRecord(const void *message)
 {
     uint8_t lobbyRecord[kLobbyRecordSize];
     const uint16_t length = static_cast<uint16_t>(ReceivedPayloadLength());
-    __builtin_memcpy(lobbyRecord, message, length);
+    __builtin_memcpy(lobbyRecord, message, length < sizeof(lobbyRecord) ? length : sizeof(lobbyRecord));
     ApplyLobbyRecord(reinterpret_cast<const SLobbyRecord *>(lobbyRecord));
 
     if (unk4D != 0)

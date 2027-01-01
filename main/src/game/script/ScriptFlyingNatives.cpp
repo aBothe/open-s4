@@ -67,7 +67,8 @@ void CC_CDECL S4R_LuaSetFlyingTarget(void)
     const uint32_t id = game::simulation::FlyingEntityBuckets::Instance().lastSpawnedId;
     game::simulation::IFlyingEntity *const entity =
         reinterpret_cast<game::simulation::IFlyingEntity *>(FlyingEntityOfId(id));
-    entity->SetTarget(static_cast<uint32_t>(x), static_cast<uint32_t>(y));
+    if (entity != nullptr) /* bug of the original fixed: no null test */
+        entity->SetTarget(static_cast<uint32_t>(x), static_cast<uint32_t>(y));
 }
 
 }

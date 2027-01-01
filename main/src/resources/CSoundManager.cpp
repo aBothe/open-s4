@@ -476,15 +476,16 @@ bool CSoundManager::OpenSoundFiles()
     if (m_sampleCount != (unsigned)(CSoundManager::ExpectedSamples1() + CSoundManager::ExpectedSamples2()))
         S4R_Trace("CSoundManager::OpenSoundFiles : Number of items differs read %d expected %d", m_sampleCount,
                   CSoundManager::ExpectedSamples1() + CSoundManager::ExpectedSamples2());
-    /* bug of the original kept: `size` bytes are read into a buffer of size & ~3 */
-    m_silData = util::NewBytes<uint32_t>(size & ~3u);
+    /* bug of the original fixed: its buffer had size & ~3 bytes for a read of `size` */
+    m_silData = util::NewBytes<uint32_t>(size);
     S4R_CFileEx_Read(FileEx_Base(&sil), m_silData, 1, size, SOUNDMANAGER_CPP, 0x3A9);
 
     /* new CFileEx (inlined constructor; the CFile part is out of line here) */
     CFileEx *snd = util::Alloc<CFileEx>();
-    if (snd)
-        ::new (snd) CFileEx();
-    m_sndFile = snd; /* bug of the original kept: used without a NULL test */
+    if (!snd)
+        return false; /* bug of the original fixed: it used a failed allocation */
+    ::new (snd) CFileEx();
+    m_sndFile = snd;
     if (!TryFileExOpen(FileEx_Base(snd), "snd\\0.snd", 6, 1, SOUNDMANAGER_CPP, 0x3B6, true)) {
         S4R_Trace("CSoundManager::OpenSoundFiles : Couldn't open file snd\\0.snd");
         return false;
@@ -562,7 +563,7 @@ unsigned CSoundManager::PlaySoundFX(unsigned id, int volume, int pan, int a, int
         return 0;
     const SoundFxEntry &fx  = kSoundFx[id];
     unsigned            idx = (unsigned)crt_rand() % fx.count + fx.first;
-    if (idx > m_sampleCount) /* bug of the original kept: > instead of >=, idx == count reads past the table */
+    if (idx >= m_sampleCount) /* bug of the original fixed: its > let idx == count read past the table */
         return 0;
     SoundSample *sample = m_samples[idx];
     if (!sample) {
@@ -718,9 +719,13 @@ bool CSoundManager::LoadDirPlaylist(const char *dir)
     title.InitEmpty();
     folder.InitEmpty();
     folder.Assign(dir);
-    /* bug of the original kept: a folder name of 254 characters or more overflows the pattern buffer;
-       an empty one reads dir[-1] */
     char pattern[260];
+    /* bug of the original fixed: a long folder name overflowed the pattern, an empty one read dir[-1] */
+    if (dir[0] == '\0' || strlen(dir) > sizeof pattern - sizeof "\\*.mp3") {
+        folder.Free();
+        title.Free();
+        return false;
+    }
     strcpy(pattern, dir);
     if (dir[strlen(dir) - 1] == '\\') {
         strcat(pattern, "*.mp3");
@@ -822,9 +827,10 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
             CFile f;
             bool ok = TryOpenClose(&f, &file);
             if (!ok && dir) {
-                /* bug of the original kept: 256-byte buffer, no length check */
+                /* bug of the original fixed: the path is cut at the buffer */
                 char path[0x100];
-                crt_sprintf(path, "%s\\%s", dir, file.CStr());
+                crt_snprintf(path, sizeof path - 1, "%s\\%s", dir, file.CStr());
+                path[sizeof path - 1] = '\0';
                 file.Assign(path);
                 ok = TryOpenClose(&f, &file);
             }

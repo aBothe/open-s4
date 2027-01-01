@@ -134,7 +134,7 @@ void ReadBoolField(io::stream::TextReader &stream, uint8_t *dst)
 float ReadFloatToken(io::stream::TextReader &stream)
 {
     char buf[0x100];
-    for (int k = 0; k < 0xFF; k++)
+    for (int k = 0; k < 0x100; k++)
         buf[k] = 0;
     /* skip the spaces: the loop ends at the first character that is not a space (0x20) */
     do {
@@ -146,10 +146,10 @@ float ReadFloatToken(io::stream::TextReader &stream)
         i++;
         if (flag)
             break;
-        /* bug of the original kept: there is no bound on i (0xFF bytes of buffer); a token of 0xFF or more characters, or a
-           stream that ends inside the token, runs past the buffer (the read at end of stream does not change the buffer) */
-        stream.Read(&buf[i], 1);
-        flag = (buf[i] == ' ');
+        /* bug of the original fixed: it had no bound on i; a longer token is cut */
+        char &next = buf[i < 0xFE ? i : 0xFE];
+        stream.Read(&next, 1);
+        flag = (next == ' ');
     }
     return (float)SITE_ATOF(buf);
 }

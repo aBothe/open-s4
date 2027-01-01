@@ -371,7 +371,7 @@ static uint32_t SendSoldierEvent(uint32_t event, game::simulation::ObjectBase *s
       0xF. 4 sends by the target's type: 0x29..0x2B event 1 with 0xF; 0x3D event 8 with 0xF; 0x3E event 8 with 0xA and then event 8
       with 0x14; 0x3F event 9 with 0xF; any other type returns the type word. Any other class returns the class.
    The value returned is eax of the last call, or the value named above (eax is not changed by the compares in the original).
-   Bug of the original kept: the target is used without a null check. */
+   Bug of the original fixed: it used a missing target. */
 uint32_t game::roles::settlers::CSoldierRole::SecondarySlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode)
 {
     if (settler->HasFlag(game::simulation::ObjectFlags::Bit27))
@@ -381,7 +381,7 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot3(game::roles::CWarri
     uint32_t group = 1;
     if (mode == 1) {
         const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
-        if (game::CPlayerManager::Team(target->Player()) == game::CPlayerManager::Team(settler->Player()))
+        if (target != nullptr && game::CPlayerManager::Team(target->Player()) == game::CPlayerManager::Team(settler->Player()))
             group = 2;
     }
 

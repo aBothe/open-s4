@@ -75,6 +75,9 @@ struct __attribute__((packed)) PackedU16 { uint16_t v; };
 #define HDR_U8(s, off)  (*(const uint8_t *)((s) + (off)))
 
 
+/* the size of the player arrays of CGameSettings */
+static constexpr unsigned kSettingsPlayers = 9;
+
 /* 0x4c1eb0 (cdecl, three arguments; ret 0): copy n wide characters (no terminator); returns dst, which the original leaves in eax */
 static wchar_t *CopyWide(wchar_t *dst, const wchar_t *src, unsigned n)
 {
@@ -114,6 +117,9 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
 
     /* the players: type, address, team, slot, two ints and the name of each */
     unsigned players = HDR_UNS(s, 0x184);
+    /* bug of the original fixed: a header with more players than the arrays of CGameSettings wrote past them */
+    if (players > kSettingsPlayers)
+        players = kSettingsPlayers;
     for (unsigned i = 0; i < players; i++) {
         const char *pl   = s + 0x188 + 0x54 * i;
         int         type = HDR_INT(pl, 0);
@@ -175,7 +181,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
     gs->m_mapSize    = HDR_INT(s, 0x20);
     gs->m_dbGameId        = HDR_INT(s, 0x428);
     gs->m_hostAddress      = 0x0100007F;
-    gs->m_sessionPlayerCount        = HDR_INT(s, 0x184);
+    gs->m_sessionPlayerCount        = static_cast<int>(players);
     gs->m_playerCount = HDR_INT(s, 0x180);
     gs->m_4b1        = (HDR_UNS(s, 4) >> 21) & 1;
     gs->m_4b0        = (HDR_UNS(s, 4) >> 20) & 1;

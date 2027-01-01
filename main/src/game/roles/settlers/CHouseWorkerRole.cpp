@@ -316,7 +316,8 @@ void CHouseWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 
     if (stateValue == 0) {
         unsigned framesCycle = frames;
-        unsigned wrappedFrame = ((unsigned)*framePointer + elapsedCount) % framesCycle;
+        /* bug of the original fixed: a frame count of 0 divided by zero */
+        unsigned wrappedFrame = framesCycle != 0 ? ((unsigned)*framePointer + elapsedCount) % framesCycle : 0;
         *framePointer = (uint8_t)wrappedFrame;
         if (wrappedFrame == 0 && framesCycle > 1)
             *framePointer = 1;

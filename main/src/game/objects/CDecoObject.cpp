@@ -107,7 +107,8 @@ CDecoObject::CDecoObject(int x, int y, int objectType, int id, int startFrame, i
     int frames = (int)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (unsigned)(uint16_t)firstJob); /* 0x5860C0 */
     frameCount = (uint8_t)frames;
     int divisor = frames & 0xFF;
-    animationFrame = (uint8_t)(startFrame % divisor);
+    /* bug of the original fixed: an object without frames divided by zero */
+    animationFrame = (uint8_t)(divisor != 0 ? startFrame % divisor : 0);
     lastTick = (uint16_t)game::CGameClock::Instance().GetTick();
 }
 

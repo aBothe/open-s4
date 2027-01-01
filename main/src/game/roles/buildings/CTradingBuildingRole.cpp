@@ -398,6 +398,8 @@ uint32_t CTradingBuildingRole::Slot14(int key)
         game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileIds[i]]);
         if (pile == nullptr || static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         game::roles::IPileRole *const role = pile->role;
         const uint32_t value = pile->GetPileKind();
         if (value == found && reinterpret_cast<game::roles::piles::CTradePileRole *>(role)->Counter() != 0)
@@ -820,7 +822,10 @@ int32_t CTradingBuildingRole::KindShortfall(int32_t kind)
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
-        /* a null pile reads its vptr here and faults, as the original does */
+        if (pile == nullptr) { /* bug of the original fixed: it read the missing pile */
+            ++i;
+            continue;
+        }
         game::roles::IPileRole *const role = pile->role;
         const uint32_t value = pile->GetPileKind();
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(role);
@@ -1003,6 +1008,8 @@ uint32_t CTradingBuildingRole::UpdatePileStates()
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
 
         /* virtual slot 10 of the pile: 0 means the pile has no work */
@@ -1056,6 +1063,8 @@ int32_t CTradingBuildingRole::CountPilesForIndex(int32_t index, uint8_t flag)
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const uint32_t state = tradeRole->State();
         const bool stateOk = (flag != 0) ? (state == 3) : (state == 1);
@@ -1081,7 +1090,8 @@ int32_t CTradingBuildingRole::SumCountersForIndex(int32_t index, uint8_t flag)
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
-        /* the role is read first; a null pile reads address 0x58, as the original does */
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const uint32_t state = tradeRole->State();
         const bool stateOk = (flag != 0) ? (state == 3) : (state == 1);
@@ -1097,8 +1107,8 @@ int32_t CTradingBuildingRole::SumCountersForIndex(int32_t index, uint8_t flag)
 
 /* 0x441F00 (thiscall, two stack arguments: the building, which the original never reads, and the index; ret 8; answers al). See the
    header. The shortfall (table201[index] read after the calls, less SumCountersForIndex and CountPilesForIndex with flag 1) is taken by
-   the idle piles of pileIds (State 0). Each pile: a pile object (kind 0x10; a missing one reads its role at address 0x58, as the original
-   does), the cell's tile word (Landscape TileIds at CellIndex), the record at 0x9040FC (high word: the sector, 0 = none), the sector object
+   the idle piles of pileIds (State 0). Each pile: a pile object (kind 0x10; bug of the original fixed: a missing one is skipped, the original read
+   its role at address 0x58), the cell's tile word (Landscape TileIds at CellIndex), the record at 0x9040FC (high word: the sector, 0 = none), the sector object
    (0x7798A4) and its AINode::KindLink for the index (must be nonzero). Room = 8 - reservedRoomCount - slot 10 - Counter(), the reservedRoomCount read first;
    the room is cut to the shortfall left; a zero room skips the pile before slot 15 is read. Slot 15 must be zero. Then the pile's kind byte
    (+0x44) becomes the index, SetState(3), SetCounter(Counter + room), RegisterForLogicUpdate(1). The sum 0x43DEE0 is called and its result
@@ -1124,7 +1134,8 @@ bool CTradingBuildingRole::AssignIdlePilesForIndex(game::simulation::CBuilding *
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
-        /* the role (+0x58) is read first; a null pile reads address 0x58, as the original does */
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (tradeRole->State() != 0)
             continue;
@@ -1179,7 +1190,8 @@ int32_t CTradingBuildingRole::CountBusyPilesForIndex(int32_t index)
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
-        /* the role (+0x58) is read first; a null pile reads address 0x58, as the original does */
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (tradeRole->State() != 1 && tradeRole->State() != 3)
             continue;
@@ -1221,6 +1233,8 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
     /* first: the piles of State 2 that hold the index */
     for (int32_t i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
         game::simulation::CPile *const pile = pileAt(i);
+        if (pile == nullptr) /* bug of the original fixed: it read the missing pile */
+            continue;
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (tradeRole->State() != 2)
             continue;
@@ -1256,6 +1270,8 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
     /* second: the piles already at State 1 or 3 that have room */
     for (int32_t i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
         game::simulation::CPile *const pile = pileAt(i);
+        if (pile == nullptr) /* bug of the original fixed: it read the missing pile */
+            continue;
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (tradeRole->State() != 1 && tradeRole->State() != 3)
             continue;
@@ -1282,6 +1298,8 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
     bool taken = false;
     for (int32_t i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
         game::simulation::CPile *const pile = pileAt(i);
+        if (pile == nullptr) /* bug of the original fixed: it read the missing pile */
+            continue;
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (tradeRole->State() != 0)
             continue;
@@ -1351,7 +1369,7 @@ bool CTradingBuildingRole::IsDispatchDue()
         if (hasDonkeyTarget != 0) {
             game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(donkeyTargetId));
             if (donkey == nullptr || TradingKindOf(donkey) != 1)
-                donkey = nullptr;
+                return false; /* bug of the original fixed: it read the missing donkey */
             game::roles::settlers::CDonkeyRole *const task = DonkeyTaskOf(donkey);
             const uint8_t flag68 = task->entries[1].byte08;
             /* CDonkeyRole::IsLoadFull (0x448CB0): the task's test, true when the carry is full */
@@ -1383,6 +1401,8 @@ bool CTradingBuildingRole::IsDispatchDue()
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
+        if (pile == nullptr) /* bug of the original fixed: it read the missing pile */
+            continue;
         /* slot 15 (the index), then the role (+0x58), which the original reads after that call */
         const int32_t value = static_cast<int32_t>(pile->GetPileKind());
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
@@ -1433,8 +1453,8 @@ bool CTradingBuildingRole::IsDispatchDue()
 }
 
 /* 0x43DF80 (thiscall, one argument: the index; ret 4; returns the sum; not virtual). See the header. The name is a guess. Each trade
-   pile of pileIds (footprint tradePileCount of them): the object must be a pile (kind 0x10; a missing one faults on its role and vtable at
-   address 0, as the original does). The role (+0x58) is read before the first virtual call. Order of the steps: slot 15 gives the value,
+   pile of pileIds (footprint tradePileCount of them): the object must be a pile (kind 0x10; bug of the original fixed: a missing one is
+   skipped, the original read it). The role (+0x58) is read before the first virtual call. Order of the steps: slot 15 gives the value,
    TestTable1D6 (value, mask 8) must hold, the State must be 3, slot 15 is read again and must equal the index, then slot 10 is added. */
 int32_t CTradingBuildingRole::SumAmountsForIndex(int32_t index)
 {
@@ -1445,6 +1465,8 @@ int32_t CTradingBuildingRole::SumAmountsForIndex(int32_t index)
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const uint32_t value = pile->GetPileKind();
         if (TestTable1D6(static_cast<int32_t>(value), 8) == 0)
@@ -1472,6 +1494,8 @@ int32_t CTradingBuildingRole::SumAmountsForIndexState4(int32_t index)
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         /* the role (+0x58) is read before the first virtual call, as the original does */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const uint32_t value = pile->GetPileKind();
@@ -1508,6 +1532,8 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         /* the role (+0x58) is read before the virtual calls, as the original does */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const uint32_t value = pile->GetPileKind();
@@ -1531,6 +1557,8 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         bool accepted;
         if (flagByte == 0) {
@@ -1680,15 +1708,15 @@ bool CTradingBuildingRole::HasShipAssigned()
 }
 
 /* 0x43E710 (static, two arguments: the word, the index; ret 8; the ecx of the original is not read; returns eax). See the header. The
-   name is a guess. A word of 0 answers 0. The object of the word is the target when it is of kind 8; a missing target or one of another
-   kind has its role read at address 0x58 (a fault here too, as in the original). The role's KindShortfall answers. */
+   name is a guess. A word of 0 answers 0. The object of the word is the target when it is of kind 8; the role's KindShortfall answers.
+   Bug of the original fixed: a missing target or one of another kind had its role read at address 0x58; here it answers 0. */
 int32_t CTradingBuildingRole::TargetKindShortfall(uint32_t word, int32_t index)
 {
     if (word == 0)
         return 0;
     game::simulation::ObjectBase *obj = TradingObjectAt(word);
     if (obj == nullptr || TradingKindOf(obj) != 8)
-        obj = nullptr;
+        return 0;
     game::roles::buildings::CTradingBuildingRole *const role =
         reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(static_cast<game::simulation::CBuilding *>(obj)->role);
     return role->KindShortfall(index);
@@ -1808,10 +1836,9 @@ void CTradingBuildingRole::ClearTargetLinks()
             game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
             if (owner == nullptr || TradingKindOf(owner) != 8)
                 owner = nullptr;
-            /* the owner's id word (+0x08); a null owner reads address 0x08, as the original does */
-            const uint32_t ownerIdWord = owner->id;
-            /* 0x4419C0 on the target's role */
-            targetRole->ClearWord17EIfEquals(ownerIdWord);
+            /* 0x4419C0 on the target's role with the owner's id word (+0x08). Bug of the original fixed: it read a missing owner */
+            if (owner != nullptr)
+                targetRole->ClearWord17EIfEquals(owner->id);
         }
     }
     primaryTargetId = 0;
@@ -1853,7 +1880,7 @@ void CTradingBuildingRole::UpdateShortfallForIndex(uint32_t index)
 }
 
 /* 0x440140 (static; one stack argument: the building; ret 4; ecx unused; answers al; not virtual). See the header. The listing reads the
-   object's kind before its null test, so a nonzero cell word of a missing object faults, as in the original. */
+   object's kind before its null test; bug of the original fixed: a nonzero cell word of a missing object answers false here. */
 bool CTradingBuildingRole::CellHoldsDonkey(game::simulation::CBuilding *building)
 {
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
@@ -1863,7 +1890,7 @@ bool CTradingBuildingRole::CellHoldsDonkey(game::simulation::CBuilding *building
     if (word == 0)
         return false;
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[word];
-    if (TradingKindOf(obj) != 1)
+    if (obj == nullptr || TradingKindOf(obj) != 1)
         return false;
     return obj->type == 0x3C;
 }
@@ -1887,7 +1914,8 @@ static uint8_t ShipByteBD(const game::simulation::ObjectBase *ship)
    amount (count minus the leftover) goes to the pile's TakeAmount; when the pile's slot 10 is nonzero and +0xBD is zero, the role gets SetState(3). With +0xBD zero,
    table1AB[index] loses the rest (its low byte, unless it is 100) and the walk goes on. Else table22C[index] loses the rest, and when the
    ship's dword +0x120 is 1 the role of secondaryTargetId's building gets 0x441A20 (ownerId, index, count) and 0x441AC0 (count), and this role gets
-   0x441AC0 (count). A pile that is not of kind 0x10 is read through a null pointer, as the original does. The name is a guess. */
+   0x441AC0 (count). Bug of the original fixed: a missing pile (and, with +0xBD set, a missing owner or target building) was read
+   through a null pointer. The name is a guess. */
 void CTradingBuildingRole::ServeShipPiles()
 {
     if (hasShipTarget == 0)
@@ -1906,6 +1934,8 @@ void CTradingBuildingRole::ServeShipPiles()
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[pileNo]));
         if (pile != nullptr && TradingKindOf(pile) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
         const int32_t claimedItemCount = static_cast<int32_t>(pile->claimedItemCount);
@@ -1933,6 +1963,8 @@ void CTradingBuildingRole::ServeShipPiles()
                 flag = (role->State() == 3) ? 1 : 0;
             if (static_cast<game::simulation::CTransportShip *>(ship)->targetIdSelector == 2)
                 flag = (role->State() == 4) ? 1 : 0;
+            if (owner == nullptr)
+                continue;
             /* 0x4B1060 (stdcall: the owner's id, the target, the index; ret 0xC) */
             const uint8_t listAnswer = S4R_MatchTradeSlotsIndex4B1060(static_cast<uint32_t>(owner->id), target, static_cast<uint32_t>(tableIndex));
             flag = static_cast<uint8_t>(flag & listAnswer);
@@ -1985,6 +2017,8 @@ void CTradingBuildingRole::ServeShipPiles()
             game::simulation::ObjectBase *t2 = TradingObjectAt(secondaryTargetId);
             if (t2 == nullptr || TradingKindOf(t2) != 8)
                 t2 = nullptr;
+            if (t2 == nullptr)
+                continue;
             void *const targetRole = static_cast<game::simulation::CBuilding *>(t2)->role;
             /* TakeFromPiles (0x441A20; the owner's id is not read by it), SetPileStatesFive (0x441AC0) */
             static_cast<CTradingBuildingRole *>(const_cast<void *>(targetRole))->TakeFromPiles(ownerId, tableIndex, count);
@@ -2020,15 +2054,20 @@ void CTradingBuildingRole::ServeDonkeyPiles()
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[pileNo]));
         if (pile != nullptr && TradingKindOf(pile) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
         const int32_t claimedItemCount = static_cast<int32_t>(pile->claimedItemCount);
         const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - claimedItemCount;
 
-        /* the donkey of donkeyTargetId (kind 1, else null); its task (the dword +0x64) is a CDonkeyRole and is read without a check, as the original does */
+        /* the donkey of donkeyTargetId (kind 1); its task (the dword +0x64) is a CDonkeyRole. Bug of the original fixed: it read a
+           missing donkey */
         game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(donkeyTargetId));
         if (donkey != nullptr && TradingKindOf(donkey) != 1)
             donkey = nullptr;
+        if (donkey == nullptr)
+            return;
         game::roles::settlers::CDonkeyRole *const task =
             DonkeyTaskOf(donkey);
 
@@ -2050,6 +2089,8 @@ void CTradingBuildingRole::ServeDonkeyPiles()
         if (task->entries[1].byte08 == 0) {
             flag = (role->State() == 1) ? 1 : 0;
         } else {
+            if (owner == nullptr)
+                continue;
             flag = 0;
             if (task->swapPositionSource == 1)
                 flag = (role->State() == 3) ? 1 : 0;
@@ -2101,11 +2142,13 @@ void CTradingBuildingRole::ServeDonkeyPiles()
             game::simulation::ObjectBase *t2 = TradingObjectAt(secondaryTargetId);
             if (t2 == nullptr || TradingKindOf(t2) != 8)
                 t2 = nullptr;
-            void *const targetRole = static_cast<game::simulation::CBuilding *>(t2)->role;
-            /* TakeFromPiles (0x441A20; the owner's id is not read by it), SetPileStatesFive (0x441AC0) */
-            static_cast<CTradingBuildingRole *>(const_cast<void *>(targetRole))->TakeFromPiles(ownerId, tableIndex, count);
-            static_cast<CTradingBuildingRole *>(const_cast<void *>(targetRole))->SetPileStatesFive(count);
-            SetPileStatesFive(count);
+            if (t2 != nullptr) {
+                void *const targetRole = static_cast<game::simulation::CBuilding *>(t2)->role;
+                /* TakeFromPiles (0x441A20; the owner's id is not read by it), SetPileStatesFive (0x441AC0) */
+                static_cast<CTradingBuildingRole *>(const_cast<void *>(targetRole))->TakeFromPiles(ownerId, tableIndex, count);
+                static_cast<CTradingBuildingRole *>(const_cast<void *>(targetRole))->SetPileStatesFive(count);
+                SetPileStatesFive(count);
+            }
         }
         /* the pile's state 4 with slot 10 above zero (signed): SetState(3) (0x41CAC0; ret 4) */
         if (role->State() == 4 && static_cast<int32_t>(pile->GetAmountByte()) > 0)
@@ -2136,6 +2179,8 @@ void CTradingBuildingRole::ServeCartPiles()
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[pileNo]));
         if (pile != nullptr && TradingKindOf(pile) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
         const int32_t claimedItemCount = static_cast<int32_t>(pile->claimedItemCount);
@@ -2442,7 +2487,7 @@ void CTradingBuildingRole::AddCounterToTable180(uint32_t pileId, uint32_t index,
         return;
     game::simulation::ObjectBase *pile = TradingObjectAt(pileId);
     if (pile == nullptr || TradingKindOf(pile) != 0x10)
-        pile = nullptr;                    /* a null pile reads address 0x58, as the original does */
+        return; /* bug of the original fixed: it read the missing pile */
     auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
     if (role->Counter() == 0)
         return;
@@ -2503,7 +2548,7 @@ void CTradingBuildingRole::SetPileStatesFive(int32_t count)
         if (count > 0) {
             game::simulation::ObjectBase *pile = TradingObjectAt(pileIds[i]);
             if (pile == nullptr || TradingKindOf(pile) != 0x10)
-                pile = nullptr;
+                continue; /* bug of the original fixed: it read the missing pile */
             auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
             if (role->State() == 0) {
                 role->SetState(5);
@@ -2520,22 +2565,22 @@ void game::roles::buildings::CTradingBuildingRole::ClearPileCounters(int32_t ind
     for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
         game::simulation::ObjectBase *pile = TradingObjectAt(pileIds[i]);
         if (pile == nullptr || TradingKindOf(pile) != 0x10)
-            pile = nullptr;
+            continue; /* bug of the original fixed: it read the missing pile */
         auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
         if (role->Counter() != 0 && table1AB[index] == 0)
             role->SetCounter(0);
     }
 }
 
-/* 0x43F720 (one stack argument: the building; ret 4; ecx unused; static). See the header. The block head is read without a null check
-   as the original does: a head that is not a ship of kind 2 or 4 faults at the type read. */
+/* 0x43F720 (one stack argument: the building; ret 4; ecx unused; static). See the header. Bug of the original fixed: a block head
+   that is not a ship of kind 2 or 4 was read through a null pointer. */
 bool game::roles::buildings::CTradingBuildingRole::BlockShipInState3(game::simulation::CBuilding *building)
 {
     const game::movement::TradingBlockRecord *record = TradingBlockRecordOf(building->point50);
     if (record->count == 0)
         return false;
     game::simulation::ObjectBase *ship = TradingShipOfBlockHead(record->headId);
-    return ship->type == 3;
+    return ship != nullptr && ship->type == 3;
 }
 
 /* 0x43F680 (thiscall, one stack argument: the building; ret 4; bool in al). See the header. Also 0x43F7A0 (not rebuilt; ret 4; ecx
@@ -2548,7 +2593,7 @@ bool game::roles::buildings::CTradingBuildingRole::BlockShipActive(game::simulat
     if (record->count == 0)
         return false;
     game::simulation::ObjectBase *ship = TradingShipOfBlockHead(record->headId);
-    return IsActiveShipType(ship->type) != 0;
+    return ship != nullptr && IsActiveShipType(ship->type) != 0;
 }
 
 /* 0x43F5E0 (thiscall, one stack argument: the building; ret 4; returns eax). See the header. */
@@ -2558,7 +2603,7 @@ uint32_t game::roles::buildings::CTradingBuildingRole::BlockShipId(game::simulat
     if (record->count != 0) {
         const uint16_t head = record->headId;
         game::simulation::ObjectBase *ship = TradingShipOfBlockHead(head);
-        if (IsActiveShipType(ship->type) != 0)
+        if (ship != nullptr && IsActiveShipType(ship->type) != 0) /* bug of the original fixed: it read a missing head */
             return head;
     }
     return static_cast<uint32_t>(preferredShipId != 0 ? preferredShipId : shipTargetId);
@@ -2573,7 +2618,7 @@ void CTradingBuildingRole::TakeFromPiles(uint32_t unused, int32_t index, int32_t
     for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
         game::simulation::ObjectBase *pile = TradingObjectAt(pileIds[i]);
         if (pile == nullptr || TradingKindOf(pile) != 0x10)
-            pile = nullptr;
+            continue; /* bug of the original fixed: it read the missing pile */
         auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
         if (role->State() != 3 || count <= 0)
             continue;
@@ -2727,8 +2772,10 @@ int32_t game::roles::buildings::CTradingBuildingRole::ApplyIndexKind(uint32_t in
     while (j < static_cast<int32_t>(footprint->tradePileCount)) {
         const uint32_t id = pileIds[j];
         game::simulation::ObjectBase *pile = TradingObjectAt(id);
-        if (pile == nullptr || TradingKindOf(pile) != 0x10)
-            pile = nullptr;                /* a null pile reads address 0x58, as the original does */
+        if (pile == nullptr || TradingKindOf(pile) != 0x10) {
+            ++j;
+            continue;
+        } /* bug of the original fixed: it read the missing pile */
         auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(reinterpret_cast<game::simulation::CPile *>(pile)->role);
         if (kind == 8) {
             if (role->State() == 3) {
@@ -2775,8 +2822,10 @@ int32_t game::roles::buildings::CTradingBuildingRole::SumMatchedPileSlot10(game:
         while (j < static_cast<int32_t>(footprint->tradePileCount)) {
             const uint32_t id = other->pileIds[j];
             game::simulation::ObjectBase *pile = TradingObjectAt(id);
-            if (pile == nullptr || TradingKindOf(pile) != 0x10)
-                pile = nullptr;            /* a null pile faults at its vtable, as the original does */
+            if (pile == nullptr || TradingKindOf(pile) != 0x10) {
+                ++j; /* bug of the original fixed: it read the missing pile */
+                continue;
+            }
             const uint32_t value = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
             if (value == key)
                 acc += static_cast<game::simulation::CPile *>(pile)->GetAmountByte();
@@ -2997,7 +3046,7 @@ namespace {
    state is 3, 4 or 5 (each test calls 0x41CB60 again, as the original does), the pile's slot 10 gives 1 (above zero) or 0 for
    0x41CAC0 on the role, the pile's slot 15 value is the index for 0x442190 with mask 8 and then mask 4 (table1D6 loses those bits),
    table201 and table22C at the index become 0 and requestCount becomes 0.
-   Bug of the original kept: a pile id that is not a kind 0x10 object gives a null pile, and its role is read from address 0x58 (a crash).
+   Bug of the original fixed: a pile id that is not a kind 0x10 object gave a null pile whose role was read; it is skipped.
    The eax left at the ret is not reproduced: the callers in the exe (0x43E3C0 and 0x4B0F5B) are not checked for a read of eax. */
 void game::roles::buildings::CTradingBuildingRole::RefreshTradePiles()
 {
@@ -3019,6 +3068,8 @@ void game::roles::buildings::CTradingBuildingRole::RefreshTradePiles()
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileIds[i]]);
         if (pile == nullptr || static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
+        if (pile == nullptr)
+            continue; /* bug of the original fixed: it read the missing pile */
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
 
         if (role->State() == 3)
@@ -3185,11 +3236,16 @@ void game::roles::buildings::CTradingBuildingRole::SweepEntriesB()
             game::simulation::ObjectBase *obj = TradingObjectAt(id);
             if (obj == nullptr || TradingKindOf(obj) != 1)
                 obj = nullptr;
-            game::roles::settlers::CDonkeyRole *const owner = DonkeyTaskOf(obj);
-            if (game::tasks::GetDwordAt40(owner) == 1) {
-                owner->ReleaseTarget34();
-                game::tasks::KeyPairRemove(this, id, 2u);
+            if (obj == nullptr) {
+                game::tasks::KeyPairRemove(this, id, 2u); /* bug of the original fixed: it read the missing donkey */
                 --i;
+            } else {
+                game::roles::settlers::CDonkeyRole *const owner = DonkeyTaskOf(obj);
+                if (game::tasks::GetDwordAt40(owner) == 1) {
+                    owner->ReleaseTarget34();
+                    game::tasks::KeyPairRemove(this, id, 2u);
+                    --i;
+                }
             }
         } else if (kind == 3) {
             /* 0x43F06E */
@@ -3211,7 +3267,7 @@ void game::roles::buildings::CTradingBuildingRole::SweepEntriesB()
 }
 
 /* 0x43F190 (thiscall, no arguments; ret 0; not virtual). The name is a guess. blocked is true when the object of primaryTargetId has the flags
-   0x3000000 (read from the object, which is not checked for null, as in the original). Then, in this order, only the first one set acts:
+   0x3000000 (a missing object is not blocked; bug of the original fixed, it read it unchecked, as it did for a missing carrier below). Then, in this order, only the first one set acts:
    hasShipTarget: blocked runs 0x43FBB0 on the role; else 0x468AC0 gets the object of shipTargetId when it is of kind 2 or 4 (else null).
    hasCartTarget: blocked runs 0x440DF0 on the role; else CCart::RefreshSectorLink (0x460B60) gets the object of cartTargetId when it is of kind 2
    or 4 (else null).
@@ -3223,7 +3279,8 @@ void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
     bool blocked = false;
     if (primaryTargetId != 0) {
         const game::simulation::ObjectBase *const target = TradingObjectAt(primaryTargetId);
-        if (target->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25))
+        if (target != nullptr &&
+            target->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25))
             blocked = true;
     }
 
@@ -3235,8 +3292,9 @@ void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
         game::simulation::ObjectBase *arg = TradingObjectAt(static_cast<uint32_t>(shipTargetId));
         if (arg != nullptr && TradingKindOf(arg) != 4 && TradingKindOf(arg) != 2)
             arg = nullptr;
-        /* the ship's reset (0x468AC0, CTransportShip::ResetSecondaryDispatch); a null ship crashes on its +0xB0, as the original does */
-        reinterpret_cast<game::simulation::CTransportShip *>(arg)->ResetSecondaryDispatch();
+        /* the ship's reset (0x468AC0, CTransportShip::ResetSecondaryDispatch) */
+        if (arg != nullptr)
+            reinterpret_cast<game::simulation::CTransportShip *>(arg)->ResetSecondaryDispatch();
         return;
     }
 
@@ -3249,7 +3307,8 @@ void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
         if (arg != nullptr && TradingKindOf(arg) != 4 && TradingKindOf(arg) != 2)
             arg = nullptr;
         /* 0x460B60 is CCart::RefreshSectorLink (rebuilt) */
-        reinterpret_cast<game::simulation::CCart *>(arg)->RefreshSectorLink();
+        if (arg != nullptr)
+            reinterpret_cast<game::simulation::CCart *>(arg)->RefreshSectorLink();
         return;
     }
 
@@ -3260,10 +3319,9 @@ void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
         }
         game::simulation::ObjectBase *obj = TradingObjectAt(static_cast<uint32_t>(donkeyTargetId));
         if (obj == nullptr || TradingKindOf(obj) != 1)
-            obj = nullptr;
-        game::roles::settlers::CDonkeyRole *const role = DonkeyTaskOf(obj);
+            return;
         /* 0x449370 is CDonkeyRole::TaskEndCheck (rebuilt) */
-        role->TaskEndCheck();
+        DonkeyTaskOf(obj)->TaskEndCheck();
     }
 }
 

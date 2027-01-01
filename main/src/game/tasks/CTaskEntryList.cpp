@@ -13,11 +13,13 @@ namespace game::tasks {
 
 /* 0x41BAC0 (thiscall, four stack arguments: flag, pileId, objectId, amount; ret 0x10). The original reads the count (edx) first and
    stores the id word, the amount byte and the flag byte at that entry; then it reads the count again and stores count + 1; then the
-   object of the table (0x738A4C, by objectId) gets its slot 17 with (flag, pileId). The count is read again after the stores, as in
-   the original: when the count is 8 the id word lands on the count byte itself. Bug of the original kept: no capacity check. */
+   object of the table (0x738A4C, by objectId) gets its slot 17 with (flag, pileId). Bug of the original fixed: it had no
+   capacity check; a full list takes no entry and the object is not called. */
 void CTaskEntryList::Add(int32_t flag, uint32_t pileId, uint32_t objectId, int32_t amount)
 {
     const uint8_t index = count;
+    if (index >= sizeof entries / sizeof entries[0])
+        return;
     entries[index].SetObjectId(static_cast<uint16_t>(objectId));
     entries[index].amount = static_cast<uint8_t>(amount);
     entries[index].flag = static_cast<uint8_t>(flag);
@@ -28,8 +30,8 @@ void CTaskEntryList::Add(int32_t flag, uint32_t pileId, uint32_t objectId, int32
 }
 
 /* 0x41BC40 (thiscall, one stack argument: the stream; ret 4). The version error is the shared ThrowInvalidEntityVersion (the same
-   exception info 0x60C650 as CPile's load). The original stores the count (the low byte of the short) at +0x20 before the loop, and
-   the loop compares with the count byte again at each step. */
+   exception info 0x60C650 as CPile's load). The count is the low byte of the short. Bug of the original fixed: it stored any
+   count; here the entries past the eighth are read and dropped. */
 CTaskEntryList *CTaskEntryList::Load(io::stream::TextReader &stream)
 {
     Clear();
@@ -41,18 +43,21 @@ CTaskEntryList *CTaskEntryList::Load(io::stream::TextReader &stream)
 
     short countValue = 0;
     stream >> (&countValue);
-    count = static_cast<uint8_t>(countValue);
-    for (unsigned i = 0; i < count; ++i) {
+    const unsigned saved = static_cast<uint8_t>(countValue);
+    constexpr unsigned kCapacity = sizeof entries / sizeof entries[0];
+    count = static_cast<uint8_t>(saved < kCapacity ? saved : kCapacity);
+    for (unsigned i = 0; i < saved; ++i) {
         uint16_t objectId = 0;
         stream >> (&objectId);
-        entries[i].SetObjectId(objectId);
-
         short amountValue = 0;
         stream >> (&amountValue);
-        entries[i].amount = static_cast<uint8_t>(amountValue);
-
         short flagValue = 0;
         stream >> (&flagValue);
+        if (i >= kCapacity)
+            continue;
+
+        entries[i].SetObjectId(objectId);
+        entries[i].amount = static_cast<uint8_t>(amountValue);
         entries[i].flag = static_cast<uint8_t>(flagValue);
     }
     return this;

@@ -124,9 +124,8 @@ void CC_CDECL CStateLobbyGameSettings::RedrawStep()
  * block of 0x300 bytes with three 0x100-byte buffers: the name converted to narrow text (at +0), the text converted (at +0x100)
  * and the line (at +0x200). Only the first buffer is zeroed (rep stosd of 0x40 dwords). The narrow name is cut after twelve
  * characters: when byte 12 is not 0, it becomes '.' and byte 13 becomes 0. The line is "%s: %s" of the two narrow strings and
- * goes to CLineList::AddLineShowLast (0x5392F0). Bug of the original kept: nothing checks the sizes, so a converted name or text
- * of 0x100 bytes or more runs into the next buffer, and a line of 0x100 bytes or more runs past the block (BUGS.md). The C++
- * frame has the same three buffers, but an overrun past the block is not the original's stack layout. */
+ * goes to CLineList::AddLineShowLast (0x5392F0). Bug of the original fixed: it checked no size; here the conversions and the
+ * line are cut at their buffers. */
 void CStateLobbyGameSettings::AddNamedLine(const wchar_t *name, const wchar_t *text)
 {
     char frame[0x300];
@@ -135,15 +134,16 @@ void CStateLobbyGameSettings::AddNamedLine(const wchar_t *name, const wchar_t *t
     char *line    = frame + 0x200;
     __builtin_memset(nameBuf, 0, 0x100);
 
-    const int nameLen = (int)crt_wcstombs(nameBuf, name, crt_wcslen(name));
-    nameBuf[nameLen]  = '\0';
+    const int nameLen = (int)crt_wcstombs(nameBuf, name, 0xFF);
+    nameBuf[nameLen < 0 ? 0 : nameLen] = '\0';
     if (nameBuf[12] != '\0') {
         nameBuf[12] = '.';
         nameBuf[13] = '\0';
     }
-    const int textLen = (int)crt_wcstombs(textBuf, text, crt_wcslen(text));
-    textBuf[textLen]  = '\0';
-    crt_sprintf(line, "%s: %s", nameBuf, textBuf);
+    const int textLen = (int)crt_wcstombs(textBuf, text, 0xFF);
+    textBuf[textLen < 0 ? 0 : textLen] = '\0';
+    crt_snprintf(line, 0xFF, "%s: %s", nameBuf, textBuf);
+    line[0xFF] = '\0';
     ::game::CLineList::AddLineShowLast(line);
 }
 

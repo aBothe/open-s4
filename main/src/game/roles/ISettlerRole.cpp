@@ -126,8 +126,8 @@ game::tasks::CEntityTask *ReadEntityObject(io::stream::TextReader &stream)
 }
 
 /* a float field (+0x24, +0x28): the original skips the spaces, then reads the characters up to the next space (the space
-   is read too) into a 256-byte stack buffer and converts the text with atof. Bug of the original kept: the buffer is not
-   bounded (a longer token writes past it), and at the end of the stream the second loop never finds a space. */
+   is read too) into a 256-byte stack buffer and converts the text with atof. Bug of the original fixed: its buffer was not
+   bounded; here a longer token is cut. The end of the text ends the loop by the reader's exception. */
 float ReadFloatToken(io::stream::TextReader &stream)
 {
     char buf[0x100];
@@ -140,7 +140,8 @@ float ReadFloatToken(io::stream::TextReader &stream)
     for (;;) {
         stream.Read(cursor, 1);
         const bool space = *cursor == ' ';
-        ++cursor;
+        if (cursor < buf + sizeof buf - 2)
+            ++cursor;
         if (space)
             break;
     }
@@ -526,7 +527,8 @@ void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
    Case B and C: the role's flag byte +5 with 0x08 sets the walk byte to 0 and returns. Else the walk byte becomes the
       remainder of (elapsedTicks + walk byte) / frames (1 when it is 0), and the settler's move/speed (0x479FF0) gets
       (elapsedTicks << 8) / divisor, with the divisor byte +6 (B) or byte +7 - 1, at least 1 (C). Both return after that.
-   Bugs of the original kept: the divisors (byte +7 in every case, byte +6 in B) are not checked: a zero divides by zero. */
+   Bug of the original fixed: the divisors (byte +7 in every case, byte +6 in B) were not checked; a zero now skips the
+   step. */
 void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
 {
     uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
@@ -546,6 +548,8 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     }
     switch (kWalkStateCase[index]) {
     case WALK_CASE_A:
+        if ((uint8_t)frames == 0)
+            return;
         if (forward != 0) {
             walkByte = (uint8_t)(((unsigned)elapsedTicks + walkByte) % (uint8_t)frames);
         } else {
@@ -562,6 +566,8 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
             walkByte = 0;
             return;
         }
+        if ((uint8_t)frames == 0 || duration == 0)
+            return;
         unsigned rem = ((unsigned)elapsedTicks + walkByte) % (uint8_t)frames;
         walkByte = (uint8_t)rem;
         if (rem == 0)
@@ -575,6 +581,8 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
             walkByte = 0;
             return;
         }
+        if ((uint8_t)frames == 0)
+            return;
         unsigned rem = ((unsigned)elapsedTicks + walkByte) % (uint8_t)frames;
         walkByte = (uint8_t)rem;
         if (rem == 0)

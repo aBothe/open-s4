@@ -670,8 +670,8 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         }
         break;
 
-    case 2: /* 0x45AA7D: a second object goal. Bug of the original kept: the object is used without a null or a kind check. */
-        if (targetId != 0) {
+    case 2: /* 0x45AA7D: a second object goal. Bug of the original fixed in part: a missing object releases; the kind is not checked. */
+        if (targetId != 0 && CObjectList::Instance()[targetId] != nullptr) {
             game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
             SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);
             game::roles::GoalTable::SendIndexed(settler, 0);

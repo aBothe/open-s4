@@ -239,13 +239,16 @@ void CDonkeyRole::StartWalk(int pos, int flags)
 
 /* 0x4490A0 (thiscall, two arguments: the position, the id; ret 8). See CDonkeyRole.hpp. The goal is sent by GoalTable::Send (the
    original's lookup with the race and the word 0xED, then the settler's virtual slot 28 with the result and the word), the logic
-   step is LogicStep (virtual slot 10), then StartWalk with flags 0. The race is read without a null test, as the original does. */
+   step is LogicStep (virtual slot 10), then StartWalk with flags 0. Bug of the original fixed: it read the race of a missing
+   target; here nothing happens then. */
 void CDonkeyRole::AssignWalk(uint32_t pos, uint32_t id)
 {
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
     if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
         target = nullptr;
     }
+    if (target == nullptr)
+        return;
     game::roles::GoalTable::Send(target, target->Race(), static_cast<uint16_t>(0xED));
     LogicStep(target);
     StartWalk(static_cast<int>(pos), 0);
@@ -255,8 +258,8 @@ void CDonkeyRole::AssignWalk(uint32_t pos, uint32_t id)
 
 /* 0x449050 (thiscall, one argument: a position; ret 4). Does nothing while the word at +0x4C is zero. The target is the
    object of donkeyId when it is of kind 1, else none; the position is stored at +0x18; while the byte at +0x2F is set the
-   target walks to the position (MovingEntity::WalkTo, flags 0) and runs BaseStep on it. A target of none with the
-   byte set is a null walk, as in the original. */
+   target walks to the position (MovingEntity::WalkTo, flags 0) and runs BaseStep on it. Bug of the original fixed: it walked
+   a target of none. */
 void CDonkeyRole::SetTargetPos(uint32_t pos)
 {
     if (word4C == 0) {
@@ -267,7 +270,7 @@ void CDonkeyRole::SetTargetPos(uint32_t pos)
         target = nullptr;
     }
     targetPos = game::map::MapPosition(static_cast<int>(pos));
-    if (byte2F != 0) {
+    if (byte2F != 0 && target != nullptr) {
         reinterpret_cast<game::simulation::MovingEntity *>(target)->WalkTo(static_cast<int>(pos), 0);
         BaseStep(target);
     }
@@ -552,7 +555,7 @@ bool CDonkeyRole::IsLoadFull()
 }
 
 /* 0x448B90 (thiscall, two arguments: the kind, the amount; ret 8; returns the amount left, in eax). See CDonkeyRole.hpp. The
-   original reads the target's flags with no test, so a missing target faults at +0x14, as here. */
+   original reads the target's flags with no test (bug of the original fixed: a missing target is skipped). */
 int CDonkeyRole::TakeCarried(int kind, int amount)
 {
     if (amount < 0)
@@ -572,13 +575,13 @@ int CDonkeyRole::TakeCarried(int kind, int amount)
     }
 
     game::simulation::ObjectBase *target = TargetSettler(donkeyId);
-    if (target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
+    if (target != nullptr && target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         Slot33(1);
     return left;
 }
 
 /* 0x448AE0 (thiscall, two arguments: the kind, the amount; ret 8; returns the amount left). See CDonkeyRole.hpp. The original reads the
-   target's flags with no test (a missing target faults at +0x14), as here. */
+   target's flags with no test (bug of the original fixed: a missing target is skipped). */
 int32_t CDonkeyRole::AddCarried(int32_t kind, int32_t amount)
 {
     int32_t left = amount;
@@ -604,7 +607,7 @@ int32_t CDonkeyRole::AddCarried(int32_t kind, int32_t amount)
     }
 
     game::simulation::ObjectBase *target = TargetSettler(donkeyId);
-    if (target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
+    if (target != nullptr && target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         Slot33(1);
     return left;
 }
@@ -747,7 +750,8 @@ int32_t CDonkeyRole::CheckTarget(int32_t)
     if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
         target = nullptr;
     }
-    /* bug of the original kept: a null target is read at +0x20 (see above) */
+    if (target == nullptr) /* bug of the original fixed: a null target was read at +0x20 */
+        return 0;
     game::roles::GoalTable::Send(target, target->Race(), DONKEY_GOAL_WORD);
     return 0;
 }
@@ -854,7 +858,8 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[secondTargetSnapshot];
             if (obj == NULL || obj->kind != game::simulation::ObjectKind::Building)
                 obj = NULL;
-            /* the original reads the word at +0x4C of the object without a test (a null object reads address 0x4C) */
+            if (obj == NULL) /* bug of the original fixed: it read the word at +0x4C of a missing object */
+                return;
             int pos = static_cast<game::simulation::CBuilding *>(obj)->point4C;
             StartWalk(pos, 0);
             return;
@@ -874,6 +879,8 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[firstTargetId];
         if (obj != NULL && obj->kind != game::simulation::ObjectKind::Building)
             obj = NULL;
+        if (obj == NULL) /* bug of the original fixed: a missing object was read */
+            return;
         uint8_t b68 = entries[1].byte08;
         void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
         S4R_KeyPairList_Add(mgr, donkeyId, 2, b68); /* 0x43CFC0 */

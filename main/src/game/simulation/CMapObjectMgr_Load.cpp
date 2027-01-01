@@ -29,7 +29,8 @@
  * byte (the flag). The word is a scratch for each element read; nothing reads the argument slot after the store. The rebuild
  * keeps the flag and uses a local word for the scratch: no byte of the caller's pointer is written.
  *
- * Bug of the original kept: the list indices are not checked against 32 (a count above 32 writes past the vector's 32 records).
+ * Bug of the original fixed: it did not check the group count against the 32 records; here the entries of further groups are
+ * read and dropped.
  */
 #include "CS4InvalidMapException.hpp"
 #include "util/Traces.hpp"
@@ -57,6 +58,8 @@ static_assert(sizeof(Record) == 0x30, "list records are 0x30 bytes");
 /* the chunk of the map objects and the version the loader accepts */
 constexpr uint32_t kMapObjectsChunkId = 0xAA;
 constexpr uint32_t kMapObjectsVersion = 1;
+/* the update and killed lists the vectors are resized to */
+constexpr uint32_t kListCount = 32;
 
 void ThrowInvalidMap()
 {
@@ -138,7 +141,8 @@ __attribute__((noinline)) void ReadMapObjects(CMapObjectMgr &mgr, io::stream::Te
         for (uint32_t entry = 0; entry < entryCount; ++entry) {
             uint16_t word = 0;
             in >> &word;
-            PushBackWord(mgr.updateLists[group], word);
+            if (group < kListCount)
+                PushBackWord(mgr.updateLists[group], word);
         }
     }
 
@@ -150,7 +154,8 @@ __attribute__((noinline)) void ReadMapObjects(CMapObjectMgr &mgr, io::stream::Te
         for (uint32_t entry = 0; entry < entryCount; ++entry) {
             uint16_t word = 0;
             in >> &word;
-            PushBackWord(mgr.killedLists[group], word);
+            if (group < kListCount)
+                PushBackWord(mgr.killedLists[group], word);
         }
     }
 }
