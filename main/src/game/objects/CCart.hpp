@@ -57,6 +57,10 @@ public:
 
     /* the number of goods slots and the most goods one slot holds */
     static constexpr unsigned kGoodsSlotCount = 6;
+    /* not in the original, where a settler walks to its free cell two steps from the cart: the distance from which it
+       mounts a foundation cart, and the distance up to which a walk goal counts as one of the cart's cells */
+    static constexpr int kMountRange = 4;
+    static constexpr int kMountCellRange = 2;
     static constexpr int kGoodsSlotCapacity = 8;
     /* the goods kinds that ReleaseCargo deposits: kinds 0 to 42 */
     static constexpr int kCargoKindCount = 0x2B;
@@ -194,6 +198,9 @@ public:
     /* 0x45FBD0 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 35). Returns the packed position of the first
        free cell in the ring around the cart's cell (see CCart.cpp), or 0. The name is a guess. */
     uint32_t SearchFreeCell(uint32_t, uint32_t);
+    /* Not in the original: whether a settler on its way to the walk goal next to this foundation cart is close enough to
+       mount it or hand over its good from where it stands. */
+    bool IsWithinMountRange(game::map::MapPosition settler, game::map::MapPosition goal) const;
     /* 0x45FC90 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 57). The ring search of SearchFreeCell
        (0x45FBD0) without its gate on the bit 0x2000000 of field14, and with the offsets at index 2 * ((q + 3) % 6) + 0x11 of the table
        at 0x66E6EC (SearchFreeCell reads index + 8). Returns the packed position of the first free cell, or 0. The name is a guess. */

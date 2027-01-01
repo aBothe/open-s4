@@ -20,6 +20,10 @@
 #include "UnwindGuard.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/movement/WalkTables.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -205,3 +209,22 @@ void CWheeler::VirtualSlot55(uint32_t argument) { CWheeler::Slot55(argument); }
 void CWheeler::VirtualHandleObjectReached(uint32_t objectId) { reinterpret_cast<CCart *>(this)->HandleObjectReached(objectId); }
 
 } /* namespace game::simulation */
+
+/* not in the original */
+uint16_t game::simulation::CWheeler::FootprintMarkAt(int32_t cell)
+{
+    const int32_t size = game::map::Landscape::Get().Size();
+    for (int32_t k = 0; k < 6; ++k) {
+        const int32_t centre = cell - game::movement::WalkTables::NearOffsets()[k];
+        if (centre < 0 || centre >= size * size)
+            continue;
+        const uint16_t occupant = game::map::Landscape::Get().CellWords()[centre];
+        if (occupant == 0)
+            continue;
+        const game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[occupant];
+        if (object != nullptr && object->kind == game::simulation::ObjectKind::VehicleAlt
+            && object->pos.Y() * size + object->pos.X() == centre)
+            return static_cast<uint16_t>(k + 1);
+    }
+    return 0;
+}

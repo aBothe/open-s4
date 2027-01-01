@@ -63,6 +63,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
@@ -498,6 +499,14 @@ void CCart::MarkCellAndNeighbours(uint32_t packed)
     game::map::Landscape::Get().CellWords()[index] = static_cast<uint16_t>(id);
     for (int32_t k = 0; k < 6; ++k)
         game::map::Landscape::Get().CellWords()[index + game::movement::WalkTables::NearOffsets()[k]] = static_cast<uint16_t>(k + 1);
+}
+
+/* not in the original */
+bool CCart::IsWithinMountRange(game::map::MapPosition settler, game::map::MapPosition goal) const
+{
+    return isFoundationCart != 0
+        && game::map::HexDistance(goal.X() - pos.X(), goal.Y() - pos.Y()) <= kMountCellRange
+        && game::map::HexDistance(settler.X() - pos.X(), settler.Y() - pos.Y()) <= kMountRange;
 }
 
 /* 0x46E590 (thiscall, one argument: the packed position; ret 4; CCart vtable slot 50). Clears the cell id word at y * width + x and

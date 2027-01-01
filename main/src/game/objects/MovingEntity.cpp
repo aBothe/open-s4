@@ -183,6 +183,12 @@ game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Read(game::simulati
 
 namespace game::simulation {
 
+/* not in the original */
+bool MovingEntity::IsWalkingTo(game::map::MapPosition goal) const
+{
+    return walker != nullptr && static_cast<int>(walker->goal) == static_cast<int>(goal);
+}
+
 /* 0x454550 (thiscall, no arguments; ret 0): the goal check. The flag OutOfAction (0x04000000) gives 0xFFFFFFFF; no walker gives
    0x48. Otherwise the walker's virtual slot 3 (CWalking::Walk, the position +0x18) gives the value, and GoalValue (0x454590, thiscall on this,
    one argument; ret 4; not rebuilt) gives the answer, which is returned whole. */
@@ -245,9 +251,16 @@ uint32_t MovingEntity::GoalValue(uint32_t value)
     const int32_t steppedCell = (stepped >> 16) * width + (stepped & 0xFFFF);
 
     game::movement::CWalking *const w = walker;
-    if (WalkerCellFree(w, steppedCell) && WalkerCellStep(w, steppedCell)) {
+    /* not in the original: a settler steps through the cells around a wheeled vehicle, which the path search does not see;
+       the original keeps it waiting in front of a parked cart for good */
+    const bool onFoot = kind == ObjectKind::Settler;
+    const auto passesVehicle = [onFoot](int32_t at) {
+        const uint16_t mark = onFoot ? CWheeler::FootprintMarkAt(at) : 0;
+        return mark != 0 && game::map::Landscape::Get().CellWords()[at] == mark;
+    };
+    if (WalkerCellFree(w, steppedCell) && (WalkerCellStep(w, steppedCell) || passesVehicle(steppedCell))) {
         /* the move: the cell words of the old and the new cell, the heading, the position, the registry */
-        game::map::Landscape::Get().CellWords()[cell] = 0;
+        game::map::Landscape::Get().CellWords()[cell] = onFoot ? CWheeler::FootprintMarkAt(cell) : 0;
         const int32_t targetCell = game::movement::WalkTables::NearOffsets()[state] + cell;
         game::map::Landscape::Get().CellWords()[targetCell] = id;
         heading = static_cast<game::map::Heading>(static_cast<uint8_t>(state));

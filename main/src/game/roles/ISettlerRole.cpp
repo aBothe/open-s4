@@ -26,6 +26,9 @@
 #include "game/RingStepTable.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/objects/CCart.hpp"
+#include "game/objects/CastEntity.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -907,6 +910,18 @@ ISettlerRole *ISettlerRole::ScalarDeleting(unsigned flags)
 
 void ISettlerRole::BaseStep(game::simulation::ObjectBase *settler)
 {
+    /* not in the original: the walk to a foundation cart ends some cells away from it (CCart::kMountRange) */
+    if (targetId != 0) {
+        const auto *const cart = static_cast<const game::simulation::CCart *>(
+            game::simulation::CastEntity(CObjectList::Instance()[targetId], game::simulation::CastTarget::Cart));
+        /* targetPos: the cell of the cart that the settler was given, not a pile it fetches a good from first */
+        if (cart != nullptr && MovingOf(settler).IsWalkingTo(targetPos)
+            && cart->IsWithinMountRange(settler->pos, game::map::MapPosition(targetPos))) {
+            goalFlags = STEP_FLAG_RELEASE_STEP;
+            ReleaseStep(settler);
+            return;
+        }
+    }
     const uint8_t answer = static_cast<uint8_t>(static_cast<game::simulation::MovingEntity *>(settler)->GoalCheck());
     goalFlags = (int8_t)answer;
     if (answer & STEP_FLAG_RELEASE_STEP) {

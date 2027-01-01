@@ -38,6 +38,8 @@ public:
     void NoOp4d(int unused);                            /* 0x40D740, slot 27 (HandleEvent: the default takes the event and does nothing) */
     /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
     void WalkTo(int pos, int flags);
+    /* not in the original: whether the walker's goal is this position */
+    bool IsWalkingTo(game::map::MapPosition goal) const;
     /* 0x47A040 (thiscall, one argument; ret 4): the walker at +0x54 gets the argument through its virtual slot 6 (the walker's
        function is not documented; the name is a guess). Not checked for NULL, as in the original. */
     uint32_t WalkerSlot6(int arg);   /* the walker's eax: callers test al */

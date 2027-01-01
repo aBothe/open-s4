@@ -29,6 +29,10 @@ public:
     virtual void VirtualSlot55(uint32_t argument);                 /* 55: 0x4637F0 */
     virtual void VirtualHandleObjectReached(uint32_t objectId);    /* 56: 0x46E100 */
 
+    /* Not in the original. A wheeled vehicle writes the words 1 to 6 into the six cells around its own (slot 49). Returns
+       the word that a vehicle standing next to the cell keeps there, or 0 when no vehicle does. */
+    static uint16_t FootprintMarkAt(int32_t cell);
+
     /* what the constructors do after CVehicle's, without the vptr */
     void InitialiseWheelerCreated(int32_t x);
     void InitialiseWheelerLoaded(io::stream::TextReader &stream);
