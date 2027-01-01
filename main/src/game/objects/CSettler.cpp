@@ -39,7 +39,7 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CSettler.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/roles/GoalTable.hpp"

@@ -30,7 +30,10 @@
  */
 #include "config/ConfigSectionLookup.hpp"
 #include "config/CEncodedTextFile.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "startup.hpp"
+#include "util/Traces.hpp"
 #include "util/GameHeap.hpp"
 #include "config/CConfigManager.hpp"
 #include "config/CConfigVar.hpp"
@@ -39,6 +42,7 @@
 #include "msvc6_crt.h"
 #include "UnwindGuard.hpp"
 #include "msvc6_string.h"
+#include "util/Log.hpp"
 
 using io::CFileSystem;
 

@@ -15,7 +15,11 @@
  * The registry check 0x4D4290 (ret 0x10: the text by value) is rebuilt as CheckRegistry, called by the 0x34 command.
  */
 #include "game/states/lobby/CStateLobbyConnect.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/SendCommand.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IEventEngine.hpp"

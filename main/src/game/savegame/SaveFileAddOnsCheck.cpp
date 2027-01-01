@@ -5,7 +5,6 @@
  * The original's first argument byte (ebp+0xB, the top byte of the name pointer) is stored only into the padding byte of the
  * two std::string temporaries (the allocator byte), which the library never reads: it is not reproduced.
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

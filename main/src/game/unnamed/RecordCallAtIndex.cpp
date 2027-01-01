@@ -3,7 +3,7 @@
  * @brief game::unnamed::CallRecordAt (RecordCallAtIndex.hpp): one thiscall into a 68-byte record of an array.
  */
 #include "game/script/CGameScriptManager.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/RecordCallAtIndex.hpp"
 #include "game/script/SScriptHandlers.hpp"
 

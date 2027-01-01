@@ -4,7 +4,7 @@
  * @details
  *   `Construct` (0x48CEE0, hook): the pair<int, int> constructor of the elements of CSupplyKindMap.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/supply/SupplyKindEntry.hpp"
 
 namespace game::ecosector::supply {

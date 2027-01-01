@@ -8,7 +8,9 @@
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
    settler ids it holds to the size the player's value asks for */
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameSettings.hpp"
 #include "msvc6_ehvec.h"
 #include "util/SUShortVector.hpp"
 #include "game/unnamed/EmptyVectorRecords.hpp"

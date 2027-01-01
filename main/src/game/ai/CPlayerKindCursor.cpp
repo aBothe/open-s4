@@ -2,7 +2,7 @@
  * @file CPlayerKindCursor.cpp
  * @brief CPlayerKindCursor (CPlayerKindCursor.hpp): the three Next functions 0x50BCD0, 0x50BFA0 and 0x50C270.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CPlayerKindCursor.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/objects/MovingEntity.hpp"

@@ -2,7 +2,7 @@
  * @file DwordByteRecord.cpp
  * @brief game::unnamed::DwordByteRecord (DwordByteRecord.hpp): sets the dword and the byte of the record from two sources.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/DwordByteRecord.hpp"
 
 namespace game::unnamed {

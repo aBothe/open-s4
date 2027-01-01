@@ -1,4 +1,4 @@
-/* CpuProbe.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CpuProbe.hpp - part of the rebuilt S4_Main.exe
  *
  * The CPU helpers of the start-up that SystemInfo.cpp (the speed measurement and CheckCPU) calls: the flag probes that tell
  * an 8086, a 286 and a 386 from later CPUs, the vendor and family (CPUID), and the time-stamp counter helpers of the speed

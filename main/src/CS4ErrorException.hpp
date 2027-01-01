@@ -1,4 +1,4 @@
-/* CS4ErrorException.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CS4ErrorException.hpp - part of the rebuilt S4_Main.exe
  *
  * The exception the game throws on a fatal error (RTTI name .?AVCS4ErrorException@@), derived from CBBException of
  * BB_Support.dll: the vptr and the error code.

@@ -2,7 +2,7 @@
  * @file CPile_SetCellWord.cpp
  * @brief CPile::SetCellWord (0x401C40), cdecl, two arguments, ret 0; namespace game::simulation.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CPile.hpp"
 #include "game/map/Landscape.hpp"
 

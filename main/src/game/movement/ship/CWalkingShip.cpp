@@ -1,5 +1,6 @@
 /* CWalkingShip.cpp - CWalkingShip (CWalking.hpp): 0x5253C0, its overrides 0x525400, 0x525440, 0x525470 */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/movement/ship/CWalkingShip.hpp"
 #include "game/movement/WalkKinds.hpp"
 #include "game/map/Landscape.hpp"

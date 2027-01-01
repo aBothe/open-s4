@@ -19,7 +19,8 @@
  */
 #include "game/InGameDialogState.hpp"
 #include "game/info/CAddVehicleBarInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefreshDialogs.hpp"

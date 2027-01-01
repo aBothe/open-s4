@@ -3,7 +3,7 @@
  * @brief CEntityEvent (game/tasks/CEntityEvent.hpp): the getter at virtual slot 0, the dump at slot 1
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"

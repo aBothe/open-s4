@@ -5,7 +5,9 @@
  *   CGameHost (CGameHost.hpp): 0x573B00, 0x574970, 0x579750 and 0x579DE0. Their C++ exception frames (cleanup of
  *   temporaries only) are not reproduced. Not exercised in a test: they need a multiplayer game.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "util/Traces.hpp"
 #include "game/states/StateFactories.hpp"
 #include "game/net/SWinsockLibrary.hpp"
 #include "msvc6_string.h"
@@ -26,7 +28,6 @@
 #include "game/CTextMsgHandler.hpp"
 #include "CInputProcessor.hpp"
 #include "game/states/CStateGame.hpp"
-#include "msvc6_string.h"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/CStateMessageBox.hpp"

@@ -13,7 +13,7 @@
  *      the ship counter +0x38, the words +0x3C and +0x40, jobSpreadPosition +0x44
  *   5. the int 0x66ED0BD9 (a literal of the original, written as a signed int)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "io/stream/TextWriter.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingBase.hpp"

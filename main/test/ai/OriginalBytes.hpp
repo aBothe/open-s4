@@ -3,7 +3,7 @@
 #ifndef S4R_AI_ORIGINALBYTES_HPP
 #define S4R_AI_ORIGINALBYTES_HPP
 
-#include "s4.h"
+#include "msvc6.h"
 
 namespace game::ai {
 

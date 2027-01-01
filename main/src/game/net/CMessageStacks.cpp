@@ -6,7 +6,9 @@
  */
 
 /* CMessageStacks.cpp - CMessageStacks (CMessageStacks.hpp) */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "util/Traces.hpp"
 #include "util/Ftol.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStacks.hpp"

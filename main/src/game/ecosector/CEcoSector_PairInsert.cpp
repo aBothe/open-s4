@@ -15,7 +15,7 @@
  *   There is no EH frame in either original.
  *   Callers: the CStorageBuildingRole and CTradingBuildingRole code calls 0x49B0D0 and 0x49AB10 (the casts there ignore the result).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
 #include "game/ecosector/EcoRecordCopy.hpp"

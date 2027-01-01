@@ -9,7 +9,7 @@
  *   pointer into the allocator byte and zeroes ptr, len and res before each assign. The assign overwrites ptr, len and res,
  *   so the byte is not read by anything.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CGameSettings.hpp"
 #include "game/net/CClient.hpp"
 #include "game/net/CClientList.hpp"

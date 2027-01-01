@@ -1,7 +1,7 @@
 /* game/statistics/CLocalStatisticGraph.cpp - 0x5687D0: the graph of panel dialog 0x4C. The axis lines (0x568700, DrawAxisMarks) and the
    rescale redraw (0x569260, RedrawRescaled) are members; the LineDDA callback (0x5691F0, PlotPoint) is a member too, and the axis
    marks use CStatisticCurve::DrawAxisMarks. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/statistics/CLocalStatisticGraph.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
 #include "game/statistics/CStatisticCurve.hpp"

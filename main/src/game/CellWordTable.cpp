@@ -3,7 +3,7 @@
  * @brief S4R_LookupCellWord (0x508E00), see CellWordTable.hpp.
  */
 #include "game/simulation/OwnerTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CellWordTable.hpp"
 
 uint32_t CC_CDECL S4R_LookupCellWord(uint32_t row, uint32_t col, uint32_t flag)

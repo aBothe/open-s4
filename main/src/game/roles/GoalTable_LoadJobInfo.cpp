@@ -19,7 +19,8 @@
      x, y, jobPart = atoi('x'), atoi('y'), the anim value of 'jobPart' (-1 kept)
      visible, forward = atoi('visible') != 0, atoi('forward') != 0.
    The first 'task' lookup (before 'dir') is made and its value is dropped, as the original does. */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "io/FileCommon.hpp"
 #include "io/ReadWholeFile.hpp"
 #include "game/names/NameValueMapHolder.hpp"

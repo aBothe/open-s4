@@ -11,7 +11,11 @@
  */
 #include "io/FileLookup.hpp"
 #include "engine/ExeFile.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "SystemInfo.hpp"
+#include "game/net/Winsock.hpp"
+#include "util/Traces.hpp"
 #include "util/SAppGlobals.hpp"
 #include "util/SCommandLine.hpp"
 #include "util/SSystemInfo.hpp"

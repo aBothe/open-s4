@@ -1,7 +1,7 @@
 /*
  * game/astar/CAStar64Ship.cpp - the Ship class of the window path search (see CAStar64Ship.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/CAStar64Ship.hpp"
 #include "game/map/Landscape.hpp"
 

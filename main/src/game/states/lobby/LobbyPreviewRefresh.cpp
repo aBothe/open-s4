@@ -5,7 +5,7 @@
  * CStateLobbyGameSettings::DrawMapPreview (0x4CF540) with the result as this. The caller at 0x578AFC ignores eax after the
  * call, so the port returns void.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_runtime.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"

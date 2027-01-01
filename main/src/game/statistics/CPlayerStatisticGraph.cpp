@@ -1,7 +1,7 @@
 /* game/statistics/CPlayerStatisticGraph.cpp - 0x569E20 (dialog 0x4B) and 0x56B600 (dialog 0x1C). The axis marks (0x569D50, 0x56B530),
    the LineDDA callbacks (0x56A960, 0x56C140) and the rescale redraws (0x56AE30, 0x56C4F0) are members (DrawAxisMarks, PlotPoint,
    RedrawRescaled), each with its panel's constants. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
 #include "game/statistics/CStatisticCurve.hpp"

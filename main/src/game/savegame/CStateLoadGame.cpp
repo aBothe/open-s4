@@ -19,9 +19,12 @@
 /*
  * CStateLoadGame.cpp - CStateLoadGame, the list of saves (dialog 6); OK loads the chosen one (SaveLoader.cpp)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/SendCommand.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
+#include "util/Log.hpp"
 
 using game::savegame::LoadMenuGlobals;
 

@@ -4,7 +4,7 @@
  * 0x4067D0 (upper_bound), 0x406B10 / 0x406B70 (distance). The compiled _Insert (0x405C90, 0x4063A0) is part of
  * msvc6::TreeInsert.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_tree.h"
 #include "io/ChunkEntry.hpp"
 #include "io/ChunkInsertResult.hpp"

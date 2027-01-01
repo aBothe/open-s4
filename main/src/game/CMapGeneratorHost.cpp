@@ -8,7 +8,7 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CellOffsetTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CMapGeneratorHost.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "io/CMapFile.hpp"

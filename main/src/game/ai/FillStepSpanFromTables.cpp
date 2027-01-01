@@ -4,7 +4,7 @@
  * loaded with the high half of the dword cleared. The table 0x66E5BE is CellOffsetTable::LastStepOfRing; 0x66E5BC is not named
  * there and is read by its address. */
 #include "game/RingStepTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/FillStepSpanFromTables.hpp"
 
 namespace game::ai {

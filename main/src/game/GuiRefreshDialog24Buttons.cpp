@@ -1,6 +1,6 @@
 /* game/GuiRefreshDialog24Buttons.cpp - 0x564DD0 (see GuiRefreshDialog24Buttons.hpp). A free function: the owner of dialog 0x24 is a guess.
    The enable arguments are passed as bool (the original passes the byte; the flags are 0 or 1). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialog24Buttons.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/states/SGameOptions.hpp"

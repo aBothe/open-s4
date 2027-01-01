@@ -11,7 +11,7 @@
  */
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIDarkTribePlayerAI.hpp"

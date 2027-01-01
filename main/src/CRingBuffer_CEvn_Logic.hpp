@@ -1,4 +1,4 @@
-/* CRingBuffer_CEvn_Logic.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CRingBuffer_CEvn_Logic.hpp - part of the rebuilt S4_Main.exe
  *
  * The instance of the ring-buffer template for CEvn_Logic (RTTI name ?$CRingBuffer@VCEvn_Logic@@, vtable 0x5DC41C, seven
  * slots). Its layout:

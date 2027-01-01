@@ -3,7 +3,7 @@
  * Listing (summary): the out string gets the allocator byte of the name (+0x18), then ptr, len and res are cleared without _Tidy,
  * then the name is assigned with (name, 0, npos) through the MSVCP60 imports, which share the buffer or copy it as the library does.
  * Bug of the original kept: when the out string is the name itself, the clearing empties the name before the assign. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/info/CPlayerInfo.hpp"
 
 namespace game::info {

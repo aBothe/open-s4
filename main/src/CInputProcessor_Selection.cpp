@@ -16,7 +16,7 @@
 
 /* CInputProcessor_Selection.cpp - game::CInputProcessor, the selection: 0x4AF230 (RemoveId), 0x4B0240 (ClearIds) */
 #include "game/EventStateMachine.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "CInputProcessor.hpp"
 #include "game/BuildSiteMarkers.hpp"
 #include "game/objects/ObjectBase.hpp"

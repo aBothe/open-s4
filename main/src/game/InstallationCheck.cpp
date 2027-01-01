@@ -11,7 +11,7 @@
 /*
  * InstallationCheck.cpp - the file checks of the installation (Config\*.cfg and Gfx\*.gfx from the tables)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/InstallationCheck.hpp"
 #include "game/script/ScriptFileChecks.hpp"
 #include "game/script/ScriptLoader.hpp"

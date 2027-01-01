@@ -10,7 +10,7 @@
  */
 #include "game/InGameDialogState.hpp"
 #include "game/info/CTransportpriorityInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"

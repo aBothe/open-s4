@@ -18,7 +18,9 @@
  */
 #ifdef S4R_TESTS
 
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "util/Log.hpp"
 #include "io/CMapFile.hpp"
 #include "io/Cipher.hpp"
 #include "io/PackedEncoder.hpp"

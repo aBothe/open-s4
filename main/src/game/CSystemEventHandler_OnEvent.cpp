@@ -7,7 +7,7 @@
  *   convention is not thiscall: two stack arguments (the handler, then the event), ret 8. The original's EH frame is
  *   not reproduced; its one catch (the report file) is inside the report case.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CSystemEventHandler.hpp"
 #include "game/CSystemEventHandler_CaseReport.hpp"
 #include "game/CSystemEventHandler_CasesA.hpp"

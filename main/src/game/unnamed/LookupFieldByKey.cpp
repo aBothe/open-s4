@@ -3,7 +3,7 @@
  * @brief game::unnamed::LookupFieldByKey (LookupFieldByKey.hpp): a sorted-list search whose result is a dword of a record.
  */
 #include "game/unowned/UnownedObject488750.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/LookupFieldByKey.hpp"
 
 #include "game/ecosector/supply/CSupplyKindTable.hpp"

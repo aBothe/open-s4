@@ -5,7 +5,7 @@
  *   Slot 4 returns -1 and ignores its argument (stdcall, ret 4); the base KindCount is -1 too, so the reservoir does not
  *   override it. Slot 10 is empty. Slot 2 (0x50CB30, the scalar deleting destructor) is the base's ScalarDtor (CAITaskForce.cpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceReservoir.hpp"
 
 namespace game::ai::taskforce {

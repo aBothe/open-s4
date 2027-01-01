@@ -4,7 +4,7 @@
  */
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"

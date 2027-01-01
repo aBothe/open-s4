@@ -2,7 +2,7 @@
  * @file CountedHandle.cpp
  * @brief S4R_CountedHandle_Release (0x589AC0), see CountedHandle.hpp.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CountedHandle.hpp"
 #include "msvc6_runtime.hpp"
 

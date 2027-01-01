@@ -18,12 +18,12 @@
  * 0x4000000, gets its position (0x514A30), is assigned the position pair (0x511B50 with 15 and 120) and is ordered (slot 8)
  * with (1, packed pair, 0).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeShamans.hpp"
-#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgent;

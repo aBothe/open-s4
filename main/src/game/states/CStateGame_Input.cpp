@@ -15,7 +15,13 @@
  * leaving, the random seed, results). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI
  * controller at this+0xB0. The game logic the cases call (selection, orders, view) is still original.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameRun.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/SendCommand.hpp"
+#include "game/savegame/CSavegame.hpp"
+#include "util/Traces.hpp"
 #include "util/SAppGlobals.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
@@ -56,6 +62,7 @@
 #include "game/script/ScriptNumberCommands.hpp"
 #include "engine/gfxengine/opengl/VirtualScreen.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/Log.hpp"
 
 using engine::gfxengine::opengl::VirtualScreen;
 

@@ -12,7 +12,7 @@
 #include "resources/CSoundManager.hpp"
 #include "engine/ISoundEngine.hpp"
 #include "config/CConfigManager.hpp"
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "msvc6.h"
 
 namespace {

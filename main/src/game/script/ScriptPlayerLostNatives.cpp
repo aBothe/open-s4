@@ -18,7 +18,7 @@
  *   they are not reproduced. Checked against the disassembly to the last ret of each function; not run in the game.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IEventEngine.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/CPlayerManager.hpp"

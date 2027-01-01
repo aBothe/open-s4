@@ -15,7 +15,8 @@
  */
 #include "game/InGameDialogState.hpp"
 #include "game/CameraView.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"

@@ -8,7 +8,8 @@
 /*
  * SaveList.cpp - the list of the saves (Save\*.exe whose header matches the kind, in the table at 0x7B6618), used by "Load Game" and the in-game save dialog
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "util/GameHeap.hpp"
 #include "addons/CMissionCD.hpp"
 #include "game/savegame/LoadStateCommon.hpp"

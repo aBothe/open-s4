@@ -1,4 +1,4 @@
-/* addons/IExtraCD.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* addons/IExtraCD.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 #include "engine/GuiDialog.hpp"
 

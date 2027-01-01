@@ -7,7 +7,8 @@
  */
 
 /* CWalkingNormal.cpp - CWalkingNormal (CWalking.hpp): 0x524D90 */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/movement/CWalkingNormal.hpp"
 
 namespace game {

@@ -3,7 +3,8 @@
  * when the event engine (0xA32A10) does not exist, otherwise true. The events are the GUI engine's (GUI_EVENT_*); event 1 (hover) reads the
  * third argument (parameter), the wheel (event 10) the signed high word of control. Listing comments are kept above the x87 steps.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "game/statistics/CLocalStatisticGraph.hpp"
 #include "game/GuiTooltips.hpp"
 #include "engine/IEventEngine.hpp"

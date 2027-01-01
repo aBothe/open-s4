@@ -14,7 +14,9 @@
  * CAIAgentAttack_Search.cpp (targets) and CAIAgentAttack_Nodes.cpp (the owner's node lists). The base's Load and Save
  * are called inside (CAIAgent.cpp).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameSettings.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "io/stream/CMemStream.hpp"

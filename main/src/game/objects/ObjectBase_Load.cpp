@@ -13,7 +13,7 @@
  * registers the object, so an exception from the stream propagates without a cleanup of the object (the original's
  * cleanup restored the frame only).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/simulation/CObjectList.hpp"

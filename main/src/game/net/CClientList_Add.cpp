@@ -1,5 +1,6 @@
 /* CClientList_Add.cpp - CClientList::AddClient (0x572ED0), the append of a client to the session's list */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/net/CClientList.hpp"
 using game::net::CClient;
 using game::net::CClientList;

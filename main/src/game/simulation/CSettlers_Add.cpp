@@ -28,6 +28,8 @@
 #include "game/roles/settlers/CDoorRole.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"
 #include "game/CPlayerManager.hpp"
+#include "msvc6_heap.h"
+#include "util/Traces.hpp"
 
 namespace game::simulation {
 

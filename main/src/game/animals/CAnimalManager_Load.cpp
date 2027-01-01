@@ -15,7 +15,8 @@
  * table at 0x7D19B4 (count at 0x7D207C, entries of 0x30 bytes, 1-based). Its LAND_TYPE selects the list the index
  * is appended to (table A for kinds, table B for effects), and the land type gives the range fields.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/map/CTiling.hpp"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimalManager.hpp"

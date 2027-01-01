@@ -19,7 +19,7 @@
  * running game's statistics. Its static initializer (0x4A4040) and atexit destructor (0x4A4070) stay
  * original; they call the constructor and destructor rebuilt here.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_ehvec.h"
 #include "game/CEndStatistic.hpp"
 #include "engine/IGuiEngine.hpp"

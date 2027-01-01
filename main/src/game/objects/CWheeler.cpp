@@ -7,7 +7,7 @@
  *   sprite and the tail globals are set as in the cart. The one difference is the job: CWheeler uses the word +0x26 as it is,
  *   with no HasWork bump.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"

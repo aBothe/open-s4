@@ -1,8 +1,8 @@
 #include <windows.h>
 
 #include "MiniaudioSoundEngine.hpp"
-#include "s4.h"
 #include "Volume.hpp"
+#include "util/Log.hpp"
 
 namespace engine {
 namespace audio {

@@ -16,7 +16,7 @@
 
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "BBSupportImports.h"
 #include "lua/LuaCore.hpp"
 #include "util/ByteRanges.hpp"

@@ -12,7 +12,7 @@
  *     KeyGroupTable (13 = no group, false). The groups select controls of the menu dialogs (see OnShortcut below).
  */
 #include "game/unnamed/StaticStringsAt7B43D8.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

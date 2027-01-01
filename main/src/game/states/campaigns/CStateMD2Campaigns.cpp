@@ -11,7 +11,12 @@
  */
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "game/CGameSettings.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "config/CConfigManager.hpp"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/SendCommand.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "resources/GuiSound.hpp"
 #include "addons/CMissionCD2.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"

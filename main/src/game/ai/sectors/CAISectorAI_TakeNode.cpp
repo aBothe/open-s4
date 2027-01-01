@@ -12,7 +12,7 @@
  *   The packed-position helper and the distance are the rebuilt ones (AIObjectTable.cpp, AIMapCells.cpp).
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"

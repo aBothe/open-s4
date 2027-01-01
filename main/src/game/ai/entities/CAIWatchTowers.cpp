@@ -14,9 +14,10 @@
  * Members rebuilt here as well (called by the slots above): AllocateIndex (0x518110), InUse (0x518150), NextUsed (0x5180C0),
  * ResetEntry (0x517FF0), SetEntry (0x517FD0) and Release (0x518120).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/WalkTables.hpp"
 #include "game/ai/entities/CAIWatchTowers.hpp"
+#include "game/map/CellIndex.hpp"
 
 using game::ai::entities::CAIWatchTowers;
 

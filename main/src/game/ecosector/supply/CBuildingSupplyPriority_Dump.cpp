@@ -12,7 +12,7 @@
  *   maps), kept as original calls. The map's head is the header node: head->left is the first element, and the walk ends
  *   at head.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "io/stream/TextWriter.hpp"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
 

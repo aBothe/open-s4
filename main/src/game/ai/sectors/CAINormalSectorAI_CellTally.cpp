@@ -2,7 +2,7 @@
  * @file CAINormalSectorAI_CellTally.cpp
  * @brief CAINormalSectorAI::CellTally (0x5108A0, thiscall, two stack arguments; namespace game::ai::sectors).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/map/MapSector.hpp"

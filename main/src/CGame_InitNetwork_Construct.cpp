@@ -1,5 +1,6 @@
 /* CGame_InitNetwork_Construct.cpp - CGame_InitNetwork::Construct (0x573700) and the factory CGame_InitNetwork::Create (0x5736A0) */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "CGame_InitNetwork.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_string.h"

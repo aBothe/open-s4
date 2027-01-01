@@ -1,6 +1,6 @@
 /* msvc6_heap.h - the game's heap: operator new and operator delete of S4_Main.exe (thunks into MSVCRT).
  * Nothing from the game is included here, so that generic code (the VC6 containers, util/GameHeap.hpp) can allocate
- * without s4.h. runtime.cpp routes C++ new/delete to these. */
+ * without anything of the game. runtime.cpp routes C++ new/delete to these. */
 #pragma once
 
 #include <stddef.h>

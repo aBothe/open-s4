@@ -3,7 +3,7 @@
    text (TypeText) of game::GuiKindImages. */
 #include "game/InGameDialogState.hpp"
 #include "game/info/CGoodDistributionInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialog1A.hpp"
 #include "game/GuiKindImages.hpp"
 #include "engine/IGuiEngine.hpp"

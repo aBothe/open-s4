@@ -2,7 +2,7 @@
  * arguments (the map file, the chunk id), ret 8. Reads the records of a chunk of the map file and places each building. */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/buildings/CBuildingLists.hpp"
 
 namespace io {

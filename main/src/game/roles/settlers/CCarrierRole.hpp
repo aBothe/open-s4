@@ -1,4 +1,4 @@
-/* game/roles/settlers/CCarrierRole.hpp - the carrier settler role (RTTI CCarrierRole, vtable 0x5C6904, role id 1 = CARRIER), see s4.h.
+/* game/roles/settlers/CCarrierRole.hpp - the carrier settler role (RTTI CCarrierRole, vtable 0x5C6904, role id 1 = CARRIER).
    Carriers take the piles between places. Rebuilt: the queue step (virtual slot 9, 0x445DC0) and the logic step
    (virtual slot 10, 0x445880: the states 10 to 39, the walk, the object goals, the release and the pile search) and
    the state switch (virtual slot 7, 0x4455F0: states 6, 16 and 20 to 23).

@@ -7,7 +7,8 @@
      scheduled (see the member's comment).
    Not reproduced: the listing's uninitialised stack bytes (the allocator byte of the name string is never read here), and a message
    name without a terminating zero: the rebuilt scan stops at the end of the message, the original reads on into the frame. */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "UnwindGuard.hpp"
 #include "Win32Imports.h"
 #include "engine/IEventEngine.hpp"

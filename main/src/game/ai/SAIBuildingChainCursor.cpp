@@ -13,7 +13,7 @@
  * address 0x2A (the object is 0) and the program stops with an access violation. The rebuilt code reads through the null
  * pointer in the same way.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/SAIBuildingChainCursor.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/objects/CBuilding.hpp"

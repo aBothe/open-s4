@@ -9,7 +9,10 @@
 /*
  * CStateCampaignDark.cpp - CStateCampaignDark, the Dark Tribe campaign menu (dialog 9)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/SendCommand.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"

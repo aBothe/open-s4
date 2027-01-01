@@ -4,7 +4,6 @@
    landscape tick call. The object is not constructed by the rebuild (fixed address), so sizeof is only a lower bound. */
 #pragma once
 
-#include "s4.h"
 #include "msvc6.h"
 #include "util/BlockPool.hpp"
 #include "game/simulation/DecoRing.hpp"

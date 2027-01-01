@@ -2,7 +2,8 @@
  * CAIPlayerSlotTable.cpp - the AI's player slots; see CAIPlayerSlotTable.hpp.
  */
 #include "game/ai/config/CAIConfigIntEx.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "io/stream/CMemStream.hpp"
 

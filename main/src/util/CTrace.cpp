@@ -3,7 +3,7 @@
  * @brief CTrace
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "util/CTrace.hpp"
 
 /* 0x4F6910 (thiscall, one argument: the value; ret 4): the serial is the last serial plus one, the count goes up, the value is

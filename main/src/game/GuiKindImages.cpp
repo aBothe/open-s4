@@ -9,7 +9,7 @@
    the same results in every case that was tried.
    The statistic image has the form base + step * (low byte of the flag != 0); the original does this with neg/sbb/and or setne.
    The helpers are cdecl: the callers pop their arguments. Each reads only the arguments of its original. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiKindImages.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"

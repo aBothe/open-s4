@@ -12,7 +12,7 @@
      7. the pending select flag (PendingSelectFlag, 0xA094F1) selects control 0x565 and is cleared; the busy flag (0xA094F4) is 1 during the refresh
    Every number is the one of the listing; the names of the flags and the tables are the ones of their use, not known from the game. */
 #include "game/MaterialTooltip.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshWorkshop.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/GuiRefresh.hpp"

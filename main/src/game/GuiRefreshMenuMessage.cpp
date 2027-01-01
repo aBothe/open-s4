@@ -2,7 +2,7 @@
    The original pushes an exception frame (handler 0x5BDA12) for its event objects; their destructors are inline and trivial
    (IEventEngine.hpp), so nothing is left to unwind and the port has no frame. The fields are the members of CGuiEventHandler; the
    global 0x55C970 is the setter of the flag that the original sets on the handler at 0xA32A30 (called by address, cdecl, one argument). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshMenuMessage.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

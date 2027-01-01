@@ -4,6 +4,7 @@
 #include "engine/GfxEngineHost.hpp"
 #include "engine/gfxengine/GfxResources.hpp"
 #include "engine/gfxengine/PeResourceFile.hpp"
+#include "util/Log.hpp"
 
 namespace engine::gfxengine {
 

@@ -9,7 +9,8 @@
 
 /* game/CPlayerManager.cpp - CPlayerManager: Load (0x4F1430, slot 0) and Save (0x4F14B0, slot 1). */
 #include "config/MagicConfigTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/SPlayerBlock.hpp"
 

@@ -9,7 +9,7 @@
 #include "game/info/CSettlerProductionInfo.hpp"
 #include "game/info/CAddToolSideBarInfo.hpp"
 #include "game/info/CAddSoldierSideBarInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefresh.hpp"
 #include "game/GuiStrings.hpp"
 #include "game/states/CStateMainMenu.hpp"

@@ -1,5 +1,5 @@
 /* engine/CEvn_Logic.cpp - see CEvn_Logic.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_ehvec.h"
 #include "msvc6_runtime.hpp"
 #include "engine/CEvn_Logic.hpp"

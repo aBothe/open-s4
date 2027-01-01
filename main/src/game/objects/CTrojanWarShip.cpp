@@ -2,7 +2,7 @@
  * @file CTrojanWarShip.cpp
  * @brief CTrojanWarShip (CTrojanWarShip.hpp): the Trojan kind's getter.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CTrojanWarShip.hpp"
 #include "game/persistence/EntityLoad.hpp"

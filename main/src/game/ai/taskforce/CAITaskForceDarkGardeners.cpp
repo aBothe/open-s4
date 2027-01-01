@@ -5,7 +5,7 @@
  *   Slot 2 (0x515360) and the 0x515330 entry are the base's scalar deleting destructor (CAITaskForce::ScalarDtor).
  *   Slot 8 (Assign) is AssignKind (0x517A20) and slot 10 (StepState) is the tick (0x5179D0, CAITaskForceEx::Tick).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceDarkGardeners.hpp"
 
 namespace game::ai::taskforce {

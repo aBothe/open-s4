@@ -12,7 +12,7 @@
  * CGameScriptManager_Commands.cpp - the commands the game's Lua scripts call: request_event(s) and
  * unrequest_event(s) (the members of CGameScriptManager that register the script functions to the event handlers)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/CScriptManager.hpp"

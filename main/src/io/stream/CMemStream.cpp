@@ -15,7 +15,7 @@
 /*
  * CMemStream.cpp - the buffered memory stream of the save files; see CMemStream.hpp.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "io/FileCommon.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "thrown/CBBException.hpp"

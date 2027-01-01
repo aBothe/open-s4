@@ -1,4 +1,4 @@
-/* game/map/MapCells.hpp - queries of the map cells, part of the address map of S4_Main.exe, see s4.h */
+/* game/map/MapCells.hpp - queries of the map cells, part of the address map of S4_Main.exe */
 #pragma once
 
 #include "msvc6.h"

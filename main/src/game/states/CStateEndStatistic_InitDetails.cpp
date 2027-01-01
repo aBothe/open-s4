@@ -10,7 +10,8 @@
  * The EH frame of the original only releases the player name while unwinding and is reproduced by the local object's destructor.
  * The original's writes to the caller's stack ([esp+0x80] and [esp+0x84]) are not reproduced.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "msvc6_string.h"
 #include "msvc6_crt.h"
 #include "util/GameHeap.hpp"

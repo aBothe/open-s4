@@ -12,7 +12,6 @@
  * The allocator byte that the original copies between the strings is an empty object here and is not reproduced. Their unwind actions
  * (the released temporaries) are UnwindGuards, as in LookupValue (CConfigManager.cpp).
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

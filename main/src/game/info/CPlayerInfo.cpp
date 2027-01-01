@@ -7,7 +7,8 @@
 
 /* game/info/CPlayerInfo.cpp - CPlayerInfo: Load (0x4F1160, slot 0), Save (0x4F1190, slot 1), Reset (0x4F10A0) and the
    constructor (0x4F0E80, Construct). */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "UnwindGuard.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "io/stream/CMemStream.hpp"

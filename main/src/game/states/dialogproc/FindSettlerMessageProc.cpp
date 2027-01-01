@@ -19,7 +19,8 @@
  * The value 0xA30CB0 is the global that S4R_RefreshDialog1D clears; its meaning is not known, so it is named by its use here.
  */
 #include "game/InGameDialogState.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

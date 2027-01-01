@@ -14,7 +14,7 @@
  * ScriptFightingStrength.cpp - the Lua commands GetOffenceFightingStrength and SetFightingStrength. The script manager
  * (0x7792A0) gives the Lua holder (+0x0C); the Lua core (lua_*) stays original.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/script/CGameScriptManager.hpp"

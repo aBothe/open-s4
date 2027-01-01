@@ -3,7 +3,7 @@
    S4R_RefreshDialog36Rows in GuiRefreshDialogs.cpp). The flag bytes at 0xA17E58 + 8k and the busy flag 0xA18128 are not named. */
 #include "game/InGameDialogState.hpp"
 #include "game/info/CPortGoodsTradeBarInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialog36Flags.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"

@@ -2,7 +2,7 @@
  * class is not known yet, so the this pointer is passed as void *. */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 
 namespace game::objects {
 

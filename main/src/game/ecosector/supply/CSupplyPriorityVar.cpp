@@ -3,7 +3,7 @@
  * @brief CSupplyPriorityVar (CSupplyPriorityVar.hpp): the constructor and the static initializers of the variables
  *        of the section BUILDINGSUPPLYPRIORITY.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "config/CConfigVar.hpp"
 #include "game/ecosector/supply/CSupplyPriorityVar.hpp"
 #include "game/ecosector/supply/SupplyPriorityVars.hpp"

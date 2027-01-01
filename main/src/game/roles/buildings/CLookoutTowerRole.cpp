@@ -5,7 +5,6 @@
    Not rebuilt: the stream constructor 0x430CA0, the factory 0x424E0F. */
 #include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
-#include "s4.h"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"
 #include "msvc6.h"

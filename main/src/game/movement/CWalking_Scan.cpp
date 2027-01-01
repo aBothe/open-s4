@@ -27,7 +27,7 @@
  * the classes never hold, so that branch is dead in practice (kept as written).
  */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingBase.hpp"

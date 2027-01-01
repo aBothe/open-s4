@@ -8,7 +8,7 @@
 /*
  * game/simulation/CNotifyExceptMushroomfarmer.cpp - the filter of slot 0 (0x42E700) of CNotifyExceptMushroomfarmer.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CNotifyExceptMushroomfarmer.hpp"
 #include "game/objects/ObjectKind.hpp"
 

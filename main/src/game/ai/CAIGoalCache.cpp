@@ -11,7 +11,7 @@
  *   vtable +0x10  write bytes (stream, pointer, size)
  *   vtable +0x14  write a dword (stream, value)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CAIGoalCache.hpp"
 #include "io/stream/CMemStream.hpp"
 

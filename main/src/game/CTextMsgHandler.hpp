@@ -1,4 +1,4 @@
-/* game/CTextMsgHandler.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/CTextMsgHandler.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "engine/IEngineEventHandler.hpp"
@@ -83,3 +83,5 @@ public:
 
 static_assert(sizeof(CTextMsgHandler) == 4, "CTextMsgHandler is the vptr only");
 }
+
+void  CC_CDECL    S4R_ApplyClassMask(unsigned mask);     /* 0x4f0b70 */

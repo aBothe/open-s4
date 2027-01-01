@@ -16,8 +16,10 @@
  *   - __chkstk: called for stack frames over 4 KB to touch each new stack page;
  *   - _fltused.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "msvc6_crt.h"
+#include "util/Log.hpp"
 
 
 void *operator new(size_t size) { return game_new(size); }

@@ -17,7 +17,7 @@
 #include "game/info/CPlayerInfo.hpp"
 #include "game/statistics/PlayerCounterRecord.hpp"
 #include "game/map/MapVisibility.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/CTiling.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/ai/CAIMain.hpp"

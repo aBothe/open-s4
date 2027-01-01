@@ -21,7 +21,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/GoodKind.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"

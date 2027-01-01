@@ -1,4 +1,4 @@
-/* game/roles/settlers/CThiefRole.hpp - the thief settler role (RTTI CThiefRole, vtable 0x5C98C0, role id 0x13 = THIEF), see s4.h.
+/* game/roles/settlers/CThiefRole.hpp - the thief settler role (RTTI CThiefRole, vtable 0x5C98C0, role id 0x13 = THIEF).
    Rebuilt: the constructor (0x45D7F0, the default one that CSettlers::CreateRole calls; the loader constructor is 0x45D900),
    the queue step (slot 9, 0x45E160), the logic step (slot 10, 0x45DE70, states 7, 10, 14, 17, 21, 22, 24),
    the release (slot 16, 0x45DC40), the assign (slot 11, 0x45DBD0), the task creation (slot 5, 0x45DC10), the scalar

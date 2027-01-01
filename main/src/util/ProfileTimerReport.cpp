@@ -7,7 +7,7 @@
  *   of the value can differ. The value is display only (the Debug.Profile* functions print it), which is accepted.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_crt.h"
 #include "util/ProfileTimer.hpp"
 #include "util/ProfileTimerReport.hpp"

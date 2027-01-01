@@ -3,7 +3,8 @@
  * @brief SlotGrid::AppendColumn (0x57DEC0). The owner class is a guess; see SlotGrid.hpp.
  */
 
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/SlotGrid.hpp"
 #include "game/net/CMessageStack.hpp"
 #include "UnwindGuard.hpp"

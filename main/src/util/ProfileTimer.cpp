@@ -7,7 +7,6 @@
  *   its address; `Report` is x87 code and is not rebuilt.
  */
 
-#include "s4.h"
 #include "engine/WinApi.hpp"
 #include "util/ProfileTimer.hpp"
 #include "util/PerfTimer.hpp"

@@ -12,7 +12,6 @@
  * The frame's unwind actions (FuncInfo 0x5BFF34: release the name, erase the key map) only run when an exception passes; they are not
  * reproduced. The name is the std::string at +0x00 (its buffer pointer at +0x04, released as in ReleaseShared).
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "config/CConfigVar.hpp"

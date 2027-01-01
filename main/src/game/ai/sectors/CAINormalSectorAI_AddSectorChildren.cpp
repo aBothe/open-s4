@@ -2,7 +2,7 @@
  * @file CAINormalSectorAI_AddSectorChildren.cpp
  * @brief CAINormalSectorAI::AddSectorChildren (0x513B80, thiscall, no argument, ret 0; namespace game::ai::sectors).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ecosector/EcoSectorKeyScan.hpp"

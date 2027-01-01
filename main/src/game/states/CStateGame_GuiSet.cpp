@@ -18,7 +18,8 @@
  */
 
 /* CStateGame_GuiSet.cpp - CStateGame::LoadRaceGuiSet, the race's GUI set and the in-game GUI */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "UnwindGuard.hpp"
 #include "addons/SStartScreens.hpp"
 #include "engine/IGuiEngine.hpp"

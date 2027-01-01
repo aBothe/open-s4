@@ -3,7 +3,7 @@
    on the kind (cases 0..7, unsigned compare, anything else does nothing) sets value1 on control 0x3AC + kind and value2 on control
    0x3B4 + kind. The listing confirms each case: value1 is set before value2 in every case. */
 #include "game/info/CMagicSpellSideBarInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialog38.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"

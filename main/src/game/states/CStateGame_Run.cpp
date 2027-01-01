@@ -18,7 +18,12 @@
  * (this+0xDB) on event 0x17, and its Run (0x4C54A0) calls the end function in the next game tick.
  * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameRun.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateGame_Run.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "CGuiEventHandler.hpp"
 #include "game/misc/CPerformanceDisplay.hpp"
@@ -52,6 +57,7 @@
 #include "game/net/CMessageStacks.hpp"
 #include "game/net/NetLog.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/Log.hpp"
 
 using ::game::CEndStatistic;
 using engine::CEvn_Event;

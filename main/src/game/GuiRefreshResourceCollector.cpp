@@ -2,7 +2,7 @@
    fields of the block at 0x793F20 that CFarmBuildingRole writes (its names are in CFarmBuildingRole.hpp; the block is the object of
    CResourceCollectorInfo). The image of the statistic, the text of a type and the image of a stat index come from game::GuiKindImages.
    The tooltips are those of game::MaterialTooltip. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/MaterialTooltip.hpp"
 #include "game/GuiRefreshResourceCollector.hpp"
 #include "game/GuiKindImages.hpp"

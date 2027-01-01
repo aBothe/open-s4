@@ -22,7 +22,7 @@
  * The target (+0x1C) and the flags (+0x30, bit 0x20000) are used as in CWalkingBase::Scan (CWalking_Scan.cpp).
  */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/HexOffset.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"

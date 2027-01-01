@@ -1,7 +1,7 @@
 /* The test entry points (see main\src\TestSwitches.hpp). Compiled only by build.cmd test, with S4R_TESTS and main\test on the
  * include path (tools\compile.ps1). They replace the weak stubs of the product build. */
 #include "TestSwitches.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "ai/AIDifferentialSelfTest.hpp"
 #include "ai/AIProbe.hpp"
 #include "astar/CAStar64SelfTest.hpp"

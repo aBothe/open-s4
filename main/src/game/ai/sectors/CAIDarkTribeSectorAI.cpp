@@ -27,7 +27,8 @@
  * calls to the original CAISectorAI code (0x5101D0 Load, 0x510270 Save; the hooks of CAISectorAI.cpp redirect them). The
  * stream is a io::stream::CMemStream.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/net/CNetGame.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"

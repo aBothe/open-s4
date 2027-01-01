@@ -1,5 +1,6 @@
 /* game/PlayerTeams.cpp - PlayerTeams (PlayerTeams.hpp): 0x5183A0 (Reset) and 0x5183E0 (SetPlayerTeam) */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/PlayerTeams.hpp"
 #include "game/CPlayerManager.hpp"
 

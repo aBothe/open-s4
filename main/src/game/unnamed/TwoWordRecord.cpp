@@ -1,5 +1,5 @@
 /* game/unnamed/TwoWordRecord.cpp - 0x497020, the constructor of TwoWordRecord (see the header) */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/TwoWordRecord.hpp"
 
 game::unnamed::TwoWordRecord *CC_STDCALL S4R_TwoWordRecord_Construct(uint32_t firstWord, uint32_t secondWord)

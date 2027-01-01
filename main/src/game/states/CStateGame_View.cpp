@@ -14,7 +14,8 @@
  * Called by CStateGame::HandleEvent (CStateGame_Input.cpp): zoom with the wheel and keys, scrolling, the minimap,
  * pause and the in-game GUI's commands.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
 #include "engine/IEventEngine.hpp"

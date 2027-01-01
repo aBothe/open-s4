@@ -3,7 +3,7 @@
  * @brief S4R_IndexedPointerDispatch_4A1890 (IndexedPointerDispatch.hpp): table lookup, then a three-argument thiscall when not null.
  */
 #include "game/ecosector/CEcoSectorManager.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/IndexedPointerDispatch.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 

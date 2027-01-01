@@ -1,7 +1,7 @@
 /* game/unnamed/UnnamedStaticInitialisers.cpp - the four static initialisers of UnnamedStaticInitialisers.hpp */
 #include "game/map/LandscapeState.hpp"
 #include "game/ecosector/supply/SupplyPriorityVars.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "config/CConfigVar.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"

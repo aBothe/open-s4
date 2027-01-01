@@ -20,7 +20,8 @@
  *
  * The trace lines are written into the sync ring at 0x65D588 (CTraceRing). They are the original's texts.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"

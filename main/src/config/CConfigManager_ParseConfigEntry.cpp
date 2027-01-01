@@ -12,7 +12,6 @@
  * Bug of the original kept: the trailing blanks of the operand are not trimmed, because the scan starts at the terminator
  * (text[length] is '\0', not a blank); the operand keeps them.
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

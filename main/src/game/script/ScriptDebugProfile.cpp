@@ -9,7 +9,9 @@
  *   The unnamed globals: the map width at 0x6829A8 (Landscape::Size); the Lua state at 0x7792A0 (its +0x0C is the frame).
  */
 
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/CStateGame_Render.hpp"
+#include "util/Traces.hpp"
 #include "game/script/ScriptDebugProfile.hpp"
 #include "game/script/ScriptIntArgument.hpp"
 #include "game/script/ScriptHelpers.hpp"

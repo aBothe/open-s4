@@ -7,7 +7,8 @@
  *   The semi-sync sleep is the average of the human players' values (m_258) over the human count minus one; the event 0xFA7
  *   carries that average as its wParam (the CEvn_Event constructor reads the engine's current handle, as the listing does).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "CInputProcessor.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CGameSettings.hpp"

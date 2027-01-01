@@ -9,7 +9,7 @@
    settler base). Checked: checkrets 0 mismatches; romans1 identical with the three hooks skipped (6 of 6), and the run with them
    installed goes through; random-map runs through (27 throw lines as before). */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/tasks/EntityTaskNode.hpp"
 

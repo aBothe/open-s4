@@ -2,7 +2,7 @@
  * @file CAITaskForceSquad_NotSix.cpp
  * @brief CAITaskForceEx::CallNotSixFlag (0x516250, thiscall, no arguments; ret 0; namespace game::ai::taskforce).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 
 namespace game::ai::taskforce {

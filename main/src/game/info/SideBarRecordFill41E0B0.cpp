@@ -10,7 +10,6 @@
    no engine the original's eax is 0.
    SEH frame (handler 0x5B2199) not reproduced: the listing shows no C++ cleanup in the function, only the temporary event. The
    original does not zero the record. As in the original, a building id with no object, or a sector that is not set, is not checked. */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/info/SideBarRecordFill41E0B0.hpp"
 #include "game/simulation/CObjectList.hpp"

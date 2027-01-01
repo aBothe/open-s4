@@ -10,7 +10,11 @@
  * start screens). Factory 0x4D9610, ctor 0x4D9670, dtor 0x4D9700/0x4D9720, Run 0x4D98D0, HandleEvent 0x4D9770,
  * Open 0x4D9940, InitButtons 0x5456B0, DialogProc 0x5457F0 (all original addresses).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/SendCommand.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "resources/GuiSound.hpp"
 #include "addons/CMissionCD.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -24,6 +28,7 @@
 #include "game/states/campaigns/CStateMDCampaignMayan.hpp"
 #include "game/StateList.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

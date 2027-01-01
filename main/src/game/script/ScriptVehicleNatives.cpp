@@ -17,7 +17,7 @@
 
 #include "game/simulation/OwnerTables.hpp"
 #include "game/RingStepTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_runtime.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ai/CAIMain.hpp"

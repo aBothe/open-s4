@@ -1,6 +1,6 @@
 /* game/statistics/CStatisticCurve.cpp - the curve code of the statistic graph bodies 0x5687D0, 0x569E20 and 0x56B600. The float steps
    round as the original's x87 chains do (util/Ftol.hpp). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/statistics/CStatisticCurve.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"

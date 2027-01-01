@@ -3,7 +3,7 @@
  * @brief The start functions of CPlayerKindCursor (CPlayerKindCursor.hpp): 0x50BC80 (BeginSettler), 0x50BF50 (BeginWordHead),
  *        0x50C220 (BeginBuilding) and 0x50BEB0 (SeekWordHead).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CPlayerKindCursor.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"

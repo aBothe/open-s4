@@ -32,7 +32,7 @@
  * Bug of the original kept: the list indices are not checked against 32 (a count above 32 writes past the vector's 32 records).
  */
 #include "CS4InvalidMapException.hpp"
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "msvc6.h"
 #include "msvc6_deque.h"
 #include "msvc6_exception.h"

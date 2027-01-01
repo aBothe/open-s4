@@ -1,5 +1,6 @@
 /* game/misc/CPerformanceDisplay.cpp - see CPerformanceDisplay.hpp. */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include <stdio.h>
 #include "game/misc/CPerformanceDisplay.hpp"
 #include "game/CGameClock.hpp"

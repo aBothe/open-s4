@@ -7,7 +7,7 @@
 
 /* CEcoSector.cpp - CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot */
 #include "game/objects/CVehicle.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"

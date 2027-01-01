@@ -7,7 +7,7 @@
 
 /* game/info/CInstallationInfo.cpp - CInstallationInfo: the constructor (0x4E1990) and the start-up loads (slots 0 to 2,
    0x4E1350, 0x4E13D0, 0x4E1390) with their helpers (0x4E11F0, 0x4E1250), and the file routine FileRoutine (0x4E0F60). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/InstallationCheck.hpp"
 #include "game/InstallationTables.hpp"
 #include "game/info/CInstallationInfo.hpp"

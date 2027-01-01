@@ -10,7 +10,7 @@
 
 #include "game/objects/ObjectBase.hpp"
 #include "game/info/CSettlerProductionInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"

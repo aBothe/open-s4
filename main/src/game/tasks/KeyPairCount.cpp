@@ -2,7 +2,7 @@
    the owner table (begin +0x2A0, end +0x2A4; zero for an empty table) whose dword +4 equals the value and whose byte +8 equals the flag.
    The record count is (end - begin) / 12 (signed). Callers are in 0x440920 (not rebuilt yet). Checked: checkrets 0 mismatches;
    romans1 identical (6 compared lines); random-map runs through. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/tasks/KeyPairCount.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 

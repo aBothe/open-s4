@@ -6,7 +6,8 @@
  */
 
 /* CEcoSectorIterator.cpp - CEcoSectorIterator (CEcoSectorIterator.hpp) */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/ecosector/CEcoSectorIterator.hpp"
 using game::ecosector::CEcoSectorIterator;
 using game::ecosector::SEcoListNode;

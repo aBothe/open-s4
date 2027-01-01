@@ -1,7 +1,7 @@
 /* game/PointerCursorElement.hpp - an element of the range of 0x410A70: only its virtual slot 3 is called; the class is not known */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 
 namespace game {
 

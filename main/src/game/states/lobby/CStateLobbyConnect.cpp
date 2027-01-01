@@ -17,7 +17,12 @@
  * 0x5B0242 / 0x5AFEF6, the CGameSettings ctor 0x4ED920 (hooked elsewhere; the object is made by placement new here),
  * the GUI, GFX, event and MSVCP60 imports. The dialog procedure 0x5335F0 is rebuilt at the end of this file.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "resources/GuiSound.hpp"
+#include "util/Traces.hpp"
 #include "config/CConfigManager.hpp"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"

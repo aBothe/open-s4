@@ -3,7 +3,7 @@
    objectIdA8, each taken at +0x4C when it is of kind 8; otherwise targetPoint. Then CCart::PostPositionEvent runs with x = the low word and
    y = the high word, the two ids are swapped, ArmCargoDrain runs and drainCargoRequested is set. */
 #include "game/objects/CBuilding.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CTransportShip.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/simulation/CObjectList.hpp"

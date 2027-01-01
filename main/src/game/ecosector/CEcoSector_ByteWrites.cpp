@@ -10,7 +10,7 @@
  *   0x49DD80, 0x49DCF0 and 0x49DD10.
  *   Not hooked: 0x49E760, 0x49E770, 0x49E780 and 0x423B50 (`ret 8`, see EcoRangeDestroy.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
 #include "game/ecosector/KeySlot.hpp"

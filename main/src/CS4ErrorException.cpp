@@ -4,7 +4,7 @@
  */
 
 #include "game/CErrorMessages.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "CS4ErrorException.hpp"
 #include "BBSupportImports.h"
 

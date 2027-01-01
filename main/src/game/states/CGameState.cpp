@@ -3,7 +3,8 @@
  * @brief CGameState base virtuals (Run 0x4BCA10, slot 1)
  */
 
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/states/CGameState.hpp"
 
 /* 0x4BCA10 (thiscall, no arguments; ret; slot 1): the base state does nothing and returns false. */

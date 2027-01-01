@@ -11,7 +11,8 @@
      7. for each player p = 1..NumPlayers: the graphics engine's GetPlayerColor (the colour of the player's record,
         CPlayerInfo +0x14) writes the ground colour of slot p (0x7D152C + 12 (p - 1)).
    Only the values at the listed addresses are taken from the listing; the meaning of the kind table at 0x7D1580 is not known. */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameRun.hpp"
 #include "game/MiniMapPalette.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CPlayerViewColors.hpp"

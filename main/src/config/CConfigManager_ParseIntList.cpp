@@ -8,7 +8,6 @@
  * every later one is checked before its search. The element's string is the empty literal at 0x6829C4 until the first element is
  * copied in.
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

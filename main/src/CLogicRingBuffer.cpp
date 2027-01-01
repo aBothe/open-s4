@@ -4,7 +4,8 @@
  */
 
 #include "engine/IEventEngine.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "CLogicRingBuffer.hpp"
 #include "CRingBuffer_CEvn_Logic.hpp"
 #include "BBSupportImports.h"

@@ -18,7 +18,7 @@
 #include "game/map/NeighbourStrides.hpp"
 #include "game/objects/CastEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/AIObjectTable.hpp"

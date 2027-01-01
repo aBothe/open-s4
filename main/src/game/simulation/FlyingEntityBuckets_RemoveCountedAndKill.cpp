@@ -1,7 +1,7 @@
 /* game/simulation/FlyingEntityBuckets_RemoveCountedAndKill.cpp - FlyingEntityBuckets::RemoveCountedAndKill (0x46F350), a member of
    FlyingEntityBuckets (see FlyingEntityBuckets.hpp). The name is a guess: it unlinks the object from its bucket (Remove, 0x46F440, rebuilt),
    counts the bucket down, calls the object's virtual slot 4 (+0x10) and kills the id in the object manager (CMapObjectMgr::Kill, 0x476070). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"

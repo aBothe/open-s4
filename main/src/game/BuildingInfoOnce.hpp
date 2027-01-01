@@ -4,7 +4,7 @@
  * loads GameData\BuildingInfo.xml) and sets the flag. */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 
 void CC_THISCALL S4R_LoadBuildingInfoOnce_420B10(void *self, uint8_t flag); /* 0x420B10; ret 4 */
 

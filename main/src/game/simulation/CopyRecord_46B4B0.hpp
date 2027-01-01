@@ -2,7 +2,6 @@
    returns the destination in eax). The owner class is unknown: the name is a guess. It copies the bytes 4 to 0x15 of a 0x16-byte record. */
 #pragma once
 
-#include "s4.h"
 #include "msvc6.h"
 
 /* 0x46B4B0 (thiscall, one stack argument: the source record; ret 4): copies the bytes 4 to 0x15 of the source into the destination */

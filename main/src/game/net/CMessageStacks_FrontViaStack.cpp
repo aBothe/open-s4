@@ -1,7 +1,7 @@
 /* CMessageStacks_FrontViaStack.cpp - CMessageStacks::FrontOfFirstBusyStackViaStack (0x57E1C0): a second copy of the search of
    CMessageStacks::FrontOfFirstBusyStack (0x57DFD0). It reaches each player's channel-0 stack through CMessageStacks::Stack
    (0x57E0E0) instead of At(), and copies the popped event with CEvn_Logic::CopyTo (0x57C0B0). */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStacks.hpp"
 using engine::CEvn_Logic;

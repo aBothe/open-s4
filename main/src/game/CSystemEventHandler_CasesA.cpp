@@ -10,7 +10,8 @@
  * are left over from its callees (bool returns) and are not reproduced.
  */
 
-#include "s4.h"
+#include "game/CGameSettings.hpp"
+#include "game/Screenshot.hpp"
 #include "msvc6.h"
 #include "Win32Imports.h"
 #include "msvc6_string.h"

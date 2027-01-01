@@ -18,7 +18,8 @@
  * The original's exception frame only restores fs:[0] on the way out. The events are plain stack records with trivial destructors,
  * so the port has no unwind guard.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"

@@ -1,7 +1,7 @@
 /* game/GuiRefreshGoodsStatistic.cpp - GUI refresh of the goods statistic texts on dialog 1 (see GuiRefreshGoodsStatistic.hpp).
    The values are the dwords that CGoodsStatisticInfo writes (0x794618..0x794640); their names are guesses from that writer. */
 #include "game/info/CExtendedMenuInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshGoodsStatistic.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"

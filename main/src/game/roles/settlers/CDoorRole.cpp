@@ -10,7 +10,7 @@
    0x4499C0, 0x4499D0, 0x444A80, 0x449A10, 0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0, 0x449A60 (the dump,
    slot 1). Not rebuilt: the destructor body 0x449A50 is called by its address; the base dump 0x458920 is ISettlerRole::DumpBase. */
 #include "game/roles/SettlerRoleId.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CDoorRole.hpp"
 #include "game/roles/IBuildingRole.hpp"

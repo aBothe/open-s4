@@ -15,7 +15,7 @@
  * 0x7D20E8). Their timers run down every 20th tick (HandleEvent, event 0x15).
  */
 #include "game/MiniMapPaletteState.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "resources/CTextManager.hpp"
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"

@@ -10,7 +10,9 @@
  * labels (0x9CE, 0x9CF) and the bottom line (0x9D7), the tooltips, the GUI sound, and the event 0x72 to the event engine.
  */
 #include "game/SErrorDialogText.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"

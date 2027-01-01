@@ -1,4 +1,4 @@
-/* resources/CTextManager.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* resources/CTextManager.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "msvc6.h"

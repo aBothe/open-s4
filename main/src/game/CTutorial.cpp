@@ -6,7 +6,7 @@
 
 #include "game/info/SBuildingMenu.hpp"
 #include "game/simulation/CLogic.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CTutorial.hpp"
 #include "CInputProcessor.hpp"
 #include "engine/IEventEngine.hpp"

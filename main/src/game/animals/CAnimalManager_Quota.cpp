@@ -6,7 +6,6 @@
  * The message is the object's virtual slot 3 (thiscall, five arguments): (7, subtype, 0, (x << 16) | count, y).
  */
 #include "CFutureEvents.hpp"
-#include "s4.h"
 #include "msvc6.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalQuotas.hpp"

@@ -9,7 +9,6 @@
  * 0x5183A0 PlayerTeams::Reset (rebuilt), 0x5183E0 PlayerTeams::SetPlayerTeam (rebuilt), 0x518470 PlayerTeams::BuildTeamLists
  * (rebuilt; cdecl, no arguments, bool in al; its result is not used here).
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_map.h"
 #include "game/CGameSettings.hpp"

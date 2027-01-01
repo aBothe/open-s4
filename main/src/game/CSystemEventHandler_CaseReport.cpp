@@ -8,7 +8,7 @@
  *
  * The problem report is not rebuilt (docs/rebuild-differences.md): the case returns as after a cancelled dialog.
  */
-#include "s4.h"
+#include "game/CGameSettings.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "game/CSystemEventHandler_CaseReport.hpp"

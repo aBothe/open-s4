@@ -16,6 +16,7 @@
 #include "engine/gfxengine/MiniMapRenderer.hpp"
 #include "engine/gfxengine/TerrainColourTable.hpp"
 #include "engine/gfxengine/TileTransitionTable.hpp"
+#include "util/Log.hpp"
 
 namespace engine::gfxengine {
 

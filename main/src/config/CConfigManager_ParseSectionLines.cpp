@@ -20,7 +20,6 @@
  *   the three locals with _Tidy (Free). The end of the text releases them with the inlined ReleaseShared. The temporary of the
  *   kind 2 loop is released with ReleaseShared as well; the temporaries of the A and B loops with _Tidy.
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_crt.h"
 #include "msvc6_string.h"

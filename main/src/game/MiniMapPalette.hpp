@@ -81,3 +81,7 @@ public:
 };
 
 } /* namespace game */
+
+#include "msvc6.h"
+
+void  CC_CDECL    S4R_MiniMapPalette_Initialise();        /* 0x4f0a60 (game/MiniMapPalette.cpp) */

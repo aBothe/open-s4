@@ -20,7 +20,8 @@
  * the dialog procedure 0x53DC40, the player name copy 0x4BDAE0, the dtor of CGameSettings 0x4EDF10 (through the
  * rebuilt CGameSettings class), and the MSVCRT and MSVCP60 imports through the game's IAT.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"

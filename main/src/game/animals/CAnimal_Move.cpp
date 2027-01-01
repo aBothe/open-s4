@@ -5,7 +5,7 @@
  * cdecl: animal, old position) and 0x470C70 (the object manager, ObjectBase::RegisterForLogicUpdate, rebuilt).
  */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"

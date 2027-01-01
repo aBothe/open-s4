@@ -6,7 +6,6 @@
    Not rebuilt yet (original code):
    the factory 0x424F76 (the object's allocation and the call of the constructor 0x428D10). Slot 22 (0x437970) is rebuilt below;
    its helper 0x437670 is not. */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "UnwindGuard.hpp"

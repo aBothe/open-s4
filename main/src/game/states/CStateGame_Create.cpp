@@ -9,7 +9,7 @@
  */
 
 /* CStateGame_Create.cpp - CStateGame::Create, the state factory of the running game */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/states/StateFactories.hpp"
 #include "game/states/CStateGame.hpp"
 #include "util/GameHeap.hpp"

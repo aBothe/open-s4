@@ -4,7 +4,7 @@
  * @details
  *   the registration 0x475FE0 (`Register`: serial number at +4 when asked, LastId 0x778A50 and PeakId 0x778A54, the list entry) and the id allocator 0x475F50 (`AllocId`: the first free entry from the last search position; -1 and 0xFFFF as the next search position when there is none; both write a trace entry) and the release 0x4763F0 (`Delete`: the object is deleted, its entry cleared, the search start and LastId lowered). The original's trace lines name its class CMapObjectMgr. Checked: Romans 1 seed trace identical with and without the hooks; 4545 allocations and 664 registrations in a Romans 1 start (temporary counters, removed).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CObjectList.hpp"
 #include "util/CTraceRing.hpp"
 

@@ -10,7 +10,12 @@
  * screens, procedure 0x5452D0). OK loads the mission map and starts the game; Esc and the back button return to the
  * campaign screen that pushed the briefing (CStateMDCampaigns / the Mission CD campaign states).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CSoundManager.hpp"
@@ -40,6 +45,7 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "engine/GuiDialog.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;

@@ -15,7 +15,12 @@
  */
 #include "game/BuildMenuDialog.hpp"
 #include "game/states/CStateGame.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameSettings.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/states/dialogproc/MessageProcs.hpp"
+#include "resources/GuiSound.hpp"
 #include "CGuiEventHandler.hpp"
 #include "CMenuItemList.hpp"
 #include "engine/IGuiEngine.hpp"

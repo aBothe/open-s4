@@ -8,7 +8,7 @@
  *   own, so it is not reproduced. Checked against the disassembly to the last ret; not run in the game.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IEventEngine.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptIntArgument.hpp"

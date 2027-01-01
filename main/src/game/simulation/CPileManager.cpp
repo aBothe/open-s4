@@ -9,7 +9,7 @@
 /*
  * CPileManager.cpp - the creation of a pile, 0x41B1D0 (CPileManager.hpp), and its hook entry.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CPileManager.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CObjectList.hpp"

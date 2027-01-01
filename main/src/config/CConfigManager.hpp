@@ -1,4 +1,4 @@
-/* config/CConfigManager.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* config/CConfigManager.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "config/ConfigVariables.hpp"
@@ -295,3 +295,15 @@ float CC_THISCALL S4R_CConfigManager_GetFloatIfPresent(config::CConfigManager *s
 msvc6::MsvcString *CC_THISCALL S4R_CConfigManager_GetStringIfPresent(config::CConfigManager *self, msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def); /* 0x598BA0 */
 int32_t CC_THISCALL S4R_CConfigManager_LookupDelimitedValue(config::CConfigManager *self, msvc6::MsvcString *name); /* 0x597DC0 */
 config::CConfigVar *CC_THISCALL S4R_CConfigManager_FindVar(config::CConfigManager *self, const char *sec, const char *key); /* 0x596790 */
+
+namespace config { class CConfigManager; }
+
+/* CConfigManager.cpp */
+config::CConfigManager *CC_CDECL S4R_GetConfig();                                                     /* 0x5994e0 */
+void  CC_CDECL    S4R_LoadConfigFile(const char *name, const char *section);                  /* 0x4ebec0 */
+void  CC_CDECL    S4R_LoadConfigFiles();                                                      /* 0x4ebf70 */
+bool  CC_CDECL    S4R_CreateTextManagerFromConfig();                                          /* 0x4ec0d0 */
+void  CC_CDECL    S4R_SaveGameSettings();                                                     /* 0x4bf870 */
+void  CC_CDECL    S4R_ReadSettings();                                                         /* 0x4e8490 */
+void  CC_CDECL    S4R_SetPlayerName(msvc6::MsvcWString name);                                        /* 0x4e90a0 */
+void  CC_CDECL    S4R_LoadAINames();                                                          /* 0x4e9220 */

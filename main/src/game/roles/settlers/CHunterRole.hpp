@@ -1,4 +1,4 @@
-/* game/roles/settlers/CHunterRole.hpp - the hunter's settler role (RTTI CHunterRole, vtable 0x5C79F8), see s4.h.
+/* game/roles/settlers/CHunterRole.hpp - the hunter's settler role (RTTI CHunterRole, vtable 0x5C79F8).
    The fields are those of the settler role interface (ISettlerRole.hpp). */
 #pragma once
 

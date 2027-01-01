@@ -10,7 +10,8 @@
  * configvars.inc): construction, destruction and the static initializers that register them
  */
 #include "config/ConfigVariables.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "config/ConfigVarInits.hpp"
 #include "config/CConfigVar.hpp"
 #include "config/CConfigVarInt.hpp"
 #include "config/CConfigVarFloat.hpp"

@@ -2,7 +2,6 @@
    0x4256E0 (its body), 0x425680 (slot 0), 0x425690 (slot 10), 0x4256A0 (slot 11), 0x425640 (slot 13), 0x425650 (slot 14),
    0x425660 (slot 17), 0x430480 (slot 18), 0x4256B0 (slot 23), 0x425670 (slot 28), 0x42FD70 (slot 1, the dump), 0x42FDD0
    (slot 7, the footprint lookup), slot 5 (0x4302A0, below). Not rebuilt: see the header. */
-#include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "msvc6.h"

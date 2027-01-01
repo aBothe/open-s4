@@ -20,7 +20,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/AIMapCells.hpp"
 #include "game/map/BlockList.hpp"
 #include "game/map/HexDistance.hpp"

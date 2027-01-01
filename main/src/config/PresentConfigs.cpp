@@ -1,7 +1,7 @@
 /*
  * PresentConfigs.cpp - the start-up initialisers of the eleven TStaticConfigIntArray globals of section "MAGIC" (see PresentConfigs.hpp)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "config/PresentConfigs.hpp"
 
 namespace config {

@@ -11,7 +11,7 @@
 /*
  * ScriptFileChecks.cpp - LuaCheckFile, the script's file check of the installation (0x4E1720)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/ScriptFileChecks.hpp"
 #include "io/FileLookup.hpp"

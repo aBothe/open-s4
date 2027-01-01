@@ -7,7 +7,7 @@
  *   CreateByRace (0x516AE0) places the variant (Roman, Viking, Maya or Trojan) in an operator new block of 0x64 bytes.
  *   The class derives from CAITaskForceDerived; the four variants are in their own files.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForcePriests.hpp"
 #include "game/ai/taskforce/CAITaskForcePriestsRoman.hpp"
 #include "game/ai/taskforce/CAITaskForcePriestsViking.hpp"

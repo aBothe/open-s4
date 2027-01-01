@@ -1,7 +1,7 @@
 /* game/GuiRefreshInGameSave.cpp - GUI refresh of the in-game save dialog 0x21 (see GuiRefreshInGameSave.hpp). The chosen save name and
    the network flag are in the save list globals (0x7B65F0: saveName at +0x0C, isNetGame at +0x1C). The rows are refreshed by
    S4R_RefreshInGameSaveRows (GuiRefreshDialogs.cpp). The meaning of the controls 0x391 and 0x39F is not known. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshInGameSave.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/CGameType.hpp"

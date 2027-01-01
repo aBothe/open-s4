@@ -11,7 +11,8 @@
  * header record (WriteHeader, 0x405020) and an object's chunk (WriteObjectChunk, 0x404F80). The free functions
  * S4R_CMapFile_WriteSection and S4R_CMapFile_WriteObject are the hook entry points: they call the members.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
 #include "io/stream/CMemStream.hpp"

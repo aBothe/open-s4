@@ -2,7 +2,7 @@
  * game/objects/CMushroom.cpp - the class word (0x4114A0), the scalar deleting destructor (0x4114B0) and the destructor helper (0x411560)
  * of CMushroom (CMushroom.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/persistence/EntityLoad.hpp"
 #include "util/CRandom.hpp"
 #include "game/states/CStateGame.hpp"

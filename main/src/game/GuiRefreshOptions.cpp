@@ -1,7 +1,7 @@
 /* game/GuiRefreshOptions.cpp - refresh functions of the in-game options panels (see GuiRefreshOptions.hpp). The GUI engine is
    GuiEngine2 (IGuiEngine); the texts come from CTextManager; the values from the in-game options of CStateGame (SGameOptions).
    The original reads the options of CStateGame::Current() without a null test: the GUI engine only exists in the game. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshOptions.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/CStateGame.hpp"

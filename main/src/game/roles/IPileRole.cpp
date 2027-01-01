@@ -1,7 +1,8 @@
 /* IPileRole.cpp - IPileRole (IPileRole.hpp): 0x41BF50 (slot 2), 0x41BF80 (slot 3), 0x4193E0 (slot 4), 0x41BEF0 (slot 5), 0x41BF20
    (slot 6), 0x41BFB0 (slot 9, Attach), 0x41C020 (slot 14), 0x41BFE0 (slot 15), 0x419400 (slot 18), 0x419410 (slot 19, the destructor),
    0x41BE90 (slot 1, Dump), 0x41BE40 (LoadBase) and the no-op slots 7, 8, 10, 11, 12, 13, 16, 17 (0x4193A0, 0x4193B0 in the classes). */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"
 #include "game/EntityConstants.hpp"

@@ -1,4 +1,4 @@
-/* game/CLineList.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/CLineList.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include <stddef.h>

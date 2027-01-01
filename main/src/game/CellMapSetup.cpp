@@ -15,7 +15,7 @@
  * reproduced by an UnwindGuard that frees the new block when the constructor throws; the handler's own code was not read.
  */
 #include "game/map/LandscapeState.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "game/CellMapSetup.hpp"
 #include "game/map/Landscape.hpp"

@@ -1,4 +1,4 @@
-/* CFutureEvents.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CFutureEvents.hpp - part of the rebuilt S4_Main.exe
  *
  * The future-events list of the game (RTTI name .?AVCFutureEvents@@). It derives from game::simulation::IFutureEvents
  * (offset 0, vtable 0x5D71A8, six slots) and util::CBBObject (offset 4, vtable 0x5D71A0, the destructor). The deleting

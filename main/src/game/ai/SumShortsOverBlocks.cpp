@@ -6,7 +6,7 @@
  * The original's outer loop variable starts at -2 and the cell index is taken before its team offset is added. */
 #include "game/movement/CWalkingCells.hpp"
 #include "game/PlayerTeams.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/SumShortsOverBlocks.hpp"
 
 namespace game::ai {

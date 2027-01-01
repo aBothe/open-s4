@@ -1,6 +1,7 @@
 #include "ai/AIDiffShared.hpp"
 #include "ai/AIDiffGroups.hpp"
 #include <string.h>
+#include "msvc6_heap.h"
 
 namespace game::ai {
 

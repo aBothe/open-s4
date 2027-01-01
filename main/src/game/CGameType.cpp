@@ -7,7 +7,7 @@
  */
 
 /* CGameType.cpp - the hook entry points of CGameType (CGameType.hpp) */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CGameType.hpp"
 using game::CGameType;
 

@@ -4,7 +4,7 @@
  * (0x413BB0: sets bit 31 of the flags) and slot 29 (0x4133C0: returns false).
  */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"

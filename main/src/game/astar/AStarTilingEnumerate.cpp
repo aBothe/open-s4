@@ -7,7 +7,7 @@
  * Until FindPath (0x518730) is rebuilt it is called at its address.
  */
 #include "game/astar/PathResult.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
 

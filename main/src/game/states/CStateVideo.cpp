@@ -10,7 +10,8 @@
  *
  * Trigger: ShowVideos = 1 in Config\Video.cfg (ADVGAMESETTINGS) plays the intro at the start.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "addons/SStartScreens.hpp"
 #include "util/GameHeap.hpp"
 #include "resources/CSoundManager.hpp"
@@ -24,6 +25,7 @@
 #include "engine/IVideoEngine.hpp"
 #include "io/CFileSystem.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

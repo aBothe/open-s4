@@ -8,7 +8,7 @@
 /*
  * AnimalCreate.cpp - the creation of an animal (AnimalCreate.hpp): 0x417240.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/animals/AnimalCreate.hpp"
 #include "game/animals/AnimalPool.hpp"
 #include "game/animals/CLandAnimal.hpp"

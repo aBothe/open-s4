@@ -3,7 +3,7 @@
  * (_Insert 0x40CB10, iterator::_Dec 0x40CE00, lower_bound 0x40CD80 in the exe) are those of msvc6_tree.h.
  */
 #include "game/persistence/SerialError.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/persistence/CLoadedObjectMap.hpp"
 #include "msvc6_tree.h"
 

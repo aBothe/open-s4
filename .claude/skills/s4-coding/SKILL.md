@@ -18,7 +18,7 @@ Apply the rules to new code and to the functions you touch. Do not sweep other f
   `<Class>_<Part>.cpp` (`CStateGame_Input.cpp`). Free functions that belong to no class go into a descriptively named
   file; helper classes without a game counterpart (`SUShortVector`, `CTraceRing`) into `util\`, the network session into
   `game\net\`. `build.cmd` compiles every `.cpp` below `main\src`, so a new file needs no entry anywhere. Code the map editor uses too lies in
-`common\` (rules in `common\README.md`: no `s4.h`, no game state, no include of `main\src`).
+`common\` (rules in `common\README.md`: no game state, no include of `main\src`).
 - Do not abbreviate where a full word is possible (`CellRectangle`). Names from the game (RTTI), a library or an API, and
   `i`, `x`, `y`, stay.
 - Original class names come from RTTI (`tools\rtti.py`).
@@ -83,7 +83,7 @@ No exceptions, including small helper structs in a `.cpp` file.
   (global managers, helper structs) still gets a class in a namespace with its own file pair: name it after its job, mark
   the name as a guess in the header comment with the vtable or constructor it comes from.
 - A new class header is `main\src\<folder>\<ClassName>.hpp`, in the folder of its area: `#pragma once` (never an include guard),
-  `#include "msvc6.h"` and the headers it needs, the class and its hook entry points. Do not add it to `s4.h`.
+  `#include "msvc6.h"` and the headers it needs, the class and its hook entry points.
 - A rebuilt function that is not yet a member is named `S4R_*`. A still-original one gets a single named, typed
   declaration with its address in a comment.
 
@@ -139,10 +139,9 @@ signature and `ret` size.
 - The rebuild keeps no state in the exe's memory. A global is a variable of the rebuild, owned by its class: a `static`
   member, or an accessor `Instance()` over static storage (`Current()` for a stored pointer). No new fixed addresses.
 - No dynamic initialisers (they run before the game's start-up): constant initialisers, or raw storage plus placement new.
-- A global that is not a class (flag, counter, table) is declared with its owner. `s4.h` declares one only while several
-  folders use it and it has no owner.
+- A global that is not a class (flag, counter, table) is declared with its owner. One with no owner gets a header of its own.
 - For the map grids use `game::map::Landscape::Get()` (`CellFlags()`, `StepFlags()`, `TileIds()`, `CellWords()`,
-  `TerritoryIndex()`, ...). Game functions and imports are named once: `src\s4.h` or the owner, `msvc6_crt.h`,
+  `TerritoryIndex()`, ...). Game functions and imports are named once: in the owner's header, `msvc6_crt.h`,
   `BBSupportImports.h`, `Win32Imports.h`, the `engine\` classes. No `IAT_PTR` casts
   elsewhere.
 
@@ -166,7 +165,7 @@ name, add one.
 ## Includes and `using`
 - No `using namespace` in a header; headers spell names with their namespace. A `using` declaration is allowed only in a
   `.cpp`, at file scope or in a function.
-- `s4.h` is not an umbrella: do not add to it. A `.cpp` includes the headers of the classes it uses, by path
+- There is no catch-all header; do not add one. A `.cpp` includes the headers of what it uses, by path
   (`"game/CEcoSector.hpp"`), and does not rely on another header to bring one in.
 - Include a global's owner header only where its accessor is called or the type is named. A file that only passes the
   pointer on needs a forward declaration.
@@ -230,7 +229,7 @@ for byte-offset helpers (`VtableSlot<...>(part, 0x0C)`, offset / 4 = slot); a gr
 shifts every other slot. Declare the virtuals in the original's slot order (a destructor in slot 2 is declared third),
 then compare the built vtable with the original's, slot by slot.
 
-## MSVC6 ABI (`common\msvc6.h`, `main\src\s4.h`)
+## MSVC6 ABI (`common\msvc6.h`)
 - Compiled with `zig clang --target=i686-pc-windows-msvc -fexceptions -fcxx-exceptions -fno-rtti`, linked with zig's
   MinGW tools; `runtime.cpp` supplies `new`/`delete` (the game's), `_purecall` and `__chkstk`. No standard headers
   (`<cstring>` is not found): use `__builtin_memset` / `__builtin_memcpy`.

@@ -12,7 +12,7 @@
 #include "game/PlayerTeams.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/statistics/CStatistic.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/statistics/CPlayerStatisticLegend.hpp"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "game/CGameType.hpp"

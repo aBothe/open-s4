@@ -4,7 +4,8 @@
  * LOWORD(wParam) - 0x96F (0..0x5D) and whose action is found through the index table at 0x53ECD0 (33 = nothing).
  * The original's SEH try states (the stores to [esp+0x498]) and the temporaries' destructors are not reproduced: the only
  * temporaries are the game name strings, released here. Written from the listing; not built or run. */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "addons/CAddOn.hpp"

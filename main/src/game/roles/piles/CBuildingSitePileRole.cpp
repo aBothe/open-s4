@@ -2,7 +2,8 @@
    0x419740 (slot 9, Attach), 0x419760 (slot 16), 0x419780 (slot 17), 0x4196E0 (slot 19, the destructor), 0x419710 (slot 1, Dump: IPileRole::Dump,
    then ' ' 1 ' '), 0x419650 (the load constructor).
    CObjectList, the pile helpers 0x41A690, 0x41A790 and 0x41AA50 and the original 0x420300 are the original's. */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"
 #include "game/persistence/EntityLoad.hpp"

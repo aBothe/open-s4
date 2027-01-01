@@ -2,7 +2,7 @@
  * @file FillDwords.cpp
  * @brief util::FillDwordsFromPointer (FillDwords.hpp): stores one dword into a strided run; a null destination is skipped.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/FillDwords.hpp"
 
 namespace util {

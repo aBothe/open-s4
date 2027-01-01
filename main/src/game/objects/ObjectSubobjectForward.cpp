@@ -3,7 +3,7 @@
  * ecx = [eax+0x58]; call target (thiscall, ret 8); ret. So the target gets this = the sub-object, then a, then b, and the
  * forwarder returns the target's eax. */
 #include "game/objects/CBuilding.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/ObjectSubobjectForward.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/info/SideBarRecordFill41E0B0.hpp"

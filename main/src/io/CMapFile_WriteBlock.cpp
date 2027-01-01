@@ -12,7 +12,7 @@
 /*
  * CMapFile_WriteBlock.cpp - CMapFile::WriteBlock (0x404950), called four times by CMapGeneratorHost::WriteBlocks.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
 #include "io/ChunkEntry.hpp"

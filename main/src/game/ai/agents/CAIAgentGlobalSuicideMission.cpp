@@ -17,7 +17,8 @@
  * sub-object at owner+0x23C (a target record, CAITaskForce) has its own vtable, and its slot 8 is called.
  */
 #include "game/objects/CBuilding.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"

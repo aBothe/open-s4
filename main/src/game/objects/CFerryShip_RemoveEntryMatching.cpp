@@ -2,7 +2,7 @@
    The entries are the msvc6::Vector at +0xB0 (first +0xB4, last +0xB8) of 24-byte FerryEntry records; the key is the dword at +0xC.
    Not called by any caller found in the exe (no direct call, no vtable slot), so the eax left by the original is not reproduced: the port is
    void, and the hook thunk returns nothing. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CFerryShip.hpp"
 #include "game/objects/FerryEntry.hpp"
 

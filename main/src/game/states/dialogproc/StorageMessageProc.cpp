@@ -15,7 +15,9 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/dialogproc/MessageProcs.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"

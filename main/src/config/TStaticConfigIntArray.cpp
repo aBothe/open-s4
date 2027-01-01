@@ -1,7 +1,8 @@
 /*
  * TStaticConfigIntArray.cpp - the template TStaticConfigIntArray<N> of S4_Main.exe (see TStaticConfigIntArray.hpp)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "config/TStaticConfigIntArray.hpp"
 
 /* 0x4F0910: thiscall, six stack arguments, ret 0x18; eax = the object */

@@ -11,7 +11,12 @@
  * Open 0x4BDCA0, SetTexts 0x4BE090, InitTexts 0x52FB70, DialogProc 0x52FC70 (all original addresses). It follows
  * CStateBriefing.cpp (the single player briefing) with the Add-On's dialog, map and speech files and campaign numbers.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "addons/CAddOn.hpp"
 #include "resources/CTextManager.hpp"
@@ -53,7 +58,7 @@ using msvc6::MsvcWString;
 
 #define AOBRIEF_DLG                 engine::GuiDialog::Dialog07    /* the Add-On briefing's dialog (the add-on start screen 7) */
 #define AOBRIEF_PROC                ((GuiDialogProc)&CStateAOBriefing::DialogProc) /* 0x52FC70 */
-#define AOBRIEF_MAIN_PROC           ((GuiDialogProc)S4R_MainScreenDialogProc) /* the main menu's screens (ShowMainScreen), see s4.h */
+#define AOBRIEF_MAIN_PROC           ((GuiDialogProc)S4R_MainScreenDialogProc) /* the main menu's screens (ShowMainScreen) */
 #define AOBRIEF_CAMPAIGN_FIRST      0x0B /* the Add-On campaigns of the briefing: 0xB..0x10 */
 #define AOBRIEF_CAMPAIGN_LAST       0x10
 #define AOBRIEF_CAMPAIGN_BONUS      0x10 /* no text case in SetTexts (bug of the original kept) */

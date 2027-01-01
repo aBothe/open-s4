@@ -2,7 +2,7 @@
    PriestSpellCast.hpp): 0x4B5340, 0x4B5500, 0x4B59B0, 0x4B5EA0, 0x4B6550, 0x4B6710 and 0x4B6CF0 */
 #include "game/objects/CastEntity.hpp"
 #include "config/MagicConfigTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
 #include "game/objects/ObjectBase.hpp"

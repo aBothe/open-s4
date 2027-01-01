@@ -3,7 +3,8 @@
  * @brief CStdCargoCounter (reset 0x46AC80)
  */
 
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "util/CStdCargoCounter.hpp"
 #include "game/roles/SettlerTables.hpp"
 

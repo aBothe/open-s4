@@ -3,7 +3,7 @@
 #ifndef S4R_AI_AIDIFFSHARED_HPP
 #define S4R_AI_AIDIFFSHARED_HPP
 
-#include "s4.h"
+#include "msvc6.h"
 #include "ai/VisitPlan.hpp"
 #include "ai/VisitState.hpp"
 

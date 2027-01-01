@@ -2,7 +2,8 @@
  * @file CTrojanCatapult.cpp
  * @brief CTrojanCatapult (CTrojanCatapult.hpp): the Trojan kind's body, a forward to the catapult base body.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/net/CNetGame.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CTrojanCatapult.hpp"
 #include "io/stream/TextReader.hpp"

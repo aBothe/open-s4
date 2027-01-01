@@ -23,13 +23,13 @@
  * No random draw: the generator is not used.
  */
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp"
-#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgent;

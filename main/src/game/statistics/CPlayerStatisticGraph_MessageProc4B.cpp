@@ -14,7 +14,8 @@
  *   msg 10: the wheel delta (signed high word of wParam): above 10 ShrinkLargest, below 10 GrowLargest, 10 nothing.
  *   msg 11: DrawPanel4B. Every other message: nothing.
  * Floating point: display-only, as in dialog 0x1C. The event engine is checked first; without it the procedure returns false. */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

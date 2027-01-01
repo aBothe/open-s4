@@ -2,7 +2,7 @@
  * @file UnownedBuildingInfoStatics_Sweep1.cpp
  * @brief game::unnamed functions around the static BuildingInfoOnce object at 0x68CFAC and the NameValueMapHolder read (UnownedBuildingInfoStatics_Sweep1.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/UnownedBuildingInfoStatics_Sweep1.hpp"
 #include "game/names/NameValueMapHolder.hpp"
 #include "game/BuildingInfoOnce.hpp"

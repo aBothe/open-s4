@@ -6,7 +6,7 @@
 #include "game/info/CStorageInfo.hpp"
 #include "game/MaterialTooltip.hpp"
 #include "game/info/CBarracksInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshStatPanels.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/GuiRefresh.hpp"

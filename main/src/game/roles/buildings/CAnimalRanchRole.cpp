@@ -5,13 +5,11 @@
    0x4449D0 slot 11, 0x444730 slot 13, 0x4446A0 slot 14, 0x444340 slot 17, 0x444970 slot 18, 0x444790 slot 22,
    0x41CF30 slot 23). The constructor is the factory 0x424C25 (original). */
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
-#include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/CAnimalRanchRole.hpp"
-#include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/tasks/CEntityEvent.hpp"

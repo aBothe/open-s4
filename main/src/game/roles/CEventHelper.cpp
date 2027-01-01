@@ -9,7 +9,7 @@
 /* CEventHelper.cpp - CEventHelper (CEventHelper.hpp, a guess): 0x452E80 (Take) */
 #include "game/objects/CastEntity.hpp"
 #include "game/objects/CFerryShip.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/CEventHelper.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"

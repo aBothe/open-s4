@@ -1,4 +1,4 @@
-/* SWinsockLibrary.hpp - the Winsock library handle, see s4.h and game/net/Winsock.cpp
+/* SWinsockLibrary.hpp - the Winsock library handle and game/net/Winsock.cpp
  *
  * S4R_HasWinsock2 (0x57E5D0) loads WS2_32.DLL (or wsock32.DLL) and stores the handle here; S4R_UnloadWinsock frees it.
  * The struct has no fields: it holds the accessors of WinsockState. The class is new (no class in the original).

@@ -8,7 +8,9 @@
 
 /* CStateGame_Dtor.cpp - CStateGame's scalar deleting destructor */
 #include "game/cheats/ChatCheats.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameStateHandler_Render.hpp"
 #include "game/states/StateFactories.hpp"
 #include "addons/SStartScreens.hpp"
 #include "msvc6_ehvec.h"

@@ -26,7 +26,8 @@
  * node is ordered (slot 8) with (1, packed position, 0).
  * The owner-side calls are kept (see AIConstants.hpp). Namespace game::ai.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/map/MapPosition.hpp"
@@ -34,7 +35,6 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeSquadManager.hpp"
 #include "game/ai/darktribe/SAIKindIterator.hpp"
-#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/CAIMain.hpp"
 

@@ -1,4 +1,4 @@
-/* game/roles/settlers/CSlaveRole.hpp - the slave's settler role (RTTI CSlaveRole, vtable 0x5C9504), see s4.h.
+/* game/roles/settlers/CSlaveRole.hpp - the slave's settler role (RTTI CSlaveRole, vtable 0x5C9504).
    The object is 0x38 bytes (the factory at 0x4561B0 pushes 0x38): the 0x30 bytes of ISettlerRole, then two dwords.
    Rebuilt: the constructor 0x45A270, the stream constructor 0x45A2F0, the scalar deleting destructor 0x45A2C0 and the
    slots 0 and 18 (TypeId, Kind), 1 (Dump), 3 (CleanWalk), 5 (CreateWalk), 7 (StateSwitch), 8 (CounterStep),

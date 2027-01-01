@@ -11,7 +11,7 @@
 /*
  * ScriptHelpers.cpp - the small script functions of the game (RegisterCFunction, LuaEqualValues, LuaCheckArg)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/ScriptHelpers.hpp"
 

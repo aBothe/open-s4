@@ -11,7 +11,7 @@
    reproduced: its one unwind action destroys the temporary holder of the new role ({owned flag, pointer}); the holder's flag is
    moved into roleOwned on the normal path, so the holder destroys nothing there. Its self-assignment test compares the address of
    roleOwned with the address of the holder on the stack, which are never equal, so it is left out. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CBuilding.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/statistics/CStatistic.hpp"

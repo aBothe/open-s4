@@ -10,7 +10,7 @@
  *
  * Names of the control ids and of the flags are guesses: they are named by the rule that drives them (see RedrawDialog).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_crt.h"
 #include "Win32Imports.h"
 #include "engine/IGuiEngine.hpp"

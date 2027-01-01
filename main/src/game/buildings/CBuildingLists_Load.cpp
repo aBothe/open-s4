@@ -1,7 +1,8 @@
 /*
  * CBuildingLists_Load.cpp - CBuildingLists::Load (0x424360, thiscall, ret 4): the building chunks of a save.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"

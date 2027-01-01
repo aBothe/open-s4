@@ -1,7 +1,7 @@
 /* CDeliverPileRole.cpp - CDeliverPileRole (CDeliverPileRole.hpp): 0x4198D0 (TypeId), 0x419910 (Dump, the save), 0x419A20 (slot 2, ReleaseTarget),
    0x419940 (slot 9, Attach), 0x4199B0 (slot 10, DeliverStep), 0x419960 (slot 16, Stop), 0x419980 (slot 17, Restart), 0x4198E0 (slot 19, the
    destructor), 0x419850 (the load constructor). */
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "msvc6.h"
 #include "game/roles/piles/CDeliverPileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"

@@ -6,7 +6,7 @@
  * 0x4F4B00 (sound is playing, ret 4), 0x4F35F0 (play a sound, ret 0x10), 0x5866B0 (record table, ret 0x10),
  * the view object's cell test (vtable slot 8 of 0x66063C); the game tick comes from game::CGameClock (0xA32A04, +0x20).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/animals/CAnimal.hpp"

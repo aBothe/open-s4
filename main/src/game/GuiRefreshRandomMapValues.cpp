@@ -3,7 +3,7 @@
    esp+0x20 (0x100 bytes); they are local arrays here. The original's exception frame has no cleanup of its own (the event is a plain
    CEvn_Event), so no unwinding is needed. */
 #include "game/LobbyScreenState.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshRandomMapValues.hpp"
 #include "game/GuiRefresh.hpp"
 #include "game/states/CStateMainMenu.hpp"

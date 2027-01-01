@@ -21,7 +21,7 @@
 #include "game/CellOffsetTable.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/cheats/NonOriginalCheatsFlag.hpp"

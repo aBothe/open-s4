@@ -7,7 +7,7 @@
    Checked: checkrets 0 mismatches; romans1 seed trace identical on every compared line with the hook left out (6 compared; the trace line
    count varies between runs). random-map.ps1 runs through. Not logged in a test run. */
 #include "game/cheats/PlayerManacoptersFlag.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/CManakopter.hpp"

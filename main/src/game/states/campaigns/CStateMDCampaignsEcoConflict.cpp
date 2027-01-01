@@ -10,7 +10,11 @@
  * (dialog 4 of the Mission CD start screens). Factory 0x4DA2F0, ctor 0x4DA350, dtor 0x4DA3F0/0x4DA410, Run 0x4DA640,
  * HandleEvent 0x4DA460, Open 0x4DA6B0, InitButtons 0x546740, DialogProc 0x5468B0 (all original addresses).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/SendCommand.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "resources/GuiSound.hpp"
 #include "addons/CMissionCD.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -24,6 +28,7 @@
 #include "game/states/campaigns/CStateMDCampaignsEcoConflict.hpp"
 #include "game/StateList.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

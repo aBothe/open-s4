@@ -2,7 +2,7 @@
  * @file TileRecord_CopyWordBlock.cpp
  * @brief TileRecord::CopyWordBlock (0x51EDF0), cdecl, two arguments, ret 0; namespace game::map.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/TileRecord.hpp"
 
 #include <string.h>

@@ -5,7 +5,8 @@
  * (0x471340) is ClearEvents, which empties the events vector. The walker's slot 14 (0x479CD0 calls it with 1 when byte +0x50 is set) and the element
  * vtable of the array at +0x38 belong to other classes.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/objects/MovingEntity.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 

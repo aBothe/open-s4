@@ -7,7 +7,8 @@
  *   0x57A310 is in CGameHost_JoinVersion.cpp, 0x577AD0 in CGameHost_JoinRequest.cpp, 0x57A7A0 in CGameHost_JoinRecord.cpp.
  *   Not ported: 0x5747F0 (player names) and 0x57D0E0 (the GUI walk over the second list).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/states/StateFactories.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameStateHandler.hpp"

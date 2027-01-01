@@ -19,7 +19,7 @@
        of the copied slots) builds the new map; the block takes slot "used"; begin is rebased on the copy (Init with begin.cur).
      - the last two cases and the count == 0 case end with the same tail: the word goes to end.cur (an element on, the word is
        stored only when the cursor is not null) and the count goes up. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "msvc6_deque.h"
 

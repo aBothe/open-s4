@@ -9,7 +9,6 @@
  * Save: the section is found or created the same way; without one the result is false, otherwise ConfigSection::Write(path) is the result.
  * The temporary strings are released as the original does (a refcount release, or a free after the insert); a throw releases them too.
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

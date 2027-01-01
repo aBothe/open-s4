@@ -4,7 +4,8 @@
  * @details
  *   `Construct` (0x48C9C0, hook): the pair of a key and a copy of a CSupplyKindMap. Boundary: the tree internals of the copy (see `CSupplyKindMap.cpp`).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ecosector/supply/SupplyKindTableEntry.hpp"
 
 namespace game::ecosector::supply {

@@ -2,7 +2,7 @@
  * game/astar/CAStar64Worker.cpp - the Worker class of the window path search (see CAStar64Worker.hpp).
  */
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/CAStar64Worker.hpp"
 #include "game/map/Landscape.hpp"
 

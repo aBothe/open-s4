@@ -13,7 +13,7 @@
  *   0x46F6A0: bit 0x02 of 0x732C58, object 0x732C60 (DTManakopterArmor)
  * The flag bytes are the guards' own state; their names come from the objects they guard (see CAIConfigInt.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "config/CConfigVar.hpp"
 #include "game/ai/config/CAIConfigInt.hpp"
 

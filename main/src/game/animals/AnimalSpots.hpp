@@ -1,4 +1,4 @@
-/* game/animals/AnimalSpots.hpp - the map tests of the animal manager (free functions, no class), see s4.h */
+/* game/animals/AnimalSpots.hpp - the map tests of the animal manager (free functions, no class) */
 #pragma once
 
 #include "msvc6.h"

@@ -1,4 +1,4 @@
-/* game/roles/settlers/CBuilderRole.hpp - the builder's settler role (RTTI CBuilderRole, vtable 0x5C6720), see s4.h.
+/* game/roles/settlers/CBuilderRole.hpp - the builder's settler role (RTTI CBuilderRole, vtable 0x5C6720).
    The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole (the constructor 0x444A60 and the
    scalar deleting destructor are of that size). The byte at +0x2D is not named by ISettlerRole: AtSite() reads it.
    Also rebuilt: the dump (slot 1, 0x444C40). Still the original code: the stream constructor (0x444B90) and the base functions. */

@@ -12,7 +12,9 @@
  * globals below, which the original network code (BaseLib's sockets) calls through these pointers.
  * S4R_HasWinsock2 (0x57e5d0) replaces the loader; the procedures are looked up in the same order.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/net/CNetGame.hpp"
+#include "game/net/Winsock.hpp"
 #include "game/net/SWinsockLibrary.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"

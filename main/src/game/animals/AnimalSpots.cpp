@@ -15,7 +15,7 @@
 #include "game/movement/WalkCellList.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/movement/WalkTablesMemory.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/MapSector.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CellObjectRecord.hpp"

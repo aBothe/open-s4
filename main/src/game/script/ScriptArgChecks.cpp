@@ -1,5 +1,5 @@
 /* ScriptArgChecks.cpp - the argument checks of the script functions (ScriptArgChecks.hpp): 0x481230 and 0x481250. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/script/ScriptArgChecks.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"

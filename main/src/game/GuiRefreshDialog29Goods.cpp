@@ -4,7 +4,7 @@
    tooltips of a goods kind are those of game::MaterialTooltip. */
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "game/MaterialTooltip.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialog29Goods.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/CPlayerManager.hpp"

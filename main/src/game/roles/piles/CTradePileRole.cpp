@@ -7,7 +7,8 @@
    Also rebuilt: the load constructor (0x41C4E0).
    The pile helpers 0x41A690, 0x41A6F0 and 0x41A790, the sector lookup 0x4202D0, 0x49AB10 and the object tables are the original's. */
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "io/stream/TextReader.hpp"

@@ -3,7 +3,7 @@
  * @brief game::astar::FindPathLandingCell (0x467AA0, cdecl; see FindPathLandingCell.hpp). The name is a guess.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/astar/FindPathLandingCell.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/MapPosition.hpp"

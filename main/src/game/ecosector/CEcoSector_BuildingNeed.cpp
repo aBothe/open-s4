@@ -6,7 +6,8 @@
  * and their order are the same, only the block placement can differ.
  * The original logs "CleanUpBuildingNeed  erase building %u" (cdecl: the format, then the id; 0x4F69B0) before each erase.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "msvc6_deque.h"
 

@@ -11,7 +11,7 @@
  */
 
 /* CWarriorBehavior.cpp - CWarriorBehavior (CWarriorBehavior.hpp): 0x47B320 (the constructor), 0x47B350 (Init), 0x47B780 (Step). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/map/HexDistance.hpp"

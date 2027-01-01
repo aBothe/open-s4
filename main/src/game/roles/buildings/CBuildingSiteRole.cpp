@@ -10,7 +10,7 @@
 #include "CS4InvalidMapException.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "CInputProcessor.hpp"
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/buildings/CBuildingLists.hpp"

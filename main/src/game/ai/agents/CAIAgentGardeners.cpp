@@ -10,7 +10,8 @@
  * deleting destructor (0x512C00), the body (0x512C20, a jump to the base body) and the tick (slot 1, 0x505800, a stub that
  * returns 0). The constructor is inline in the owner's constructor (original).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentGardeners.hpp"
 

@@ -3,7 +3,7 @@
  * @brief CAITaskForceEx::PartnerTest (0x515DA0, thiscall, no arguments; ret 0; namespace game::ai::taskforce).
  */
 #include "game/map/HexDistance.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/TileRecord.hpp"

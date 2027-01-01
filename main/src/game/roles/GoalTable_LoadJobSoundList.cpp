@@ -10,7 +10,7 @@
    A parse error throws CBBFileException(ReadError, name) (ThrowFileException), as the other XML loads do. The document and the buffer are
    freed at the end. */
 #include "game/roles/ISettlerRole.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "io/FileCommon.hpp"
 #include "io/ReadWholeFile.hpp"
 #include "game/names/NameValueMapHolder.hpp"

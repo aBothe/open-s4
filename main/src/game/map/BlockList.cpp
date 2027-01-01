@@ -5,7 +5,7 @@
    Checked: checkrets 0 mismatches; the romans1 seed trace is identical with the hook left out (6 of 6 lines; once a run showed 7 lines
    against 6 compared, not seen again in two reruns). random-map.ps1 runs through. Not logged in a test run. */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/BlockList.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/map/BlockCell.hpp"

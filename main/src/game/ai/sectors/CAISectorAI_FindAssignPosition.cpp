@@ -18,7 +18,7 @@
  *   Callers: the Dark Tribe shamans and the squad manager (both through the owner, the sector AI).
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"

@@ -8,7 +8,7 @@
 /*
  * CScriptManager.cpp - CScriptManager, registers the functions of the game's Lua scripts (reg_func)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/CScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"

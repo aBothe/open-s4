@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include "s4.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"

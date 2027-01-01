@@ -1,7 +1,7 @@
 /* util/TSparseMapU8.cpp - TSparseMapU8: the chain walk of 0x4AF420 (part) and the pool free it uses; the vtable slot 0 (0x403270,
  * LoadChunk), the destructor body 0x4035F0 (ReleaseBuckets) and the scalar deleting destructor 0x4035D0 (vtable slot 2). Slot 1
  * (0x4034F0, the save: TSparseMapU8::Save and its thunk) is in util/TSparseMapU8Save.cpp, with the bug of the original kept. */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/TSparseMapU8.hpp"
 #include "util/BlockPool.hpp"
 #include "io/CMapFile.hpp"

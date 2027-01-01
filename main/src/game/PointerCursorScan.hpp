@@ -4,6 +4,6 @@
  * predicate (slot 3 of the element's vtable, thiscall with one argument 1, returns al) is true or the range ends. */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 
 void CC_THISCALL S4R_ScanUntilPredicate_410A70(uint32_t *self); /* 0x410A70; ret 0 */

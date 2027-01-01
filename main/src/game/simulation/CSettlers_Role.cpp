@@ -15,7 +15,7 @@
    original breaks into the debugger (int3) when the report says so; here it only reports and returns null. The EH frame
    of the original is not reproduced, as in the other functions. */
 #include "msvc6.h"
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "game/simulation/CSettlers.hpp"
 #include "game/roles/settlers/CBuilderRole.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"

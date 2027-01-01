@@ -21,7 +21,6 @@
 
 #include "msvc6.h"
 #include "UnwindGuard.hpp"
-#include "s4.h"
 #include "io/FileCommon.hpp"
 #include "io/ReadWholeFile.hpp"
 #include "io/xml/AdvXmlBridge.h"

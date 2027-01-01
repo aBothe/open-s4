@@ -14,7 +14,7 @@
  */
 #include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include <string.h>
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"

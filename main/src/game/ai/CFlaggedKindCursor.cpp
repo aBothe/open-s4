@@ -2,7 +2,7 @@
  * @file CFlaggedKindCursor.cpp
  * @brief CFlaggedKindCursor (CFlaggedKindCursor.hpp): the walk 0x46C6B0 (NextFlagged).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CFlaggedKindCursor.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/ObjectFlags.hpp"

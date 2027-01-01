@@ -2,7 +2,8 @@
  * (refresh it) and 0x561B10 (refresh the info panel). The tables hold the rebuilt dialog procedures and
  * refresh functions. */
 #include "game/BuildMenuDialog.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/dialogproc/MessageProcs.hpp"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

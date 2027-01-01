@@ -2,7 +2,7 @@
  * @file CAIKeyedRecordList_PrintStub.cpp
  * @brief CAIKeyedRecordList::PrintStub (0x50B500, thiscall, one stack argument; ret 4; namespace game::ai::sectors).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 
 namespace game::ai::sectors {

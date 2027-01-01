@@ -18,7 +18,10 @@
  *   msg 4..7 return true at once.
  */
 #include "game/InGameDialogState.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/CStateGame_Run.hpp"
+#include "game/states/dialogproc/MessageProcs.hpp"
+#include "resources/GuiSound.hpp"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

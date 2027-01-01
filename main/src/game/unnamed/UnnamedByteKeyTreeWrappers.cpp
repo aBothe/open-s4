@@ -7,7 +7,7 @@
  * the thunk's only argument here (thiscall, no stack argument: the register is taken as `this` by the hook). */
 #include "game/persistence/CLoadedObjectMap.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/UnnamedByteKeyTreeWrappers.hpp"
 
 namespace {

@@ -9,7 +9,7 @@
    canSearch in most states, but CWarriorBehavior.hpp names it BlockInfluenceAboveTeam (a stdcall helper), which does not fit
    a canSearch of this shape; the words are copied as the listing stores them. */
 #include "game/cheats/PlayerManacoptersFlag.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/CWarriorBehavior.hpp"
 
 namespace game {

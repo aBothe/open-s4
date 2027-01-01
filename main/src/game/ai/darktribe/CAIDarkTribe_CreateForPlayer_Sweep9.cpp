@@ -2,7 +2,7 @@
  * @file CAIDarkTribe_CreateForPlayer_Sweep9.cpp
  * @brief CAIDarkTribe::CreateForPlayer (0x4FEE60): the factory of the Dark Tribe object with the player as a dword argument.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_runtime.hpp"

@@ -3,7 +3,7 @@
  * @brief game::astar::FindLandingForListedObject (0x4679E0, cdecl, ret 0; see FindLandingForListedObject.hpp). The name is a guess.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/astar/FindLandingForListedObject.hpp"
 #include "game/astar/FindPathLandingCell.hpp"
 #include "game/objects/ObjectBase.hpp"

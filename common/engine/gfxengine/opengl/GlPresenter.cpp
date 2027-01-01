@@ -6,9 +6,7 @@
 #include "engine/gfxengine/opengl/quirks/PowerOfTwoTextureQuirk.hpp"
 #include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
 #include "engine/gfxengine/opengl/VirtualScreen.hpp"
-
-/* GameStart.cpp (declared in s4.h, which does not go with GL/gl.h) */
-void S4R_Log(const char *fmt, ...);
+#include "util/Log.hpp"
 
 namespace engine::gfxengine::opengl {
 

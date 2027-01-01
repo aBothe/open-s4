@@ -11,7 +11,7 @@
  * Open 0x4BEC10, InitTexts 0x530060, DialogProc 0x5300B0 (all original addresses). The shared code is in
  * AOCampaignCommon.cpp.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"

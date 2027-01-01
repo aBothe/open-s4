@@ -2,7 +2,7 @@
    CountStatistics), 0x41C1A0 (slot 9, Attach), 0x41C1D0 (slot 10, ProduceStep), 0x41C230 (slot 11, HalveCounter), 0x41B460 (slot 19, the
    destructor), 0x41C0F0 (the load constructor). */
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "msvc6.h"
 #include "game/roles/piles/CProductionPileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"

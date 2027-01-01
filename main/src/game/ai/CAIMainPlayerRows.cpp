@@ -1,7 +1,7 @@
 /*
  * CAIMainPlayerRows.cpp - the AI manager's pass over its players' slot rows (0x4E6500, cdecl, no arguments, ret 0).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/CPlayerManager.hpp"

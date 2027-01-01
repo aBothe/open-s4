@@ -10,7 +10,7 @@
  * what the callers pass was not checked):
  * slot 0 reads bytes (stdcall: stream, buf, count), slot 3 reads a dword that must equal the expected value (stdcall:
  * stream, expected), slot 4 writes bytes (stdcall: stream, buf, count) and slot 6 writes a dword (stdcall: stream, value). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/statistics/CStatisticArchive.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/CPlayerManager.hpp"

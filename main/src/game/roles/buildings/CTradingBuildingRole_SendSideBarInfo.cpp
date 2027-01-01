@@ -4,7 +4,6 @@
    is nonzero, else 0x25F (kInfoSubPanelOpen), with the record as its lParam (wParam 0), sent when the event engine exists. Same shape as
    CStorageBuildingRole::SendSideBarInfo (0x43A630). The original's EH frame is not reproduced (no catch; no destructor): the record and the
    event are plain objects here, as in the sibling. The record's class is not known (a guess: a side bar record of kind 0x0E). */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "game/roles/buildings/CTradingBuildingRole_SendSideBarInfo.hpp"

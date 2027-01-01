@@ -9,7 +9,8 @@
  * Bug of the original kept: in Destroy the check after the size test compares eax with ecx, which hold the same value
  * (0x48C70D), so its jump to the empty-tree branch is never taken (see BUGS.md). Assign has the same check (0x48CCA7).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "util/GameHeap.hpp"
 #include "game/ecosector/supply/CSupplyKindMap.hpp"
 #include "game/ecosector/supply/SupplyKindMapNil.hpp"

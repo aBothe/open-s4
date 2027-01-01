@@ -17,7 +17,7 @@
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/ai/AIMaskTables.hpp"
-#include "s4.h"
+#include "game/CGameSettings.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"

@@ -13,7 +13,8 @@
  */
 
 #include "game/net/SListBRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/net/CGameHostRecordTest.hpp"
 #include "UnwindGuard.hpp"

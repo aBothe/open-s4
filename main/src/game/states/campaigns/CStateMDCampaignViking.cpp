@@ -10,7 +10,11 @@
  * start screens). Factory 0x4DA750, ctor 0x4DA7B0, dtor 0x4DA840/0x4DA860, Run 0x4DAA10, HandleEvent 0x4DA8B0,
  * Open 0x4DAA80, InitButtons 0x546D70, DialogProc 0x546EB0 (all original addresses).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/SendCommand.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "resources/GuiSound.hpp"
 #include "addons/CMissionCD.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -24,6 +28,7 @@
 #include "game/states/campaigns/CStateMDCampaignViking.hpp"
 #include "game/StateList.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

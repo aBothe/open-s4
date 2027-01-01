@@ -1,6 +1,7 @@
 /* game/GuiTooltips.cpp - the tooltip procedures (see GuiTooltips.hpp). The GUI engine is GuiEngine2 (IGuiEngine); the texts come from
    CTextManager. */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "game/GuiTooltips.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"

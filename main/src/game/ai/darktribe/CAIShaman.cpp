@@ -43,7 +43,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/darktribe/CAIShaman.hpp"
 
 /* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else (the placement constructor
@@ -70,7 +70,6 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
-#include "game/movement/WalkTables.hpp"
 
 using game::simulation::DecoKind;
 

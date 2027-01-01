@@ -8,7 +8,8 @@
  * 0x390 and 0x392 (OK) and 0x391 (see the file body), 0x393..0x39C select the save row 0..9, 0x39D and 0x39E scroll the
  * list up and down. 8 and 9 the tooltips. 10 wheel: the signed high word of wParam scrolls. All other messages return true.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "game/GuiRefreshInGameSave.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/savegame/CStateLoadGame.hpp"

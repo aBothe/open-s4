@@ -10,7 +10,8 @@
  * ObjectBase_Members.cpp - the two member functions of ObjectBase that are neither vtable slots nor the constructor:
  * ReplaceAiMember (0x472850) and ReleaseIdInManager (0x472A30).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"

@@ -2,7 +2,8 @@
    0x4193A0 and 0x4193B0 (slots 7 and 8), 0x4194D0 (slot 9, Attach), 0x419530 (slot 10), 0x419570 (slot 12), 0x419590 (slot 13),
    0x419430, 0x419440 and 0x419450 (slots 15 to 17), 0x4195B0 (slot 18), 0x419470 (the destructor, slot 19), 0x419320 (ConstructForLoad).
    The pile helpers 0x41A690, 0x41AA00, 0x41AA50 and 0x41B5E0 (CPileManager::KillPile) and the CPile::ChangeKind 0x41C050 are the original's. */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"
 #include "game/persistence/EntityLoad.hpp"

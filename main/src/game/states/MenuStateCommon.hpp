@@ -2,7 +2,10 @@
  * of their dialogs and small helpers (private to the CState* files of the single player menus) */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/states/CStateGame_InfoDialog.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CTextManager.hpp"

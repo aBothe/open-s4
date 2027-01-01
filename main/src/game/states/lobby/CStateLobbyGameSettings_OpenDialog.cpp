@@ -1,5 +1,5 @@
 /* game/states/lobby/CStateLobbyGameSettings_OpenDialog.cpp - OpenDialog (0x4CF330) of the network game settings screen */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/LobbyGameSettingsDialogProc.hpp"

@@ -1,4 +1,4 @@
-/* game/roles/settlers/CHouseWorkerRole.hpp - the house worker settler role (RTTI CHouseWorkerRole, vtable 0x5C7890), see s4.h.
+/* game/roles/settlers/CHouseWorkerRole.hpp - the house worker settler role (RTTI CHouseWorkerRole, vtable 0x5C7890).
    The shared role of the production workers (stone cutter, woodworker, sawmill worker and others, per the game) and
    candidate for the planter (PLANTER, role id 6; see RoleCatalog.hpp). Raw offsets used for the fields the base
    interface does not name: +0x24 and +0x28 (floats, the walk target), +0x2C and +0x30 (floats, the walk step).

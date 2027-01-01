@@ -14,7 +14,8 @@
  */
 #include "game/RingStepTable.hpp"
 #include "CFutureEvents.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
 #include "game/simulation/CLogic.hpp"

@@ -4,7 +4,7 @@
  */
 #include "game/RingStepTable.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CHive.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"

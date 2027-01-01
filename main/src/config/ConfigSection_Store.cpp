@@ -16,7 +16,6 @@
  * The key lookup of the int, float and string stores is the find of 0x599F90; the array store and SetVariableIfMissing differ and
  * are written as their listings read.
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

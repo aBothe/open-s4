@@ -16,7 +16,7 @@
  * loading of the scripts, the registration of the script functions and the commands the scripts call are original.
  */
 #include "util/Ftol.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/PlayerTeams.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -35,6 +35,7 @@
 #include "game/statistics/CStatistic.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
 #include "UnwindGuard.hpp"
+#include "util/Log.hpp"
 
 using game::script::CGameScriptManager;
 using game::script::SScriptHandlers;

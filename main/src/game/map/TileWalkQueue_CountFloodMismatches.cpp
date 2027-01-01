@@ -14,7 +14,8 @@
  * record the counter goes up when the index is out of range or the record is free or has no class bit; otherwise when its flags
  * masked with 0xFFC01FFF equal the record's, and when B or A shares a bit with its flags; and always when the set does not hold it.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/map/TileWalkQueue.hpp"
 #include "game/map/TileIdSet.hpp"
 #include "game/map/TileRecord.hpp"

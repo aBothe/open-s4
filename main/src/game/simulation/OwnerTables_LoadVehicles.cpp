@@ -18,7 +18,7 @@
  *   5. The stream and the text are destroyed on every path.
  */
 #include "CS4InvalidMapException.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/OwnerTables.hpp"
 #include "game/simulation/BucketUnlink.hpp"
 #include "game/simulation/RemoveFromOwnerBucket.hpp"

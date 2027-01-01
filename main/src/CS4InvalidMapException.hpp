@@ -1,4 +1,4 @@
-/* CS4InvalidMapException.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CS4InvalidMapException.hpp - part of the rebuilt S4_Main.exe
  *
  * The exception the game throws when a map file is invalid (RTTI name .?AVCS4InvalidMapException@@), derived from
  * CBBException of BB_Support.dll: the vptr and nothing else. A catch clause matches it by its decorated name, so it stays

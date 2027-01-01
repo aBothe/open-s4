@@ -1,4 +1,4 @@
-/* game/states/lobby/LobbyCommon.hpp - part of the address map of S4_Main.exe, see s4.h
+/* game/states/lobby/LobbyCommon.hpp - part of the rebuilt S4_Main.exe
  * What the five multiplayer lobby screens share (a helper, not a state): the 30 ms frame of the Run functions and the
  * constants of the lobby's events. The states' own code is in their CStateLobby*.cpp files. */
 #pragma once

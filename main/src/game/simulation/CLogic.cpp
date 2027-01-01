@@ -17,7 +17,9 @@
  */
 #include "game/simulation/OwnerTables.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameSettings.hpp"
 #include "Win32Imports.h"
 #include "game/map/Landscape.hpp"
 #include "msvc6_vector.h"

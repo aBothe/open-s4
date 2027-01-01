@@ -4,7 +4,7 @@
  *        (Load, 0x4B1360) and 1 (Save, 0x4B1560), which walk the table at 0x794F24, and the release of an object.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "CInputProcessor.hpp"
 #include "game/ecosector/EcoVector.hpp"
 #include "game/objects/CBuilding.hpp"

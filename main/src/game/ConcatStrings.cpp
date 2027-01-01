@@ -1,5 +1,4 @@
 /* game/ConcatStrings.cpp - ConcatStringsCopy (0x581A40); see ConcatStrings.hpp */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "msvc6_runtime.hpp"

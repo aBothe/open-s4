@@ -19,7 +19,8 @@
  *   the name string is released (ReleaseShared) on both paths.
  * The original's exception frame has the release of the name as its only cleanup: an UnwindGuard does it here.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/CStateGame_InfoDialog.hpp"
 #include "game/GuiRefreshAddOnPicture.hpp"
 #include "UnwindGuard.hpp"
 #include "engine/IGuiEngine.hpp"

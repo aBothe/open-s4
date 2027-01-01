@@ -2,7 +2,7 @@
  * game/objects/CStone.cpp - the class word (0x412730), the scalar deleting destructor (0x412740) and the destructor helper (0x4127E0)
  * of CStone (CStone.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CStone.hpp"
 #include "game/simulation/CDecoObjects.hpp"

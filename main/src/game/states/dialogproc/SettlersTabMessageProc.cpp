@@ -20,7 +20,8 @@
  * 0x41, 0x16, 0x3D; any other race gives 0x18, 0x16, 0 and 0x23.
  */
 #include "game/info/CSettlerStatisticInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

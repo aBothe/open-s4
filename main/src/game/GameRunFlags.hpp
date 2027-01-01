@@ -1,4 +1,4 @@
-/* game/GameRunFlags.hpp - the flag byte of the game run at 0x7B8B64, see s4.h */
+/* game/GameRunFlags.hpp - the flag byte of the game run at 0x7B8B64 */
 #pragma once
 
 #include <stdint.h>

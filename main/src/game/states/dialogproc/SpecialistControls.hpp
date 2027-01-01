@@ -2,7 +2,7 @@
 #pragma once
 
 #include "game/InGameDialogState.hpp"
-#include "s4.h"
+#include "msvc6.h"
 
 void CC_CDECL S4R_SpecialistControls(void); /* 0x567CC0 (cdecl, no arguments; ret 0) */
 

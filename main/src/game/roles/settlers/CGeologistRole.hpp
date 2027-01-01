@@ -1,4 +1,4 @@
-/* game/roles/settlers/CGeologistRole.hpp - the geologist's settler role (RTTI CGeologistRole, vtable 0x5C7424), see s4.h.
+/* game/roles/settlers/CGeologistRole.hpp - the geologist's settler role (RTTI CGeologistRole, vtable 0x5C7424).
    The object is 0x54 bytes (the factory at 0x456081 pushes 0x54): the 0x30 bytes of ISettlerRole, then the fields below.
    The flag word at +0x2C (not named by ISettlerRole) is read and set by the flag functions (slots 23 to 26).
    Only part of the role is rebuilt: the list at +0x34 (the constructor and the stream constructor Load are rebuilt; the

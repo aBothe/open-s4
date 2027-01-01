@@ -11,7 +11,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/CellOffsetTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CDarkTribe.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"

@@ -1,5 +1,6 @@
 /* io/CMapFile_Release.cpp - CMapFile::ReleaseChunk (0x404780). trees1 (+0x5C) holds the chunk data, trees2 (+0x6C) the use counts. */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "io/CMapFile.hpp"
 #include "io/ChunkEntry.hpp"
 #include "io/ChunkInsertResult.hpp"

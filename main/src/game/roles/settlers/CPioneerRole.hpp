@@ -1,6 +1,6 @@
 /* game/roles/settlers/CPioneerRole.hpp - the pioneer settler role (RTTI CPioneerRole, vtable 0x5C7CB0). It is the forester's
    role: the forester's jobs (JOB_FORESTER_CHECKIN, JOB_FORESTER_PLANT) and the forester's building use this role's
-   code (settler kind 7, SETTLER_FORESTER). See s4.h. */
+   code (settler kind 7, SETTLER_FORESTER). */
 #pragma once
 
 #include "msvc6.h"

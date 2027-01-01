@@ -2,7 +2,6 @@
  * stream), plain ret. Both read an id with CLoadedObjectMap::ReadId (0x408BD0, which throws on a failed stream) and return the object
  * of that id: 0x40C2D0 through Get (0x40C310), 0x40C2F0 through Find (0x40C360). Listing: mov eax, [esp+4]; push eax; call 0x408BD0;
  * push eax; call 0x40C310 (or 0x40C360); add esp, 8; ret. */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/persistence/CLoadedObjectMap.hpp"
 

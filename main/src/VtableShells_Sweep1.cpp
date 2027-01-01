@@ -5,7 +5,7 @@
  */
 #include "game/persistence/SerialError.hpp"
 #include "game/persistence/BadClassID.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "BBSupportImports.h"
 #include "VtableShells_Sweep1.hpp"
 

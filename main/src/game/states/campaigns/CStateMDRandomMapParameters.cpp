@@ -13,7 +13,7 @@
  * The dialog procedure 0x548070 is rebuilt (CStateMDRandomMapParameters_Dialog.cpp); the setup it calls (0x5472F0 and its
  * neighbours) is still original and reads the state block.
  */
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "addons/CMissionCD.hpp"
@@ -30,6 +30,7 @@
 #include "CRandomMaps.hpp"
 #include "msvc6_crt.h"
 #include "engine/GuiDialog.hpp"
+#include "util/Log.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::addons::CStateMDRandomMapParameters;

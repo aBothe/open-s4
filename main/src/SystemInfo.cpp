@@ -11,7 +11,8 @@
  * Every function documents the original address it replaces. The globals are the ones CheckSystem
  * clears (util::SSystemInfo::Block(), 0x7B8AD8 .. 0x7B8B33).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "SystemInfo.hpp"
 #include "util/MessageBox.hpp"
 #include "CpuProbe.hpp"
 #include "util/SSystemInfo.hpp"

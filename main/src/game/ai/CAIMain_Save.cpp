@@ -13,7 +13,7 @@
  *         and the 0xA5901001 end tag.
  * Both sides use the same call order as the original, so the bytes of the save do not change.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "game/ai/CAIMain.hpp"

@@ -12,7 +12,8 @@
  * Each scroll stores the new position, plays GUI sound 2 and sets the ten rows (SetDetailRows, 0x535B00).
  * All other events return true.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/CStateEndStatistic.hpp"

@@ -7,7 +7,8 @@
  */
 
 /* CSystemEventHandler.cpp - the system event handler object (CSystemEventHandler.hpp) */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/CSystemEventHandler.hpp"
 
 /* 0x4E9F00 - the constructor: the vptr store; returns this */

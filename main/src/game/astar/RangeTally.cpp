@@ -7,7 +7,7 @@
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/astar/RangeTally.hpp"
 #include "game/map/BlockList.hpp"
 #include "game/astar/AStarTiling.hpp"

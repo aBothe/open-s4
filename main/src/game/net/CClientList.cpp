@@ -6,7 +6,8 @@
  */
 
 /* CClientList.cpp - CClientList (CClientList.hpp) */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/net/CClientList.hpp"
 using game::net::CClientList;
 using game::net::CClient;

@@ -8,7 +8,10 @@
  * their original addresses (the boundary is listed in README.md).
  */
 #include "game/CMapGeneratorHost.hpp"
-#include "s4.h"
+#include "msvc6_heap.h"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "resources/GuiSound.hpp"
+#include "util/Traces.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"

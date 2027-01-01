@@ -4,7 +4,8 @@
    The debug dump 0x443F40 (Dump) is rebuilt too, and so are slot 3 (0x444350), slot 22 (0x444790) and the slot 6 setup (0x444070).
    Also rebuilt: slot 19 0x4441F0 (shared with CAnimalRanchRole; the same code as CWorkshopBuildingRole's slot 19 without its
    +0x17E part and the 0x4435D0 check, and with slot 18 last). Its SEH frame is not reproduced (see the function). */
-#include "s4.h"
+#include "msvc6_heap.h"
+#include "game/CGameSettings.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"

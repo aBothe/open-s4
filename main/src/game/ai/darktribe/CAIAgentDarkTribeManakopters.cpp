@@ -14,7 +14,8 @@
  * The original tick at 0x511480 is a stub: "mov eax, 1; ret 8" (the bytes after it are padding). The rebuilt stub returns 1 as
  * well, so the agent does nothing and returns 1 (unlike the thieves' tick, which returns 0; see BUGS.md).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeManakopters.hpp"
 

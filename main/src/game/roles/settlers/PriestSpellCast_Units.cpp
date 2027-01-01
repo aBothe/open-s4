@@ -2,7 +2,7 @@
    PriestSpellCast.hpp): 0x4B4ED0, 0x4B56E0, 0x4B5700, 0x4B5830, 0x4B5D10, 0x4B5D30, 0x4B5D50, 0x4B5FE0, 0x4B6370, 0x4B6B00
    and 0x4B6B30 */
 #include "CFutureEvents.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
 #include "game/roles/ISettlerRole.hpp"

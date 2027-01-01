@@ -3,7 +3,7 @@
  * @brief game::unnamed::WordKeyListContains (WordKeyListContains.hpp): searches a circular list by a word key.
  */
 #include "game/unowned/UnownedObject47A2C0.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/WordKeyListContains.hpp"
 #include "game/unnamed/WordKeyListNode.hpp"
 

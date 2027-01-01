@@ -9,7 +9,7 @@
  * store). The original's EH frame (fs:[0] push and restore) only matters when an exception passes through; a destructor here
  * does not throw, so the frame is not reproduced.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "CInputProcessor.hpp"
 
 alignas(4) uint8_t game::CInputProcessor::s_storage[0x80];

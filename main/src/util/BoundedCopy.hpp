@@ -1,4 +1,4 @@
-/* util/BoundedCopy.hpp - part of the address map of S4_Main.exe, see s4.h
+/* util/BoundedCopy.hpp - part of the rebuilt S4_Main.exe
  * The bounded string copies of the game: at most n-1 units are copied, the copy stops at the first zero unit, and the
  * destination is always terminated. Nothing is written when the destination is null or n is zero. The class name is a
  * guess (no name in the game). */

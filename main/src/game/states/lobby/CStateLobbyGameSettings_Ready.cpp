@@ -1,6 +1,6 @@
 /* game/states/lobby/CStateLobbyGameSettings_Ready.cpp - CheckReady (0x4CF370) and DrawMapPreview (0x4CF540) of the network game
  * settings screen */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IGuiEngine.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/states/CStateEndStatistic.hpp"

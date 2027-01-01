@@ -1,7 +1,7 @@
 /* game/GuiRefreshBuildings.cpp - GUI refresh of the eye catcher statistic (0x5281C0, dialog 0xF). The statistics block at 0x794648 is
    written by CEyeCatcherRole::Slot22 (0x42FB40); the bytes read here are the names of CEyeCatcherRole.hpp. The two helpers 0x5706B0
    (image of the statistic) and the type text come from game::GuiKindImages. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshBuildings.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"

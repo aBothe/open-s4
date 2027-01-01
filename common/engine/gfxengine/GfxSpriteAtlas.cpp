@@ -2,6 +2,7 @@
 #include "engine/gfxengine/GfxSpriteAtlas.hpp"
 #include <string.h>
 #include <windows.h>
+#include "util/Log.hpp"
 
 void S4R_Log(const char *fmt, ...);
 

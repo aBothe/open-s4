@@ -1,6 +1,6 @@
 /* game/GuiRefreshDialogCImage.cpp - 0x540B10 (see GuiRefreshDialogCImage.hpp). A free function: the owner is not known. The state kind at
    0x7B8950 is the same global that CStateVictoryScreen reads as its parameter; here it is only read as an int32. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialogCImage.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"

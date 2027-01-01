@@ -8,7 +8,9 @@
 
 /* CPioneerRole.cpp - CPioneerRole (CPioneerRole.hpp): 0x450DA0 (Construct), 0x4513E0 (LogicUpdate) and 0x451650 (HandleEvent) */
 #include "game/movement/WalkTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/net/CNetGame.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"

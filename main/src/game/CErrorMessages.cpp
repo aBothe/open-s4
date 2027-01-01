@@ -1,5 +1,5 @@
 /* game/CErrorMessages.cpp - CErrorMessages::Text (0x4E3AF0), see game/CErrorMessages.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CErrorMessages.hpp"
 #include "BBSupportImports.h"
 

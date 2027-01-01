@@ -10,7 +10,10 @@
  * CStateTutorial.cpp - CStateTutorial, the tutorial menu (dialog 0xB); a chosen tutorial loads its map and
  * starts the game like a campaign mission
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"

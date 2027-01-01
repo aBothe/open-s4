@@ -1,7 +1,7 @@
 /* PriestSpellCast_Goods.cpp - the priest spells that act on goods, buildings and animals (entries of the spell table at
    0x5D79C8, see PriestSpellCast.hpp): 0x4B4EE0, 0x4B5180, 0x4B5BA0, 0x4B5D70, 0x4B67C0, 0x4B6950 and 0x4B6A40 */
 #include "config/MagicConfigTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
 #include "game/roles/IPileRole.hpp"

@@ -2,7 +2,7 @@
  * CAIDarkTribeCells.cpp - the cell vector of CAIDarkTribe (0x4FEAD0, thiscall on the vector, no arguments; ret 0; returns
  * the vector). See CAIDarkTribe.hpp: the vector is the member `cells` (+0x2074) and the cell slots follow it (+0x2084).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_runtime.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
 

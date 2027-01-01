@@ -21,7 +21,9 @@
  *   0x18A: msg 3 only (the busy case), no info row and no logic of msg 7.
  */
 #include "game/InGameDialogState.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/dialogproc/MessageProcs.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefresh.hpp"

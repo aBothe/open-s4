@@ -1,6 +1,6 @@
 /* CStoragePileRole.cpp - CStoragePileRole (CStoragePileRole.hpp): 0x41B490 (TypeId), 0x41C3A0 (Dump, the save), 0x41C3D0 (Attach),
    0x41B4A0 (the destructor, slot 19), 0x41C320 (the load constructor). */
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "msvc6.h"
 #include "game/roles/piles/CStoragePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"

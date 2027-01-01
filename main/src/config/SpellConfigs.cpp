@@ -1,7 +1,7 @@
 /*
  * SpellConfigs.cpp - the start-up initialisers of the twenty-one TStaticConfigIntArray globals of section "MAGIC" (see SpellConfigs.hpp)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "config/PresentConfigs.hpp"
 #include "config/SpellConfigs.hpp"
 

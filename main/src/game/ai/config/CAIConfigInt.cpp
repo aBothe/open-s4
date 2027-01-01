@@ -10,7 +10,7 @@
  * The float conversion of slot 7 is the plain (int) cast, the truncation that the game's _ftol (0x5B043E) performs; NaN and
  * out-of-range inputs are not checked against _ftol's result, and no game path reaches them.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "config/CConfigVar.hpp"
 #include "game/ai/config/CAIConfigInt.hpp"
 

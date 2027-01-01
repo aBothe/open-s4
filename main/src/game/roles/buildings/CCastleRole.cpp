@@ -1,6 +1,5 @@
 /* Not rebuilt: the factory 0x424FB9. Originals still called: the military slot 6 (0x432270), slot 27 (0x433120) and
    stream constructor (0x431D70). */
-#include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"

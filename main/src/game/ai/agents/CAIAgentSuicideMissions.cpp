@@ -12,11 +12,13 @@
  * 0x5064D0). The constructor is inline in the owner's constructor (original). The owner-side and node calls of the tick
  * stay original (their classes are not rebuilt).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentSuicideMissions.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/objects/ObjectFlags.hpp"
 
 using game::simulation::ObjectFlags;
 

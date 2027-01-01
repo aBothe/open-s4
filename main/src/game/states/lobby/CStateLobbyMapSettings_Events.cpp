@@ -9,7 +9,11 @@
  * Names of the globals are those of CStateMDRandomMapParameters (Players, Teams, StartResources, Cycle, CycleA, CycleB, ButtonFlags)
  * and of CStateLobbyMapSettings (Entries, Cursor, SelectedIndex, IsMulti, NetError); the settings fields are the CGameSettings
  * members, the sort key fields are the CMapEntry members. */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "resources/GuiSound.hpp"
+#include "util/Traces.hpp"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"

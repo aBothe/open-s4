@@ -7,7 +7,7 @@
    skipped node.
    The original's SEH frame is not reproduced: the walker temporary's cleanup is dead, since the flag is cleared before it can run.
    As in the original, a null walker is not checked (the slot 2 call faults the same way). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/movement/CWalking.hpp"

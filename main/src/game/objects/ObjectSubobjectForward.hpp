@@ -3,7 +3,7 @@
  * (a, b). The result is the target's eax. */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 
 uint32_t CC_CDECL S4R_ObjectForward4268D0(uint32_t a, uint32_t b, uint32_t id); /* 0x4268D0 -> 0x41E0B0 */
 uint32_t CC_CDECL S4R_ObjectForward4268F0(uint32_t a, uint32_t b, uint32_t id); /* 0x4268F0 -> 0x436E20 */

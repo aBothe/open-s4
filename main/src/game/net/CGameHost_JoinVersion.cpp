@@ -9,7 +9,8 @@
  *   The database statement and its traces are the original's; the statement's flag argument is 0 (the host's report in
  *   CGameHost_Mid.cpp uses 1 and another trace text).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "CInputProcessor.hpp"

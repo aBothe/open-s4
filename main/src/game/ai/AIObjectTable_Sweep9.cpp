@@ -6,7 +6,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/AIObjectTable_Sweep9.hpp"
 #include "game/objects/CBuilding.hpp"
 

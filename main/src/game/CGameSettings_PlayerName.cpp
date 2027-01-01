@@ -10,7 +10,6 @@
  * _Len at P+0x18, _Res at P+0x1C (P = esp after the pushes of the branch). The release of the temporary is the original's
  * inline one: the count byte before the buffer, a block that starts two bytes before the buffer (std::wstring).
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "msvc6/LengthError.hpp"

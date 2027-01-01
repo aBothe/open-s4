@@ -10,7 +10,8 @@
 /*
  * CLandAnimal.cpp - CLandAnimal (CLandAnimal.hpp): the constructors 0x417F30 and 0x418060 and the small slots.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/map/Landscape.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/CAnimalManager.hpp"

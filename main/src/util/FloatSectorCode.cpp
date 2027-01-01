@@ -2,7 +2,7 @@
  * @file FloatSectorCode.cpp
  * @brief util::FloatSectorCode (FloatSectorCode.hpp): a table code of a float pair.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/FloatSectorCode.hpp"
 
 namespace util {

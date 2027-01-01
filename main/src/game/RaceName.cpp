@@ -1,7 +1,7 @@
 /*
  * RaceName.cpp - the race name lookup 0x4F3100 (RaceName.hpp): the pointer table at 0x65D760 indexed by the race, or "<INVALID>".
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/RaceName.hpp"
 
 namespace game {

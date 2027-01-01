@@ -5,7 +5,7 @@
 #include "game/unowned/UnownedObject404C80.hpp"
 #include "game/unowned/UnownedObject4141D0.hpp"
 #include "game/unowned/UnownedObject4075A0.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/UnownedAccessors_Sweep1.hpp"
 #include "io/CFile.hpp"
 

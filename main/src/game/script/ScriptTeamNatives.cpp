@@ -11,7 +11,7 @@
  *   Guess: the command was meant to test the team of a player; the rebuilt game cannot tell what the result was for.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptIntArgument.hpp"

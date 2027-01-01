@@ -2,7 +2,6 @@
  * InitDefault (0x408100), InitWrap (0x408140), InitEmpty (0x408170), InitOwned(false) (0x4081A0), Dtor (0x408130). The release
  * of the temporary string is the one the listing inlines (count byte at ptr - 1: 0 or 0xFF frees, else decrement). */
 #include "game/persistence/SerialError.hpp"
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

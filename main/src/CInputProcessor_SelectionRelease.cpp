@@ -10,7 +10,7 @@
  * (0x794C14). The first path returns with eax = 1 and the second with eax = 0. Nothing reads eax: the only reference to 0x4A96D0
  * is the atexit registration (push 0x4A96D0 at 0x4A96C1), so the rebuild returns nothing.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "CInputProcessor.hpp"
 
 namespace {

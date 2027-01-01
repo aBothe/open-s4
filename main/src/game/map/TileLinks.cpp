@@ -14,7 +14,7 @@
    Checked: checkrets 0 mismatches; random map 3190 of 3190 installed, 27 E06D7363 lines (baseline); with S4REBUILD_COUNT=1 the hooks counted
    Create 114, ReplaceEntry 2, Release 142, ReleaseEntries 52, AppendEntry 1776, RemoveFromRecord 1236. */
 #include "game/map/CTilingState.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/TileLinks.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"

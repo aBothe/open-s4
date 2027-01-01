@@ -10,7 +10,7 @@
  * "AI"), 1 and 2 (no-ops) and 3 (a checksum of a memory stream).
  */
 #include "config/CConfigManager.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/ai/CAIScripting.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"

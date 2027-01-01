@@ -1,4 +1,4 @@
-/* CWorldManager.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CWorldManager.hpp - part of the rebuilt S4_Main.exe
  *
  * The world manager (RTTI name .?AVCWorldManager@@, vtable 0x5C1A54 in the exe, one slot: the deleting destructor 0x4015B0).
  * Its object is the global at 0x681E00, which holds only the vtable pointer (LandscapeState::worldManagerVtable). The

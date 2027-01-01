@@ -1,6 +1,7 @@
 /* CWalkingWorker.cpp - CWalkingWorker (CWalking.hpp): 0x524E00, its overrides 0x524E40, 0x524E80, 0x524EC0 */
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/map/Landscape.hpp"

@@ -1,6 +1,7 @@
 /* util/MessageBox.cpp - see MessageBox.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/MessageBox.hpp"
+#include "util/Log.hpp"
 
 namespace util {
 int ShowMessage(HWND owner, const char *text, const char *caption, UINT flags)

@@ -1,4 +1,4 @@
-/* game/SlotGrid.hpp - part of the address map of S4_Main.exe, see s4.h
+/* game/SlotGrid.hpp - part of the rebuilt S4_Main.exe
  *
  * Owner class is a GUESS: no RTTI or vtable was found for it. Its only caller in the listing is 0x57DE90
  * (thiscall, one stack argument, ret 4), which appends columns until n of them exist. The layout below is the

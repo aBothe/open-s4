@@ -4,7 +4,7 @@
  * The first part is the stamp of the object (0x408740, the object's slot 0 value), then the fields below. The write order
  * and the operators are those of the original (the stream's operator<< for char, unsigned, unsigned short and int).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "io/stream/TextWriter.hpp"
 

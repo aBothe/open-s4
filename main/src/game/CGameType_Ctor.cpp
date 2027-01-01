@@ -17,7 +17,6 @@
  *   _Grow + copy + _Eos, done here by MsvcString::Assign.
  *   Unwind: when an assignment throws, the original releases the two names (the caller's clock guard is not yet armed).
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

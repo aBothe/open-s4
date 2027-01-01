@@ -6,7 +6,8 @@
  */
 
 /* util/CBBObject.cpp - CBBObject: the hook entry points */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "util/CBBObject.hpp"
 
 /* 0x4A3010 (slot 0, the scalar deleting destructor; ret 4): destroys the object, deletes it when bit 0 of the flags is set

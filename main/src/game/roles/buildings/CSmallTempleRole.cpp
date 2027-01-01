@@ -6,7 +6,6 @@
    The EH frame of 0x4396B0 (handler 0x5B2E78) is not reproduced: it only cleans up the local event record while unwinding
    (the normal path just resets the record's vptr, which is done). */
 #include "game/info/CSmallTempleInfo.hpp"
-#include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"

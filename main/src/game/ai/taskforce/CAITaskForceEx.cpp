@@ -2,7 +2,7 @@
  * @file CAITaskForceEx.cpp
  * @brief CAITaskForceEx (namespace game::ai::taskforce): the task force with a position and three targets
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/astar/AStarTiling.hpp"

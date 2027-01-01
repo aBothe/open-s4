@@ -31,7 +31,7 @@
 #include "Win32Imports.h"
 #include "io/CFile.hpp"
 #include "util/SAppGlobals.hpp"
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "startup.hpp"
 #include "thrown/CBBFileException.hpp"
 

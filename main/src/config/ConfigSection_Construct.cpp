@@ -12,7 +12,6 @@
  *      buffer's count when the argument has one, else a grow and a copy).
  * The frame's unwind actions: a throw in state 0 releases the name; a throw in state 1 (step 4) erases the key map (0x595510),
  * then releases the name. */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_map.h"
 #include "msvc6_string.h"

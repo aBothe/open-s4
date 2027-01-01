@@ -1,4 +1,4 @@
-/* game/net/CSimpleNet.hpp - part of the address map of S4_Main.exe, see s4.h
+/* game/net/CSimpleNet.hpp - part of the rebuilt S4_Main.exe
  *
  * CSimpleNet (RTTI .?AVCSimpleNet@@, vtable 0x6044AC). Its interface ISimpleNet (RTTI, vtable 0x604518) is not a class of
  * its own here: the 18 pure slots of the interface are the first 18 virtual members below, which CSimpleNet overrides.

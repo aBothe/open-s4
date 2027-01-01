@@ -10,7 +10,7 @@
  *   D is at least 1, TakeNode (0x510CD0, CAISectorAI_TakeNode.cpp) runs for key 5 with the limit 9999.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 

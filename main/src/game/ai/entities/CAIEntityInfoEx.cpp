@@ -8,7 +8,8 @@
  */
 
 /* game/ai/CAIEntityInfoEx.cpp - CAIEntityInfoEx: the scalar deleting destructor (0x508000) */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/entities/CAIEntityInfoEx.hpp"
 
 namespace game::ai::entities {

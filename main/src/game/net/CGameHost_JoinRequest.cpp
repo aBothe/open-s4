@@ -16,7 +16,7 @@
  *     address), RedrawStep runs and the event 0x40B goes to sendTarget (S4R_ListForward, with 0).
  *   The reply words and their names are guesses. Not exercised by a test: it needs a multiplayer join.
  */
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "msvc6.h"
 #include "CInputProcessor.hpp"
 #include "game/CGameSettings.hpp"

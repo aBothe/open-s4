@@ -1,5 +1,5 @@
 /* game/CErrorMessages_Sweep6.cpp - CErrorMessages::CopyCode (0x4E3AD0), see game/CErrorMessages.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CErrorMessages.hpp"
 
 /* 0x4E3AD0 (thiscall: ecx = the code cell; one stack argument (a pointer to the code); ret 4; eax = the cell) */

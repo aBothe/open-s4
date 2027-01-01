@@ -12,7 +12,7 @@
  */
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/Landscape.hpp"
 #include "game/ecosector/SectorTables.hpp"
 #include "game/ecosector/CEcoSector.hpp"

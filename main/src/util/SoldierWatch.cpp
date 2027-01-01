@@ -3,8 +3,9 @@
  * @brief TEST ONLY: debug watch (see SoldierWatch.hpp): logs the changed bytes of up to four registered soldier objects.
  *        Active only with S4REBUILD_WATCH=1; keep it out of milestone commits.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/SoldierWatch.hpp"
+#include "util/Log.hpp"
 
 namespace util {
 

@@ -15,7 +15,8 @@
  */
 #include "game/InGameDialogState.hpp"
 #include "game/info/CGoodDistributionInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "game/info/CInfoPanel.hpp"
 #include "game/GuiRefreshDialog1A.hpp"
 #include "engine/IEventEngine.hpp"

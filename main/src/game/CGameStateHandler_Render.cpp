@@ -26,7 +26,11 @@
  *
  * GfxEngine.dll (the renderer itself) and the CGfxManager class stay original.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/states/CStateGame_Render.hpp"
+#include "util/Traces.hpp"
 #include "util/SAppGlobals.hpp"
 #include "util/SSystemInfo.hpp"
 #include "util/GameHeap.hpp"
@@ -38,6 +42,7 @@
 #include "resources/CGfxManager.hpp"
 #include "game/states/CStateGame.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "util/Log.hpp"
 using resources::CGfxManager;
 using engine::IGfxEngine;
 #include "engine/gfxengine/GfxStaticInit.hpp"

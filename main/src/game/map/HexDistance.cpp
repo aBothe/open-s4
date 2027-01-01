@@ -10,7 +10,7 @@
 /*
   * game/map/HexDistance.cpp - HexDistance (0x51BCA0), see HexDistance.hpp.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/FloatSectorCode.hpp"
 #include "game/map/HexDistance.hpp"
 

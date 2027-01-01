@@ -1,4 +1,4 @@
-/* game/animals/AnimalCreate.hpp - the creation of an animal (free function), see s4.h */
+/* game/animals/AnimalCreate.hpp - the creation of an animal (free function) */
 #pragma once
 
 #include "msvc6.h"

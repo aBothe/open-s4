@@ -9,7 +9,7 @@
  *   this code.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/players/CAIFreeObjectChain.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"

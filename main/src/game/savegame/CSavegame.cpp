@@ -38,7 +38,9 @@
 #include "game/savegame/CUserLogoChunk.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/MapVisibility.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/savegame/CSavegame.hpp"
+#include "util/Traces.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "util/BlockPool.hpp"
@@ -74,6 +76,7 @@
 #include "CS4InvalidMapException.hpp"
 #include "thrown/CBBFileException.hpp"
 #include "game/simulation/OwnerTables.hpp"
+#include "game/script/CGameScriptManager.hpp"
 
 using msvc6::CatchAllFrame;
 using msvc6::MsvcString;

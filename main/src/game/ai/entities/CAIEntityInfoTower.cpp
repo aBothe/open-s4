@@ -9,7 +9,8 @@
  */
 
 /* game/ai/CAIEntityInfoTower.cpp - CAIEntityInfoTower: the factory (0x507F50) and the scalar deleting destructor (0x507FD0) */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/entities/CAIEntityInfoEx.hpp"
 #include "game/ai/entities/CAIEntityInfoTower.hpp"
 #include "game/ai/AIObjectTable.hpp"

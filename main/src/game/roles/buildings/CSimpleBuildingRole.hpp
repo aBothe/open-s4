@@ -1,4 +1,4 @@
-/* game/roles/buildings/CSimpleBuildingRole.hpp - the simple building's role (RTTI CSimpleBuildingRole, vtable 0x5C4EB4), see s4.h.
+/* game/roles/buildings/CSimpleBuildingRole.hpp - the simple building's role (RTTI CSimpleBuildingRole, vtable 0x5C4EB4).
    The object is 0x180 bytes (the factory at 0x424B70 pushes 0x180): the 0x178 bytes of IBuildingRole, then the fields below.
    Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the type
    setter (slot 7), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).

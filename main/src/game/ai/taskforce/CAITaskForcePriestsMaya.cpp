@@ -5,7 +5,7 @@
  *   Pick (slot 12) is S4R_CAITaskForceDerived_Pick_517380 and Search (slot 13) is the family's RandomSpot (0x517490). The scalar deleting destructor
  *   (0x516CC0, slot 2) is the base's (CAITaskForce::ScalarDtor).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForcePriestsMaya.hpp"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
 

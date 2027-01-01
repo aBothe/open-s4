@@ -2,7 +2,7 @@
  * CSettlers_LoadRole.cpp - CSettlers::LoadRole (0x4563B0, cdecl): the settler role of a kind read from a stream. The
  * squad leader has its own reader (CSquadLeaderRole::ReadFromStream, 0x45D2E0).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CSettlers.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"

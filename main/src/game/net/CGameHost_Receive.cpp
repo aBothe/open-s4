@@ -10,7 +10,7 @@
  * rebuilt: CClientList::ContainsAddress (0x5730C0), IndexOfAddress (0x573160), S4R_ListDispatch (0x59BAB0),
  * CStateLobbyGameSettings::RedrawStep (0x57D300), the trace (0x4F69B0), CSimpleNet slots 2, 8 and 15 (virtual members).
  */
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

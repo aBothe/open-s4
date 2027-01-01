@@ -33,7 +33,8 @@
  * Load's sub-objects: vtable +0 for the parts A to F and H, +0xC for the part G (F, G and H only at version 2 or more);
  * Save's: +4 for the parts A to F and H, +0x10 for G.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/net/CNetGame.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"

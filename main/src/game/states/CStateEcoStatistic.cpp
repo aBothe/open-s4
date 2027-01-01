@@ -8,7 +8,9 @@
 /*
  * CStateEcoStatistic.cpp - CStateEcoStatistic, the statistics of an economy game (dialog 0x16)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateMainMenu.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"

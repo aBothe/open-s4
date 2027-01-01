@@ -7,7 +7,6 @@
  *   return this->LookupValue(name's text, or "" when it has no buffer)   (virtual slot 8, 0x597EF0).
  * The substr of an empty name throws (the position 1 is past its end), as the library's substr does here.
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

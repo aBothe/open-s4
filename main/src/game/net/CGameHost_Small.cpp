@@ -6,7 +6,8 @@
  *   argument (ret 4) and returns al = 1 (true), except the sync reports, which return true on every path as well.
  *   Not exercised in a test: they need a multiplayer game.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "Win32Imports.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CGameHost.hpp"

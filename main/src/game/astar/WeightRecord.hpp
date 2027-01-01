@@ -1,7 +1,7 @@
 /* game/astar/WeightRecord.hpp - the record that S4R_WeightPolynomials_Sum reads its weights from: its class is not known */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 
 namespace game::astar {
 

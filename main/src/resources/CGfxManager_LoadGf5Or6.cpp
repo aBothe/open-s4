@@ -13,7 +13,6 @@
  * Not rebuilt: the unwinding frame of the original (its FuncInfo 0x61C468 has no try block, only the cleanup of the
  * temporary name strings, which the rebuilt code frees on the normal path only).
  */
-#include "s4.h"
 #include "resources/CGfxManager.hpp"
 #include "io/CFileEx.hpp"
 #include "msvc6.h"

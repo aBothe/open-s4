@@ -2,7 +2,7 @@
  * the bucket count and a flag byte; ret 0xC; returns this). The caller allocates the 0x2C bytes (game/CellMapSetup.cpp).
  * The nodes come from the sparse pool at 0xA34540: 0x403670 (S4R_TSparseMapU8_SparsePool) runs the same guard and init as the
  * original's inline code. The original's exception state (from the reserve to the end) frees the bucket vector: funclet 0x403640. */
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "util/TSparseMapU8.hpp"
 #include "util/BlockPool.hpp"

@@ -6,7 +6,6 @@
 #include "msvc6.h"
 #include "game/RaceKind.hpp"
 #include "resources/CGfxManager.hpp"
-#include "s4.h"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"

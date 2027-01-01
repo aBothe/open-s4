@@ -9,7 +9,8 @@
  * CAnimalManager.cpp - CAnimalManager (CAnimalManager.hpp): the teardown 0x4157E0. The manager is the global at
  * 0x68CDB8; the init 0x415340 is still original. The loader 0x416390 is in CAnimalManager_Load.cpp.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
 #include "util/DwordVector.hpp"

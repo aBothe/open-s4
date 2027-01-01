@@ -11,7 +11,7 @@
  * owner's lists (the iterator of SAIOwnerIterator, bucket b at owner+0x5C). The owner-side calls 0x508C90, 0x514760 and
  * the attack finder (the object at 0x65FE28, its slot 0) are kept as calls. Only OrderKindList uses the random generator.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"

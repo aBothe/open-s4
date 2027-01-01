@@ -15,7 +15,8 @@
    the state functions (0x45B710, 0x45BE40, 0x45C550, 0x45C1E0, 0x45D010, 0x45D050,
    0x45D060) and the walk / save functions of slots 6 to 38. */
 #include "game/roles/settlers/CSoldierRole.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/roles/settlers/CSaboteurRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"

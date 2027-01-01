@@ -19,7 +19,7 @@
  *   The original's exception frame is not reproduced: the body has no destructor call (C++ EH is off in this build).
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/ai/AIObjectTable.hpp"

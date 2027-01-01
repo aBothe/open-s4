@@ -4,7 +4,7 @@
  */
 
 #include "game/simulation/INotifyFilter.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/persistence/EntityLoad.hpp"

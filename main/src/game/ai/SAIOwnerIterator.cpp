@@ -1,6 +1,6 @@
 /* game/ai/SAIOwnerIterator.cpp - SAIOwnerIterator (SAIOwnerIterator.hpp), the owner's list iterator. Rebuilt: Begin (0x514FC0).
    Next (0x514FE0) is still the original's call. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/SAIOwnerIterator.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
 

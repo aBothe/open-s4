@@ -3,7 +3,9 @@
    (0x444B90) and the base functions (ISettlerRole.hpp, base release 0x459470, base step 0x458F20, base dump 0x458920). */
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/net/CNetGame.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"

@@ -12,7 +12,8 @@
  * (0x505490, a jump to the base body) and the tick (slot 1, 0x5054A0). The per-player evaluation 0x50A4E0 stays original.
  * Load and Save are the base's (CAIAgent.cpp).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/PlayerTeams.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"

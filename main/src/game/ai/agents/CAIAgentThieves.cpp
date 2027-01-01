@@ -11,7 +11,8 @@
  * destructor (0x512C90) and the body (0x512CB0, a jump to the base body). The constructor is inline in the owner's
  * constructor (original); the tick (slot 1, 0x506440) is the stub that returns 0.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentThieves.hpp"
 

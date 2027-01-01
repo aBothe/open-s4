@@ -1,5 +1,5 @@
 /* resources/CTextManager.cpp - CTextManager: the loader of the language's text files (0x4F4ED0, 0x4F5250, 0x4F5090). */
-#include "s4.h"
+#include "msvc6.h"
 #include "resources/CTextManager.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"

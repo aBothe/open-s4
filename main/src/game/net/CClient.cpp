@@ -6,7 +6,8 @@
  */
 
 /* CClient.cpp - CClient (CClient.hpp) */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/net/CClient.hpp"
 #include "Win32Imports.h"
 using game::net::CClient;

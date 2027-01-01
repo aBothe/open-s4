@@ -1,7 +1,7 @@
 /*
  * game/astar/CAStar64Normal.cpp - the Normal class of the window path search (see CAStar64Normal.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/CAStar64Normal.hpp"
 
 namespace game::movement {

@@ -20,7 +20,8 @@
  * key1 then key2. Rebuilt: Detach (0x5032E0, ret 4), Unlink (0x503300, ret 4), InsertSorted (0x503280, ret 4) and
  * SetKey (0x503370, ret 8). The constructor and Init are original; the destructors, ClearChildren and the tick are rebuilt too (see the Doxygen block).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 

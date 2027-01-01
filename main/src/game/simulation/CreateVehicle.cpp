@@ -23,7 +23,7 @@
  */
 #include "game/CPlayerManager.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "BBSupportImports.h"
 #include "game/simulation/CreateVehicle.hpp"

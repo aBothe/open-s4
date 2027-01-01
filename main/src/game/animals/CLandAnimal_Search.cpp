@@ -2,7 +2,7 @@
    0x418B90, 0x418BA0 (the direction list), 0x4190D0, 0x4190A0 (cell tests), 0x4191C0 (neighbour object test), 0x419010
    (direction of a target), 0x4187D0 (feasibility of a cell for the kind), 0x4187B0, 0x418860, 0x418A70 (direction choice). */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/HexOffset.hpp"
 #include "game/map/MapSector.hpp"
 #include "game/map/MapPosition.hpp"

@@ -23,7 +23,6 @@
  *     test  ah, 0x41                    ; not above 9999: keep
  * The original keeps the 80-bit product and sum and stores a float; plain float arithmetic here may differ in the last bit.
  * The value is display-only (the scale of the graph). */
-#include "s4.h"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 
 namespace game::statistics {

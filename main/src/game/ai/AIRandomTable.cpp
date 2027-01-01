@@ -5,7 +5,7 @@
  *   bit 0 clear: the result is the mana, minus (B[entryIndex + 36*tableRow] xor (~entryIndex * 0x6CB89CBB)) >> s, where B is at
  *                0x7D1B78 (a dword index, one word per entry) and s = (flags >> 1) & 1, an arithmetic shift.
  * entryIndex is read only on the bit-0-clear path, as the original does. Namespace game::ai. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/AIRandomTable.hpp"
 #include "game/statistics/PlayerCounterRecord.hpp"
 

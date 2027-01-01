@@ -12,7 +12,7 @@
  *      keyObjectId = out[0].
  * The out buffers of the searches that did not find are never read. */
 #include "game/map/CellIndex.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/NearestKeyedEntry.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"

@@ -10,7 +10,7 @@
  */
 #include "game/statistics/CStatistic.hpp"
 #include "CFutureEvents.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CVehicle.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/simulation/CLogic.hpp"

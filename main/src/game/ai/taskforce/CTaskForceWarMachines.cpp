@@ -10,7 +10,7 @@
  *   (the target queue is at +0x54), and it calls CAITaskForceDerived::PostFlagAtTarget, HeadCell and SubStep.
  *   Not reached by the test maps.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/taskforce/CTaskForceWarMachines.hpp"
 #include "game/ai/AIObjectTable.hpp"

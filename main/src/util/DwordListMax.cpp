@@ -2,7 +2,7 @@
  * @file DwordListMax.cpp
  * @brief util::DwordListMax (DwordListMax.hpp): the largest dword of a list.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/DwordListMax.hpp"
 
 namespace util {

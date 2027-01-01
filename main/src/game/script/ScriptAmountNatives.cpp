@@ -12,7 +12,7 @@
  */
 
 #include "game/simulation/OwnerTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CPlayerManager.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptAmountNatives.hpp"

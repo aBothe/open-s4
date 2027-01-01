@@ -15,7 +15,8 @@
  * The original's SEH frame is not reproduced: nothing in the function throws.
  */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/map/CTiling.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalQuotas.hpp"

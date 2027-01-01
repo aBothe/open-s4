@@ -2,7 +2,7 @@
    SetCameraTriangleSize methods of GfxEngine are called through their import slots (IAT 0x5C11B4 and 0x5C11B8), as no wrapper exists. */
 #include "game/InGameDialogState.hpp"
 #include "game/CameraView.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshCameraWindow.hpp"
 #include "game/CCameraFollow.hpp"
 #include "engine/IGfxEngine.hpp"

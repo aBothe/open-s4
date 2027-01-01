@@ -28,7 +28,9 @@
  *   vtable +0x18  write a tag (stream, tag)
  */
 #include "game/ai/taskforce/CAITaskForce.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/net/CNetGame.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/AIObjectTable.hpp"

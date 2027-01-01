@@ -9,7 +9,11 @@
  * SaveLoader.cpp - the loader 0x4D5C50: the header of the chosen save into new game settings, the network object and the next state
  */
 #include "game/savegame/CUserLogoChunk.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/savegame/SaveLoader.hpp"
+#include "resources/GuiSound.hpp"
+#include "util/Traces.hpp"
 #include "game/states/StateFactories.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
 #include "game/CGameSettings.hpp"
@@ -25,6 +29,7 @@
 #include "msvc6_crt.h"
 #include "CS4InvalidMapException.hpp"
 #include "thrown/CBBFileException.hpp"
+#include "util/Log.hpp"
 
 using game::CGameSettings;
 using game::CGameStateHandler;

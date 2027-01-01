@@ -1,4 +1,4 @@
-/* CRandomMaps.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CRandomMaps.hpp - part of the rebuilt S4_Main.exe
  *
  * CRandomMaps (RTTI CRandomMaps, exe vtable 0x5E8EF8). A C++ class with the exe's 17 slots as virtual methods, in the exe's
  * slot order: 0 (0x4F1E00, Init), 1 (0x4F1DC0, ReleaseOwned), 2 (0x4F1EE0, RunGenerator), 3 (0x4F1DA0), 4 (0x4F2220), 5 (0x4F1F10,

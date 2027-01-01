@@ -1,6 +1,6 @@
 /* game/simulation/CDecoObjects_UpdateCell.cpp - CDecoObjects::UpdateCell (0x40FCC0). Its EH frame (operator delete of a
    half-built object) is not reproduced. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/simulation/CObjectList.hpp"

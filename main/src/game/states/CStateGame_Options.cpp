@@ -14,7 +14,8 @@
  * players into the options panels' data (CStateGame + 0xE4); ApplyOptions writes the panels' values back
  * and saves the file after nearly every one; ApplySoundOptions puts the sound settings into effect.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/CGameSettings.hpp"
 #include "CGuiEventHandler.hpp"
 #include "engine/IGuiEngine.hpp"

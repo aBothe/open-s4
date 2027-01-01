@@ -22,7 +22,9 @@
  *   0xB3D lParam 0x51 info 8     0xB54 lParam 0x26 info 8     0xB55 lParam 0x27 info 9
  *   0x1CA: msg 3 only (the busy case), no info row and no logic of msg 7.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/dialogproc/MessageProcs.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefresh.hpp"

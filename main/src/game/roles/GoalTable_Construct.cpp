@@ -10,7 +10,7 @@
       the constructor (the sound list is not loaded).
 
    The records and the list calls are the original's: see game/tasks/CEntityTask.hpp and GoalTableConstruct.hpp. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/GoalTableConstruct.hpp"
 #include "resources/CGfxManager.hpp"
 

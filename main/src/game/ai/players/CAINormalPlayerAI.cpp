@@ -10,7 +10,7 @@
 #include "game/ai/SAIBuildingChainCursor.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/map/CellIndex.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/players/CAINormalPlayerAI.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"

@@ -4,7 +4,6 @@
    0x43A310 (slot 8, SwitchProduction), 0x43A6F0 (slot 14, FindPileIdForKey), 0x43AE10 (SumForKey). Not rebuilt: see the header. */
 #include "game/info/CStorageInfo.hpp"
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"

@@ -2,7 +2,7 @@
  * @file IndexedElementCall.cpp
  * @brief game::unnamed::CallIndexedElement (IndexedElementCall.hpp): table lookup, then one thiscall when the entry is not null.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/IndexedElementCall.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"

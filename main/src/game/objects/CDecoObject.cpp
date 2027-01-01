@@ -2,7 +2,8 @@
  * game/objects/CDecoObject.cpp - the simple virtual slots of CDecoObject (CDecoObject.hpp): 0x40DB30 (slot 0), 0x40DB00 (slot 6),
  * 0x40DB10 (slot 8), 0x40DB20 (slot 10) and 0x40DAF0 (slot 25).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "io/stream/TextReader.hpp"

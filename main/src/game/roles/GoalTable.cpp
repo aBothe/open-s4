@@ -7,7 +7,8 @@
  */
 
 /* GoalTable.cpp - GoalTable (GoalTable.hpp): 0x4742F0 (Lookup), and the goal helpers of the settler roles */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/net/CNetGame.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"

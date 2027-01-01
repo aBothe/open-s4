@@ -1,4 +1,4 @@
-/* io/CMapFile.hpp - part of the address map of S4_Main.exe, see s4.h
+/* io/CMapFile.hpp - part of the rebuilt S4_Main.exe
  *
  * S4::CMapFile (RTTI ".?AVCMapFile@S4@@", vtable 0x5C1B40): the chunk file of the save games and the
  * maps (BaseLib's chunk file, called "ChunkFile" in the older notes). 0x480 bytes, built on the stack
@@ -251,3 +251,9 @@ io::MapNode **CC_THISCALL S4R_MapTree_EraseRange2(io::MapTree *self, io::MapNode
 /* the hook entry (thiscall; ret 8) */
 uint32_t CC_THISCALL S4R_CMapFile_ReleaseChunk(io::CMapFile *self, uint32_t id, uint32_t a); /* 0x404780 */
 uint32_t CC_CDECL S4R_CMapFile_PeSectionRawOffset(const void *image, const char *name); /* 0x582500 (cdecl, ret 0) */
+
+namespace io { class CMapFile; }
+
+/* the save and map chunk file is 0x480 bytes and used on the stack of the callers */
+#define CHUNKFILE_SIZE                      sizeof(io::CMapFile)
+#define CHUNKFILE(p)                        ((io::CMapFile *)(p))

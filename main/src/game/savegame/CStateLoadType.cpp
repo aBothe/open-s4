@@ -8,7 +8,9 @@
 /*
  * CStateLoadType.cpp - CStateLoadType, the kind of save game (dialog 5)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/SendCommand.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
 
@@ -19,6 +21,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/savegame/CStateLoadType.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameStateHandler;

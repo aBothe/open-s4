@@ -4,7 +4,8 @@
  */
 #ifdef S4R_TESTS
 
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Log.hpp"
 #include "ai/AIDiffGroups.hpp"
 #include "ai/AIDiffShared.hpp"
 #include "ai/OriginalBytes.hpp"

@@ -7,7 +7,8 @@
    index W*y + x and the local index of a 16 x 16 block, and writes a -1 slot of the 144-entry ring. The callers 0x51FBE9, 0x520F16 and
    0x52144C are still original.
    Checked: checkrets 0 mismatches; random map hits 1982 for Push and 1 for Reset and ResetInstance. Not yet tested in the game. */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/map/TileWalkQueue.hpp"
 #include "game/map/CTiling.hpp"
 

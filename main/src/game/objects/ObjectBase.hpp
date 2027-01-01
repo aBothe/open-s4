@@ -15,6 +15,7 @@
 #include "game/BuildingKind.hpp"
 #include "msvc6_vector.h"
 #include "game/tasks/CEntityEvent.hpp"
+#include "msvc6_heap.h"
 
 namespace game::ai::taskforce {
 class CAITaskForceMember;

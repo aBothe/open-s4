@@ -18,7 +18,7 @@
  * CAnimalManager_Place.cpp - the placement of the animals (CAnimalManager.hpp): the neighbour test 0x4177F0.
  * The initialiser 0x415340 is still original.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/HexOffset.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CellObjectRecord.hpp"

@@ -1,7 +1,8 @@
 /* game/CGroupMgr.cpp - the indexing slots 3 and 4 of CGroupMgr (0x474650, 0x474680), see game/CGroupMgr.hpp */
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "io/stream/CMemStream.hpp"

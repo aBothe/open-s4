@@ -8,7 +8,7 @@
  */
 #include "game/map/CTilingState.hpp"
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/ObjectCellTileRecordHighWord.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CSettler.hpp"

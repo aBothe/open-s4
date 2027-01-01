@@ -1,4 +1,4 @@
-/* SCommandLine.hpp - the split command line of the start-up, see s4.h and startup.cpp
+/* SCommandLine.hpp - the split command line of the start-up and startup.cpp
  *
  * startup.cpp splits GetCommandLineA() into the argument count and the argument vector (allocated with the game's heap).
  * The struct has no fields: each accessor is the global at its address. The class is new (no class in the original).

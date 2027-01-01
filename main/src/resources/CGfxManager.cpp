@@ -35,7 +35,6 @@
  * are catch clauses. 0x584640 (a loader of .gf5/.gf6 files, no caller anywhere) is in
  * CGfxManager_LoadGf5Or6.cpp. 0x587EB0, 0x587F90, 0x587FF0 and 0x588080 (image lookups, no caller either) are in CGfxManager_Image.cpp.
  */
-#include "s4.h"
 #include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 

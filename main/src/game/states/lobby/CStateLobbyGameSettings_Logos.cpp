@@ -11,7 +11,6 @@
  * the exception path, as the original's unwind map does: state 0 destroys dir, state 1 path, state 2 fileName (the funclets
  * at 0x5B7DF0, 0x5B7DFC and 0x5B7E08, frame base EBP = the entry ESP).
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "msvc6/LengthError.hpp"

@@ -1,4 +1,4 @@
-/* CGame_InitNetwork.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CGame_InitNetwork.hpp - part of the rebuilt S4_Main.exe
  *
  * The network-initialisation state of the game (RTTI name .?AVCGame_InitNetwork@@, vtable 0x603D50). It derives from
  * game::states::CGameState (vtable 0x5D816C). The original vtable, slot by slot: 0 deleting destructor (0x573940), 1 the

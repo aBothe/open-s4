@@ -2,7 +2,8 @@
  * @file CMayaCatapult.cpp
  * @brief CMayaCatapult (CMayaCatapult.hpp): the Maya kind's getter.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/net/CNetGame.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CMayaCatapult.hpp"
 #include "io/stream/TextReader.hpp"

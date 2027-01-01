@@ -1,4 +1,4 @@
-/* game/roles/settlers/CFleeRole.hpp - the flee settler role (RTTI CFleeRole, vtable 0x5C7000, role id 0x12 = FLEE), see s4.h.
+/* game/roles/settlers/CFleeRole.hpp - the flee settler role (RTTI CFleeRole, vtable 0x5C7000, role id 0x12 = FLEE).
    Rebuilt: the queue step (slot 9, 0x44A0C0), the logic step (slot 10, 0x44A090), the event handler (slot 14, 0x44A0F0),
    the start (slot 11, 0x449D60), the scalar deleting destructor (slot 2), slots 0, 3, 5, 7, 8, 15, 16 and 18.
    Also rebuilt: the dump (slot 1, 0x449D20).

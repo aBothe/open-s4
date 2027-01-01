@@ -18,7 +18,6 @@
 #include "UnwindGuard.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
-#include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/objects/MovingEntity.hpp"

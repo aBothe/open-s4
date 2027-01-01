@@ -1,6 +1,6 @@
 /* game/script/SLuaHolderDoString.cpp - the thunk of SLuaHolder::DoString (0x47F3A0 of S4_Main.exe) */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/script/SLuaHolder.hpp"
 
 /* 0x47F3A0 (thiscall, one argument: the chunk's text; ret 4; the result is 0 or 1 in eax): the thunk of SLuaHolder::DoString */

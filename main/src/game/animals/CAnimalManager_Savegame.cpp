@@ -1,7 +1,8 @@
 /*
  * CAnimalManager_Savegame.cpp - CAnimalManager::Load (0x415050, thiscall, ret 4): the animal chunk of a save.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"

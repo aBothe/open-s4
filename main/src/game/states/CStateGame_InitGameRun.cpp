@@ -19,7 +19,9 @@
  * the original's FuncInfo (magic 0x19930520, six states, no try block) are reproduced this way.
  */
 #include "game/simulation/CSettlers.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/savegame/CSavegame.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_ehvec.h"
 #include "CInputProcessor.hpp"

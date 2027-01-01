@@ -2,7 +2,7 @@
  * @file CMayaWarShip.cpp
  * @brief CMayaWarShip (CMayaWarShip.hpp): the Maya kind's getter.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CMayaWarShip.hpp"
 #include "game/persistence/EntityLoad.hpp"

@@ -5,7 +5,7 @@
  * at most 0x3FFFD and stops at the address 0x8F3DFF. Bytes are compared unsigned (jae). The name is a guess from the two marks.
  */
 #include "game/map/CTilingState.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/CTiling.hpp"
 
 namespace game::map {

@@ -3,7 +3,6 @@
    their calls. No caller is found in the image (the addresses are neither stored nor called directly), so ProduceForNextKey keeps no
    result. The original's eax on its exits is the last callee's value; no reader of it is known. 0x49A950 (the sector's slotHead[1] test)
    stays original and is called through a typed pointer. */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"

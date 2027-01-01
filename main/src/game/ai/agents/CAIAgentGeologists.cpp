@@ -26,7 +26,7 @@
  */
 #include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/AIMapCells.hpp"

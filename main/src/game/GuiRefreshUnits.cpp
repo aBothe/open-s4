@@ -1,7 +1,7 @@
 /* game/GuiRefreshUnits.cpp - GUI refresh functions of the in-game panels 0x28 and 0x2A (see GuiRefreshUnits.hpp). The GUI engine is
    GuiEngine2 (IGuiEngine); the texts come from CTextManager. The ferry load info is game::info::CFerryLoadInfo (at 0x7945D8). */
 #include "game/info/CVehicleInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshUnits.hpp"
 #include "game/GuiRefresh.hpp"
 #include "game/GuiStrings.hpp"

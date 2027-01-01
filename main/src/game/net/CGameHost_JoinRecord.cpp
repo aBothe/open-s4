@@ -11,7 +11,7 @@
  *   The name is a guess. Not exercised by a test: it needs a multiplayer join.
  */
 #include "game/net/CClientList.hpp"
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "config/CConfigManager.hpp"

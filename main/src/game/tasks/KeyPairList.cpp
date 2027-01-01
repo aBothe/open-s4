@@ -19,7 +19,7 @@
  *   off); random-map runs through. The grow path runs only on the first insert and on doublings, so the gates may not
  *   reach it; verified by reading the disassembly. The kind path may not run in romans1.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_vector.h"
 #include "game/tasks/KeyPairList.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"

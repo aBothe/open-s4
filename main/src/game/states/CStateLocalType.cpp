@@ -11,7 +11,10 @@
 /*
  * CStateLocalType.cpp - CStateLocalType, the "Single Player" screen (dialog 7): campaign / free game, AI level
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "config/CConfigManager.hpp"
+#include "game/SendCommand.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/CGameSettings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
@@ -25,6 +28,7 @@
 #include "game/states/campaigns/CStateCampaign3X3.hpp"
 #include "game/states/campaigns/CStateCampaignDark.hpp"
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

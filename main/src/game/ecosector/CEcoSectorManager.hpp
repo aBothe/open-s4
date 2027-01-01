@@ -1,4 +1,4 @@
-/* game/CEcoSectorManager.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/CEcoSectorManager.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "game/buildings/BuildingFootprint.hpp"

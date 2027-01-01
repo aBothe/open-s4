@@ -1,7 +1,7 @@
 /* game/map/CountSettlersOnSector.cpp - see CountSettlersOnSector.hpp. Original: 0x51DBE0 (cdecl, seven stack arguments; plain ret).
    The original's frame is 0x0C bytes of locals; the lists are walked as zero-ended dword arrays. */
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/CountSettlersOnSector.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/map/Landscape.hpp"

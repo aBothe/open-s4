@@ -1,5 +1,5 @@
 /* game/states/CStateGame_Sweep6.cpp - CStateGame::EmptyReturnsFalse (0x4C7220), see game/states/CStateGame.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/states/CStateGame.hpp"
 
 namespace game::states::game {

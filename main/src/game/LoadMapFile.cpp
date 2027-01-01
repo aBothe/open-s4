@@ -12,7 +12,7 @@
  *      ChainTail, 0). The original pushes these in the order of the arguments; the last one is 0.
  * The temporary buffer is guarded by an UnwindGuard (the original's unwind action frees it while it is alive).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "game/LoadMapFile.hpp"
 #include "game/CellMapSetup.hpp"

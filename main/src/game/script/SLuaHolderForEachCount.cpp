@@ -49,7 +49,7 @@
  * calls. The result is the count in eax, so the thunk returns int. The closure of the original (0x47F9E0) is pushed here as
  * ForEachCountCallback, a function of this file: only its address differs, and Lua calls it the same way. */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/SLuaHolder.hpp"
 

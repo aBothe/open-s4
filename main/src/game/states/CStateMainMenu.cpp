@@ -23,15 +23,21 @@
  *   0x532E70  fill the session list of the multiplayer lobby (dialog 2)
  *
  * The constructor and 0x4D59C0 use BaseLib's file classes, which the compiler
- * inlined. Here those objects are laid out byte for byte (CFile/CFileEx
- * in s4.h) and the out-of-line member functions of the game are called on them.
+ * inlined. Here those objects are laid out byte for byte (CFile/CFileEx) and the out-of-line member functions of the game are called on them.
  * The C++ exception bookkeeping of the original (destroying the locals when a
  * file function throws) is not reproduced: an exception passes through these
  * frames to the caller's handler, and only the temporary strings leak.
  */
 #include "util/BuildInfo.hpp"
 #include "game/info/CInstallationInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "game/states/menus/MenuEntry.hpp"
+#include "resources/GuiSound.hpp"
+#include "util/Traces.hpp"
 #include "util/SAppGlobals.hpp"
 #include "util/SSystemInfo.hpp"
 #include "util/GameHeap.hpp"
@@ -61,6 +67,7 @@
 #include "config/CConfigManager.hpp"
 #include "addons/SStartScreens.hpp"
 #include "game/SErrorDialogText.hpp"
+#include "util/Log.hpp"
 
 using ::game::states::menus::CStateMainMenu;
 #include "game/states/CStateEndStatistic.hpp"

@@ -2,7 +2,7 @@
  * @file CS4InvalidMapException.cpp
  * @brief CS4InvalidMapException (global namespace): construction, destruction and the throw.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "CS4InvalidMapException.hpp"
 
 /* 0x4041D0 (thiscall, no arguments; ret 0): CBBException's destructor (the original jumps to IAT 0x5C1068) */

@@ -3,11 +3,10 @@
    store the byte at +0xB4 and +0xB5. The original reads the argument as a byte (the low byte of the stack word), so the thunks take it
    as unsigned and store the low byte. SetDwordB8 (0x468BC0) is in ObjectTaskArm.cpp. Checked: checkrets 0 mismatches; romans1
    identical; random-map runs through. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/ObjectByteFields.hpp"
 #include "game/objects/CTransportShip.hpp"
 using game::simulation::CTransportShip;
-#include "game/objects/CTransportShip.hpp"
 using game::simulation::CTransportShip;
 
 namespace game::simulation {

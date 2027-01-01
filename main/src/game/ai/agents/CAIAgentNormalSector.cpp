@@ -5,7 +5,7 @@
  * (the owner is not settled). Called from 0x5128A5 (the sector AI's construction; the caller keeps its own exception frame,
  * not reproduced here).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentPioneers.hpp"
 #include "game/ai/agents/CAIAgentNormalSector.hpp"

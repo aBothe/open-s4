@@ -4,7 +4,7 @@
 #include "game/cheats/PlayerManacopters.hpp"
 
 #if S4R_PLAYER_MANACOPTERS
-#include "s4.h"
+#include "msvc6.h"
 #include "CInputProcessor.hpp"
 #include "engine/EvnEventType.hpp"
 #include "engine/IEventEngine.hpp"

@@ -2,7 +2,8 @@
  * PileRoleFactory.cpp - the pile role factory of the creation, 0x41B2D0 (PileRoleFactory.hpp). The source file of the original
  * is MapObjects\Pile\PileMgr.cpp (its internal error line is 0x1B4).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/roles/IPileRole.hpp"
 #include "game/roles/piles/PileRoleFactory.hpp"
 #include "game/roles/piles/CProductionPileRole.hpp"

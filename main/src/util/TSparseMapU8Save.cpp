@@ -7,7 +7,7 @@
  *   for each bucket (begin to end): if the first node after the sentinel has no next, the bucket is skipped; otherwise the record loop
  *   runs. After the buckets: one terminal record (value 0) at the write pointer; WriteChunk(id, 0, recordBytes, buffer, 0); delete.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/TSparseMapU8.hpp"
 #include "io/CMapFile.hpp"
 

@@ -1,7 +1,9 @@
 /* game/savegame/LoadStateCommon.hpp - what the "Load Game" states, the save list and the loader share (private to those files) */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameStateHandler_Render.hpp"
 
 #include "game/CGameSettings.hpp"
 

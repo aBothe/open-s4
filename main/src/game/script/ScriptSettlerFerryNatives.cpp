@@ -16,7 +16,7 @@
  *   The command pushes nothing.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_runtime.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/jobs/CJobGate.hpp"

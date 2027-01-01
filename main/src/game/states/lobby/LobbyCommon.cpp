@@ -2,7 +2,7 @@
  * LobbyCommon.cpp - the code the five lobby screens share (see LobbyCommon.hpp). RunFrame is the Run function of the
  * lobby states (the same code as the Add-On campaign screens' RunFrame, AOCampaignCommon.cpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/states/lobby/LobbyCommon.hpp"

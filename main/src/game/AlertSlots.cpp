@@ -5,7 +5,7 @@
    called at its original address (the boundary). Its caller is slot 6 of CTowerSoldier, which is not rebuilt.
    Checked: checkrets 0 mismatches; romans1 identical; random-map runs through. Not logged in a test run. */
 #include "game/CPlayerManager.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CTextMsgHandler.hpp"
 #include "game/AlertSlots.hpp"
 #include "game/CGameClock.hpp"

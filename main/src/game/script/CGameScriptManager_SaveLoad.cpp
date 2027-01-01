@@ -6,7 +6,7 @@
  * ReadIndex (min, max; out of range is an overflow), 2 ReadDword, 3 ReadDwordExpect, 4 WriteBytes, 5 and 6
  * WriteDword (all stdcall, the object first).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "io/stream/CMemStream.hpp"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"

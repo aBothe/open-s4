@@ -19,7 +19,12 @@
  * scroll handlers (0xB69/0xB6A) are mirrored from the Mission CD 2 briefing.
  * NOTE: the original's InitDialog sets no mission picture (no SetImages anywhere in this class's code): see InitDialog.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CSoundManager.hpp"

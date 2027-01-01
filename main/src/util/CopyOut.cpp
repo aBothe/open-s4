@@ -2,7 +2,7 @@
  * @file CopyOut.cpp
  * @brief util::CopyOut (CopyOut.hpp): copies into an out parameter when it is not null.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/CopyOut.hpp"
 
 namespace util {

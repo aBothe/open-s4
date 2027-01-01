@@ -6,7 +6,8 @@
  * names of the fields and methods are in CEffects.hpp.
  */
 
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CEffects.hpp"

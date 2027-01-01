@@ -10,7 +10,7 @@
  * SAISquadList.cpp - SAISquadList (SAISquadList.hpp): Refresh (0x50B6A0) and RefreshIfStale (0x50B700), the
  * helpers of the squad tick (0x506F80, CAIAgentSquads.cpp). All are rebuilt; the object table value 0x508230 stays original.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/SAISquadList.hpp"

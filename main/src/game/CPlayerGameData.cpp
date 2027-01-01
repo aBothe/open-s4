@@ -10,7 +10,8 @@
  * io/stream, vtable 0x5C1E90): slot 0 reads bytes (stdcall: stream, buf, count), slot 1 reads a dword between two
  * bounds (stdcall: stream, min, max), slot 4 writes bytes (stdcall: stream, buf, count) and slot 5 writes a dword
  * (stdcall: stream, value). */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "UnwindGuard.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"

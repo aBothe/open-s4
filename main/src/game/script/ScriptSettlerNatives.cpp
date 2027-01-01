@@ -13,7 +13,7 @@
  *   command pushes nothing; the rebuild keeps the call and drops the result.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/script/CGameScriptManager.hpp"

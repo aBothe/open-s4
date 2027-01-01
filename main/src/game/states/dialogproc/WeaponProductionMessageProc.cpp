@@ -14,7 +14,9 @@
  */
 #include "game/InGameDialogState.hpp"
 #include "game/info/CWeaponSideBarInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/dialogproc/MessageProcs.hpp"
+#include "resources/GuiSound.hpp"
 #include "Win32Imports.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

@@ -18,7 +18,7 @@
  *   record is zeroed before every send, so the units after the terminator are zero as in the original. Name 1 (64 units)
  *   reaches past the record's end into the original's stack, which is not sent; the buffer here is large enough for that.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CGameSettings.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/net/SLobbyRecord.hpp"

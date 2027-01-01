@@ -16,7 +16,9 @@
  * The messages of each procedure: 0 the texts or the flag reset, 1 the GUI sound (bit 16 of the word), 3 the events,
  * 8 the tooltip (the text of lParam, the empty text for -1), 9 the extended tooltip. All other messages return true.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/dialogproc/MessageProcs.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"

@@ -6,7 +6,7 @@
  */
 
 /* CObjectView.cpp - CObjectView (CObjectView.hpp): read-only walks of the shared object table */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CObjectView.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CObjectList.hpp"

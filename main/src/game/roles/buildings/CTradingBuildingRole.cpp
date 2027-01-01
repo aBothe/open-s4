@@ -17,7 +17,7 @@
 #include "UnwindGuard.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
-#include "s4.h"
+#include "game/CGameSettings.hpp"
 #include "game/info/CPortInfo.hpp"
 #include "msvc6.h"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"

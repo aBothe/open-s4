@@ -7,7 +7,7 @@
  * CGame_InitNetwork.cpp - the deleting destructor body (0x573940) and the two slots of the state: Run (PumpFrame, 0x573970)
  * and HandleEvent (HandleMessage, 0x5739B0). The vptr is set by the C++ constructor (base CGameState, then this class).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/states/StateFactories.hpp"
 #include "game/GameState.hpp"
 #include "CGame_InitNetwork.hpp"

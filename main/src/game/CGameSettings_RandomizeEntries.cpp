@@ -1,5 +1,5 @@
 /* game/CGameSettings_RandomizeEntries.cpp - RandomizeEntries (0x4D0E10) of the game settings */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CGameSettings.hpp"
 
 namespace {

@@ -19,7 +19,7 @@
  */
 
 #include "game/ai/config/CAIConfigInt.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"

@@ -1,4 +1,4 @@
-/* CClipboard.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CClipboard.hpp - part of the rebuilt S4_Main.exe
  *
  * The clipboard text helper of the game (RTTI name .?AVCClipboard@@, vtable 0x5DBF30). Its three virtual functions are the
  * vtable slots of the original, in this order:

@@ -7,7 +7,6 @@
 #include "engine/IEventEngine.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/map/Landscape.hpp"
-#include "s4.h"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"
 #include "msvc6.h"

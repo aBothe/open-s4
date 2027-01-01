@@ -17,7 +17,12 @@
  *   Checked against the listing case by case; in the game the create path ran (join and search were not checked).
  */
 
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "config/CConfigManager.hpp"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "resources/GuiSound.hpp"
+#include "util/Traces.hpp"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
 #include "util/GameHeap.hpp"

@@ -9,7 +9,9 @@
 /*
  * CStateMessageBox.cpp - CStateMessageBox, a text in the error dialog (dialog 0x14)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "game/states/CStateMainMenu.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -18,6 +20,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateMessageBox.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

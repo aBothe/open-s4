@@ -2,7 +2,8 @@
  * @file CAIKeyedRecordList_Reset.cpp
  * @brief CAIKeyedRecordList::Reset (0x50B510, thiscall, no argument, ret 0; namespace game::ai::sectors).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 
 namespace game::ai::sectors {

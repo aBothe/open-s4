@@ -9,9 +9,10 @@
  * FileExists.cpp - FileExists (0x4e3f60): whether a file can be opened through the game's file system (the archive
  * or the disk). Used by the add-on checks (CExtraCD.cpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "io/FileLookup.hpp"
 #include "io/archive/CLibraryArchive.hpp"
+#include "util/Log.hpp"
 
 namespace io {
 

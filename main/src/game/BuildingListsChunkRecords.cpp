@@ -14,7 +14,7 @@
  * The virtual call on the building is left virtual on purpose: its target is not known to be a direct call. */
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/BuildingListsChunkRecords.hpp"
 #include "game/buildings/BuildingChunkRecord.hpp"
 #include "io/CMapFile.hpp"

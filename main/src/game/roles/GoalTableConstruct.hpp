@@ -9,7 +9,7 @@
 
 #include "msvc6.h"
 #include "msvc6_string.h"
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "io/xml/AdvXmlBridge.h"
 #include "game/roles/GoalTable.hpp"
 #include "game/tasks/CEntityTask.hpp"

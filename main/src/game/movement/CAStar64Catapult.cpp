@@ -3,7 +3,7 @@
  */
 #include "game/movement/WalkTables.hpp"
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/CAStar64Catapult.hpp"
 
 namespace game::movement {

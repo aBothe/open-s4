@@ -1,4 +1,4 @@
-/* SSystemInfo.hpp - the system information of the start-up, see s4.h and SystemInfo.cpp
+/* SSystemInfo.hpp - the system information of the start-up and SystemInfo.cpp
  *
  * CheckSystem (startup.cpp) clears the block at 0x7B8AD8 (0x17 dwords) and SystemInfo.cpp fills it: the OS version and
  * type, the processor, the memory. The struct has no fields: each accessor is the global at its address. The class is new

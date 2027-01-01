@@ -25,7 +25,7 @@
    or writes a null object (address 0xB8 or a small address), so it would fault there; the callers are expected to pass valid ids.
    Checked: checkrets 0 mismatches; romans1 identical (6 of 7 lines compared); random-map runs through. */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/tasks/ObjectTaskArm.hpp"
 #include "game/simulation/ObjectByteFields.hpp"
 #include "game/objects/CTransportShip.hpp"

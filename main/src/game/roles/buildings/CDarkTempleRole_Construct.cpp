@@ -6,7 +6,6 @@
    index table at 0x72C2E4 and the six dwords of the entry table at 0x72C32C, and for each of the six keys of 0x5C53F0 that is above 0:
    the byte at 0x72C2E4 + key gets the index, and the AI manager's virtual slot 13 (0x34) with the key gives the entry at the index.
    The unwind action is the base vptr store, as in ConstructForLoad (the original's exception frame 0x5B2916 is not rebuilt). */
-#include "s4.h"
 #include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "game/roles/buildings/DarkTempleTables.hpp"

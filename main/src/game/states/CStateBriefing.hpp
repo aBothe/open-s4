@@ -1,4 +1,4 @@
-/* game/states/CStateBriefing.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/states/CStateBriefing.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "game/unnamed/StaticStringsAt7B43D8.hpp"
@@ -61,3 +61,9 @@ void CC_THISCALL S4R_CStateBriefing_Open(::game::states::campaigns::CStateBriefi
 void CC_THISCALL S4R_CStateBriefing_ShowPreview(::game::states::campaigns::CStateBriefing *self, bool show);
 bool CC_THISCALL S4R_CStateBriefing_CreateGui(::game::states::campaigns::CStateBriefing *self, void *guiSet);
 ::game::CTextScroller *CC_CDECL S4R_CStateBriefing_InitBodyScroller(); /* 0x534420 (cdecl, ret; eax = scroller) */
+
+/* not part of the original: starts the map file named on the command line (CStateBriefing.cpp); false when none is named
+   or it cannot be started */
+bool S4R_StartMapFromCommandLine();
+bool  CC_CDECL    S4R_BriefingDialogProc(int event, int ctrl, int param);                     /* 0x534570 */
+void  CC_CDECL    S4R_InitBriefingDialog();                                                   /* 0x534460 */

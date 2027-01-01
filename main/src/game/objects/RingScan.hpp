@@ -2,7 +2,6 @@
 
 #include "game/RingStepTable.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "s4.h"
 #include "msvc6.h"
 #include "game/map/Landscape.hpp"
 #include "game/roles/CWarriorBehavior.hpp"

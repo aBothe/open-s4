@@ -28,7 +28,7 @@
  * class equals the minimum; the listing then raises a divide error, the rebuild returns 8 instead (see the comment there).
  */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/HexOffset.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"

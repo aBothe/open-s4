@@ -3,7 +3,8 @@
  * flood fill appends to it, so the storage is the whole frame, not only the TileIdSet head. Its answer is al (the bool of
  * TileIdSet::Contains); the upper bits of eax are not reproduced, and no caller of 0x520400 is found in the exe.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/map/TileWalkQueue.hpp"
 #include "game/map/TileIdSet.hpp"
 #include "game/map/TileRecord.hpp"

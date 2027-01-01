@@ -1,7 +1,7 @@
 /* game/GuiRefreshPanels.cpp - GUI refresh function of dialog 0x2E (see GuiRefreshPanels.hpp). Free functions: no class is known as their
    owner. The flag 0x794830, the records at 0x794834 and the busy flag 0xA18140 are not named: they are read as the original reads them. */
 #include "game/info/CWeaponSideBarInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshPanels.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "engine/IGuiEngine.hpp"

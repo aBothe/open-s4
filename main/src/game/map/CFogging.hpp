@@ -1,4 +1,4 @@
-/* game/CFogging.hpp - part of the address map of S4_Main.exe, see s4.h
+/* game/CFogging.hpp - part of the rebuilt S4_Main.exe
  *
  * CFogging: the fog of war of the local player. The object is the static at 0x81FE48 (constructed by the startup list through
  * the thunk S4R_CFogging_ctor, destroyed at exit); the pointer at 0x66063C points to it. The savegame writes it as "FOG".

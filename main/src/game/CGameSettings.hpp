@@ -1,4 +1,4 @@
-/* game/CGameSettings.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/CGameSettings.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "game/CMapCheck.hpp"
@@ -211,3 +211,7 @@ int32_t     CC_STDCALL S4R_CGameSettings_FindAddressSlot(int32_t address);      
 bool        CC_STDCALL S4R_CGameSettings_SlotTeamIsUnique(int32_t slot);              /* 0x57BC20 (stdcall; ret 4) */
 void        CC_CDECL S4R_CGameSettings_SetupPlayers_4E5390(void);                     /* 0x4E5390 (cdecl, no arguments; ret 0; CGameSettings_SetupPlayers.cpp) */
 }
+
+void  CC_THISCALL S4R_RandomizeRaces(void *self);                                             /* 0x4ce490 */
+extern "C" bool        CC_CDECL S4R_ShowHtml(msvc6::MsvcString file, msvc6::MsvcString params);                        /* 0x4ed430 */
+extern "C" msvc6::MsvcString *CC_CDECL S4R_FileTitle(msvc6::MsvcString *out, const msvc6::MsvcString *path);                  /* 0x4efdf0 */

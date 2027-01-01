@@ -17,7 +17,7 @@
  *    are whatever was on the stack. Here it is cleared (zeros).
  *  - the object is cleared before it is filled; the original's padding bytes are not written anyway.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/savegame/GeneralEntry.hpp"
 #include "thrown/CBBException.hpp"

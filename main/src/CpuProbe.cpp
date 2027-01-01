@@ -3,7 +3,8 @@
  * the vendor and family (0x4E3810), RDTSC (0x4E3930) and the 64-bit difference (0x4E3960). The globals are the ones
  * SystemInfo.cpp reads (g_cpuNotIntel 0x7B8B34, g_cpuStepping 0x7B8B38, g_cpuModel 0x7B8B39, g_cpuFamily 0x65403A).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "SystemInfo.hpp"
 #include "CpuProbe.hpp"
 
 namespace {

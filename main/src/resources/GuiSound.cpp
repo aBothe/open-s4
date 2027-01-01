@@ -10,7 +10,8 @@
  * the CGameHost (its only writer is the CGameHost constructor), so the call hands a message to the host's send target
  * and does nothing without a network game. The name PlayGuiSound is from the earlier reading as a sound call.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "CInputProcessor.hpp"
 #include "game/net/CGameHost.hpp"
 

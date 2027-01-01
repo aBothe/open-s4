@@ -6,7 +6,6 @@
    goes up by one for every byte, mapped or not. The event is 0x25E (kInfoSubPanelRefresh) when the flag is nonzero, else 0x25F
    (kInfoSubPanelOpen), with the record as its lParam; it is sent when the event engine exists. The original does not zero the record.
    As in the original, a building id with no object or a sector with no byte list is not checked (the original crashes there too). */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/info/SideBarRecordFill436E20.hpp"
 #include "game/simulation/CObjectList.hpp"

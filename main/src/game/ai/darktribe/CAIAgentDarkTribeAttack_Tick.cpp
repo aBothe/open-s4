@@ -27,7 +27,9 @@
  * RETURN -> Finished) or 0.
  */
 #include "game/ai/darktribe/CAIShaman.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
+#include "util/Traces.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"

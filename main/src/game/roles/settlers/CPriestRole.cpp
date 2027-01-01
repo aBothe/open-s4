@@ -11,7 +11,8 @@
    0x451E90 (Slot0Value, slot 0), 0x4520C0 (WalkRegister, slot 3), 0x452840 (OwnSelectionMark, slot 27) */
 #include "config/MagicConfigTables.hpp"
 #include "CFutureEvents.hpp"
-#include "s4.h"
+#include "msvc6_heap.h"
+#include "game/net/CNetGame.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/statistics/PlayerCounterRecord.hpp"

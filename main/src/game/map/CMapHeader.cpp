@@ -6,7 +6,7 @@
  */
 
 /* CMapHeader.cpp - CMapHeader (CMapHeader.hpp) */
-#include "s4.h"
+#include "msvc6.h"
 #include "addons/CMissionCD.hpp"
 #include "addons/CAddOn.hpp"
 #include "addons/CMissionCD2.hpp"

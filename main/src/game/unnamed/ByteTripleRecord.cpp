@@ -3,7 +3,7 @@
  * @brief game::unnamed::ByteTripleRecord::Initialise (ByteTripleRecord.hpp): sets three bytes and calls 0x496B40 on the record.
  */
 #include "msvc6/StringMap.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/ByteTripleRecord.hpp"
 
 namespace game::unnamed {

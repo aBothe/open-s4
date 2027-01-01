@@ -4,7 +4,8 @@
  * @details
  *   `Insert` (0x48C8C0, hook) and `At` (0x48C370, `operator[]`, hook). Ported tree internals: IncrementNode (0x48E240), DecrementNode (0x48EB20), NewNode (0x48E630), RotateLeft (0x48E550), RotateRight (0x48E5D0), EraseSubtree (0x48D8D0); the value's destructor is SupplyKindTableEntry::DeletingDestructor (0x48ED60) and its copy is SupplyKindTableEntry::CopyEntry (0x48EB80). The new header and the copy of a map are CSupplyKindMap::InitHeader (0x48E130) and CopyElements (0x48E000). Ported here too: 0x48D080 (the second copy of insert, called by `At`), 0x48E2B0 (`InsertAt`, the insert at a position), 0x48D2C0 (`Erase`, the erase at a position) and 0x49E120 (the table's destructor).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "util/GameHeap.hpp"
 #include "game/ecosector/supply/CSupplyKindTable.hpp"
 #include "game/ecosector/supply/SupplyKindTableNil.hpp"

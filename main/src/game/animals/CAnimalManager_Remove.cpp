@@ -10,7 +10,7 @@
  * is the argument). The counts that PlaceAnimal raises go down again, then the object is killed (CMapObjectMgr::Kill,
  * 0x476070, not rebuilt: the object system's function).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/objects/ObjectBase.hpp"

@@ -1,7 +1,7 @@
 /* game/GuiRefreshBuildingSite.cpp - GUI refresh of the building site statistic (0x527850, dialog 0xE; the refresh of type 1 in
    CGuiEventHandler_Panels.cpp). The statistics block at 0x794AF0 is written by CBuildingSiteRole slot 22 (0x42D4F0); the bytes read here
    are the accessors of CBuildingSiteRole.hpp. The images and the type text come from game::GuiKindImages. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/MaterialTooltip.hpp"
 #include "game/GuiRefreshBuildingSite.hpp"
 #include "game/GuiKindImages.hpp"

@@ -12,7 +12,8 @@
  */
 #include "game/astar/PathResult.hpp"
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/HexDistance.hpp"

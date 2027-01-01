@@ -13,6 +13,7 @@
  * constants and the numbers) and 0x487750 (the function tables) call them. The Lua core (lua_*) stays original.
  */
 #include "game/BuildingInfoOnce.hpp"
+#include "util/Log.hpp"
 #include "game/CTutorial.hpp"
 #include "game/SettlerFrameCheck.hpp"
 #include "game/map/CFogging.hpp"
@@ -49,7 +50,7 @@
 #include "game/unnamed/UnnamedStaticInitialisers.hpp"
 #include "game/unnamed/UnownedBuildingInfoStatics_Sweep1.hpp"
 #include "util/SyncRingsDump.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/ScriptHelpers.hpp"
 

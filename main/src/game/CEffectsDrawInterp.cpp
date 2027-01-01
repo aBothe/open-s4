@@ -2,7 +2,7 @@
  * CEffectsDrawInterp.cpp - the draw handler of 0x4A2A90 (the kind is not named yet; the handler's table entry is not read).
  * The helpers are local copies of the ones in CEffectsDraw.cpp, which are in that file's anonymous namespace.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CEffects.hpp"
 #include "game/CEffectsDrawInterp.hpp"
 #include "resources/CGfxManager.hpp"

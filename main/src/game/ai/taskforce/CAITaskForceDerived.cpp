@@ -9,7 +9,7 @@
  */
 #include "game/simulation/CObjectList.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIRandomTable.hpp"
 #include "game/ai/AIMapCells.hpp"

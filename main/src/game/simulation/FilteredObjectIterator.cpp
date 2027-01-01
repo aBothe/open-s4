@@ -1,5 +1,5 @@
 /* game/simulation/FilteredObjectIterator.cpp - FilteredObjectIterator (FilteredObjectIterator.hpp): 0x51C890 (Start) and 0x51C900 (Next) */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/FilteredObjectIterator.hpp"
 #include "game/map/CellObjectRecord.hpp"
 #include "game/simulation/CObjectList.hpp"

@@ -12,7 +12,8 @@
    base dump of ISettlerRole, called by its address), 0x458C10, 0x4597F0, 0x459260, 0x459860,
    0x459870, 0x459890, 0x459470 (ISettlerRole's base release), 0x40C510 (returns the global 0x6829F0). */
 #include "config/ConfigVariables.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/objects/ObjectBase.hpp"

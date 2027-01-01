@@ -16,7 +16,8 @@
  * Found by the freeze test: an earlier version used only the second argument for both links.
  */
 #include "msvc6/MsvcListNode.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 
 namespace msvc6 {
 

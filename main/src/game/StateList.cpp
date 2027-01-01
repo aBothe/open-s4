@@ -12,7 +12,7 @@
  * VC6's std::list does it, with the sentinel head; the null checks of the original (its head node and the
  * allocated node) are kept.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/GameHeap.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/StateList.hpp"

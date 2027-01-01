@@ -1,5 +1,5 @@
 /* game/BuildSiteMarkers.cpp - see the header */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/BuildSiteMarkers.hpp"
 #include "CInputProcessor.hpp"
 #include "engine/IGfxEngine.hpp"

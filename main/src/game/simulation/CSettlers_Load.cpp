@@ -2,7 +2,8 @@
  * CSettlers_Load.cpp - CSettlers::Load (0x454DD0, thiscall, ret 4): the settler chunk of a save. The original's try block
  * starts at the version read and catches std::ios_base::failure.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"

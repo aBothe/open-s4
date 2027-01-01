@@ -15,7 +15,8 @@
  * calls are kept as calls: 0x509690 (the player's count), 0x508EE0 (the counts of the kinds 0x1D, 0x20, 0x34, 0x36, 0x37),
  * 0x508AD0 (kind 0x31 with 2, the result discarded) and 0x509730 (the values of the kinds 0x34, 0x36, 0x1D and 0x20).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIMain.hpp"

@@ -5,7 +5,8 @@
 
 #include "game/EntityConstants.hpp"
 #include "io/CFileEx.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "msvc6_crt.h"
 
 namespace game::savegame {

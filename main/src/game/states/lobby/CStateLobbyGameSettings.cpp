@@ -16,7 +16,9 @@
  * Slot 3 0x4CDB60 is in CStateLobbyGameSettings_Update.cpp. The state code 0x4CF410 is CGameSettings::StateCode.
  */
 #include "game/net/CGameHost.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "util/Traces.hpp"
 #include "game/states/StateFactories.hpp"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"

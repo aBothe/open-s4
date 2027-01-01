@@ -11,7 +11,8 @@
  *   event 8 / 9: the tooltip of param (the empty text for -1), the plain or the extended one.
  * All other events return true.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefreshOptions.hpp"

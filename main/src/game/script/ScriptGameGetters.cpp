@@ -15,7 +15,7 @@
  */
 
 #include "game/CTutorial.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/Landscape.hpp"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"

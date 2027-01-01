@@ -15,7 +15,7 @@
 #include "game/RingStepTable.hpp"
 #include "game/PlayerTeams.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CPile.hpp"
 #include "lua/LuaCore.hpp"
 #include "engine/IEventEngine.hpp"

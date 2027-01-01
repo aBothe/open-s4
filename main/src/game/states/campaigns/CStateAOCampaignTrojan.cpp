@@ -11,7 +11,7 @@
  * Open 0x4C01E0, InitTexts 0x531720, DialogProc 0x531970 (all original addresses). The shared code is in
  * AOCampaignCommon.cpp.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/states/StateFactories.hpp"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"

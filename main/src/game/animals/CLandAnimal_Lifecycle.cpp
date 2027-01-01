@@ -6,7 +6,7 @@
  * The message is sent through the sub-object's virtual slot 4 (not rebuilt: its name is unknown).
  */
 #include "game/CEffects.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"

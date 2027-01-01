@@ -8,7 +8,7 @@
  *   all rebuilt) and to the walker at owner+0x54 (CVehicle::walker, a CWalking). The walker's virtual slot 3 (one
  *   argument) and slot 4 (two arguments) are called by their vtable index, as the original does.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CWarShipMixin.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/map/MapPosition.hpp"

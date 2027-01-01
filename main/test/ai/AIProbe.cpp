@@ -6,7 +6,8 @@
  */
 #ifdef S4R_TESTS
 
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Log.hpp"
 #include "ai/AIProbe.hpp"
 
 namespace game::ai {

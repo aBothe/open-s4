@@ -13,7 +13,7 @@
  *   The original's EH frame of the insert is not reproduced: an exception from the allocation propagates, as before.
  */
 
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "msvc6.h"
 #include "game/simulation/FlyingPassengerList.hpp"
 #include "util/GameHeap.hpp"

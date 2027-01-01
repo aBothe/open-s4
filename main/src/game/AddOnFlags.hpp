@@ -1,4 +1,4 @@
-/* game/AddOnFlags.hpp - the add-on flags byte of S4_Main.exe, see s4.h */
+/* game/AddOnFlags.hpp - the add-on flags byte of S4_Main.exe */
 #pragma once
 
 #include <stdint.h>

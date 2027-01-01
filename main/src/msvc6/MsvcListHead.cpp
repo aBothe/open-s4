@@ -20,7 +20,8 @@
  *   *out = next;
  */
 #include "msvc6/MsvcListHead.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 
 namespace msvc6 {
 

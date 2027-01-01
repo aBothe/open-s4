@@ -10,7 +10,9 @@
  */
 
 /* game/ai/CAITaskForceGroup.cpp - CAITaskForceGroup: constructor, destructor body, the per-type lists */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/net/CNetGame.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/ai/AIConstants.hpp"

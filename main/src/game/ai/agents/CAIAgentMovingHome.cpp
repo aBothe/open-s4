@@ -10,7 +10,8 @@
  * CAIAgentMovingHome.cpp - CAIAgentMovingHome (CAIAgentMovingHome.hpp), the moving-home agent (vtable 0x5F739C). Rebuilt:
  * the deleting destructor (0x512BD0) and the body (0x512BF0). The constructor and the tick are original.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/AIMapCells.hpp"

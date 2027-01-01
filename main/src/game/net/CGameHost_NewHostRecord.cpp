@@ -19,7 +19,7 @@
  *   The probe is a CGameChunkGeneral (0x858 bytes) whose vtable is set here; the rest is filled by the check.
  */
 #include "game/net/SListBRecord.hpp"
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "msvc6.h"
 #include "msvc6_crt.h"
 #include "msvc6_string.h"

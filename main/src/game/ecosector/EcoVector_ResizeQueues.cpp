@@ -6,7 +6,8 @@
  *   the record count from its own frame after the call, not eax, so the eax of the original is not reproduced.
  */
 #include "util/ByteRanges.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ecosector/EcoVector.hpp"
 #include "msvc6_deque.h"
 

@@ -20,7 +20,9 @@
  *           refreshes at scroll - 1, below 0 at scroll + 1, each followed by sound 2; 0 does nothing more.
  * All other messages return true.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/dialogproc/MessageProcs.hpp"
+#include "resources/GuiSound.hpp"
 #include "CGuiEventHandler.hpp"
 #include "CMenuItemList.hpp"
 #include "engine/IEventEngine.hpp"

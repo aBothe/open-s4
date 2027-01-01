@@ -6,7 +6,6 @@
  */
 
 /* CMapObject.cpp - CMapObject (CMapObject.hpp) */
-#include "s4.h"
 #include "game/objects/CMapObject.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CObjectList.hpp"

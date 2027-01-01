@@ -11,7 +11,7 @@
  *   are in ScriptNumberCommandsRest.cpp, except 0x48CF00 (a supply map copy, not a script command) and 0x484500.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/info/CPlayerInfo.hpp"
 #include "lua/LuaCore.hpp"
 #include "game/map/Landscape.hpp"
@@ -20,7 +20,6 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
-#include "game/script/CGameScriptManager.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/CAIResourceMap.hpp"
 #include "game/CPlayerManager.hpp"

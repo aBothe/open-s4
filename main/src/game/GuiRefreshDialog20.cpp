@@ -1,7 +1,7 @@
 /* game/GuiRefreshDialog20.cpp - GUI refresh of dialog 0x20 (see GuiRefreshDialog20.hpp). The dwords and bytes at 0x793F78..0x793FA4 lie in
    the range of CFreeCarrierInfo (0x793F70, 0x38 bytes); that record's owner is not confirmed, so the values carry only their offsets. */
 #include "game/info/CFreeCarrierInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialog20.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"

@@ -2,7 +2,7 @@
  * @file UnownedEmptyMethods_Sweep1.cpp
  * @brief game::unnamed empty thiscall methods with no known owner (UnownedEmptyMethods_Sweep1.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/UnownedEmptyMethods_Sweep1.hpp"
 
 namespace game::unnamed {

@@ -5,7 +5,7 @@
 #include "msvc6_vector.h"
 #include "game/unowned/UnownedObject503E20.hpp"
 #include "game/unowned/UnownedObject5057E0.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/Sweep9_Helpers.hpp"
 #include "util/FillDwords.hpp"
 #include "game/ai/AIObjectTable.hpp"

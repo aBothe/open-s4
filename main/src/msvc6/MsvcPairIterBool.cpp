@@ -20,7 +20,7 @@
  *   ret 8
  */
 #include "msvc6/MsvcPairIterBool.hpp"
-#include "s4.h"
+#include "msvc6.h"
 
 namespace msvc6 {
 

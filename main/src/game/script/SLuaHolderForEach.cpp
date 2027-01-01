@@ -49,7 +49,7 @@
  * and argument 2 with lua_tonumber, and returns with the eax of the last call. The callers of 0x47F900 (0x481E86, the
  * script's name command) ignore its eax, so the thunk is void. */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/ScriptHelpers.hpp"

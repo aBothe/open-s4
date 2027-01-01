@@ -3,7 +3,6 @@
  * low nibble of the dword at the start of the 20-byte tile record that word selects (0x9040F8 + 20 * word). It is the index form of
  * CellProperty::OwnerId (0x580EC0, which takes x and y). Listing (whole function):
  *   mov edx, [0x9A4124]; xor eax, eax; mov ax, [edx + ecx*2]; lea eax, [eax + eax*4]; mov eax, [eax*4 + 0x9040F8]; and eax, 0xF; ret */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/map/CellProperty.hpp"
 #include "game/map/Landscape.hpp"

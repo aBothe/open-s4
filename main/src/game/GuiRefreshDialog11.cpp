@@ -4,7 +4,8 @@
    S4R_RefreshDialog11Rows is the switch written as data: one key per case, the keys are unique, so a lookup gives the same case. */
 #include "game/BuildMenuDialog.hpp"
 #include "game/info/SBuildingMenu.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "engine/GuiDialog.hpp"
 #include "game/GuiRefreshDialog11.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "engine/IGuiEngine.hpp"

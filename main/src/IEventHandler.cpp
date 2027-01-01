@@ -1,5 +1,5 @@
 /* IEventHandler.cpp - the destructor of the event handler base (see the header) */
-#include "s4.h"
+#include "msvc6.h"
 #include "IEventHandler.hpp"
 #include "msvc6_runtime.hpp"
 

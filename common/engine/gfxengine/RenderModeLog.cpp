@@ -1,6 +1,7 @@
 /* RenderModeLog.cpp - see RenderModeLog.hpp */
 #include "engine/gfxengine/RenderModeLog.hpp"
 #include "engine/gfxengine/GfxSpriteAtlas.hpp"
+#include "util/Log.hpp"
 
 /* GameStart.cpp */
 void S4R_Log(const char *fmt, ...);

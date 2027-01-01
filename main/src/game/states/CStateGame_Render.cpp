@@ -17,7 +17,8 @@
  * The globals are read through their owners: Landscape (the map arrays), MiniMapPalette (the colours and switches),
  * PlayerTable (the local player and the player fields), MapVisibilityObject (the fog object).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/CStateGame_Render.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/MiniMapPalette.hpp"
 #include "game/CPlayerManager.hpp"

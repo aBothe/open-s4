@@ -11,7 +11,8 @@
  * 0x5F7354). Rebuilt: the deleting destructor (0x512B70), the body (0x512B90, a jump to the base body) and the tick (slot 1,
  * 0x506460). The constructor is inline in the owner's constructor (original). The owner-side calls of the tick stay original.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/agents/CAIAgentTowerOccupation.hpp"

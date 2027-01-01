@@ -13,7 +13,8 @@
  * All other events return true. The exception frame of the original destroys the string (its unwind state 1) and the event
  * object (state 0); the event is a plain object, so only the string has a guard.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefreshGameClock.hpp"

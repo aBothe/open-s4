@@ -9,7 +9,8 @@
  * text). All other messages return true.
  */
 #include "game/InGameDialogState.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefresh.hpp"

@@ -2,7 +2,6 @@
    chunk id; ret 8; the name is a guess). Declares the port in CSettlers_LoadRecords.cpp. */
 #pragma once
 
-#include "s4.h"
 #include "msvc6.h"
 
 namespace io { class CMapFile; }

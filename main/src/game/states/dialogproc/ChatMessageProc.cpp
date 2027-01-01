@@ -9,7 +9,8 @@
  * the click sound. 8 and 9 the tooltips (plain and ext; the text id of lParam, -1 is the empty text). All other messages return true.
  */
 #include "game/InGameDialogState.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefreshDialog3A.hpp"

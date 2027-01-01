@@ -2,7 +2,7 @@
  * the game's side; the map editor's is editor/src/engine/GfxEngineHost.hpp. */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 
 namespace engine {

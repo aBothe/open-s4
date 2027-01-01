@@ -1,5 +1,6 @@
 /* game/simulation/CMapObjectMgr_Destruct.cpp - the destructor body of the object manager (0x4754A0). */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"

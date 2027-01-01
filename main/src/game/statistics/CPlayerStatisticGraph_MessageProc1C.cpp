@@ -18,7 +18,8 @@
  * Floating point: largest and xScale are display-only (statistic scale); plain float arithmetic may differ from the x87 code in the
  * last bit (the original keeps the 80-bit intermediate of each product and sum).
  * The event engine is checked first; without it the procedure returns false. */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

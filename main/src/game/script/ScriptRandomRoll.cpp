@@ -69,7 +69,7 @@
  *   4845B2  ret
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/CGameClock.hpp"
 #include "game/script/CGameScriptManager.hpp"

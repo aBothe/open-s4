@@ -6,6 +6,7 @@
 #include "engine/BBSupport.hpp"
 #include "thrown/CBBException.hpp"
 #include "thrown/CBBFileException.hpp"
+#include "util/Traces.hpp"
 
 inline void BBSupportSmartOpenTraceFile(const char *, const char *) { engine::BBSupport::CreateLogDirectory(); }
 inline void BBSupportActivateNewHandler() { engine::BBSupport::ActivateNewHandler(); }

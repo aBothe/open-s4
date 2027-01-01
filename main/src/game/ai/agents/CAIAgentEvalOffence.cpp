@@ -12,7 +12,9 @@
  * 0x5057C0: calls the owner's offence evaluation 0x512530, original). The constructor is inlined in the player's
  * constructor and is not rebuilt. Load and Save are the base's.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/net/CNetGame.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/agents/CAIAgentEvalOffence.hpp"

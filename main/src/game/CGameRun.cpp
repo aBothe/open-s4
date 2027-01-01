@@ -25,7 +25,10 @@
 #include "game/CameraView.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/map/MapVisibility.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameRun.hpp"
+#include "game/CGameSettings.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/Landscape.hpp"
@@ -35,6 +38,7 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "util/Log.hpp"
 using game::script::CGameScriptManager;
 using game::ecosector::CEcoSectorManager;
 #include "util/CTraceRing.hpp"

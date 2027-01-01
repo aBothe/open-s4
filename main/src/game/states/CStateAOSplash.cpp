@@ -8,7 +8,9 @@
 /*
  * CStateAOSplash.cpp - CStateAOSplash, the Add-On start screen shown before the add-on's menus (dialog 8)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/CStateMainMenu.hpp"
+#include "resources/GuiSound.hpp"
 #include "addons/SStartScreens.hpp"
 #include "util/SAppGlobals.hpp"
 #include "util/MessageBox.hpp"

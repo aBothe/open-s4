@@ -12,7 +12,7 @@
  * Names are by use; verified by reading only (the walk save does not reach the ship search's registry branches).
  */
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/ship/CShipSearch.hpp"
 #include "game/movement/ship/CWalkingShip.hpp"
 #include "game/movement/WalkTables.hpp"

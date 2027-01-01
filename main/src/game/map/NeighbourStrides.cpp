@@ -1,5 +1,5 @@
 /* game/map/NeighbourStrides.cpp - NeighbourStrides (NeighbourStrides.hpp): 0x51BA10 and 0x51BD20 */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/NeighbourStrides.hpp"
 #include "game/map/HexOffset.hpp"
 

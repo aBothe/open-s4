@@ -10,7 +10,8 @@
  * CAIAgentRecruitment.cpp - CAIAgentRecruitment (CAIAgentRecruitment.hpp), the recruitment agent (vtable 0x5F5D88). Rebuilt:
  * the deleting destructor (0x5066C0) and the body (0x5066E0). The constructor and the tick are original.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentRecruitment.hpp"

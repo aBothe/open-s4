@@ -8,7 +8,8 @@
  * the object goes into the bucket Insert(owner = high nibble of +0x20, sub = word +0x0C, id = word +0x08) and lastSpawnedId gets its id),
  * then the 18 heads (ints, +4) and the 18 counts (ints, +0x4C). The count of each bucket is not changed by the loop.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"

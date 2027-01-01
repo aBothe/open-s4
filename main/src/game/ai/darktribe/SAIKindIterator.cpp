@@ -2,7 +2,7 @@
    Init (0x50BBC0), Next (0x50BC00) and First (0x50BBE0). */
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/darktribe/SAIKindIterator.hpp"
 #include "game/simulation/CSettlers.hpp"
 

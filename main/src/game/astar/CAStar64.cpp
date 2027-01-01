@@ -13,7 +13,7 @@
  */
 #include "game/objects/MovingEntity.hpp"
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/MapPosition.hpp"
 #include "game/astar/CAStar64.hpp"
 #include "game/map/HexDistance.hpp"

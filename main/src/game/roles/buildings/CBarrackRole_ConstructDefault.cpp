@@ -1,6 +1,5 @@
 /* CBarrackRole_ConstructDefault.cpp - CBarrackRole::ConstructDefault (0x41D640): the default constructor of the barrack role.
    Hook: {0x0041D640, {0x51, 0x56, 0x8B, 0xF1, 0xE8}, S4R_CBarrackRole_ConstructDefault}. Header: game/roles/buildings/CBarrackRole.hpp */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CBarrackRole.hpp"
 #include "game/buildings/CBuildingLists.hpp"

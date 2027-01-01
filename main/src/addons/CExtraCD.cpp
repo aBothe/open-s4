@@ -38,13 +38,16 @@
  * The objects are only created here, but original code calls the shared members
  * directly as well, so those keep hooks (S4R_ExtraCD_* below).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameSettings.hpp"
 #include "game/CScreenManager.hpp"
 #include "io/CFileEx.hpp"
 #include "io/FileLookup.hpp"
 #include "addons/CExtraCD.hpp"
 #include "addons/SStartScreens.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/Log.hpp"
 
 using game::CScreenManager;
 using io::CFileEx;

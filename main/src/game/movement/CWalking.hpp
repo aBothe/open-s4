@@ -1,4 +1,4 @@
-/* game/movement/CWalking.hpp - the walking objects of the game: the abstract base of the walker classes, see s4.h */
+/* game/movement/CWalking.hpp - the walking objects of the game: the abstract base of the walker classes */
 #pragma once
 
 #include "msvc6.h"

@@ -1,6 +1,7 @@
 /* CMenuItemList.cpp - the menu item list at 0xA18278 (see CMenuItemList.hpp): Reset (0x562540), RemoveAt (0x5624C0), Add (0x562360)
  * and Refresh (0x562420). Also the word-wrap routine 0x562600 (WrapItem) that Refresh calls. */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "CMenuItemList.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "msvc6_crt.h"

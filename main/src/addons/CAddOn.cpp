@@ -6,7 +6,7 @@
  */
 
 /* CAddOn.cpp - CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON */
-#include "s4.h"
+#include "msvc6.h"
 #include "addons/CAddOn.hpp"
 #include "addons/IExtraCD.hpp"
 #include "engine/GuiDialog.hpp"

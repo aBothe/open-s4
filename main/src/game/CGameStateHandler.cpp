@@ -11,7 +11,15 @@
  * the main-loop tick that switches between game states, and the shutdown code.
  * The original keeps the handler's data in globals, so its members are static here.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/Screenshot.hpp"
+#include "game/SendCommand.hpp"
+#include "game/net/Winsock.hpp"
+#include "game/savegame/SaveLoader.hpp"
+#include "game/states/CStateBriefing.hpp"
+#include "util/Traces.hpp"
 #include "msvc6_crt.h"
 #include "game/states/CStateGame.hpp"
 #include "game/states/StateFactories.hpp"

@@ -17,7 +17,7 @@
  *   path, so the loop tests the same object again (the counter still rises) until the counter reaches 50.
  *   The ten-dword record of 0x510800 is not zeroed by the original; the port leaves it uninitialised as well.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"

@@ -4,7 +4,7 @@
  * @details Verified in the disassembly of S4_Main.exe: the stack arguments are read in place (no ecx use) for the stdcall
  *          helpers, so they take no this. A null destination skips the writes but the cursors still advance, as the original.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/EcoRecordCopy.hpp"
 
 namespace game::ecosector {

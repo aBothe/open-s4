@@ -1,7 +1,8 @@
 /* game/net/NetLog.cpp - the network log (not part of the original), see NetLog.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "Win32Imports.h"
 #include "game/net/NetLog.hpp"
+#include "util/Log.hpp"
 
 using game::net::NetLog;
 

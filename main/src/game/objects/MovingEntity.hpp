@@ -1,5 +1,5 @@
 /* game/objects/MovingEntity.hpp - the moving-entity base of the animals (vtable 0x5CC494, the interface IMovingEntity in
-   the RTTI); the constructor 0x479C50 (thiscall, one argument: the id). See s4.h. */
+   the RTTI); the constructor 0x479C50 (thiscall, one argument: the id). */
 #pragma once
 
 #include "msvc6.h"

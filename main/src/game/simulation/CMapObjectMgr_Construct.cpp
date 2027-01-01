@@ -19,7 +19,7 @@
    drained. Here: UnwindGuard objects in the same order. No try/catch in this function.
    Checked: the sequence against the listing; the helper vector functions are called through the rebuilt EcoVector members, which
    are the originals' 0x476FA0, 0x476FD0, 0x4775A0 and 0x476D10. Not verified in the game (not built here). */
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"

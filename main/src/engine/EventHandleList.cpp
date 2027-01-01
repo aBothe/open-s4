@@ -1,5 +1,5 @@
 /* engine/EventHandleList.cpp - see EventHandleList.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/EventHandleList.hpp"
 #include "msvc6_runtime.hpp"
 

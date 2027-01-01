@@ -2,7 +2,7 @@
  * @file FourSlotKeyTable.cpp
  * @brief util::FourSlotKeyTable (FourSlotKeyTable.hpp): a key lookup in 4-slot buckets.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/FourSlotKeyTable.hpp"
 #include "game/movement/ship/ShipBucketTable.hpp"
 

@@ -5,7 +5,7 @@
  * sector is queued without a visit test. The original's frame is 0x2000C bytes, the queue is its 0x8000 dwords; there is no bound
  * check, as in the original. The bits are not cleared here.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/CTiling.hpp"
 #include "game/map/TileRecord.hpp"
 

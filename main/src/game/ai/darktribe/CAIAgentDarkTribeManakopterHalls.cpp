@@ -20,7 +20,8 @@
  */
 #include "game/roles/buildings/CManakopterHallRole.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"

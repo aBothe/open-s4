@@ -8,7 +8,12 @@
 /*
  * CStateMDCampaigns.cpp - CStateMDCampaigns, the Mission CD campaigns menu (dialog 0 of the Mission CD start screens)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "config/CConfigManager.hpp"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/SendCommand.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/CGameSettings.hpp"
 #include "addons/CMissionCD.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -28,6 +33,7 @@
 #include "game/GameState.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "engine/GuiDialog.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

@@ -5,7 +5,7 @@
    ids of the original's calls. */
 #include "game/MaterialTooltip.hpp"
 #include "game/info/CPortInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshTradeStats.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"

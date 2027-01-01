@@ -3,7 +3,8 @@
  * @brief IAnimatedEntity (IAnimatedEntity.hpp): the scalar deleting destructor of the animated entity's interface part (0x40D8F0).
  */
 #include "CS4InvalidMapException.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/tasks/CEntityEvent.hpp"

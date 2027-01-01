@@ -1,4 +1,4 @@
-/* game/states/CStateEndStatistic.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/states/CStateEndStatistic.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "CClipboard.hpp"
@@ -113,3 +113,5 @@ bool CC_THISCALL S4R_CStateEndStatistic_Run(::game::states::menus::CStateEndStat
 bool CC_THISCALL S4R_CStateEndStatistic_HandleEvent(::game::states::menus::CStateEndStatistic *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateEndStatistic_Open(::game::states::menus::CStateEndStatistic *self);
 bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(::game::states::menus::CStateEndStatistic *self, void *guiSet);
+
+bool  CC_CDECL    S4R_EndStatisticDialogProc(int event, int ctrl, int param);                 /* 0x541980 */

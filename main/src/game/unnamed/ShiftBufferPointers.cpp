@@ -3,7 +3,7 @@
  * @brief game::unnamed::ShiftBufferPointers (ShiftBufferPointers.hpp): moves three buffer end pointers of an object.
  */
 #include "game/unowned/UnownedObject49B660.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/ShiftBufferPointers.hpp"
 
 namespace game::unnamed {

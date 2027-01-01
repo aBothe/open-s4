@@ -1,6 +1,7 @@
 /* game/ecosector/CEcoManager_SiteSearch.cpp - 0x4FAEF0: one step of the site search for one kind (used by slot 3), and the
    hook thunk of the table getter 0x4F7160 it uses (EcoBuildingTable::TableWord81C). */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/ecosector/CEcoBlockQueue.hpp"
 #include "game/ecosector/CEcoListItemList.hpp"

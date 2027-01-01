@@ -5,7 +5,6 @@
    +8+i for i = 1 .. the player count (the dword at 0x7D207C) get CInternationalTrader::GetFlag(the owner's player, i); the bytes +0x11+i for
    i = 0 .. 42 get S4R_ForwardSlotWord4B17C0(the owner's player, the owner, i), as bytes. The event is 0x25E (kInfoSubPanelRefresh) when the flag
    is nonzero, else 0x25F (kInfoSubPanelOpen), with the record as its lParam (wParam 0), sent when the event engine exists. */
-#include "s4.h"
 #include "msvc6.h"
 #include "CInputProcessor.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"

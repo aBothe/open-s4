@@ -6,7 +6,7 @@
  *   are hidden. The controls 0x4F3 and 0x501 are always hidden, the radio control 0x4E3 is selected, and the rows are
  *   refreshed by S4R_RefreshDialog1ERows (0x567A40).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IGuiEngine.hpp"
 #include "game/CGameType.hpp"
 #include "game/GuiRefresh.hpp"

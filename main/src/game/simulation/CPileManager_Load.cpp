@@ -1,7 +1,7 @@
 /*
  * CPileManager_Load.cpp - CPileManager::Load (0x41AF30, thiscall, ret 4): the pile chunk of a save.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CPileManager.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"

@@ -1,7 +1,7 @@
 /*
  * game/objects/IDecoObject.cpp - the constructors, destructor and save of the decorative objects' interface (IDecoObject.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/IDecoObject.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/objects/ObjectKind.hpp"

@@ -18,7 +18,7 @@
  *   stack's old contents, as before; the record is not zeroed here either.
  *   Bugs of the original: none found. In step 2 the name is copied with wcsncpy (31 units) and unit 31 is then set to zero.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "CInputProcessor.hpp"
 #include "config/CConfigManager.hpp"
 #include "game/CGameSettings.hpp"

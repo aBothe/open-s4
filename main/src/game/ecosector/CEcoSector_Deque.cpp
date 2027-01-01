@@ -3,7 +3,7 @@
  * Each element is written as a space, the value (as an int), a space. 0x478120 clears a 16-byte iterator (the original
  * default constructor, called through a function pointer); 0x478130 (pop) is not called by the save.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "io/stream/TextWriter.hpp"
 #include "msvc6_deque.h"
 

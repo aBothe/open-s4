@@ -1,7 +1,9 @@
 /*
  * CLineList.cpp - CLineList, a list of 200 text lines shown by up to ten GUI controls from its top line on (class name a guess)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/CLineList.hpp"
 #include "msvc6_crt.h"

@@ -10,7 +10,8 @@
  * (plain and ext; the text id of lParam, -1 is the empty text). All other messages return true.
  */
 #include "GuiDialogRecordTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefreshDialogs.hpp"

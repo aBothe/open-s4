@@ -8,7 +8,7 @@
 /*
  * util/MinHeap.cpp - SiftUp (0x51A0D0) and SiftDown (0x51A120) of the path search's open list (MinHeap.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/MinHeap.hpp"
 
 namespace util {

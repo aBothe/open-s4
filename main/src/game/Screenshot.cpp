@@ -9,7 +9,10 @@
  * Screenshot.cpp - the screenshot key: the client area of the main window is copied (GDI) into a 16 bit
  * buffer and written as Grab\frameNNNNNN.bmp, the first number that does not exist yet.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/Screenshot.hpp"
+#include "startup.hpp"
 #include "util/SAppGlobals.hpp"
 #include "game/ScreenshotCounter.hpp"
 #include "util/JpegWriter.hpp"

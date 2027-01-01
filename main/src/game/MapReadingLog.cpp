@@ -1,8 +1,9 @@
 /* game/MapReadingLog.cpp - see MapReadingLog.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/mapaccess/MapReader.hpp"
 #include "Win32Imports.h"
 #include "game/MapReadingLog.hpp"
+#include "util/Log.hpp"
 
 using engine::mapaccess::MapReader;
 

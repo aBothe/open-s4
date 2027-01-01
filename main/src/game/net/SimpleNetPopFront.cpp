@@ -1,5 +1,5 @@
 /* game/net/SimpleNetPopFront.cpp - 0x580650, a pop from a singly linked list (see SimpleNetPopFront.hpp) */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/net/SimpleNetPopFront.hpp"
 
 namespace game::net {

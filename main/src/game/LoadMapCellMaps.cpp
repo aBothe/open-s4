@@ -21,7 +21,7 @@
  *
  * The original's frame has no unwind action, so nothing is guarded here.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/LoadMapCellMaps.hpp"
 #include "game/CellMapSetup.hpp"
 #include "CWorldManager.hpp"

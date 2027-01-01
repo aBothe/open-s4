@@ -1,5 +1,5 @@
 /* config/ConfigMapKey.cpp - see ConfigMapKey.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_string.h"
 #include "msvc6_runtime.hpp"
 #include "config/ConfigMapKey.hpp"

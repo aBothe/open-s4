@@ -19,7 +19,7 @@
  * block with operator delete and does not run a destructor. Nothing else is guarded. This port keeps that with a guard
  * that is dismissed after the constructor.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "msvc6_string.h"
 #include "game/LoadMapAndScripts.hpp"

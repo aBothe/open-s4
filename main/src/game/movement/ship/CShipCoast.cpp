@@ -9,7 +9,7 @@
  *    (a frame misuse: the slot is not the list's count). DECIDED: the list is taken as empty, so the result is 0 (the
  *    code is 10 - 10); the low byte becomes 0. This is a bug of the original, kept as decided (keep the empty-list case).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/Landscape.hpp"
 #include "game/map/MapCell.hpp"
 #include "game/movement/ship/CShipCoast.hpp"

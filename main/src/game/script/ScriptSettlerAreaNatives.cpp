@@ -19,7 +19,7 @@
  */
 
 #include "game/RingStepTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/NeighbourWalk.hpp"

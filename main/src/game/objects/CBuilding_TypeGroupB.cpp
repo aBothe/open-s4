@@ -2,7 +2,7 @@
  * @file CBuilding_TypeGroupB.cpp
  * @brief CBuilding::IsTypeGroupB (0x426340), cdecl, one argument, ret 0; namespace game::simulation.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CBuilding.hpp"
 
 namespace game::simulation {

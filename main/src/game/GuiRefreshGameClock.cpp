@@ -1,6 +1,6 @@
 /* game/GuiRefreshGameClock.cpp - 0x542C40 (see GuiRefreshGameClock.hpp). A free function: the owner is not known. The clock refresh at
    0x5420B0 is S4R_RefreshGameClockPanel (GuiRefreshGameClockPanel.cpp); it takes no arguments. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshGameClock.hpp"
 #include "resources/CTextManager.hpp"
 

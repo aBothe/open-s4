@@ -2,7 +2,6 @@
  * saves. The listing reads the quote, clears the string (the empty literal at 0x6829c4 through _Grow), then loops: stop when the
  * stream has failed, read one escaped character, stop at an unescaped quote, else append the character. The string is
  * the program's own msvc6::MsvcString, used as the listing uses it (_Grow, _Copy, _Xlen, npos). */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6/LengthError.hpp"
 #include "msvc6_string.h"

@@ -1,6 +1,6 @@
 /* game/SetWaitCountdown.cpp - the countdown setter 0x55C970 (see SetWaitCountdown.hpp). The globals are the wait dialog's
  * countdown flag and start value; the handler is CGuiEventHandler::Current() (0xA32A30). */
-#include "s4.h"
+#include "msvc6.h"
 #include "CGuiEventHandler.hpp"
 #include "game/SetWaitCountdown.hpp"
 

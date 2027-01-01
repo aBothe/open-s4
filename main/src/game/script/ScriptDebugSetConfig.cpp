@@ -41,7 +41,7 @@
  *   tail (4848DA):  S2.ReleaseShared; S1.ReleaseShared; return
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "msvc6_string.h"
 #include "config/CConfigManager.hpp"

@@ -32,7 +32,7 @@
  *   ret
  */
 #include "msvc6/MsvcNodeCursor.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 namespace msvc6 {

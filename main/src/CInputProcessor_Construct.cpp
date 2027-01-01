@@ -15,7 +15,7 @@
  * EH frame (0x5B6343): an unwind frees boxIds (0x41E3C0 on +0x54) and, once the handler block is made, frees the block and
  * sets the vtable 0x5D7608 (0x4A9980). Both guards are dismissed at the end.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_heap.h"
 #include "UnwindGuard.hpp"
 #include "CInputProcessor.hpp"

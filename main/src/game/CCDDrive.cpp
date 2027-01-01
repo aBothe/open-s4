@@ -1,5 +1,5 @@
 /* game/CCDDrive.cpp - the CD drive check (0x4DFE10, 0x4DFE50, 0x4DFDC0), see game/CCDDrive.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CCDDrive.hpp"
 #include "io/CFileSystem.hpp"
 #include "engine/ExeFile.hpp"

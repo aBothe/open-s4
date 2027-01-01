@@ -1,4 +1,4 @@
-/* game/roles/settlers/CDiggerRole.hpp - the digger's settler role (RTTI CDiggerRole, vtable 0x5C6BBC), see s4.h.
+/* game/roles/settlers/CDiggerRole.hpp - the digger's settler role (RTTI CDiggerRole, vtable 0x5C6BBC).
    The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole. The word at +0x2C (the walk's byte2C
    and byte2D together) and the byte at +0x2E are not named by ISettlerRole: TargetHeight() and Byte2E() read them.
    Still the original code: the stream constructor (0x447630) and the base functions. The cell check 0x447D70 is LevelSiteCell. */

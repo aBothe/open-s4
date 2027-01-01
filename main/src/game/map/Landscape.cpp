@@ -10,7 +10,7 @@
  * Landscape.cpp - Landscape::UpdateCellGround, original 0x4019E0 (cdecl, one argument, ret 0). No EH frame.
  */
 #include "game/CellOffsetTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "engine/IGfxEngine.hpp"

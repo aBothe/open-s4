@@ -3,7 +3,7 @@
  * @brief CPileManager::LoadStartPiles (0x41B940, thiscall, ret 8; see CPileManager.hpp). The name is a guess.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CPileManager.hpp"
 #include "io/CMapFile.hpp"
 

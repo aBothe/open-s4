@@ -13,7 +13,7 @@
  * block freed when the count is 0 or 0xFF): the flags ResetDone (0x7D2070) zero (then the name is freed, _Tidy(true)),
  * QueryDone (0x7D2074) set, or the count (0x7D207C) at 8 or more.
  */
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "game/CPlayerManager.hpp"

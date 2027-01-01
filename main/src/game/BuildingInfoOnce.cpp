@@ -3,7 +3,7 @@
  * mov al,[0x6E4F74]; test al,al; jne end; mov ecx,esi; call 0x420B50; mov byte [0x6E4F74],1; end: pop esi; ret 4.
  * 0x420970 starts by clearing the flag at 0x6E4F74 itself, so the flag is read again after that call, as the original does. */
 #include "game/buildings/BuildingInfoMemory.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/BuildingInfoOnce.hpp"
 #include "game/BuildingInfoRowsReset.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"

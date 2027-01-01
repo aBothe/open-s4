@@ -7,7 +7,7 @@
 #include "game/map/CTilingState.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/NearestKeyedEntry.hpp"
 #include "game/ai/KeyedObjectEntry.hpp"
 #include "game/map/CTiling.hpp"

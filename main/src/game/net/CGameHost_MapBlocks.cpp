@@ -17,7 +17,8 @@
  *   Not reproduced: the listing's uninitialised stack bytes after a short last block; the message is zero-filled there.
  *   Not exercised by the tests here (it needs a multiplayer game): unverified.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/states/StateFactories.hpp"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"

@@ -14,7 +14,7 @@
  * CMapFile_Read.cpp - the chunk finder and the chunk reader of CMapFile (io/CMapFile.hpp): FindChunk (0x4043E0), ReadChunk
  * (0x404EA0, called through CMapFile::ReadChunk (0x404EA0) by the map header and the save loader before) and FindSaveChunk (0x404750).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "io/CMapFile.hpp"
 #include "io/ChunkEntry.hpp"
 #include "io/ChunkInsertResult.hpp"

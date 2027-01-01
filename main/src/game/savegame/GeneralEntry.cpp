@@ -10,7 +10,7 @@
  * GeneralEntry.cpp - GeneralEntry::Load (0x407750), called by the GENERAL chunk's loader (CGameChunkGeneral::Load) for
  * each of the eight entries. The stream's slot 0 reads bytes: (stream, buffer, count), stdcall.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/savegame/GeneralEntry.hpp"
 #include "io/stream/CMemStream.hpp"
 

@@ -5,7 +5,8 @@
  *   Used by CGameStateHandler::Init for any "gamemode" other than the menus: reads the map named on the command line
  *   (COMMANDLINE.map, default NewMapTest.edm) through MapAccess.dll into CGameSettings::Current().
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameSettings_PlayerName.hpp"

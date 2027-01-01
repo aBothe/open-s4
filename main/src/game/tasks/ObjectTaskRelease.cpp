@@ -3,7 +3,7 @@
    dword +0x28C. RemoveTaskPairThree removes the pair (id, 3). The original passes the caller's `this` through to KeyPairRemove, so the
    removal runs on the same owner. Their callers are not identified yet. Checked: checkrets 0 mismatches; romans1 identical (6 of 6);
    random-map runs through. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/tasks/ObjectTaskRelease.hpp"
 #include "game/tasks/KeyPairList.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"

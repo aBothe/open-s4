@@ -2,7 +2,6 @@
  * original: cdecl, one stack argument (the stream), the return width as in the header. Every reader ends with the stream
  * state test of the listing: failbit or badbit (mask 6) throws (de)-serialisation error, SerialError, info 0x60C8F8. */
 #include "game/persistence/SerialError.hpp"
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_crt.h"
 #include "io/stream/TextReader.hpp"

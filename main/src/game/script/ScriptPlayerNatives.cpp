@@ -14,7 +14,7 @@
  *   CAIMain::Current() (0x65F01C) gets virtual slot 7 (0x1C) with the player, which is CAIMain::PlayerAdded (0x50B020, rebuilt).
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"

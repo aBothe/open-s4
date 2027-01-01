@@ -1,5 +1,5 @@
 /* game/animals/AnimalPool.cpp - the alloc of the animal objects, 0x4184C0 (AnimalPool.hpp). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/animals/AnimalPool.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "util/BlockPool.hpp"

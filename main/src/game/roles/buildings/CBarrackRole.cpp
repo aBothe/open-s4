@@ -7,7 +7,6 @@
 #include "game/ecosector/KeySlot.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/objects/TypeByteTable.hpp"
-#include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/buildings/BuildingFootprintTable.hpp"
@@ -32,7 +31,6 @@
 #include "io/stream/TextWriter.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
-#include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CSettler.hpp"
 
 /* game globals and original functions */

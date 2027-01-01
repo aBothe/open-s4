@@ -12,7 +12,11 @@
  * differences as the constants of their ScreenLayout tables.
  */
 #include "game/states/campaigns/CStateAOBriefing.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameStateHandler_Render.hpp"
+#include "game/SendCommand.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "resources/GuiSound.hpp"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"

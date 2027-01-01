@@ -8,7 +8,7 @@
 /*
  * AnimalKind.cpp - the kind table of the animals (AnimalKind.hpp): 0x415300, 0x4152E0 and the name lookup 0x4F31C0.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/animals/AnimalKind.hpp"
 
 namespace game {

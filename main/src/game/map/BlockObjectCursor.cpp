@@ -6,7 +6,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/movement/WalkCellList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/BlockObjectCursor.hpp"
 #include "game/map/BlockCell.hpp"
 #include "game/map/HexDistance.hpp"

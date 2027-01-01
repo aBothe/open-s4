@@ -7,7 +7,8 @@
  * Inline helpers and constants in game::states::dialogproc; no types. */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "game/info/SBuildingMenu.hpp"
 #include "game/states/dialogproc/DialogProcHelpers.hpp"
 

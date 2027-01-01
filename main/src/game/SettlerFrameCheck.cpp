@@ -3,7 +3,7 @@
  * no class owns it. Callees: GfxSettlerFrames (0x585FA0, rebuilt), RaceName::Of (0x4F3100, rebuilt) and the job name 0x4F31A0
  * (not rebuilt, called through its original address).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "BBSupportImports.h"
 #include "game/SettlerFrameCheck.hpp"
 #include "game/RaceName.hpp"

@@ -1,7 +1,7 @@
 /* game/GuiRefreshPanelReset.cpp - CGuiEventHandler::ResetPanelDialogs (0x560960, see CGuiEventHandler.hpp and GuiRefreshPanelReset.hpp).
    The original pushes an exception frame (handler 0x5BD962) for its two CEvn event objects, whose destructors are inline and trivial
    (IEventEngine.hpp): nothing is left to unwind, so the port has no frame. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshPanelReset.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

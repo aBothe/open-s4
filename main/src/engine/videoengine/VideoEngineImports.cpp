@@ -1,8 +1,8 @@
 /* VideoEngineImports.cpp - looks up the functions of binkw32.dll */
 #include <windows.h>
 
-#include "s4.h"
 #include "engine/videoengine/VideoEngineImports.hpp"
+#include "util/Log.hpp"
 
 namespace engine {
 namespace videoengine {

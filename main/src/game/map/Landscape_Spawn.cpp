@@ -12,7 +12,7 @@
  *   Boundary: AllocId (rebuilt), the constructors and the pool functions above. The EH frames are the original's, with the
  *   scope tables 0x60F098 to 0x60F180 (one unwind action each).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -21,7 +21,6 @@
 #include "game/objects/CStone.hpp"
 #include "game/objects/CPlant.hpp"
 #include "game/simulation/CDecoObjects.hpp"
-#include "game/objects/CPlant.hpp"
 
 namespace game::map {
 

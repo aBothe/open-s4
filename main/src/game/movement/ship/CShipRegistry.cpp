@@ -6,7 +6,7 @@
  * 0xA094C0 (flag set by Begin, cleared by CleanUp), 0xA094C4 (flag set by Init, cleared by ResetWords), 0xA094C8 (the ship
  * word array, set by Init, cleared by ResetWords); the table cleared by ClearTable is the registry table B at 0x9F8CB4.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/ship/CShipRegistry.hpp"
 #include "game/movement/ship/CShipCoastMap.hpp"
 #include "game/map/Landscape.hpp"

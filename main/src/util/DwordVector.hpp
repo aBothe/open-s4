@@ -1,4 +1,4 @@
-/* util/DwordVector.hpp - a vector of dwords as the game's MSVC 6 code uses it (no game class: a helper, see s4.h) */
+/* util/DwordVector.hpp - a vector of dwords as the game's MSVC 6 code uses it (no game class: a helper) */
 #pragma once
 
 #include "msvc6.h"

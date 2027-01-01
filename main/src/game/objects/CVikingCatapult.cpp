@@ -4,7 +4,8 @@
  */
 #include "config/ConfigVariables.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/net/CNetGame.hpp"
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "io/stream/TextReader.hpp"

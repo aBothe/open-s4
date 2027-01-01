@@ -1,7 +1,7 @@
 /* game/GuiRefreshDialog2DPanel.cpp - 0x52D170 (see GuiRefreshDialog2DPanel.hpp). A free function: the owner is a guess. The rows are the 12-byte
    GuiPercentRow entries; the pairs of control ids are read from the tables at 0x5FBE1C.. (eight bytes per group, three groups). */
 #include "game/info/CSoldierInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialog2DPanel.hpp"
 #include "game/GuiPercentRow.hpp"
 #include "game/GuiRefresh.hpp"

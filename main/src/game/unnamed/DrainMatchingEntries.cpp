@@ -5,7 +5,7 @@
 #include "game/unowned/UnownedObject49B720.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/DrainMatchingEntries.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"

@@ -106,7 +106,7 @@ add_dependencies(S4Rebuild S4RebuildResource)
 target_link_libraries(S4Rebuild PRIVATE ${S4R_RESOURCE})
 set_property(TARGET S4Rebuild APPEND PROPERTY LINK_DEPENDS ${S4R_RESOURCE})
 
-# IDE only: lists every file under main/src and main/test (headers such as s4.h, and the tests) so that
+# IDE only: lists every file under main/src and main/test (headers and the tests) so that
 # CLion's project tree and IntelliSense see them. Not built; the sources above are still compiled as before.
 file(GLOB_RECURSE S4R_IDE_FILES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/main/src/*

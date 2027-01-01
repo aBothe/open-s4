@@ -9,7 +9,7 @@
  * The original reads the second object's flags without a null test; here an absent object gives false.
  */
 #include "game/roles/IBuildingRole.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/ObjectPairOwner.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"

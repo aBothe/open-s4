@@ -9,7 +9,8 @@
 /*
  * CStateVictoryScreen.cpp - CStateVictoryScreen, the screen after a won mission (dialog 0xC)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/CStateMainMenu.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"

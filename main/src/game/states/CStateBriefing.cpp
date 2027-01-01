@@ -8,7 +8,12 @@
 /*
  * CStateBriefing.cpp - CStateBriefing, the mission briefing (dialog 0xA); OK loads the map and starts the game
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "engine/GuiDialog.hpp"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CSoundManager.hpp"
@@ -33,6 +38,7 @@
 #include "util/MessageBox.hpp"
 #include "util/SAppGlobals.hpp"
 #include "msvc6_crt.h"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;

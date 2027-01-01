@@ -4,7 +4,7 @@
  * or 0 when none does. The sixth argument selects the ring (clamped to 0..0x4A, or 0x18 when negative); argument 5 is unused. */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/buildings/CBuildingLists.hpp"
 
 int32_t CC_THISCALL S4R_SearchNearbySites_424940(game::buildings::CBuildingLists *self, int32_t centerX, int32_t centerY, int32_t player, int32_t kindCode,

@@ -2,7 +2,7 @@
    (0x4408E0) and TaskKindThreeB (0x441130). Each original is a bare `ret 4` (thiscall, one argument, does nothing), so the rebuilt
    bodies are empty; the argument is unused. Checked: checkrets 0 mismatches; romans1 identical (6 compared lines); random-map runs
    through. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/tasks/ObjectTaskNoOp.hpp"
 
 namespace game::tasks {

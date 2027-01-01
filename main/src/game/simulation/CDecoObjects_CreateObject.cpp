@@ -13,7 +13,6 @@
  *
  * Not tested in this session (the build and the game were not run): the first port of this function was rejected because the romans1
  * seed trace changed at tick 10 (docs/open-points.md). Check the trace after the next build. */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/simulation/CObjectList.hpp"

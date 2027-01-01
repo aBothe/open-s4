@@ -10,7 +10,12 @@
  * screens, procedure 0x543DB0). OK (0x2331) loads the mission map and starts the game; Esc and the back button (0x2330) return
  * to the campaigns screen (CStateMD2Campaigns). Same flow as CStateMDBriefing with the Mission CD 2 constants.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateGame_InfoDialog.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CSoundManager.hpp"

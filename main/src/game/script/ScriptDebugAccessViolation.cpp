@@ -21,7 +21,7 @@
  *   instruction as the original stands in the function.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/script/ScriptDebugAccessViolation.hpp"
 
 namespace game::script {

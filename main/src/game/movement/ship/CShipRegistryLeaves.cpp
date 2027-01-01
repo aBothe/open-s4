@@ -8,7 +8,7 @@
  * 0x9F94B4 (the same buckets). The fourth dword of a bucket is an overflow slot: its neighbours in the x direction are read
  * at -16 (0x9F90B0 and 0x9F8CB0) and +16 (0x9F90D0 and 0x9F94D0), and its own bucket's overflow at 0x9F8CC0 and 0x9F94C0.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/ship/CShipRegistryLeaves.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/map/MapPosition.hpp"

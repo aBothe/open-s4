@@ -8,7 +8,8 @@
  * CRandomMaps.cpp - the methods of CRandomMaps. The field names are guesses.
  */
 #include "msvc6_string.h"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "CRandomMaps.hpp"
 #include "io/CMapFile.hpp"
 #include "game/CMapGeneratorHost.hpp"
@@ -16,6 +17,7 @@
 #include "engine/mapgenerator/RandomMapParams.hpp"
 #include "msvc6_crt.h"
 #include "msvc6/LengthError.hpp"
+#include "util/Log.hpp"
 
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 

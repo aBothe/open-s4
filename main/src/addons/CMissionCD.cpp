@@ -6,7 +6,8 @@
  */
 
 /* CMissionCD.cpp - CMissionCD (CMissionCD.hpp): Mission CD, detected by the files FILES_MISSIONCD */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "addons/CMissionCD.hpp"
 #include "addons/IExtraCD.hpp"
 #include "engine/GuiDialog.hpp"

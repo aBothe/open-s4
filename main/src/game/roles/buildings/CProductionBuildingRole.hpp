@@ -1,5 +1,5 @@
 /* game/roles/buildings/CProductionBuildingRole.hpp - the production building's role (RTTI CProductionBuildingRole, vtable 0x5C4DAC),
-   see s4.h. The base is IBuildingRole (0x178 bytes); the fields below follow it. The object size is not confirmed (the last
+   The base is IBuildingRole (0x178 bytes); the fields below follow it. The object size is not confirmed (the last
    field ends at 0x1B0; the factory at 0x424CE0 is not read yet). Three lists of the role: two of object ids (words) at
    +0x184 and +0x194, one of bytes at +0x1A4; each is a begin, an end and a capacity pointer.
    Rebuilt here: the scalar deleting destructor (slot 2) and its body (the frees of the lists), the dump (slot 1), the type id

@@ -18,7 +18,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/CellObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/CBuilding.hpp"

@@ -3,7 +3,6 @@
  * the kind 4 walker has its own checks of the cell's nibble. Registered as the end handler of kind 4 by
  * CWalkingShip::RegisterKind (WalkKinds.hpp); the parent no longer names the kind.
  */
-#include "s4.h"
 #include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkFrame.hpp"

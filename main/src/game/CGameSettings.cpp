@@ -22,7 +22,9 @@
  *   0x4EE380  ReadMapFileChecksum: LoadMap's map part without the settings (no caller)
  */
 #include "game/CMapGeneratorHost.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "util/Traces.hpp"
 #include "util/SAppGlobals.hpp"
 #include "util/GameHeap.hpp"
 #include "resources/CTextManager.hpp"

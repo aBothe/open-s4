@@ -2,7 +2,7 @@
    The original is a loop over eight rows of dialog 0x3A. The row table is four dwords per row (label, select, icon, icon2) at 0x661668;
    the state's records are the 0x1C-byte entries of CStateGame at +0x158, and the count (+0x150) and the selected index (+0x154) are
    CStateGame fields that its header does not name yet. The original reads CStateGame without a null check; so does this port. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialog3A.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/states/SGameOptions.hpp"

@@ -6,7 +6,7 @@
  *   else it logs the game's string at 0x6603FC through 0x508FA0 and returns false. The class derives from CAITaskForceEx.
  *   Not reached at runtime in the test maps.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CTaskForceWarShips.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/AILog.hpp"

@@ -8,7 +8,7 @@
    The name is a guess from what the code does. Checked by reading only; not run in the game. */
 
 #include "msvc6.h"
-#include "s4.h"
+#include "game/CGameRun.hpp"
 #include "BBSupportImports.h"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CMapObjectMgr_DebugDump.hpp"

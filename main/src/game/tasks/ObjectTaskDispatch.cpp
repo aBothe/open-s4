@@ -10,7 +10,7 @@
  *   in the next commit.
  *   Verification: checkrets 0 mismatches; romans1 identical; random-map runs through. Verified by reading plus the gates.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/tasks/ObjectTaskDispatch.hpp"
 #include "game/tasks/ObjectTaskArm.hpp"
 #include "game/tasks/ObjectTaskNoOp.hpp"

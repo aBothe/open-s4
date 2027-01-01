@@ -20,7 +20,9 @@
  */
 #include "game/InGameDialogState.hpp"
 #include "game/info/CEyeCatcherBarInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/states/dialogproc/MessageProcs.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefreshDialogs.hpp"

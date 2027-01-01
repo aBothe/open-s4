@@ -8,7 +8,7 @@
    behaviour, kept: a missing or wrong-kind object is written as null (crash or write at a small address).
    Checked: checkrets 0 mismatches; romans1 identical (6 of 7 lines compared); random-map runs through. Logic checked against the
    disassembly of 0x448DC0 and 0x4492D0. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/tasks/TaskOwnerFields.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"

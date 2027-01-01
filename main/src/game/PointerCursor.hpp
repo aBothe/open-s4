@@ -1,7 +1,7 @@
 /* game/PointerCursor.hpp - the object of 0x410A70: a cursor over a vector of element pointers */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_vector.h"
 #include "game/PointerCursorElement.hpp"
 

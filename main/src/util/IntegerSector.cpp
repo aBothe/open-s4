@@ -2,7 +2,7 @@
  * @file IntegerSector.cpp
  * @brief util::IntegerSector (IntegerSector.hpp): the sector of an integer vector.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/IntegerSector.hpp"
 
 namespace util {

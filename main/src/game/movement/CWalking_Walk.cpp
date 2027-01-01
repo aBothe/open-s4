@@ -22,7 +22,8 @@
  */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/objects/MovingEntity.hpp"

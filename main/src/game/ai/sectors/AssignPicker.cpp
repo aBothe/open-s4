@@ -11,7 +11,7 @@
  *   The original's frame has no EH.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/AssignPicker.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"

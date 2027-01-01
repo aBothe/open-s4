@@ -3,7 +3,6 @@
  * procedure and becomes the panel dialog. Nothing happens without the handler. An inline function in game::states::dialogproc. */
 #pragma once
 
-#include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/GuiDialog.hpp"

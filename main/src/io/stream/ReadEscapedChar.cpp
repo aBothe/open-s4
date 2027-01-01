@@ -2,7 +2,6 @@
  * text saves. The calls and their order are those of the listing: the character reads, the MSVCRT isxdigit (0x5C1694) and
  * toupper (0x5C1690), and the reader's blank skipping, which is off while the read runs when the flag is false. */
 #include <ctype.h>
-#include "s4.h"
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/ReadEscapedChar.hpp"

@@ -2,7 +2,7 @@
    Free function. The add-on objects are CAddOn (0x7B8B50), CMissionCD2 (0x7B8B54) and CMissionCD3 (0x7B8B58); their IsAvailable is
    virtual slot 2. The original calls IsAvailable without a null test for the CAddOn and CMissionCD2 objects after the first block;
    this port does the same. The 64-bit remainder of the seed (helper 0x5B04B0) is computed in 32 bits: rand() <= 32767, so the sum fits. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshRandomMapParameters.hpp"
 #include "game/GuiRefreshRandomMapValues.hpp"
 #include "game/states/CStateMainMenu.hpp"

@@ -22,7 +22,8 @@
  *   vtable +0x14  write a dword (stream, value)
  *   vtable +0x18  write a tag (stream, tag)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/CAIEventQueue.hpp"
 #include "io/stream/CMemStream.hpp"
 

@@ -17,7 +17,10 @@
 
 #include "game/movement/WalkTables.hpp"
 #include "game/CellOffsetTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameSettings.hpp"
+#include "util/Traces.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/HexOffset.hpp"
 

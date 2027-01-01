@@ -3,7 +3,7 @@
  * @brief CKindHeadCursor::Setup (CKindHeadCursor.hpp), at 0x50BD50 and 0x50C020. Both copies run the same instructions as
  *        CBuildingKindCursor::Setup (0x50C2F0, CBuildingKindCursor.cpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CKindHeadCursor.hpp"
 
 namespace game::ai {

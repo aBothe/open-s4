@@ -9,7 +9,7 @@
  * game/objects/CTree.cpp - the class word (0x412C30), the scalar deleting destructor (0x412C40) and the destructor helper (0x412C60)
  * of CTree (CTree.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CTree.hpp"
 #include "game/simulation/CDecoObjects.hpp"

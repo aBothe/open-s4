@@ -15,7 +15,8 @@
  * still original: the encoder is the packed format's compressor (docs/packed-format.md) and is called through
  * its original addresses here.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
 #include "io/Cipher.hpp"

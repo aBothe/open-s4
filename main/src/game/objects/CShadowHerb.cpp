@@ -3,7 +3,7 @@
  * (0x4121E0) of CShadowHerb (CShadowHerb.hpp).
  */
 #include "game/CDarkTribe.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/GoalFinder.hpp"
 #include "game/objects/CShadowHerb.hpp"

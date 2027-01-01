@@ -8,7 +8,10 @@
 /*
  * CStateEndStatistic.cpp - CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/SendCommand.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -20,6 +23,7 @@
 #include "CClipboard.hpp"
 #include "io/CFileSystem.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

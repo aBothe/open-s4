@@ -1,5 +1,5 @@
 /* engine/CEvn_Event.cpp - see CEvn_Event.hpp */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/CEvn_Event.hpp"
 #include "engine/IEventEngine.hpp"
 #include "msvc6_runtime.hpp"

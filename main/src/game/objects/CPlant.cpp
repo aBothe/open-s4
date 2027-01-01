@@ -11,7 +11,7 @@
  * of CPlant (CPlant.hpp).
  */
 #include "config/ConfigVariables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CPlant.hpp"
 #include "game/simulation/CDecoObjects.hpp"

@@ -1,7 +1,7 @@
 /*
  * FileLookup.cpp - FindFile (0x4E0D30): where a file is, for the file checks of the installation
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "io/FileLookup.hpp"
 #include "io/CFileEx.hpp"
 #include "io/FileCommon.hpp"

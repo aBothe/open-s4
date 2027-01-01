@@ -4,7 +4,7 @@
    0x794AC0..0x794AC8 and the rows are written by other code; their owner is not known, so they keep their addresses. */
 #include "game/info/CResourceUpgradeInfo.hpp"
 #include "game/MaterialTooltip.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshDialog13.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/GuiRefresh.hpp"

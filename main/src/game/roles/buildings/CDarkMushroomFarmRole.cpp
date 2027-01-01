@@ -14,7 +14,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/GoalFinder.hpp"

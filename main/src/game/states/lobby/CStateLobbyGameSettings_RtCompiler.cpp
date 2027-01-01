@@ -5,7 +5,8 @@
  * compiles GFX file 8. On success the files "1.<ext>" of Logo\Current are moved over "GFX\1.<ext>"; on an error they are
  * deleted. Not reproduced: the SEH frame (the strings are released by guards). */
 #include <windows.h>
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "msvc6_string.h"
 #include "msvc6_runtime.hpp"
 #include "msvc6_crt.h"

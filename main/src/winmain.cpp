@@ -25,7 +25,10 @@
 #include "CS4ErrorException.hpp"
 #include "engine/ExeFile.hpp"
 #include "game/info/CInstallationInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "SystemInfo.hpp"
+#include "util/Traces.hpp"
+#include "winmain.hpp"
 #include "startup.hpp"
 #include "util/SAppGlobals.hpp"
 #include "util/SSystemInfo.hpp"
@@ -40,6 +43,7 @@
 #include "config/CConfigManager.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "util/Log.hpp"
 
 enum CatchClause {
     CATCH_BAD_ALLOC,

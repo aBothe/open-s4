@@ -12,7 +12,7 @@
      the message is formatted by _vsnprintf (the IAT slot 0x5C1774) into an 0x800-byte stack buffer, with at most 0x7FF
      characters and the arguments that follow the format; the buffer goes to BBSupportTracePrint (IAT 0x5C104C) with level 0xBE.
    The rebuilt function does the same; it is variadic, so it cannot be a tail jump (S4R_NO_TAIL_JUMP keeps the ret 0). */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/AILog.hpp"
 
 #include <stdarg.h>

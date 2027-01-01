@@ -16,7 +16,7 @@
  *   global at 0x6829A8), CTutorial::SetHandle(first, second) runs (thiscall on the global object at 0x7B3F98).
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/CTutorial.hpp"
 #include "game/map/Landscape.hpp"

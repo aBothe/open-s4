@@ -18,7 +18,8 @@
  * their original addresses, see the boundary below): the release of the array at +0x198 (0x49E210). The array at +0x188 is
  * released by EcoVector::DestroyQueueRecords (0x476D10, rebuilt). The semantics of 0x49E210 are not verified.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
 #include "game/ecosector/EcoVector.hpp"

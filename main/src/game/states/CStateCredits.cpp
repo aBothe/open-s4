@@ -9,7 +9,9 @@
 /*
  * CStateCredits.cpp - CStateCredits, the credits: four dialogs scrolling over the music of the menus
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameStateHandler_Render.hpp"
+#include "resources/GuiSound.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CSoundManager.hpp"

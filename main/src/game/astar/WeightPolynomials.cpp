@@ -3,7 +3,7 @@
  * @brief WeightPolynomials (WeightPolynomials.hpp): the weighted quadratic sum at 0x50DE60.
  */
 #include "game/astar/WeightRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/astar/WeightPolynomials.hpp"
 
 namespace game::astar {

@@ -2,7 +2,7 @@
  * @file FirstDwordEquals.cpp
  * @brief game::unnamed::FirstDwordEquals (FirstDwordEquals.hpp): compares the first dword of two objects.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/unnamed/FirstDwordEquals.hpp"
 
 namespace game::unnamed {

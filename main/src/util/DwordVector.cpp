@@ -10,7 +10,7 @@
  * DwordVector is msvc6::Vector<uint32_t>; its InsertN (the VC6 fill insert, msvc6_vector.h) is the insert of the
  * original. This file keeps the hook entry of 0x410860 and the copy.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/DwordVector.hpp"
 
 namespace util {

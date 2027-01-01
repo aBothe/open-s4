@@ -3,7 +3,7 @@
  * loop: mov edx,[esi+4]; push 1; mov ecx,[edx]; mov eax,[ecx]; call [eax+0xC] (predicate, thiscall, ret 4);
  * test al,al; jne end; mov eax,[esi+4]; mov ecx,[esi]; add eax,4; mov [esi+4],eax; mov edx,[ecx+8]; cmp eax,edx; jb loop;
  * end: pop esi; ret. The compares are unsigned. The end is read again on each step, as the listing does. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/PointerCursorScan.hpp"
 #include "game/PointerCursor.hpp"
 

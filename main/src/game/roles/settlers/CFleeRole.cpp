@@ -11,7 +11,7 @@
    0x449D50 (WalkRegister, slot 3), 0x449C60 (Slot0Value, slot 0), 0x44A0E0 (Slot15), 0x44A0D0 (Release, slot 16),
    0x449D20 (Dump, slot 1) */
 #include "game/movement/WalkTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"

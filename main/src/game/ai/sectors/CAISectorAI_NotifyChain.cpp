@@ -2,7 +2,7 @@
  * @file CAISectorAI_NotifyChain.cpp
  * @brief CAISectorAI::NotifyChain (0x510C90), thiscall, one stack argument, ret 4; namespace game::ai::sectors.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"

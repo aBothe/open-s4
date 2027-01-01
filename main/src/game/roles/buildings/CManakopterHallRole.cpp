@@ -5,7 +5,7 @@
    see below), slot 17 0x431AA0, slot 19 0x4317E0, slot 22 0x431A90 (see the header). */
 #include "game/ai/darktribe/CAIShaman.hpp"
 #include "game/ai/AIMaskTables.hpp"
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CBuilding.hpp"

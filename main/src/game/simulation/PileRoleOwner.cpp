@@ -1,7 +1,7 @@
 /*
  * PileRoleOwner.cpp - the transfer copy of PileRoleOwner (PileRoleOwner.hpp), 0x41BA20.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/PileRoleOwner.hpp"
 
 namespace game::simulation {

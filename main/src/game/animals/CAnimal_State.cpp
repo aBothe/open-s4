@@ -12,7 +12,7 @@
  * and calls the virtual slot 32 with its flag. SetRecord and SetState5 call the object manager (0x470C70, not rebuilt:
  * the object system's function).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/EntityAction.hpp"

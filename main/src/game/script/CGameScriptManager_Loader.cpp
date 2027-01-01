@@ -2,7 +2,8 @@
  * CGameScriptManager_Loader.cpp - CGameScriptManager::LoadScript (0x47EC40): the script of a map or of a file, read
  * under Script\, and the name helpers of the loader (0x47EF90 ScriptBaseName).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptLoader.hpp"

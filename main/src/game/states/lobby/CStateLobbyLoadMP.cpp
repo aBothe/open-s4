@@ -15,7 +15,8 @@
  * body 0x4CD690 is called through the boundary define below; HandleEvent 0x4CE550 is rebuilt.
  */
 #include "game/LobbyScreenState.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/states/StateFactories.hpp"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"

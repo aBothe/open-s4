@@ -20,7 +20,8 @@
  * count is not above zero.
  */
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"

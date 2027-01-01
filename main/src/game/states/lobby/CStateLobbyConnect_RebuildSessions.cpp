@@ -9,7 +9,7 @@
  *   Not reproduced by a test: the screen needs a multiplayer lobby with a second list.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_runtime.hpp"
 #include "msvc6_crt.h"
 #include "game/states/CGameState.hpp"

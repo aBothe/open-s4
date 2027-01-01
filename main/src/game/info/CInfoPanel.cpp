@@ -8,7 +8,7 @@
 #include "game/BuildMenuDialog.hpp"
 #include "game/InGameDialogState.hpp"
 #include "game/MaterialTooltip.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/info/CInfoPanel.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"

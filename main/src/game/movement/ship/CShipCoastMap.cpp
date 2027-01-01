@@ -8,7 +8,8 @@
  * step s, s cells). Argument order checked against the call sites in 0x526790: "push 2; push esi" gives (buffer, row 2),
  * "push edi; push esi" gives (buffer, start edi).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/map/Landscape.hpp"
 #include "game/map/MapCell.hpp"
 #include "game/movement/ship/CShipCoastMap.hpp"

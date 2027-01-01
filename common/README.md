@@ -12,7 +12,7 @@ Code that the game and the map editor share. `build.cmd` and `CMakeLists.txt` co
 | `engine\` | the rebuilt graphics engine (`gfxengine\`, its interface and DirectDraw wrappers) and random map generator (`mapgenerator\`) |
 | `util\` | checksum, heap helpers, the log line (each program defines `S4R_Log`), small helpers |
 
-Rules: no game or editor state, no addresses of either exe in the code, and no `s4.h` (the game's catch-all header).
+Rules: no game or editor state, no addresses of either exe in the code, and no header of the game.
 Nothing here includes a header of `main\src`; the one thing a program has to supply is
 `engine/GfxEngineHost.hpp` (each has its own under `src`): what the graphics engine needs from its program. The state of a library itself (the archive, the list of open files) is
 here; a program that hooks such a family hooks all of it, so that only one copy of the state is in use. The `S4R_*` entry points stay with their functions: both exes use the same

@@ -12,7 +12,8 @@
  * the tick (slot 1, 0x505710: calls the owner's defence evaluation 0x5123B0, original), Load (slot 3, 0x505720) and
  * Save (slot 4, 0x505770). The base's Load and Save are called inside them (CAIAgent.cpp).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"

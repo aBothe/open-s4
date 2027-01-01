@@ -11,7 +11,6 @@
 #include "game/MaterialTooltip.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_crt.h"
 #include "msvc6_string.h"

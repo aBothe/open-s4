@@ -2,6 +2,7 @@
 #include "engine/gfxengine/opengl/VirtualScreen.hpp"
 #include <windowsx.h>
 #include "engine/gfxengine/opengl/ScaledCursor.hpp"
+#include "util/Log.hpp"
 
 /* GameStart.cpp */
 void S4R_Log(const char *fmt, ...);

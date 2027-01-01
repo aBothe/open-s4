@@ -59,7 +59,8 @@
 
 #include "game/ai/CAIScripting.hpp"
 #include "game/ai/config/CAIConfigInt.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "game/ai/CAIResourceMap.hpp"

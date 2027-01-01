@@ -1,7 +1,8 @@
 /*
  * CGameScriptManager_Resources.cpp - CGameScriptManager::StartResources (0x47DB80): the start resources of a game
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptLoader.hpp"

@@ -7,7 +7,9 @@
 
 /* CNetGame.cpp - CNetGame (CNetGame.hpp): the front of the session at g_pNetGame */
 #include "config/ConfigVariables.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/CGameSettings.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"

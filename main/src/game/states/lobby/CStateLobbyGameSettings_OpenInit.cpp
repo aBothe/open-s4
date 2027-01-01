@@ -13,7 +13,8 @@
  * 0x7B7672, 0x7B7698 and 0x7B76C2. The original leaves the extra dword of the CLineList records unset (stack garbage);
  * the port stores 0 there. FillControl writes that dword before it reads it, so the value never matters.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "Win32Imports.h"
 #include "engine/IGuiEngine.hpp"
 #include "game/CLineList.hpp"

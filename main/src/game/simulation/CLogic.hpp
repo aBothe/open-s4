@@ -1,4 +1,4 @@
-/* game/simulation/CLogic.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/simulation/CLogic.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "msvc6.h"
@@ -91,3 +91,7 @@ void CC_THISCALL S4R_CLogic_DtorBody(game::simulation::CLogic *self); /* 0x4B273
 game::simulation::CLogic *CC_THISCALL S4R_CLogic_Construct(game::simulation::CLogic *self); /* 0x4B2680 (ret 0; returns this) */
 game::simulation::CLogic *CC_THISCALL S4R_CLogic_ScalarDtor(game::simulation::CLogic *self, uint8_t flags); /* 0x4B2710 (ret 4) */
 uint32_t CC_CDECL S4R_CLogic_ModifierKeys(void); /* 0x4C73F0 (cdecl, no argument, ret 0) */
+
+int CC_CDECL     S4R_NeighbourX(int x, int dir); /* 0x4b2980 */
+int CC_CDECL     S4R_NeighbourY(int y, int dir); /* 0x4b29b0 */
+int CC_CDECL     S4R_RandomDirection();          /* 0x4b29e0 */

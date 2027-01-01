@@ -10,7 +10,8 @@
  * StaticRegistry.cpp - the function-local static of the object registry (util/StaticRegistry.hpp): 0x59B3D0.
  * The guard byte (bit 0) makes the creation run once; the exit routine (RegistryHolder::Exit) destroys the vector.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "util/GameHeap.hpp"
 #include "util/StaticRegistry.hpp"
 #include "util/RegistryEntry.hpp"

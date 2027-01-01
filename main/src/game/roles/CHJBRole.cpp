@@ -8,7 +8,7 @@
 #include "game/ai/AIMaskTables.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/EntityConstants.hpp"

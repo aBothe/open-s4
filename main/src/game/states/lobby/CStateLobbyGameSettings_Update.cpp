@@ -1,7 +1,7 @@
 /* game/states/lobby/CStateLobbyGameSettings_Update.cpp - 0x4CDB60: vtable slot 3 of the network game settings screen: copies
  * CGameSettings into the eight player slots and into the static summary record (0x7B7618).
  * The SEH frame of the original (it only releases temporary strings) is not reproduced. */
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameSettings.hpp"

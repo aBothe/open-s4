@@ -10,7 +10,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/roles/buildings/BuildingFootprintTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "UnwindGuard.hpp"

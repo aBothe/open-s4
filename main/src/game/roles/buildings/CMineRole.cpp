@@ -5,7 +5,7 @@
    slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
 #include "game/CellOffsetTable.hpp"
 #include "util/SUShortVector.hpp"
-#include "s4.h"
+#include "msvc6_heap.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -27,7 +27,6 @@
 #include "game/CTextMsgHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "util/ByteRanges.hpp"
-#include "util/SUShortVector.hpp"
 #include "UnwindGuard.hpp"
 #include "io/stream/TextReader.hpp"
 #include "io/stream/TextWriter.hpp"

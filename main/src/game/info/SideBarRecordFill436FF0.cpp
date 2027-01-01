@@ -7,7 +7,6 @@
    (+4), and CEcoSector::ByteV3A8(i) (+8). The event is 0x25E (kInfoSubPanelRefresh) when the flag is nonzero, else 0x25F
    (kInfoSubPanelOpen), with the record as its lParam (wParam 0), sent when the event engine exists.
    As in the original, a sector that does not exist is not checked (the original crashes there too). */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/info/SideBarRecordFill436FF0.hpp"
 #include "game/simulation/CObjectList.hpp"

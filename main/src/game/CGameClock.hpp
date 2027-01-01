@@ -1,4 +1,4 @@
-/* game/CGameClock.hpp - the game clock: the object whose pointer is at 0xA32A04 (see s4.h). Its dword at +0x20 is the current
+/* game/CGameClock.hpp - the game clock: the object whose pointer is at 0xA32A04. Its dword at +0x20 is the current
    game tick (AIMain, AlertSlots and CGameRun read it so). The same global is also read as the game state pointer
    (CStateGame::Current); both names refer to the one global, and only the +0x20 field is used here.
    The global instance is CGameClock::Instance(), a reference to the object the global pointer holds. The object is not

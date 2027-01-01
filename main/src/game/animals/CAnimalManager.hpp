@@ -1,5 +1,5 @@
 /* game/animals/CAnimalManager.hpp - the animal manager (global at 0x68CDB8; no RTTI: a guess from the code),
-   see s4.h. Only the members the rebuilt code uses are named; the rest of its fields are not rebuilt yet. */
+   Only the members the rebuilt code uses are named; the rest of its fields are not rebuilt yet. */
 #pragma once
 
 #include "game/animals/AnimalKind.hpp"

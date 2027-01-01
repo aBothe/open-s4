@@ -11,7 +11,7 @@
  * calls the game::astar::CAStar64 search 0x5194B0 (the rebuilt game::astar::CAStar64::Search) on its fixed search object: 0x81FE00 for the base
  * (and Normal), 0x81FDF0 for the Worker. The result is the search's (the caller masks it to a byte).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingBase.hpp"
 #include "game/movement/CWalkingWorker.hpp"

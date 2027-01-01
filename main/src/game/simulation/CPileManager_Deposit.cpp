@@ -10,7 +10,7 @@
 #include "game/CellOffsetTable.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CPileManager.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/CellRecordMap.hpp"

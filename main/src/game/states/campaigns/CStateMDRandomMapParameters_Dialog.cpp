@@ -18,7 +18,8 @@
  * Buffers: the wide name buffer (0x100 wchar_t) is the original's slot at esp+0x294. The map code copy has 0x268 bytes,
  * about the free frame space the original copies into without a bound (above esp+0x20).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_crt.h"
 #include "msvc6/LengthError.hpp"

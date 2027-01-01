@@ -13,7 +13,7 @@
  * stream reads, and a failed read leaves the walker unused (the original has the same frame of the caller).
  */
 #include "CS4InvalidMapException.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/movement/CWalking.hpp"
 #include "game/EntityConstants.hpp"
 #include "thrown/CBBException.hpp"

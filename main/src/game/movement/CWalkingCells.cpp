@@ -11,7 +11,8 @@
  */
 
 /* CWalkingCells.cpp - CWalkingCells (CWalkingCells.hpp): 0x51BE00 */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/map/BlockList.hpp"

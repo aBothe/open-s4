@@ -6,7 +6,8 @@
  *   is the iterator of the new byte on every path. The helpers are the byte copy and fill of util (0x49E800, 0x49E830).
  */
 #include "util/ByteRanges.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ecosector/EcoVector.hpp"
 
 namespace game::ecosector {

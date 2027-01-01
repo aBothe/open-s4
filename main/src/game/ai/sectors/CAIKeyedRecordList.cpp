@@ -2,7 +2,7 @@
  * @file CAIKeyedRecordList.cpp
  * @brief CAIKeyedRecordList (game/ai/sectors/CAIKeyedRecordList.hpp): the search of the keyed record list.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/AIObjectTable.hpp"
 

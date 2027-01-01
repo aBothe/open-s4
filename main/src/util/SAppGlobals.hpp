@@ -1,4 +1,4 @@
-/* SAppGlobals.hpp - the application globals of S4_Main.exe, see s4.h
+/* SAppGlobals.hpp - the application globals of S4_Main.exe
  *
  * The instance and window handles, the version of the executable, the command-line-independent start-up values that
  * WinMain (winmain.cpp) and startup.cpp fill in. The struct has no fields: each accessor is the global at its address.

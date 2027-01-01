@@ -9,7 +9,7 @@
  * stub setter (0x423B50 or 0x417E00, thiscall, ret 8, no effect) is called with the header, then end = begin. The copies copy
  * nothing (begin == end). The callees are called anyway, as the original does. */
 #include "game/buildings/BuildingInfoMemory.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/BuildingInfoRowsReset.hpp"
 #include "game/BuildingInfoOnce.hpp"
 #include "game/buildings/BuildingFootprint.hpp"

@@ -7,7 +7,7 @@
  * CAIConfigIntEx.cpp - the three slots of CAIConfigIntEx (vtable 0x5F6F4C) that are not CConfigVar defaults. The base destructor
  * body 0x50ED20 is called as the rebuilt CConfigVar body (config/CConfigVar.cpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "config/CConfigVar.hpp"
 #include "game/ai/config/CAIConfigIntEx.hpp"
 

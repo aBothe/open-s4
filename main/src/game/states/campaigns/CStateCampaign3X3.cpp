@@ -8,7 +8,10 @@
 /*
  * CStateCampaign3X3.cpp - CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2.cfg (0x4E9470)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/SendCommand.hpp"
+#include "resources/GuiSound.hpp"
+#include "util/Traces.hpp"
 #include "util/Crc32.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
@@ -22,6 +25,7 @@
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/CStateLocalType.hpp"
 #include "config/CConfigVar.hpp"
+#include "util/Log.hpp"
 
 using config::CConfigManager;
 using engine::CEvn_Event;

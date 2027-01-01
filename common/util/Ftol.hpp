@@ -1,4 +1,4 @@
-/* util/Ftol.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* util/Ftol.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "crt/Msvcrt.hpp"

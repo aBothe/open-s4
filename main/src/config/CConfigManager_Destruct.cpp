@@ -11,7 +11,6 @@
  *   5. the shared nil node of the sections map (0x779884, count 0x779880) is released under _Lockit;
  *   6. the base part's vtable is stored (not reproduced).
  */
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_list.h"
 #include "config/CConfigManager.hpp"

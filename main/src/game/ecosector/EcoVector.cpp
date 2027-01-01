@@ -7,7 +7,8 @@
  *   the production building role (CProductionBuildingRole.cpp, which passes its own header at +0x1A0 and keeps its cast).
  *   The EH frame of the original is not in play (the function has none).
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ecosector/EcoVector.hpp"
 #include "msvc6_deque.h"
 #include "game/ecosector/QueueInsertIterator.hpp"

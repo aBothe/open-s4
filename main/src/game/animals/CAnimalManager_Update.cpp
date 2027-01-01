@@ -13,7 +13,7 @@
  * their order: the seed trace of a mission depends on them.
  */
 #include "game/animals/AnimalKind.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/MapSector.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/map/CellObjectRecord.hpp"

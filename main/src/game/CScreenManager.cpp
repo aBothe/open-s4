@@ -9,7 +9,8 @@
  */
 
 /* CScreenManager.cpp - CScreenManager (CScreenManager.hpp): which GUI graphics file is shown */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "resources/CGfxManager.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"

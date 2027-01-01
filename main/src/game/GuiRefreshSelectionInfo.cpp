@@ -6,7 +6,7 @@
    original's spare zero is that argument, so the port passes zero. */
 #include "game/info/CSmallTempleInfo.hpp"
 #include "game/MaterialTooltip.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshSelectionInfo.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"

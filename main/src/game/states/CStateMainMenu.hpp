@@ -1,9 +1,9 @@
-/* game/states/CStateMainMenu.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/states/CStateMainMenu.hpp - part of the rebuilt S4_Main.exe */
 #pragma once
 
 #include "game/LobbyScreenState.hpp"
 #include "msvc6.h"
-#include "s4.h"
+#include "game/states/menus/MenuEntry.hpp"
 #include "game/states/CGameState.hpp"
 #include "engine/GuiDialog.hpp"
 
@@ -58,3 +58,17 @@ bool CC_THISCALL S4R_MainMenuState_Run(::game::states::menus::CStateMainMenu *se
 /* the URLs of the manual and the tips (0x4D56C0, 0x4D5800): the hidden out pointer is the first argument, CDECL */
 msvc6::MsvcString *CC_CDECL S4R_GetManualPath(msvc6::MsvcString *out);
 msvc6::MsvcString *CC_CDECL S4R_GetTipsPath(msvc6::MsvcString *out);
+
+#include "engine/IGuiEngine.hpp"
+
+/* CStateMainMenu.cpp */
+void  CC_CDECL    S4R_BuildMainScreen();                                                      /* 0x53f1d0 */
+bool  CC_CDECL    S4R_CreateGuiEngine(void *guiSet);                                          /* 0x4d6050 */
+bool  S4R_CreateGuiEngineWith(void *guiSet, engine::GuiDialog dialog, GuiDialogProc proc);                  /* shared body */
+void  S4R_LoadStartScreensGuiSet();                                                           /* shared by 0x4d59c0, 0x4c2030, 0x4c43e0 */
+/* CStateMainMenu.cpp */
+void  CC_CDECL    S4R_OpenStartScreens();                                                     /* 0x4d59c0 */
+void  S4R_OpenStartScreensWith(engine::GuiDialog dialog, GuiDialogProc proc);                               /* 0x4d59c0 and its copies */
+bool  CC_CDECL    S4R_MainScreenDialogProc(int event, int ctrl, int param);                   /* 0x540420 */
+void  CC_CDECL    S4R_InitGameSetupDialog();                                                  /* 0x53d8f0 */
+void  CC_CDECL    S4R_UpdateLobbyList();                                                      /* 0x532e70 */

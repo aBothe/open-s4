@@ -3,7 +3,7 @@
  *
  * The list is the manager's std::list at +0x14 (msvc6::List<uint32_t>: a node is next, prev, value; the value is the section
  * pointer). The string operator== is the one of msvc6_string.h. The section constructor is ConfigSection::ConstructWithName (0x595370, ConfigSection_Construct.cpp). */
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_crt.h"
 #include "msvc6_string.h"
 #include "msvc6_list.h"

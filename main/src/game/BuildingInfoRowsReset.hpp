@@ -3,6 +3,6 @@
  * Called by 0x420B10 (LoadBuildingInfoOnce, BuildingInfoOnce.cpp) before the XML load. */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 
 void CC_THISCALL S4R_ResetBuildingInfoRows_420970(void *self); /* 0x420970; ret 0 */

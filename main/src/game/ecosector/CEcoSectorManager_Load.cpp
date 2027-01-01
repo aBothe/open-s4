@@ -5,7 +5,7 @@
  * the exception mask (it throws the invalid-map exception), and `catch (...)` around the loop of the id vectors (it is
  * swallowed and the load goes on).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"

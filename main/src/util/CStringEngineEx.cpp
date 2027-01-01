@@ -3,7 +3,7 @@
  * @brief CStringEngineEx (lookup 0x4F5620, destructor body 0x4F5030)
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "util/CStringEngineEx.hpp"
 
 namespace util {

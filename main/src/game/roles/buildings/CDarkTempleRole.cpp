@@ -18,7 +18,6 @@
 #include "game/CellOffsetTable.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/ai/AIMaskTables.hpp"
-#include "s4.h"
 #include "game/GoalFinder.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"

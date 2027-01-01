@@ -6,7 +6,8 @@
  */
 
 /* CTraceRing.cpp - the sync trace rings (CTraceRing) */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "util/CTraceRing.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"

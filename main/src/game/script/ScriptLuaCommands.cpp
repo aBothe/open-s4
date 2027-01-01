@@ -27,7 +27,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/map/CFogging.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/ScriptLuaCommands.hpp"
 

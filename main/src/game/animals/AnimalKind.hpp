@@ -1,5 +1,5 @@
 /* game/animals/AnimalKind.hpp - the animal kinds and the effects (0x28-byte entries; the kinds at 0x68C9A0 (18), the
-   effects at 0x68CC78 (8); no RTTI, a guess), see s4.h. The values come from the animal config (LoadAnimalData). */
+   effects at 0x68CC78 (8); no RTTI, a guess). The values come from the animal config (LoadAnimalData). */
 #pragma once
 
 #include "msvc6.h"

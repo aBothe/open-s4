@@ -18,7 +18,8 @@
  * reproduced. Errors are thrown as the original does (CBBException, ThrowInfo 0x60C650).
  */
 #include "CS4InvalidMapException.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "util/GameHeap.hpp"
 #include "io/CFile.hpp"
 #include "thrown/CBBException.hpp"

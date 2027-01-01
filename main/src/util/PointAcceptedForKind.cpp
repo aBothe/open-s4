@@ -3,7 +3,6 @@
    the layer test) and the answer in al. */
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
-#include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "msvc6.h"

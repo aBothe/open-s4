@@ -8,7 +8,10 @@
 /*
  * CStateSlideshow.cpp - CStateSlideshow, the startup slides (parameter 0) and the demo page state (parameter 1)
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
+#include "game/SendCommand.hpp"
+#include "util/Traces.hpp"
 #include "game/states/StateFactories.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
@@ -18,6 +21,7 @@
 #include "game/CGameStateHandler.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
+#include "util/Log.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

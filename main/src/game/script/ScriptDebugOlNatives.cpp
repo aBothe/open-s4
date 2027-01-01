@@ -12,7 +12,7 @@
  */
 
 #include "game/map/CTilingState.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CPlayerManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/Landscape.hpp"

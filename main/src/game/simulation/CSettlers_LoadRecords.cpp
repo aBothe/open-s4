@@ -7,7 +7,7 @@
  * The original's eax after the release is the release's result (the address of a local); it is returned as is.
  */
 #include "game/simulation/OwnerTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CSettlers.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
 #include "game/simulation/CSettlers_LoadRecords.hpp"

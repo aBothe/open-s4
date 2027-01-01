@@ -22,7 +22,8 @@
  * The race is the race of the local player (CPlayerInfo::race, the dword at 0x7D19B4 + 0x30 * local).
  */
 #include "game/BuildMenuDialog.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"

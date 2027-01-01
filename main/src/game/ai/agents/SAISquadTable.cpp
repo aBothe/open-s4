@@ -10,7 +10,7 @@
  * SAISquadTable.cpp - SAISquadTable (SAISquadTable.hpp): Find (0x50B960), Add (0x50B990), SetFlag (0x50BA20) and
  * FirstUnflagged (0x50BA50), the helpers of the squad tick (0x506F80, CAIAgentSquads.cpp). All four are rebuilt.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/agents/SAISquadTable.hpp"
 #include "game/ai/agents/SAISquadTableEntry.hpp"
 

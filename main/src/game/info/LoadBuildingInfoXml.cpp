@@ -19,7 +19,7 @@
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
-#include "s4.h"
+#include "util/Traces.hpp"
 #include "io/FileCommon.hpp"
 #include "io/ReadWholeFile.hpp"
 #include "io/xml/AdvXmlBridge.h"

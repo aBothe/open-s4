@@ -2,7 +2,7 @@
  * @file CRomanWarShip.cpp
  * @brief CRomanWarShip (CRomanWarShip.hpp): vtable slots 0 to 2 of the Roman warship.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CRomanWarShip.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CWarShip.hpp"

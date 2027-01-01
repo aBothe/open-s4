@@ -2,7 +2,8 @@
 // 0x4D70A0 (dialog procedure 0x543DB0) and 0x4DF110 (dialog procedure 0x549870, the Mission CD 3 procedure) have the same
 // listing apart from that procedure. Both are stdcall, one argument (the GUI set), ret 4, the result is al.
 // The original has an exception frame whose one unwind action frees the new block when the constructor throws.
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Traces.hpp"
 #include "UnwindGuard.hpp"
 #include "config/CConfigManager.hpp"
 #include "engine/IGfxEngine.hpp"

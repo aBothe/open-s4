@@ -12,7 +12,9 @@
  *             to the serial; a sector id of 0x4000 or more, or an empty entry, gives false
  * The sync trace ring is read through util::CTraceRing (CTraceRing.cpp), the AI random counter through AIRandom().
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "game/net/CNetGame.hpp"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIMain.hpp"

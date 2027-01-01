@@ -31,7 +31,9 @@
  * 0x4F4520 (cross-fade) and 0x4F45C0 (fade a sound in) are in CSoundManager_Fade.cpp.
  */
 #include "game/map/MapVisibility.hpp"
-#include "s4.h"
+#include "msvc6_heap.h"
+#include "resources/GuiSound.hpp"
+#include "util/Traces.hpp"
 #include "util/SAppGlobals.hpp"
 #include "game/map/MapSector.hpp"
 #include "util/GameHeap.hpp"
@@ -51,6 +53,7 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "thrown/CBBFileException.hpp"
+#include "util/Log.hpp"
 
 using io::CFileEx;
 

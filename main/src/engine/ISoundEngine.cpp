@@ -2,10 +2,11 @@
  * @file ISoundEngine.cpp
  * @brief ISoundEngine (namespace engine): the methods, on engine::audio::MiniaudioSoundEngine, and the deleting destructor.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/ISoundEngine.hpp"
 #include "engine/audio/MiniaudioSoundEngine.hpp"
 #include "engine/videoengine/RebuiltVideoEngine.hpp"
+#include "util/Log.hpp"
 
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))

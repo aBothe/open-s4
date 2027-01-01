@@ -3,7 +3,7 @@
  * @brief FindPathCost (0x509650, cdecl, three arguments; namespace game::astar): the FindPath wrapper that returns the path value.
  */
 #include "game/astar/PathResult.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/astar/AStarTiling.hpp"
 
 namespace game::astar {

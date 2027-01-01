@@ -5,8 +5,8 @@
 #include "engine/BBSupport.hpp"
 #include "msvc6.h"
 #include "msvc6_crt.h"
-#include "s4.h"
 #include "thrown/CBBMemoryException.hpp"
+#include "util/Log.hpp"
 
 /* <new.h> declares these for C++ with <exception>, which is not there */
 using NewHandler = int(__cdecl *)(size_t);

@@ -24,7 +24,7 @@
  */
 
 #include "game/simulation/CObjectList.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/CPlayerManager.hpp"

@@ -8,7 +8,7 @@
  * The cell itself is only marked when its kind (byte +1 of the 4-byte cell record at 0x6829A0) is 8 or below, i.e. water.
  * Names are by use: the kind, the ship word, the code table; verified by reading only.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/Landscape.hpp"
 #include "game/map/MapCell.hpp"
 #include "game/movement/ship/CShipMark.hpp"

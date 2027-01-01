@@ -17,6 +17,7 @@
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "msvc6_heap.h"
 
 namespace game::simulation {
 

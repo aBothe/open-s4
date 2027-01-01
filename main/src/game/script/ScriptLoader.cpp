@@ -9,7 +9,8 @@
  * ScriptLoader.cpp - the Lua state of the game's scripts: opening and closing it, the global numbers, loading and
  * running script files
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "lua/LuaCore.hpp"
 #include "util/GameHeap.hpp"
 #include "game/script/ScriptLoader.hpp"

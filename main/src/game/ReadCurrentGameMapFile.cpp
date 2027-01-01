@@ -7,7 +7,7 @@
  *      Its result is not read.
  *   5. Close again, the unwind action is off, the destructor runs, and the function returns true (al = 1).
  * A null CStateGame is read at +0x28 without a check, as the original does. */
-#include "s4.h"
+#include "msvc6.h"
 #include "UnwindGuard.hpp"
 #include "game/LoadMapFile.hpp"
 #include "game/ReadCurrentGameMapFile.hpp"

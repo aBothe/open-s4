@@ -9,7 +9,7 @@
  * last bit (display only).
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CEffects.hpp"
 #include "resources/CGfxManager.hpp"
 

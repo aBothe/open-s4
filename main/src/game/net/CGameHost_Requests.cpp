@@ -1,5 +1,5 @@
 /* game/net/CGameHost_Requests.cpp - the lobby's player slot requests (0x57D3B0, 0x57D3F0) */
-#include "s4.h"
+#include "msvc6.h"
 #include "CInputProcessor.hpp"
 #include "game/net/CGameHost.hpp"
 

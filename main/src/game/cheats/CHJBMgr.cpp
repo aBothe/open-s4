@@ -9,7 +9,8 @@
 /*
  * CHJBMgr.cpp - CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "resources/CGfxManager.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileSystem.hpp"

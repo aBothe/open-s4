@@ -4,7 +4,6 @@
    the rebuild (it lives at its fixed address), so sizeof(CSettlers) is only a lower bound of the original's size. */
 #pragma once
 
-#include "s4.h"
 #include "msvc6.h"
 #include "io/stream/TextReader.hpp"
 #include "util/BlockPool.hpp"

@@ -16,7 +16,7 @@
  *   Then the lobby is redrawn (CStateLobbyGameSettings::RedrawStep, 0x57D300) on every path.
  *   The names of the fields and the handler are guesses from the lobby code; the exchange itself is read from the listing.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CGameSettings.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/net/SSlotSwapRequest.hpp"

@@ -17,7 +17,7 @@
  * (0x513E90 is OrderEntryToCell, rebuilt: it orders the node to the owner's cell and removes nothing from the list), 0x514A30 (the packed position of a
  * node by its id word), 0x51DA40 (the search of objects near a position with a mask).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -25,7 +25,7 @@
 #include "game/ai/SAIOwnerIterator.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
-#include "game/ai/taskforce/CAITaskForce.hpp"
+#include "util/Log.hpp"
 
 using game::ai::agents::CAIAgentAttack;
 using game::ai::SAIOwnerIterator;

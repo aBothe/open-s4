@@ -7,7 +7,7 @@
  * CClipboard.cpp - SetFromString (0x4E2350), SetText (0x4E22D0) and GetText (0x4E2370). The imports are the original's
  * (USER32, KERNEL32, MSVCRT), called through their IAT slots as the original does.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "CClipboard.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"

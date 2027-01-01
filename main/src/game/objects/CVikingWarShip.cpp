@@ -4,7 +4,7 @@
  */
 #include "config/ConfigVariables.hpp"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CVikingWarShip.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CWarShip.hpp"

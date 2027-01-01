@@ -19,7 +19,9 @@
  * in FreeList, which is the same effect.
  */
 #include "engine/IGuiEngine.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/net/CNetGame.hpp"
+#include "util/Traces.hpp"
 #include "game/net/CSimpleNet.hpp"
 #include "game/net/NetLog.hpp"
 #include "io/PackedEncoder.hpp"

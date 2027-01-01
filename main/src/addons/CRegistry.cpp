@@ -6,7 +6,7 @@
  */
 
 /* CRegistry.cpp - CRegistry (CRegistry.hpp) */
-#include "s4.h"
+#include "msvc6.h"
 
 #include "addons/CRegistry.hpp"
 

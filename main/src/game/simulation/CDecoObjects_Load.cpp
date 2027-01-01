@@ -1,7 +1,7 @@
 /*
  * CDecoObjects_Load.cpp - CDecoObjects::Load (0x40E370, thiscall, ret 4): the deco object chunk of a save.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "io/CMapFile.hpp"

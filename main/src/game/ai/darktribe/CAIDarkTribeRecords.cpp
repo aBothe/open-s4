@@ -6,7 +6,7 @@
  * CInputProcessor_Slots.cpp): the free-space test, the tail move, and the growth size + max(size, count) were compared
  * with the listing. The thunk here forwards to that rebuilt body.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
 
 /* 0x4B2370 (thiscall on the vector, pos, count, value pointer; ret 0xC; eax as the original leaves it): the rebuilt 8-byte insert */

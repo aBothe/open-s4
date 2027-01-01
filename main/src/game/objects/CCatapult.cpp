@@ -11,7 +11,7 @@
 #include "game/CellOffsetTable.hpp"
 #include "game/objects/RingScan.hpp"
 #include "msvc6.h"
-#include "s4.h"
+#include "game/net/CNetGame.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CCatapult.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"

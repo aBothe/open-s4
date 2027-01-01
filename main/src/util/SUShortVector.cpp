@@ -10,7 +10,7 @@
 /*
  * SUShortVector.cpp - the hook entry of 0x41E3F0 (thiscall, pos, count and value as stack arguments, ret 0xC).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "util/SUShortVector.hpp"
 
 /* 0x41E3F0 (thiscall, ret 0xC): the fill insert of msvc6::Vector<uint16_t> */

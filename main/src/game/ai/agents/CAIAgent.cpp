@@ -9,7 +9,8 @@
  *   The hook thunks at the bottom call the members qualified. The stream tags are those of the original.
  */
 
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"

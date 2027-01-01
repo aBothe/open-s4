@@ -9,7 +9,7 @@
  */
 
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IEventEngine.hpp"
 #include "game/EventSettlerSend.hpp"
 

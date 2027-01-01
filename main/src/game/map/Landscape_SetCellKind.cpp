@@ -1,7 +1,7 @@
 /*
  * Landscape_SetCellKind.cpp - Landscape::SetCellKind, original 0x401BD0 (cdecl, two stack arguments, ret 0). No EH frame.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/map/Landscape.hpp"
 
 namespace game::map {

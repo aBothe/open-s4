@@ -3,6 +3,6 @@
  * start-up table, listed at 0x6252F8). */
 #pragma once
 
-#include "s4.h"
+#include "msvc6.h"
 
 void CC_CDECL S4R_StoreRangeConstants_454900(void); /* 0x454900 (jmp to 0x454910); ret 0 */

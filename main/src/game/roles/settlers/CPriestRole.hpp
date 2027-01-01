@@ -1,4 +1,4 @@
-/* game/roles/settlers/CPriestRole.hpp - the priest settler role (RTTI CPriestRole, vtable 0x5C7E0C, role id 9 = PRIEST), see s4.h.
+/* game/roles/settlers/CPriestRole.hpp - the priest settler role (RTTI CPriestRole, vtable 0x5C7E0C, role id 9 = PRIEST).
    Rebuilt: the queue step (virtual slot 9, 0x452490), the logic step (slot 10, 0x4521E0), the event handler (slot 14,
    0x452510), the event assign (slot 11, 0x4520D0), the walker (slot 5, 0x452100), the small slots 0, 2, 3, 18 and 27.
    The stream loader constructor (0x451EC0, CPriestRole::Load, not a vtable slot) is rebuilt; the EH cleanup frame of the

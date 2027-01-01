@@ -7,7 +7,7 @@
  *   The original inserts through 0x48D9C0, another instance of the insert that is rebuilt as CSupplyKindMap::Insert.
  *   Selftest against the original code: `tools\test\emu\priority_selftest.py`.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
 #include "game/ecosector/supply/SupplyKindMapNil.hpp"
 #include "game/ecosector/supply/SupplyKindTableNil.hpp"

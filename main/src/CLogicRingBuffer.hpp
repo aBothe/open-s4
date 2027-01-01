@@ -1,4 +1,4 @@
-/* CLogicRingBuffer.hpp - the class CLogicRingBuffer (RTTI name .?AVCLogicRingBuffer@@) of S4_Main.exe, see s4.h
+/* CLogicRingBuffer.hpp - the class CLogicRingBuffer (RTTI name .?AVCLogicRingBuffer@@) of S4_Main.exe
  *
  * It derives from CRingBuffer_CEvn_Logic (offset 0; its vtable 0x5DC3FC has the ring's seven slots) and from
  * io::ISaveChunkObject (offset 0x18, vtable 0x5DC3F0: load 0x4E4A30, save 0x4E4B20). The save files write it as chunk 0x84.

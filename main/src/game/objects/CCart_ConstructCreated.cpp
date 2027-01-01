@@ -8,7 +8,6 @@
    garrison is filled (0x462D50). The unwind of the original is not reproduced: the base and the lists have no action of their own
    here, as in ConstructForLoad. */
 #include "game/objects/VehicleKind.hpp"
-#include "s4.h"
 #include "msvc6.h"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"

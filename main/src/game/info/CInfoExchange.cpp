@@ -1,5 +1,6 @@
 /* game/info/CInfoExchange.cpp - CInfoExchange::Reset (0x4A95A0, virtual slot 0 of the info records). */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/info/CInfoExchange.hpp"
 
 namespace game::info {

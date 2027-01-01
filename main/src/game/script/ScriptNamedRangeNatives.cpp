@@ -11,7 +11,7 @@
 
 #include "game/ai/config/CAIConfigIntEx.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CPlayerManager.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptIntArgument.hpp"

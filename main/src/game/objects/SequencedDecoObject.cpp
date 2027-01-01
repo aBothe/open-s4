@@ -1,7 +1,7 @@
 /*
  * game/objects/SequencedDecoObject.cpp - the frame walk of the decorative objects with a sequence (SequencedDecoObject.hpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/SequencedDecoObject.hpp"
 #include "game/CGameClock.hpp"
 

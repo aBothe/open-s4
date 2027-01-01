@@ -1,5 +1,4 @@
 // game/trace/TraceText.cpp - TraceText::Assign (0x581450) and TraceText::AssignFrom (0x5815E0); see TraceText.hpp
-#include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"

@@ -1,7 +1,8 @@
 /*
  * CAIAreaTable.cpp - the AI's table at 0x7D8C90; see CAIAreaTable.hpp.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "io/stream/CMemStream.hpp"
 

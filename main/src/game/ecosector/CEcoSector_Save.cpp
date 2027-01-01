@@ -3,7 +3,7 @@
  * operators of MSVCP60 (the operator of each value is the one the original calls: char, int, unsigned, short, ushort).
  * The offsets are those of the original's reads from the sector (CEcoSector.hpp names the owner and the slot heads).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "io/stream/TextWriter.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "msvc6_deque.h"

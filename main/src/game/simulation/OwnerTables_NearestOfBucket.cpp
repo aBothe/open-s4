@@ -2,7 +2,7 @@
    bucket is the uint16 head at +0x160 with index type + 6 * player (as BucketUnlink.cpp), and the objects link through the word at +0x2A
    (nextListId, as FlyingEntityBuckets::FindNearest). The distance is game::map::HexDistance of the difference between the position and
    the object's position. The first object of the smallest distance wins (a strict less-than); no flag check, unlike FindNearest. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/simulation/OwnerTables.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"

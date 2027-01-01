@@ -4,7 +4,7 @@
  * are the word heads at 0x9A4690 + 20 * block (block = y * 64 + x, from BlockList::Collect).
  */
 #include "game/ai/AIMaskTables.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/movement/WalkTables.hpp"

@@ -3,7 +3,7 @@
  * @brief three CSoundManager functions that no code calls: a looping GUI sound, a fade of one sound and the pause of the playback.
  * Each is rebuilt from its listing and checked by reading only (no build or game run in this sweep).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "resources/CSoundManager.hpp"
 #include "engine/ISoundEngine.hpp"
 

@@ -6,7 +6,7 @@
  */
 
 /* CMissionCD2.cpp - CMissionCD2 (CMissionCD2.hpp): Mission CD 2 ("Die Neue Welt"), detected by the files FILES_MISSIONCD2 */
-#include "s4.h"
+#include "msvc6.h"
 #include "addons/CMissionCD2.hpp"
 #include "addons/IExtraCD.hpp"
 #include "engine/GuiDialog.hpp"

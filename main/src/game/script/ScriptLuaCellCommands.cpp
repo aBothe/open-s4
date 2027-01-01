@@ -26,7 +26,7 @@
 #include "game/RingStepTable.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/CDarkTribe.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/ScriptLuaCellCommands.hpp"
 

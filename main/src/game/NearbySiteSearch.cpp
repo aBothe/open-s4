@@ -11,7 +11,7 @@
  * unusedArg5 is never read. The callees are called at their addresses with the original conventions. */
 #include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/NearbySiteSearch.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/objects/CBuilding.hpp"

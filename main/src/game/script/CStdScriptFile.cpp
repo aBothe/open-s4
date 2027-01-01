@@ -8,7 +8,7 @@
 /*
  * CStdScriptFile.cpp - CStdScriptFile, a script held in memory (the text of a Lua script)
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/script/CStdScriptFile.hpp"
 #include "io/CFileEx.hpp"
 #include "util/GameHeap.hpp"

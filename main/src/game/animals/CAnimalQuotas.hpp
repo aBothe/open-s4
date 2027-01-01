@@ -1,5 +1,5 @@
 /* game/animals/CAnimalQuotas.hpp - the spawn quota object of the animal manager (no RTTI: a guess from the code),
-   see s4.h. It lives at CAnimalManager+0x184 and is 0x38 bytes. +0x00 is the pointer to the random block (8 bytes:
+   It lives at CAnimalManager+0x184 and is 0x38 bytes. +0x00 is the pointer to the random block (8 bytes:
    a seed, 0x12CC2A5 at creation, and the draw count). Four quota triples follow, each (limit, count, overflow):
    +0x08/+0x0C/+0x10, +0x14/+0x18/+0x1C, +0x20/+0x24/+0x28, +0x2C/+0x30/+0x34. The constructor (0x413F40) does not
    set the last four bytes of the object. */

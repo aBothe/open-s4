@@ -4,7 +4,7 @@
  */
 
 #include "game/map/TileRecord.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/EcoSectorKeyScan.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/CellIndex.hpp"

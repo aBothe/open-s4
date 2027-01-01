@@ -9,7 +9,7 @@
 /* CFerrySearch.cpp - CFerrySearch (CFerrySearch.hpp, a guess): 0x46C610 (Find) */
 #include "game/objects/CastEntity.hpp"
 #include "game/map/Landscape.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CFerrySearch.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/roles/RoleConstants.hpp"

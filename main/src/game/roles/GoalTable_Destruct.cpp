@@ -1,5 +1,6 @@
 /* game/roles/GoalTable_Destruct.cpp - the destructor body of the goal table object (0x474150). */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/roles/GoalTable.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 

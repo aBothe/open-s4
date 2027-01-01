@@ -9,7 +9,7 @@
  * zeroes the next one in the chain, and frees the value it read. The last step releases the object at 0x681CEC through slot 2
  * of its vtable with flag 1, then clears that global.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "CWorldManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/movement/WalkTables.hpp"

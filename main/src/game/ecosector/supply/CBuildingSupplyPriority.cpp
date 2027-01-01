@@ -11,7 +11,7 @@
  * The constructor's single argument is the tribe (a dword at [esp+4] of the entry; RaceKind). The original reads its low byte twice
  * (al and cl both come from that one dword) for the base's +4 and +5 bytes: kept (see BUGS.md).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/BuildingKind.hpp"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"

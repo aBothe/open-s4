@@ -1,5 +1,5 @@
 /* game/animals/CLandAnimal.hpp - the land animal (RTTI CLandAnimal, vtable 0x5C3558): the same 0xAC bytes as CAnimal,
-   its constructor 0x417F30 (thiscall, four arguments: x, y, the kind's index, the object id). See s4.h. */
+   its constructor 0x417F30 (thiscall, four arguments: x, y, the kind's index, the object id). */
 #pragma once
 
 #include "msvc6.h"

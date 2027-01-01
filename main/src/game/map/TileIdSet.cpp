@@ -1,5 +1,6 @@
 /* game/map/TileIdSet.cpp - see the header. */
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/map/TileIdSet.hpp"
 
 namespace game::map {

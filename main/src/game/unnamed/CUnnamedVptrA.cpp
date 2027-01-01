@@ -3,7 +3,7 @@
  * @brief CUnnamedVptrA (namespace game::unnamed, dummy name): the base-part vptr store (0x0058A8B0, vtable 0x00604CD4).
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "StoreVtable.hpp"
 #include "game/unnamed/CUnnamedVptrA.hpp"
 

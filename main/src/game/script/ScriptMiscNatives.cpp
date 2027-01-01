@@ -14,7 +14,7 @@
  *   Guess: the Lua name "db" is short for a debug helper; the rebuild keeps the name from the table.
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"

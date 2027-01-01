@@ -2,7 +2,7 @@
  * @file CBitCursor.cpp
  * @brief CBitCursor (CBitCursor.hpp): the bit cursor used by the iterator at 0x50C330.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CBitCursor.hpp"
 
 namespace game::ai {

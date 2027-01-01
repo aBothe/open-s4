@@ -3,7 +3,7 @@
  * MinimapColorConfigs.hpp)
  */
 #include "game/MiniMapPaletteState.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "config/MinimapColorConfigs.hpp"
 
 namespace config {

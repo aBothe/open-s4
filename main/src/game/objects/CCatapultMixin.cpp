@@ -13,7 +13,7 @@
 #include "game/map/CellObjectRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/objects/CCatapultMixin.hpp"
 #include "game/simulation/OwnerNotify.hpp"
 #include "game/movement/CWalking.hpp"

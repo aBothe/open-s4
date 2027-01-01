@@ -3,7 +3,8 @@
  */
 #include "game/simulation/CSettlers.hpp"
 #include "game/statistics/CStatistic.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/CGameSettings.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"

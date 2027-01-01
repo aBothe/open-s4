@@ -11,7 +11,7 @@
  *   The frame of the original is kept as a local of 0x3350 bytes (the stack probe comes from the compiler).
  */
 
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/sectors/AssignPicker.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"

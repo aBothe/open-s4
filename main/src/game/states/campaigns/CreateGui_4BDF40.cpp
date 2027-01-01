@@ -8,7 +8,9 @@
  *   are resolved (ClientToScreen, then GetWindowRect when fullscreen, GetClientRect otherwise) and Resize follows.
  *   Those steps are exactly S4R_CreateGuiEngineWith (CStateMainMenu.cpp), so this is that body with its arguments.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "engine/GuiDialog.hpp"
+#include "game/states/CStateMainMenu.hpp"
 #include "game/states/campaigns/CStateAOBriefing.hpp"
 #include "game/states/campaigns/CreateGui_4BDF40.hpp"
 

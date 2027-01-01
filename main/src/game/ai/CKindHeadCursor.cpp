@@ -2,7 +2,7 @@
  * @file CKindHeadCursor.cpp
  * @brief CKindHeadCursor (CKindHeadCursor.hpp): the two Next functions 0x50BDD0 and 0x50C0A0.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CKindHeadCursor.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"

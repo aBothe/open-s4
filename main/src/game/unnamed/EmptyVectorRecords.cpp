@@ -1,6 +1,6 @@
 /* game/unnamed/EmptyVectorRecords.cpp - the empty vector constructors of EmptyVectorRecords.hpp */
 #include "game/unowned/UnownedObject4206B0.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_vector.h"
 #include "game/unnamed/EmptyVectorRecords.hpp"
 

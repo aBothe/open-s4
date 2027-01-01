@@ -1,7 +1,6 @@
 /* TypedBuildingRole.cpp - the view of the building role's fields after IBuildingRole (TypedBuildingRole.hpp): the mask
    marking helper 0x42A690 (MarkMaskCells). Its callers are CBuilding::Refresh (0x41F270) and CBuildingSiteRole::SetFrameTable
    (0x42B0F0). */
-#include "s4.h"
 #include "msvc6.h"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"

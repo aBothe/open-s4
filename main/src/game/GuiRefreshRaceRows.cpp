@@ -2,7 +2,7 @@
    The busy flag 0xA094DC, the race index 0xA094E0, the header bytes at 0x794258..0x79425F, the row pairs at 0x794264 and the control pairs at
    0x5FA3E4 are not named by other code; they are read as the original reads them. */
 #include "game/info/CMilitaryBuildingInfo.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/GuiRefreshRaceRows.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"

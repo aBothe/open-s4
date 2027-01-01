@@ -2,7 +2,7 @@
  * engine/IEventEngine.cpp - the event engine of EventEngine.dll, ported from its listing (addresses 0x184xxxxx), and the
  * game's deleting destructor 0x583230.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/CEvn_Window.hpp"
 #include "engine/EventHandleList.hpp"

@@ -30,7 +30,7 @@
    Read to the last ret (0x49D974). */
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/supply/BuildingSupplyPriority.hpp"
 #include "game/ai/darktribe/CAIShaman.hpp"

@@ -15,7 +15,8 @@
  */
 #ifdef S4R_TESTS
 
-#include "s4.h"
+#include "msvc6.h"
+#include "util/Log.hpp"
 #include "game/astar/CAStar64.hpp"
 #include "game/movement/CAStar64Normal.hpp"
 #include "game/movement/CAStar64Worker.hpp"

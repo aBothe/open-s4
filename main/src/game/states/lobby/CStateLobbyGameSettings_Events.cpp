@@ -1,6 +1,8 @@
 /* game/states/lobby/CStateLobbyGameSettings_Events.cpp - 0x4CE550: the event handler of the network game settings screen.
  * The SEH frame of the original (it only releases temporaries) is not reproduced. */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "resources/GuiSound.hpp"
 #include "game/states/StateFactories.hpp"
 #include "msvc6_crt.h"
 #include "engine/IEventEngine.hpp"

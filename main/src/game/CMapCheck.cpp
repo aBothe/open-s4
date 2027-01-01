@@ -1,6 +1,6 @@
 /* game/CMapCheck.cpp - CMapCheck (namespace game): the key hash (0x4F0510), slot 0 (0x4F04E0), the table fill (0x4F0470),
  * the table lookup (slot 1, 0x4F0570), and the object's construction (0x4F0660). See game/CMapCheck.hpp. */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/CMapCheck.hpp"
 
 namespace {

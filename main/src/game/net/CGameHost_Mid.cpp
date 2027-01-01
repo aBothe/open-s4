@@ -9,7 +9,8 @@
  *   Not ported here: 0x579260, 0x57AE70, 0x57AF90 and 0x578D70 (see the report in the commit message). 0x577120 (the game settings
  *   packet) and 0x57ADC0 (the single event record) are at the end of this file.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/states/StateFactories.hpp"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"

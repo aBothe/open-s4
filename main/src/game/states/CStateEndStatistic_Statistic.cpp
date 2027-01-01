@@ -5,7 +5,8 @@
  * name while unwinding and is not reproduced.
  * The CStatistic getters 0x4B8FD0, 0x4B9260, 0x4BA1C0, 0x4BA1F0 and 0x4BA230 are called as members of the statistic.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "msvc6_string.h"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"

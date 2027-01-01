@@ -35,7 +35,8 @@
  * (pick D), the draws of the unflagged entries within distance 100 (pick E), and the 1..4 draw of nUnder.
  */
 #include "game/PlayerTeams.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/map/MapPosition.hpp"
@@ -54,7 +55,6 @@ using game::ai::taskforce::CAITaskForce;
 #include "game/ai/agents/SAISquadTableEntry.hpp"
 #include "game/ai/agents/SAISquadListEntry.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/CPlayerManager.hpp"

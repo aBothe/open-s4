@@ -20,7 +20,10 @@
  */
 
 /* CStateGame_SetupGui.cpp - CStateGame::SetupGui, the in-game GUI set-up */
-#include "s4.h"
+#include "msvc6.h"
+#include "msvc6_heap.h"
+#include "engine/GuiDialog.hpp"
+#include "game/states/dialogproc/MessageProcs.hpp"
 #include "CGuiEventHandler.hpp"
 #include "util/SAppGlobals.hpp"
 #include "util/GameHeap.hpp"

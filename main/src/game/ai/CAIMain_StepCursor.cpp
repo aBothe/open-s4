@@ -2,7 +2,7 @@
  * @file CAIMain_StepCursor.cpp
  * @brief CAIMain::StepCursor (0x50E890) and CAIMain::PlayerMana (0x509690), cdecl, ret 0; namespace game::ai.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/ai/CAIResourceMap.hpp"

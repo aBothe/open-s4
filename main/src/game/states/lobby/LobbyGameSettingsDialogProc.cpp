@@ -16,7 +16,8 @@
  * list's top moves by one (see ScrollLines). 11 close: the event 0x78.
  * Before every message but 0 the selected slot is resolved when it is negative, and the click gate must be set.
  */
-#include "s4.h"
+#include "msvc6.h"
+#include "resources/GuiSound.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/CGameSettings.hpp"

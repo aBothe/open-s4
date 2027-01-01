@@ -9,7 +9,7 @@
  *   Callers outside this class, still raw addresses: 0x49B0E2 (in 0x49B0D0, not rebuilt) calls 0x49B5F0 and tests for -1.
  *   The callers of 0x49B2D0 are the storage role (CStorageBuildingRole.cpp) and the trading role (CTradingBuildingRole.cpp).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ecosector/CEcoSector.hpp"
 
 namespace game::ecosector {

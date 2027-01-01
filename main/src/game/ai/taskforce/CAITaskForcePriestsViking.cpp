@@ -5,7 +5,7 @@
  *   Pick (slot 12) is S4R_CAITaskForceDerived_Pick_5171B0 and Search (slot 13) is the family's TypeSearch (0x5172B0). The scalar deleting destructor
  *   (0x516C90, slot 2) is the base's (CAITaskForce::ScalarDtor).
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForcePriestsViking.hpp"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
 

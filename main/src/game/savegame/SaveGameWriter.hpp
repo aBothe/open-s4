@@ -61,3 +61,20 @@ private:
 
 void CC_CDECL S4R_SaveGameWriter_SetProgress(int32_t percent); /* 0x55E400 (ret 0) */
 void CC_THISCALL S4R_SaveGameWriter_PrepareEcoSectors(void *manager); /* 0x4A1E40 (thiscall: manager in ecx; ret 0) */
+
+namespace io { class CMapFile; }
+
+/* SaveGameWriter.cpp and SaveGameWriter_Objects.cpp */
+void  CC_CDECL    S4R_WriteSection(io::CMapFile *f, const char *name, const char *alt); /* 0x4e5c50 */
+void  CC_CDECL    S4R_WriteObject(io::CMapFile *f, unsigned id, unsigned a, void *obj, const char *name, const char *alt); /* 0x4e5cd0 */
+bool  CC_CDECL    S4R_SaveCurrent(io::CMapFile *f); /* 0x4e7270 */
+bool  CC_CDECL    S4R_SaveWorld(io::CMapFile *f);   /* 0x4025c0 */
+void  CC_THISCALL S4R_Animals_Save(void *self, io::CMapFile *f); /* 0x414ea0 */
+void  CC_THISCALL S4R_Piles_Save(void *self, io::CMapFile *f);   /* 0x41ad60 */
+void  CC_THISCALL S4R_Vehicles_Save(void *self, io::CMapFile *f); /* 0x46b7a0 */
+void  CC_THISCALL S4R_DecoObjects_Save(void *self, io::CMapFile *f); /* 0x40e120 */
+void  CC_THISCALL S4R_FlyingEntities_Save(void *self, io::CMapFile *f); /* 0x46ee00 */
+void  CC_THISCALL S4R_Settlers_Save(void *self, io::CMapFile *f); /* 0x454b30 */
+void  CC_THISCALL S4R_Buildings_Save(void *self, io::CMapFile *f); /* 0x423f30 */
+void  CC_THISCALL S4R_MapObjects_Save(void *self, io::CMapFile *f); /* 0x475610 */
+void  CC_THISCALL S4R_EcoSectors_Save(void *self, io::CMapFile *f); /* 0x4a0140 */

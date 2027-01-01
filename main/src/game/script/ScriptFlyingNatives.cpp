@@ -14,7 +14,8 @@
  *   on that object. The original does not test the object for null: a null object gets the same write to its fields as in the original.
  */
 
-#include "s4.h"
+#include "msvc6.h"
+#include "game/simulation/ObjectIds.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CObjectList.hpp"

@@ -13,7 +13,9 @@
    are rebuilt below. */
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
-#include "s4.h"
+#include "msvc6.h"
+#include "game/net/CNetGame.hpp"
+#include "util/Traces.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "UnwindGuard.hpp"
 #include "io/stream/TextReader.hpp"

@@ -5,7 +5,7 @@
    The searches return the object id of the target (0 or -1 for none). The "far" ones also write the packed position
    (y << 16) + x to walk to. */
 #include "game/cheats/PlayerManacoptersFlag.hpp"
-#include "s4.h"
+#include "msvc6.h"
 #include "msvc6_runtime.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -15,7 +15,6 @@
 #include "game/map/NeighbourStrides.hpp"
 #include "game/map/NeighbourWalk.hpp"
 #include "game/map/TileRecord.hpp"
-#include "game/roles/settlers/CSoldierRole.hpp"
 #include "util/CRandom.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/RaceKind.hpp"
@@ -23,7 +22,6 @@
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/map/Landscape.hpp"
-#include "game/map/NeighbourStrides.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/objects/ObjectBase.hpp"

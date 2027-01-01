@@ -14,7 +14,7 @@
  *   Static helpers (cdecl, hooked): UnloadPassengersOf (0x508730), SetTargetOf (0x508750), IsReadyOf (0x508780).
  *   position50 moved to the base CAITaskForce (the base is now 0x54 bytes). The class derives from CAITaskForce, not CAITaskForceDerived.
  */
-#include "s4.h"
+#include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceManakopters.hpp"
 #include "game/simulation/ObjectIds.hpp"
