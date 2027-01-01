@@ -85,4 +85,4 @@ void CC_CDECL S4R_CInfoPanel_RefreshCountRows();                         /* 0x55
 bool CC_CDECL S4R_CInfoPanel_DialogProc(int32_t event, int32_t ctrl, int32_t param); /* 0x55CD00 */
 /* 0x55D9F0 (cdecl; msg, wParam, lParam; returns false only without the event engine): the message procedure of dialog 0x1A, the info
    panel (CGuiEventHandler_InfoPanel.cpp). Opened by the panel table of CGuiEventHandler_Panels.cpp (type 34). */
-bool CC_CDECL S4R_Dialog1A_MessageProc(int msg, int wParam, int lParam);
+bool CC_CDECL S4R_Distribution_MessageProc(int msg, int wParam, int lParam);

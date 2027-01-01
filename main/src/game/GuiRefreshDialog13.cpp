@@ -27,9 +27,9 @@ constexpr int32_t kCtrlTypeText = 0x44C;
 constexpr int32_t kCtrlValueText = 0x44D;
 constexpr int32_t kCtrlPlusText = 0x44E;
 constexpr int32_t kCtrlFlagShown = 0x453;
-constexpr int32_t kCtrlSelect = ControlWord(GuiButton::Dialog13StopProduction);
+constexpr int32_t kCtrlSelect = ControlWord(GuiButton::WorkUpBuildingStopProduction);
 constexpr int32_t kCtrlSlider = 0x471;
-constexpr int32_t kCtrlPendingSelect = ControlWord(GuiButton::Dialog13SidebarMenu);
+constexpr int32_t kCtrlPendingSelect = ControlWord(GuiButton::WorkUpBuildingSidebarMenu);
 
 /* the slider is hidden when its state byte holds this value (unsigned compare) */
 constexpr uint8_t kSliderHidden = 0xFF;

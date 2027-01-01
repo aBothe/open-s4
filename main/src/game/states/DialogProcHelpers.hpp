@@ -1,7 +1,7 @@
 /* game/states/DialogProcHelpers.hpp - the helpers that the GUI dialog message procedures share: the message numbers, the bit
  * of a word, the events sent to the event engine and the tooltips. Each one was the same body in the anonymous namespaces of
  * the procedure files (InGameMessageDialogs*, Dialog0E, 1E, 29, 2C, GuiDialogMessageProcs, NetworkMenuDialogMessageProc,
- * OptionsDialog26MessageProc, CGuiEventHandler_InGameSave and _InfoPanel). Inline functions and constants in
+ * GameSettingsMessageProc, CGuiEventHandler_InGameSave and _InfoPanel). Inline functions and constants in
  * game::states::dialogproc; no types. The procedures call them unqualified after `using namespace game::states::dialogproc;`.
  */
 #pragma once

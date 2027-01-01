@@ -51,7 +51,7 @@ void SendImportedLogicThenSound(unsigned type)
 
 /* 0x528320 (cdecl; dialog 0x0F). Case 0: the control 0x1D9 is shown for the modes 0x28, 0x29 and 0x2A of the byte
    0x794650, then the routine 0x5281C0 runs. Case 3: the word 0x1D1 sends a CEvn_Logic 0x198, the word 0x1D2 a 0x194. */
-bool CC_CDECL S4R_Dialog0F_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_Building_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -89,7 +89,7 @@ bool CC_CDECL S4R_Dialog0F_MessageProc(int msg, int wParam, int lParam)
 
 /* 0x52F840 (cdecl; dialog 0x2B). Case 0: the routine 0x52F7C0. Case 3: the word 0x707 sends a CEvn_Logic 0x195 with
    wParam 1, the word 0x708 one with wParam 0. */
-bool CC_CDECL S4R_Dialog2B_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_CrushConfirm_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -123,7 +123,7 @@ bool CC_CDECL S4R_Dialog2B_MessageProc(int msg, int wParam, int lParam)
    0x553FA0. While it is set, the sound and the event are skipped. The sound (case 1) and the event (case 3) read lParam,
    not wParam: case 3 sends a CEvn_Logic 0x1B8 (wParam 0) for the control 0x143 in the low word of lParam, with lParam 1
    when bit 16 of lParam is set, else 0. */
-bool CC_CDECL S4R_Dialog1B_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_GoodsMenu_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -159,7 +159,7 @@ bool CC_CDECL S4R_Dialog1B_MessageProc(int msg, int wParam, int lParam)
 /* 0x568400 (cdecl; dialog 0x1F). The byte 0xA30CBC is the dialog's busy flag: case 0 clears it and runs 0x568260. While
    it is set, the sound and the event are skipped. The sound (case 1) and the event (case 3) read lParam, not wParam:
    case 3 sends a CEvn_Logic 0x1B8 (wParam 0, lParam = bit 16 of lParam) for the control 0x546 in the low word of lParam. */
-bool CC_CDECL S4R_Dialog1F_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_JobOverview_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -222,7 +222,7 @@ bool CC_CDECL S4R_BarDialog_MessageProc(int msg, int wParam, int lParam)
 
 /* 0x528760 (cdecl; dialog 0x2A). Case 0: the routine 0x528650. Case 1: the sound of lParam bit 16. Case 3 reads wParam: the
    word 0x2CA sends a CEvn_Logic 0x1AB, 0x2DA one 0x1A1 and 0x2E6 one 0x1A6 (all wParam 0, lParam 0, then the sound 2). */
-bool CC_CDECL S4R_Dialog2A_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_VehicleCargo_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -257,7 +257,7 @@ bool CC_CDECL S4R_Dialog2A_MessageProc(int msg, int wParam, int lParam)
 /* 0x52B210 (cdecl; dialog 0x12). Case 0: the busy byte 0xA094EC is cleared, then the routine 0x52AF70 runs. Case 1: the sound
    of lParam bit 16 (no busy check). Case 3 reads wParam: 0x43B sends 0x198, 0x43C sends 0x193 and 0x43D sends 0x194 (wParam 0,
    lParam 0). 0x43E does nothing while the busy byte is set; else it sends 0x196 with lParam 0 when wParam bit 16 is set, else 1. */
-bool CC_CDECL S4R_Dialog12_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_WorkingArea_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -298,7 +298,7 @@ bool CC_CDECL S4R_Dialog12_MessageProc(int msg, int wParam, int lParam)
 /* 0x52CCC0 (cdecl; dialog 0x14). Case 0: the busy byte 0xA094F8 is cleared, then the routine 0x52CA20 runs. Case 1: the sound
    of lParam bit 16 (no busy check). Case 3 reads wParam: 0x56B sends 0x198 (imported constructor), 0x56C sends 0x194 (wParam 0,
    lParam 0). 0x56D does nothing while the busy byte is set; else it sends 0x196 as 0x43E above. */
-bool CC_CDECL S4R_Dialog14_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_Temple_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;

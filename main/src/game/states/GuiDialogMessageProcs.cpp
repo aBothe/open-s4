@@ -142,7 +142,7 @@ void CameraHover()
    the routine 0x55CE70 (S4R_RefreshDialog20Values) runs. Message 1: the sound from bit 16 of wParam. Message 3 (the word of
    wParam): 0x2F3 sends the state event 0x1BA with wParam = the state and lParam -1, 0x2F4 with lParam 5, 0x2F5 with -5,
    0x2F6 with 1, 0x2F7 with -1; those five play the click sound 2. 0x2F8 sets the state 3, 0x2F9 sets 2, 0x2FD sets 1. */
-bool CC_CDECL S4R_Dialog20_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_BasicOccupation_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -210,7 +210,7 @@ bool CC_CDECL S4R_Dialog20_MessageProc(int msg, int wParam, int lParam)
    logic event 0x1E7 (no sound); 0x283, 0x284, 0x285 set the camera triangle size to 10, 24, 48 and set it on the engine
    (shifted left 16). Message 7 with the word 0x282 runs the hover (CameraHover). Message 7 and message 11 end in the camera
    window tail (EnableCameraWindow and the triangle size). */
-bool CC_CDECL S4R_Dialog02_CameraMessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_Camera_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -272,7 +272,7 @@ bool CC_CDECL S4R_Dialog02_CameraMessageProc(int msg, int wParam, int lParam)
    0x6E1 sends the logic event 0x1C2 when bit 16 of wParam is set, else the logic event 0x1CC and the plain event 0x260
    (all with 0 and 0); each then plays the click sound 2. 0x6E2 sends 0x1A0, 0x6E3 sends 0x1A1, 0x6E4 sends 0x1A2, 0x6E5
    sends 0x1C0 (each a logic event with 0 and 0, then the click sound 2). */
-bool CC_CDECL S4R_Dialog28_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_WarMachine_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;

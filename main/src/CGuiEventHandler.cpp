@@ -26,8 +26,8 @@
 #include "game/GuiRefreshInGameSave.hpp"
 #include "game/states/GuiDialogMessageProcs.hpp"
 #include "game/VehicleBarDialogProc.hpp"
-#include "game/PanelDialog24MessageProc.hpp"
-#include "game/SoundDialog25MessageProc.hpp"
+#include "game/GraphicsMessageProc.hpp"
+#include "game/SoundMessageProc.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/SidePanelSize.hpp"
 #include "game/CGameClock.hpp"
@@ -454,7 +454,7 @@ void CGuiEventHandler::Redraw(uint8_t flag)
         if (height <= 768) {
             CloseIfOpen(dialog34);
         } else if (dialog34 == engine::GuiDialog::None) {
-            Gui().OpenDialog(engine::GuiDialog::Dialog02, S4R_Dialog02_CameraMessageProc);
+            Gui().OpenDialog(engine::GuiDialog::Dialog02, S4R_Camera_MessageProc);
             dialog34 = engine::GuiDialog::Dialog02;
         }
     }
@@ -508,11 +508,11 @@ void CGuiEventHandler::ReplacePanel(const engine::CEvn_Event &message)
         panelDialog = engine::GuiDialog::None;
     }
     switch (record[0]) {
-    case 0: Gui().OpenDialog(engine::GuiDialog::Dialog24, S4R_PanelDialog24MessageProc); panelDialog = engine::GuiDialog::Dialog24; break;
-    case 1: Gui().OpenDialog(engine::GuiDialog::Dialog25, S4R_SoundDialog25MessageProc); panelDialog = engine::GuiDialog::Dialog25; break;
-    case 2: Gui().OpenDialog(engine::GuiDialog::Dialog26, S4R_OptionsDialog26_MessageProc); panelDialog = engine::GuiDialog::Dialog26; break;
-    case 3: Gui().OpenDialog(engine::GuiDialog::Dialog27, S4R_OptionsDialog27_MessageProc); panelDialog = engine::GuiDialog::Dialog27; break;
-    case 4: Gui().OpenDialog(engine::GuiDialog::Dialog3A, S4R_Dialog3A_MessageProc); panelDialog = engine::GuiDialog::Dialog3A; break;
+    case 0: Gui().OpenDialog(engine::GuiDialog::Dialog24, S4R_Graphics_MessageProc); panelDialog = engine::GuiDialog::Dialog24; break;
+    case 1: Gui().OpenDialog(engine::GuiDialog::Dialog25, S4R_Sound_MessageProc); panelDialog = engine::GuiDialog::Dialog25; break;
+    case 2: Gui().OpenDialog(engine::GuiDialog::Dialog26, S4R_GameSettings_MessageProc); panelDialog = engine::GuiDialog::Dialog26; break;
+    case 3: Gui().OpenDialog(engine::GuiDialog::Dialog27, S4R_MessageFilter_MessageProc); panelDialog = engine::GuiDialog::Dialog27; break;
+    case 4: Gui().OpenDialog(engine::GuiDialog::Dialog3A, S4R_Chat_MessageProc); panelDialog = engine::GuiDialog::Dialog3A; break;
     case 5: Gui().OpenDialog(engine::GuiDialog::Dialog21, S4R_InGameSaveDialog_MessageProc); panelDialog = engine::GuiDialog::Dialog21; break;
     default: break;
     }
@@ -530,16 +530,16 @@ void CGuiEventHandler::ReplaceSubPanel(const engine::CEvn_Event &message)
         subDialog = engine::GuiDialog::None;
     }
     switch (record[1]) {
-    case 0x0B: Gui().OpenDialog(engine::GuiDialog::Dialog2E, S4R_Dialog2E_MessageProc); subDialog = engine::GuiDialog::Dialog2E; break;
-    case 0x0C: Gui().OpenDialog(engine::GuiDialog::Dialog2F, S4R_Dialog2F_MessageProc); subDialog = engine::GuiDialog::Dialog2F; break;
-    case 0x0D: Gui().OpenDialog(engine::GuiDialog::Dialog36, S4R_Dialog36_MessageProc); subDialog = engine::GuiDialog::Dialog36; break;
-    case 0x0E: Gui().OpenDialog(engine::GuiDialog::Dialog35, S4R_Dialog35_MessageProc); subDialog = engine::GuiDialog::Dialog35; break;
-    case 0x0F: Gui().OpenDialog(engine::GuiDialog::Dialog32, S4R_Dialog32_MessageProc); subDialog = engine::GuiDialog::Dialog32; break;
-    case 0x10: Gui().OpenDialog(engine::GuiDialog::Dialog30, S4R_Dialog30_MessageProc); subDialog = engine::GuiDialog::Dialog30; break;
+    case 0x0B: Gui().OpenDialog(engine::GuiDialog::Dialog2E, S4R_WeaponProduction_MessageProc); subDialog = engine::GuiDialog::Dialog2E; break;
+    case 0x0C: Gui().OpenDialog(engine::GuiDialog::Dialog2F, S4R_ToolProduction_MessageProc); subDialog = engine::GuiDialog::Dialog2F; break;
+    case 0x0D: Gui().OpenDialog(engine::GuiDialog::Dialog36, S4R_TradeCargo_MessageProc); subDialog = engine::GuiDialog::Dialog36; break;
+    case 0x0E: Gui().OpenDialog(engine::GuiDialog::Dialog35, S4R_TradeGoods_MessageProc); subDialog = engine::GuiDialog::Dialog35; break;
+    case 0x0F: Gui().OpenDialog(engine::GuiDialog::Dialog32, S4R_StorageGoods_MessageProc); subDialog = engine::GuiDialog::Dialog32; break;
+    case 0x10: Gui().OpenDialog(engine::GuiDialog::Dialog30, S4R_BarracksProduction_MessageProc); subDialog = engine::GuiDialog::Dialog30; break;
     case 0x11: Gui().OpenDialog(engine::GuiDialog::Dialog33, S4R_VehicleBarDialogProc); subDialog = engine::GuiDialog::Dialog33; break;
-    case 0x19: Gui().OpenDialog(engine::GuiDialog::Dialog37, S4R_Dialog37_MessageProc); subDialog = engine::GuiDialog::Dialog37; break;
-    case 0x1A: Gui().OpenDialog(engine::GuiDialog::Dialog38, S4R_Dialog38_MessageProc); subDialog = engine::GuiDialog::Dialog38; break;
-    case 0x1B: Gui().OpenDialog(engine::GuiDialog::Dialog34, S4R_Dialog34_MessageProc); subDialog = engine::GuiDialog::Dialog34; break;
+    case 0x19: Gui().OpenDialog(engine::GuiDialog::Dialog37, S4R_SidebarGroups_MessageProc); subDialog = engine::GuiDialog::Dialog37; break;
+    case 0x1A: Gui().OpenDialog(engine::GuiDialog::Dialog38, S4R_Magic_MessageProc); subDialog = engine::GuiDialog::Dialog38; break;
+    case 0x1B: Gui().OpenDialog(engine::GuiDialog::Dialog34, S4R_EyeCatcher_MessageProc); subDialog = engine::GuiDialog::Dialog34; break;
     default: break;
     }
 }
@@ -588,7 +588,7 @@ uint8_t CGuiEventHandler::OnTick()
 uint8_t CGuiEventHandler::OnPanelClosed()
 {
     sliderDialog = engine::GuiDialog::Dialog00;
-    Gui().OpenDialog(BuildMenuDialog::Basic, S4R_Dialog09_MessageProc);
+    Gui().OpenDialog(BuildMenuDialog::Basic, S4R_BuildBasic_MessageProc);
     panelDialog = engine::GuiDialog::None;
     if (netGame != 0)
         SetDlgToIgnore(engine::GuiDialog::Dialog24, true);

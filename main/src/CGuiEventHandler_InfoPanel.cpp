@@ -111,7 +111,7 @@ void OnClick(uint32_t id)
 } // namespace
 
 /* 0x55D9F0 (cdecl; the info panel dialog 0x1A). See the file comment. */
-bool CC_CDECL S4R_Dialog1A_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_Distribution_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;

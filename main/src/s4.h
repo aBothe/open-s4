@@ -281,50 +281,50 @@ bool  CC_CDECL    S4R_InitSoundManager();                                       
 bool  CC_CDECL    S4R_InGameInfoDialog(int msg, int wParam, int lParam);
 void  CC_CDECL    S4R_InGameInfoDialog_UpdateTexts();
 /* the message procedures of five GUI dialogs (game/states/InGameMessageDialogs.cpp): 0x528320, 0x52F840, 0x5541F0, 0x568400, 0x55E150 */
-bool  CC_CDECL    S4R_Dialog0F_MessageProc(int msg, int wParam, int lParam);
-bool  CC_CDECL    S4R_Dialog2B_MessageProc(int msg, int wParam, int lParam);
-bool  CC_CDECL    S4R_Dialog1B_MessageProc(int msg, int wParam, int lParam);
-bool  CC_CDECL    S4R_Dialog1F_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Building_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_CrushConfirm_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_GoodsMenu_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_JobOverview_MessageProc(int msg, int wParam, int lParam);
 bool  CC_CDECL    S4R_BarDialog_MessageProc(int msg, int wParam, int lParam);
 /* the message procedures of dialogs 0x2A (0x528760), 0x12 (0x52B210) and 0x14 (0x52CCC0), game/states/InGameMessageDialogs.cpp */
-bool  CC_CDECL    S4R_Dialog2A_MessageProc(int msg, int wParam, int lParam);
-bool  CC_CDECL    S4R_Dialog12_MessageProc(int msg, int wParam, int lParam);
-bool  CC_CDECL    S4R_Dialog14_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of the in-game options dialog 0x26 (game/states/OptionsDialog26MessageProc.cpp): 0x5648B0 */
-bool  CC_CDECL    S4R_OptionsDialog26_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of dialog 0x1E (game/states/Dialog1EMessageProc.cpp): 0x567D90 */
-bool  CC_CDECL    S4R_Dialog1E_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of dialog 0x0E, the building site panel (game/states/Dialog0EMessageProc.cpp): 0x527C20 */
-bool  CC_CDECL    S4R_Dialog0E_MessageProc(int msg, int wParam, int lParam);
-bool  CC_CDECL    S4R_Dialog10_MessageProc(int msg, int wParam, int lParam);  /* 0x529560: race panel (object type 4) */
-bool  CC_CDECL    S4R_Dialog11_MessageProc(int msg, int wParam, int lParam);  /* 0x52A760: trade statistic panel (object type 5) */
-bool  CC_CDECL    S4R_Dialog2D_MessageProc(int msg, int wParam, int lParam);  /* 0x52D400: percent panel (object type 18) */
-bool  CC_CDECL    S4R_Dialog19_MessageProc(int msg, int wParam, int lParam);  /* 0x56CCD0: value panel (object type 33) */
-/* the message procedures of dialog 0x2C (game/states/Dialog2CMessageProc.cpp): 0x52DC30, and of dialog 0x29 (Dialog29MessageProc.cpp): 0x52ECC0 */
-bool  CC_CDECL    S4R_Dialog2C_MessageProc(int msg, int wParam, int lParam);
-bool  CC_CDECL    S4R_Dialog29_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of dialog 0x16, the barracks statistic (game/states/Dialog16MessageProc.cpp): 0x5271F0 */
-bool  CC_CDECL    S4R_Dialog16_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of dialog 0x0D, the sub-panel of statistic type 28 sub type 4 (game/states/Dialog0DMessageProc.cpp): 0x559330 */
-bool  CC_CDECL    S4R_Dialog0D_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of dialog 0x0A, the sub-panel of statistic type 28 sub type 2 (game/states/Dialog0AMessageProc.cpp): 0x557E30 */
-bool  CC_CDECL    S4R_Dialog0A_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of dialog 0x2E, the sub-panel 0x0B of CGuiEventHandler::ReplaceSubPanel (game/states/Dialog2EMessageProc.cpp): 0x5532D0 */
-bool  CC_CDECL    S4R_Dialog2E_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of dialog 0x0C, the sub-panel 0x0C of kSubPanels in CGuiEventHandler_Panels.cpp (game/states/Dialog0CMessageProc.cpp): 0x55A680 */
-bool  CC_CDECL    S4R_Dialog0C_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of dialog 0x09, the sub-panel of statistic type 28 sub type 0 (game/states/Dialog09MessageProc.cpp): 0x554B10 */
-bool  CC_CDECL    S4R_Dialog09_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of dialog 0x0B, the sub-panel of statistic type 28 sub type 1 (game/states/Dialog0BMessageProc.cpp): 0x555F30 */
-bool  CC_CDECL    S4R_Dialog0B_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_VehicleCargo_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_WorkingArea_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Temple_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of the in-game options dialog 0x26 (game/states/GameSettingsMessageProc.cpp): 0x5648B0 */
+bool  CC_CDECL    S4R_GameSettings_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x1E (game/states/SpecialistMessageProc.cpp): 0x567D90 */
+bool  CC_CDECL    S4R_Specialist_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0E, the building site panel (game/states/BuildingSiteMessageProc.cpp): 0x527C20 */
+bool  CC_CDECL    S4R_BuildingSite_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Storage_MessageProc(int msg, int wParam, int lParam);  /* 0x529560: race panel (object type 4) */
+bool  CC_CDECL    S4R_Trade_MessageProc(int msg, int wParam, int lParam);  /* 0x52A760: trade statistic panel (object type 5) */
+bool  CC_CDECL    S4R_SoldierSelection_MessageProc(int msg, int wParam, int lParam);  /* 0x52D400: percent panel (object type 18) */
+bool  CC_CDECL    S4R_TransportPriority_MessageProc(int msg, int wParam, int lParam);  /* 0x56CCD0: value panel (object type 33) */
+/* the message procedures of dialog 0x2C (game/states/SpecialistSelectionMessageProc.cpp): 0x52DC30, and of dialog 0x29 (TransportMessageProc.cpp): 0x52ECC0 */
+bool  CC_CDECL    S4R_SpecialistSelection_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Transport_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x16, the barracks statistic (game/states/BarracksMessageProc.cpp): 0x5271F0 */
+bool  CC_CDECL    S4R_Barracks_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0D, the sub-panel of statistic type 28 sub type 4 (game/states/BuildMilitaryMessageProc.cpp): 0x559330 */
+bool  CC_CDECL    S4R_BuildMilitary_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0A, the sub-panel of statistic type 28 sub type 2 (game/states/BuildMetalMessageProc.cpp): 0x557E30 */
+bool  CC_CDECL    S4R_BuildMetal_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x2E, the sub-panel 0x0B of CGuiEventHandler::ReplaceSubPanel (game/states/WeaponProductionMessageProc.cpp): 0x5532D0 */
+bool  CC_CDECL    S4R_WeaponProduction_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0C, the sub-panel 0x0C of kSubPanels in CGuiEventHandler_Panels.cpp (game/states/BuildTransportMessageProc.cpp): 0x55A680 */
+bool  CC_CDECL    S4R_BuildTransport_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x09, the sub-panel of statistic type 28 sub type 0 (game/states/BuildBasicMessageProc.cpp): 0x554B10 */
+bool  CC_CDECL    S4R_BuildBasic_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0B, the sub-panel of statistic type 28 sub type 1 (game/states/BuildFoodMessageProc.cpp): 0x555F30 */
+bool  CC_CDECL    S4R_BuildFood_MessageProc(int msg, int wParam, int lParam);
 /* the message procedure of the menu dialogs of a network game (game/states/NetworkMenuDialogMessageProc.cpp): 0x56D630 */
 bool  CC_CDECL    S4R_NetworkMenuDialog_MessageProc(int msg, int wParam, int lParam);
 /* the message procedure of the menu dialogs of a local game (game/states/MenuDialogMessageProc.cpp): 0x562D60 */
 bool  CC_CDECL    S4R_MenuDialog_MessageProc(int msg, int wParam, int lParam);
-/* the message procedure of the initial dialog 0 of the in-game GUI (game/states/InGameDialog0MessageProc.cpp): 0x563590 */
-bool  CC_CDECL    S4R_InGameDialog0_MessageProc(int msg, int wParam, int lParam);
-bool  CC_CDECL    S4R_Dialog32_MessageProc(int msg, int wParam, int lParam); /* 0x54B4E0 (game/states/Dialog32MessageProc.cpp) */
-void  CC_CDECL    S4R_Dialog32_Refresh(void); /* 0x54B260 (game/states/Dialog32MessageProc.cpp) */
+/* the message procedure of the initial dialog 0 of the in-game GUI (game/states/MainMessageProc.cpp): 0x563590 */
+bool  CC_CDECL    S4R_Main_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_StorageGoods_MessageProc(int msg, int wParam, int lParam); /* 0x54B4E0 (game/states/StorageGoodsMessageProc.cpp) */
+void  CC_CDECL    S4R_Dialog32_Refresh(void); /* 0x54B260 (game/states/StorageGoodsMessageProc.cpp) */
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */
 
 /* CGameSettings.cpp (CGameSettings and its hook targets: CGameSettings.hpp) */

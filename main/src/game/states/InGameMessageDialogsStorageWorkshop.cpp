@@ -49,7 +49,7 @@ void SendImportedLogic(unsigned type)
 } // namespace
 
 /* 0x52E300 (cdecl; dialog 0x17). The events of case 3 are listed in the header comment above. */
-bool CC_CDECL S4R_Dialog17_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_StorageStatistic_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -96,7 +96,7 @@ bool CC_CDECL S4R_Dialog17_MessageProc(int msg, int wParam, int lParam)
 }
 
 /* 0x52C460 (cdecl; dialog 0x18). The events of case 3 are listed in the header comment above. */
-bool CC_CDECL S4R_Dialog18_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_Workshop_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -144,7 +144,7 @@ bool CC_CDECL S4R_Dialog18_MessageProc(int msg, int wParam, int lParam)
 }
 
 /* 0x52BAA0 (cdecl; dialog 0x13). The events of case 3 are listed in the header comment above. */
-bool CC_CDECL S4R_Dialog13_MessageProc(int msg, int wParam, int lParam)
+bool CC_CDECL S4R_WorkUpBuilding_MessageProc(int msg, int wParam, int lParam)
 {
     if (!engine::IEventEngine::Current())
         return false;
@@ -158,15 +158,15 @@ bool CC_CDECL S4R_Dialog13_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
-        if (word == ControlWord(GuiButton::Dialog13NextBuilding))
+        if (word == ControlWord(GuiButton::WorkUpBuildingNextBuilding))
             SendImportedLogic(0x198);
-        else if (word == ControlWord(GuiButton::Dialog13CrushBuilding))
+        else if (word == ControlWord(GuiButton::WorkUpBuildingCrushBuilding))
             SendImportedLogic(0x194);
-        else if (word == ControlWord(GuiButton::Dialog13StopProduction)) {
+        else if (word == ControlWord(GuiButton::WorkUpBuildingStopProduction)) {
             if (::GuiRefreshDialog13::Dialog13BusyFlag() != 0)
                 return true;
             SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
-        } else if (word == ControlWord(GuiButton::Dialog13SidebarMenu)) {
+        } else if (word == ControlWord(GuiButton::WorkUpBuildingSidebarMenu)) {
             if (::GuiRefreshDialog13::Dialog13BusyFlag() != 0)
                 return true;
             if (Bit16((unsigned)wParam) != 0) {

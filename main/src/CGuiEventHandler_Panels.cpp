@@ -50,21 +50,21 @@ struct TypePanel {
 };
 
 const TypePanel kTypePanels[] = {
-    {0, engine::GuiDialog::Dialog0F, S4R_Dialog0F_MessageProc, true},   {1, engine::GuiDialog::Dialog0E, S4R_Dialog0E_MessageProc, true},   {2, engine::GuiDialog::Dialog12, S4R_Dialog12_MessageProc, true},   {3, engine::GuiDialog::Dialog13, S4R_Dialog13_MessageProc, true},
-    {4, engine::GuiDialog::Dialog10, S4R_Dialog10_MessageProc, true},   {5, engine::GuiDialog::Dialog11, S4R_Dialog11_MessageProc, true},   {6, engine::GuiDialog::Dialog17, S4R_Dialog17_MessageProc, true},   {7, engine::GuiDialog::Dialog16, S4R_Dialog16_MessageProc, true},
-    {8, engine::GuiDialog::Dialog14, S4R_Dialog14_MessageProc, true},   {9, engine::GuiDialog::Dialog18, S4R_Dialog18_MessageProc, true},   {10, engine::GuiDialog::Dialog2B, S4R_Dialog2B_MessageProc, false}, {18, engine::GuiDialog::Dialog2D, S4R_Dialog2D_MessageProc, true},
-    {19, engine::GuiDialog::Dialog2C, S4R_Dialog2C_MessageProc, true},  {20, engine::GuiDialog::Dialog28, S4R_Dialog28_MessageProc, true},  {21, engine::GuiDialog::Dialog29, S4R_Dialog29_MessageProc, true},  {22, engine::GuiDialog::Dialog29, S4R_Dialog29_MessageProc, true},
-    {23, engine::GuiDialog::Dialog2A, S4R_Dialog2A_MessageProc, true},  {24, engine::GuiDialog::Dialog29, S4R_Dialog29_MessageProc, true},  {29, engine::GuiDialog::Dialog1F, S4R_Dialog1F_MessageProc, false}, {30, engine::GuiDialog::Dialog1E, S4R_Dialog1E_MessageProc, false},
-    {31, engine::GuiDialog::Dialog20, S4R_Dialog20_MessageProc, false}, {32, engine::GuiDialog::Dialog1B, S4R_Dialog1B_MessageProc, false}, {33, engine::GuiDialog::Dialog19, S4R_Dialog19_MessageProc, false}, {34, engine::GuiDialog::Dialog1A, S4R_Dialog1A_MessageProc, false},
+    {0, engine::GuiDialog::Dialog0F, S4R_Building_MessageProc, true},   {1, engine::GuiDialog::Dialog0E, S4R_BuildingSite_MessageProc, true},   {2, engine::GuiDialog::Dialog12, S4R_WorkingArea_MessageProc, true},   {3, engine::GuiDialog::Dialog13, S4R_WorkUpBuilding_MessageProc, true},
+    {4, engine::GuiDialog::Dialog10, S4R_Storage_MessageProc, true},   {5, engine::GuiDialog::Dialog11, S4R_Trade_MessageProc, true},   {6, engine::GuiDialog::Dialog17, S4R_StorageStatistic_MessageProc, true},   {7, engine::GuiDialog::Dialog16, S4R_Barracks_MessageProc, true},
+    {8, engine::GuiDialog::Dialog14, S4R_Temple_MessageProc, true},   {9, engine::GuiDialog::Dialog18, S4R_Workshop_MessageProc, true},   {10, engine::GuiDialog::Dialog2B, S4R_CrushConfirm_MessageProc, false}, {18, engine::GuiDialog::Dialog2D, S4R_SoldierSelection_MessageProc, true},
+    {19, engine::GuiDialog::Dialog2C, S4R_SpecialistSelection_MessageProc, true},  {20, engine::GuiDialog::Dialog28, S4R_WarMachine_MessageProc, true},  {21, engine::GuiDialog::Dialog29, S4R_Transport_MessageProc, true},  {22, engine::GuiDialog::Dialog29, S4R_Transport_MessageProc, true},
+    {23, engine::GuiDialog::Dialog2A, S4R_VehicleCargo_MessageProc, true},  {24, engine::GuiDialog::Dialog29, S4R_Transport_MessageProc, true},  {29, engine::GuiDialog::Dialog1F, S4R_JobOverview_MessageProc, false}, {30, engine::GuiDialog::Dialog1E, S4R_Specialist_MessageProc, false},
+    {31, engine::GuiDialog::Dialog20, S4R_BasicOccupation_MessageProc, false}, {32, engine::GuiDialog::Dialog1B, S4R_GoodsMenu_MessageProc, false}, {33, engine::GuiDialog::Dialog19, S4R_TransportPriority_MessageProc, false}, {34, engine::GuiDialog::Dialog1A, S4R_Distribution_MessageProc, false},
     {36, engine::GuiDialog::Dialog4D, S4R_CInfoPanel_DialogProc, false},
 };
 constexpr int32_t kSubTypeSwitch = 28; /* this type picks its dialog by the signed byte at +8 of the record */
 const TypePanel kSubPanels[] = {
-    {0, BuildMenuDialog::Basic, S4R_Dialog09_MessageProc, false},
-    {1, BuildMenuDialog::Food, S4R_Dialog0B_MessageProc, false},
-    {2, BuildMenuDialog::Metal, S4R_Dialog0A_MessageProc, false},
-    {3, BuildMenuDialog::Transport, S4R_Dialog0C_MessageProc, false},
-    {4, BuildMenuDialog::Military, S4R_Dialog0D_MessageProc, false},
+    {0, BuildMenuDialog::Basic, S4R_BuildBasic_MessageProc, false},
+    {1, BuildMenuDialog::Food, S4R_BuildFood_MessageProc, false},
+    {2, BuildMenuDialog::Metal, S4R_BuildMetal_MessageProc, false},
+    {3, BuildMenuDialog::Transport, S4R_BuildTransport_MessageProc, false},
+    {4, BuildMenuDialog::Military, S4R_BuildMilitary_MessageProc, false},
 };
 
 /* the refresh function of each type, 0 for none */

@@ -171,11 +171,11 @@ enum class GuiButton : int {
     WorkingAreaCrushBuilding = 0x43D,
     WorkingAreaStopProduction = 0x43E,
 
-    /* dialog 0x13: dialog 0x13 */
-    Dialog13NextBuilding = 0x449,
-    Dialog13CrushBuilding = 0x44A,
-    Dialog13StopProduction = 0x44B,
-    Dialog13SidebarMenu = 0x472,
+    /* dialog 0x13: buildings that work up a resource */
+    WorkUpBuildingNextBuilding = 0x449,
+    WorkUpBuildingCrushBuilding = 0x44A,
+    WorkUpBuildingStopProduction = 0x44B,
+    WorkUpBuildingSidebarMenu = 0x472,
 
     /* dialog 0x14: temple (manna supply) */
     TempleNextBuilding = 0x56B,
