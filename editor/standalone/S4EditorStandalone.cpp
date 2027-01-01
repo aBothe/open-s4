@@ -22,14 +22,36 @@
 #include "startup/EditorStaticInitialisers.hpp"
 #include "engine/gfxengine/GfxStaticInit.hpp"
 
+namespace {
+
+/* the log next to this exe, its name with "log" for "exe"; false when the exe's path cannot be had */
+bool LogPath(char (&path)[MAX_PATH])
+{
+    const DWORD length = GetModuleFileNameA(nullptr, path, MAX_PATH - 4);
+    if (length < 4)
+        return false;
+    strcpy(path + length - 3, "log");
+    return true;
+}
+
+/* each start of the editor has its own log: empty the one of the last start */
+void EmptyLog()
+{
+    char path[MAX_PATH];
+    if (!LogPath(path))
+        return;
+    if (FILE *file = fopen(path, "w"))
+        fclose(file);
+}
+
+} // namespace
+
 /* the logger of the sources (MovedData.cpp, VisualStyles.cpp, ...): writes to the log next to this exe */
 void S4R_Log(const char *format, ...)
 {
     char path[MAX_PATH];
-    const DWORD length = GetModuleFileNameA(nullptr, path, MAX_PATH - 4);
-    if (length < 4)
+    if (!LogPath(path))
         return;
-    strcpy(path + length - 3, "log");
     if (FILE *file = fopen(path, "a")) {
         va_list arguments;
         va_start(arguments, format);
@@ -94,6 +116,7 @@ bool PrepareProcess()
 
 extern "C" int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, int showCommand)
 {
+    EmptyLog();
     if (!PrepareProcess())
         return 1;
     /* what loading GfxEngine.dll ran: the editor calls the engine before it makes the engine object */

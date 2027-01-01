@@ -811,10 +811,16 @@ void S4R_OpenLog()
     DWORD n = GetModuleFileNameA(nullptr, g_logPath, MAX_PATH);
     while (n > 0 && g_logPath[n - 1] != '\\')
         n--;
-    if (n == 0 || n + 16 > MAX_PATH)
+    if (n == 0 || n + 16 > MAX_PATH) {
         g_logPath[0] = '\0';
-    else
-        lstrcpyA(g_logPath + n, "S4Rebuild.log");
+        return;
+    }
+    lstrcpyA(g_logPath + n, "S4Rebuild.log");
+    /* each start of the game has its own log: empty the one of the last start */
+    HANDLE f = CreateFileA(g_logPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
+                           FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f != INVALID_HANDLE_VALUE)
+        CloseHandle(f);
 }
 
 void S4R_Log(const char *fmt, ...)

@@ -114,7 +114,7 @@ Keep all the other files of the game, including `ddraw.dll`.
 
 Your savegames keep working: the original game can load saves written with S4Rebuild.
 
-If something goes wrong, `S4Rebuild.log` next to it says what happened. Please include it when you report a problem.
+If something goes wrong, `S4Rebuild.log` next to it says what happened. Please include it when you report a problem, and copy it before you start the game again: each start empties it.
 
 ## Map editor
 The map editor is rewritten too, as a separate program, `S4EditorStandalone.exe`. Among other things it can place the Storage Area, which the original editor lacks. Installation and all differences from the original: [docs/editor.md](docs/editor.md).

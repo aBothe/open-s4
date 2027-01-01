@@ -7,7 +7,7 @@ The map editor `Editor\S4Editor.exe` (MSVC 6, plain Win32, 0x445000 image end) r
     editor\build.cmd
 
 Put the exe into the game's `Editor` folder and start it, or name `S4Editor.exe` in `S4REBUILD_EDITOR` to say where that
-folder is. The log is `S4EditorStandalone.log` next to the exe.
+folder is. The log is `S4EditorStandalone.log` next to the exe; each start empties it.
 
 Its menus, dialogs and strings are in `resources\LngSat00.rc` (English), its graphics engine is the game's
 (`..\common\engine\gfxengine`, OpenGL, no DirectDraw DLL), and at start it puts the tool windows in a column at the left

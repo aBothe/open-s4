@@ -39,7 +39,7 @@ Code that the game and the map editor (`editor/`) share lies in [common/](common
 
 `S4Rebuild.exe` is the game's process. It reads `S4_Main.exe` next to it as data (`S4REBUILD_EXE` names another exe in the same folder) and loads the game's engine DLLs, in which it redirects the functions that are rebuilt. Starting `S4_Main.exe` runs the original game.
 
-What the program does is logged to `S4Rebuild.log` next to it.
+What the program does is logged to `S4Rebuild.log` next to it; each start empties it.
 
 The cheats the rebuild adds (`!holymoly`, `!marcopolo`, `!cornucopia`, `!tugurium`, `!god`, `!manacopter`) are built in by default and can be left out at build time: in PowerShell set `$env:S4R_DEFINES='-DS4R_NON_ORIGINAL_CHEATS=0'` before `build.cmd` (`main\src\game\cheats\NonOriginalCheatsFlag.hpp`). The game's own cheats stay.
 

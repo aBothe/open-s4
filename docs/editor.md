@@ -42,7 +42,7 @@ like a war machine: with Ctrl, or with **Delete War Machines and Carts**.
 The original writes a leftover byte of memory into each goods pile record. S4EditorStandalone writes zero there.
 
 ## Reporting a problem
-The editor writes `S4EditorStandalone.log` next to the exe. Please include it when you report a problem.
+The editor writes `S4EditorStandalone.log` next to the exe. Please include it when you report a problem, and copy it before you start the editor again: each start empties it.
 
 ## For developers
 Building the editor and its source layout: [editor/README.md](../editor/README.md).

@@ -91,8 +91,8 @@ try {
     if ($FreeMaps) { Click 360 345 "$($prefix)list.png" "load game state created" }
     else           { Click 555 190 "$($prefix)list.png" "load game state created" }
     Click 360 (120 + 20 * ($Row - 1)) ""                                # the save in row $Row
-    $script:Crash0 = Count-LogLines "CRASH exception 0xC0000005"
-    & "$PSScriptRoot\click.ps1" -X 700 -Y 548 -WaitMs ($PlaySec * 1000) | Out-Null   # OK: the game starts
+    $script:Crash0 = Count-LogLines "CRASH exception 0xC0000005"   # of this start: the game empties its log
+    &"$PSScriptRoot\click.ps1" -X 700 -Y 548 -WaitMs ($PlaySec * 1000) | Out-Null   # OK: the game starts
     Save-Screenshot "$($prefix)00.png"
     if ($Discover) { "discover: $($prefix)00.png taken, no panel clicks" }
     else {
