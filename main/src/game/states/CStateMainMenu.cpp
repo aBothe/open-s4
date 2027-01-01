@@ -728,16 +728,6 @@ void CC_CDECL S4R_BuildMainScreen()
     S4R_Log("main screen: add-on combination %d (MissionCD %d, AddOn %d, MissionCD2 %d, MissionCD3 %d)",
             ::game::states::menus::CStateMainMenu::MainMenuCombo(), ::game::states::menus::CStateMainMenu::MainMenuCombo() & 1, (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 1) & 1, (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 2) & 1,
             (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 3) & 1);
-    for (int pos = 0; pos < CStateMainMenu::MenuPositionCount(); pos++) {
-        const MenuEntry *e = &CStateMainMenu::MainMenu(pos, ::game::states::menus::CStateMainMenu::MainMenuCombo());
-        const char *text = resources::CTextManager::Current()->GetText(e->textId);
-        S4R_Log("  button %2d: command 0x%04X  text 0x%03X  %-7s \"%s\"", pos, e->command, e->textId,
-                e->visible ? "shown" : "hidden", text ? text : "");
-    }
-    const char *md2 = resources::CTextManager::Current()->GetText(0xA15);
-    const char *md3 = resources::CTextManager::Current()->GetText(TEXT_MISSIONCD3);
-    S4R_Log("  (button texts of the other add-ons: MissionCD2 0xA15 \"%s\", MissionCD3 0xEAA \"%s\")", md2 ? md2 : "",
-            md3 ? md3 : "");
 
     /* not in the original: "S4Rebuild" and the commit of this build behind the game's version */
     char version[64];
