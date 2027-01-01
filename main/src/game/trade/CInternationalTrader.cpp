@@ -296,11 +296,9 @@ bool CInternationalTrader::ReleaseObject(game::simulation::ObjectBase *object)
         reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(role)->SetWord17EIfZero(matched);
         S4R_CTradingBuildingRole_TryTradeTarget(reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(role), building, 1u); /* 0x43E750 */
 
-        game::simulation::ObjectBase *other = game::simulation::CObjectList::Instance()[matched];
-        if (other == nullptr || static_cast<uint8_t>(other->kind) != 8)
-            other = nullptr;
+        game::simulation::CBuilding *other = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(matched);
         /* a null other reads address 0x58 here, as the original does */
-        void *const otherRole = static_cast<game::simulation::CBuilding *>(other)->role;
+        void *const otherRole = other->role;
         reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(otherRole)->SetWord17EIfZero(static_cast<uint32_t>(object->id));
     }
 

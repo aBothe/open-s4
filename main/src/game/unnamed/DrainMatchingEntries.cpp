@@ -20,7 +20,6 @@ const auto kFirstIndexMethodAddress = &S4R_CBuildingLists_FirstObject; /* 0x4260
 const auto kEntryProbeAddress = &S4R_CBuilding_CellRecordHighWord; /* 0x4202D0 */
 const auto kEntryActionAddress = &S4R_CStorageBuildingRole_RefreshSectorEntries; /* 0x43AED0 */
 
-constexpr uint8_t kRequiredKind = 8;
 
 } /* namespace */
 
@@ -36,11 +35,7 @@ uint32_t DrainMatchingEntries(void *self)
     }
     /* the listing has no exit after this point except through the callees' state changes (kept as is) */
     for (;;) {
-        game::simulation::ObjectBase *entry = game::simulation::CObjectList::Instance().entries[index];
-        game::simulation::CBuilding *candidate = nullptr;
-        if (entry != nullptr && static_cast<uint8_t>(entry->kind) == kRequiredKind) {
-            candidate = static_cast<game::simulation::CBuilding *>(entry);
-        }
+        game::simulation::CBuilding *candidate = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(index);
         const uint32_t key = object->key;
         if (reinterpret_cast<EntryProbe>(kEntryProbeAddress)(candidate) != key) {
             continue;

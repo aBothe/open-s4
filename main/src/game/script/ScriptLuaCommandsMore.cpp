@@ -39,7 +39,6 @@
 #define lua_pushnumber lua::PushNumber
 
 /* the fields these commands read (guesses by use where the original has no name) */
-#define KIND_BUILDING           8u
 #define OBJECT_FLAG_NO_DEMOLISH 0x4000000u
 
 namespace game::script {
@@ -128,12 +127,12 @@ void CC_CDECL S4R_LuaCommand_482E00(void)
     const int id = ArgInt(CurrentLuaHolder(), 1);
     if (id <= 0)
         return;
-    game::simulation::ObjectBase *obj = ObjectById(static_cast<uint32_t>(id));
-    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != KIND_BUILDING)
+    game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(static_cast<uint32_t>(id));
+    if (obj == nullptr)
         return;
     if ((static_cast<uint32_t>(obj->flags) & OBJECT_FLAG_NO_DEMOLISH) != 0)
         return;
-    S4R_CBuilding_Demolish(static_cast<game::simulation::CBuilding *>(obj));
+    S4R_CBuilding_Demolish(obj);
 }
 
 /* 0x483440 (cdecl; ret 0): the selection is copied into a new block (two bytes per id; the copy is the original's
@@ -159,8 +158,8 @@ void CC_CDECL S4R_LuaCommand_483440(void)
     if (copy != 0 && words > 0) {
         const uint16_t *ids = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(copy));
         for (int32_t i = 0; i < words && !found; ++i) {
-            const game::simulation::ObjectBase *obj = ObjectById(ids[i]);
-            if (obj != nullptr && static_cast<uint8_t>(obj->kind) == KIND_BUILDING &&
+            const game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(ids[i]);
+            if (obj != nullptr &&
                 static_cast<uint32_t>(obj->type) == static_cast<uint32_t>(wanted))
                 found = true;
         }
@@ -207,18 +206,18 @@ void CC_CDECL S4R_LuaCommand_483840(void)
     const int id = ArgInt(holder, 1);
     const int action = ArgInt(holder, 2);
 
-    game::simulation::ObjectBase *obj = ObjectById(static_cast<uint32_t>(id));
-    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != KIND_BUILDING)
+    game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(static_cast<uint32_t>(id));
+    if (obj == nullptr)
         return;
     switch (action) {
     case 0:
-        static_cast<game::simulation::CBuilding *>(obj)->RemoveFromWorld();
+        obj->RemoveFromWorld();
         break;
     case 1:
-        S4R_CBuilding_Demolish(static_cast<game::simulation::CBuilding *>(obj));
+        S4R_CBuilding_Demolish(obj);
         break;
     case 2:
-        S4R_CBuilding_RemoveFromMap41FBA0(static_cast<game::simulation::CBuilding *>(obj), 0u);
+        S4R_CBuilding_RemoveFromMap41FBA0(obj, 0u);
         break;
     default:
         break;

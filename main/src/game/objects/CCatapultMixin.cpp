@@ -118,8 +118,8 @@ void CCatapultMixin::Slot4(uint32_t unusedA)
     CVehicle *owner = OwnerOf(this);
     const int32_t index = targetId;
     if (index > 0) {
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[static_cast<unsigned>(index)];
-        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler) {
+        game::simulation::CSettler *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(static_cast<unsigned>(index));
+        if (obj != nullptr) {
             game::roles::ISettlerRole *role = RoleOf(obj);
             if (RoleIdOf(role) == 0x14) {
                 const uint32_t result = owner->VirtualSlot35(1u, static_cast<uint32_t>(index));

@@ -592,15 +592,14 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     uint16_t heldId = targetId;
     if (heldId == 0)
         return false;
-    game::simulation::ObjectBase *building = CObjectList::Instance()[heldId];
-    if (building == nullptr || building->kind != game::simulation::ObjectKind::Building || building->buildingKind != BuildingKind::Mushroomfarm)
+    game::simulation::CBuilding *bld = CObjectList::Instance().Get<game::simulation::CBuilding>(heldId);
+    if (bld == nullptr || bld->buildingKind != BuildingKind::Mushroomfarm)
         return false;
-    game::simulation::CBuilding *bld = static_cast<game::simulation::CBuilding *>(building);
     int32_t buildingPos = bld->point50;
     int bX = buildingPos & 0xFFFF;
     int bY = buildingPos >> 16;
     const game::buildings::BuildingFootprint *site = static_cast<const game::roles::TypedBuildingRole *>(bld->role)->typeRecord;
-    const game::RaceKind kind = building->Race();
+    const game::RaceKind kind = bld->Race();
     int offsetIndex = static_cast<int8_t>(site->inhabitant);
     int radius = site->workingAreaRadius;
     uint32_t callbackAddr = game::roles::SettlerTypeEntry::At(offsetIndex + 70 * static_cast<unsigned>(kind)).Record()[0].callback;
@@ -660,10 +659,10 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
     case 1: /* 0x45AA12: an object goal; a building target gives the settler its goal 1 */
         ReleaseCellFlag();
         if (targetId != 0) {
-            game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-            if (target == nullptr || target->kind != game::simulation::ObjectKind::Building)
+            game::simulation::CBuilding *target = CObjectList::Instance().Get<game::simulation::CBuilding>(targetId);
+            if (target == nullptr)
                 break;
-            SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point50);
+            SetTarget(settler, target->point50);
             game::roles::GoalTable::SendIndexed(settler, 1);
         } else {
             ReleaseVirtual(settler, -1);

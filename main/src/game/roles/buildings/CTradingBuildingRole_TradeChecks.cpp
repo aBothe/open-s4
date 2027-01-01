@@ -16,10 +16,7 @@ namespace {
 /* the object of an id when it is of kind 8 (a building), else null */
 game::simulation::ObjectBase *BuildingOfId(uint32_t id)
 {
-    game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
-    if (object == nullptr || static_cast<uint8_t>(object->kind) != 8)
-        return nullptr;
-    return object;
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
 }
 
 } // namespace
@@ -61,11 +58,9 @@ uint32_t game::roles::buildings::CTradingBuildingRole::SetPileKindAndStateById(u
         if (static_cast<uint32_t>(pileIds[index]) != pileId)
             continue;
         /* only a pile (kind 0x10) is taken. Bug of the original fixed: it read the role of a missing one */
-        game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[pileIds[index]];
-        const bool isPile = object != nullptr && static_cast<uint8_t>(object->kind) == 0x10;
-        if (!isPile)
+        game::simulation::CPile *const pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(pileIds[index]);
+        if (pile == nullptr)
             continue;
-        game::simulation::CPile *const pile = static_cast<game::simulation::CPile *>(object);
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         pile->pileKind = pileKind;
         role->SetState(1);

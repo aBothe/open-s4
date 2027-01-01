@@ -23,6 +23,7 @@
 #include "game/script/ScriptIntArgument.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CBuilding.hpp"
 
 namespace game::script {
 
@@ -77,10 +78,9 @@ void CC_CDECL S4R_LuaOl(void)
     const int32_t mode = ReadIntArgument(holder, 2);
 
     if (mode == 0) {
-        const int32_t lastId = game::simulation::CObjectList::LastId();
-        for (int32_t id = 1; id <= lastId; ++id) {
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(id)];
-            if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8u) {
+        for (const int32_t id : game::simulation::CObjectList::Instance().OccupiedIds()) {
+            game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(static_cast<uint32_t>(id));
+            if (obj == nullptr) {
                 continue;
             }
             if ((static_cast<uint32_t>(obj->flags) & 0x0Fu) != 0x0Cu) {

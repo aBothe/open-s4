@@ -41,7 +41,6 @@ game::simulation::ObjectBase *ObjectOfId(uint32_t id)
 const uint32_t kDistanceBias = 0x2710;
 const uint32_t kEntityFrameBias = 0x64;
 /* the object kind (+0x0A) that Logic Update and Entity Task require */
-const uint8_t kLogicUpdateKind = 1;
 /* added by the Entity Dir getter to the heading */
 const int32_t kEntityDirBias = 10;
 
@@ -358,8 +357,8 @@ uint32_t CellProperty::Fogging(int32_t x, int32_t y)
 uint32_t CellProperty::LogicUpdate(int32_t x, int32_t y)
 {
     const uint32_t id = Landscape::Get().CellWords()[CellOf(x, y)];
-    const auto *object = static_cast<const game::simulation::MovingEntity *>(ObjectOfId(id));
-    if (object == nullptr || static_cast<uint8_t>(object->kind) != kLogicUpdateKind) {
+    const game::simulation::CSettler *object = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
+    if (object == nullptr) {
         return 0;
     }
     return static_cast<uint32_t>(object->logicUpdateSlot);
@@ -575,8 +574,8 @@ int32_t CellProperty::EntityDir(int32_t x, int32_t y)
 int32_t CellProperty::EntityTask(int32_t x, int32_t y)
 {
     const uint32_t id = Landscape::Get().CellWords()[CellOf(x, y)];
-    const auto *object = static_cast<const game::simulation::CSettler *>(ObjectOfId(id));
-    if (object == nullptr || static_cast<uint8_t>(object->kind) != kLogicUpdateKind) {
+    const game::simulation::CSettler *object = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
+    if (object == nullptr) {
         return 0;
     }
     return static_cast<int32_t>(object->role->state);

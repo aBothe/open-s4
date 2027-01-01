@@ -519,10 +519,7 @@ uint32_t CEcoManager::Slot36(const void *record, uint32_t argument)
 /* the object of kind 8 for an id, or null: Instance()[id] when its kind byte is 8 */
 const game::simulation::CBuilding *CEcoManager::KindEightObject(uint32_t id)
 {
-    const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object == 0 || object->kind != game::simulation::ObjectKind::Building)
-        return 0;
-    return static_cast<const game::simulation::CBuilding *>(object);
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
 }
 
 /* 0x4FBBB0 (stdcall, one stack argument: the kind-8 entry; ret 4). The original's first instruction loads its argument into ecx, so the
@@ -1121,10 +1118,10 @@ uint32_t CEcoManager::Slot28(void *object, uint32_t id)
    role's (+0x58) virtual slot 13 with 7 for value 0, 0x20 for value 1 and 0x0F for value 2; 0 for any other value. */
 uint32_t CEcoManager::Slot16(uint32_t, uint32_t id, uint32_t value)
 {
-    const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object == 0 || object->kind != game::simulation::ObjectKind::Building)
+    game::simulation::CBuilding *object = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (object == 0)
         return 0;
-    game::roles::IBuildingRole *const role = static_cast<const game::simulation::CBuilding *>(object)->role;
+    game::roles::IBuildingRole *const role = object->role;
     if (value == 0)
         return role->VirtualSlot13(kSlot16Argument0);
     if (value == 1)
@@ -1139,14 +1136,14 @@ uint32_t CEcoManager::Slot16(uint32_t, uint32_t id, uint32_t value)
    id is 0, when its object is missing or not kind 0x10; else that object's virtual slot 10 (HitPoints). */
 uint32_t CEcoManager::Slot14(uint32_t, uint32_t id, uint32_t value)
 {
-    const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object == 0 || object->kind != game::simulation::ObjectKind::Building)
+    const game::simulation::CBuilding *object = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (object == 0)
         return 0;
-    const uint32_t second = static_cast<const game::simulation::CBuilding *>(object)->role->VirtualSlot14(static_cast<int32_t>(value));
+    const uint32_t second = object->role->VirtualSlot14(static_cast<int32_t>(value));
     if (second == 0)
         return 0;
-    game::simulation::ObjectBase *secondObject = game::simulation::CObjectList::Instance()[second];
-    if (secondObject == 0 || secondObject->kind != game::simulation::ObjectKind::Pile)
+    game::simulation::CPile *secondObject = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(second);
+    if (secondObject == 0)
         return 0;
     return secondObject->HitPoints();
 }
@@ -1168,14 +1165,12 @@ uint32_t CEcoManager::Slot17(uint32_t, uint32_t id)
    address, with the object in ecx as the original does) */
 uint32_t CEcoManager::Slot24(uint32_t, uint32_t id)
 {
-    const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object == 0)
-        return 0;
-    if (object->kind != game::simulation::ObjectKind::Building)
+    const game::simulation::CBuilding *object = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (object == nullptr)
         return 0;
     if (object->HasFlag(ObjectFlags::OutOfAction))
         return 0;
-    return static_cast<game::simulation::CBuilding *>(const_cast<game::simulation::ObjectBase *>(object))->CellRecordHighWord();
+    return object->CellRecordHighWord();
 }
 
 /* 0x4F8E10 (slot 30, stdcall, four stack arguments, the first unused; ret 0x10). The original reads the object of the id from the
@@ -1624,8 +1619,8 @@ uint32_t CEcoManager::ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y)
    the result is 1. Otherwise both outputs are 0 and the result is 0. */
 uint8_t CEcoManager::TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y)
 {
-    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building && obj->HasNoFlag(ObjectFlags::OutOfAction)) {
+    const game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (obj != nullptr && obj->HasNoFlag(ObjectFlags::OutOfAction)) {
         const int32_t packed = static_cast<int>(obj->pos);
         *x = static_cast<uint32_t>(packed) & 0xFFFFu;
         *y = packed >> 16;
@@ -1648,10 +1643,10 @@ uint32_t CEcoManager::FindObjectInSector(void *visitor, int32_t arg2, int32_t po
     /* the head id at +8 of the 20-byte record of the sector: entry 5 * sector + 2 of the 4-byte cell lists (WalkCellList::head) */
     uint32_t id = game::movement::WalkTables::CellLists()[5 * sector + kSectorChainHeadOffset / 4].head;
     while (id != 0) {
-        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
+        const game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+        if (obj == nullptr)
             return 0;
-        const bool found = static_cast<CEcoManager *>(visitor)->Slot10(static_cast<uint32_t>(arg2), static_cast<uint32_t>(pos), obj->type, static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C));
+        const bool found = static_cast<CEcoManager *>(visitor)->Slot10(static_cast<uint32_t>(arg2), static_cast<uint32_t>(pos), obj->type, static_cast<uint32_t>(obj->point4C));
         if (found)
             return id;
         id = obj->nextId;
@@ -2566,13 +2561,10 @@ bool CC_THISCALL S4R_CEcoManager_CellSuitsKind(game::ecosector::CEcoManager *sel
    called by its address. */
 uint32_t CEcoManager::RoleSumForKey(uint32_t id, uint32_t key)
 {
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object == nullptr || object->kind != game::simulation::ObjectKind::Building) {
-        object = nullptr;
-    }
+    game::simulation::CBuilding *object = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
     if (object == nullptr)
         return 0;
-    void *role = static_cast<void *>(static_cast<game::simulation::CBuilding *>(object)->role);
+    void *role = static_cast<void *>(object->role);
     return static_cast<game::roles::buildings::CStorageBuildingRole *>(static_cast<void *>(role))->SumForKey(static_cast<int32_t>(key));
 }
 

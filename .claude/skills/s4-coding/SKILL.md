@@ -145,6 +145,12 @@ signature and `ret` size.
   `BBSupportImports.h`, `Win32Imports.h`, the `engine\` classes. No `IAT_PTR` casts
   elsewhere.
 
+## Objects by id
+- `CObjectList::Instance().Get<T>(id)` gives the object when the id holds one of `T`'s kind (`T::AcceptsKind`), else null.
+  Do not write the lookup, null test, kind test and cast by hand. Use `CObjectList::Instance()[id]` only where the original
+  tests no kind, or does something with an object of another kind.
+- The ids in use: `for (const int id : CObjectList::Instance().OccupiedIds())`.
+
 ## Use the known symbol
 Before writing a raw address or offset, look for its name: a member of the type (the header and its `static_assert`s), a
 constant or `GAME_VAR` name in the folder, a rebuilt member that already reaches the data, a DLL symbol (`disasm.py`

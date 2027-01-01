@@ -44,6 +44,7 @@
 #include "game/map/NeighbourStrides.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CBuilding.hpp"
 
 namespace game::script {
 
@@ -118,12 +119,6 @@ int RingOffsetY(int i)
 int CellIndex(int x, int y, int size)
 {
     return y * size + x;
-}
-
-/* the object of an id from the object table (CObjectList, one pointer per id) */
-game::simulation::ObjectBase *ObjectOfId(int id)
-{
-    return game::simulation::CObjectList::Instance()[(unsigned)id];
 }
 
 /* the owner (a word a cell) of the cell index: the table at the pointer 0x9A4124 */
@@ -294,8 +289,8 @@ void CC_CDECL S4R_LuaCommand_4825E0(void)
     const int id = ArgInt(holder, 1);
     if (id <= 0 || id >= 0x10000)
         return;
-    const game::simulation::ObjectBase *obj = ObjectOfId(id);
-    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8)
+    const game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (obj == nullptr)
         return;
 
     const uint32_t owner = obj->playerAndRace & 0x0Fu; /* the race */

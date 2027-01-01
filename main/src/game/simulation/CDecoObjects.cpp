@@ -24,6 +24,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/CGameType.hpp"
+#include "game/objects/IDecoObject.hpp"
 
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block) { game::simulation::CDecoObjects::FreeBlock(block); }
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size) { return game::simulation::CDecoObjects::AllocBlock(size); }
@@ -36,8 +37,8 @@ void game::simulation::CDecoObjects::DeleteCellObject(int id)
 {
     if (id == 0)
         return;
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::DecoObject)
+    game::simulation::IDecoObject *obj = game::simulation::CObjectList::Instance().Get<game::simulation::IDecoObject>(id);
+    if (obj == nullptr)
         return;
     /* CObjectList::Delete does not read its `this` in the original (0x4763F0 uses CObjectList); calling it on the
        manager at 0xA32A2C made the member read the table from the manager's memory: an access violation (0xC0000005) on a
@@ -423,10 +424,10 @@ int32_t game::simulation::CDecoObjects::RemoveCellObjectWithA4(int32_t x, int32_
     const uint32_t id = ids[cell];
     if (id == 0)
         return 0;
-    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
-    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::DecoObject)
+    game::simulation::IDecoObject *const obj = game::simulation::CObjectList::Instance().Get<game::simulation::IDecoObject>(id);
+    if (obj == nullptr)
         return -1;
-    const uint8_t buildOver = static_cast<uint8_t>(static_cast<const game::simulation::IDecoObject *>(obj)->buildOver);
+    const uint8_t buildOver = static_cast<uint8_t>(obj->buildOver);
     if (buildOver != 0) {
         ids[cell] = 0;
         ClearKindCells(x, y, static_cast<uint32_t>(obj->type), pileFlag);
@@ -446,8 +447,8 @@ int game::simulation::CDecoObjects::CreateObjectMarkingKind(int x, int y, int ki
     const game::map::Landscape land = game::map::Landscape::Get();
     const uint32_t id = land.ObjectStore()[land.Size() * y + x];
     if (id != 0) {
-        game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
-        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject
+        game::simulation::IDecoObject *const obj = game::simulation::CObjectList::Instance().Get<game::simulation::IDecoObject>(id);
+        if (obj != nullptr
             && static_cast<uint32_t>(obj->type) == static_cast<uint32_t>(kind))
             MarkKindCells(x, y, static_cast<uint32_t>(kind), 1);
     }

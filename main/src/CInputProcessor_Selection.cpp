@@ -35,6 +35,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -122,8 +123,8 @@ bool CInputProcessor::SelectKindInSector(int kind, uint32_t sector)
     const uint16_t *cells = game::map::Landscape::Get().TileIds();
     bool added = false;
     for (int32_t id = static_cast<int32_t>(simulation::CSettlers::Instance().Lookup(static_cast<uint32_t>(player), static_cast<uint32_t>(kind))); id > 0;) {
-        simulation::ObjectBase *obj = simulation::CObjectList::Instance()[static_cast<unsigned>(id)];
-        if (obj == nullptr || obj->kind != simulation::ObjectKind::Settler) {
+        simulation::CSettler *obj = simulation::CObjectList::Instance().Get<simulation::CSettler>(static_cast<unsigned>(id));
+        if (obj == nullptr) {
             break;
         }
         const uint16_t cellWord = cells[obj->CellIndex()];
@@ -184,9 +185,9 @@ void CInputProcessor::ResetSelectionDisplay()
 {
     selectionMode = SelectionMode::None;
     if (selectedIds.first != nullptr && selectedIds.Size() != 0) {
-        simulation::ObjectBase *obj = simulation::CObjectList::Instance()[*selectedIds.first];
-        if (obj != nullptr && obj->kind == simulation::ObjectKind::Building) {
-            game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(obj)->role;
+        simulation::CBuilding *obj = simulation::CObjectList::Instance().Get<simulation::CBuilding>(*selectedIds.first);
+        if (obj != nullptr) {
+            game::roles::IBuildingRole *role = obj->role;
             role->CallSlot22(obj, 0);
         }
     }

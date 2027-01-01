@@ -231,10 +231,10 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
     /* the object of the role's target (word +0x20): when the record has an object of its own and the object is of kind 8 */
     uint8_t kindObj = record.trigger;
     if (kindObj != 0 && targetId != 0) {
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
-        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
+        game::simulation::CBuilding *obj = CObjectList::Instance().Get<game::simulation::CBuilding>(targetId);
+        if (obj != nullptr)
             /* the building's role applies the kind (0x42A3C0, IBuildingRole::ApplyKind) */
-            static_cast<game::simulation::CBuilding *>(obj)->role->ApplyKind(kindObj);
+            obj->role->ApplyKind(kindObj);
     }
 
     goalFlags = 0x48;

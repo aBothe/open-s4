@@ -79,6 +79,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/roles/SettlerTables.hpp"
 #include "game/CEffects.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::ClassValue;
@@ -347,8 +348,8 @@ int FindRivalTarget(int group, map::MapPosition pos)
 /* 0x402D70 (cdecl, the id; ret 0): the id when the object's kind byte (+0x0A) is 1, else 0 */
 static int IdWhenKindOne(int id)
 {
-    const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-    if (object != nullptr && object->kind == game::simulation::ObjectKind::Settler)
+    const game::simulation::CSettler *object = CObjectList::Instance().Get<game::simulation::CSettler>(id);
+    if (object != nullptr)
         return id;
     return 0;
 }

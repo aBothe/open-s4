@@ -266,11 +266,10 @@ uint32_t game::simulation::CWarShip::NearestRival()
                 game::roles::RoleCast<game::roles::buildings::CWorkshopBuildingRole>(raw);
             if (cast != nullptr && cast->HasIdWhereValue(static_cast<int>(reference))) {
                 const uint32_t id = raw->VirtualSlot14(reference);
-                game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[id];
-                if (other != nullptr && other->kind == game::simulation::ObjectKind::Pile) {
-                    game::simulation::CPile *const pile = static_cast<game::simulation::CPile *>(other);
+                game::simulation::CPile *const pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(id);
+                if (pile != nullptr) {
                     if (static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->claimedItemCount) > 0) {
-                        const uint32_t otherPos = static_cast<uint32_t>(static_cast<int>(other->pos));
+                        const uint32_t otherPos = static_cast<uint32_t>(static_cast<int>(pile->pos));
                         const int32_t distance = game::map::HexDistance(static_cast<int32_t>(otherPos & 0xFFFFu) - ownX,
                                                                         (static_cast<int32_t>(otherPos) >> 16) - ownY);
                         if (distance < bestDistance) {

@@ -22,9 +22,11 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::CManakopter;
 using game::simulation::CObjectList;
+using game::simulation::CSettler;
 using game::simulation::FlyingEntityBuckets;
 using game::simulation::IFlyingEntity;
 using game::simulation::ObjectBase;
@@ -140,8 +142,8 @@ uint32_t PlayerManacopters::TakeMoveOrder(uint16_t *ids, uint32_t count, uint32_
     }
     const CManakopter &target = ManacopterOf(targetId);
     for (uint32_t i = 0; i < others; ++i) {
-        const ObjectBase *object = CObjectList::Instance()[ids[i]];
-        if (object != nullptr && object->kind == ObjectKind::Settler && object->Player() == player)
+        const CSettler *object = CObjectList::Instance().Get<CSettler>(ids[i]);
+        if (object != nullptr && object->Player() == player)
             Await(*object, targetId);
     }
     x = static_cast<uint32_t>(target.pos.X());
@@ -156,8 +158,8 @@ void PlayerManacopters::OnLanded(CManakopter &manacopter)
     for (Boarding &boarding : s_boarding) {
         if (boarding.manacopterId != manacopter.id)
             continue;
-        ObjectBase *settler = CObjectList::Instance()[boarding.settlerId];
-        if (settler == nullptr || settler->kind != ObjectKind::Settler ||
+        CSettler *settler = CObjectList::Instance().Get<CSettler>(boarding.settlerId);
+        if (settler == nullptr ||
             static_cast<uint32_t>(settler->serial) != boarding.settlerSerial || settler->HasFlag(ObjectFlags::Held)) {
             boarding = {};
             continue;

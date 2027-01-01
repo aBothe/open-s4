@@ -628,9 +628,9 @@ bool CInputProcessor::RemoveSelectedByHealth(const engine::CEvn_Event &event)
     uint16_t *read = selectedIds.first;
     uint16_t *write = read + 1;
     while (read != selectedIds.last) {
-        ObjectBase *obj = CObjectList::Instance()[*read];
+        game::simulation::CSettler *obj = CObjectList::Instance().Get<game::simulation::CSettler>(*read);
         bool removed = false;
-        if (obj != nullptr && obj->kind == simulation::ObjectKind::Settler) {
+        if (obj != nullptr) {
             /* the settler type table at 0x72E14A (11 dwords per type, 70 types per race): the maximal hitpoints byte */
             const uint8_t maxHealth = game::roles::SettlerTypeEntry::At(obj->type + 70u * static_cast<unsigned>(obj->Race())).maxHealth;
             const bool below = obj->health < static_cast<uint8_t>(maxHealth >> 1);
@@ -1057,8 +1057,8 @@ bool CInputProcessor::ApplySelectionAction(const engine::CEvn_Event &event)
     if (count == 0) {
         int32_t settler = 0;
         if (selectedIds.Size() == 1) {
-            const ObjectBase *object = CObjectList::Instance()[FirstSelectedId()];
-            if (object != nullptr && object->kind == simulation::ObjectKind::Settler && object->type == action) {
+            const simulation::CSettler *object = CObjectList::Instance().Get<simulation::CSettler>(FirstSelectedId());
+            if (object != nullptr && object->type == action) {
                 settler = static_cast<const simulation::MovingEntity *>(object)->nextListId;
             }
         }
@@ -1077,8 +1077,8 @@ bool CInputProcessor::ApplySelectionAction(const engine::CEvn_Event &event)
             return false;
         }
         ClearIds();
-        ObjectBase *object = CObjectList::Instance()[settler];
-        if (object == nullptr || object->kind != simulation::ObjectKind::Settler) {
+        simulation::CSettler *object = CObjectList::Instance().Get<simulation::CSettler>(settler);
+        if (object == nullptr) {
             NotifySelectionReset(0);
             CallForwarder59BB90(this, 0x191, 0);
             return false;
@@ -1541,16 +1541,16 @@ bool CInputProcessor::SendTradeDestination(const engine::CEvn_Event &event)
         if (tile == 0) {
             continue;
         }
-        const ObjectBase *building = CObjectList::Instance()[tile];
-        if (building == nullptr || building->kind != simulation::ObjectKind::Building) {
+        const simulation::CBuilding *building = CObjectList::Instance().Get<simulation::CBuilding>(tile);
+        if (building == nullptr) {
             continue;
         }
         const uint32_t firstId = (first != nullptr) ? *first : 0u;
-        const ObjectBase *firstBuilding = CObjectList::Instance()[firstId];
-        if (firstBuilding == nullptr || firstBuilding->kind != simulation::ObjectKind::Building) {
+        const simulation::CBuilding *firstBuilding = CObjectList::Instance().Get<simulation::CBuilding>(firstId);
+        if (firstBuilding == nullptr) {
             continue;
         }
-        game::roles::IBuildingRole *const role = static_cast<const simulation::CBuilding *>(firstBuilding)->role;
+        game::roles::IBuildingRole *const role = firstBuilding->role;
         const uint32_t buildingId = building->id;
         /* 0x43CB10 (boundary, not a CInputProcessor member; thiscall on the role, one argument: the id; ret 4) */
         const bool paired = S4R_ObjectPairOwnerCheck43CB10(role, buildingId);
@@ -1774,9 +1774,9 @@ bool CInputProcessor::SelectPickedObject(const engine::CEvn_Event &event)
     if (object->kind == simulation::ObjectKind::Building) {
         /* the last selected id; when it is a building, its role's slot 12 (no arguments) */
         const uint32_t lastId = (selectedIds.first != nullptr) ? *(selectedIds.last - 1) : 0u;
-        ObjectBase *last = CObjectList::Instance()[lastId];
-        if (last != nullptr && last->kind == simulation::ObjectKind::Building) {
-            game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(last)->role;
+        simulation::CBuilding *last = CObjectList::Instance().Get<simulation::CBuilding>(lastId);
+        if (last != nullptr) {
+            game::roles::IBuildingRole *role = last->role;
             role->CallNoOpSlot12();
         }
     }
@@ -4110,10 +4110,7 @@ namespace {
 /* the building of a table id (kind 8, else null): the original's test of byte +0xA on the object of the shared table 0x738A4C */
 game::simulation::ObjectBase *BuildingOfTableId(uint32_t id)
 {
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object == nullptr || object->kind != game::simulation::ObjectKind::Building)
-        return nullptr;
-    return object;
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
 }
 
 /* the shared body of 0x4B0F70 (filterIndex false) and 0x4B1060 (filterIndex true, the pair's second dword must equal index). firstTableId and secondTableId
@@ -4602,15 +4599,13 @@ static uint32_t GridCellRecord4B17F0(uint32_t position)
 
 uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2)
 {
-    const auto *const a = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id1]);
-    const bool aValid = a != nullptr && a->kind == game::simulation::ObjectKind::Building;
-    const auto *const b = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id2]);
-    const bool bValid = b != nullptr && b->kind == game::simulation::ObjectKind::Building;
-    if (!aValid) {
+    const game::simulation::CBuilding *const a = CObjectList::Instance().Get<game::simulation::CBuilding>(id1);
+    const game::simulation::CBuilding *const b = CObjectList::Instance().Get<game::simulation::CBuilding>(id2);
+    if (a == nullptr) {
         return 0u;
     }
     const uint32_t aPointer = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(a));
-    if (!bValid || a->type != b->type) {
+    if (b == nullptr || a->type != b->type) {
         return aPointer & ~0xFFu;
     }
     const bool second = a->buildingKind == BuildingKind::Port;
@@ -4663,12 +4658,9 @@ uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *outerContainer, uint8_t *sc
             if (S4R_CompareObjectsGrid4B17F0(oKey, aId) == 0u) {
                 continue;
             }
-            auto *objA = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[aId]);
-            if (objA != nullptr && objA->kind != game::simulation::ObjectKind::Building) {
-                objA = nullptr;
-            }
-            auto *const objB = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[oKey]);
-            if (objB == nullptr || objB->kind != game::simulation::ObjectKind::Building) {
+            game::simulation::CBuilding *objA = CObjectList::Instance().Get<game::simulation::CBuilding>(aId);
+            game::simulation::CBuilding *const objB = CObjectList::Instance().Get<game::simulation::CBuilding>(oKey);
+            if (objB == nullptr) {
                 continue;
             }
             if (objA == nullptr) {
@@ -4833,10 +4825,7 @@ static uint32_t CountZeroSlotEntries441CD0(uint8_t *self)
     const int32_t n = trade->footprint->tradePileCount;
     for (int32_t i = 0; i < n; ++i) {
         const uint32_t id = trade->pileIds[i];
-        game::simulation::CPile *obj = static_cast<game::simulation::CPile *>(CObjectList::Instance()[id]);
-        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Pile) {
-            obj = nullptr;
-        }
+        game::simulation::CPile *obj = CObjectList::Instance().Get<game::simulation::CPile>(id);
         /* obj can be null here, the original then faults reading the role */
         if (static_cast<game::roles::piles::CTradePileRole *>(obj->role)->state == 0u) {
             ++count;
@@ -4869,10 +4858,7 @@ static uint32_t SumMatchedSlots43DEE0(uint8_t *self, int32_t index)
     }
     for (int32_t i = 0; i < trade->footprint->tradePileCount; ++i) {
         const uint32_t id = trade->pileIds[i];
-        game::simulation::CPile *obj = static_cast<game::simulation::CPile *>(CObjectList::Instance()[id]);
-        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Pile) {
-            obj = nullptr;
-        }
+        game::simulation::CPile *obj = CObjectList::Instance().Get<game::simulation::CPile>(id);
         /* obj can be null here, the original then faults reading the role */
         const uint32_t kindValue = static_cast<game::roles::piles::CTradePileRole *>(obj->role)->state;
         if (kindValue != 1u && kindValue != 3u) {

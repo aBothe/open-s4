@@ -16,10 +16,7 @@ namespace {
 /* the object of a pile id when it is of kind 0x10 (a pile), else null */
 game::simulation::CPile *PileOfId(uint32_t id)
 {
-    game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
-    if (object == nullptr || static_cast<uint8_t>(object->kind) != 0x10)
-        return nullptr;
-    return static_cast<game::simulation::CPile *>(object);
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(id);
 }
 
 /* the pile role of a pile (its role at +0x58, read as the trade pile role) */

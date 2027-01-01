@@ -155,10 +155,8 @@ void CEcoSector::ServeKindQueues()
                     if (candidateCount == kCandidateLimit)
                         break;
                     const uint32_t id = *element.cur;
-                    ObjectBase *object = CObjectList::Instance()[id];
+                    game::simulation::CBuilding *object = CObjectList::Instance().Get<game::simulation::CBuilding>(id);
                     if (object == nullptr)
-                        return; /* the original leaves the function here */
-                    if (static_cast<int>(object->kind) != static_cast<int>(game::simulation::ObjectKind::Building))
                         return; /* the original leaves the function here */
 
                     const bool working = object->HasFlag(ObjectFlags::Working);

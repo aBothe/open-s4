@@ -464,9 +464,9 @@ void CCarrierRole::StateSwitch(game::simulation::ObjectBase *settler)
             ReturnToPrevPos(settler);
             return;
         }
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word2E];
-        if (obj != NULL && obj->kind == game::simulation::ObjectKind::Pile)
-            static_cast<game::simulation::CPile *>(obj)->QueueStep((int)settler->id);
+        game::simulation::CPile *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(word2E);
+        if (obj != NULL)
+            obj->QueueStep((int)settler->id);
         byte2C = 0;
         settler->RegisterForLogicUpdate(half - 1);
         return;
@@ -512,16 +512,13 @@ void CCarrierRole::WordTargetStep(game::simulation::ObjectBase *settler, int hal
         Release(settler);
         return;
     }
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[linkedObjectId];
-    game::simulation::ObjectBase *pile = NULL;
-    if (obj != NULL && obj->kind == game::simulation::ObjectKind::Pile)
-        pile = obj;
+    game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(linkedObjectId);
     if (pile == NULL) {
         Release(settler);
         return;
     }
     byte2C = static_cast<uint8_t>(pile->CallSlot15());
-    static_cast<game::simulation::CPile *>(pile)->QueueStep((int)settler->id);
+    pile->QueueStep((int)settler->id);
     settler->RegisterForLogicUpdate(half);
 }
 
@@ -1024,8 +1021,8 @@ void CC_THISCALL S4R_CCarrierRole_ReregisterWalker(game::roles::settlers::CCarri
    The original reads the table without an id check (the word is 16 bit, the table holds 0x10000 ids). */
 void game::roles::settlers::CCarrierRole::SetSettlerTarget(int value)
 {
-    game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[settlerId];
-    if (settler == nullptr || settler->kind != game::simulation::ObjectKind::Settler) {
+    game::simulation::CSettler *settler = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(settlerId);
+    if (settler == nullptr) {
         return;
     }
     SetTarget(settler, value);

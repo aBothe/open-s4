@@ -19,6 +19,9 @@ namespace game::simulation {
 
 class IFlyingEntity : public IAnimatedEntity {
 public:
+    /* the kinds of the object table that are of this class (CObjectList::Get) */
+    static constexpr bool AcceptsKind(ObjectKind kind) { return kind == ObjectKind::FlyingEntity; }
+
     /* the virtual slots, in the order of the exe's vtable 0x5CB9BC; the others are the base's */
     void WriteSaveRecord(io::stream::TextWriter &stream) override { Dump(stream); }  /* 1: 0x46EB10 */
     void ClearSelectionMarks() override { ObjectBase::ClearSelectionMarks(); } /* 3 */

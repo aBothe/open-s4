@@ -33,6 +33,7 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -399,8 +400,8 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         }
         if (stateValue == 1) {
             if (settler->settlerKind == SettlerKind::Healer) {
-                game::simulation::ObjectBase *obj = CObjectList::Instance()[taskObjectId];
-                if (obj != NULL && obj->kind == game::simulation::ObjectKind::Settler)
+                game::simulation::CSettler *obj = CObjectList::Instance().Get<game::simulation::CSettler>(taskObjectId);
+                if (obj != NULL)
                     obj->CallAddHealthCapped(-1);
             }
             ReleaseStep(settler);

@@ -16,6 +16,7 @@
 #include "game/CPlayerManager.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/EvnEventType.hpp"
+#include "game/objects/CBuilding.hpp"
 
 namespace game::roles::buildings {
 
@@ -60,8 +61,8 @@ void CTradingBuildingRole::FillSideBarRecord0D(game::info::CInfoExchange *info, 
     SideBarRecord0D *const record = reinterpret_cast<SideBarRecord0D *>(info);
     record->kind = 0x0D;
 
-    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
-    if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
+    game::simulation::CBuilding *const owner = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(ownerId);
+    if (owner == nullptr)
         return;
 
     record->word08 = 0;

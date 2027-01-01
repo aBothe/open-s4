@@ -16,6 +16,7 @@
 #include "game/objects/ObjectFlags.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/objects/CBuilding.hpp"
 
 namespace game::simulation {
 
@@ -79,9 +80,7 @@ bool NearbyObjectIterator::Next()
         }
 
         /* 0x51C7B3: the object of the id; only a building (kind 8) is kept, anything else becomes null (see the file comment) */
-        ObjectBase *candidate = CObjectList::Instance()[next];
-        if (candidate == nullptr || candidate->kind != ObjectKind::Building)
-            candidate = nullptr;
+        CBuilding *candidate = CObjectList::Instance().Get<CBuilding>(next);
 
         /* 0x51C7C6: the flag 0x02000000 (Bit25), then the distance from the origin */
         if (candidate->HasFlag(ObjectFlags::Bit25)) {

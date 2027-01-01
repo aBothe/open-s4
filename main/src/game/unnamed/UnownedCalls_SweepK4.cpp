@@ -14,6 +14,7 @@
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "CInputProcessor.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace {
 
@@ -83,9 +84,9 @@ uint32_t *CC_CDECL S4R_UnownedCalls_TableValuePair(uint32_t index, uint32_t *fir
 /* 0x4B7A30 (cdecl, two stack arguments; returns the object or 0) */
 void *CC_CDECL S4R_UnownedCalls_FindIndexedObjectWithWord(uint32_t index, uint32_t word)
 {
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance().entries[index];
+    game::simulation::CSettler *object = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(index);
     void *result = nullptr;
-    if (object != nullptr && static_cast<uint8_t>(object->kind) == 1 && (static_cast<uint32_t>(object->flags) & 0x2000000u) != 0)
+    if (object != nullptr && (static_cast<uint32_t>(object->flags) & 0x2000000u) != 0)
     {
         uint32_t objectWord = object->type;
         if (objectWord == word)

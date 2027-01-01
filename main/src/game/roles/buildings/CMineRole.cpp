@@ -843,13 +843,13 @@ void game::roles::buildings::CMineRole::FillFirstPile()
         if ((bytes >> 1) != 0)
             pileId = ids2Begin[0];
     }
-    game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileId];
-    if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
+    game::simulation::CPile *const pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(pileId);
+    if (pile == nullptr)
         return;
-    const int32_t amount = static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetAmountByte());   /* the pile's amount byte; slot 10 of CPile is GetAmountByte (only CPile has this kind) */
-    const int32_t room = game::simulation::CPile::kCapacity - static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->reservedRoomCount) - amount;
+    const int32_t amount = static_cast<int32_t>(pile->GetAmountByte());   /* the pile's amount byte; slot 10 of CPile is GetAmountByte (only CPile has this kind) */
+    const int32_t room = game::simulation::CPile::kCapacity - static_cast<int32_t>(pile->reservedRoomCount) - amount;
     if (room > 0)
-        static_cast<game::simulation::CPile *>(pile)->AddAmount(room);
+        pile->AddAmount(room);
 }
 
 /* 0x435980 thunk (thiscall, no arguments; ret 0) */

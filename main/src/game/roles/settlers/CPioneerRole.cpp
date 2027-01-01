@@ -661,9 +661,9 @@ void game::roles::settlers::CPioneerRole::Destruct()
     }
 
     if (targetId != 0) {
-        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        if (target != nullptr && (target->kind == game::simulation::ObjectKind::Vehicle || target->kind == game::simulation::ObjectKind::VehicleAlt))
-            static_cast<game::simulation::CVehicle *>(target)->VirtualSlot31(settler->id);
+        game::simulation::CVehicle *target = CObjectList::Instance().Get<game::simulation::CVehicle>(targetId);
+        if (target != nullptr)
+            target->VirtualSlot31(settler->id);
     }
 
     game::tasks::EntityTaskNode *sentinel = queue.sentinel;

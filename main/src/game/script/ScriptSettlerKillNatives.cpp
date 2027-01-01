@@ -32,6 +32,7 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace game::script {
 
@@ -88,8 +89,8 @@ void CC_CDECL S4R_LuaKillSelectableSettlers(void)
     while (walk.Step(&cellX, &cellY)) {
         const uint32_t cellIndex = static_cast<uint32_t>(cellY) * size + static_cast<uint32_t>(cellX);
         const uint16_t id = game::map::Landscape::Get().ObjectStore()[cellIndex];
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Settler) {
+        game::simulation::CSettler *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
+        if (obj == nullptr) {
             continue;
         }
         const uint32_t flags = static_cast<uint32_t>(obj->flags);

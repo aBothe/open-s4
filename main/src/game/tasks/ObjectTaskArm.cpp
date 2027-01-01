@@ -63,19 +63,13 @@ ObjectBase *TaskTargetOf(ObjectBase *object)
 /* the kind-1 object of an id, else null */
 ObjectBase *KindOneOf(unsigned id)
 {
-    ObjectBase *object = CObjectList::Instance()[id];
-    if (object == nullptr)
-        return nullptr;
-    return (object->kind == ObjectKind::Settler) ? object : nullptr;
+    return CObjectList::Instance().Get<game::simulation::CSettler>(id);
 }
 
 /* the kind-8 object of an id, else null */
 ObjectBase *KindEightOf(unsigned id)
 {
-    ObjectBase *object = CObjectList::Instance()[id];
-    if (object == nullptr)
-        return nullptr;
-    return (object->kind == ObjectKind::Building) ? object : nullptr;
+    return CObjectList::Instance().Get<game::simulation::CBuilding>(id);
 }
 
 /* the task owner of the kind-1 object of an id: its dword +0x64 (the original reads it from a null object when the id is not

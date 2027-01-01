@@ -32,9 +32,13 @@
 #include "game/ai/CAIMain.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/RaceKind.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/objects/IDecoObject.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
+using game::simulation::CSettler;
+using game::simulation::IDecoObject;
 using game::simulation::ObjectBase;
 using game::simulation::ObjectFlags;
 using game::simulation::ObjectKind;
@@ -68,10 +72,10 @@ static int32_t FirstObjectOfKind32Or33(uint32_t id)
    +0x58 (no name yet). Otherwise both outs are 0 and the result is false. Slot6 is the same search without the outs. */
 static bool BuildingWithBit25OfPlayer(uint32_t player, ObjectBase **building, uint32_t *value)
 {
-    ObjectBase *obj = CObjectList::Instance()[static_cast<uint32_t>(FirstObjectOfKind32Or33(player))];
-    if (obj != nullptr && obj->kind == ObjectKind::Building && obj->HasFlag(ObjectFlags::Bit25)) {
+    CBuilding *obj = CObjectList::Instance().Get<CBuilding>(static_cast<uint32_t>(FirstObjectOfKind32Or33(player)));
+    if (obj != nullptr && obj->HasFlag(ObjectFlags::Bit25)) {
         *building = obj;
-        *value = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(static_cast<game::simulation::CBuilding *>(obj)->role));
+        *value = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj->role));
         return true;
     }
     *building = nullptr;
@@ -118,8 +122,8 @@ static uint32_t TileRecordKey(uint32_t cell)
    (0x41A220) only stores the event's vtable, and nothing runs on the normal path. */
 int32_t CDarkTribe::Slot0(uint32_t id)
 {
-    ObjectBase *obj = CObjectList::Instance()[id];
-    if (obj == nullptr || obj->kind != ObjectKind::Building || obj->type != 0x31) {
+    CBuilding *obj = CObjectList::Instance().Get<CBuilding>(id);
+    if (obj == nullptr || obj->type != 0x31) {
         return -1;
     }
     ObjectBase *building = nullptr;
@@ -230,9 +234,7 @@ uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *fo
         const uint16_t id = objectWords[cell];
         if (id == 0)
             continue;
-        ObjectBase *obj = CObjectList::Instance()[id];
-        if (obj == nullptr || obj->kind != ObjectKind::DecoObject)
-            obj = nullptr;
+        IDecoObject *obj = CObjectList::Instance().Get<IDecoObject>(id);
         const uint16_t type = obj->type;
         if (type != 0xD8u) {
             *foundX = cx;
@@ -253,15 +255,9 @@ uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *fo
    unwind action stores the event's vtable, and nothing runs on the normal path. */
 uint32_t CDarkTribe::SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId)
 {
-    ObjectBase *settler = CObjectList::Instance()[settlerId];
-    if (settler != nullptr && settler->kind != ObjectKind::Settler) {
-        settler = nullptr;
-    }
-    ObjectBase *building = CObjectList::Instance()[buildingId];
-    if (building != nullptr && building->kind != ObjectKind::Building) {
-        building = nullptr;
-    }
-    void *role = static_cast<game::simulation::CBuilding *>(building)->role;
+    CSettler *settler = CObjectList::Instance().Get<CSettler>(settlerId);
+    CBuilding *building = CObjectList::Instance().Get<CBuilding>(buildingId);
+    void *role = building->role;
     /* the role of the building is a CDarkTempleRole (0x42E610, its counter goes up); its eax is not read here */
     reinterpret_cast<game::roles::buildings::CDarkTempleRole *>(role)->CountVisit(building, settlerId);
     game::tasks::CEntityEvent event(1, 0, static_cast<int>(buildingId), 0, 0);
@@ -282,8 +278,8 @@ uint32_t CC_STDCALL S4R_CDarkTribe_SettlerTakesBuilding(uint32_t settlerId, uint
    its unwind action (0x41A220) only stores the event's vtable. */
 int32_t CDarkTribe::Slot1(uint32_t id, uint32_t flag)
 {
-    ObjectBase *obj = CObjectList::Instance()[id];
-    if (obj == nullptr || obj->kind != ObjectKind::Settler) {
+    CSettler *obj = CObjectList::Instance().Get<CSettler>(id);
+    if (obj == nullptr) {
         return -1;
     }
     /* the vtable slot 6 of this (0x48EE30, Slot6) for the settler's player */
@@ -340,8 +336,8 @@ uint32_t CDarkTribe::Slot2(uint32_t id)
    runs before the cell test. */
 void CDarkTribe::SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 {
-    ObjectBase *obj = CObjectList::Instance()[id];
-    if (obj == nullptr || obj->kind != ObjectKind::DecoObject) {
+    IDecoObject *obj = CObjectList::Instance().Get<IDecoObject>(id);
+    if (obj == nullptr) {
         return;
     }
     const uint16_t type = obj->type;
@@ -624,8 +620,8 @@ uint32_t CDarkTribe::Slot4(uint32_t a, uint32_t b, uint32_t c)
 ObjectBase *CDarkTribe::Slot6(uint32_t id)
 {
     uint32_t cell = static_cast<uint32_t>(FirstObjectOfKind32Or33(id));
-    ObjectBase *obj = CObjectList::Instance()[cell];
-    if (obj != nullptr && obj->kind == ObjectKind::Building && obj->HasFlag(ObjectFlags::Bit25)) {
+    CBuilding *obj = CObjectList::Instance().Get<CBuilding>(cell);
+    if (obj != nullptr && obj->HasFlag(ObjectFlags::Bit25)) {
         return obj;
     }
     return nullptr;
@@ -639,8 +635,8 @@ static bool BuildingNearerThan(int player, int kind, uint32_t x, uint32_t y, int
 {
     uint32_t id = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(player, kind));
     while (id != 0) {
-        ObjectBase *obj = CObjectList::Instance()[id];
-        if (obj == nullptr || obj->kind != ObjectKind::Building) {
+        CBuilding *obj = CObjectList::Instance().Get<CBuilding>(id);
+        if (obj == nullptr) {
             return true;
         }
         if (obj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {

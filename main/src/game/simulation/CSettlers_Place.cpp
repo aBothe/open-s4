@@ -43,9 +43,7 @@ void CSettlers::PlaceSettler(void *settler)
     s->nextListId = static_cast<uint16_t>(old);
 
     if (old != 0) {
-        ObjectBase *o = CObjectList::Instance()[old];
-        if (o == nullptr || (uint8_t)o->kind != 1)
-            o = nullptr;
+        CSettler *o = CObjectList::Instance().Get<CSettler>(old);
         /* bug of the original kept: with o null the write below goes to address 0x28 */
         static_cast<MovingEntity *>(o)->previousListId = id;
     }

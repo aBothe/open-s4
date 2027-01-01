@@ -1166,8 +1166,8 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
         if (id == 0) {
             continue;
         }
-        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building) {
+        const game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+        if (obj == nullptr) {
             continue;
         }
         if (obj->buildingKind == BuildingKind::Shipyard) {

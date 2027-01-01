@@ -42,6 +42,9 @@ namespace game::simulation {
 
 class CBuilding : public IAnimatedEntity {
 public:
+    /* the kinds of the object table that are of this class (CObjectList::Get) */
+    static constexpr bool AcceptsKind(ObjectKind kind) { return kind == ObjectKind::Building; }
+
     /* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor. ObjectBase::Construct(id) runs first, then
        the object's own fields, the footprint from the table at 0x68CFB0, the trace line (0x41EDD0 for the entry), and the
        role's slot 6 with this. x and y are the position, type the building type, player the owner, roleOwned the byte at

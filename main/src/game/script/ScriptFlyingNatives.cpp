@@ -39,8 +39,8 @@ SLuaHolder *CurrentLuaHolder()
    (+0x0A) is not 0x40 (ObjectKind::FlyingEntity). The table is CObjectList (0x738A4C); the id is not range-checked here. */
 game::simulation::ObjectBase *FlyingEntityOfId(uint32_t id)
 {
-    game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
-    if (object != nullptr && object->kind == game::simulation::ObjectKind::FlyingEntity) {
+    game::simulation::IFlyingEntity *const object = game::simulation::CObjectList::Instance().Get<game::simulation::IFlyingEntity>(id);
+    if (object != nullptr) {
         return object;
     }
     return nullptr;

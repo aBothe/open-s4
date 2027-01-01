@@ -112,6 +112,7 @@
 #include "game/CGroupMgr.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/objects/CastEntity.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::tasks::EntityTaskType;
 using game::simulation::ObjectFlags;
@@ -596,12 +597,12 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
    the slot 0x2C of the object at 0x65F01C is called with (0x12, byte at +0x20 >> 4, this id, the object's id). The name is a guess. */
 void CCart::HandleObjectReached(uint32_t objectId)
 {
-    ObjectBase *const obj = CObjectList::Instance()[objectId];
-    if (obj == nullptr || (obj->kind != ObjectKind::VehicleAlt && obj->kind != ObjectKind::Vehicle)) {
+    CVehicle *const obj = CObjectList::Instance().Get<CVehicle>(objectId);
+    if (obj == nullptr) {
         return;
     }
     const uint32_t thisId = id;
-    const uint32_t packed = static_cast<CVehicle *>(obj)->VirtualSlot35(static_cast<uint8_t>(kind), thisId);
+    const uint32_t packed = obj->VirtualSlot35(static_cast<uint8_t>(kind), thisId);
     packedA4 = packed;
     if (packed == 0u) {
         return;
@@ -617,7 +618,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
     }
     const uint8_t flag = this->QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
     game::simulation::CShip::EventFlag() = static_cast<uint8_t>(game::simulation::CShip::EventFlag() | flag);
-    static_cast<CVehicle *>(obj)->VirtualAppendOwnIdNode(thisId);
+    obj->VirtualAppendOwnIdNode(thisId);
     ::CGroupMgr::Current()->CallProcessTable(thisId);
     if (this->HasFlag(ObjectFlags::Selected)) {
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(thisId));
@@ -674,9 +675,9 @@ void CCart::ApplyDirection(uint32_t flags)
     if ((bits & 0x20u) != 0u) {
         const uint32_t index = objectIdA8;
         if (index != 0u && static_cast<uint32_t>(static_cast<int>(pos)) == packedA4) {
-            ObjectBase *const obj = CObjectList::Instance()[index];
-            if (obj != nullptr && (obj->kind == ObjectKind::VehicleAlt || obj->kind == ObjectKind::Vehicle)) {
-                static_cast<CVehicle *>(obj)->VirtualSlot32(static_cast<uint32_t>(this->id));
+            CVehicle *const obj = CObjectList::Instance().Get<CVehicle>(index);
+            if (obj != nullptr) {
+                obj->VirtualSlot32(static_cast<uint32_t>(this->id));
                 objectIdA8 = 0u;
             }
         }
@@ -744,8 +745,8 @@ bool CCart::RefillGarrisonFromCounters()
         if (found > 0) {
             const uint32_t foundId = static_cast<uint32_t>(found);
             sector->Remove(foundId);
-            game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[foundId];
-            if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Settler)
+            game::simulation::CSettler *const obj = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(foundId);
+            if (obj == nullptr)
                 return false;
 
             game::tasks::CEntityEvent event;
@@ -884,10 +885,7 @@ int32_t CCart::GetPending138() const
 /* the object of an id when it is a building (kind 8, ObjectKind::Building), else null: the original's test of the table entry */
 static ObjectBase *BuildingOf(int32_t id)
 {
-    ObjectBase *obj = CObjectList::Instance()[static_cast<uint32_t>(id)];
-    if (obj != nullptr && obj->kind == ObjectKind::Building)
-        return obj;
-    return nullptr;
+    return CObjectList::Instance().Get<CBuilding>(static_cast<uint32_t>(id));
 }
 
 /* the role of a building (the pointer at +0x58). The original reads it without a check: a null object crashes here too. */
@@ -1914,11 +1912,11 @@ CC_THISCALL void S4R_CCart_RefreshSectorLink(game::simulation::CCart *self)
 void game::simulation::CCart::ReleaseAndNotifyBuilding()
 {
     if (objectIdB != 0) {
-        ObjectBase *building = CObjectList::Instance()[static_cast<uint32_t>(objectIdB)];
-        if (building != nullptr && building->kind == ObjectKind::Building) {
+        CBuilding *building = CObjectList::Instance().Get<CBuilding>(static_cast<uint32_t>(objectIdB));
+        if (building != nullptr) {
             /* 0x43C6B0 is thiscall (ret 8): its `this` is the building's +0x58 value (the original loads it into ecx), and its
                callees use that ecx as their object. */
-            void *owner = static_cast<CBuilding *>(building)->role;
+            void *owner = building->role;
             S4R_KeyPairList_RemoveKind(owner, static_cast<uint32_t>(this->id), 2u);
         }
     }
@@ -2459,8 +2457,8 @@ void game::simulation::CCart::FillStartingGarrison()
     for (int32_t i = 0; i < settlerTotal; ++i) {
         const uint32_t owner = playerAndRace >> 4;
         const uint32_t id = game::simulation::CSettlers::Instance().AddSettler(1, 1, owner, static_cast<uint32_t>(SettlerKind::Pioneer), 0);
-        ObjectBase *const settler = game::simulation::CObjectList::Instance()[id];
-        if (settler == nullptr || settler->kind != ObjectKind::Settler)
+        CSettler *const settler = game::simulation::CObjectList::Instance().Get<CSettler>(id);
+        if (settler == nullptr)
             break;
 
         game::roles::GoalTable::SendOwnGoal(settler);

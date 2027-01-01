@@ -82,8 +82,8 @@ game::simulation::ObjectBase *SettlerOfCell(uint32_t cellIndex, int32_t player, 
     if (settlerId == 0) {
         return nullptr;
     }
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[settlerId];
-    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Settler) {
+    game::simulation::CSettler *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(settlerId);
+    if (obj == nullptr) {
         return nullptr;
     }
     if ((static_cast<uint32_t>(obj->flags) & 0x02000000u) == 0) {

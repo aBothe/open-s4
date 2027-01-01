@@ -12,16 +12,14 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/simulation/KindEntryUpdate.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace game::simulation {
 
 /* the kind's object when it is set and of type 1 (its byte +0xA is 1), else 0 */
 static ObjectBase *TypeOneObjectOfKind(uint32_t kind)
 {
-    ObjectBase *const obj = game::simulation::CObjectList::Instance()[kind];
-    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 1)
-        return nullptr;
-    return obj;
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(kind);
 }
 
 }

@@ -452,8 +452,6 @@ void CC_THISCALL S4R_CTransportShip_SendCargoEvent(game::simulation::CTransportS
     S4R_NO_TAIL_JUMP();
 }
 
-static game::simulation::ObjectBase *TransportObjectOfId(uint32_t id);
-
 /* 0x4687F0 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
 void game::simulation::CTransportShip::RunSecondaryDispatch()
 {
@@ -461,22 +459,20 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
     const uint32_t id = this->id;
 
     if (objectIdA8 != 0) {
-        game::simulation::ObjectBase *obj = TransportObjectOfId(objectIdA8);
-        if (obj != nullptr && obj->kind != game::simulation::ObjectKind::Building)
-            obj = nullptr;
+        game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(objectIdA8);
         /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
-        void *target = static_cast<game::simulation::CBuilding *>(obj)->role;
+        void *target = obj->role;
         S4R_KeyPairList_Remove(target, id, 1u); /* 0x43D230 */
     }
     S4R_CTransportShip_SetIdA8(this, 0u);
 
     const uint32_t idB = objectIdAC;
     if (idB != 0) {
-        game::simulation::ObjectBase *objB = TransportObjectOfId(idB);
-        if (objB != nullptr && objB->kind == game::simulation::ObjectKind::Building) {
+        game::simulation::CBuilding *objB = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(idB);
+        if (objB != nullptr) {
             S4R_CTransportShip_SetIdAC(this, 0u);
             S4R_CTransportShip_SetIdA8(this, idB);
-            void *target = static_cast<game::simulation::CBuilding *>(objB)->role;
+            void *target = objB->role;
             S4R_KeyPairList_Add(target, id, 1u, static_cast<uint32_t>(signedCountMode)); /* 0x43CFC0 (the bool result is not used) */
             PostPositionOfIdA8();
             return;
@@ -525,12 +521,10 @@ void game::simulation::CTransportShip::PostPositionOfIdA8()
     if (objectIdA8 == 0)
         return;
 
-    game::simulation::ObjectBase *obj = TransportObjectOfId(objectIdA8);
-    if (obj != nullptr && obj->kind != game::simulation::ObjectKind::Building)
-        obj = nullptr;
+    game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(objectIdA8);
     if (obj == nullptr) /* bug of the original fixed: it read address 0x50 */
         return;
-    const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point50;
+    const int32_t point = obj->point50;
     game::simulation::SetByteB4(this, 0u);
     game::simulation::SetByteB5(this, 1u);
     reinterpret_cast<game::simulation::CCart *>(this)->PostPositionEvent(static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu),
@@ -543,13 +537,12 @@ void CC_THISCALL S4R_CTransportShip_PostPositionOfIdA8(game::simulation::CTransp
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x468A90 (thiscall, one argument: the id; ret 4; not virtual). See CTransportShip.hpp. The table entry is read without the zero check of
-   TransportObjectOfId, as the original does; the point is stored only for an object of kind 8. */
+/* 0x468A90 (thiscall, one argument: the id; ret 4; not virtual). See CTransportShip.hpp. The point is stored only for an object of kind 8. */
 void game::simulation::CTransportShip::SetPointB0FromObject(uint32_t id)
 {
-    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
-    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
-        targetPoint = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point4C);
+    game::simulation::CBuilding *const obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (obj != nullptr)
+        targetPoint = static_cast<uint32_t>(obj->point4C);
 }
 
 void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTransportShip *self, uint32_t id)
@@ -567,12 +560,9 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
     if (pendingTaskOnIdAc == 0)
         return;
 
-    /* the table entry is read without the zero check of TransportObjectOfId, as the original does */
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-    if (obj != nullptr && obj->kind != game::simulation::ObjectKind::Building)
-        obj = nullptr;
+    game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
     /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
-    void *target = static_cast<game::simulation::CBuilding *>(obj)->role;
+    void *target = obj->role;
     const uint32_t idWord = id;
     S4R_KeyPairList_Remove(target, idWord, 1u);
     S4R_ObjectByteFields_SetDwordB8(this, 0u); /* 0x468BC0 */
@@ -685,15 +675,6 @@ void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransp
 }
 
 
-/* the object of an id: CObjectList has one pointer per id (4 bytes each); an id of 0 gives no object */
-static game::simulation::ObjectBase *TransportObjectOfId(uint32_t id)
-{
-    if (id == 0) {
-        return nullptr;
-    }
-    return game::simulation::CObjectList::Instance()[id];
-}
-
 /* 0x468930 (see CTransportShip.hpp): the three task dispatches and the flag helper. The objects are the table entries of the
    three ids; the dispatch takes the object's pointer at +0x58 and the id word at +0x08. */
 void game::simulation::CTransportShip::DispatchPendingTasks()
@@ -701,19 +682,19 @@ void game::simulation::CTransportShip::DispatchPendingTasks()
     const uint32_t id = this->id;
 
     if (pendingTaskOnIdAc != 0) {
-        game::simulation::ObjectBase *obj = TransportObjectOfId(objectIdAC);
-        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building) {
-            DispatchTaskKindA(static_cast<game::simulation::CBuilding *>(obj)->role, id, 1u);
+        game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(objectIdAC);
+        if (obj != nullptr) {
+            DispatchTaskKindA(obj->role, id, 1u);
         }
     }
     if (pendingSecondaryTasks != 0) {
-        game::simulation::ObjectBase *objA = TransportObjectOfId(objectIdA8);
-        if (objA != nullptr && objA->kind == game::simulation::ObjectKind::Building) {
-            DispatchTaskKindA(static_cast<game::simulation::CBuilding *>(objA)->role, id, 1u);
+        game::simulation::CBuilding *objA = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(objectIdA8);
+        if (objA != nullptr) {
+            DispatchTaskKindA(objA->role, id, 1u);
         }
-        game::simulation::ObjectBase *objB = TransportObjectOfId(objectIdAC);
-        if (objB != nullptr && objB->kind == game::simulation::ObjectKind::Building) {
-            DispatchTaskKindB(static_cast<game::simulation::CBuilding *>(objB)->role, id, 1u);
+        game::simulation::CBuilding *objB = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(objectIdAC);
+        if (objB != nullptr) {
+            DispatchTaskKindB(objB->role, id, 1u);
         }
     }
     if (drainCargoRequested != 0) {

@@ -32,10 +32,9 @@ bool CObjectView::Matches(uint8_t kindByte, ObjectKind kind)
 unsigned CObjectView::Count(ObjectKind kind, int first)
 {
     unsigned count = 0;
-    int last = CObjectList::LastId();
-    for (int i = first; i <= last; i++) {
-        ObjectBase *p = CObjectList::Instance()[i];
-        if (p != 0 && Matches(static_cast<uint8_t>(p->kind), kind))
+    for (const int id : CObjectList::Instance().OccupiedIds(first, CObjectList::LastId())) {
+        ObjectBase *p = CObjectList::Instance()[id];
+        if (Matches(static_cast<uint8_t>(p->kind), kind))
             count++;
     }
     return count;
@@ -43,10 +42,9 @@ unsigned CObjectView::Count(ObjectKind kind, int first)
 
 void CObjectView::ForEach(ObjectKind kind, void (*fn)(void *object, void *ctx), void *ctx, int first)
 {
-    int last = CObjectList::LastId();
-    for (int i = first; i <= last; i++) {
-        ObjectBase *p = CObjectList::Instance()[i];
-        if (p != 0 && Matches(static_cast<uint8_t>(p->kind), kind))
+    for (const int id : CObjectList::Instance().OccupiedIds(first, CObjectList::LastId())) {
+        ObjectBase *p = CObjectList::Instance()[id];
+        if (Matches(static_cast<uint8_t>(p->kind), kind))
             fn(p, ctx);
     }
 }

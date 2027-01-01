@@ -24,6 +24,9 @@ namespace animals {
    build a CAnimal in place. Only CLandAnimal objects are made. */
 class CAnimal : public game::simulation::MovingEntity {
 public:
+    /* the kinds of the object table that are of this class (CObjectList::Get) */
+    static constexpr bool AcceptsKind(game::simulation::ObjectKind kind) { return kind == game::simulation::ObjectKind::Animal; }
+
     /* 0x413310 (thiscall, four arguments: x, y, the kind's index, the object id) */
     CAnimal(int x, int y, int kind, int id);
     /* 0x413470 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base

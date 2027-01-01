@@ -16,6 +16,7 @@
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/persistence/EntityLoad.hpp"
+#include "game/objects/IDecoObject.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -99,8 +100,8 @@ bool game::simulation::CHive::HasAnimalNeighbour()
             continue;
         const uint32_t index = static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x);
         const uint16_t cell = game::map::Landscape::Get().ObjectStore()[index];
-        ObjectBase *const obj = CObjectList::Instance()[cell];
-        if (obj == nullptr || obj->kind != ObjectKind::DecoObject)
+        IDecoObject *const obj = CObjectList::Instance().Get<IDecoObject>(cell);
+        if (obj == nullptr)
             continue;
         if (game::animals::IsAnimalTypeId(static_cast<int>(obj->type)))
             return true;

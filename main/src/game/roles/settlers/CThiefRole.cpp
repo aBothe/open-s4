@@ -497,11 +497,10 @@ bool CThiefRole::FindCarryCell(game::simulation::ObjectBase *settler)
         if (owner != settlerPlayer && game::CPlayerManager::Team(static_cast<int>(owner)) == settlerTeam) {
             continue;
         }
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectIds[cell]];
-        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Pile) {
+        game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(objectIds[cell]);
+        if (pile == nullptr) {
             continue;
         }
-        auto *pile = static_cast<game::simulation::CPile *>(obj);
         if (owner == settlerPlayer && pile->roleType != game::simulation::PileRoleType::AnyWhere) {
             continue;
         }

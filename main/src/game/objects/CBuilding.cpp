@@ -1143,10 +1143,9 @@ int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding 
 void game::simulation::CBuilding::FillGoodPiles()
 {
     for (ObjectIdList::Node *node = objects.sentinel->next; node != objects.sentinel; node = node->next) {
-        ObjectBase *const object = CObjectList::Instance()[node->id];
-        if (object == NULL || object->kind != ObjectKind::Pile)
+        CPile *const pile = CObjectList::Instance().Get<CPile>(node->id);
+        if (pile == NULL)
             continue;
-        CPile *const pile = static_cast<CPile *>(object);
         if (static_cast<::game::GoodKind>(pile->pileKind) == ::game::GoodKind::NoGood)
             continue;
         if (pile->roleType == PileRoleType::Production || pile->roleType == PileRoleType::Deliver)

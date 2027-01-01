@@ -127,11 +127,10 @@ void CPriestRole::DestroyBody()
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
 
     if (targetId != 0) {
-        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
-        if (target != nullptr
-            && (target->kind == game::simulation::ObjectKind::Vehicle || target->kind == game::simulation::ObjectKind::VehicleAlt)) {
+        game::simulation::CVehicle *target = game::simulation::CObjectList::Instance().Get<game::simulation::CVehicle>(targetId);
+        if (target != nullptr) {
             /* the target's virtual slot 31 (0x7C) with the settler's id, thiscall; the callee cleans its argument */
-            static_cast<game::simulation::CVehicle *>(target)->VirtualSlot31(settler->id);
+            target->VirtualSlot31(settler->id);
         }
     }
 

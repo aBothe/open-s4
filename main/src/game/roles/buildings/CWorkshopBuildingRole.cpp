@@ -873,9 +873,8 @@ bool game::roles::buildings::CWorkshopBuildingRole::Slot19(game::simulation::Obj
 
     /* the holder field +0x17E: a vehicle without the flag 0x1000000 is released */
     if (holderId != 0) {
-        game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[holderId];
+        game::simulation::CVehicle *holder = game::simulation::CObjectList::Instance().Get<game::simulation::CVehicle>(holderId);
         if (holder != nullptr
-            && (holder->kind == game::simulation::ObjectKind::Vehicle || holder->kind == game::simulation::ObjectKind::VehicleAlt)
             && !holder->HasFlag(game::simulation::ObjectFlags::UnderConstruction)) {
             holderId = 0;
             currentKind = 0;

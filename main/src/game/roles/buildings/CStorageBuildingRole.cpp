@@ -178,10 +178,8 @@ void CStorageBuildingRole::SwitchProduction()
 {
     ToggleWorkingFlag();
 
-    game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
-    if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
-        owner = nullptr;
-    const int32_t cell = static_cast<game::simulation::CBuilding *>(owner)->CellOfPoint4C();
+    game::simulation::CBuilding *owner = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(ownerId);
+    const int32_t cell = owner->CellOfPoint4C();
 
     const uint16_t sector = game::map::Landscape::Get().TileIds()[cell];
     const game::map::TileRecord &record = game::map::TileRecord::At(sector);
@@ -208,16 +206,14 @@ uint32_t CStorageBuildingRole::FindPileIdForKey(int32_t key)
     if (key < 0 || key >= 0x2B)
         return 0;
     for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
-        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
-        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-            pile = nullptr;
-        const int32_t slot15 = static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetPileKind());
+        game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
+        const int32_t slot15 = static_cast<int32_t>(pile->GetPileKind());
         if (slot15 != key)
             continue;
-        const int32_t health = static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetAmountByte());
+        const int32_t health = static_cast<int32_t>(pile->GetAmountByte());
         if (health >= game::simulation::CPile::kCapacity)
             continue;
-        if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->reservedRoomCount) < game::simulation::CPile::kCapacity - health)
+        if (static_cast<int32_t>(pile->reservedRoomCount) < game::simulation::CPile::kCapacity - health)
             return ids[i];
     }
     return 0;
@@ -231,18 +227,15 @@ uint32_t CStorageBuildingRole::SumForKey(int32_t key)
 {
     uint32_t sum = 0;
     for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
-        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
-        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-            pile = nullptr;
-        game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
+        game::simulation::CPile *cpile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
         /* 0x41CB60 (thiscall, no arguments; ret 0): the state of the pile role (the dword at +8 of the role) */
         const uint32_t state = reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role)->State();
         if (state == 0) {
             sum += game::simulation::CPile::kCapacity;
         } else if (state == 1 || state == 2) {
-            if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetPileKind()) == key) {
+            if (static_cast<int32_t>(cpile->GetPileKind()) == key) {
                 const uint32_t reservedRoomCount = static_cast<uint32_t>(cpile->reservedRoomCount);
-                const uint32_t slot10 = static_cast<game::simulation::CPile *>(pile)->GetAmountByte();
+                const uint32_t slot10 = cpile->GetAmountByte();
                 sum += game::simulation::CPile::kCapacity - reservedRoomCount - slot10;
             }
         }
@@ -255,10 +248,7 @@ uint32_t CStorageBuildingRole::SumForKey(int32_t key)
 uint32_t CStorageBuildingRole::FindIdWithStateZero()
 {
     for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
-        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
-        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-            pile = nullptr;
-        game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
+        game::simulation::CPile *cpile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
         /* 0x41CB60 (thiscall, no arguments; ret 0): the state of the pile role (the dword at +8 of the role) */
         const uint32_t state = reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role)->State();
         if (state == 0)
@@ -283,10 +273,7 @@ int CStorageBuildingRole::CountPilesNotStateZero()
 {
     int count = 0;
     for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
-        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
-        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-            pile = nullptr;
-        game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
+        game::simulation::CPile *cpile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
         /* 0x41CB60 (thiscall, no arguments; ret 0): the state of the pile role (the dword at +8 of the role) */
         const uint32_t state = reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role)->State();
         if (state != 0)
@@ -321,10 +308,7 @@ bool CStorageBuildingRole::SetPileKindAndState(uint8_t kind, uint32_t id)
     for (int32_t i = 0; i < count; ++i) {
         if (static_cast<uint32_t>(ids[i]) != id)
             continue;
-        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
-        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-            pile = nullptr;
-        game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
+        game::simulation::CPile *cpile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
         reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role)->SetState(2);
         cpile->pileKind = kind;
         return true;
@@ -448,11 +432,9 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
 uint32_t CStorageBuildingRole::FindIdToRelease(uint32_t key)
 {
     for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
-        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
-        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-            pile = nullptr;
-        if (static_cast<game::simulation::CPile *>(pile)->GetPileKind() == key
-            && static_cast<game::simulation::CPile *>(pile)->GetAmountByte() == 0)
+        game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
+        if (pile->GetPileKind() == key
+            && pile->GetAmountByte() == 0)
             return ids[i];
     }
     return 0;
@@ -475,10 +457,8 @@ void game::roles::buildings::CStorageBuildingRole::ClearListedPile(uint32_t id)
     for (int32_t i = 0; i < count; ++i) {
         if (static_cast<uint32_t>(ids[i]) != id)
             continue;
-        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
-        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-            pile = nullptr;                /* a null pile faults at its role, as the original does */
-        auto *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(static_cast<game::simulation::CPile *>(pile)->role);
+        game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
+        auto *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (role->State() == 0) {
             sector->RemovePairV1A8(ownerId, id);
             return;
@@ -488,7 +468,7 @@ void game::roles::buildings::CStorageBuildingRole::ClearListedPile(uint32_t id)
             if (role->State() != 2)
                 return;
         }
-        const uint32_t value = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
+        const uint32_t value = pile->GetPileKind();
         sector->RemoveTripleV1B8(ownerId, id, value);
         return;
     }
@@ -500,24 +480,20 @@ void game::roles::buildings::CStorageBuildingRole::ClearListedPile(uint32_t id)
    (+0x58) gets SetCounter(0) and SetState(0). The EH frame of the original is not reproduced (no catch, no destructor). */
 void CStorageBuildingRole::ReleaseListedPile(uint32_t id)
 {
-    game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[id];
-    if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-        pile = nullptr;
-    if (static_cast<game::simulation::CPile *>(pile)->GetAmountByte() != 0)
+    game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(id);
+    if (pile->GetAmountByte() != 0)
         return;
 
-    game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
-    if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
-        owner = nullptr;
-    const uint32_t sector = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
+    game::simulation::CBuilding *owner = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(ownerId);
+    const uint32_t sector = owner->CellRecordHighWord();
     void *cell = game::ecosector::CEcoSectorManager::SectorSlot(sector);
 
-    const uint32_t value = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
+    const uint32_t value = pile->GetPileKind();
     static_cast<game::ecosector::CEcoSector *>(cell)->RemoveTripleV1B8(ownerId, id, value);
     static_cast<game::ecosector::CEcoSector *>(cell)->AddPairV1A8(ownerId, id);
 
     /* the pile is read again after the calls, as the original does */
-    game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
+    game::simulation::CPile *const cpile = pile;
     cpile->pileKind = 0;
     game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role);
     role->SetCounter(0);
@@ -533,12 +509,10 @@ void CStorageBuildingRole::RefreshSectorEntries(uint32_t sectorIndex)
 {
     void *cell = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
     for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
-        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
-        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-            pile = nullptr;
-        const uint32_t key = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
+        game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
+        const uint32_t key = pile->GetPileKind();
         game::roles::piles::CTradePileRole *const role
-            = reinterpret_cast<game::roles::piles::CTradePileRole *>(static_cast<game::simulation::CPile *>(pile)->role);
+            = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (role->State() == 0)
             static_cast<game::ecosector::CEcoSector *>(cell)->AddPairV1A8(ownerId, ids[i]);
         else if (role->State() == 1 || role->State() == 2)
@@ -576,20 +550,16 @@ void CStorageBuildingRole::SendSideBarInfo(game::info::CStorageSideBarInfo *info
    player with flag 0x200, 0x43A630 (0x794078, 1) runs. The original's EH frame is not reproduced (no catch; no destructor). */
 void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uint32_t value)
 {
-    game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
-    if (owner != nullptr && owner->kind != game::simulation::ObjectKind::Building)
-        owner = nullptr;
-    const uint32_t sector = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
+    game::simulation::CBuilding *owner = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(ownerId);
+    const uint32_t sector = owner->CellRecordHighWord();
     void *cell = game::ecosector::CEcoSectorManager::SectorSlot(sector);
 
     if (value == 0) {
         static_cast<game::ecosector::CEcoSector *>(cell)->RemoveOwnerKeyEntry(ownerId, key);
         /* the count is read again on every pass, as the original does (0x43A82E) */
         for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
-            game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
-            if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
-                pile = nullptr;
-            if (static_cast<uint32_t>(static_cast<game::simulation::CPile *>(pile)->GetPileKind()) == key)
+            game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
+            if (static_cast<uint32_t>(pile->GetPileKind()) == key)
                 S4R_ReleaseTaskLists(pile);
         }
         uint32_t id = FindIdToRelease(key);
@@ -605,8 +575,8 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
 
     keyStates[key] = static_cast<uint8_t>(value);
 
-    game::simulation::ObjectBase *ownerObj = game::simulation::CObjectList::Instance()[ownerId];
-    if (ownerObj == nullptr || ownerObj->kind != game::simulation::ObjectKind::Building)
+    game::simulation::CBuilding *ownerObj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(ownerId);
+    if (ownerObj == nullptr)
         return;
     const uint32_t localPlayer = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     if (static_cast<uint32_t>(ownerObj->Player()) != localPlayer)

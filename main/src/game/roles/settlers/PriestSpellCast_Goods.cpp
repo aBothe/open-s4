@@ -27,8 +27,10 @@
 #include "game/roles/buildings/CMineRole.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/roles/buildings/CCastleRole.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::CObjectList;
+using game::simulation::CBuilding;
 using game::simulation::CPile;
 using game::simulation::ObjectFlags;
 using game::simulation::ObjectKind;
@@ -198,8 +200,8 @@ int32_t PriestSpellCast::StrikeBuilding()
     int32_t result = 0;
     ForEachCell(x, y, static_cast<uint32_t>(tableValue), [&](int32_t cellX, int32_t cellY, int32_t cell) {
         const uint32_t buildingId = land.CellWords()[cell];
-        const game::simulation::ObjectBase *building = CObjectList::Instance()[buildingId];
-        if (building == nullptr || building->kind != ObjectKind::Building || !building->HasFlag(ObjectFlags::Bit25) ||
+        const CBuilding *building = CObjectList::Instance().Get<CBuilding>(buildingId);
+        if (building == nullptr || !building->HasFlag(ObjectFlags::Bit25) ||
             building->Race() == game::RaceKind::DarkTribe)
             return true;
         /* the original ands the owner's number with the enemy mask (not the owner's bit with it) and tests the result for a
@@ -220,15 +222,12 @@ int32_t PriestSpellCast::TeleportPile()
     const uint32_t objectId = land.ObjectStore()[land.Size() * y + x];
     const uint32_t pileId = objectId != 0 ? CPile::IdIfPile(objectId) : 0;
 
-    game::simulation::ObjectBase *caster = CObjectList::Instance()[id];
-    const game::simulation::ObjectBase *priest = caster != nullptr && caster->kind == ObjectKind::Settler ? caster : nullptr;
+    const game::simulation::CSettler *priest = CObjectList::Instance().Get<game::simulation::CSettler>(id);
     if (pileId == 0 || priest == nullptr) /* bug of the original fixed: it read the caster before this test */
         return 0;
     const unsigned casterPlayer = priest->Player();
 
-    CPile *pile = static_cast<CPile *>(CObjectList::Instance()[pileId]);
-    if (pile != nullptr && pile->kind != ObjectKind::Pile)
-        pile = nullptr;
+    CPile *pile = CObjectList::Instance().Get<CPile>(pileId);
     if (pile == nullptr)
         return 0;
     const int good = static_cast<int>(pile->GetPileKind());

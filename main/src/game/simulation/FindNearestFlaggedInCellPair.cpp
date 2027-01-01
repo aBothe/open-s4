@@ -10,6 +10,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace game::simulation {
 
@@ -55,10 +56,7 @@ ObjectBase *FindNearestFlaggedInCellPair(int32_t mode, uint32_t player, uint32_t
     if (id == 0)
         return nullptr;
 
-    ObjectBase *const object = CObjectList::Instance()[static_cast<uint32_t>(id)];
-    if (object != nullptr && object->kind == ObjectKind::Settler)
-        return object;
-    return nullptr;
+    return CObjectList::Instance().Get<CSettler>(static_cast<uint32_t>(id));
 }
 
 }

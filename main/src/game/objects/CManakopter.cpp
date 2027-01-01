@@ -26,6 +26,7 @@
 #include "resources/CSoundManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/ByteRanges.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace game::simulation {
 
@@ -284,8 +285,8 @@ void CManakopter::Delete()
         FlyingPassenger *last = passengers.last - 1;
         const uint32_t serial = last->serial;
         const uint32_t settlerId = last->id;
-        ObjectBase *settler = CObjectList::Instance()[settlerId];
-        if (settler != nullptr && settler->kind == ObjectKind::Settler && static_cast<uint32_t>(settler->serial) == serial)
+        CSettler *settler = CObjectList::Instance().Get<CSettler>(settlerId);
+        if (settler != nullptr && static_cast<uint32_t>(settler->serial) == serial)
             CMapObjectMgr::Current()->Kill(settlerId, 0);
 
         FlyingPassenger *end = passengers.last;

@@ -31,6 +31,47 @@ public:
 
     ObjectBase *&operator[](unsigned id) { return entries[id]; }
 
+    /* the object of the id when there is one and T::AcceptsKind takes its kind, else null (an id can be empty) */
+    template <class T> T *Get(unsigned id) const
+    {
+        ObjectBase *const object = entries[id];
+        return object != nullptr && T::AcceptsKind(object->kind) ? static_cast<T *>(object) : nullptr;
+    }
+
+    /* The occupied ids from first to last, ascending, for range-for. The bound is fixed when the range is made; an entry is
+       tested when the walk reaches it, so the body may delete or register objects. */
+    class OccupiedRange {
+    public:
+        class Iterator {
+        public:
+            Iterator(const CObjectList &list, int id, int last) : list(list), id(id), last(last) { SkipEmpty(); }
+            int operator*() const { return id; }
+            Iterator &operator++() { ++id; SkipEmpty(); return *this; }
+            /* only for the test against end() */
+            bool operator!=(const Iterator &) const { return id <= last; }
+
+        private:
+            void SkipEmpty() { while (id <= last && list.entries[id] == nullptr) ++id; }
+
+            const CObjectList &list;
+            int id;
+            const int last;
+        };
+
+        OccupiedRange(const CObjectList &list, int first, int last) : list(list), first(first), last(last) {}
+        Iterator begin() const { return Iterator(list, first, last); }
+        Iterator end() const { return Iterator(list, last + 1, last); }
+
+    private:
+        const CObjectList &list;
+        const int first;
+        const int last;
+    };
+
+    OccupiedRange OccupiedIds(int first, int last) const { return OccupiedRange(*this, first, last); }
+    /* the ids in use; id 0 is never given out */
+    OccupiedRange OccupiedIds() const { return OccupiedIds(1, LastId()); }
+
     /* 0x475FE0 (cdecl, three arguments): puts obj at the id; when serial is set, the object gets the next serial number
        (+4); LastId and PeakId are raised to the id */
     void Register(int id, ObjectBase *obj, bool serial);

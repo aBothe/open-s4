@@ -20,11 +20,6 @@ using game::simulation::ObjectFlags;
 
 namespace {
 
-game::simulation::CBuilding *ObjectAt(uint32_t id)
-{
-    return static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
-}
-
 /* the map cell of a position: y (the high word, signed) times the stride plus x (the low word) */
 int32_t CellOf(uint32_t position, int32_t stride)
 {
@@ -38,14 +33,12 @@ int32_t CellOf(uint32_t position, int32_t stride)
 /* 0x43CB10 (thiscall, one stack argument; ret 4) */
 bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
 {
-    const game::simulation::CBuilding *first = ObjectAt(firstId);
-    if (first == nullptr || first->kind != game::simulation::ObjectKind::Building)
+    const game::simulation::CBuilding *first = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(firstId);
+    if (first == nullptr)
         return false;
 
     const uint32_t secondId = static_cast<const game::roles::IBuildingRole *>(self)->ownerId;
-    const game::simulation::CBuilding *second = ObjectAt(secondId);
-    if (second != nullptr && second->kind != game::simulation::ObjectKind::Building)
-        second = nullptr;
+    const game::simulation::CBuilding *second = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(secondId);
 
     if (first->HasNoFlag(ObjectFlags::Bit25))
         return false;

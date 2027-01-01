@@ -143,10 +143,10 @@ game::simulation::ObjectBase *ObjectOfId(uint32_t id)
 uint8_t *CBuildingLists::NextObject(int player, int kind)
 {
     const uint32_t head = cursor[player][kind];
-    game::simulation::ObjectBase *obj = ObjectOfId(head);
+    game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(head);
     uint32_t next = 0;
-    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
-        next = static_cast<game::simulation::CBuilding *>(obj)->nextInList;
+    if (obj != nullptr)
+        next = obj->nextInList;
     cursor[player][kind] = next;
     if (next == 0)
         cursor[player][kind] = first[player][kind];
@@ -1258,8 +1258,7 @@ void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::buildings::CBuildin
    new player (equal: nothing more). The nibble is read again after the TakeOut and RemoveOfKind calls, as the original does. */
 void CBuildingLists::ChangeOwner(uint32_t id, int32_t player)
 {
-    game::simulation::ObjectBase *const found = game::simulation::CObjectList::Instance()[id];
-    game::simulation::ObjectBase *const building = (found != nullptr && static_cast<uint8_t>(found->kind) == 8) ? found : nullptr;
+    game::simulation::CBuilding *const building = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
     if (building == nullptr)
         return;
     const int32_t kind = static_cast<int32_t>(building->type);
@@ -1558,12 +1557,10 @@ uint32_t CBuildingLists::CountChainAtKey(int32_t player, int32_t kind, uint32_t 
     *flaggedCount = 0;
     uint32_t id = static_cast<uint32_t>(FirstObject(player, kind));
     while (id != 0) {
-        game::simulation::ObjectBase *const obj =
-            game::simulation::CObjectList::Instance()[id];
-        if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8u) {
+        const game::simulation::CBuilding *const building = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+        if (building == nullptr) {
             return id; /* the original leaves the loop with eax = this id */
         }
-        const auto *const building = static_cast<const game::simulation::CBuilding *>(obj);
         if (building->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25)) {
             const int32_t point = building->point4C;
             const int32_t width = game::map::Landscape::Get().Size();

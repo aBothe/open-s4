@@ -41,10 +41,8 @@ void CStorageBuildingRole::ProduceForNextKey()
     if (CountPilesNotStateZero() == footprintRecord->tradePileCount)
         return;
 
-    game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
-    if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
-        owner = nullptr;
-    const uint32_t sectorIndex = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
+    game::simulation::CBuilding *owner = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(ownerId);
+    const uint32_t sectorIndex = owner->CellRecordHighWord();
     game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
 
     if (!S4R_IsWordAtOffsetACNonZero_49A950(sector) /* 0x49A950 */)
@@ -63,10 +61,7 @@ void CStorageBuildingRole::ProduceForNextKey()
     /* FindPileIdForKey (vtable slot 14, 0x43A6F0): the only body of that slot for CStorageBuildingRole, no subclass */
     const uint32_t pileId = FindPileIdForKey(currentKey);
     if (pileId != 0) {
-        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[pileId];
-        game::simulation::CPile *pile = nullptr;
-        if (object != nullptr && object->kind == game::simulation::ObjectKind::Pile)
-            pile = static_cast<game::simulation::CPile *>(object);
+        game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(pileId);
 
         /* the amount of the pile (its slot 10 value, GetAmountByte) must not be the full capacity; a null pile faults here, as the original does */
         if (static_cast<int32_t>(pile->GetAmountByte()) == game::simulation::CPile::kCapacity)
@@ -83,10 +78,7 @@ void CStorageBuildingRole::ProduceForNextKey()
     /* no pile for the key (the original jumps to 0x43AB5B here): every listed pile whose state is 0 gets the key as its kind, SetState(1),
        the produce step with the popped word and the owner id, and the logic update (RegisterForLogicUpdate, 1). The count is read on each pass. */
     for (int32_t i = 0; i < footprintRecord->tradePileCount; ++i) {
-        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
-        if (object == nullptr || object->kind != game::simulation::ObjectKind::Pile)
-            object = nullptr;
-        game::simulation::CPile *const pile = static_cast<game::simulation::CPile *>(object);
+        game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
         auto *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (role->State() != 0)
             continue;
@@ -104,10 +96,7 @@ uint32_t CStorageBuildingRole::TakeFirstStateZeroPile(uint8_t kind)
 {
     const auto *const footprintRecord = static_cast<const game::buildings::BuildingFootprint *>(footprint);
     for (int32_t i = 0; i < footprintRecord->tradePileCount; ++i) {
-        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
-        if (object == nullptr || object->kind != game::simulation::ObjectKind::Pile)
-            object = nullptr;
-        game::simulation::CPile *const pile = static_cast<game::simulation::CPile *>(object);
+        game::simulation::CPile *pile = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(ids[i]);
         auto *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (role->State() != 0)
             continue;

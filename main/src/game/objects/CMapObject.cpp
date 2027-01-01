@@ -9,6 +9,7 @@
 #include "game/objects/CMapObject.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::CObjectList;
 using game::simulation::CMapObject;
@@ -17,7 +18,6 @@ using game::simulation::CMapObject;
 /* the object of an id if it is a valid one (type byte at +0xA is 1), else NULL */
 CMapObject *CMapObject::Valid(unsigned id)
 {
-    ObjectBase *o = CObjectList::Instance()[id];
-    return (CMapObject *)((o && o->kind == ObjectKind::Settler) ? o : NULL);
+    return (CMapObject *)CObjectList::Instance().Get<CSettler>(id);
 }
 

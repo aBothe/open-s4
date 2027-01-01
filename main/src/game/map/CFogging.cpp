@@ -817,11 +817,8 @@ void CFogging::ObjectSightPass(int arg)
         objectCursor = (int)(limit + 1);
         return;
     }
-    for (uint32_t i = cursor; i <= limit; i++) {
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[i];
-        if (obj != NULL)
-            ObjectSight(obj, owner);
-    }
+    for (const int id : CObjectList::Instance().OccupiedIds(static_cast<int>(cursor), static_cast<int>(limit)))
+        ObjectSight(CObjectList::Instance()[id], owner);
     objectCursor = (int)(limit + 1);
 }
 

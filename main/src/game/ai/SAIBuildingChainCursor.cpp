@@ -33,10 +33,7 @@ bool SAIBuildingChainCursor::Next(uint32_t *x, int32_t *y)
     if (next <= 0)
         return false;
 
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[static_cast<unsigned>(next)];
-    const game::simulation::CBuilding *building = nullptr;
-    if (object != nullptr && object->kind == game::simulation::ObjectKind::Building)
-        building = static_cast<const game::simulation::CBuilding *>(object);
+    const game::simulation::CBuilding *building = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(static_cast<unsigned>(next));
 
     if (building == nullptr) { /* bug of the original fixed: it read the missing building; the chain ends here */
         next = 0;

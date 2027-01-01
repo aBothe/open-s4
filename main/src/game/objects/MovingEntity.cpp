@@ -27,6 +27,7 @@
 #include "game/CFerrySearch.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/CWheeler.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -373,13 +374,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             moving->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
             break;
         }
-        game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[idValue];
-        game::simulation::ObjectBase *target = nullptr;
-        if (object != nullptr) {
-            if (object->kind == game::simulation::ObjectKind::VehicleAlt || object->kind == game::simulation::ObjectKind::Vehicle) {
-                target = object;
-            }
-        }
+        game::simulation::CVehicle *const target = game::simulation::CObjectList::Instance().Get<game::simulation::CVehicle>(idValue);
         static_cast<game::simulation::CCart *>(moving)->packedA4 = 0u;
         /* 0x466E30 (CFerryShip::AddFlaggedEntry; the result is not used, as in the original) */
         reinterpret_cast<game::simulation::CFerryShip *>(target)->AddFlaggedEntry(moving->id);

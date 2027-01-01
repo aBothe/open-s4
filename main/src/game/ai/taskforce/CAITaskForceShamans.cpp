@@ -85,12 +85,11 @@ bool CAITaskForceShamans::SendEvent3IfKind36(uint32_t id, int32_t data0) {
    0x36; then its role's goal state (CShamanRole::goalState, -1 when there is no goal) must be at most 0. The role is read
    without a null check, as the original does. */
 bool CAITaskForceShamans::IsShamanGoalStateAtMostZero(uint32_t id) {
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Settler ||
-        obj->settlerKind != SettlerKind::Shaman) {
+    game::simulation::CSettler *settler = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
+    if (settler == nullptr ||
+        settler->settlerKind != SettlerKind::Shaman) {
         return false;
     }
-    const auto *settler = reinterpret_cast<const game::simulation::CSettler *>(obj);
     const auto *role = reinterpret_cast<const game::roles::settlers::CShamanRole *>(settler->role);
     return role->goalState <= 0;
 }

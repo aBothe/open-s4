@@ -9,6 +9,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace game::simulation {
 
@@ -35,10 +36,7 @@ ObjectBase *ClaimNearestFlaggedOwnedAtCell(uint32_t owner, uint32_t x, uint32_t 
         return nullptr;
     sector->Remove(static_cast<unsigned>(found));
 
-    ObjectBase *const object = CObjectList::Instance()[static_cast<uint32_t>(found)];
-    if (object != nullptr && object->kind == ObjectKind::Settler)
-        return object;
-    return nullptr;
+    return CObjectList::Instance().Get<CSettler>(static_cast<uint32_t>(found));
 }
 
 }

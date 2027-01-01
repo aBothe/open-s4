@@ -48,6 +48,7 @@
 #include "game/map/HexDistance.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/roles/SettlerTables.hpp"
+#include "game/objects/CVehicle.hpp"
 
 game::simulation::CSettlers game::simulation::CSettlers::s_instance;
 
@@ -129,9 +130,7 @@ namespace game::simulation {
    a null object that was read; here the answer is 0. */
 uint32_t CSettlers::ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settlerId)
 {
-    game::simulation::ObjectBase *const candidate = CObjectList::Instance()[settlerId];
-    game::simulation::ObjectBase *const settler =
-        (candidate != nullptr && static_cast<uint8_t>(candidate->kind) == 1) ? candidate : nullptr;
+    game::simulation::CSettler *const settler = CObjectList::Instance().Get<game::simulation::CSettler>(settlerId);
     if (settler == nullptr)
         return 0;
     settler->RemoveFlag(ObjectFlags::SettlerGoal);
@@ -155,8 +154,8 @@ uint32_t CSettlers::ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settl
    CEntityEvent {0x5C2524, 1, 0, building id, 0, 0} through its vtable slot 20. The EH frame is not reproduced: it only unwinds. */
 uint32_t CSettlers::ReleasePairedSettler(uint32_t buildingId, int32_t settlerClass)
 {
-    ObjectBase *const building = CObjectList::Instance()[buildingId];
-    if (building == nullptr || building->kind != ObjectKind::Building) {
+    CBuilding *const building = CObjectList::Instance().Get<CBuilding>(buildingId);
+    if (building == nullptr) {
         return 0;
     }
     const game::ai::taskforce::CAITaskForceMember *const record = building->aiMember;
@@ -167,8 +166,8 @@ uint32_t CSettlers::ReleasePairedSettler(uint32_t buildingId, int32_t settlerCla
     if (static_cast<int32_t>(settlerId) <= 0) {
         return 0;
     }
-    ObjectBase *const settler = CObjectList::Instance()[settlerId];
-    if (settler == nullptr || settler->kind != ObjectKind::Settler) {
+    CSettler *const settler = CObjectList::Instance().Get<CSettler>(settlerId);
+    if (settler == nullptr) {
         return 0;
     }
     const ObjectFlags needed = ObjectFlags::Bit25 | ObjectFlags::SettlerGoal;
@@ -183,7 +182,7 @@ uint32_t CSettlers::ReleasePairedSettler(uint32_t buildingId, int32_t settlerCla
         return 0;
     }
     /* the sector of the building's cell and of the settler's cell: the territory word of the cell, then its record's sector */
-    const uint32_t buildingCell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(building)->CellOfPoint4C());
+    const uint32_t buildingCell = static_cast<uint32_t>(building->CellOfPoint4C());
     const uint32_t buildingSector = game::map::TileRecord::At(game::map::Landscape::Get().TerritoryIndex()[buildingCell]).Sector();
     const uint32_t settlerCell = settler->CellIndex();
     const uint32_t settlerSector = game::map::TileRecord::At(game::map::Landscape::Get().TerritoryIndex()[settlerCell]).Sector();
@@ -389,15 +388,11 @@ void CSettlers::UnlinkFromGrid(ObjectBase *obj)
     if (previousId == 0) {
         grids[0][index] = nextId;
     } else {
-        ObjectBase *neighbour = CObjectList::Instance()[previousId];
-        if (neighbour == nullptr || static_cast<uint8_t>(neighbour->kind) != 1)
-            neighbour = nullptr;
+        CSettler *neighbour = CObjectList::Instance().Get<CSettler>(previousId);
         NextListId(neighbour) = nextId;
     }
     if (nextId != 0) {
-        ObjectBase *neighbour = CObjectList::Instance()[nextId];
-        if (neighbour == nullptr || static_cast<uint8_t>(neighbour->kind) != 1)
-            neighbour = nullptr;
+        CSettler *neighbour = CObjectList::Instance().Get<CSettler>(nextId);
         PreviousListId(neighbour) = previousId;
     }
     PreviousListId(obj) = 0;
@@ -518,10 +513,8 @@ namespace game::simulation {
    0x5B38D8) has no catch block and is not reproduced. */
 uint32_t CSettlers::TakeNearestForVehicle(uint32_t vehicleId, uint32_t settlerClass)
 {
-    ObjectBase *const vehicle = CObjectList::Instance()[vehicleId];
+    game::simulation::CVehicle *const vehicle = CObjectList::Instance().Get<game::simulation::CVehicle>(vehicleId);
     if (vehicle == nullptr)
-        return 0;
-    if (static_cast<uint8_t>(vehicle->kind) != 4 && static_cast<uint8_t>(vehicle->kind) != 2)
         return 0;
     const uint16_t tile = game::map::Landscape::Get().TileIds()[vehicle->CellIndex()];
     const uint32_t sector = game::map::TileRecord::At(tile).EcoSector();

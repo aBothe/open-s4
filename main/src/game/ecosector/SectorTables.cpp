@@ -154,13 +154,13 @@ void CEcoSector::ProcessPendingKinds()
                 bool addHead = true;
                 if (!pendingEmpty) {
                     for (const uint16_t *p = pendBegin; p != pendEnd; ++p) {
-                        game::simulation::ObjectBase *o = game::simulation::CObjectList::Instance()[*p];
-                        if (!o || o->kind != static_cast<game::simulation::ObjectKind>(1) ||
+                        game::simulation::CSettler *o = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(*p);
+                        if (!o ||
                             o->type != 1) {
                             addHead = false;
                             break;
                         }
-                        const int32_t v = static_cast<game::simulation::CSettler *>(o)->role->VirtualReturnZero28();
+                        const int32_t v = o->role->VirtualReturnZero28();
                         if (v != static_cast<int32_t>(kind)) {
                             addHead = false;
                             break;

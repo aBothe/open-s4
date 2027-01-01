@@ -31,6 +31,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
 #include "engine/CellKind.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::CObjectList;
 
@@ -147,8 +148,8 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
         return;
     int recIdx = y * 0x40 + x;
     uint16_t id = game::map::CellObjectRecord::At(static_cast<uint32_t>(recIdx)).firstObjectId;
-    game::simulation::ObjectBase *first = CObjectList::Instance()[id];
-    if (first == 0 || first->kind != game::simulation::ObjectKind::Building)
+    game::simulation::CBuilding *first = CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (first == 0)
         return;
     uint16_t nextId = first->nextId;   /* the next object of the cell list */
     if (nextId == 0) {
@@ -163,9 +164,7 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
         if (nextId == 0)
             return;
     }
-    game::simulation::ObjectBase *second = CObjectList::Instance()[nextId];
-    if (second == 0 || second->kind != game::simulation::ObjectKind::Building)
-        second = 0;
+    game::simulation::CBuilding *second = CObjectList::Instance().Get<game::simulation::CBuilding>(nextId);
     int x1 = first->pos.X();
     int y1 = first->pos.Y();
     int x2 = second->pos.X();

@@ -26,6 +26,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/SettlerKind.hpp"
 #include "game/objects/IFlyingEntity.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace game::unnamed {
 
@@ -43,8 +44,8 @@ constexpr int32_t kReplacementFlag = 2;
 /* 0x4A5400 (thiscall, no arguments; ret 0): see the file header */
 void Request4A5400::Run()
 {
-    game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[targetId];
-    if (target == nullptr || target->kind != game::simulation::ObjectKind::Settler)
+    game::simulation::CSettler *const target = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(targetId);
+    if (target == nullptr)
         return;
     if (target->serial != serial)
         return;
@@ -81,8 +82,8 @@ void Request4A5400::Run()
 
     if (flyingEntity == nullptr)
         return;
-    game::simulation::ObjectBase *const settler = game::simulation::CObjectList::Instance()[settlerId];
-    if (settler == nullptr || settler->kind != game::simulation::ObjectKind::Settler)
+    game::simulation::CSettler *const settler = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(settlerId);
+    if (settler == nullptr)
         return;
 
     static_cast<game::simulation::IFlyingEntity *>(flyingEntity)->AddToWalkerList(settlerId); /* slot 28 */

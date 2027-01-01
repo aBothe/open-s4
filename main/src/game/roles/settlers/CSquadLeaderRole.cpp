@@ -175,11 +175,9 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
         const uint32_t id = ids[k];
         if (id == selfId)
             continue;
-        game::simulation::ObjectBase *member = game::simulation::CObjectList::Instance()[id];
-        if (member == nullptr || member->kind != static_cast<game::simulation::ObjectKind>(1))
-            member = nullptr;    /* then slot 30 is read from a null pointer, as the original does */
+        game::simulation::CSettler *member = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
         game::roles::CWarriorBehavior *beh = reinterpret_cast<game::roles::CWarriorBehavior *>(
-            static_cast<uintptr_t>(static_cast<game::simulation::CSettler *>(member)->RoleSlot22()));
+            static_cast<uintptr_t>(member->RoleSlot22()));
         if (beh == nullptr)
             continue;
         const uint32_t targetPosition = static_cast<uint32_t>(beh->target);

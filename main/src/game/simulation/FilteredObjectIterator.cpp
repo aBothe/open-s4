@@ -8,6 +8,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectFlags.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/objects/CBuilding.hpp"
 
 namespace game::simulation {
 
@@ -74,9 +75,7 @@ bool FilteredObjectIterator::Next()
         }
 
         /* 0x51C937: only a building (kind 8) is kept */
-        ObjectBase *candidate = CObjectList::Instance()[id];
-        if (candidate == nullptr || candidate->kind != ObjectKind::Building)
-            candidate = nullptr;
+        CBuilding *candidate = CObjectList::Instance().Get<CBuilding>(id);
 
         /* 0x51C94C: the owner bit (1 << (owner >> 4)) >> 1 against the mask; then the flag 0x02000000; then the class nibble 0xC when the
            filter is set; then the distance */

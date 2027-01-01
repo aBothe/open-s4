@@ -39,6 +39,9 @@ namespace game::simulation {
 
 class CPile : public IAnimatedEntity {
 public:
+    /* the kinds of the object table that are of this class (CObjectList::Get) */
+    static constexpr bool AcceptsKind(ObjectKind kind) { return kind == ObjectKind::Pile; }
+
     /* the most goods a pile holds: the amount (+0x45) plus the room reserved for goods on their way (+0x47) */
     static constexpr int kCapacity = 8;
 

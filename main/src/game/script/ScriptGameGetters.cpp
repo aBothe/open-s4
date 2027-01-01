@@ -36,6 +36,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/states/CStateGame.hpp"
 #include "engine/GuiDialog.hpp"
+#include "game/objects/CSettler.hpp"
 
 
 #define lua_pushnumber lua::PushNumber
@@ -308,8 +309,8 @@ void CC_CDECL S4R_LuaReleaseSettler(void)
 {
     SLuaHolder *holder = CurrentHolder();
     int32_t id = ReadIntArgument(holder, 1);
-    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[(uint32_t)id];
-    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler)
+    const game::simulation::CSettler *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>((uint32_t)id);
+    if (obj != nullptr)
         game::simulation::CMapObjectMgr::ReleaseId(id);
     S4R_NO_TAIL_JUMP();
 }

@@ -30,6 +30,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/objects/CastEntity.hpp"
+#include "game/objects/CVehicle.hpp"
 
 namespace game::script {
 
@@ -47,14 +48,7 @@ game::simulation::ObjectBase *VehicleOfId(uint32_t id)
     if (id > static_cast<uint32_t>(game::simulation::CObjectList::LastId())) {
         return nullptr;
     }
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-    if (obj == nullptr) {
-        return nullptr;
-    }
-    if (obj->kind == game::simulation::ObjectKind::Vehicle || obj->kind == game::simulation::ObjectKind::VehicleAlt) {
-        return obj;
-    }
-    return nullptr;
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CVehicle>(id);
 }
 
 }

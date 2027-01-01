@@ -36,6 +36,7 @@
 #include "game/map/BlockCell.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/roles/buildings/CFarmBuildingRole.hpp"
+#include "game/animals/CAnimal.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -160,8 +161,8 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
                         const int32_t cellWidth = game::map::Landscape::Get().Size();
                         const int32_t cellIndex = (res >> 16) * cellWidth + (res & 0xFFFF);
                         const uint16_t cellWord = game::map::Landscape::Get().CellWords()[cellIndex];
-                        game::simulation::ObjectBase *cellObj = CObjectList::Instance()[cellWord];
-                        if (cellObj != nullptr && cellObj->kind == game::simulation::ObjectKind::Animal
+                        game::animals::CAnimal *cellObj = CObjectList::Instance().Get<game::animals::CAnimal>(cellWord);
+                        if (cellObj != nullptr
                             && cellObj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
                             candidateValue = cellWord;
                             candidatePosition = res;

@@ -1526,8 +1526,8 @@ void CAIDarkTribe::Start()
     int32_t firstId = game::buildings::CBuildingLists::Instance().FirstObject(playerKey, 0x32);
     if (firstId == 0)
         firstId = game::buildings::CBuildingLists::Instance().FirstObject(playerKey, 0x33);
-    game::simulation::ObjectBase *building = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(firstId)];
-    if (building == nullptr || building->kind != game::simulation::ObjectKind::Building)
+    game::simulation::CBuilding *building = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(static_cast<uint32_t>(firstId));
+    if (building == nullptr)
         return;
 
     for (int32_t y = 0; y < height; ++y)
@@ -1537,7 +1537,7 @@ void CAIDarkTribe::Start()
     const uint32_t raw = RawOfPosition(building->pos);
     sourcePos = raw;
     position = game::map::MapPosition(static_cast<int>(BlockPositionOfWord(raw)));
-    homeCell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(building)->CellOfPoint4C());
+    homeCell = static_cast<uint32_t>(building->CellOfPoint4C());
 
     const int32_t index = CellWordMinus1(position);
     if (index >= 0 && index < static_cast<int32_t>(records.Size()))
@@ -1549,8 +1549,8 @@ void CAIDarkTribe::Start()
         return;
     }
     do {
-        game::simulation::ObjectBase *cur = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(id)];
-        if (cur == nullptr || cur->kind != game::simulation::ObjectKind::Building)
+        game::simulation::CBuilding *cur = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(static_cast<uint32_t>(id));
+        if (cur == nullptr)
             break;
         const uint32_t home = BlockPositionOfWord(RawOfPosition(cur->pos));
         const int32_t own = CellWordMinus1(game::map::MapPosition(static_cast<int>(home)));
@@ -1559,7 +1559,7 @@ void CAIDarkTribe::Start()
         const int32_t below = CellWordMinus1(game::map::MapPosition(static_cast<int>(home + 0x10000u)));
         if (below >= 0 && below < static_cast<int32_t>(records.Size()))
             VisitSetRecord(below, static_cast<uint32_t>(records.first[below]), 4);
-        id = static_cast<game::simulation::CBuilding *>(cur)->nextInList;
+        id = cur->nextInList;
     } while (id != 0);
     fewListEntries = 1;
 }

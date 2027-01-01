@@ -15,7 +15,6 @@ namespace game::ai {
 namespace {
 const uintptr_t kSectorTableAddress = reinterpret_cast<uintptr_t>(game::ecosector::CEcoSectorManager::Instance().slots);  /* dword pointers to the sector entries, indexed by id */
 constexpr uint32_t kSectorTableIdLimit = 0x4000u;
-constexpr uint32_t kBuildingKind = 8u;
 
 /* the object (or sector entry) of an id, read from a pointer table at the address; null for a null entry */
 game::simulation::ObjectBase *TableEntry(uintptr_t tableAddress, uint32_t id)
@@ -36,10 +35,10 @@ void ReadObjectFieldsAt0A0C18(uint32_t id, uint32_t *byteField, uint32_t *wordFi
 /* 0x508A80 (cdecl; plain ret): the building test is the byte at +0x0A equal to 8. */
 int32_t BuildingFlag1DOrMinusOne(uint32_t id)
 {
-    game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
-    if (object == nullptr || static_cast<uint8_t>(object->kind) != kBuildingKind)
+    game::simulation::CBuilding *const object = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (object == nullptr)
         return -1;
-    return static_cast<game::simulation::CBuilding *>(object)->role->hasTarget != 0 ? 1 : 0;
+    return object->role->hasTarget != 0 ? 1 : 0;
 }
 
 /* 0x509760 (cdecl; plain ret): the id is compared unsigned with 0x4000 (jae). */
@@ -57,12 +56,10 @@ bool ReplaceIdWithBuildingWord2A(int32_t *idPointer, uint32_t *result)
     const int32_t id = *idPointer;
     if (id <= 0)
         return false;
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(id)];
-    if (object == nullptr || static_cast<uint8_t>(object->kind) != kBuildingKind)
-        object = nullptr;
+    game::simulation::CBuilding *object = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(static_cast<uint32_t>(id));
     const uint32_t word = static_cast<const volatile game::simulation::CBuilding *>(object)->nextInList;
     *idPointer = static_cast<int32_t>(word);
-    *result = static_cast<uint32_t>(S4R_CBuilding_CellOfPoint4C(reinterpret_cast<game::simulation::CBuilding *>(object)));
+    *result = static_cast<uint32_t>(S4R_CBuilding_CellOfPoint4C(object));
     return true;
 }
 

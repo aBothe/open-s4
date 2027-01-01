@@ -37,6 +37,8 @@
 #include "game/jobs/CJobGate.hpp"
 #include "game/objects/CWheeler.hpp"
 #include "util/PointAcceptedForKind.hpp"
+#include "game/objects/CVehicle.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::tasks::EntityTaskType;
 using game::simulation::ObjectFlags;
@@ -527,9 +529,7 @@ constexpr int8_t kReportWordOfSubkind[0x3C] = {
    the packed cell (cellB << 16) + cellA; a vehicle gets this's id in data0 and the two cells in data1 and data2. */
 bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32_t cellB)
 {
-    ObjectBase *const vehicleIn = CObjectList::Instance()[id];
-    ObjectBase *const vehicleCandidate =
-        (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
+    CVehicle *const vehicleCandidate = CObjectList::Instance().Get<CVehicle>(id);
     void *const wheeler = game::simulation::CastEntity(vehicleCandidate, game::simulation::CastTarget::Wheeler);
     if (wheeler != nullptr) {
         game::tasks::CEntityEvent ev;
@@ -542,8 +542,7 @@ bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32
         return true;
     }
 
-    ObjectBase *const settlerIn = CObjectList::Instance()[id];
-    ObjectBase *const settlerCandidate = (settlerIn != nullptr && settlerIn->kind == ObjectKind::Settler) ? settlerIn : nullptr;
+    CSettler *const settlerCandidate = CObjectList::Instance().Get<CSettler>(id);
     void *const settler = game::simulation::CastEntity(settlerCandidate, game::simulation::CastTarget::Settler);
     if (settler == nullptr)
         return false;
@@ -590,14 +589,10 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
         if (entry->marked == 0 || entry->flag != 0)
             continue;
 
-        ObjectBase *const vehicleIn = CObjectList::Instance()[entry->objectId];
-        ObjectBase *const vehicleCandidate =
-            (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
+        CVehicle *const vehicleCandidate = CObjectList::Instance().Get<CVehicle>(entry->objectId);
         void *const wheeler = game::simulation::CastEntity(vehicleCandidate, game::simulation::CastTarget::Wheeler);
 
-        ObjectBase *const settlerIn = CObjectList::Instance()[entry->objectId];
-        ObjectBase *const settlerCandidate =
-            (settlerIn != nullptr && settlerIn->kind == ObjectKind::Settler) ? settlerIn : nullptr;
+        CSettler *const settlerCandidate = CObjectList::Instance().Get<CSettler>(entry->objectId);
         void *const settler = game::simulation::CastEntity(settlerCandidate, game::simulation::CastTarget::Settler);
 
         if (wheeler == nullptr && settler == nullptr)
@@ -966,11 +961,9 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     if (!HasFlag(ObjectFlags::Bit25))
         return 2;
 
-    ObjectBase *const listed = CObjectList::Instance()[id];
-    ObjectBase *const vehicleCandidate =
-        (listed != nullptr && (listed->kind == ObjectKind::Vehicle || listed->kind == ObjectKind::VehicleAlt)) ? listed : nullptr;
+    CVehicle *const vehicleCandidate = CObjectList::Instance().Get<CVehicle>(id);
     void *const vehicle = game::simulation::CastEntity(vehicleCandidate, game::simulation::CastTarget::Wheeler);
-    ObjectBase *const settlerCandidate = (listed != nullptr && listed->kind == ObjectKind::Settler) ? listed : nullptr;
+    CSettler *const settlerCandidate = CObjectList::Instance().Get<CSettler>(id);
     void *const settler = game::simulation::CastEntity(settlerCandidate, game::simulation::CastTarget::Settler);
 
     /* a settler is preferred over a vehicle; neither gives the refusal code 2 */

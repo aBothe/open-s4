@@ -184,8 +184,8 @@ void CEcoSector::AddToWords302(int kind, int amount)
    of its type loses one. The type is read after Remove, as the original does; a missing object does nothing. */
 void CEcoSector::RemoveSettlerFromSlot(unsigned id)
 {
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object == nullptr || object->kind != game::simulation::ObjectKind::Settler)
+    game::simulation::CSettler *object = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
+    if (object == nullptr)
         return;
     Remove(id);
     AddToWord24(static_cast<int>(object->type), -1);
@@ -626,10 +626,7 @@ uint32_t CC_THISCALL S4R_CEcoSector_FindForPile49B360(game::ecosector::CEcoSecto
 /* the pile of an object id: the object of the id when its kind is a pile (0x10), else null (the original's test order) */
 static game::simulation::CPile *PileOfObjectId(uint32_t id)
 {
-    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
-    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 0x10)
-        return nullptr;
-    return static_cast<game::simulation::CPile *>(obj);
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(id);
 }
 
 /* 0x41B630 (stdcall, three stack arguments: the first pile id, x, y; ret 0xC; ecx unused; static). See the header. The original's SEH

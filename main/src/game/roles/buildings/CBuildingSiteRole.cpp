@@ -1647,10 +1647,10 @@ CC_THISCALL void S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::building
 /* 0x42AC60 (thiscall, no arguments; ret 0; not virtual): a helper of the site's slots (see the header) */
 uint32_t game::roles::buildings::CBuildingSiteRole::OwnerCellRecordWord()
 {
-    game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-    if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
+    game::simulation::CBuilding *owner = CObjectList::Instance().Get<game::simulation::CBuilding>(ownerId);
+    if (owner == nullptr)
         return 0;
-    const int32_t pos = static_cast<game::simulation::CBuilding *>(owner)->point4C;
+    const int32_t pos = owner->point4C;
     const int32_t x = pos & 0xFFFF;
     const int32_t y = pos >> 16;
     const int32_t cell = y * game::map::Landscape::Get().Size() + x;

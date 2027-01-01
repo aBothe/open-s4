@@ -71,12 +71,7 @@ void CMapObjectMgr::DumpObjectOwners(int32_t detail)
     MarkListOwners(owner, duplicate, updateLists, 0);
     MarkListOwners(owner, duplicate, killedLists, KILLED_OWNER_BASE);
 
-    const int32_t last = CObjectList::LastId();
-    for (int32_t id = 1; id <= last; id++) {
-        void *object = CObjectList::Instance()[static_cast<unsigned>(id)];
-        if (object == nullptr)
-            continue;
-
+    for (const int32_t id : CObjectList::Instance().OccupiedIds()) {
         char text[0x20];
         const int8_t value = static_cast<int8_t>(owner[id]);
         if (value < 0) {
@@ -92,7 +87,7 @@ void CMapObjectMgr::DumpObjectOwners(int32_t detail)
         }
 
         /* 0x476CA8-0x476CB9: the object's virtual slot 12 (+0x30), the detail argument first, the text second */
-        static_cast<game::simulation::ObjectBase *>(object)->EntitySlot12(detail, static_cast<int>(reinterpret_cast<uintptr_t>(text)));
+        CObjectList::Instance()[id]->EntitySlot12(detail, static_cast<int>(reinterpret_cast<uintptr_t>(text)));
     }
 }
 

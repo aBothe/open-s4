@@ -35,6 +35,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/CEffects.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -47,8 +48,8 @@ static inline uintptr_t FlyingStepTable() { return reinterpret_cast<uintptr_t>(:
 /* 0x470230 (thiscall; see IFlyingEntity.hpp) */
 bool IFlyingEntity::AddPassenger(uint32_t id)
 {
-    ObjectBase *settler = CObjectList::Instance()[id];
-    if (settler == nullptr || settler->kind != ObjectKind::Settler || (uint32_t)settler->HasFlag(ObjectFlags::OutOfAction))
+    CSettler *settler = CObjectList::Instance().Get<CSettler>(id);
+    if (settler == nullptr || (uint32_t)settler->HasFlag(ObjectFlags::OutOfAction))
         return false;
 
     /* the list search: an entry with this id stops the insert (the loop of the original reads the count as (last - first) / 12) */
@@ -90,8 +91,8 @@ void IFlyingEntity::UnloadPassengers()
 {
     while (passengers.Size() != 0) {
         const FlyingPassenger entry = passengers.last[-1];
-        ObjectBase *settler = CObjectList::Instance()[entry.id];
-        if (settler != nullptr && settler->kind == ObjectKind::Settler && (uint32_t)settler->serial == entry.serial) {
+        CSettler *settler = CObjectList::Instance().Get<CSettler>(entry.id);
+        if (settler != nullptr && (uint32_t)settler->serial == entry.serial) {
             /* the step: (heading + 3) % 6 with a signed heading (idiv truncates), an index of the table at 0x66E70C */
             const int index = (static_cast<int8_t>(heading) + 3) % 6;
             const int8_t *step = reinterpret_cast<const int8_t *>(FlyingStepTable()) + index * 4;

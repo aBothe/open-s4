@@ -70,6 +70,7 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/objects/IDecoObject.hpp"
 
 using game::simulation::DecoKind;
 
@@ -199,10 +200,7 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
     if (!node)
         return 0;
     uint16_t candidateId = S4R_AINode_KindLink(node, kind);
-    const auto *cur = static_cast<const game::simulation::CPile *>(game::simulation::CObjectList::Instance()[candidateId]);
-    if (cur && cur->kind != game::simulation::ObjectKind::Pile)
-        cur = nullptr;
-
+    const game::simulation::CPile *cur = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(candidateId);
     while (cur) {
         const game::map::MapPosition pos = cur->pos;
         int32_t dx = pos.X() - x0;
@@ -213,15 +211,13 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
             found = cur->id;
         }
         uint16_t next = cur->word2A;
-        cur = static_cast<const game::simulation::CPile *>(game::simulation::CObjectList::Instance()[next]);
-        if (cur && cur->kind != game::simulation::ObjectKind::Pile)
-            cur = nullptr;
+        cur = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(next);
     }
 
     if (found == 0)
         return 0;
-    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[found];
-    if (!obj || obj->kind != game::simulation::ObjectKind::Pile)
+    const game::simulation::CPile *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(found);
+    if (!obj)
         return 0;
     const game::map::MapPosition pos = obj->pos;
     *x0p = pos.X();
@@ -325,8 +321,8 @@ uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
             return found;
 
         uint32_t id = cellIds[ny * width + nx];
-        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::DecoObject)
+        const game::simulation::IDecoObject *obj = game::simulation::CObjectList::Instance().Get<game::simulation::IDecoObject>(id);
+        if (obj == nullptr)
             continue;
 
         uint32_t t = static_cast<uint32_t>(obj->decoKind) - static_cast<uint32_t>(DecoKind::Wheat1);

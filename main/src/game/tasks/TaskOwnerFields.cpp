@@ -15,6 +15,7 @@
 #include "game/EntityAction.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
@@ -34,10 +35,7 @@ CDonkeyRole &Donkey(void *self)
 /* the kind-1 object of an id, else null (the original's test: byte +0xA equal to 1) */
 ObjectBase *KindOneOf(unsigned id)
 {
-    ObjectBase *object = CObjectList::Instance()[id];
-    if (object == nullptr)
-        return nullptr;
-    return (object->kind == ObjectKind::Settler) ? object : nullptr;
+    return CObjectList::Instance().Get<game::simulation::CSettler>(id);
 }
 
 }

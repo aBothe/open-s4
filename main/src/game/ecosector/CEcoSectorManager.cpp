@@ -523,9 +523,7 @@ int CEcoSectorManager::CountTakenIn(int sector)
         uint16_t *first = ids[owner].first;
         for (int i = 0; i < total; i++) {
             unsigned id  = first[i];
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-            if (obj && obj->kind != game::simulation::ObjectKind::Settler)
-                obj = nullptr;
+            game::simulation::CSettler *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
             if (!obj)
                 continue;
             unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(obj));
@@ -853,8 +851,8 @@ uint32_t CEcoSectorManager::FindNearestPile(uint32_t player, int32_t x, int32_t 
         uint32_t next = S4R_AINode_KindLink(sector, kind);
         while (next != 0) {
             const uint32_t current = next;
-            CPile *pile = static_cast<CPile *>(CObjectList::Instance()[current]);
-            if (pile == nullptr || static_cast<uint8_t>(pile->kind) != 0x10) {
+            CPile *pile = CObjectList::Instance().Get<CPile>(current);
+            if (pile == nullptr) {
                 /* bug of the original fixed: it read the word +0x2A of the zeroed pointer; the chain ends here */
                 break;
             } else {
@@ -906,10 +904,9 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
         for (int kind = 1; kind < 0x53; ++kind) {
             uint32_t id = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(from->owner, kind));
             while (id != 0) {
-                game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
-                if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
+                game::simulation::CBuilding *const building = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+                if (building == nullptr)
                     break;
-                game::simulation::CBuilding *const building = static_cast<game::simulation::CBuilding *>(obj);
                 if ((game::simulation::Bits(building->flags) & game::simulation::Bits(game::simulation::ObjectFlags::UnderConstruction)) != 0) {
                     const uint32_t at = building->CellRecordHighWord();
                     if (at == static_cast<uint32_t>(source) || at == static_cast<uint32_t>(target)) {

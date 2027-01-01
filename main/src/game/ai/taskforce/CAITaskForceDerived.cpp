@@ -21,6 +21,7 @@
 #include "game/map/CellIndex.hpp"
 #include "game/CPlayerManager.hpp"
 #include "TestSwitches.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace game::ai::taskforce {
 
@@ -73,10 +74,8 @@ void CAITaskForceDerived::StepState()
 /* 0x5081A0 (cdecl, three stack arguments; ret 0): SendResult (see the header). */
 void CAITaskForceDerived::SendResult(uint32_t id, int32_t a, int32_t b)
 {
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+    game::simulation::CSettler *object = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
     if (object == nullptr)
-        return;
-    if (object->kind != game::simulation::ObjectKind::Settler)
         return;
     if (!object->HasFlag(game::simulation::ObjectFlags::Bit25))
         return;

@@ -46,6 +46,7 @@
 #include "game/states/CStateGame.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/objects/CVehicle.hpp"
+#include "game/objects/IDecoObject.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -193,9 +194,9 @@ void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 uint8_t CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (taskObjectId != 0) {
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[taskObjectId];
-        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
-            static_cast<game::simulation::IDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
+        game::simulation::IDecoObject *obj = CObjectList::Instance().Get<game::simulation::IDecoObject>(taskObjectId);
+        if (obj != nullptr &&
+            obj->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
             int x = obj->pos.X();
             int y = obj->pos.Y();
             int result = static_cast<int>(obj->CallGetHealth());
@@ -318,9 +319,9 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         if (game::roles::CEventHelper::Take(this, settler, ev))
             return;
         if (taskObjectId != 0) {
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
-            if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
-                static_cast<game::simulation::IDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
+            game::simulation::IDecoObject *obj = game::simulation::CObjectList::Instance().Get<game::simulation::IDecoObject>(taskObjectId);
+            if (obj != nullptr &&
+                obj->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
                 const int x = obj->pos.X();
                 const int y = obj->pos.Y();
                 const uint16_t type = obj->type;

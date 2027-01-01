@@ -28,10 +28,7 @@ game::simulation::ObjectBase *TargetShipOrCartOfId(uint32_t id)
 /* the object of the id when it is of kind 1 (a settler), else null */
 game::simulation::ObjectBase *TargetSettlerOfId(uint32_t id)
 {
-    game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
-    if (object == nullptr || static_cast<uint8_t>(object->kind) != 1)
-        return nullptr;
-    return object;
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
 }
 
 /* the donkey's task: the role at +0x64 of the settler (read without a check, as the original does) */

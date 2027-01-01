@@ -730,15 +730,15 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                         const uint16_t id = objectIds[cellIndex];
                         if (id == 0)
                             continue;
-                        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-                        if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8u)
+                        const game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+                        if (obj == nullptr)
                             continue;
                         if (obj->FlagClass() != game::simulation::ObjectClass::Building)
                             continue;
                         if (((obj->playerAndRace ^ settlerPlayerAndRace) & 0xF0u) != 0)
                             continue;
 
-                        const uint32_t objPos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
+                        const uint32_t objPos = static_cast<uint32_t>(obj->point4C);
                         const int32_t objCell = (static_cast<int32_t>(objPos) >> 16) * width + static_cast<int32_t>(objPos & 0xFFFFu);
                         const int32_t settlerCell = (static_cast<int32_t>(settlerPos) >> 16) * width
                                                     + static_cast<int32_t>(settlerPos & 0xFFFFu);

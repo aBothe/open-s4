@@ -537,10 +537,10 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::tasks::CEntityEvent
         }
         const int32_t index = mixin.targetId;
         if (index > 0) {
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
-            if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler) {
+            game::simulation::CSettler *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(index);
+            if (obj != nullptr) {
                 if (obj->settlerKind == SettlerKind::Donkey) {
-                    void *role = static_cast<game::simulation::CSettler *>(obj)->role;
+                    void *role = obj->role;
                     reinterpret_cast<game::roles::settlers::CDonkeyRole *>(role)->SetTargetPos(packed);
                 }
                 if (obj->settlerKind == SettlerKind::Carrier) {
@@ -586,8 +586,8 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     if (index <= 0) {
         return;
     }
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
-    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 1) {
+    game::simulation::CSettler *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(index);
+    if (obj == nullptr) {
         return;
     }
     /* the cell of the position at +0x18 (x low word, y high word) in the cell table 0x681DFC */

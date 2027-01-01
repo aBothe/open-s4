@@ -456,10 +456,8 @@ void CMilitaryBuildingRole::Slot29(game::simulation::ObjectBase *obj)
 /* 0x434750 (thiscall, two arguments: the object and an id; ret 8; slot 31). See the header. */
 void CMilitaryBuildingRole::Slot31(game::simulation::ObjectBase *obj, int32_t id)
 {
-    game::simulation::ObjectBase *other = CObjectList::Instance()[static_cast<uint32_t>(id)];
+    game::simulation::CSettler *other = CObjectList::Instance().Get<game::simulation::CSettler>(static_cast<uint32_t>(id));
     if (other == nullptr)
-        return;
-    if (static_cast<uint8_t>(other->kind) != 1)
         return;
     const game::simulation::ObjectClass cls = other->FlagClass();
     if (cls == game::simulation::ObjectClass::Bowman) {
@@ -483,8 +481,8 @@ int32_t CMilitaryBuildingRole::Slot27(int32_t size)
     const int32_t count = game::roles::IBuildingRole::ScaledCount(size);
     if (count <= 0)
         return 0;
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ownerId];
-    if (object != nullptr && static_cast<int>(object->kind) == 8 && object->HasNoFlag(ObjectFlags::OutOfAction)) {
+    game::simulation::CBuilding *object = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(ownerId);
+    if (object != nullptr && object->HasNoFlag(ObjectFlags::OutOfAction)) {
         const int32_t difference = static_cast<int32_t>(object->health) - count;
         if (difference > 0)
             AdjustLevel(difference, 0);

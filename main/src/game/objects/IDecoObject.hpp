@@ -13,6 +13,9 @@ namespace game::simulation {
 
 class IDecoObject : public IAnimatedEntity {
 public:
+    /* the kinds of the object table that are of this class (CObjectList::Get) */
+    static constexpr bool AcceptsKind(ObjectKind kind) { return kind == ObjectKind::DecoObject; }
+
     /* slot 28 (0x40DA00): a type word of the object; CShadowHerb, CStone and CTree override it */
     virtual int32_t EntitySlot28(int32_t value);
     /* slot 1 (0x40D9A0): SaveInterface */

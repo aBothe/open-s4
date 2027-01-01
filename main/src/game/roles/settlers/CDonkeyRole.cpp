@@ -45,6 +45,7 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/objects/CVehicle.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -227,10 +228,7 @@ void CDonkeyRole::StartWalk(int pos, int flags)
     if (pos == 0 || donkeyId == 0) {
         return;
     }
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
-    if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
-        target = nullptr;
-    }
+    game::simulation::CSettler *target = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(donkeyId);
     reinterpret_cast<game::simulation::MovingEntity *>(target)->WalkTo(pos, flags);
     state = 6;
     reinterpret_cast<game::simulation::MovingEntity *>(target)->action = game::EntityAction::Walk;
@@ -243,10 +241,7 @@ void CDonkeyRole::StartWalk(int pos, int flags)
    target; here nothing happens then. */
 void CDonkeyRole::AssignWalk(uint32_t pos, uint32_t id)
 {
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
-    if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
-        target = nullptr;
-    }
+    game::simulation::CSettler *target = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(donkeyId);
     if (target == nullptr)
         return;
     game::roles::GoalTable::Send(target, target->Race(), static_cast<uint16_t>(0xED));
@@ -265,10 +260,7 @@ void CDonkeyRole::SetTargetPos(uint32_t pos)
     if (word4C == 0) {
         return;
     }
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
-    if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
-        target = nullptr;
-    }
+    game::simulation::CSettler *target = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(donkeyId);
     targetPos = game::map::MapPosition(static_cast<int>(pos));
     if (byte2F != 0 && target != nullptr) {
         reinterpret_cast<game::simulation::MovingEntity *>(target)->WalkTo(static_cast<int>(pos), 0);
@@ -305,10 +297,7 @@ namespace {
 /* the object of an id (the shared table at 0x738A4C) when it is a building (kind 8, the original's test of byte +0xA), else null */
 game::simulation::ObjectBase *BuildingOf(uint32_t id)
 {
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object == nullptr || object->kind != game::simulation::ObjectKind::Building)
-        return nullptr;
-    return object;
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
 }
 
 /* the dword at +0x58 of a building: the object that 0x43D230 and 0x43CFC0 run on. A null building reads address 0x58 (the original's fault) */
@@ -326,10 +315,7 @@ uint32_t Position4C(game::simulation::ObjectBase *building)
 /* the settler of an id: the object of the id when it is a settler (kind 1, the original's test of byte +0xA), else null */
 game::simulation::ObjectBase *TargetSettler(uint32_t id)
 {
-    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object != nullptr && object->kind != game::simulation::ObjectKind::Settler)
-        return nullptr;
-    return object;
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
 }
 
 /* the dword at +0 of the 20-byte record that the tile word of a cell selects (the tile words at 0x681DFC, the records at 0x9040FC);
@@ -388,8 +374,8 @@ void CDonkeyRole::ReleaseTarget38()
 /* 0x449240 (thiscall, no arguments; ret 0). See CDonkeyRole.hpp. */
 void CDonkeyRole::SwapTargets()
 {
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
-    if (target == nullptr || target->kind != game::simulation::ObjectKind::Settler)
+    game::simulation::CSettler *target = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(donkeyId);
+    if (target == nullptr)
         return;
 
     uint32_t position = static_cast<uint32_t>(prevPos);
@@ -711,9 +697,7 @@ bool CDonkeyRole::TaskEndCheck()
 {
     if (donkeyId == 0)
         return false;
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
-    if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler)
-        target = nullptr;
+    game::simulation::CSettler *target = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(donkeyId);
     if (HasTableEntry())
         DropCargo(target);
     game::roles::GoalTable::Send(target, target->Race(), target->type);
@@ -746,10 +730,7 @@ int32_t CDonkeyRole::CheckTarget(int32_t)
     if (state == DONKEY_STATE_WALK) {
         return 0;
     }
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
-    if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
-        target = nullptr;
-    }
+    game::simulation::CSettler *target = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(donkeyId);
     if (target == nullptr) /* bug of the original fixed: a null target was read at +0x20 */
         return 0;
     game::roles::GoalTable::Send(target, target->Race(), DONKEY_GOAL_WORD);
@@ -855,12 +836,10 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
         byte2E = 1;
         byte2F = 0;
         if (secondTargetSnapshot != 0) {
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[secondTargetSnapshot];
-            if (obj == NULL || obj->kind != game::simulation::ObjectKind::Building)
-                obj = NULL;
+            game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(secondTargetSnapshot);
             if (obj == NULL) /* bug of the original fixed: it read the word at +0x4C of a missing object */
                 return;
-            int pos = static_cast<game::simulation::CBuilding *>(obj)->point4C;
+            int pos = obj->point4C;
             StartWalk(pos, 0);
             return;
         }
@@ -876,15 +855,13 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
         byte2F = 1;
         if (firstTargetId == 0)
             return;
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[firstTargetId];
-        if (obj != NULL && obj->kind != game::simulation::ObjectKind::Building)
-            obj = NULL;
+        game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(firstTargetId);
         if (obj == NULL) /* bug of the original fixed: a missing object was read */
             return;
         uint8_t b68 = entries[1].byte08;
-        void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
+        void *mgr = obj->role;
         S4R_KeyPairList_Add(mgr, donkeyId, 2, b68); /* 0x43CFC0 */
-        int pos = static_cast<game::simulation::CBuilding *>(obj)->point4C;
+        int pos = obj->point4C;
         StartWalk(pos, 0);
         if (!HasTableEntry())
             return;

@@ -324,10 +324,10 @@ void CFutureEvents::Record::DemolishBuildingObject()
 {
     if (objectId == 0)
         return;
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
-    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
+    game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(objectId);
+    if (obj == nullptr)
         return;
-    static_cast<game::simulation::CBuilding *>(obj)->Demolish();
+    obj->Demolish();
 }
 
 /* 0x4A5380 (expiry handler of kind 6): the object of objectId must have kind 2 or 4 and the flag bit 0x2000000, then 0x469EA0 runs on it
@@ -336,14 +336,12 @@ void CFutureEvents::Record::CallVehicleFlagged469EA0()
 {
     if (objectId == 0)
         return;
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
+    game::simulation::CVehicle *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CVehicle>(objectId);
     if (obj == nullptr)
-        return;
-    if (obj->kind != game::simulation::ObjectKind::Vehicle && obj->kind != game::simulation::ObjectKind::VehicleAlt)
         return;
     if ((static_cast<uint32_t>(obj->flags) & 0x2000000u) == 0)
         return;
-    S4R_CVehicle_FlaggedEvent(static_cast<game::simulation::CVehicle *>(obj), arg4, arg5);
+    S4R_CVehicle_FlaggedEvent(obj, arg4, arg5);
 }
 
 /* 0x4A53D0 (expiry handler of kind 7): CAnimalManager::Instance().CountQuota4(a1, a2, a3, a4) with a1 = the low word of arg4, a2 = its

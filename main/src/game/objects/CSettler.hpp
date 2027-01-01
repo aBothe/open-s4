@@ -20,6 +20,9 @@ namespace game::simulation {
 
 class CSettler : public MovingEntity {
 public:
+    /* the kinds of the object table that are of this class (CObjectList::Get) */
+    static constexpr bool AcceptsKind(ObjectKind kind) { return kind == ObjectKind::Settler; }
+
     /* the virtual slots, in the order of the exe's vtable 0x5C8238; the others are the base's */
     int SaveClassId() override { return ReturnGlobal62A044(); }                                  /* 0 */
     void WriteSaveRecord(io::stream::TextWriter &stream) override { Write(stream); }                     /* 1 */

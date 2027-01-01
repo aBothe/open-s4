@@ -15,9 +15,7 @@ namespace {
    (an access violation). There is no null test, so a null object faults at 0x4C as the original does. */
 uint32_t PointOfKindEightObject(uint32_t id)
 {
-    const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object == nullptr || static_cast<uint8_t>(object->kind) != 8u)
-        object = nullptr;
+    const game::simulation::CBuilding *object = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
     return static_cast<uint32_t>(static_cast<const volatile game::simulation::CBuilding *>(object)->point4C);
 }
 

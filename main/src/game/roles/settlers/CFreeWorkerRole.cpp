@@ -38,6 +38,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/objects/IDecoObject.hpp"
 
 /* the role id of the free worker (the value of slot 18) */
 
@@ -216,9 +217,9 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
 {
     if (byte2D == 0) {
         if (taskObjectId != 0) {
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
-            if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject
-                && static_cast<game::simulation::IDecoObject *>(obj)->buildOver == game::simulation::BuildOverRule::TooBig) {
+            game::simulation::IDecoObject *obj = game::simulation::CObjectList::Instance().Get<game::simulation::IDecoObject>(taskObjectId);
+            if (obj != nullptr
+                && obj->buildOver == game::simulation::BuildOverRule::TooBig) {
                 const int x = obj->pos.X();
                 const int y = obj->pos.Y();
                 const int type = obj->type;

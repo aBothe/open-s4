@@ -55,11 +55,6 @@ SLuaHolder *CurrentLuaHolder()
     return CGameScriptManager::OfGameRun()->lua;
 }
 
-game::simulation::ObjectBase *ObjectOfId(uint32_t id)
-{
-    return game::simulation::CObjectList::Instance().entries[id];
-}
-
 /* the cell of step `step` of the ring around (x, y), when it is inside the map; false otherwise */
 bool RingCell(uint32_t step, int32_t x, int32_t y, uint32_t size, uint32_t &cell)
 {
@@ -97,8 +92,8 @@ int32_t SumAmountInRing(int32_t player, int32_t kind, int32_t x, int32_t y, int3
         if (!RingCell(step, x, y, size, cell)) {
             continue;
         }
-        game::simulation::ObjectBase *obj = ObjectOfId(game::map::Landscape::Get().ObjectStore()[cell]);
-        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Pile) {
+        game::simulation::CPile *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(game::map::Landscape::Get().ObjectStore()[cell]);
+    if (obj == nullptr) {
             continue;
         }
         if (player != kAnyValue) {
@@ -125,14 +120,14 @@ void TakeAmountInRing(int32_t x, int32_t y, int32_t radius, int32_t kind)
         if (!RingCell(step, x, y, size, cell)) {
             continue;
         }
-        game::simulation::ObjectBase *obj = ObjectOfId(game::map::Landscape::Get().ObjectStore()[cell]);
-        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Pile) {
+        game::simulation::CPile *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(game::map::Landscape::Get().ObjectStore()[cell]);
+    if (obj == nullptr) {
             continue;
         }
         if (PileKindOf(obj) != static_cast<uint32_t>(kind)) {
             continue;
         }
-        auto *pile = static_cast<game::simulation::CPile *>(obj);
+        auto *pile = obj;
         const int32_t claimed = static_cast<int32_t>(pile->claimedItemCount);
         const int32_t available = static_cast<int32_t>(PileAmountByte(obj)) - claimed;
         pile->TakeAmount(available);

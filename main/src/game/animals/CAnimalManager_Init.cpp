@@ -127,10 +127,8 @@ void CAnimalManager::Initialise()
     }
 
     /* the animal objects: those of the animal flag (0x80) and not of the flag 0x4000000 */
-    for (int k = 0; k < game::simulation::CObjectList::LastId(); k++) {
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[k + 1];   /* the table from index 1 */
-        if (obj == 0)
-            continue;
+    for (const int id : CObjectList::Instance().OccupiedIds()) {
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
         if (obj->kind != game::simulation::ObjectKind::Animal)
             continue;
         if ((uint32_t)obj->HasFlag(ObjectFlags::OutOfAction))

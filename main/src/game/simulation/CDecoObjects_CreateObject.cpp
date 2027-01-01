@@ -28,6 +28,7 @@
 #include "game/objects/CTree.hpp"
 #include "game/map/Landscape.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/objects/IDecoObject.hpp"
 
 namespace game::simulation {
 namespace {
@@ -113,12 +114,6 @@ void SetCellWord(int x, int y, uint16_t word)
 void SetCellLevel(int x, int y, uint8_t value)
 {
     game::map::Landscape::Get().LevelBytes()[CellIndex(x, y)] = value;
-}
-
-/* the object of an id (0x738A4C), null for an empty id */
-ObjectBase *ObjectOf(int id)
-{
-    return CObjectList::Instance()[static_cast<unsigned>(id)];
 }
 
 /* buildOver of a deco object (a null object faults, as in the listing) */
@@ -219,8 +214,7 @@ void GroupB(CDecoObjects &self, int x, int y, int kind, int variant, int id, voi
             ::new (obj) CStone(*static_cast<io::stream::TextReader *>(stream));
         }
         /* 0x40F3AA: the object of the new id is a deco object with buildOver set: it takes the slot */
-        const ObjectBase *const found = ObjectOf(resultId);
-        const ObjectBase *const deco = (found != nullptr && found->kind == ObjectKind::DecoObject) ? found : nullptr;
+        const IDecoObject *const deco = CObjectList::Instance().Get<IDecoObject>(resultId);
         if (BuildOverOf(deco) != 0) {
             slot = static_cast<uint32_t>(resultId);
             ring.used = static_cast<int8_t>(ring.used + 1);

@@ -32,6 +32,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/EntityConstants.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -146,22 +147,21 @@ void ObjectTypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y)
 /* 0x5089A0 (cdecl, one id): the word at +0x2A of a building (kind 0x08); 0 for no object or another kind */
 uint32_t BuildingWord2AOrZero(uint32_t id)
 {
-    const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-    if (!object || object->kind != game::simulation::ObjectKind::Building)
+    const game::simulation::CBuilding *object = CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (!object)
         return 0;
-    return static_cast<const game::simulation::CBuilding *>(object)->nextInList;
+    return object->nextInList;
 }
 
 /* 0x5089C0 (cdecl, two arguments: the id and the sector, plain ret): a building (kind 8) with bit 25 of field14 set, whose cell's
    tile record (table A, the cell of point4C) has the sector word equal to the argument; false otherwise */
 bool BuildingCellSectorIs(uint32_t id, uint32_t sector)
 {
-    const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-    if (!object || object->kind != game::simulation::ObjectKind::Building)
+    const game::simulation::CBuilding *building = CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (!building)
         return false;
     if (!ObjectFlag25(id))
         return false;
-    const game::simulation::CBuilding *building = static_cast<const game::simulation::CBuilding *>(object);
     const game::map::CellIndex cell = game::map::PositionIndex(game::map::MapPosition(building->point4C));
     return MapCellRecordLow(cell) == sector;
 }
@@ -211,10 +211,8 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
    no destructor call, so it is not reproduced. */
 void FlaggedObjectStep(uint32_t id)
 {
-    game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    game::simulation::CVehicle *object = CObjectList::Instance().Get<game::simulation::CVehicle>(id);
     if (object == nullptr)
-        return;
-    if (object->kind != game::simulation::ObjectKind::Vehicle && object->kind != game::simulation::ObjectKind::VehicleAlt)
         return;
     game::tasks::CEntityEvent ev;
     ev.event = 0x11;
@@ -358,10 +356,10 @@ game::ai::taskforce::CAITaskForceMember *CC_CDECL S4R_AIObjectTable_AttachRecord
  * for an empty id). Read straight from CObjectList. */
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id)
 {
-    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
+    const game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (obj == nullptr)
         return 0xFFFFFFFFu;
-    return static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
+    return static_cast<uint32_t>(obj->point4C);
 }
 
 /* 0x508250 (cdecl, one argument: the id; plain ret): thunk to ObjectCellRecordLow */

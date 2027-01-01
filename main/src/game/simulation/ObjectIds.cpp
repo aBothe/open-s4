@@ -11,6 +11,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/objects/IFlyingEntity.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -19,10 +20,7 @@ namespace game::simulation {
 /* 0x46F3D0 (one argument: the id; ret 4). The object of the table at the id, when its kind byte (+0x0A) is FlyingEntity */
 ObjectBase *FlyingEntityOfId(int id)
 {
-    ObjectBase *obj = CObjectList::Instance()[id];
-    if (obj != nullptr && obj->kind == ObjectKind::FlyingEntity)
-        return obj;
-    return nullptr;
+    return CObjectList::Instance().Get<IFlyingEntity>(id);
 }
 
 /* 0x45B000 (stdcall, one argument; ret 4). The cell word of the object's cell is GAME_VAR at 0x681E08 (one word per cell) */

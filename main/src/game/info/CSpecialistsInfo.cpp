@@ -16,6 +16,7 @@
 #include "game/info/CSpecialistsInfo.hpp"
 #include "engine/IEventEngine.hpp"
 #include "CInputProcessor.hpp"
+#include "game/objects/CSettler.hpp"
 
 alignas(4) uint8_t game::info::CSpecialistsInfo::s_storage[game::info::CSpecialistsInfo::kSize];
 
@@ -47,8 +48,8 @@ uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
     }
     for (uint32_t i = 0; i < selectedCount; ++i) {
         const uint32_t id = ids[i];
-        const game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
-        if (object == nullptr || object->kind != game::simulation::ObjectKind::Settler) {
+        const game::simulation::CSettler *const object = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(id);
+        if (object == nullptr) {
             continue;
         }
         const uint32_t type = object->type;

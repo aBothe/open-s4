@@ -247,8 +247,8 @@ void *CPile::AllocBlock(int size)
 /* 0x402DB0 (cdecl, one argument; ret 0): the id if the object at the id is a pile, else 0 */
 unsigned CPile::IdIfPile(unsigned id)
 {
-    ObjectBase *obj = CObjectList::Instance()[id];
-    if (obj && obj->kind == ObjectKind::Pile)
+    CPile *obj = CObjectList::Instance().Get<CPile>(id);
+    if (obj)
         return id;
     return 0;
 }

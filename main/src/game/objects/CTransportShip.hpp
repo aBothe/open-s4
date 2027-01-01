@@ -137,7 +137,7 @@ public:
     void RunSecondaryDispatch();
     /* 0x4688C0 (thiscall, no arguments; ret 0): the id at +0xAC is read and cleared (0x4688A0 with 0). When the byte at +0xB4 is
        set, the object at the table entry of that id (kind 8, else null) gets 0x43D230 with the id word and 1, then 0x468BC0 with 0
-       and 0x468AC0 run. The table entry is read without the zero check of TransportObjectOfId, as the original does. The name is
+       and 0x468AC0 run. The name is
        a guess. */
     void ClearSecondaryIdAndDispatch();
 

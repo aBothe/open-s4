@@ -106,14 +106,7 @@ game::simulation::ObjectBase *VehicleOfId(uint32_t id)
     if (id > static_cast<uint32_t>(game::simulation::CObjectList::LastId())) {
         return nullptr;
     }
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-    if (obj == nullptr) {
-        return nullptr;
-    }
-    if (obj->kind == game::simulation::ObjectKind::Vehicle || obj->kind == game::simulation::ObjectKind::VehicleAlt) {
-        return obj;
-    }
-    return nullptr;
+    return game::simulation::CObjectList::Instance().Get<game::simulation::CVehicle>(id);
 }
 
 }
@@ -168,9 +161,8 @@ void CC_CDECL S4R_LuaVehicleAmountInArea(void)
     if (inside && playerOk && kindOk && radiusOk) {
         uint32_t id = game::simulation::KindHeadTable::Head(static_cast<uint32_t>(kind), static_cast<uint32_t>(player));
         while (id != 0) {
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-            if (obj == nullptr || (obj->kind != game::simulation::ObjectKind::Vehicle &&
-                                   obj->kind != game::simulation::ObjectKind::VehicleAlt)) {
+            game::simulation::CVehicle *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CVehicle>(id);
+    if (obj == nullptr) {
                 break;
             }
             const int32_t dx = static_cast<int32_t>(obj->pos.x) - x;
@@ -220,9 +212,8 @@ void CC_CDECL S4R_LuaKillVehicles(void)
         if (id == 0) {
             continue;
         }
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-        if (obj == nullptr || (obj->kind != game::simulation::ObjectKind::Vehicle &&
-                               obj->kind != game::simulation::ObjectKind::VehicleAlt)) {
+        game::simulation::CVehicle *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CVehicle>(id);
+    if (obj == nullptr) {
             continue;
         }
         const uint32_t flags = static_cast<uint32_t>(obj->flags);

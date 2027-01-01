@@ -48,6 +48,8 @@
 #include "game/simulation/KindHeadTable.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/UnownedFunctions_Sweep2.hpp"
+#include "game/objects/IDecoObject.hpp"
+#include "game/objects/CSettler.hpp"
 
 #define lua_getparam   lua::Lua2C
 #define lua_tonumber   lua::GetNumber
@@ -288,11 +290,11 @@ int CC_CDECL S4R_LuaCommand_4837B0(void)
     SLuaHolder *holder = CurrentLuaHolder();
     const int id = ArgInt(holder, 1);
 
-    game::simulation::ObjectBase *obj = ObjectById(id);
-    if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 8) {
+    game::simulation::CBuilding *obj = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (obj != nullptr) {
         const uint16_t type = obj->type;
         if (type == 0x21 || type == 0x20)
-            return PushNumberResult((double)Callee43CD00(static_cast<game::simulation::CBuilding *>(obj)->role));
+            return PushNumberResult((double)Callee43CD00(obj->role));
     }
     return PushNumberResult(0.0);
 }
@@ -417,9 +419,7 @@ int CC_CDECL S4R_LuaCommand_4800C0(void)
         /* the CSettlers object (CSettlers::Instance); 0x455720 */
         uint32_t next = S4R_CSettlers_Lookup(&game::simulation::CSettlers::Instance(), id, kind);
         while (next != 0) {
-            const auto *object = static_cast<const game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[next]);
-            if (object != nullptr && static_cast<uint8_t>(object->kind) != 1)
-                object = nullptr;
+            const game::simulation::CSettler *object = game::simulation::CObjectList::Instance().Get<game::simulation::CSettler>(next);
             if (TileTypeUnder(object) == type)
                 ++count;
             next = object->nextListId;
@@ -502,8 +502,8 @@ int CC_CDECL S4R_LuaCommand_483F00(void)
             if (cx >= size || cy >= size)
                 continue;
             const uint32_t id = game::map::Landscape::Get().ObjectStore()[size * cy + cx];
-            const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-            if (object == nullptr || static_cast<uint8_t>(object->kind) != 0x20)
+            const game::simulation::IDecoObject *object = game::simulation::CObjectList::Instance().Get<game::simulation::IDecoObject>(id);
+            if (object == nullptr)
                 continue;
             const int type = object->type;
             if (type >= 1 && type <= 0x16)

@@ -20,6 +20,9 @@ namespace game::simulation {
 
 class CVehicle : public MovingEntity {
 public:
+    /* the kinds of the object table that are of this class (CObjectList::Get) */
+    static constexpr bool AcceptsKind(ObjectKind kind) { return kind == ObjectKind::Vehicle || kind == ObjectKind::VehicleAlt; }
+
     /* The constructors, 0x468F60 and 0x469300. The class is abstract: only the derived classes run them. */
     CVehicle(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
     explicit CVehicle(io::stream::TextReader &stream);

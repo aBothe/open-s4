@@ -50,10 +50,10 @@ void CDeliverPileRole::Slot2(game::simulation::CPile *pile, uint32_t unused)
 {
     (void)unused;
     unsigned id = pile->linkedObjectId;
-    game::simulation::ObjectBase *building = CObjectList::Instance()[id];
-    if (building != nullptr && building->kind == game::simulation::ObjectKind::Building) {
+    game::simulation::CBuilding *building = CObjectList::Instance().Get<game::simulation::CBuilding>(id);
+    if (building != nullptr) {
         int value = static_cast<int>(pile->CallSlot15());
-        static_cast<game::simulation::CBuilding *>(building)->ReleaseToRole(static_cast<uint32_t>(value));
+        building->ReleaseToRole(static_cast<uint32_t>(value));
     }
 }
 
