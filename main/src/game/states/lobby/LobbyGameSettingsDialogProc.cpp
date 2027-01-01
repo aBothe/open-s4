@@ -23,7 +23,7 @@
 #include "game/CLineList.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/net/CNetGame.hpp"
-#include "game/states/DialogProcHelpers.hpp"
+#include "game/states/dialogproc/DialogProcHelpers.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/LobbyGameSettingsDialogProc.hpp"
 #include "game/GuiRefresh.hpp"

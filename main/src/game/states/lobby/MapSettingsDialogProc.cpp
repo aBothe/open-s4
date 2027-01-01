@@ -10,7 +10,7 @@
 #include "addons/CAddOn.hpp"
 #include "addons/CMissionCD2.hpp"
 #include "game/EventSettlerSend.hpp"
-#include "game/states/DialogProcHelpers.hpp"
+#include "game/states/dialogproc/DialogProcHelpers.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"

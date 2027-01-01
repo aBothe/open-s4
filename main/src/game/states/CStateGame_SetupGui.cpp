@@ -15,7 +15,7 @@
  *      the event engine. The event's extra word is the engine's current handle, as the CEvn_Event constructor sets it.
  *   The EH frame frees the block being built when an exception unwinds: the GUI engine's block (state 0) or the event
  *   handler's block (state 1). After the event is sent (state 2) nothing is freed.
- *   The dialog procedure is S4R_Main_MessageProc (0x563590, game/states/MainMessageProc.cpp); it is
+ *   The dialog procedure is S4R_Main_MessageProc (0x563590, game/states/dialogproc/MainMessageProc.cpp); it is
  *   ported from the listing and not checked against the game.
  */
 

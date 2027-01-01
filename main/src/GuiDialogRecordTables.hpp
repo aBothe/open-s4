@@ -1,6 +1,6 @@
 /* GuiDialogRecordTables.hpp - the record tables that the open handlers of the dialogs 0x35 and 0x36 fill: 0x54F720 (table
  * 0xA17B80, dialog 0x35) and 0x5505D0 (table 0xA17E80, dialog 0x36). Both are cdecl, no arguments, ret 0. Their result in eax is
- * not read by the callers (CGuiEventHandler_TradeGoods.cpp and CGuiEventHandler_TradeCargo.cpp). The tables are
+ * not read by the callers (game/states/dialogproc/TradeGoodsMessageProc.cpp and game/states/dialogproc/TradeCargoMessageProc.cpp). The tables are
  * members of InGameDialogState. The branch is on the race of the local player (CPlayerManager::Info). */
 #pragma once
 

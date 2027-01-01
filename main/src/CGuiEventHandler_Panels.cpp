@@ -13,7 +13,7 @@
 #include "game/GuiRefreshDialog3A.hpp"
 #include "game/GuiRefreshInGameSave.hpp"
 #include "game/info/CInfoPanel.hpp"
-#include "game/states/InGameMessageDialogsStorageWorkshop.hpp"
+#include "game/states/dialogproc/InGameMessageDialogsStorageWorkshop.hpp"
 #include "game/GuiRefresh.hpp"
 #include "game/GuiRefreshBuildingSite.hpp"
 #include "game/GuiRefreshBuildings.hpp"
@@ -35,7 +35,7 @@
 #include "game/GuiRefreshUnits.hpp"
 #include "game/GuiRefreshWorkshop.hpp"
 #include "game/ecosector/CEcoSector.hpp"
-#include "game/states/GuiDialogMessageProcs.hpp"
+#include "game/states/dialogproc/GuiDialogMessageProcs.hpp"
 #include "engine/GuiDialog.hpp"
 
 namespace BuildMenuDialog = game::BuildMenuDialog;

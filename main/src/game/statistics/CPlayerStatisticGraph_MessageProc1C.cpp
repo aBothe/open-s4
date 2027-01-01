@@ -24,7 +24,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "game/statistics/CPlayerStatisticLegend.hpp"
-#include "game/states/DialogProcHelpers.hpp"
+#include "game/states/dialogproc/DialogProcHelpers.hpp"
 #include "engine/GuiDialog.hpp"
 
 namespace game::statistics {

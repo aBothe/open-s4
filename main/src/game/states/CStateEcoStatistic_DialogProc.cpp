@@ -21,7 +21,7 @@
 #include "game/states/CStateEndStatistic.hpp"
 #include "CRandomMaps.hpp"
 #include "CClipboard.hpp"
-#include "game/states/DialogProcHelpers.hpp"
+#include "game/states/dialogproc/DialogProcHelpers.hpp"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
 #include "engine/GuiDialog.hpp"

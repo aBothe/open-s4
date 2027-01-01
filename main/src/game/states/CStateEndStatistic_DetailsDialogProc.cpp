@@ -16,7 +16,7 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/CStateEndStatistic.hpp"
-#include "game/states/DialogProcHelpers.hpp"
+#include "game/states/dialogproc/DialogProcHelpers.hpp"
 
 using namespace ::game::states::dialogproc;
 

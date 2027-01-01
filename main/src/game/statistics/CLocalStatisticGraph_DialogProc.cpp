@@ -1,5 +1,5 @@
 /* game/statistics/CLocalStatisticGraph_DialogProc.cpp - 0x5693F0 (cdecl; event, control, parameter; ret 0; returns al: bool): the message
- * procedure of the statistic panel dialog 0x4C. game/states/StatisticsTabMessageProc.cpp passes it to the panel swap. It returns false only
+ * procedure of the statistic panel dialog 0x4C. game/states/dialogproc/StatisticsTabMessageProc.cpp passes it to the panel swap. It returns false only
  * when the event engine (0xA32A10) does not exist, otherwise true. The events are the GUI engine's (GUI_EVENT_*); event 1 (hover) reads the
  * third argument (parameter), the wheel (event 10) the signed high word of control. Listing comments are kept above the x87 steps.
  */
