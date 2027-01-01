@@ -902,16 +902,12 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
     if (from->flagClaimCount != 0) {
         from->ClearClaimCounters();
         for (int kind = 1; kind < 0x53; ++kind) {
-            uint32_t id = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(from->owner, kind));
-            while (id != 0) {
-                game::simulation::CBuilding *const building = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(id);
-                if (building == nullptr)
-                    break;
-                if ((game::simulation::Bits(building->flags) & game::simulation::Bits(game::simulation::ObjectFlags::UnderConstruction)) != 0) {
-                    const uint32_t at = building->CellRecordHighWord();
+            for (game::simulation::CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(from->owner, kind).UpToOtherKind()) {
+                if ((game::simulation::Bits(building.flags) & game::simulation::Bits(game::simulation::ObjectFlags::UnderConstruction)) != 0) {
+                    const uint32_t at = building.CellRecordHighWord();
                     if (at == static_cast<uint32_t>(source) || at == static_cast<uint32_t>(target)) {
                         const game::roles::buildings::CBuildingSiteRole *const site =
-                            static_cast<const game::roles::buildings::CBuildingSiteRole *>(building->role);
+                            static_cast<const game::roles::buildings::CBuildingSiteRole *>(building.role);
                         CEcoSector *const s = sectors[at];
                         if (site->claimMode != 0)
                             s->flagClaimCount = static_cast<uint8_t>(s->flagClaimCount + 1);
@@ -931,7 +927,6 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
                             s->stoneClaimCount = static_cast<uint8_t>(s->stoneClaimCount + 1);
                     }
                 }
-                id = building->nextInList;
             }
         }
     }

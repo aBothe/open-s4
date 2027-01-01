@@ -77,13 +77,6 @@ bool PlayerHasTeam(int player)
     return (uint32_t)(player - 1) <= 7u && game::CPlayerManager::Team(player) > 0;
 }
 
-/* the object of an id from the shared object table */
-/* the objects of the building lists */
-game::simulation::CBuilding *ObjectById(int id)
-{
-    return static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
-}
-
 /* the owner (player) of a cell: the low nibble of the tile record that its cell word selects */
 uint32_t OwnerOfCell(uint32_t cell)
 {
@@ -143,21 +136,18 @@ int CC_CDECL S4R_LuaCommand_483070(void)
     bool found = false;
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if ((uint32_t)x < size && (uint32_t)y < size && BelowScriptCount(player)) {
-        int id = game::buildings::CBuildingLists::Instance().FirstObject(player, kind);
-        while (id != 0) {
-            const game::simulation::CBuilding *obj = ObjectById(id);
-            const int32_t position = static_cast<int>(obj->pos);
+        for (const game::simulation::CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(player, kind)) {
+            const int32_t position = static_cast<int>(building.pos);
             const int dx = (int)(position & 0xFFFF) - x;
             const int dy = (int)(position >> 16) - y;
             const int distance = game::map::HexDistance(dx, dy);
             if (distance <= radius) {
-                const uint32_t bit = (static_cast<uint32_t>(obj->flags) >> 25) & 1u;
+                const uint32_t bit = (static_cast<uint32_t>(building.flags) >> 25) & 1u;
                 if (mode == 2 || bit == (mode == 1 ? 1u : 0u)) {
                     found = true;
                     break;
                 }
             }
-            id = obj->nextInList;
         }
     }
     return PushNumberResult(found ? 1.0 : 0.0);
@@ -181,17 +171,14 @@ int CC_CDECL S4R_LuaCommand_483280(void)
         const game::buildings::BuildingFootprint &record = game::buildings::BuildingFootprint::At(entry);
         const int32_t radius = record.workingAreaRadius;
 
-        int id = game::buildings::CBuildingLists::Instance().FirstObject(player, kind);
-        while (id != 0) {
-            const game::simulation::CBuilding *obj = ObjectById(id);
-            const int32_t position = obj->point50;
+        for (const game::simulation::CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(player, kind)) {
+            const int32_t position = building.point50;
             const int dx = (int)(position & 0xFFFF) - x;
             const int dy = (int)(position >> 16) - y;
             if (game::map::HexDistance(dx, dy) < radius) {
                 found = true;
                 break;
             }
-            id = obj->nextInList;
         }
     }
     return PushNumberResult(found ? 1.0 : 0.0);

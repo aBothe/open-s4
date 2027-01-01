@@ -253,13 +253,8 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
 {
     bool anyCellFlag = (static_cast<uint8_t>(anyCell) != 0);
 
-    uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(key)));
-    if (id == 0)
-        return;
-
-    const auto *obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
-    for (;;) {
-        const game::map::MapPosition pos = static_cast<game::map::MapPosition>(obj->point4C);
+    for (const game::simulation::CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(static_cast<int>(kind), static_cast<int>(key))) {
+        const game::map::MapPosition pos = static_cast<game::map::MapPosition>(building.point4C);
         int32_t x = pos.X();
         int32_t y = pos.Y();
         const game::map::CellIndex cell = game::map::GridIndex(static_cast<uint32_t>(x), static_cast<uint32_t>(y), static_cast<uint32_t>(AI_SHAMAN_CELL_WIDTH));
@@ -273,11 +268,6 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
                 *yOut = y;
             }
         }
-
-        uint16_t next = obj->nextInList;
-        if (next == 0)
-            break;
-        obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[next]);
     }
 }
 

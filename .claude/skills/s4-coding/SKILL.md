@@ -150,6 +150,8 @@ signature and `ret` size.
   Do not write the lookup, null test, kind test and cast by hand. Use `CObjectList::Instance()[id]` only where the original
   tests no kind, or does something with an object of another kind.
 - The ids in use: `for (const int id : CObjectList::Instance().OccupiedIds())`.
+- The buildings of a player and kind are walked with `for (CBuilding &building : lists.BuildingsOf(player, kind))`; add
+  `.UpToOtherKind()` where the walk ends at an id that holds no building. The body must not unlink the building.
 
 ## Use the known symbol
 Before writing a raw address or offset, look for its name: a member of the type (the header and its `static_assert`s), a

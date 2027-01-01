@@ -1543,24 +1543,15 @@ void CAIDarkTribe::Start()
     if (index >= 0 && index < static_cast<int32_t>(records.Size()))
         VisitSetRecord(index, static_cast<uint32_t>(records.first[index]), 2);
 
-    int32_t id = game::buildings::CBuildingLists::Instance().FirstObject(playerKey, 0x31);
-    if (id == 0) {
-        fewListEntries = 1;
-        return;
-    }
-    do {
-        game::simulation::CBuilding *cur = game::simulation::CObjectList::Instance().Get<game::simulation::CBuilding>(static_cast<uint32_t>(id));
-        if (cur == nullptr)
-            break;
-        const uint32_t home = BlockPositionOfWord(RawOfPosition(cur->pos));
+    for (const game::simulation::CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(playerKey, 0x31).UpToOtherKind()) {
+        const uint32_t home = BlockPositionOfWord(RawOfPosition(building.pos));
         const int32_t own = CellWordMinus1(game::map::MapPosition(static_cast<int>(home)));
         if (own >= 0 && own < static_cast<int32_t>(records.Size()))
             VisitSetRecord(own, static_cast<uint32_t>(records.first[own]), 2);
         const int32_t below = CellWordMinus1(game::map::MapPosition(static_cast<int>(home + 0x10000u)));
         if (below >= 0 && below < static_cast<int32_t>(records.Size()))
             VisitSetRecord(below, static_cast<uint32_t>(records.first[below]), 4);
-        id = cur->nextInList;
-    } while (id != 0);
+    }
     fewListEntries = 1;
 }
 

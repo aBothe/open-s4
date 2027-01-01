@@ -170,16 +170,13 @@ int32_t CDarkTribe::SearchNearestId(uint32_t id)
     int32_t best = 0;
     int32_t bestScore = 0x4000;
     int32_t wanted = 5;
-    uint32_t candidate = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(static_cast<int>(player), 0x31));
-    while (candidate != 0) {
-        ObjectBase *cand = CObjectList::Instance()[candidate];
-        if (cand->HasFlag(ObjectFlags::Bit25)) {
-            const game::simulation::CBuilding *const building = static_cast<const game::simulation::CBuilding *>(cand);
-            const uint32_t pos2 = static_cast<uint32_t>(building->point4C);
+    for (const game::simulation::CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(static_cast<int>(player), 0x31)) {
+        if (building.HasFlag(ObjectFlags::Bit25)) {
+            const uint32_t pos2 = static_cast<uint32_t>(building.point4C);
             const uint32_t objectX = pos2 & 0xFFFFu;
             const int32_t objectY = static_cast<int32_t>(pos2) >> 16;
             if (TileRecordKey(static_cast<uint32_t>(width * objectY) + objectX) == value) {
-                const int32_t count = static_cast<const game::roles::buildings::CMilitaryBuildingRole *>(building->role)->levelIndex;
+                const int32_t count = static_cast<const game::roles::buildings::CMilitaryBuildingRole *>(building.role)->levelIndex;
                 const int32_t dx = static_cast<int32_t>(objectX) - static_cast<int32_t>(x);
                 const int32_t dy = objectY - y;
                 const int32_t dist = static_cast<int32_t>(game::map::HexDistance(dx, dy));
@@ -192,14 +189,13 @@ int32_t CDarkTribe::SearchNearestId(uint32_t id)
                         take = dist + diff * 50 < bestScore;
                     }
                     if (take) {
-                        best = static_cast<int32_t>(candidate);
+                        best = static_cast<int32_t>(building.id);
                         wanted = count;
                         bestScore = dist;
                     }
                 }
             }
         }
-        candidate = static_cast<const game::simulation::CBuilding *>(cand)->nextInList;
     }
     return best;
 }
@@ -633,21 +629,14 @@ ObjectBase *CDarkTribe::Slot6(uint32_t id)
    (UnderConstruction or Bit25) that lies nearer than radius to (x, y) (HexDistance of the offset of its cell) makes it false. */
 static bool BuildingNearerThan(int player, int kind, uint32_t x, uint32_t y, int radius)
 {
-    uint32_t id = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(player, kind));
-    while (id != 0) {
-        CBuilding *obj = CObjectList::Instance().Get<CBuilding>(id);
-        if (obj == nullptr) {
-            return true;
-        }
-        if (obj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
-            const int dx = static_cast<int>(x - static_cast<uint32_t>(obj->pos.X()));
-            const int dy = static_cast<int>(y - static_cast<uint32_t>(obj->pos.Y()));
+    for (const CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(player, kind).UpToOtherKind()) {
+        if (building.HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
+            const int dx = static_cast<int>(x - static_cast<uint32_t>(building.pos.X()));
+            const int dy = static_cast<int>(y - static_cast<uint32_t>(building.pos.Y()));
             if (game::map::HexDistance(dx, dy) < radius) {
                 return false;
             }
         }
-        /* the next id of the chain: the word at +0x2A of the building (no name in ObjectBase yet) */
-        id = static_cast<const game::simulation::IAnimatedEntity *>(obj)->nextInList;
     }
     return true;
 }

@@ -68,12 +68,6 @@ const char *ArgString(SLuaHolder *holder, int index)
     return lua_tostring(lua_getparam(index));
 }
 
-/* the event sender etc. are not used here; the object of an id from the shared object table (one pointer per id) */
-game::simulation::ObjectBase *ObjectById(uint32_t id)
-{
-    return game::simulation::CObjectList::Instance()[id];
-}
-
 /* the building lists object at 0x6E4F80 */
 game::buildings::CBuildingLists *BuildingLists()
 {
@@ -179,19 +173,16 @@ void CC_CDECL S4R_LuaCommand_483620(void)
     const int player = ArgInt(holder, 1);
     const int kind = ArgInt(holder, 2);
 
-    uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(BuildingLists(), player, kind));
     uint32_t total = 0;
-    while (id != 0) {
-        const auto *obj = static_cast<const game::simulation::CBuilding *>(ObjectById(id));
-        const uint32_t type = obj->type;
+    for (const game::simulation::CBuilding &building : BuildingLists()->BuildingsOf(player, kind)) {
+        const uint32_t type = building.type;
         if (S4R_CBuilding_StateTest(type)) {
             /* the types of that test are the military building and the castle */
-            const auto *data = static_cast<const game::roles::buildings::CMilitaryBuildingRole *>(obj->role);
+            const auto *data = static_cast<const game::roles::buildings::CMilitaryBuildingRole *>(building.role);
             total += static_cast<uint32_t>(data->count) + data->class2SlotCounter;
-        } else if (obj->role->hasTarget == 0) {
+        } else if (building.role->hasTarget == 0) {
             total += 1u;
         }
-        id = obj->nextInList;
     }
 
     holder->Select();

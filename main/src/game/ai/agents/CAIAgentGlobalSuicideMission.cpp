@@ -92,25 +92,20 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
     uint32_t reference = game::ai::MapCellRecordLow(game::map::GridIndex(x, y));
     uint32_t bestId = 0;
     int32_t bestDist = 0x4000;
-    uint32_t id = S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(x));
-    if (id == 0)
-        return 0;
-    do {
-        /* the object of the id (CObjectList) and its packed position (CBuilding::point4C) */
-        const auto *obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
-        const game::map::MapPosition packed = static_cast<game::map::MapPosition>(obj->point4C);
+    for (const game::simulation::CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(static_cast<int>(kind), static_cast<int>(x))) {
+        /* the packed position of the building (CBuilding::point4C) */
+        const game::map::MapPosition packed = static_cast<game::map::MapPosition>(building.point4C);
         int32_t objectX = packed.X();
         int32_t objectY = packed.Y();
         uint32_t cell = game::ai::MapCellRecordLow(game::map::PositionIndex(packed));
-        if (obj->HasFlag(ObjectFlags::Bit25) && cell == reference) {
+        if (building.HasFlag(ObjectFlags::Bit25) && cell == reference) {
             int32_t dist = S4R_AIMapCell_Distance_5080A0(objectX - x, objectY - y);
             if (dist < bestDist) {
                 bestDist = dist;
-                bestId = id;
+                bestId = building.id;
             }
         }
-        id = obj->nextInList;
-    } while (id != 0);
+    }
     return bestId;
 }
 

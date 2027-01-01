@@ -1524,17 +1524,13 @@ uint32_t CBuildingLists::ReachedFlaggedCount(int player, int limit)
     static constexpr int kFlaggedKinds[5] = {0x2E, 0x2F, 0x30, 0x32, 0x33};
     int count = 0;
     for (const int kind : kFlaggedKinds) {
-        uint32_t id = static_cast<uint32_t>(FirstObject(player, kind));
-        while (id != 0) {
-            const game::simulation::CBuilding *const building = static_cast<const game::simulation::CBuilding *>(
-                game::simulation::CObjectList::Instance()[id]);
-            if (building->HasFlag(game::simulation::ObjectFlags::Bit25) && building->role->hasTarget != 0) {
+        for (const game::simulation::CBuilding &building : BuildingsOf(player, kind)) {
+            if (building.HasFlag(game::simulation::ObjectFlags::Bit25) && building.role->hasTarget != 0) {
                 ++count;
                 if (count >= limit) {
                     return trueResult;
                 }
             }
-            id = building->nextInList;
         }
     }
     return 0;

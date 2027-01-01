@@ -120,13 +120,6 @@ static size_t PlayerNameAnsi(char *buf, int player)
     return n;
 }
 
-/* the object of the table if it is a building (ObjectKind::Building), else NULL */
-static ::game::simulation::CBuilding *ObjectIfBuilding(int id)
-{
-    ::game::simulation::ObjectBase *o = CObjectList::Instance()[id];
-    return o && o->kind == ::game::simulation::ObjectKind::Building ? (::game::simulation::CBuilding *)o : NULL;
-}
-
 /* ------------------------------------------------------------------------ */
 /* the cases                                                                 */
 /* ------------------------------------------------------------------------ */
@@ -178,10 +171,9 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     for (int kind = 1; kind < 0x53; kind++) {
         if (kind == 0x2E || kind == 0x2F || kind == 0x30)
             continue;
-        for (::game::simulation::CBuilding *o = ObjectIfBuilding(CBuildingLists::Instance().FirstObject((int)ev->wParam, kind)); o;
-             o = ObjectIfBuilding(o->nextInList)) {
-            if (o->HasFlag(ObjectFlags::Working)) {
-                ::game::roles::IBuildingRole *role = o->role;
+        for (::game::simulation::CBuilding &building : CBuildingLists::Instance().BuildingsOf((int)ev->wParam, kind).UpToOtherKind()) {
+            if (building.HasFlag(ObjectFlags::Working)) {
+                ::game::roles::IBuildingRole *role = building.role;
                 role->CallSwitchProduction();
             }
         }

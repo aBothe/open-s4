@@ -544,19 +544,10 @@ uint32_t CEcoManager::EntryRecordHighWord(const game::simulation::CBuilding *ent
 uint32_t CEcoManager::Slot39(void *object, uint32_t kind)
 {
     const uint32_t index = static_cast<uint32_t>(static_cast<CEcoManager *>(object)->Slot32());
-    const uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(kind)));
-    if (first == 0)
-        return 0;
-    const game::simulation::CBuilding *entry = KindEightObject(first);
     uint32_t count = 0;
-    for (;;) {
-        const uint32_t result = S4R_CEcoManager_EntryRecordHighWord(entry);
-        if (result == static_cast<const CEcoManager *>(object)->sectorId_)
+    for (const game::simulation::CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(static_cast<int>(index), static_cast<int>(kind)).UpToOtherKind()) {
+        if (S4R_CEcoManager_EntryRecordHighWord(&building) == static_cast<const CEcoManager *>(object)->sectorId_)
             ++count;
-        const uint32_t next = entry->nextInList;
-        if (next == 0)
-            break;
-        entry = KindEightObject(next);
     }
     return count;
 }
@@ -571,22 +562,16 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t kind, void *vector)
     util::DwordVector *const ids = static_cast<util::DwordVector *>(vector);
     const uint32_t index = static_cast<uint32_t>(static_cast<CEcoManager *>(object)->Slot32());
     ids->last = ids->first;
-    uint32_t current = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(kind)));
-    if (current == 0)
-        return 0;
     uint32_t count = 0;
-    for (;;) {
-        const game::simulation::CBuilding *entry = KindEightObject(current);
-        if (entry->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
-            const uint32_t result = S4R_CEcoManager_EntryRecordHighWord(entry);
+    for (const game::simulation::CBuilding &building : game::buildings::CBuildingLists::Instance().BuildingsOf(static_cast<int>(index), static_cast<int>(kind)).UpToOtherKind()) {
+        if (building.HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
+            const uint32_t result = S4R_CEcoManager_EntryRecordHighWord(&building);
             if (result == static_cast<const CEcoManager *>(object)->sectorId_) {
+                const uint32_t current = building.id;
                 S4R_DwordVector_InsertN_42F6E0(ids, ids->last, 1, &current);
                 ++count;
             }
         }
-        current = entry->nextInList;
-        if (current == 0)
-            break;
     }
     return count;
 }

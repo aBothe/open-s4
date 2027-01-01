@@ -100,12 +100,6 @@ game::CEffects *EventSender()
     return game::simulation::CLogic::Current()->effects;
 }
 
-/* the object of an id from the shared object table */
-game::simulation::ObjectBase *ObjectById(int id)
-{
-    return game::simulation::CObjectList::Instance()[id];
-}
-
 /* 0x424940 (thiscall on the building lists, six stack arguments): NearbySiteSearch */
 int Callee424940(int x, int y, int player, int kind, int p5, int p6)
 {
@@ -261,18 +255,14 @@ int CC_CDECL S4R_LuaCommand_483560(void)
     const int player = ArgInt(holder, 1);
     const int kind = ArgInt(holder, 2);
 
-    int id = S4R_CBuildingLists_FirstObject(BuildingLists(), player, kind);
-    if (id == 0)
+    const game::buildings::BuildingChain buildings = BuildingLists()->BuildingsOf(player, kind);
+    if (buildings.IsEmpty())
         return PushNumberResult(0.0);
-    for (;;) {
-        const auto *obj = static_cast<const game::simulation::CBuilding *>(ObjectById(id));
-        if (obj->role->hasTarget == 0)
+    for (const game::simulation::CBuilding &building : buildings) {
+        if (building.role->hasTarget == 0)
             return PushNumberResult(0.0);
-        const uint16_t next = obj->nextInList;
-        if (next == 0)
-            return PushNumberResult(1.0);
-        id = next;
     }
+    return PushNumberResult(1.0);
 }
 
 /* 0x483720 (cdecl; ret 0) */

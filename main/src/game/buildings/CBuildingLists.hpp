@@ -7,6 +7,7 @@
 #include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "msvc6.h"
 #include "util/BlockPool.hpp"
+#include "game/buildings/BuildingChain.hpp"
 #include "game/buildings/BuildingCount.hpp"
 #include "game/buildings/BuildingSiteGrid.hpp"
 #include "game/buildings/LevellingRating.hpp"
@@ -90,6 +91,7 @@ struct CBuildingLists {
        the ret (the statistic's, or the object's) is not kept: the only original caller (ApproachSettler) overwrites it. */
     void ChangeOwner(uint32_t id, int32_t player);
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
+    BuildingChain BuildingsOf(int player, int kind) { return BuildingChain(static_cast<uint32_t>(FirstObject(player, kind))); }
 #if S4R_NON_ORIGINAL_CHEATS
     /* not in the original (the cheat "!cornucopia"): CBuilding::FillGoodPiles for each building of the player */
     void FillGoodPiles(int player);
