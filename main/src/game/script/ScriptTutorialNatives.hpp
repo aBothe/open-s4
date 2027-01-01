@@ -11,7 +11,7 @@ namespace game::script {
 void CC_CDECL S4R_LuaTutorialResetClear(void);
 
 /* 0x487010 and 0x487090 (cdecl, plain ret, any number of Lua arguments): each argument is read and its flag cleared when it is 0 to
-   0xB8A (0x487090 calls the ClearFlag copy at 0x4BC840, the same body); the GUI is resized at the end */
+   0xB8A (0x487090 calls the UnlockControl copy at 0x4BC840, the same body); the GUI is resized at the end */
 void CC_CDECL S4R_LuaTutorialClearFlags(void);
 
 /* 0x487290 (cdecl, plain ret, two Lua arguments): when both numbers are below the map width (unsigned), CTutorial::SetHandle runs */

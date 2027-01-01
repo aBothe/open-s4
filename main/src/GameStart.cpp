@@ -721,7 +721,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptAmountNatives.hpp"
 #include "game/simulation/EventSendTables.hpp"
 #include "game/script/StartResourceLoop.hpp"
-#include "game/TutorialFlagsInit.hpp"
 #include "game/CEffectsDrawInterp.hpp"
 #include "game/simulation/KindEntryUpdate.hpp"
 #include "game/BuildingInfoRowsReset.hpp"
@@ -6328,9 +6327,9 @@ static const hooks::Hook kHooks[] = {
     {0x004A4D90, {0x33, 0xC0, 0x56, 0x66, 0x8B}, (void *)S4R_CFutureEvents_Record_ApplyFlagsToObject, "CFutureEvents::Record::ApplyFlagsToObject (0x4A4D90; thiscall; plain ret)"},
     {0x004A4DD0, {0x8B, 0x51, 0x0C, 0x33, 0xC0}, (void *)S4R_CFutureEvents_Record_NotifyObjectIfFlagged, "CFutureEvents::Record::NotifyObjectIfFlagged (0x4A4DD0; thiscall; plain ret)"},
     {0x004A4E10, {0x8B, 0x41, 0x10, 0x8B, 0x51}, (void *)S4R_CFutureEvents_Record_ForwardToGlobal4B7850, "CFutureEvents::Record::ForwardToGlobal4B7850 (0x4A4E10; thiscall; plain ret; eax kept)"},
-    {0x004BC7D0, {0x8B, 0x4C, 0x24, 0x04, 0x83}, (void *)S4R_CTutorial_SetFlag22, "CTutorial::SetFlag22 (0x4BC7D0; cdecl; one argument; ret 0)"},
-    {0x004BC800, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_CTutorial_ClearFlag, "CTutorial::ClearFlag (0x4BC800; stdcall; one argument; ret 4)"},
-    {0x004BC840, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_CTutorial_ClearFlag, "CTutorial::ClearFlag (0x4BC840; same body as 0x4BC800; stdcall; ret 4)"},
+    {0x004BC7D0, {0x8B, 0x4C, 0x24, 0x04, 0x83}, (void *)S4R_CTutorial_UnlockControlType, "CTutorial::UnlockControlType (0x4BC7D0; cdecl; one argument; ret 0)"},
+    {0x004BC800, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_CTutorial_UnlockControl, "CTutorial::UnlockControl (0x4BC800; stdcall; one argument; ret 4)"},
+    {0x004BC840, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_CTutorial_UnlockControl, "CTutorial::UnlockControl (0x4BC840; same body as 0x4BC800; stdcall; ret 4)"},
     {0x004CAAA0, {0x56, 0x8B, 0xF1, 0xC6, 0x46}, (void *)S4R_CStateGame_Begin, "game::states::game::CStateGame::Begin (0x4CAAA0; thiscall; ret 0)"},
     {0x004FBBE0, {0x8B, 0x54, 0x24, 0x08, 0x53}, (void *)S4R_CEcoManager_BlockHasFlaggedRecord, "game::ecosector::CEcoManager::BlockHasFlaggedRecord (0x4FBBE0; thiscall; ret 8; name is a guess)"},
     {0x005066A0, {0x56, 0x8B, 0xF1, 0x68, 0xE4}, (void *)S4R_CAIAgentRecruitment_Ctor, "game::ai::agents::CAIAgentRecruitment::Ctor (0x5066A0; thiscall; ret 0)"},
@@ -6916,8 +6915,8 @@ static const hooks::Hook kHooks[] = {
     {0x0056B530, {0x51, 0x53, 0x56, 0x57, 0x6A}, (void *)S4R_CPlayerStatisticGraph_DrawAxisMarks1C, "CPlayerStatisticGraph::DrawAxisMarks 1C (0x56B530; cdecl; ret 0)"},
     {0x0056AE30, {0xD9, 0x05, 0xEC, 0x2A, 0x60}, (void *)S4R_CPlayerStatisticGraph_RedrawRescaled4B, "CPlayerStatisticGraph::RedrawRescaled 4B (0x56AE30; cdecl; ret 0)"},
     {0x0056C4F0, {0xD9, 0x05, 0xC8, 0x2B, 0x60}, (void *)S4R_CPlayerStatisticGraph_RedrawRescaled1C, "CPlayerStatisticGraph::RedrawRescaled 1C (0x56C4F0; cdecl; ret 0)"},
-    {0x004BBEB0, {0x8A, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_CTutorial_CtrlStatusA, "CTutorial::CtrlStatusA (0x4BBEB0; stdcall; five arguments; ret 0x14)"},
-    {0x004BBF10, {0x8A, 0x44, 0x24, 0x14, 0x56}, (void *)S4R_CTutorial_CtrlStatusB, "CTutorial::CtrlStatusB (0x4BBF10; stdcall; five arguments; ret 0x14; bool)"},
+    {0x004BBEB0, {0x8A, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_CTutorial_RecordRequestedState, "CTutorial::RecordRequestedState (0x4BBEB0; stdcall; five arguments; ret 0x14)"},
+    {0x004BBF10, {0x8A, 0x44, 0x24, 0x14, 0x56}, (void *)S4R_CTutorial_IsControlEnabled, "CTutorial::IsControlEnabled (0x4BBF10; stdcall; five arguments; ret 0x14; bool)"},
     {0x004B6D90, {0x8B, 0x0D, 0x7C, 0x20, 0x7D}, (void *)S4R_CPlayerManager_InitPlayerBlock, "game::CPlayerManager::InitPlayerBlock (0x4B6D90; cdecl; one argument; ret 0)"},
     {0x004C60E0, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_CStateGame_ZoomScale, "CStateGame::ZoomScale (0x4C60E0; thiscall; no arguments; ret 0; double in st0)"},
     {0x0046D890, {0x6A, 0xFF, 0x68, 0xE8, 0x42}, (void *)S4R_CRomanWarShip_ConstructForLoad, "game::simulation::CRomanWarShip::ConstructForLoad (0x46D890; thiscall; ret 4; returns this)"},
@@ -7267,7 +7266,7 @@ static const hooks::Hook kHooks[] = {
     {0x004B93A0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_KindCountAt22C, "CStatistic::KindCountAt22C (0x4B93A0)"},
     {0x004B4D50, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_EventSendTables_4B4D50, "SendTableEvent (0x4B4D50)"},
     {0x004B2800, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_StartResourceLoop_4B2800, "StartResourceLoop (0x4B2800)"},
-    {0x004BC700, {0x33, 0xC0, 0x57, 0xA3, 0x98}, (void *)S4R_TutorialFlagsInit_4BC700, "TutorialFlagsInit (0x4BC700)"},
+    {0x004BC700, {0x33, 0xC0, 0x57, 0xA3, 0x98}, (void *)S4R_CTutorial_LockAllControls, "CTutorial::LockAllControls (0x4BC700)"},
     {0x004A2A90, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_CEffects_Draw_Interp_4A2A90, "CEffects draw interp (0x4A2A90)"},
     {0x004A5590, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_KindEntryUpdate_4A5590, "KindEntryUpdate (0x4A5590)"},
     {0x00525890, {0x83, 0xEC, 0x14, 0x56, 0x8B}, (void *)S4R_CWalking_ReadFromStream, "CWalking::ReadFromStream (0x525890)"},

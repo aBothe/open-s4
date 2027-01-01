@@ -6,11 +6,12 @@
  *   All of them select the holder of the script manager (0x7792A0, +0x0C) before each argument check and read, as the other
  *   natives do (ScriptIntArgument.hpp). The commands are cdecl with a plain ret: nothing is pushed, as in ScriptPlayerNatives.cpp.
  *
- *   0x486F80: CTutorial's flag reset (0x4BC700: not rebuilt, called by its address) runs first. Then every Lua argument that exists
- *   is read, and its flag is cleared (CTutorial::ClearFlag) when the number is 1 to 0xB8A (the original's signed compare skips 0).
+ *   0x486F80 (DisableExcept): CTutorial::LockAllControls runs first. Then every Lua argument that exists
+ *   is read, and that control is unlocked (CTutorial::UnlockControl) when the number is 1 to 0xB8A (the original's signed compare skips 0).
  *   The GUI is resized at the end (CTutorial::ResetGuiSize, 0x4BC020).
- *   0x487010: the same loop without the reset, with the range 0 to 0xB8A (the original's signed compare skips only negative numbers).
- *   0x487090: the same body as 0x487010; its ClearFlag call goes to the copy at 0x4BC840, which holds the same code as 0x4BC800.
+ *   0x487010 (EnableControls): the same loop without the reset, with the range 0 to 0xB8A (the original's signed compare skips only negative numbers).
+ *   0x487090 (DisableControls): the same body as 0x487010, so it unlocks too (bug of the original kept); its call goes to the
+ *   copy at 0x4BC840, which holds the same code as 0x4BC800.
  *   0x487290: both arguments are read; when both are below the map width (unsigned compares, the width from Landscape::Size, the
  *   global at 0x6829A8), CTutorial::SetHandle(first, second) runs (thiscall on the global object at 0x7B3F98).
  */
@@ -23,7 +24,6 @@
 #include "game/script/ScriptIntArgument.hpp"
 #include "game/script/ScriptTutorialNatives.hpp"
 #include "game/script/SLuaHolder.hpp"
-#include "game/TutorialFlagsInit.hpp"
 
 namespace game::script {
 
@@ -35,46 +35,38 @@ SLuaHolder *CurrentLuaHolder()
     return CGameScriptManager::OfGameRun()->lua;
 }
 
-/* the number of flags of the tutorial's flag table (0x7B4120): a flag is changed only below this (0xB8B) */
-int32_t TutorialFlagCount()
-{
-    return 0xB8B;
-}
-
 /* the loop of 0x486F80 (lowest 1) and of 0x487010 / 0x487090 (lowest 0): every argument that exists is read in turn (the test
-   lua_getparam(index) != 0 comes first, after the holder is selected), and its flag is cleared when lowest <= n < 0xB8B */
-void ClearArgumentFlags(SLuaHolder *holder, int32_t lowest)
+   lua_getparam(index) != 0 comes first, after the holder is selected), and that control is unlocked when lowest <= n < kControlCount */
+void UnlockArgumentControls(SLuaHolder *holder, int32_t lowest)
 {
     for (int index = 1;; ++index) {
         holder->Select();
         if (lua::Lua2C(index) == 0) {
             break;
         }
-        const int32_t flag = ReadIntArgument(holder, index);
-        if (flag >= lowest && flag < TutorialFlagCount()) {
-            CTutorial::ClearFlag(static_cast<uint32_t>(flag));
+        const int32_t control = ReadIntArgument(holder, index);
+        if (control >= lowest && control < static_cast<int32_t>(CTutorial::kControlCount)) {
+            CTutorial::UnlockControl(static_cast<uint32_t>(control));
         }
     }
 }
 
 }
 
-/* 0x486F80 (cdecl, plain ret): the reset, the flag clears of the arguments from 1, then ResetGuiSize. The reset is called by its address:
-   0x4BC700 is not rebuilt (it sets the state words and the flag bits of the tutorial). */
+/* 0x486F80 (cdecl, plain ret): locks all controls, unlocks those of the arguments from 1, then ResetGuiSize */
 void CC_CDECL S4R_LuaTutorialResetClear(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    S4R_TutorialFlagsInit_4BC700();
-    ClearArgumentFlags(holder, 1);
+    CTutorial::LockAllControls();
+    UnlockArgumentControls(holder, 1);
     CTutorial::ResetGuiSize();
 }
 
-/* 0x487010 and 0x487090 (cdecl, plain ret): the flag clears of the arguments from 0, then ResetGuiSize. 0x487090 has the same body
-   with the ClearFlag copy at 0x4BC840. */
+/* 0x487010 and 0x487090 (cdecl, plain ret): unlocks the controls of the arguments from 0, then ResetGuiSize */
 void CC_CDECL S4R_LuaTutorialClearFlags(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    ClearArgumentFlags(holder, 0);
+    UnlockArgumentControls(holder, 0);
     CTutorial::ResetGuiSize();
 }
 

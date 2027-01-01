@@ -13,14 +13,18 @@ namespace game {
 
 class CTutorial : public engine::IEngineEventHandler {
 public:
+    /* the control ids go from 0 to kControlCount - 1 */
+    static constexpr uint32_t kControlCount = 0xB8B;
+    static constexpr uint32_t kControlWords = 0x5D; /* one bit per control id */
+
     /* the global object and its tables (0x7B3F98 to 0x7B42AB in the original), one block */
     struct Globals {
         uint32_t object[4];
-        uint32_t controlBits[0x5E];
-        uint32_t flags[0x5E];
-        uint32_t stateWords[3];
-        uint32_t flagWord;
-        uint32_t testRunning;            /* the byte is used */
+        uint32_t requestedEnabledControls[kControlWords + 1]; /* 0x7B3FA8: what the game last asked for; no reader is known */
+        uint32_t lockedControls[kControlWords + 1];           /* 0x7B4120 */
+        uint32_t unlockedDialogs[3];                          /* 0x7B4298: a bit per dialog; nothing in it is locked */
+        uint32_t unlockedControlTypes;                        /* 0x7B42A4: a bit per control type that is never locked */
+        uint32_t testRunning;                                 /* the byte is used */
     };
     static Globals &State() { static Globals state{}; return state; }
 
@@ -28,15 +32,6 @@ public:
     static CTutorial &Instance() { return reinterpret_cast<CTutorial &>(State().object); }
     /* the byte at 0x7B42A8: set to 1 before a test and kept when the test fails, 0 after the test (the name is a guess) */
     static uint8_t &TestRunning() { return reinterpret_cast<uint8_t &>(State().testRunning); }
-    /* the dwords at 0x7B4298, 0x7B429C, 0x7B42A0 (cleared by ClearStateTables); their meaning is not known yet */
-    static uint32_t &StateWord0() { return State().stateWords[0]; }
-    static uint32_t &StateWord1() { return State().stateWords[1]; }
-    static uint32_t &StateWord2() { return State().stateWords[2]; }
-    /* the dword at 0x7B42A4: a bit set per flag by SetFlag22 (bit index & 0x1F) */
-    static uint32_t &FlagWord() { return State().flagWord; }
-    /* the flag table at 0x007B4120 (0x5D dwords; ClearFlag clears its bits): dword `index` (the game words 0x7B416C, 0x7B419C,
-       0x7B41A4, 0x7B4194 and 0x7B41F4 of the tutorial's flag setup are dwords 19, 31, 33, 29 and 53 of it) */
-    static uint32_t &FlagDword(uint32_t index) { return State().flags[index]; }
 
     /* +0x00: the vptr, the class's own (set by ConstructInstance) */
 
@@ -59,25 +54,27 @@ public:
        with the event engine. The handle argument is the global object, not this, as in the original. */
     void Teardown();
 
-    /* 0x004BC6D0 (cdecl, no arguments; ret 0): clears the tutorial's state globals: 0x7B4298 and 0x7B429C, the 0x5D dwords from
-       0x7B4120 (the rep stosd), then 0x7B42A0 and 0x7B42A4. Returns 0: the original's eax is zero at its ret (the xor at the start,
-       which the stores keep), so the port returns it as well. */
+    /* 0x004BC6D0 (cdecl, no arguments; ret 0): clears the locked controls, the unlocked dialogs and the unlocked control
+       types, so that every control is enabled. Returns 0: the original's eax is zero at its ret. */
     static int32_t ClearStateTables();
 
     /* 0x004BC020 (cdecl, no arguments; ret 0): the GUI object (0xA32A0C) is resized with (-1, -1, -1, -1). The eax left by the GUI
        export is not a value of the original's own, so the port returns nothing. */
     static void ResetGuiSize();
 
-    /* 0x004BC7D0 (cdecl, one stack argument; ret 0): sets bit index of the one-dword flag word 0x007B42A4, when index < 0x16
-       (the flag numbers are the tutorial's; the eax left at the ret is the word's address or the caller's value, so void). */
-    static void SetFlag22(uint32_t index);
+    /* 0x004BC700 (cdecl, no arguments; ret 0): the start of the script command DisableExcept: locks every control, with a
+       few control types, dialogs and controls left unlocked. Returns the value the original leaves in eax. */
+    static uint32_t LockAllControls();
 
-    /* 0x004BC800 and 0x004BC840 (both the same body: stdcall, one argument; ret 4): clears bit index of the flag table at 0x007B4120
-       (2955 bits, 0x5D dwords), when index < 0xB8B. The eax left at the ret is not a value of the original's own, so void. */
-    static void ClearFlag(uint32_t index);
+    /* 0x004BC7D0 (cdecl, one argument: the control type; ret 0): types from 0x16 on are ignored */
+    static void UnlockControlType(uint32_t type);
+
+    /* 0x004BC800 and 0x004BC840 (the same body: stdcall, one argument: the control id; ret 4): ids from kControlCount on
+       are ignored */
+    static void UnlockControl(uint32_t control);
 
     /* 0x004BBE30 (thiscall, no arguments; ret 0; returns eax = 0): the tutorial's start. Fills the control bit table
-       (0x7B3FA8, 0x5D dwords) with ones, sets the GUI's dialog 0x24 to be ignored, sets the two control status callbacks
+       (requestedEnabledControls) with ones, sets the GUI's dialog 0x24 to be ignored, sets the two control status callbacks
        (0x4BBEB0, then 0x4BBF10 after the second ignore call), resizes the GUI, registers the global object as an event handle,
        clears the state tables and the +0x04 and +0x08 fields. */
     int32_t Init();
@@ -89,17 +86,14 @@ public:
     /* 0x004BC8C0 (thiscall, no arguments; ret 0): when handle is not zero, the sender's slot 9 gets it and handle is cleared. */
     void ReleaseHandle();
 
-    /* 0x004BBEB0 (stdcall, five arguments; ret 0x14; the GUI's control status callback, set by Init): the control bit of
-       `control` in the control bit table (0x007B3FA8) is set when `enable` (the fourth argument) is not zero, else cleared.
-       The first, third and fifth arguments are not used. The ret leaves `enable` in al (the original does not change al), so the
-       port returns it as a byte. */
-    static uint8_t CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument);
+    /* 0x004BBEB0 (stdcall, five arguments: dialog, control, type, enable, phase; ret 0x14): the GUI's control status callback
+       that Init sets first. Stores `enable` for the control in requestedEnabledControls and returns it (al is not changed). */
+    static uint8_t RecordRequestedState(uint32_t dialog, uint32_t control, uint32_t type, uint8_t enable, uint32_t phase);
 
-    /* 0x004BBF10 (stdcall, five arguments; ret 0x14; the second control status callback, set by Init). The fifth argument `gate`
-       is tested with 6: when neither bit 1 nor bit 2 is set, the control bit of `control` follows `enable` (the fourth argument):
-       set when not zero, else cleared (the table 0x007B3FA8). Then the result is true when the bit `stateBit` is set in 0x007B4298 or
-       the bit `flagBit` in 0x007B42A4; otherwise it is the negation of the bit `control` in 0x007B4120. */
-    static bool CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate);
+    /* 0x004BBF10 (stdcall, the same five arguments; ret 0x14): the callback that Init sets second and that stays. Stores
+       `enable` as above unless bit 1 or 2 of `phase` is set. The control is enabled when its dialog or its type is
+       unlocked, or else when it is not locked. */
+    static bool IsControlEnabled(uint32_t dialog, uint32_t control, uint32_t type, uint8_t enable, uint8_t phase);
 
 private:
 };
@@ -127,11 +121,14 @@ int32_t CC_CDECL S4R_CTutorial_ClearStateTables();
 /* 0x004BC020 (cdecl, ret 0) */
 void CC_CDECL S4R_CTutorial_ResetGuiSize();
 
+/* 0x004BC700 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CTutorial_LockAllControls();
+
 /* 0x004BC7D0 (cdecl, ret 0) */
-void CC_CDECL S4R_CTutorial_SetFlag22(uint32_t index);
+void CC_CDECL S4R_CTutorial_UnlockControlType(uint32_t type);
 
 /* 0x004BC800 and 0x004BC840 (stdcall, ret 4) */
-void CC_STDCALL S4R_CTutorial_ClearFlag(uint32_t index);
+void CC_STDCALL S4R_CTutorial_UnlockControl(uint32_t control);
 
 /* 0x004BBE30 (thiscall, ret 0; returns 0) */
 int32_t CC_THISCALL S4R_CTutorial_Init(game::CTutorial *self);
@@ -140,8 +137,8 @@ int32_t CC_THISCALL S4R_CTutorial_Init(game::CTutorial *self);
 void CC_THISCALL S4R_CTutorial_SetHandle(game::CTutorial *self, int32_t first, int32_t second);
 
 /* the two control status callbacks (stdcall, five arguments, ret 0x14): 0x004BBEB0 and 0x004BBF10 */
-uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument);
-bool CC_STDCALL S4R_CTutorial_CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate);
+uint8_t CC_STDCALL S4R_CTutorial_RecordRequestedState(uint32_t dialog, uint32_t control, uint32_t type, uint8_t enable, uint32_t phase);
+bool CC_STDCALL S4R_CTutorial_IsControlEnabled(uint32_t dialog, uint32_t control, uint32_t type, uint8_t enable, uint8_t phase);
 
 /* 0x004BC8C0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CTutorial_ReleaseHandle(game::CTutorial *self);

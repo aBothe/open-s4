@@ -165,15 +165,45 @@ int32_t CC_THISCALL S4R_CTutorial_HandleEvent(void *, CTutorial *handler, engine
    0x5D dwords at 0x7B4120 with eax = 0; eax is still 0 at the ret, so the port returns 0. */
 int32_t CTutorial::ClearStateTables()
 {
-    CTutorial::StateWord0() = 0;
-    CTutorial::StateWord1() = 0;
-    uint32_t *const table = CTutorial::State().flags;
-    const int dwordCount = 0x5D;
-    for (int k = 0; k < dwordCount; ++k)
-        table[k] = 0;
-    CTutorial::StateWord2() = 0;
-    CTutorial::FlagWord() = 0;
+    State().unlockedDialogs[0] = 0;
+    State().unlockedDialogs[1] = 0;
+    for (uint32_t k = 0; k < kControlWords; ++k)
+        State().lockedControls[k] = 0;
+    State().unlockedDialogs[2] = 0;
+    State().unlockedControlTypes = 0;
     return 0;
+}
+
+/* 0x004BC700 (cdecl, no arguments; ret 0): the original's order. The eax it leaves is the last word stored. */
+uint32_t CTutorial::LockAllControls()
+{
+    Globals &state = State();
+    state.unlockedDialogs[0] = 0;
+    for (uint32_t k = 0; k < kControlWords; ++k)
+        state.lockedControls[k] = 0xFFFFFFFFu;
+    state.unlockedDialogs[1] = 0x02000030u; /* the dialogs 36, 37 and 57 */
+    state.unlockedDialogs[2] = 0;
+    state.unlockedControlTypes = 0;
+
+    UnlockControlType(4);
+    UnlockControlType(6);
+    UnlockControlType(9);
+    UnlockControlType(0xE);
+    UnlockControlType(0xF);
+
+    state.lockedControls[19] &= ~0x0000001Cu; /* the controls 610 to 612 */
+    state.lockedControls[31] &= ~0xE0000000u; /* 1021 to 1023 */
+    state.lockedControls[33] &= ~0x0001C000u; /* 1070 to 1072 */
+    state.lockedControls[29] &= ~0x00000004u; /* 930 */
+    state.lockedControls[53] &= ~0x00018000u; /* 1711 and 1712 */
+    return state.lockedControls[53];
+}
+
+uint32_t CC_CDECL S4R_CTutorial_LockAllControls()
+{
+    const uint32_t result = CTutorial::LockAllControls();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x004BC020 (cdecl, no arguments; ret 0): the GUI object is resized with (-1, -1, -1, -1) (the stdcall export, which takes the
@@ -215,63 +245,53 @@ void CC_THISCALL S4R_CTutorial_Teardown(CTutorial *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x004BC7D0 (cdecl, one stack argument; ret 0): when index < 0x16, bit (index & 0x1F) of the dword at 0x007B42A4 is set. The
-   word index >> 5 is always 0 here. Other index values change nothing. */
-void CTutorial::SetFlag22(uint32_t index)
+/* 0x004BC7D0 (cdecl, one stack argument; ret 0) */
+void CTutorial::UnlockControlType(uint32_t type)
 {
-    if (index < 0x16)
-        CTutorial::FlagWord() |= 1u << (index & 0x1F);
+    if (type < 0x16)
+        State().unlockedControlTypes |= 1u << type;
 }
 
-/* 0x004BC800 and 0x004BC840 (stdcall, one stack argument; ret 4): when index < 0xB8B, bit (index & 0x1F) of the dword
-   0x007B4120 + 4 * (index >> 5) is cleared. The two addresses hold the same body. */
-void CTutorial::ClearFlag(uint32_t index)
+/* 0x004BC800 and 0x004BC840 (stdcall, one stack argument; ret 4): the two addresses hold the same body */
+void CTutorial::UnlockControl(uint32_t control)
 {
-    if (index >= 0xB8Bu)
+    if (control >= kControlCount)
         return;
-    uint32_t *const table = CTutorial::State().flags;
-    table[index >> 5] &= ~(1u << (index & 0x1F));
+    State().lockedControls[control >> 5] &= ~(1u << (control & 0x1F));
 }
 
-void CC_CDECL S4R_CTutorial_SetFlag22(uint32_t index)
+void CC_CDECL S4R_CTutorial_UnlockControlType(uint32_t type)
 {
-    CTutorial::SetFlag22(index);
+    CTutorial::UnlockControlType(type);
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_STDCALL S4R_CTutorial_ClearFlag(uint32_t index)
+void CC_STDCALL S4R_CTutorial_UnlockControl(uint32_t control)
 {
-    CTutorial::ClearFlag(index);
+    CTutorial::UnlockControl(control);
     S4R_NO_TAIL_JUMP();
 }
 
 namespace {
 
-/* the control bit table (0x007B3FA8, 0x5D dwords) that Init sets to ones */
 /* the GUI dialog that the tutorial ignores (0x24) */
 constexpr int kTutorialDialog = 0x24;
 /* the first argument of the sender's slot 10 (0x39) */
 constexpr uint32_t kSenderHandleKind = 0x39;
 
-/* the flag tables of the callbacks (words of 32 bits, indexed by the control or flag number >> 5) */
-
-uint32_t *WordOf(uintptr_t table, uint32_t index)
+/* the bit tables of the callbacks: words of 32 bits, indexed by a dialog, control or control type number */
+bool BitOf(const uint32_t *table, uint32_t index)
 {
-    return &reinterpret_cast<uint32_t *>(table)[index >> 5];
+    return ((table[index >> 5] >> (index & 0x1F)) & 1u) != 0;
 }
 
-bool BitOf(uintptr_t table, uint32_t index)
-{
-    return ((*WordOf(table, index) >> (index & 0x1F)) & 1u) != 0;
-}
-
-void SetBitOf(uintptr_t table, uint32_t index, bool on)
+void SetBitOf(uint32_t *table, uint32_t index, bool on)
 {
     const uint32_t mask = 1u << (index & 0x1F);
     if (on)
-        *WordOf(table, index) |= mask;
+        table[index >> 5] |= mask;
     else
-        *WordOf(table, index) &= ~mask;
+        table[index >> 5] &= ~mask;
 }
 
 } // namespace
@@ -282,16 +302,14 @@ void SetBitOf(uintptr_t table, uint32_t index, bool on)
    (xor) before its last stores, so eax is zero at the ret, and the port returns 0. */
 int32_t CTutorial::Init()
 {
-    uint32_t *const bits = reinterpret_cast<uint32_t *>(reinterpret_cast<uintptr_t>(&CTutorial::State().controlBits));
-    const uint32_t bitWords = 0x5Du;
-    for (uint32_t k = 0; k < bitWords; ++k)
-        bits[k] = 0xFFFFFFFFu;
+    for (uint32_t k = 0; k < kControlWords; ++k)
+        State().requestedEnabledControls[k] = 0xFFFFFFFFu;
     engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
-    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_CtrlStatusA));
+    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_RecordRequestedState));
     ResetGuiSize();
     engine::IEventEngine::Current()->RegisterHandle(&CTutorial::Instance());
     engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
-    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_CtrlStatusB));
+    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_IsControlEnabled));
     ClearStateTables();
     unknown04 = 0;
     handle = 0;
@@ -338,41 +356,35 @@ void CC_THISCALL S4R_CTutorial_ReleaseHandle(CTutorial *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x004BBEB0 (stdcall, five arguments; ret 0x14): the control status callback that Init sets first. The original's al is the fourth
-   argument at entry and is not written, so the ret leaves it there: the port returns enable. */
-uint8_t CTutorial::CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument)
+/* 0x004BBEB0 (stdcall, five arguments; ret 0x14): al is the fourth argument at entry and is not written, so the port returns it */
+uint8_t CTutorial::RecordRequestedState(uint32_t, uint32_t control, uint32_t, uint8_t enable, uint32_t)
 {
-    (void)unusedFirstArgument;
-    (void)unusedSecondArgument;
-    (void)unusedThirdArgument;
-    SetBitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().controlBits), control, enable != 0);
+    SetBitOf(State().requestedEnabledControls, control, enable != 0);
     return enable;
 }
 
-/* 0x004BBF10 (stdcall, five arguments; ret 0x14): the control status callback that Init sets second. The original reads the fifth
-   argument (gate) before its push and the fourth (enable) after it. The bit follows enable when (gate & 6) is zero. Returns the bool
-   in al: true when the bit stateBit of 0x7B4298 or the bit flagBit of 0x7B42A4 is set, else the negation of the bit control of 0x7B4120 (sete). */
-bool CTutorial::CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate)
+/* 0x004BBF10 (stdcall, five arguments; ret 0x14; returns al) */
+bool CTutorial::IsControlEnabled(uint32_t dialog, uint32_t control, uint32_t type, uint8_t enable, uint8_t phase)
 {
-    if ((gate & 6) == 0)
-        SetBitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().controlBits), control, enable != 0);
-    if (BitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().stateWords), stateBit))
+    if ((phase & 6) == 0)
+        SetBitOf(State().requestedEnabledControls, control, enable != 0);
+    if (BitOf(State().unlockedDialogs, dialog))
         return true;
-    if (BitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().flagWord), flagBit))
+    if (BitOf(&State().unlockedControlTypes, type))
         return true;
-    return !BitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().flags), control);
+    return !BitOf(State().lockedControls, control);
 }
 
-uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument)
+uint8_t CC_STDCALL S4R_CTutorial_RecordRequestedState(uint32_t dialog, uint32_t control, uint32_t type, uint8_t enable, uint32_t phase)
 {
-    const uint8_t result = CTutorial::CtrlStatusA(unusedFirstArgument, control, unusedSecondArgument, enable, unusedThirdArgument);
+    const uint8_t result = CTutorial::RecordRequestedState(dialog, control, type, enable, phase);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-bool CC_STDCALL S4R_CTutorial_CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate)
+bool CC_STDCALL S4R_CTutorial_IsControlEnabled(uint32_t dialog, uint32_t control, uint32_t type, uint8_t enable, uint8_t phase)
 {
-    const bool result = CTutorial::CtrlStatusB(stateBit, control, flagBit, enable, gate);
+    const bool result = CTutorial::IsControlEnabled(dialog, control, type, enable, phase);
     S4R_NO_TAIL_JUMP();
     return result;
 }
