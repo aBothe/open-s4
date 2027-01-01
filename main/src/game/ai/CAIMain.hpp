@@ -148,8 +148,8 @@ public:
     /* the scheduler object: a CAIScheduler (its list helpers are rebuilt; the byte array keeps CAIMain standard-layout) */
     agents::CAIScheduler *Scheduler() { return reinterpret_cast<agents::CAIScheduler *>(scheduler); }
     /* +0x5C: the evaluation sub-object, a CAIAgentEvaluation (CAIAgentEvaluation.hpp, 0x2C bytes: its CAIAgent part,
-       then its index at +0x80 and its entries pointer at +0x84). Its index is the dword that Start sets to 1 (the
-       original's "started" is this field; see BUGS.md row 108). */
+       then its index at +0x80 and its entries pointer at +0x84). Its index is the dword that Start sets to 1 (there
+       is no separate "started" flag). */
     union { agents::CAIAgentEvaluation evaluation; }; /* built and destroyed by the constructor and destructor */
 
     /* the sub-object as its CAIAgent base (the scheduler's Init and the base's body take an agent) */

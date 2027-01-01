@@ -98,7 +98,7 @@ namespace game::ai::players {
    The simulation is identical in both cases (the seed trace of 11 lines matches), the graphics files are loaded in the same
    order (Log\Trace*.txt), and the calls of the building image lookup 0x586370 are identical. The 5 bytes patched at 0x50D520 are
    not shared with another hook and no code jumps into them. The cause is not found; do not assume the piles or buildings
-   problem is in this function's code. See BUGS.md. */
+   problem is in this function's code. See docs/open-points.md. */
 void CC_STDCALL CAIPlayerAI::Load(io::stream::CMemStream &stream)
 {
     stream.ReadDwordExpect(kTagBegin);

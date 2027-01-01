@@ -113,7 +113,7 @@ Running, driving and judging tests: the `s4-test` skill. Switches, test maps and
 
 ## Document and commit
 - Header comment of the source file; differences brought by the rebuild in `docs\rebuild-differences.md`; bugs of the
-  original as a row in `BUGS.md` (verified against the binary) and in the reply.
+  original as a row in `BUGS.md` (verified against the binary; table of its area, next free number) and in the reply.
 - Commit and push at milestones, on `main`, files by name (`git add main/src docs tools BUGS.md .claude/skills`).
   The working tree may hold the user's own changes (`dev.txt`): leave them. Never commit anything from `Save\`.
 

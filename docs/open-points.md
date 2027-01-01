@@ -435,6 +435,14 @@ only constructed, loaded, saved or dumped without a label. Some were not scanned
 `FogRevealNode`, `TransportCargo`), and the scans did not cover every subclass or unhooked function. Many new names are
 inferred from use; unchanged object code does not show that a name is right.
 
+## Render flake on `2-building-test.map` (`S4REBUILD_MAP`)
+
+About half of the runs with all hooks do not draw some buildings (mines, neighbours of the oil press) or the piles of
+production buildings. The simulation is identical (seed trace), and the graphics files and building image calls match.
+Leaving out only the hook of `CAIPlayerAI::Load` (0x50D520) drew everything in 8 of 8 runs, although `Load` never runs at
+map start and its body matches the original. The cause is unknown. The pile slot 5 (`CPile::FillUpdateRecord`, 0x41A230)
+has been hooked since; whether the flake is gone is not shown.
+
 ## Open access violations (2026-12-28)
 
 Two intermittent ones were seen: after loading a save (a bad sprite index read in the graphics lookup) and on a random map

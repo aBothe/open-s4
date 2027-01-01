@@ -35,7 +35,7 @@
  *   `CAIPlayerSlotTable`, rebuilt with their reset, load and save; the evaluation of one player, 0x50A4E0, stays
  *   original), and the player objects' slots 0 and 1 (0x50C890, 0x50D4C0). The scheduler (`CAIScheduler.cpp`) and the
  *   agent base (`CAIAgent.cpp`) are rebuilt in their own files; the evaluation sub-object (CAIAgentEvaluation, a member
- *   at +0x5C, in `CAIAgentEvaluation.cpp`) has its index at +0x80, which Start sets to 1 (BUGS.md 108). The base body
+ *   at +0x5C, in `CAIAgentEvaluation.cpp`) has its index at +0x80, which Start sets to 1. The base body
  *   0x5030F0 (`S4R_CAIAgent_DtorBody`) is called through the agent base.
  *   Verification: checkrets 0 mismatches. Romans 1 seed trace identical with the eight new hooks left out (7 of 7
  *   lines); the mutation of CreatePlayer (no bit set in flags) changes all 7 lines; the mutation of IsActive (always
