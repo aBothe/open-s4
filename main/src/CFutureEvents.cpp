@@ -41,7 +41,7 @@ void *const kExpireHandlers[FUTURE_HANDLED_KINDS] = {
     reinterpret_cast<void *>(&S4R_CFutureEvents_Record_ForwardToGlobal4B7850),
     reinterpret_cast<void *>(&S4R_CFutureEvents_Record_ApplyToRing),
     reinterpret_cast<void *>(&S4R_CFutureEvents_Record_DemolishBuildingObject),
-    reinterpret_cast<void *>(&S4R_CFutureEvents_Record_CallVehicleFlagged469EA0),
+    reinterpret_cast<void *>(&S4R_CFutureEvents_Record_LaunchVehicleShot),
     reinterpret_cast<void *>(&S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints),
     reinterpret_cast<void *>(&S4R_Request4A5400_Run),
     reinterpret_cast<void *>(&S4R_KindEntryUpdate_4A5590),
@@ -332,7 +332,7 @@ void CFutureEvents::Record::DemolishBuildingObject()
 
 /* 0x4A5380 (expiry handler of kind 6): the object of objectId must have kind 2 or 4 and the flag bit 0x2000000, then 0x469EA0 runs on it
    (thiscall, two stack arguments: arg4 first, arg5 second; the listing pushes +0x10 and then +0x0C). */
-void CFutureEvents::Record::CallVehicleFlagged469EA0()
+void CFutureEvents::Record::LaunchVehicleShot()
 {
     if (objectId == 0)
         return;
@@ -341,7 +341,7 @@ void CFutureEvents::Record::CallVehicleFlagged469EA0()
         return;
     if ((static_cast<uint32_t>(obj->flags) & 0x2000000u) == 0)
         return;
-    S4R_CVehicle_FlaggedEvent(obj, arg4, arg5);
+    S4R_CVehicle_LaunchShot(obj, arg4, arg5);
 }
 
 /* 0x4A53D0 (expiry handler of kind 7): CAnimalManager::Instance().CountQuota4(a1, a2, a3, a4) with a1 = the low word of arg4, a2 = its
@@ -386,9 +386,9 @@ void CC_THISCALL S4R_CFutureEvents_Record_DemolishBuildingObject(CFutureEvents::
     self->DemolishBuildingObject();
 }
 
-void CC_THISCALL S4R_CFutureEvents_Record_CallVehicleFlagged469EA0(CFutureEvents::Record *self)
+void CC_THISCALL S4R_CFutureEvents_Record_LaunchVehicleShot(CFutureEvents::Record *self)
 {
-    self->CallVehicleFlagged469EA0();
+    self->LaunchVehicleShot();
 }
 
 void CC_THISCALL S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints(CFutureEvents::Record *self)

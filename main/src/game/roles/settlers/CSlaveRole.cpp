@@ -712,7 +712,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
             static_cast<game::simulation::MovingEntity *>(settler)->AssignTaskList(&ReleaseList(), -1);
             MovingOf(settler).action = game::EntityAction::InPlace;
             game::simulation::CLogic *logic = game::simulation::CLogic::Current();
-            logic->futureEvents->Schedule(static_cast<FutureEventKind>(9), 4, settler->id,
+            logic->futureEvents->Schedule(FutureEventKind::FreeSlave, 4, settler->id,
                                           static_cast<uint32_t>(event->entity), 0);
         } else {
             FinderFallback(settler, true);

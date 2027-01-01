@@ -383,7 +383,7 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
             game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
             effects->PlaceResourceEntry(
                 0x4E, 0x30, cx, cy, variant, 0, 0);
-            game::simulation::CLogic::Current()->futureEvents->Schedule(static_cast<FutureEventKind>(2),
+            game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::AttackObject,
                 static_cast<uint32_t>(variant + 6), id, 0xFF, 0);
             if (static_cast<int32_t>(victim->Player()) == localPlayer) {
                 obj->AddFlag(game::simulation::ObjectFlags::Bit21);

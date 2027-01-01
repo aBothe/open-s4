@@ -53,7 +53,7 @@ public:
         /* 0x4A5380 (expiry handler of kind 6, kExpireHandlers[6]; thiscall, no stack argument, ret; the name is a guess): when
          * objectId is not 0, the object of that id has kind 2 or 4 and the flag bit 0x2000000, the function 0x469EA0 (thiscall, two
          * stack arguments arg4 and arg5, ret 8; not named yet) runs on that object. */
-        void CallVehicleFlagged469EA0();
+        void LaunchVehicleShot();
         /* 0x4A53D0 (expiry handler of kind 7, kExpireHandlers[7]; thiscall, no stack argument, ret; the name is a guess):
          * CAnimalManager::Instance().CountQuota4 with the two 16-bit halves of arg4 (x, then y) and of arg5 (x, then y). The result
          * is discarded, as the only caller, Sweep, does. */
@@ -167,7 +167,7 @@ void CC_THISCALL S4R_CFutureEvents_Record_ApplyFlagsToObject(CFutureEvents::Reco
 void CC_THISCALL S4R_CFutureEvents_Record_NotifyObjectIfFlagged(CFutureEvents::Record *self); /* 0x4A4DD0 */
 int32_t CC_THISCALL S4R_CFutureEvents_Record_ForwardToGlobal4B7850(CFutureEvents::Record *self); /* 0x4A4E10 */
 void CC_THISCALL S4R_CFutureEvents_Record_DemolishBuildingObject(CFutureEvents::Record *self); /* 0x4A5350 */
-void CC_THISCALL S4R_CFutureEvents_Record_CallVehicleFlagged469EA0(CFutureEvents::Record *self); /* 0x4A5380 */
+void CC_THISCALL S4R_CFutureEvents_Record_LaunchVehicleShot(CFutureEvents::Record *self); /* 0x4A5380 */
 void CC_THISCALL S4R_CFutureEvents_Record_ApplyToRing(CFutureEvents::Record *self); /* 0x4A4E30 */
 void CC_THISCALL S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints(CFutureEvents::Record *self); /* 0x4A53D0 */
 bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue); /* 0x4A4A00 */

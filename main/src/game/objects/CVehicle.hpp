@@ -285,14 +285,14 @@ public:
        value of the typeData (+0x48) plus the distance goes to the virtual slot 3 of the object at 0xA32A28 + 0x20 (the
        arguments are 6, the value, this word +0x8, the id and the target position), the value at 0xA32A04 + 0x20 is
        stored by SetField70 (0x469E80), and the virtual slot 53 of this runs last. The meanings of those virtual slots are not decoded. */
-    void TurnTowardObject(int id);
+    void TurnTowardObject(int targetObjectId);
     /* 0x469E80 (thiscall, one stack argument; ret 4): this+0x70 becomes the dword at the type data's +0x4C plus the argument.
        The +0x70 field is not declared on CVehicle; the body writes it raw, as the original does. */
     void SetField70(uint32_t value);
     /* 0x469EA0 (thiscall, two stack arguments: targetObjectId is an object id, packedPosition a packed position (x low word, y high word); ret 8; the
-       name is a guess): sends the vehicle's event through the sender at +0x24 of the CLogic (see CVehicle_FlaggedEvent.cpp). It is
-       the expiry handler's call (CFutureEvents::Record::CallVehicleFlagged469EA0). */
-    void FlaggedEvent(uint32_t targetObjectId, uint32_t packedPosition);
+       name is a guess): launches the shot at the target through the sender at +0x24 of the CLogic (see CVehicle_LaunchShot.cpp). It is
+       the expiry handler's call (CFutureEvents::Record::LaunchVehicleShot). */
+    void LaunchShot(uint32_t targetObjectId, uint32_t packedPosition);
     /* 0x469A90 (thiscall, one stack argument: the kind; ret 4): true when the counter of the kind is set. Kind 7 reads the byte +0x75,
        kind 0x14 the byte +0x77; other kinds give false. The name is a guess. */
     bool IsCounterPending(uint32_t kind);
@@ -429,7 +429,7 @@ void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsign
 int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir);
 uint32_t CC_THISCALL S4R_CVehicle_AdvanceTurn(game::simulation::CVehicle *self, uint32_t amount);
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id);
-void CC_THISCALL S4R_CVehicle_FlaggedEvent(game::simulation::CVehicle *self, uint32_t targetObjectId, uint32_t packedPosition); /* 0x469EA0 (ret 8) */
+void CC_THISCALL S4R_CVehicle_LaunchShot(game::simulation::CVehicle *self, uint32_t targetObjectId, uint32_t packedPosition); /* 0x469EA0 (ret 8) */
 void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const game::tasks::CEntityTask *rec);
 void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self);
 uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self, uint32_t x, uint32_t y, uint32_t flags); /* 0x46A520 (ret 0xC) */

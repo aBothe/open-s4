@@ -1057,7 +1057,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                         if ((seed1 >> 16) < TypeChanceThreshold(type)) {
                             const uint32_t seed2 = ClockRandomStep();
                             const uint32_t value = 0x14u + ((seed2 >> 16) & 0x0Fu);
-                            const bool hit = game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::Slot1, value, targetId, 0u, 0x800000u);
+                            const bool hit = game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::ChangeObjectFlags, value, targetId, 0u, 0x800000u);
                             if (hit)
                                 target->AddFlag(game::simulation::ObjectFlags::Stunned);
                         }

@@ -208,10 +208,9 @@ bool IsBlockedCell(int32_t x, int32_t y)
    byte the slot returns. */
 bool SendMoveMessage(int32_t value, int32_t effect, int32_t targetX, int32_t targetY, uint32_t heading)
 {
-    constexpr int32_t kMessageType = 7;
     const uint32_t first = (static_cast<uint32_t>(targetX) << 16) | static_cast<uint32_t>(effect);
     const uint32_t second = (heading << 16) | static_cast<uint32_t>(targetY);
-    return game::simulation::CLogic::Current()->futureEvents->CallSchedule(static_cast<FutureEventKind>(kMessageType), static_cast<uint32_t>(value), 0u, first, second);
+    return game::simulation::CLogic::Current()->futureEvents->CallSchedule(FutureEventKind::ContinueAnimalMove, static_cast<uint32_t>(value), 0u, first, second);
 }
 
 /* a blocked cell: the effect of the animal goes and a resource effect takes its place */

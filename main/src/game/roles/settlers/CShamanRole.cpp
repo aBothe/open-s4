@@ -846,7 +846,7 @@ uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::Ob
         return eaxAfterGoal;
 
     const uint32_t packed = (static_cast<uint32_t>(goalFlyingId) << 16) | targetId;
-    game::simulation::CLogic::Current()->futureEvents->Schedule(static_cast<FutureEventKind>(8), 5,
+    game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::EnslaveSettler, 5,
         static_cast<uint32_t>(settler->id), packed, targetSerial);
 
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&object->pos);

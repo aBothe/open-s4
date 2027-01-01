@@ -1,8 +1,8 @@
 /**
- * @file CVehicle_FlaggedEvent.cpp
- * @brief CVehicle::FlaggedEvent (0x469EA0, thiscall, two stack arguments, ret 8)
+ * @file CVehicle_LaunchShot.cpp
+ * @brief CVehicle::LaunchShot (0x469EA0, thiscall, two stack arguments, ret 8)
  * @details
- *   The expiry handler of kind 6 (CFutureEvents::Record::CallVehicleFlagged469EA0) runs this on a vehicle whose flag bit
+ *   The handler of FutureEventKind::LaunchVehicleShot (CFutureEvents::Record::LaunchVehicleShot) runs this on a vehicle whose flag bit
  *   0x2000000 is set. The function sends events through the event manager at 0xA32A28 (CLogic::Current): the sender at +0x24
  *   (its slots 4 and 6) and the manager at +0x20 (its slot 3). Its damage value is the base of the cell of the vehicle's
  *   position (the same rule as CSoldierRole's SoldierBaseDamage) times the type data's scale at +0x38.
@@ -27,7 +27,7 @@ namespace {
    y * width + x of the object's position (x low word, y high word, the width at 0x6829A8); the tile word of the territory map
    (0x9A4124) gives a tile record whose low nibble is the owner. When the owner and the object's player share a team (the team
    table 0x8076DC), the value is the dword at 0x7964F8 + 0x1128 * player, else the one at 0x7964FC + 0x1128 * player. */
-int32_t FlaggedEventBaseValue(const ObjectBase *obj)
+int32_t ShotBaseValue(const ObjectBase *obj)
 {
     const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
@@ -49,7 +49,7 @@ using SendSix = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, ui
 /* 0x469EA0 (thiscall, targetObjectId and packedPosition on the stack, ret 8). targetObjectId is an object id (the table 0x738A4C); packedPosition is a packed position.
    The original's order of the sends is kept: the sender's slot 6 or 4 first (its eax becomes the base of the next arguments),
    then a second slot 4 send when arg40 is not 0, then the manager's slot 3 send when the target's flag 0x2000000 is set. */
-void CVehicle::FlaggedEvent(uint32_t targetObjectId, uint32_t packedPosition)
+void CVehicle::LaunchShot(uint32_t targetObjectId, uint32_t packedPosition)
 {
     CLogic *const logic = CLogic::Current();
     const VehicleTypeData *const info = typeData;
@@ -72,7 +72,7 @@ void CVehicle::FlaggedEvent(uint32_t targetObjectId, uint32_t packedPosition)
     }
 
     /* the damage: (base * scale38 + 127) >> 8 (signed; the product wraps as 32 bits), and 1 when that is 0 */
-    const int32_t base = FlaggedEventBaseValue(this);
+    const int32_t base = ShotBaseValue(this);
     const int32_t product = static_cast<int32_t>(static_cast<uint32_t>(base) * static_cast<uint32_t>(info->scale38));
     const int32_t dmg = (product + 0x7F) >> 8;
 
@@ -82,15 +82,15 @@ void CVehicle::FlaggedEvent(uint32_t targetObjectId, uint32_t packedPosition)
         CFutureEvents *const events = logic->futureEvents;
         const uint32_t dmgOut = dmg != 0 ? static_cast<uint32_t>(dmg) : 1u;
         const uint32_t owner = Player(); /* the original's eax here is the owner nibble of this vehicle */
-        events->CallSchedule(FutureEventKind::Slot2, static_cast<uint32_t>(next), targetObjectId, dmgOut, static_cast<uint32_t>(owner));
+        events->CallSchedule(FutureEventKind::AttackObject, static_cast<uint32_t>(next), targetObjectId, dmgOut, static_cast<uint32_t>(owner));
     }
 }
 
 } /* namespace game::simulation */
 
 /* 0x469EA0 */
-void CC_THISCALL S4R_CVehicle_FlaggedEvent(game::simulation::CVehicle *self, uint32_t targetObjectId, uint32_t packedPosition)
+void CC_THISCALL S4R_CVehicle_LaunchShot(game::simulation::CVehicle *self, uint32_t targetObjectId, uint32_t packedPosition)
 {
-    self->FlaggedEvent(targetObjectId, packedPosition);
+    self->LaunchShot(targetObjectId, packedPosition);
     S4R_NO_TAIL_JUMP();
 }

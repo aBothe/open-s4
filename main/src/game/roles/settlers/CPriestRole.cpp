@@ -232,7 +232,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
 
     if ((flags & 0x10000000u) != 0) {
         const uint32_t packed = (((static_cast<uint32_t>(x) << 8) | static_cast<uint32_t>(spell)) << 8) | static_cast<uint32_t>(player);
-        game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::Slot3, 0xC, id, packed, (flags << 16) | static_cast<uint32_t>(y));
+        game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::CastSpell, 0xC, id, packed, (flags << 16) | static_cast<uint32_t>(y));
     } else {
         int32_t tableValue = ::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellRadii)[race][spell + 2];
         if (tableValue < 0)
@@ -308,7 +308,7 @@ int32_t PriestSpellCast::AffectInArea(uint32_t playerMask, uint32_t classBits, g
         if (found->HasFlag(effectBit))
             continue;
         found->AddFlag(effectBit);
-        game::simulation::CLogic::Current()->futureEvents->CallSchedule(FutureEventKind::Slot1, static_cast<uint32_t>(time), static_cast<uint32_t>(found->id), 0u,
+        game::simulation::CLogic::Current()->futureEvents->CallSchedule(FutureEventKind::ChangeObjectFlags, static_cast<uint32_t>(time), static_cast<uint32_t>(found->id), 0u,
             game::simulation::Bits(effectBit));
         if (unitEffect != 0)
             game::simulation::CLogic::Current()->effects->PlaceResourceEntry(unitEffect, 0, search.foundX, search.foundY, 0, 0, 0);

@@ -583,7 +583,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StartShield(int32_t time)
         return;
     game::simulation::ObjectBase *const shielded = game::simulation::CObjectList::Instance()[targetSettlerId];
     shielded->RemoveFlag(game::simulation::ObjectFlags::Bit16);
-    game::simulation::CLogic::Current()->futureEvents->CallSchedule(FutureEventKind::Slot1, static_cast<uint32_t>(time), static_cast<uint32_t>(shielded->id), 0x00010000u, 0u);
+    game::simulation::CLogic::Current()->futureEvents->CallSchedule(FutureEventKind::ChangeObjectFlags, static_cast<uint32_t>(time), static_cast<uint32_t>(shielded->id), 0x00010000u, 0u);
 }
 
 /* the hook entry of CMilitaryBuildingRole::StartShield (0x434860, ret 4) */

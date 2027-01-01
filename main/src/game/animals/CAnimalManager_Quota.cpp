@@ -20,14 +20,13 @@ namespace animals {
 namespace {
 
 /* the game's values of the message (the others are the original's arithmetic, kept as numbers) */
-constexpr int kMessageType = 7;        /* the first argument of every quota message */
 constexpr int kNotifySubtype = 1;      /* the subtype of CountQuotaAndNotify */
 constexpr uint32_t kButterflySubtypes = 0x14; /* SpawnButterflies: the subtype is (seed >> 16) % 20 */
 
 /* the future event of kind 7 for the quota messages */
 void SendQuotaMessage(int subtype, uint32_t packed, int y)
 {
-    game::simulation::CLogic::Current()->futureEvents->CallSchedule(static_cast<FutureEventKind>(kMessageType), static_cast<uint32_t>(subtype), 0u, packed,
+    game::simulation::CLogic::Current()->futureEvents->CallSchedule(FutureEventKind::ContinueAnimalMove, static_cast<uint32_t>(subtype), 0u, packed,
         static_cast<uint32_t>(y));
 }
 

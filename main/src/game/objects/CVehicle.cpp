@@ -561,9 +561,9 @@ int game::simulation::CVehicle::TurnToHeading(int dir)
 }
 
 /* 0x46A280 (see CVehicle.hpp): turns toward the object of the id, then the speed step and the three calls */
-void game::simulation::CVehicle::TurnTowardObject(int id)
+void game::simulation::CVehicle::TurnTowardObject(int targetObjectId)
 {
-    const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[static_cast<unsigned>(id)];
+    const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[static_cast<unsigned>(targetObjectId)];
     uint32_t tpos = static_cast<uint32_t>(static_cast<int>(target->pos));
     uint32_t opos = static_cast<uint32_t>(static_cast<int>(pos));
     int dy = (int)((int32_t)tpos >> 16) - (int)((int32_t)opos >> 16);
@@ -571,9 +571,9 @@ void game::simulation::CVehicle::TurnTowardObject(int id)
     int dir = S4R_HexDirection(dx, dy);
     int dist = TurnToHeading(dir);
 
-    uint16_t word = id;
     uint32_t value = typeData->turnEventBase + (uint32_t)dist;
-    game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::Slot6, value, word, id, tpos);
+    /* the event belongs to this vehicle (the id word at +8); the target is its first argument */
+    game::simulation::CLogic::Current()->futureEvents->Schedule(FutureEventKind::LaunchVehicleShot, value, id, targetObjectId, tpos);
 
     SetField70(static_cast<uint32_t>(game::CGameClock::Instance().GetTick()));
 
