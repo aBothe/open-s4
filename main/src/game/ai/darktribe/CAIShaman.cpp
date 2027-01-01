@@ -34,6 +34,7 @@
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
+#include "game/ecosector/SectorPileChain.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -200,18 +201,15 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
     if (!node)
         return 0;
     uint16_t candidateId = S4R_AINode_KindLink(node, kind);
-    const game::simulation::CPile *cur = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(candidateId);
-    while (cur) {
-        const game::map::MapPosition pos = cur->pos;
+    for (const game::simulation::CPile &pile : game::ecosector::SectorPileChain(candidateId)) {
+        const game::map::MapPosition pos = pile.pos;
         int32_t dx = pos.X() - x0;
         int32_t dy = pos.Y() - y0;
         int32_t distance = game::map::HexDistance(dx, dy);
-        if (distance < bestDistance && cur->amountByte > cur->claimedItemCount) {
+        if (distance < bestDistance && pile.amountByte > pile.claimedItemCount) {
             bestDistance = distance;
-            found = cur->id;
+            found = pile.id;
         }
-        uint16_t next = cur->word2A;
-        cur = game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(next);
     }
 
     if (found == 0)

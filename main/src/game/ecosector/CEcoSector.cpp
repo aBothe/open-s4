@@ -6,6 +6,7 @@
  */
 
 /* CEcoSector.cpp - CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot */
+#include "game/ecosector/SectorPileChain.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "msvc6.h"
 #include "game/ecosector/CEcoSector.hpp"
@@ -623,12 +624,6 @@ uint32_t CC_THISCALL S4R_CEcoSector_FindForPile49B360(game::ecosector::CEcoSecto
     return result;
 }
 
-/* the pile of an object id: the object of the id when its kind is a pile (0x10), else null (the original's test order) */
-static game::simulation::CPile *PileOfObjectId(uint32_t id)
-{
-    return game::simulation::CObjectList::Instance().Get<game::simulation::CPile>(id);
-}
-
 /* 0x41B630 (stdcall, three stack arguments: the first pile id, x, y; ret 0xC; ecx unused; static). See the header. The original's SEH
    frame only unwinds the locals and has no catch: it is not reproduced. */
 uint32_t game::ecosector::CEcoSector::NearestPileInChain(uint32_t id, int32_t x, int32_t y)
@@ -637,23 +632,17 @@ uint32_t game::ecosector::CEcoSector::NearestPileInChain(uint32_t id, int32_t x,
         return 0;
     uint32_t result = 0;
     uint32_t bestDistance = 0xFFFFFFFFu;
-    uint32_t currentId = id;
-    game::simulation::CPile *pile = PileOfObjectId(currentId);
-    while (pile != nullptr) {
-        if (pile->GetAmountByte() != pile->claimedItemCount) {
-            uint32_t distance = static_cast<uint32_t>(game::map::HexDistance(x - pile->pos.X(), y - pile->pos.Y()));
-            game::roles::IPileRole *const role = pile->role;
+    for (game::simulation::CPile &pile : SectorPileChain(id)) {
+        if (pile.GetAmountByte() != pile.claimedItemCount) {
+            uint32_t distance = static_cast<uint32_t>(game::map::HexDistance(x - pile.pos.X(), y - pile.pos.Y()));
+            game::roles::IPileRole *const role = pile.role;
             /* virtual slot 11 of the pile's role (pile, &distance); the distance may be changed by it */
-            role->CallNoOpSlot11(pile, &distance);
+            role->CallNoOpSlot11(&pile, &distance);
             if (distance < bestDistance) {
                 bestDistance = distance;
-                result = currentId;
+                result = pile.id;
             }
         }
-        currentId = pile->word2A;
-        if (currentId == 0)
-            break;
-        pile = PileOfObjectId(currentId);
     }
     return result;
 }

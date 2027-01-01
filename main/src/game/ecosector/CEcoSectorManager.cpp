@@ -7,6 +7,7 @@
 
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
    settler ids it holds to the size the player's value asks for */
+#include "game/ecosector/SectorPileChain.hpp"
 #include "game/map/TileRecord.hpp"
 #include "msvc6.h"
 #include "msvc6_heap.h"
@@ -848,27 +849,18 @@ uint32_t CEcoSectorManager::FindNearestPile(uint32_t player, int32_t x, int32_t 
         CEcoSector *const sector = slots[index];
         if (sector == nullptr || static_cast<uint32_t>(sector->owner) != player)
             continue;
-        uint32_t next = S4R_AINode_KindLink(sector, kind);
-        while (next != 0) {
-            const uint32_t current = next;
-            CPile *pile = CObjectList::Instance().Get<CPile>(current);
-            if (pile == nullptr) {
-                /* bug of the original fixed: it read the word +0x2A of the zeroed pointer; the chain ends here */
-                break;
-            } else {
-                const uint16_t pileTile = game::map::Landscape::Get().TileIds()[pile->CellIndex()];
-                const uint16_t ownTile = game::map::Landscape::Get().TileIds()[game::map::Landscape::Get().Size() * y + x];
-                if (game::map::TileRecord::At(pileTile).EcoSector() == game::map::TileRecord::At(ownTile).EcoSector()) {
-                    const uint32_t at = static_cast<uint32_t>(static_cast<int>(pile->pos));
-                    const int32_t distance = game::map::HexDistance(x - static_cast<int32_t>(at & 0xFFFFu),
-                                                                    y - (static_cast<int32_t>(at) >> 16));
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = current;
-                    }
+        for (CPile &pile : SectorPileChain(S4R_AINode_KindLink(sector, kind))) {
+            const uint16_t pileTile = game::map::Landscape::Get().TileIds()[pile.CellIndex()];
+            const uint16_t ownTile = game::map::Landscape::Get().TileIds()[game::map::Landscape::Get().Size() * y + x];
+            if (game::map::TileRecord::At(pileTile).EcoSector() == game::map::TileRecord::At(ownTile).EcoSector()) {
+                const uint32_t at = static_cast<uint32_t>(static_cast<int>(pile.pos));
+                const int32_t distance = game::map::HexDistance(x - static_cast<int32_t>(at & 0xFFFFu),
+                                                                y - (static_cast<int32_t>(at) >> 16));
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = pile.id;
                 }
             }
-            next = pile->word2A;
         }
     }
     return best;
