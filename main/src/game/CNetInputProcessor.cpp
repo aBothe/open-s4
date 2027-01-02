@@ -4,7 +4,6 @@
  *        dispatch, virtual slot 0 of that vtable (Process, 0x004B7BB0).
  */
 
-#include "game/cheats/Menuman.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
@@ -236,10 +235,6 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
                     continue;
                 if (settler->HasFlag(game::simulation::ObjectFlags::Held) || settler->FlagClass() != game::simulation::ObjectClass::Specialist)
                     continue;
-#if S4R_NON_ORIGINAL_CHEATS
-                if (game::cheats::Menuman::IsMenuman(*settler)) /* not in the original: it stays what it is */
-                    continue;
-#endif
                 const uint32_t pos = PackedPosOf(settler);
                 const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16);
                 const uint32_t x = pos & 0xFFFFu;

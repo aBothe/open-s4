@@ -983,7 +983,11 @@ void CSettler::ChangeType(unsigned newType, uint8_t sendGoal, uint8_t addToSecto
     if (newType == 1) {
         const game::roles::SettlerTypeEntry &entry =
             game::roles::SettlerTypeEntry::At(type + 70u * static_cast<unsigned>(Race()));
-        if (entry.sectorGoal != 0)
+        bool returnsTool = entry.sectorGoal != 0;
+#if S4R_NON_ORIGINAL_CHEATS
+        returnsTool = returnsTool && !game::cheats::Menuman::IsMenuman(*this); /* not in the original: it has none */
+#endif
+        if (returnsTool)
             CPileManager::Instance()->DepositNear(pos.X(), pos.Y(), entry.sectorGoal, 1);
         if (FlagClass() != game::simulation::ObjectClass::Civilian)
             settlers.UnlinkFromGrid(this);
