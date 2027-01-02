@@ -1,5 +1,6 @@
 /* engine/IGuiEngine.cpp - the GUI engine's interface on the rebuilt functions (engine/guiengine). The one object of the class
  * has no fields: the state is in engine/guiengine/GuiEngineGlobals.hpp. */
+#include "engine/guiengine/GuiRenderDialog.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/guiengine/GuiEventProc.hpp"
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
@@ -71,6 +72,11 @@ bool IGuiEngine::SetText(GuiDialog dialog, int ctrl, const char *text)
 bool IGuiEngine::SetControlVisibility(GuiDialog dialog, int ctrl, bool visible)
 {
     return RebuiltGuiEngine::SetControlVisibility(this, engine::DialogNumber(dialog), ctrl, visible);
+}
+
+void IGuiEngine::SetExtraFigure(GuiDialog dialog, const guiengine::GuiExtraFigure &figure)
+{
+    guiengine::GuiRenderDialog::SetExtraFigure(engine::DialogNumber(dialog), figure);
 }
 
 bool IGuiEngine::SetFontTemplate(GuiDialog dialog, int ctrl, int font)

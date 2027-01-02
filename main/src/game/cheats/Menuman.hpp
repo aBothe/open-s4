@@ -17,6 +17,9 @@ namespace game::simulation {
 class CSettler;
 class ObjectBase;
 }
+namespace game {
+struct GuiPercentRow;
+}
 
 namespace game::cheats {
 
@@ -31,6 +34,9 @@ public:
 
     /* replaces the image and palette words of the settler's draw record; frame is the frame of the settler's job,
        jobFrames the number of them */
+    /* the menumen of the selection, for the specialist panel (a count of 0: none is shown) */
+    static void ShowInSpecialistPanel(const GuiPercentRow &row);
+
     static void FillImage(const simulation::CSettler &settler, uint32_t frame, uint32_t jobFrames, uintptr_t *out);
 };
 

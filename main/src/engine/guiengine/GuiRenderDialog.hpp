@@ -6,8 +6,11 @@
 #include <windows.h>
 #include "msvc6.h"
 #include "engine/guiengine/GuiControl.hpp"
+#include "engine/guiengine/GuiExtraFigure.hpp"
 
 namespace engine::guiengine {
+
+struct GuiDialogRecord;
 
 class GuiRenderDialog {
 public:
@@ -20,6 +23,16 @@ public:
      * a static text, or the edit text) with the GUI font, the offsets and the colour of the text style of its font. Returns
      * false, and draws nothing, when the control is hidden or has no text. */
     static bool CC_CDECL DrawControlText(HDC dc, GuiControl *ctrl);
+
+    /* not in the original: the extra figure of one dialog (GuiExtraFigure). An open dialog is redrawn when it changes. */
+    static void SetExtraFigure(int32_t dialog, const GuiExtraFigure &figure);
+
+private:
+    static void DrawExtraFigure(uint16_t *pixels, uint32_t pitch, const GuiDialogRecord &dialog, int32_t number);
+    static void DrawExtraCount(HDC dc, int32_t number);
+
+    static inline GuiExtraFigure s_extraFigure{};
+    static inline int32_t s_extraDialog = -1;
 };
 
 } /* namespace engine::guiengine */

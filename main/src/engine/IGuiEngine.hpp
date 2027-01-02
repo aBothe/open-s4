@@ -20,6 +20,9 @@ typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
 #define GUI_EVENT_CLOSE       11
 
 namespace engine {
+namespace guiengine {
+struct GuiExtraFigure;
+}
 class IGuiEngine {
 public:
     /* g_pGuiEngine (0xA32A0C): the pointer variable of the GUI engine object (reference: the game assigns it) */
@@ -47,6 +50,8 @@ public:
     bool SetControlVisibility(GuiDialog dialog, int ctrl, bool visible);
     bool SetFontTemplate(GuiDialog dialog, int ctrl, int font);
     bool SetImages(GuiDialog dialog, int ctrl, int image, int image2);
+    /* not in the original: GuiRenderDialog::SetExtraFigure */
+    void SetExtraFigure(GuiDialog dialog, const guiengine::GuiExtraFigure &figure);
     bool SetSliderPosition(GuiDialog dialog, int ctrl, int value);
     bool SetTooltipID(GuiDialog dialog, int ctrl, int text, int text2);
     bool EnableControl(GuiDialog dialog, int ctrl, bool enable);

@@ -17,6 +17,7 @@
 #include "engine/guiengine/blit/PaletteBlit.hpp"
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
+#include "engine/guiengine/GuiEngineLookup.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiImports.hpp"
 #include "resources/CGfxManager.hpp"
@@ -206,6 +207,8 @@ void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
                 c->dirty = 0;
         }
         if (writing) {
+            if (target)
+                DrawExtraFigure(static_cast<uint16_t *>(pixels), pitch, *dlg, open - 1);
             GUI_EndWriteToSurface(gfx, dlg->id);
             writing = false;
         }
@@ -236,8 +239,11 @@ void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
             if (advance)
                 ++c;
         }
-        if (writing)
+        if (writing) {
+            if (target)
+                DrawExtraCount(dc, open - 1);
             GUI_ReleaseGuiSurfaceDC(gfx, dlg->id, dc);
+        }
     }
 
     RedrawFlag = 0;
@@ -347,6 +353,61 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
 
     SelectObject(dc, oldFont);
     return true;
+}
+
+void GuiRenderDialog::SetExtraFigure(int32_t dialog, const GuiExtraFigure &figure)
+{
+    const bool changed = dialog != s_extraDialog || figure.count != s_extraFigure.count || figure.value != s_extraFigure.value;
+    s_extraDialog = dialog;
+    s_extraFigure = figure;
+    if (!changed)
+        return;
+    /* Render takes the record id of an open dialog, the table holds the dialog number + 1 */
+    for (uint32_t slot = 0; slot < kDialogCount; ++slot) {
+        if (OpenedDialogs[slot] == dialog + 1)
+            Render(static_cast<int32_t>(slot));
+    }
+}
+
+void GuiRenderDialog::DrawExtraFigure(uint16_t *pixels, uint32_t pitch, const GuiDialogRecord &dialog, int32_t number)
+{
+    const GuiExtraFigure &figure = s_extraFigure;
+    if (number != s_extraDialog || figure.count <= 0 || figure.x + figure.width > dialog.w ||
+        figure.y + figure.height > dialog.h)
+        return;
+    for (int32_t row = 0; row < figure.height; ++row) {
+        uint16_t *to = reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(pixels) + (figure.y + row) * pitch) + figure.x;
+        for (int32_t column = 0; column < figure.width; ++column) {
+            const uint16_t colour = figure.pixels[row * figure.width + column];
+            if (colour != 0)
+                to[column] = colour;
+        }
+    }
+    if (const GuiControl *bar = FindControl(number, figure.barControl)) {
+        GuiControl copy = *bar;
+        copy.x = static_cast<uint16_t>(copy.x + figure.shiftX);
+        copy.flags = static_cast<uint8_t>(copy.flags & ~8);
+        copy.value = static_cast<int8_t>(figure.value);
+        DrawDirtyControl(pixels, pitch, dialog.w, dialog.h, &copy);
+    }
+}
+
+void GuiRenderDialog::DrawExtraCount(HDC dc, int32_t number)
+{
+    if (number != s_extraDialog || s_extraFigure.count <= 0)
+        return;
+    const GuiControl *count = FindControl(number, s_extraFigure.countControl);
+    if (count == nullptr)
+        return;
+    char text[12];
+    util::FormatText(text, "%u", s_extraFigure.count);
+    /* a copy that shows a text of its own (kind 0x15) */
+    GuiControl copy = *count;
+    copy.x = static_cast<uint16_t>(copy.x + s_extraFigure.shiftX);
+    copy.flags = static_cast<uint8_t>(copy.flags & ~8);
+    copy.type = 0x15;
+    copy.text = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(text));
+    DrawControlText(dc, &copy);
 }
 
 } /* namespace engine::guiengine */
