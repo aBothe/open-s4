@@ -23,6 +23,8 @@
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
 #include "CS4InvalidMapException.hpp"
 #include "game/CellOffsetTable.hpp"
+#include "game/cheats/Menuman.hpp"
+#include "game/cheats/NonOriginalCheatsFlag.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/objects/CPile.hpp"
@@ -946,6 +948,13 @@ void ISettlerRole::BaseStep(game::simulation::ObjectBase *settler)
         return;
     }
     MovingOf(settler).stepRemaining = 0xFF;
+#if S4R_NON_ORIGINAL_CHEATS
+    if (game::cheats::Menuman::IsMenuman(*settler)) { /* not in the original */
+        duration = game::cheats::Menuman::NextStepDuration(duration);
+        settler->RegisterForLogicUpdate(duration);
+        return;
+    }
+#endif
     duration = 9;
     if (settler->settlerKind == SettlerKind::Carrier || settler->settlerKind == SettlerKind::Donkey) {
         const game::map::MapPosition at(settler->pos);

@@ -195,10 +195,11 @@ void Menuman::ShowInSpecialistPanel(const GuiPercentRow &row)
 void Menuman::FillImage(const simulation::CSettler &settler, uint32_t frame, uint32_t jobFrames, uintptr_t *out)
 {
     const int direction = static_cast<uint8_t>(settler.heading) % kDirectionCount;
-    /* frame 0 stands; the others are the walk, stretched over the frames of the pioneer's job */
+    /* frame 0 stands; the others are the walk, stretched over the frames of the pioneer's job and run through twice in
+       them, to keep pace with the steps */
     int image = 0;
     if (settler.action == EntityAction::Walk && jobFrames != 0)
-        image = static_cast<int>(frame % jobFrames * kWalkFrameCount / jobFrames);
+        image = static_cast<int>(frame * 2 % jobFrames * kWalkFrameCount / jobFrames);
     out[0] = reinterpret_cast<uintptr_t>(kImages + kImageOffsets[direction * kWalkFrameCount + image]);
     out[1] = reinterpret_cast<uintptr_t>(Palette());
 }
