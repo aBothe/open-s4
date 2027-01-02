@@ -21,6 +21,7 @@
  *   exits normally. Not exercised: `Report`, the settler save and `PlaceOrder`.
  */
 
+#include "game/cheats/Menuman.hpp"
 #include "game/objects/MovingEntityChain.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/CSettler.hpp"
@@ -526,6 +527,10 @@ uint32_t CSettlers::TakeNearestForVehicle(uint32_t vehicleId, uint32_t settlerCl
         return 0;
     uint32_t best = 0;
     for (MovingEntity &settler : MovingEntityChain(next)) {
+#if S4R_NON_ORIGINAL_CHEATS
+        if (game::cheats::Menuman::IsMenuman(settler)) /* not in the original: it does not work for a vehicle */
+            continue;
+#endif
         if (settler.HasFlag(ObjectFlags::SettlerGoal)) {
             const uint16_t settlerTile = game::map::Landscape::Get().TileIds()[settler.CellIndex()];
             if (game::map::TileRecord::At(settlerTile).EcoSector() == sector) {

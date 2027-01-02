@@ -45,6 +45,10 @@ private:
     /* not in the original (the cheat "!manacopter") */
     static void SpawnManacopter();
 #endif
+#if S4R_NON_ORIGINAL_CHEATS
+    /* not in the original (the cheat "!menuman") */
+    static void SpawnMenuman();
+#endif
 
 #if S4R_NON_ORIGINAL_CHEATS
     static inline bool s_instantBuilding = false;

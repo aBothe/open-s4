@@ -6,6 +6,7 @@ Run: python make.py [--force] [--model FILE] [--blender EXE] [options of game/re
   1. raw/extract.py        menu pictures            -> raw/cut-*.png
   2. model/figurine.py     cut-out T-pose           -> model/figurine.blend, .glb, .obj
   3. game/render_game.py   model + carrier sprites  -> game/render/
+  4. game/embed.py         game/render/             -> main/src/game/cheats/MenumanSprites.inc
 The game's pictures are not in the repository. Without them steps 1 and 2 are skipped and the committed model
 is rendered.
 With --model another rigged model is rendered and steps 1 and 2 are skipped (see render_game.py for its
@@ -88,6 +89,11 @@ def main():
                 run(blender, here('model', 'figurine.py'))
     # the render is cheap and depends on the options, so it always runs
     run(blender, here('game', 'render_game.py'), rest)
+    # the game's copy of the frames: only of a normal render (all directions, original size, into render/)
+    if not any(a.startswith(('--out', '--scale', '--directions', '--print-config')) for a in rest):
+        print('== game' + os.sep + 'embed.py', flush=True)
+        if subprocess.run([sys.executable, '-B', here('game', 'embed.py')]).returncode:
+            sys.exit('game' + os.sep + 'embed.py failed')
 
 
 if __name__ == '__main__':

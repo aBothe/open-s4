@@ -29,6 +29,7 @@
  * destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. The debug dump Write (slot 1, 0x4538D0) is at the end.
  * The creation constructor 0x453180 and the getter (slot 0, 0x453440) stay original.
  */
+#include "game/cheats/Menuman.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
@@ -860,6 +861,11 @@ uintptr_t *CSettler::FillDrawRecord()
 
     uintptr_t *out = reinterpret_cast<uintptr_t *>(&DrawRecord::Instance());
     S4R_GfxGetSettlerImage(resources::CGfxManager::Current(), out, race, job, drawFrame, static_cast<int8_t>(heading));
+#if S4R_NON_ORIGINAL_CHEATS
+    if (game::cheats::Menuman::IsMenuman(*this)) /* not in the original */
+        game::cheats::Menuman::FillImage(*this, drawFrame,
+                                         S4R_GfxSettlerFrames(resources::CGfxManager::Current(), race, job, 2), out);
+#endif
 
     DrawRecord &drawn = DrawRecord::Instance();
     if (HasFlag(ObjectFlags::Bit11)) {

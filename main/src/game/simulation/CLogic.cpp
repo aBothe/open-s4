@@ -15,6 +15,7 @@
  * original. Everything here is part of the synchronised simulation, so the random numbers are drawn
  * exactly as the original draws them.
  */
+#include "game/cheats/Menuman.hpp"
 #include "game/simulation/OwnerTables.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "msvc6.h"
@@ -198,6 +199,11 @@ void CLogic::UpdateCursor()
     uint8_t keys  = static_cast<uint8_t>(CLogic::ModifierKeys());
     bool    alt   = (keys & 0x10) != 0;
     engine::CursorShape shape = engine::CursorShape::Arrow;
+#if S4R_NON_ORIGINAL_CHEATS
+    if (game::cheats::Menuman::IsMenuman(*obj)) /* not in the original: it can only walk */
+        shape = engine::CursorShape::Walk;
+    else
+#endif
     if (obj->kind == ObjectKind::Settler) {
         /* a settler: the cursor of its job; with flag 0x10 (Alt) always the walking pointer */
         switch (obj->settlerKind) {

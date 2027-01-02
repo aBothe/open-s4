@@ -7,6 +7,7 @@
  */
 
 /* CPioneerRole.cpp - CPioneerRole (CPioneerRole.hpp): 0x450DA0 (Construct), 0x4513E0 (LogicUpdate) and 0x451650 (HandleEvent) */
+#include "game/cheats/Menuman.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "msvc6.h"
 #include "msvc6_heap.h"
@@ -329,7 +330,12 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         unsigned x = packedPosition & 0xFFFF;
         int y = (int)packedPosition >> 16;
         int mode;
-        if ((ev->objectId & 4) == 0) {
+        bool workOrder = (ev->objectId & 4) == 0;
+#if S4R_NON_ORIGINAL_CHEATS
+        if (game::cheats::Menuman::IsMenuman(*settler)) /* not in the original: the menuman only walks */
+            workOrder = false;
+#endif
+        if (workOrder) {
             checkRounds = 0;
             spiralBase = 0;
             workPlaceX = (int)x;
